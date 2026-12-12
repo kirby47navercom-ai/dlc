@@ -1,0 +1,249 @@
+extends RefCounted
+## 한 장의 수첩을 현장 안내, 작업대 추천, 실험, 사건 보고가 함께 읽는다.
+const FILES = preload("res://casework/files.tres")
+const SOURCE := {"PLATE":1,"STRAP":2,"INVOICE":4,"TRACK":8,"READ":16}
+const ENTRIES := {"PLATE":"나무 상자의 쇠판","STRAP":"모자의 턱끈","INVOICE":"차양의 송장","TRACK":"배수구에 남은 발자국","READ":"단서 가방의 송장 판독"}
+const PLACES := {"PLATE":"Crate","STRAP":"Hat","INVOICE":"Awning","TRACK":"Drain","READ":"Awning"}
+const STEPS := {"time":"weight","pause":"rails","mold":"rails","ticket":"cool","cart":"cool","wall":"glass","cups":"glass","draft":"glass","punch":"roller","edit":"roller","boots":"roller","diary":"bridge","sun":"bridge","consent":"bridge","spare":"wing"}
+const DEVICE_PROOFS := {
+    "board":"time","rail":"!", "scale":"!", "prism0":"glass", "Vault":"!",
+    "type0":"draft","type1":"roller","type2":"!", "Archive":"!",
+    "lens0":"sun","lens1":"order","lens2":"double","reverse":"!"
+}
+var game
+var state
+var zone := -1
+var data
+var tracking := ""
+
+
+func bind(host, model, district: int) -> void:
+    game = host
+    state = model
+    data = state.research
+    zone = district
+    if not tracking.is_empty() and (data.proved(tracking) or data.records.has(tracking)):
+        tracking = ""
+
+
+func chapter() -> int:
+    if zone < 0:
+        return 0
+    return mini(6,game.record.level)
+
+
+func accessible() -> bool:
+    if not data:
+        return false
+    if zone>=0:
+        return true
+    return game.book.stage >= game.Stage.CENSORED and game.book.found(3)
+
+
+func needs_board() -> bool:
+    return accessible() and not data.closed(chapter()) and (zone<0 or game.record.level<7)
+
+
+func exists(id: String) -> bool:
+    var proof := FILES.page(id)
+    if proof == null:
+        return false
+    var c := FILES.district(id)
+    if proof.rooftop>=0:
+        return data.records.has(id)
+    if proof.source.is_empty() or data.proved(id):
+        return true
+    if c==0:
+        if id=="ink" and zone<0 and game.book.stage<game.Stage.DETAIL:
+            return false
+        return zone>=0 or game.book.found(SOURCE[proof.source])
+    return zone>=0 and game.record.has("%d:%s" % [c,proof.source])
+
+
+func prerequisite(page: Resource) -> Resource:
+    for id in page.prior:
+        if not data.proved(id):
+            return FILES.page(id)
+    return null
+
+
+func unmet(page: Resource) -> String:
+    for gear in page.tools:
+        var id: String = gear
+        if state.has(id):
+            continue
+        while true:
+            var item: Resource = state.entry(id)
+            if not item.need.is_empty() and not state.has(item.need):
+                id = item.need
+            elif not item.also_need.is_empty() and not state.has(item.also_need):
+                id = item.also_need
+            else:
+                return id
+    return ""
+
+
+func can_open(page: Resource) -> bool:
+    return not data.proved(page.id) and exists(page.id) and not prerequisite(page) and unmet(page).is_empty()
+
+
+func next_tool() -> String:
+    if not needs_board():
+        return ""
+    var fallback := ""
+    for page in FILES.files[chapter()].pages:
+        if data.proved(page.id):
+            continue
+        var gear := unmet(page)
+        if not gear.is_empty():
+            if exists(page.id) and not prerequisite(page):
+                return gear
+            if fallback.is_empty():
+                fallback = gear
+    return fallback
+
+
+func recommend() -> int:
+    var folder: Resource = FILES.files[chapter()]
+    var best := 6
+    var score := -1
+    for i in folder.pages.size():
+        var page: Resource = folder.pages[i]
+        if data.proved(page.id):
+            continue
+        var rank := 1
+        if not prerequisite(page):
+            if can_open(page):
+                rank = 7 if data.work.has(page.id) else 6
+            elif page.rooftop==zone and not exists(page.id) and unmet(page).is_empty():
+                rank = 5
+            elif exists(page.id):
+                rank = 4
+            elif page.rooftop>=0:
+                rank = 3
+            else:
+                rank = 2
+        if rank>score:
+            best=i
+            score=rank
+    return best
+
+
+func location(page: Resource) -> String:
+    if page.rooftop>=0:
+        return FILES.files[page.rooftop].region + "  ·  " + page.approach
+    var ch := FILES.district(page.id)
+    if ch==0:
+        return ENTRIES.get(page.source,"하역 골목")
+    if zone>=0:
+        var episode: Node = game.story.get_child(ch)
+        if page.source=="asked":
+            return episode.speaker+"의 증언"
+        if page.source in ["a","b"]:
+            return episode.clue_names[int(page.source=="b")]
+    return FILES.files[ch].region
+
+
+func advice(page: Resource) -> String:
+    if data.proved(page.id):
+        return page.finding
+    var before := prerequisite(page)
+    if before:
+        return "먼저 〈%s〉의 의문을 푼다." % before.title
+    var gear := unmet(page)
+    if gear:
+        var entry: Resource = state.entry(gear)
+        var price := "%s  ·  Lv. %d  ·  우표 %d장" % [entry.title,entry.level,entry.cost]
+        var reason: String = state.reason(gear)
+        return price + "\n" + (reason if reason else "작업대에서 이 기능을 복원한다.")
+    if not exists(page.id):
+        var action := route_tip(page)
+        return "현장  ·  " + location(page) + ("\n"+action if action else "")
+    if data.work.has(page.id):
+        return "%d단계부터 조사를 이어간다." % (int(data.work[page.id].step)+1)
+    return "수첩에 원본을 대고 직접 검증한다."
+
+
+func route_tip(page: Resource) -> String:
+    if page.rooftop>=0:
+        if page.rooftop!=zone:
+            return "M   노선도에서 " + FILES.files[page.rooftop].region+" 선택"
+        if page.id=="draft":
+            return "F   와이어 고리로 상승    Space   활공"
+        var law := FILES.page(STEPS[page.id])
+        return law.shortcut
+    if page.source=="TRACK":
+        return "S   몸을 낮추고    E   조사"
+    if page.id=="ink" and zone<0 and game.book.found(4) and not game.book.found(8):
+        return "S   몸을 낮추고 배수구에서 발자국 조사"
+    if page.source=="READ":
+        return "Tab   단서 가방    E   송장 판독"
+    if page.source=="asked":
+        return "E   주민에게 한 번 더 묻기"
+    return "E   조사"
+
+
+func target(page: Resource) -> Node2D:
+    if page.rooftop>=0:
+        if zone!=page.rooftop:
+            return null
+        var point: Node2D = game.roofs.get_node("Records/"+page.id)
+        var start: Node2D = game.roofs.route(page.id)
+        if start and game.hero.position.y>start.position.y-160 and absf(start.position.x-game.hero.position.x)>142:
+            return start
+        return point
+    if zone<0:
+        if page.id=="ink" and game.book.found(4) and not game.book.found(8):
+            return game.world.get_node("Spots/Drain")
+        if page.source in PLACES:
+            return game.world.get_node("Spots/"+PLACES[page.source])
+    elif FILES.district(page.id)==zone:
+        if page.source=="asked":
+            return game.points.get_node("NPC")
+        if page.source in ["a","b"]:
+            return game.points.get_node(page.source)
+    return null
+
+
+func focus(page: Resource) -> void:
+    if page.rooftop<0 and zone>=0 and FILES.district(page.id)==0:
+        return
+    tracking = page.id
+    point_out()
+
+
+func point_out() -> void:
+    if tracking.is_empty():
+        return
+    if exists(tracking) or data.proved(tracking):
+        tracking = ""
+        return
+    var page := FILES.page(tracking)
+    var node := target(page)
+    if node:
+        if zone<0:
+            game.world.point_to(node)
+        else:
+            game.growth._guide_to(node.global_position - Vector2(0,96))
+
+
+func blocked_device(id: String) -> bool:
+    if not needs_board() or zone!=chapter() or not DEVICE_PROOFS.has(id):
+        return false
+    var target_id: String = DEVICE_PROOFS[id]
+    return target_id=="!" or not data.proved(target_id)
+
+
+func goal() -> String:
+    var index := recommend()
+    if index==6:
+        return "N   여섯 물증을 대조해 가설 확정"
+    var page: Resource = FILES.files[chapter()].pages[index]
+    if can_open(page):
+        return "N   수사 수첩    ·    " + page.title
+    if not exists(page.id) and page.rooftop>=0 and unmet(page).is_empty():
+        return "N   현장 추적    ·    " + location(page)
+    var gear := unmet(page)
+    if gear:
+        return "작업대    ·    " + state.entry(gear).title + " 복원"
+    return "N   수사 수첩    ·    " + location(page)

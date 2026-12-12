@@ -183,7 +183,10 @@ func solved() -> bool:
 
 func snapshot() -> Dictionary:
     var saved: Array = Array(network.rotations if network else values)
-    return {"step":slot,"values":saved,"plate":plate,"focus":focus}
+    var snapshot_data := {"step":slot,"values":saved,"plate":plate,"focus":focus}
+    if kind=="film":
+        snapshot_data.merge({"frame":cursor,"paused":paused})
+    return snapshot_data
 
 
 func resume(saved: Dictionary) -> bool:
@@ -209,6 +212,14 @@ func resume(saved: Dictionary) -> bool:
         if kind=="order" and int(vals[i]) in candidates:
             return false
         candidates.append(int(vals[i]))
+    if kind=="film":
+        var saved_frame: Variant = saved.get("frame",0)
+        if typeof(saved_frame) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(saved_frame) or saved_frame!=int(saved_frame):
+            return false
+        if saved_frame<0 or saved_frame>=period or not saved.get("paused",false) is bool:
+            return false
+        cursor=int(saved_frame)
+        paused=saved.get("paused",false)
     if network:
         network.rotations = candidates
         network.trace()

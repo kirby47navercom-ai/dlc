@@ -1,0 +1,357 @@
+extends Control
+## 지면 구성, 활자, 사진과 잉크. 입력이나 게임 규칙은 이 씬에 두지 않는다.
+const Manual = preload("res://casework/manual.tres")
+const CUTS := {"trail":"plunge","weight":"spring","rails":"airstep","cool":"rise","glass":"sail","roller":"rise","wing":"airstep"}
+const ANIMATE = preload("res://growth/film/frames.tres")
+const INK := Color("18394c")
+const RED := Color("9a3326")
+const GREEN := Color("186363")
+const BROWN := Color("765136")
+@export_range(.08,.4,.01) var settle := .17
+@export_range(.04,.3,.01) var selection := .11
+@onready var index: Control = $Index
+@onready var lab: Control = $Experiment
+@onready var panel: Control = $Board
+@onready var review: Control = $Review
+@onready var gauge = $Experiment/Gauge
+@onready var commands = $Commands
+var registry
+var _tween: Tween
+var _slide: Tween
+var _stamp: Tween
+var _clock := 0.0
+var _animation := &""
+var _studying := false
+var _frame := 0.0
+
+
+func show_page(node: Control) -> void:
+    for child in [index,lab,panel,review]:
+        child.visible = child==node
+    if node!=lab:
+        gauge.reset()
+    _studying = false
+    _animation = &""
+    _clock = 0.0
+    set_process(node==review or node==index)
+
+
+func appear() -> void:
+    if _tween:
+        _tween.kill()
+    position = Vector2(-18,43)
+    rotation = -0.019
+    modulate.a = 0.0
+    scale = Vector2.ONE*.952
+    _tween = create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+    _tween.tween_property(self,"position",Vector2.ZERO,settle)
+    _tween.tween_property(self,"rotation",0.0,settle)
+    _tween.tween_property(self,"modulate:a",1.0,settle*.65)
+    _tween.tween_property(self,"scale",Vector2.ONE,settle)
+
+
+func _process(delta: float) -> void:
+    _clock += delta
+    if _studying:
+        var k := int(_clock*18.0)%67
+        var current := k if k<28 else 0
+        $Index/Exhibit/Reading.frame = ANIMATE.sample(&"look",current,28,registry.state.motion_stage())
+    elif _animation:
+        var movie: AnimatedSprite2D = $Review/Card/Motion
+        var bank := movie.sprite_frames
+        var total := bank.get_frame_count(_animation)
+        var loop := bank.get_animation_loop(_animation)
+        var rate := bank.get_animation_speed(_animation)
+        _frame = fposmod(_frame+delta*minf(25.0,rate),total if loop else total+8)
+        movie.frame = ANIMATE.sample(_animation,mini(total-1,int(_frame)),total,registry.state.motion_stage())
+
+
+func commands_for(words: String) -> void:
+    commands.display(words,21,1360)
+
+
+func _tag(node: Label, message: String, color: Color) -> void:
+    node.text = message
+    node.add_theme_color_override("font_color",color)
+
+
+func _names(page: Resource) -> String:
+    var names := PackedStringArray()
+    for id in page.instruments:
+        names.append(Manual.names[Manual.ids.find(id)])
+    return "   ·   ".join(names)
+
+
+func _thumbnail(item: Control, page: Resource, which: bool) -> void:
+    var face: TextureRect = item.get_node("Draw")
+    face.texture = page.art
+    var done: bool = registry.data.proved(page.id)
+    var enabled: bool = registry.can_open(page)
+    face.modulate.a = 1.0 if which or done or enabled else 0.59
+    var nameplate: Label = item.get_node("Name")
+    _tag(nameplate,page.title,INK if which or enabled else BROWN)
+    var caption := "입증" if done else "검증 가능" if enabled else "현장 조사"
+    if not done and not enabled:
+        if registry.prerequisite(page):
+            caption = "단서 필요"
+        elif registry.unmet(page):
+            caption = "복원 필요"
+        elif page.rooftop>=0:
+            caption = "고지대"
+    if registry.data.work.has(page.id):
+        caption = "진행 중"
+    _tag(item.get_node("State"),caption,GREEN if done else RED if which or enabled else BROWN)
+    item.get_node("Wash").modulate = Color("f3bf67b5") if which else Color("fff4d943")
+
+
+func contents(ch: int, selected: int, move := false) -> void:
+    var folder: Resource = registry.FILES.files[ch]
+    var complete: bool = registry.data.closed(ch)
+    var n: int = registry.data.count(ch)
+    $Index/District.text = folder.region
+    $Index/Serial.text = "%02d    /    07" % (ch+1)
+    $Index/Title.text = folder.title
+    for i in 6:
+        _thumbnail($Index/List.get_child(i),folder.pages[i],i==selected)
+    $Index/Tape.modulate = RED if selected==6 else INK
+    $Index/String.text = "가설과 반증" if not complete else "확정한 기록"
+    $Index/Total.text = "물증   %d / 6" % n
+    var note := ""
+    var hint := ""
+    var status := ""
+    var verb := "확인"
+    var extra := ""
+    var page: Resource = folder.pages[mini(5,selected)]
+    var photo: TextureRect = $Index/Exhibit/Evidence
+    var animate: bool = registry.state.has("ANI_01") or registry.state.prior_film
+    $Index/Exhibit/Sketch.visible = not animate
+    $Index/Exhibit/Reading.visible = animate
+    _studying = animate
+    if move:
+        if _slide:
+            _slide.kill()
+        photo.pivot_offset = photo.size*0.5
+        photo.rotation = -.095
+        photo.modulate.a = .48
+        _slide = create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+        _slide.tween_property(photo,"rotation",.0,selection)
+        _slide.tween_property(photo,"modulate:a",1.0,selection)
+    if selected==6:
+        photo.texture = preload("res://art/slices/stamp.tres")
+        $Index/Sub.text = "사건 정리"
+        $Index/Question.text = folder.hypotheses[folder.supported] if complete else "여섯 가지 사실을 모두 설명하는 가설은?"
+        $Index/Subhead.text = "확정한 사실" if complete else "가설 대조" if n==6 else "남은 물증  %d점" % (6-n)
+        note = folder.restored if complete else "주장마다 반박할 물증을 연결하고 가설을 하나 고른다." if n==6 else "물증을 모두 검증하고 돌아온다."
+        status = "사건 기록" if complete else "확인한 사실은 다음 사건의 수사 도구가 된다."
+        verb = "가설 보기" if complete else "실 연결" if n==6 else "남은 물증"
+    else:
+        photo.texture = page.art
+        $Index/Sub.text = "조사 기록  %02d" % (selected+1)
+        $Index/Question.text = page.question
+        note = registry.advice(page)
+        if registry.data.proved(page.id):
+            $Index/Subhead.text = "복원   ·   " + page.restoration
+            status = page.ability
+            hint = page.shortcut
+            verb = "복원 기록"
+        else:
+            var prior: Resource = registry.prerequisite(page)
+            var part: String = registry.unmet(page)
+            var available: bool = registry.can_open(page)
+            $Index/Subhead.text = "이어서 검증" if registry.data.work.has(page.id) else "검증 준비" if available else "앞선 물증" if prior else "도구 복원" if part else "물증의 행방"
+            if prior:
+                verb = "앞선 물증"
+            elif part:
+                verb = "작업대 안내"
+                if registry.state.has("ECO_CALL"):
+                    verb = "작업대"
+            elif available:
+                verb = "검증 시작"
+            else:
+                note = registry.location(page)
+                hint = registry.route_tip(page)
+                verb = "현장 추적"
+            status = _names(page)
+    if ch>0 and registry.data.proved("tape"):
+        extra = "    V  증언"
+    $Index/Note.text = note
+    $Index/Steps.text = status
+    var key_width: float = $Index/Hint.display(hint,19,540)
+    $Index/Alternative.visible = key_width<=0
+    $Index/Alternative.text = hint if hint else ("수사 규칙   %d / 42" % registry.data.facts.size())
+    var paging := "A / D  사건    " if registry.chapter()>0 else ""
+    commands_for(paging+"W / S  물증    E  "+verb+extra+"    Esc  덮기")
+
+
+func experiment(model, tips: int) -> void:
+    var page: Resource = model.page
+    var index_kind := Manual.ids.find(model.kind)
+    lab.get_node("Title").text = page.title
+    $Experiment/District.text = registry.FILES.files[registry.FILES.district(page.id)].region
+    $Experiment/Serial.text = "검증    %02d  /  %02d" % [model.slot+1,page.instruments.size()]
+    $Experiment/Question.text = page.question
+    $Experiment/Frame/First.texture = page.art
+    $Experiment/Frame/Second.texture = page.other
+    $Experiment/Heading.text = Manual.names[index_kind]
+    $Experiment/Rule.text = Manual.rules[index_kind]
+    gauge.display(model,registry.data.facts)
+    update_device(model,tips)
+    var keys: String = Manual.keys[index_kind]
+    if model.kind=="film" and model.paused:
+        keys = keys.replace("정지","재생")
+    commands_for(keys+"    E  검증    X  취소    H  도움    Esc  보관")
+
+
+func update_device(model, tips: int, warning := "") -> void:
+    var kind: String = model.kind
+    var page: Resource = model.page
+    var j := Manual.ids.find(kind)
+    var hint := ""
+    var base: String = page.exhibit
+    var comment: String = Manual.tips[j]
+    var matched := 0
+    var tally := ""
+    var caption: String = page.captions[0]+"   ·   "+page.captions[3]
+    if model.network:
+        tally = "경유   %d / 3" % model.network.lit
+        if tips>0:
+            hint = "세 검수점은 번호 순으로 지난다. 출구가 막혔다면 가장 먼저 끊긴 곳을 살핀다."
+    elif kind=="order":
+        tally = "기록   %d / 4" % (model.focus+1)
+        caption = page.captions[model.values[model.focus]]
+        base = page.relationship
+        if not page.observations.is_empty():
+            comment = page.observations[model.values[model.focus]]
+        if tips>0:
+            comment = Manual.tips[j]
+    elif kind=="overlay":
+        tally = "대조   %d / %d" % [model.plate+1,model.values.size()/3]
+        if page.id=="punch":
+            caption = "의뢰장   ·   "+("턱끈" if model.plate==0 else "초고")
+            $Experiment/Frame/First.texture = preload("res://art/slices/letter.tres")
+            $Experiment/Frame/Second.texture = page.other if model.plate==0 else preload("res://art/city/paper.tres")
+        if tips>0:
+            hint = "사본의 대각선 귀를 오른쪽 위로 돌린 뒤, 표시가 어긋난 칸만큼 가로와 세로로 민다."
+    else:
+        for i in 4:
+            matched+=int(model.reading(i)==model.reading(i,true))
+        tally = "%d / 4  일치" % matched
+        if kind=="film":
+            tally = "정지   %d / 4" % matched if model.paused else "재생 중"
+        if kind=="balance" and page.difficulty>2:
+            comment = "첫 접시는 추 1·2·3의 합, 나머지는 각각 1·2, 2·3, 3·4의 합을 잰다."
+            if tips>0:
+                hint = "첫 저울과 셋째 저울의 차가 첫 추다. 남은 세 저울은 위에서부터 푼다."
+        elif tips>0:
+            hint = "먼저 한 줄만 맞춘 뒤 아래 줄로 내려간다. 현재 값은 왼쪽, 기준은 오른쪽이다."
+    if not base:
+        base = "    ·    ".join(page.captions)
+    if model.solved():
+        comment = "모든 기록이 맞물렸다. 검증을 마친다."
+    elif kind=="overlay" and model.layer_ready():
+        comment = "첫 번째 자국이 맞았다. 다음 원본을 포갠다."
+    if tips>=2:
+        var help: String = _nudge(model)
+        if help:
+            hint = help
+    $Experiment/Count.text = tally
+    $Experiment/Frame/Caption.text = caption
+    $Experiment/Pen.text = "조사 요령" if hint else "관찰 기록" if kind=="order" else "노라의 메모"
+    $Experiment/Memo.text = hint if hint else base
+    _tag($Experiment/Comment,warning if warning else comment,RED if warning else INK)
+    gauge.queue_redraw()
+
+
+func _nudge(model) -> String:
+    if model.solved():
+        return ""
+    if model.network:
+        var path: PackedInt32Array = model.network.path
+        for i in path.size():
+            var cell := path[i]
+            var into: int = model.network._side(path[i-1],cell) if i>0 else 0
+            var out: int = model.network._side(cell,path[i+1]) if i+1<path.size() else 0
+            if model.network.turn(cell,into)!=out:
+                var at: Vector2i = model.network.cell(cell)
+                return "한 가지 길은 %d행 %d열에서 %s 향한다. 여기에 닿는 각도를 살핀다." % [at.y+1,at.x+1,["오른쪽으로","아래로","왼쪽으로","위로"][out]]
+    elif model.kind=="overlay":
+        var index: int = model.plate*3
+        if model.values[index+2]!=0:
+            return "사본의 접힌 귀가 오른쪽 위로 가도록 %d번 돌린다." % (4-model.values[index+2])
+        for axis in 2:
+            var diff: int = 4-model.values[index+axis]
+            if diff:
+                var where := ("오른쪽" if diff>0 else "왼쪽") if axis==0 else ("아래" if diff>0 else "위")
+                return "사본을 %s 방향으로 %d칸 민다." % [where,absi(diff)]
+    elif model.kind=="order":
+        for i in 4:
+            if model.values[i]!=i:
+                return "%d번째 장면은 ‘%s’다. 이 장면을 옮긴 뒤 나머지 관계도 확인한다." % [i+1,model.page.captions[i]]
+    else:
+        for i in 4:
+            if model.values[i]!=model.reference[i]:
+                var delta := posmod(model.reference[i]-model.values[i],model.period)
+                return "한 줄만 먼저 맞추려면 ‘%s’에서 오른쪽으로 %d칸 돌린다." % [model.page.captions[i],delta]
+    return ""
+
+
+func theory(board, message := "") -> void:
+    var folder: Resource = board.book
+    $Board/Version.text = folder.hypotheses[board.versions[board.theory]]
+    $Board/Theory.text = "가설    %d / 3" % (board.theory+1)
+    $Board/Linked.text = "연결    %d / 6" % board.linked()
+    $Board/Name.text = folder.title
+    $Board/Request.text = "주장마다 반박할 물증을 한 점씩 댄다."
+    for i in 6:
+        var left := $Board/Claims.get_child(i)
+        var right := $Board/Findings.get_child(i)
+        var claim: Resource = folder.pages[board.claims[i]]
+        var fact: Resource = folder.pages[board.findings[i]]
+        var traced: bool = board.inking and i==board.target
+        var picked: bool = i==board.row
+        var linked: bool = board.wire(i)>=0
+        left.get_node("Ink").modulate = Color("ffca78ba") if picked else Color("e9cd9742")
+        right.get_node("Ink").modulate = Color("aadfceba") if traced or (not board.inking and i==board.wire(board.row)) else Color("e9cd9742")
+        _tag(left.get_node("Words"),claim.disputed,INK if not board.reviewed else GREEN if board.correct(i) else RED)
+        _tag(right.get_node("Words"),fact.finding,INK if traced else Color("382919"))
+        left.get_node("Pin").modulate.a = 1.0 if picked or linked else .45
+        right.get_node("Pin").modulate.a = 1.0 if traced or board.pins.has(board.findings[i]+1) else .45
+    $Board/Thread.show_links(board)
+    $Board/Status.text = "반박할 물증을 골라 실을 건다." if board.inking else "주장을 골라 실을 뽑는다."
+    _tag($Board/Help,message if message else "가설과 여섯 줄이 함께 맞아야 한다.",RED if message else BROWN)
+    commands_for("A / D  가설    W / S  "+("물증" if board.inking else "주장")+"    E  "+("잇기" if board.inking else "선택")+"    F  입증    X  되돌리기    H  도움    Esc  보관")
+
+
+func reward(page: Resource, recent: bool) -> void:
+    $Review/Topic.text = "실증 기록   ·   "+registry.FILES.files[registry.FILES.district(page.id)].region
+    $Review/Title.text = page.title
+    $Review/Card/Art.texture = page.art
+    $Review/Finding.text = page.finding
+    $Review/Result.text = "게임 기능 복원" if recent else "되찾은 규칙"
+    $Review/Name.text = page.restoration
+    $Review/Effect.text = page.ability
+    $Review/Keys.display(page.shortcut,21,537)
+    $Review/Count.text = "복원한 규칙   %d / 42" % registry.data.facts.size()
+    var goal: String = registry.goal() if registry.needs_board() else "기록을 보관했다."
+    $Review/Hint.text = goal
+    $Review/Hint.visible = $Review/NextKeys.display(goal,21,553)<=0
+    $Review/Next.text = "다음에 확인할 일" if registry.needs_board() else "수사 수첩"
+    _animation = StringName(CUTS.get(page.id,""))
+    _frame = 0.0
+    $Review/Card/Motion.visible = not _animation.is_empty()
+    $Review/Card/Art.visible = _animation.is_empty()
+    if _animation:
+        $Review/Card/Motion.animation = _animation
+        $Review/Card/Motion.pause()
+    if _stamp:
+        _stamp.kill()
+    var stamp: Label = $Review/Result
+    stamp.pivot_offset = Vector2(96,30)
+    stamp.rotation = -.095
+    stamp.scale = Vector2.ONE*1.28
+    stamp.modulate.a = .0
+    _stamp = create_tween().set_parallel().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+    _stamp.tween_property(stamp,"scale",Vector2.ONE,.24)
+    _stamp.tween_property(stamp,"rotation",-.023,.23)
+    _stamp.tween_property(stamp,"modulate:a",1.0,.12)
+    commands_for("E  물증 목록    V  조사 대화    Esc  현장으로")

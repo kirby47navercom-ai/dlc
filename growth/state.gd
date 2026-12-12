@@ -235,6 +235,13 @@ func full_tuning_open() -> bool:
     return rank() >= 11 or count_branch("") == upgrades.size()
 
 
+func last_tool() -> String:
+    for part in upgrades:
+        if part.id!="SYS_OWL" and not has(part.id):
+            return part.id
+    return ""
+
+
 func reason(id: String) -> String:
     var item: Resource = entry(id)
     if not item or id.begins_with("ACH_"):
@@ -257,6 +264,12 @@ func reason(id: String) -> String:
         return "먼저 복원할 기능   " + entry(item.also_need).title
     if id == "SYS_OWL" and not can_fix_owl:
         return "의회 사건 해결 후 우체국 작업대에서 수리한다."
+    if id == "SYS_OWL":
+        if research.sealed!=127:
+            return "수사 수첩에서 일곱 사건의 가설을 입증한다."
+        var missing := last_tool()
+        if missing:
+            return "남은 기능 복원   ·   "+entry(missing).title
     if stamps < item.cost:
         return "우표 %d장 부족   ·   균열을 수거하면 우표를 얻는다." % (item.cost - stamps)
     return ""

@@ -1,5 +1,6 @@
 extends Node2D
 ## Shared layer for the prototype alley and each district. No persistent HUD.
+@onready var dossier := $Dossier
 @onready var salvage := $Salvage
 @export var offer_reach := 104.0
 @export var offer_delay := 0.4
@@ -55,6 +56,7 @@ func bind(progress, index: int) -> void:
     state = progress
     zone = index
     active = true
+    dossier.bind(game,state,zone)
     $Guide.cancel()
     $Overlay/Receipt.close()
     _guide_due = zone >= 0 and state.resonance() > 0
@@ -94,6 +96,15 @@ func _cue(id: StringName) -> void:
             game.audio.get_node("Reward" if id in [&"success",&"restore"] else "Tick").play()
     else:
         game.music.cue(id)
+
+
+func proven(id: String) -> String:
+    var line := ""
+    if id == "ink" and zone < 0 and game.book.collect(game.Clue.READ):
+        line = game.text.decoded
+        game.world.collect_stamp(game.Clue.READ)
+    _update()
+    return line
 
 
 func _update() -> void:
@@ -183,6 +194,8 @@ func _close() -> void:
 func handle(event: InputEvent) -> bool:
     if not active:
         return false
+    if dossier.handle(event):
+        return true
     if redaction.visible or press.visible:
         if event is InputEventKey and event.pressed and not event.echo:
             var panel: Node = press if press.visible else redaction
@@ -207,7 +220,7 @@ func handle(event: InputEvent) -> bool:
         $Proof.begin(game)
         return true
     if _mail > 0 and code != KEY_E:
-        return code in [KEY_B,KEY_TAB,KEY_M,KEY_C,KEY_V]
+        return code in [KEY_B,KEY_TAB,KEY_M,KEY_C,KEY_V,KEY_N]
     if zone == -1 and code == KEY_B and not game.book.found(3):
         return true
     if code == KEY_B and zone >= 0 and game.mode == game.Mode.BOOK and game.get_node("Book/Exhibit").visible:
@@ -219,6 +232,9 @@ func handle(event: InputEvent) -> bool:
         return true
     if game.mode != game.Mode.FIELD:
         return false
+    if code == KEY_N and dossier.registry.accessible():
+        dossier.open()
+        return true
     if code == KEY_C and state.has("ECO_CALL"):
         open()
         return true
@@ -408,7 +424,10 @@ func _regular_mask() -> int:
 
 func _rescue_needed() -> bool:
     var needed: String = game.next_feature()
-    return needed != "" and state.stamps < state.entry(needed).cost and state.rank() >= 2
+    if needed.is_empty() or state.rank() < 2:
+        return false
+    var item: Resource = state.entry(needed)
+    return state.stamps < item.cost or state.rank() < item.level
 
 
 func refresh() -> void:
@@ -490,6 +509,8 @@ func _read_done() -> void:
 
 
 func _story_priority() -> bool:
+    if zone>=0 and game.roofs.nearby(game.hero):
+        return true
     var spot: Node2D = game.world.nearby() if zone == -1 else game._nearest()
     if not spot:
         return false

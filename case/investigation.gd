@@ -139,6 +139,11 @@ func _decode(data: Dictionary) -> Dictionary:
             return {}
         if (step >= 2 and not restored.has("MOV_BASE")) or (step >= 3 and not restored.has("UI_LENS")) or (step >= 4 and not restored.has("SYS_PRESS")):
             return {}
+    if step>=Stage.RELEASED:
+        restored.research.inherit_until(1)
+    elif (items & Clue.READ) and not restored.research.proved("ink"):
+        restored.research.prove("strap")
+        restored.research.prove("ink")
     return {"growth":restored, "stage":step, "evidence":items, "solved":answers,
             "x":float(data.x), "original_street":data.get("street_layout", 1) == 1}
 

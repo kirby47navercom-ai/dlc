@@ -96,6 +96,7 @@ func travel(index: int, via_lift := false, on_foot := false) -> void:
     points.get_node("b").caption = chapter.clue_names[1]
     growth.bind(state,zone)
     hero.arrive()
+    growth.dossier.registry.point_out()
     if zone == 0 and record.has("6:won"):
         hud.cinema.prepare()
     apply_growth()
@@ -422,7 +423,9 @@ func _operate(id: String) -> void:
     if has("won") or not _ready_for_case():
         hud.hint(goal(), 4)
         return
-    var missing := next_feature()
+    if growth.dossier.gate(id):
+        return
+    var missing := _main_feature()
     if missing and (zone != 3 or id == "Vault") and zone in [1,2,3,4]:
         hud.hint(_need(missing),4.3)
         return
@@ -514,14 +517,22 @@ func _need(id: String) -> String:
     return "%s   ·   %s    우표 %d장 필요 / 보유 %d장" % [help,target.title,target.cost,state.stamps]
 
 
-func next_feature() -> String:
+func _main_feature() -> String:
     var gates := [[], ["SYS_INTER"], ["MOV_DASH","SYS_THERM"], ["SYS_ECHO"], ["MOV_WIRE"], [], ["SYS_REVERT"], []]
     for id in gates[record.level]:
         if not state.has(id):
             return id
     if record.level == 6 and record.has("square") and not state.has("SYS_OWL"):
-        return "SYS_OWL"
+        var prior: String = state.last_tool()
+        return prior if prior else "SYS_OWL"
     return ""
+
+
+func next_feature() -> String:
+    var main := _main_feature()
+    if main or not growth.active:
+        return main
+    return growth.dossier.registry.next_tool()
 
 
 func apply_growth() -> void:
@@ -619,7 +630,7 @@ func goal() -> String:
             return "의회 탑    E   오버클럭    G   연쇄 역전    ·    Tab   수첩"
         return "의회 탑   오버클럭 도전    ·    B   업적    Tab   수첩"
     if record.has("6:won"):
-        return _need("SYS_OWL") if zone == 0 else "우체국 검수 작업대로 복귀"
+        return _need(next_feature()) if zone == 0 and next_feature() else "우체국 검수 작업대로 복귀"
     if record.level == 6 and not state.has("SYS_REVERT"):
         return _need("SYS_REVERT")
     if zone != record.level:
@@ -631,7 +642,7 @@ func goal() -> String:
         return "E   %s에게 말 걸기         Tab   수첩" % chapter.speaker
     if not state.has("SYS_INTER"):
         return _need("SYS_INTER")
-    if zone >= 2 and not has("asked"):
+    if zone >= 1 and not has("asked"):
         return "E   %s에게 다시 말 걸어 심문" % chapter.speaker
     if not has("a"):
         return ("Q   열감 투시    ·    " if zone in [3, 6] else "") + chapter.clue_names[0] + " 조사하기"
@@ -641,6 +652,8 @@ func goal() -> String:
         if zone == 6:
             return "R   검열 명령서의 잔상 추적"
         return ("Q   열감 투시    ·    " if zone == 3 else "") + chapter.clue_names[1] + " 조사하기"
+    if growth.dossier.registry.needs_board():
+        return growth.dossier.registry.goal()
     if next_feature() != "":
         return _need(next_feature())
     var id := _next_device()

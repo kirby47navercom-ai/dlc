@@ -11,6 +11,7 @@ extends Resource
 @export_multiline var result: String
 @export var captions: PackedStringArray
 @export_multiline var relationship: String
+@export var observations: PackedStringArray
 @export var finding: String
 @export var disputed: String
 @export_group("현장")

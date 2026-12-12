@@ -1,0 +1,524 @@
+extends CanvasLayer
+## 수사 기록은 게임과 한 슬롯에 저장한다. 대사 중에는 지면을 덮어 필드를 그대로 보여 준다.
+const Registry = preload("res://casework/registry.gd")
+const Lab = preload("res://casework/models/bench.gd")
+const Board = preload("res://casework/models/board.gd")
+const FILES = Registry.FILES
+enum View { INDEX, LAB, BOARD, REVIEW }
+@onready var spread := $Spread
+@onready var turn := $Turn
+var registry := Registry.new()
+var game
+var state
+var data
+var view := View.INDEX
+var ch := 0
+var choice := 0
+var page: Resource
+var model
+var board
+var tips := 0
+var _dirty := false
+var _save_delay := 0.0
+var _continued := Callable()
+var _drag := Vector2.INF
+var _origin := Vector2.INF
+var _recent := false
+var _ink := 0
+var _arrived := false
+
+
+func _ready() -> void:
+    hide()
+    set_process(false)
+    for command in spread.commands.get_children():
+        command.activated.connect(key)
+
+
+func bind(host, progress, district: int) -> void:
+    game = host
+    state = progress
+    data = progress.research
+    registry.bind(game,state,district)
+    spread.registry = registry
+    _continued = Callable()
+    _dirty = false
+    _arrived = false
+    if visible:
+        _fold()
+
+
+func _cue(id: StringName = &"select") -> void:
+    game.growth._cue(id)
+
+
+func _process(delta: float) -> void:
+    if _dirty:
+        _save_delay -= delta
+        if _save_delay <= 0.0:
+            save()
+
+
+func _mark() -> void:
+    _dirty = true
+    _save_delay = 0.45
+
+
+func save() -> void:
+    if _dirty:
+        _dirty = false
+        game.save_now()
+
+
+func _memory() -> void:
+    if view==View.LAB and model and not data.proved(page.id):
+        data.work[page.id] = model.snapshot()
+        _mark()
+    elif view==View.BOARD and board and not data.closed(ch):
+        data.boards[str(ch)] = board.snapshot()
+        _mark()
+
+
+func _unfold(next: View, step := 1) -> void:
+    var fresh := not visible
+    if fresh:
+        game.lock_growth()
+        show()
+        set_process(true)
+        spread.appear()
+    elif next!=view:
+        turn.begin(step,false)
+    _drag = Vector2.INF
+    view = next
+    spread.show_page([spread.index,spread.lab,spread.panel,spread.review][next])
+    if fresh:
+        turn.prime()
+    else:
+        turn.refresh()
+
+
+func _fold() -> void:
+    save()
+    turn.release()
+    spread.gauge.reset()
+    spread.set_process(false)
+    hide()
+    set_process(false)
+    _drag = Vector2.INF
+    _origin = Vector2.INF
+
+
+func _return_field(hint := "") -> void:
+    _memory()
+    _fold()
+    if not hint:
+        hint = game.goal() if registry.zone>=0 else game._hint()
+    game._field(hint)
+
+
+func _say(lines: String, then: Callable) -> void:
+    _fold()
+    if not lines:
+        then.call()
+    elif registry.zone<0:
+        _continued = then
+        game._say(lines)
+    else:
+        game._say(lines,then)
+
+
+func finish_dialogue() -> bool:
+    if not _continued.is_valid():
+        return false
+    var callback := _continued
+    _continued = Callable()
+    callback.call()
+    return true
+
+
+func open(focus := "") -> void:
+    if not registry.accessible():
+        return
+    ch = registry.chapter() if focus.is_empty() else FILES.district(focus)
+    if ch<0 or ch>registry.chapter():
+        ch = registry.chapter()
+        focus = ""
+    choice = registry.recommend() if focus.is_empty() else data.TOPICS[ch].find(focus)
+    if data.closed(ch) and focus.is_empty():
+        choice = 0
+    _index()
+
+
+func _index() -> void:
+    _memory()
+    model = null
+    board = null
+    _unfold(View.INDEX,-1)
+    spread.contents(ch,choice)
+
+
+func _entry() -> void:
+    if choice==6:
+        if data.count(ch)<6:
+            choice = registry.recommend()
+            spread.contents(ch,choice,true)
+        else:
+            board = Board.new()
+            board.configure(FILES.files[ch],data.boards.get(str(ch),{}))
+            if data.closed(ch):
+                board.select_theory(board.versions.find(board.book.supported))
+                for i in 6:
+                    board.anchor(i)
+                    board.connect_to(board.findings.find(board.claims[i]))
+                board.reviewed = true
+            _unfold(View.BOARD)
+            spread.theory(board)
+        return
+    page = FILES.files[ch].pages[choice]
+    if data.proved(page.id):
+        _show_review(false)
+        return
+    var prior := registry.prerequisite(page)
+    if prior:
+        _navigate(FILES.district(prior.id),data.TOPICS[FILES.district(prior.id)].find(prior.id))
+        return
+    var part := registry.unmet(page)
+    if not part.is_empty():
+        if state.has("ECO_CALL") or game.growth.near_offer():
+            _fold()
+            game.growth.open()
+        else:
+            var desk: Node2D = game.world.get_node("Spots/Bench") if registry.zone<0 else game.points.get_node_or_null("Desk")
+            _return_field(game.growth.workbench_hint()+"    ·    "+state.entry(part).title)
+            if desk:
+                if registry.zone<0:
+                    game.world.point_to(desk)
+                else:
+                    game.growth._guide_to(desk.position-Vector2(0,92))
+        return
+    if not registry.exists(page.id):
+        _return_field(registry.location(page)+"    ·    "+registry.route_tip(page))
+        registry.focus(page)
+        return
+    if data.work.has(page.id):
+        _laboratory(true)
+    else:
+        _say(page.opening,_laboratory.bind(false))
+
+
+func _laboratory(resume: bool) -> void:
+    var prior: Dictionary = data.work.get(page.id,{})
+    var step := clampi(int(prior.get("step",0)),0,page.instruments.size()-1) if resume else 0
+    model = Lab.new()
+    model.configure(page,step)
+    if resume:
+        model.resume(prior)
+    tips = 0
+    _unfold(View.LAB)
+    _memory()
+    spread.experiment(model,tips)
+
+
+func _show_review(recent: bool) -> void:
+    _recent = recent
+    _unfold(View.REVIEW)
+    spread.reward(page,recent)
+    if recent:
+        _cue(&"restore")
+
+
+func _complete() -> void:
+    if not registry.can_open(page) or not data.prove(page.id):
+        _index()
+        return
+    if registry.tracking==page.id:
+        registry.tracking = ""
+    model = null
+    _dirty = false
+    var extra: String = game.growth.proven(page.id)
+    var lines: String = page.result
+    if extra:
+        lines+="\n"+extra
+    if page.on_restore:
+        lines+="\n"+page.on_restore
+    _say(lines,_show_review.bind(true))
+
+
+func _check_lab() -> void:
+    if model.next_layer():
+        _cue(&"latch")
+        _memory()
+        spread.gauge.mark_turn()
+        spread.experiment(model,tips)
+        return
+    if not model.solved() or (model.kind=="film" and not model.paused):
+        var warning := "아직 맞지 않는 부분이 있다. 맞춘 자국은 그대로 남는다."
+        match model.kind:
+            "order": warning = "앞뒤 기록이 이어지지 않는다. 단서의 시간을 다시 살핀다."
+            "pipe","mirror": warning = "세 검수점을 차례로 지난 뒤 출구까지 닿아야 한다."
+            "film": warning = "R 키로 필름을 멈춘 뒤 양쪽 숫자를 맞춘다." if not model.paused else "서로 다른 순간을 가리키는 필름이 있다."
+            "overlay": warning = "네 모서리와 펀치의 방향을 함께 살핀다."
+        spread.update_device(model,tips,warning)
+        _cue(&"select")
+        return
+    _cue(&"success")
+    if model.slot+1<page.instruments.size():
+        turn.begin(1,false)
+        var step: int = model.slot+1
+        model = Lab.new()
+        model.configure(page,step)
+        tips = 0
+        _memory()
+        save()
+        spread.experiment(model,0)
+        turn.refresh()
+        return
+    _complete()
+
+
+func _judge() -> void:
+    if data.closed(ch):
+        _index()
+        return
+    board.reviewed = true
+    if not board.solved():
+        var warning := "빈 압정이 남았다." if board.linked()<6 else "엇갈린 실이 있다. 붉은 글씨를 다시 읽는다."
+        if board.matches()==6:
+            warning = "여섯 반증이 맞았다. 가설에 모순이 있다."
+        elif board.first_gap()>=0:
+            board.row = board.first_gap()
+            board.inking = false
+        spread.theory(board,warning)
+        _cue()
+        return
+    if data.close(ch):
+        _dirty = true
+        save()
+        _cue(&"success")
+        _say(FILES.files[ch].conclusion,_concluded)
+
+
+func _concluded() -> void:
+    game._field(game.goal() if registry.zone>=0 else game._hint())
+
+
+func _navigate(chapter: int, entry: int) -> void:
+    var next := posmod(chapter,registry.chapter()+1)
+    if next!=ch:
+        turn.begin(signi(chapter-ch),true)
+        ch = next
+    choice = posmod(entry,7)
+    spread.contents(ch,choice,true)
+    turn.refresh()
+
+
+func _testimony() -> void:
+    if ch<=0 or not data.proved("tape") or registry.zone<0:
+        return
+    var episode: Node = game.story.get_child(ch)
+    var lines := ""
+    for pair in [["npc","talk"],["asked","ask"],["a","clues"],["b","clues"]]:
+        if game.record.has("%d:%s" % [ch,pair[0]]):
+            var one: String = episode.clues[int(pair[0]=="b")] if pair[1]=="clues" else episode.get(pair[1])
+            if one:
+                lines+=("\n" if lines else "")+one
+    if lines:
+        _say(lines,_index)
+
+
+func key(input: int) -> void:
+    if not visible:
+        return
+    var code := KEY_E if input in [KEY_ENTER,KEY_KP_ENTER] else input
+    var dx := int(code in [KEY_RIGHT,KEY_D])-int(code in [KEY_LEFT,KEY_A])
+    var dy := int(code in [KEY_DOWN,KEY_S])-int(code in [KEY_UP,KEY_W])
+    if code==KEY_N:
+        _return_field()
+        return
+    if code==KEY_ESCAPE:
+        if view==View.INDEX or view==View.REVIEW:
+            _return_field()
+        else:
+            _index()
+        return
+    match view:
+        View.INDEX:
+            if dx or dy:
+                _cue()
+                _navigate(ch+dx,choice+dy)
+            elif code==KEY_E:
+                _entry()
+            elif code==KEY_V:
+                _testimony()
+        View.LAB:
+            if code==KEY_E:
+                _check_lab()
+                return
+            if dx or dy:
+                model.adjust(dx,dy)
+            elif code==KEY_X:
+                model.undo()
+            elif code==KEY_H:
+                tips = (tips+1)%3
+            elif code==KEY_R and model.kind=="film":
+                model.action()
+                spread.experiment(model,tips)
+            elif code==KEY_F and model.kind=="film":
+                model.paused = true
+                model.cursor = posmod(model.cursor-1,model.period)
+                spread.experiment(model,tips)
+            elif code==KEY_F:
+                model.action()
+            else:
+                return
+            _cue()
+            spread.gauge.mark_turn()
+            _memory()
+            spread.update_device(model,tips)
+        View.BOARD:
+            if data.closed(ch):
+                if code in [KEY_E,KEY_F]:
+                    _index()
+                return
+            var help := ""
+            if code==KEY_F:
+                _judge()
+                return
+            if dx:
+                board.select_theory(board.theory+dx)
+            elif dy:
+                if board.inking:
+                    board.target = posmod(board.target+dy,6)
+                else:
+                    board.row = posmod(board.row+dy,6)
+            elif code==KEY_X:
+                board.undo()
+            elif code==KEY_E:
+                if board.inking:
+                    spread.panel.get_node("Thread").stitch(board.row)
+                    board.connect_to(board.target)
+                    _cue(&"latch")
+                else:
+                    board.anchor(board.row)
+            elif code==KEY_H:
+                help = "검토할 물증    ·    "+board.book.pages[board.claims[board.row]].title
+            else:
+                return
+            _cue()
+            _memory()
+            spread.theory(board,help)
+        View.REVIEW:
+            if code==KEY_E:
+                _index()
+            elif code==KEY_V:
+                _say(page.opening+"\n"+page.result,_show_review.bind(false))
+
+
+func handle(event: InputEvent) -> bool:
+    if not visible:
+        return false
+    if event is InputEventKey:
+        if event.pressed and not event.is_echo():
+            key(event.physical_keycode if event.physical_keycode else event.keycode)
+    elif event is InputEventMouseButton:
+        if event.button_index==MOUSE_BUTTON_LEFT and not event.pressed:
+            _drag = Vector2.INF
+        elif event.pressed:
+            _click(event.position,event.button_index)
+    elif event is InputEventMouseMotion and _drag.is_finite() and model:
+        var point: Vector2 = spread.gauge.get_global_transform_with_canvas().affine_inverse()*event.position
+        var dest := ((_origin+point-_drag)/21.0).round()
+        var k: int = 3*model.plate
+        for i in 2:
+            var diff := clampi(int(dest[i]),0,8)-int(model.values[k+i])
+            for j in absi(diff):
+                model.adjust(signi(diff) if i==0 else 0,signi(diff) if i==1 else 0)
+        _memory()
+        spread.update_device(model,tips)
+    return true
+
+
+func _click(at: Vector2, button: int) -> void:
+    if button in [MOUSE_BUTTON_WHEEL_DOWN,MOUSE_BUTTON_WHEEL_UP]:
+        if view==View.LAB and (model.network or model.kind=="overlay"):
+            model.action(1 if button==MOUSE_BUTTON_WHEEL_DOWN else -1)
+            _memory()
+            spread.update_device(model,tips)
+        else:
+            key(KEY_S if button==MOUSE_BUTTON_WHEEL_DOWN else KEY_W)
+        return
+    if button==MOUSE_BUTTON_RIGHT:
+        if view==View.LAB and model.kind in ["overlay","mirror","pipe"]:
+            key(KEY_F)
+        else:
+            key(KEY_ESCAPE)
+        return
+    if button!=MOUSE_BUTTON_LEFT:
+        return
+    if spread.commands.get_global_rect().has_point(at):
+        return
+    match view:
+        View.INDEX:
+            for row in spread.index.get_node("List").get_children():
+                if row.get_global_rect().has_point(at):
+                    if choice==row.get_index():
+                        key(KEY_E)
+                    else:
+                        _navigate(ch,row.get_index())
+                    return
+            if spread.index.get_node("Tape").get_global_rect().has_point(at):
+                _navigate(ch,6)
+                key(KEY_E)
+            elif at.x>825 and at.x<1500 and at.y<786:
+                key(KEY_E)
+        View.LAB:
+            var gauge = spread.gauge
+            var local: Vector2 = gauge.get_global_transform_with_canvas().affine_inverse()*at
+            if not Rect2(Vector2.ZERO,gauge.size).has_point(local):
+                return
+            if model.network:
+                var cell: int = gauge.pick_cell(local)
+                if cell>=0:
+                    model.focus = cell
+                    key(KEY_F)
+            elif model.kind=="overlay":
+                _drag = local
+                var k: int = model.plate*3
+                _origin = Vector2(model.values[k],model.values[k+1])*21
+            else:
+                model.focus = clampi(floori(local.y*4/gauge.size.y),0,3)
+                if local.x<=205:
+                    key(KEY_A)
+                elif local.x>411:
+                    key(KEY_D)
+                else:
+                    spread.update_device(model,tips)
+        View.BOARD:
+            if data.closed(ch):
+                _index()
+                return
+            if at.x>810 and at.y<199:
+                key(KEY_D)
+                return
+            for i in 6:
+                if spread.panel.get_node("Claims").get_child(i).get_global_rect().has_point(at):
+                    board.row=i
+                    board.inking=false
+                    key(KEY_E)
+                    return
+                if spread.panel.get_node("Findings").get_child(i).get_global_rect().has_point(at):
+                    if not board.inking:
+                        board.anchor(board.row)
+                    board.target=i
+                    key(KEY_E)
+                    return
+        View.REVIEW:
+            key(KEY_E)
+
+
+func gate(id: String) -> bool:
+    if not registry.blocked_device(id):
+        return false
+    var fact: String = registry.DEVICE_PROOFS[id]
+    open("" if fact=="!" else fact)
+    return true

@@ -147,6 +147,8 @@ func _input(event: InputEvent) -> void:
                 if book.stage == Stage.NORMAL or book.growth.rank() >= 2:
                     audio.get_node("Tick").play()
                 if not hud.advance():
+                    if growth.dossier.finish_dialogue():
+                        return
                     if book.stage == Stage.SOLVED:
                         _menu(Mode.END)
                     else:
@@ -184,7 +186,10 @@ func _input(event: InputEvent) -> void:
                 _bag()
             elif accept:
                 if _can_read_invoice():
-                    _gain(Clue.READ, text.decoded)
+                    if book.growth.research.proved("ink"):
+                        _gain(Clue.READ, text.decoded)
+                    else:
+                        growth.dossier.open("ink")
                 else:
                     _field(_hint())
         Mode.RING:
@@ -248,7 +253,7 @@ func _prompt(id: StringName) -> String:
             return "Space   뛰어넘기"
         return "E   우편 캡슐 조사" if id == &"Capsule" else ""
     if id == &"Bench" and book.found(3):
-        return "E   검수 작업대"
+        return "E   검수 작업대    N   수사 수첩" if not book.growth.research.closed(0) else "E   검수 작업대"
     if book.stage == Stage.TRACE and PROOF_SITES.has(id):
         return "" if book.solved & PROOF_SITES[id] else "E   길게 눌러 대조"
     if book.stage == Stage.CENSORED:
@@ -265,7 +270,7 @@ func _prompt(id: StringName) -> String:
         if id == &"Drain" and not book.found(Clue.TRACK):
             return "E   틈 살피기" if hero.crouched else "S   앉기"
     if id == &"Lever" and book.stage == Stage.TRACE and book.solved == 7:
-        return "E   압력 레버"
+        return "E   압력 레버" if book.growth.research.closed(0) else "E   수사 수첩 대조"
     if id == &"Gate" and book.stage == Stage.RELEASED:
         return "E   열쇠 쓰기"
     return ""
@@ -393,7 +398,10 @@ func save_now() -> void:
 
 
 func next_feature() -> String:
-    return book.next_feature()
+    var main: String = book.next_feature()
+    if main or not growth.active:
+        return main
+    return growth.dossier.registry.next_tool()
 
 
 func _can_read_invoice() -> bool:
@@ -446,6 +454,9 @@ func _submit() -> void:
 
 
 func _release() -> void:
+    if not book.growth.research.closed(0):
+        growth.dossier.open()
+        return
     _set_mode(Mode.BUSY)
     book.stage = Stage.RELEASED
     _save()
@@ -465,6 +476,9 @@ func _release() -> void:
 
 
 func _exit_gate() -> void:
+    if not book.growth.research.closed(0):
+        growth.dossier.open()
+        return
     _set_mode(Mode.BUSY)
     book.stage = Stage.SOLVED
     var before := [book.stamps,book.xp,book.growth.rank()]
@@ -506,6 +520,8 @@ func _hint() -> String:
     elif book.stage == Stage.MOBILITY:
         index = 5 if book.found(Clue.INVOICE) else 4
     elif book.stage == Stage.DETAIL:
+        if not book.growth.research.proved("ink"):
+            return "N   수사 수첩    ·    송장 판독"
         index = 6
     elif book.stage == Stage.TRACE:
         if book.solved != 7:
@@ -514,6 +530,8 @@ func _hint() -> String:
                 if not (book.solved & site):
                     remaining.append({Site.HAT:"모자", Site.TUBE:"캡슐", Site.DRAIN:"배수구"}[site])
             return "대조  %d / 3     ·     %s     ·     E 길게" % [3 - remaining.size(), "  /  ".join(remaining)]
+        if not book.growth.research.closed(0):
+            return growth.dossier.registry.goal()
         index = 8
     elif book.stage >= Stage.RELEASED:
         index = 9

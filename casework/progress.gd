@@ -55,6 +55,16 @@ func close(ch: int) -> bool:
     return true
 
 
+func inherit_until(limit: int) -> void:
+    # 이미 보고한 사건을 다시 깨지 않아도 되게 한다. 우표와 XP는 지급하지 않는다.
+    for ch in clampi(limit,0,TOPICS.size()):
+        if closed(ch):
+            continue
+        for id in TOPICS[ch]:
+            prove(id)
+        close(ch)
+
+
 func snapshot() -> Dictionary:
     return {"facts":facts.keys(), "records":records.keys(), "work":work.duplicate(true),
         "boards":boards.duplicate(true), "sealed":sealed, "distance":distance}
@@ -94,6 +104,8 @@ func restore(data: Variant) -> bool:
     for id in data.work:
         var edit = data.work[id]
         if not edit is Dictionary or not _whole(edit.get("step"), 5) or not _whole(edit.get("plate"), 1):
+            return false
+        if not _whole(edit.get("frame",0),11) or not edit.get("paused",false) is bool:
             return false
         if not _whole(edit.get("focus"), 63) or not _list_valid(edit.get("values"), 64, 63):
             return false

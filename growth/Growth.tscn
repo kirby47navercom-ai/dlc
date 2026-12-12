@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://casework/Casework.tscn" id="dossier"]
+
 [ext_resource type="PackedScene" path="res://growth/press/Proof.tscn" id="proof"]
 [ext_resource type="PackedScene" path="res://growth/press/Guide.tscn" id="guide"]
 [ext_resource type="PackedScene" path="res://growth/press/Receipt.tscn" id="receipt"]
@@ -293,3 +295,5 @@ vertical_alignment = 1
 
 [node name="Prototype" parent="." instance=ExtResource("prototype")]
 visible = false
+
+[node name="Dossier" parent="." instance=ExtResource("dossier")]

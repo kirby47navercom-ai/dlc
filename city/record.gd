@@ -33,6 +33,7 @@ var growth := Growth.new()
 func _init() -> void:
     # Standalone city scene starts with the first case completed.
     growth.migrate_city(1,{},0,0,100)
+    growth.research.inherit_until(1)
 
 
 func has(tag: String) -> bool:
@@ -77,7 +78,7 @@ func can_repair() -> bool:
     for key in REWARDS:
         if not has("%d:%s" % [level,key]):
             return false
-    return level != 6 or growth.has("SYS_OWL")
+    return growth.research.closed(level) and (level != 6 or growth.has("SYS_OWL"))
 
 
 func repair() -> bool:
@@ -147,6 +148,8 @@ func _decode(data: Dictionary) -> Dictionary:
         return {}
     if not restored.has("SYS_PRESS") or (step == 7 and not restored.has("SYS_OWL")):
         return {}
+    if data.version==1 or not data.growth.has("research") or restored.research.facts.is_empty():
+        restored.research.inherit_until(step + int(data.flags.has("%d:won" % step)))
     restored.rare = count
     if (data.zone == 6 or data.flags.has("6:won")) and (step < 6 or not restored.has("SYS_REVERT")):
         return {}

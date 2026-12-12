@@ -1,4 +1,7 @@
 [gd_scene format=3]
+[ext_resource type="PackedScene" path="res://city/streets/Exhaust.tscn" id="exhaust"]
+
+[ext_resource type="Material" path="res://city/streets/foliage.tres" id="leaves"]
 
 [ext_resource type="Material" path="res://art/cutout.tres" id="cut"]
 [ext_resource type="Material" path="res://art/field_ink.tres" id="field_ink"]
@@ -138,7 +141,7 @@ scale = Vector2(1.132, 1.132)
 position = Vector2(365, 686.2)
 scale = Vector2(0.4, 0.4)
 texture = ExtResource("shrub")
-material = ExtResource("ink")
+material = ExtResource("leaves")
 
 [node name="Contact" type="Sprite2D" parent="Decor/shrub2"]
 show_behind_parent = true
@@ -158,7 +161,7 @@ scale = Vector2(1.112, 1.112)
 position = Vector2(5385, 695.92)
 scale = Vector2(0.34, 0.34)
 texture = ExtResource("shrub")
-material = ExtResource("ink")
+material = ExtResource("leaves")
 
 [node name="Contact" type="Sprite2D" parent="Decor/shrub5"]
 show_behind_parent = true
@@ -211,6 +214,8 @@ position = Vector2(2065, 516.596)
 scale = Vector2(0.728, 0.728)
 texture = ExtResource("pipe")
 material = ExtResource("cut")
+
+[node name="Exhaust" parent="Decor/pipe10" instance=ExtResource("exhaust")]
 
 [node name="Contact" type="Sprite2D" parent="Decor/pipe10"]
 show_behind_parent = true

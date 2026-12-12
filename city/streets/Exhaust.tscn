@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[sub_resource type="Gradient" id="SteamFalloff"]
+offsets = PackedFloat32Array(0, 0.29, 0.68, 1)
+colors = PackedColorArray(1,1,1,0.92, 1,1,1,0.79, 1,1,1,0.23, 1,1,1,0)
+
+[sub_resource type="GradientTexture2D" id="Steam"]
+gradient = SubResource("SteamFalloff")
+width = 68
+height = 68
+fill = 1
+fill_from = Vector2(0.5,0.5)
+fill_to = Vector2(1,0.5)
+
+[sub_resource type="Gradient" id="Vapour"]
+offsets = PackedFloat32Array(0,0.12,0.40,1)
+colors = PackedColorArray(0.7,0.81,0.92,0, 1,0.986,0.963,0.43, 1,1,1,0.23, 1,1,1,0)
+
+[sub_resource type="Curve" id="Expand"]
+_data = [Vector2(0,0.09),0.0,2.4,0,0, Vector2(1,1),0.0,0.0,0,0]
+point_count = 2
+
+[node name="Exhaust" type="CPUParticles2D"]
+position = Vector2(0, -98)
+amount = 9
+lifetime = 1.65
+preprocess = 1.6
+explosiveness = 0.56
+randomness = 0.38
+texture = SubResource("Steam")
+direction = Vector2(0.23, 1)
+gravity = Vector2(18, -95)
+spread = 24.0
+initial_velocity_min = 58.0
+initial_velocity_max = 105.0
+scale_amount_min = 0.56
+scale_amount_max = 1.1
+scale_amount_curve = SubResource("Expand")
+color_ramp = SubResource("Vapour")

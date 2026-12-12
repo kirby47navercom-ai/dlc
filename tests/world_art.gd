@@ -38,6 +38,10 @@ func layout(city) -> void:
         check(cable.to_global(cable.points[1]) == ring.get_node("Icon").global_position,
                 "wire pulley detached in " + street.name)
     for fixture in street.get_node("Decor").get_children():
+        if fixture.has_node("Exhaust"):
+            check(fixture.get_node("Exhaust").emitting, "missing steam")
+        if fixture.material is ShaderMaterial and fixture.material.shader == preload("res://city/streets/foliage.gdshader"):
+            check(fixture.material.get_shader_parameter("breeze"), "missing wind")
         if fixture.has_node("Light"):
             check(fixture.get_node("Light").is_visible_in_tree(), "unlit " + str(fixture.get_path()))
         if fixture.has_node("Contact"):
@@ -66,17 +70,18 @@ func run() -> void:
     game.get_node("Investigation").save_path = file
     root.add_child(game)
     var wake: CPUParticles2D = game.world.get_node("Spots/Hat/Updraft")
-    check(wake.emitting and wake.is_visible_in_tree(), "normal opening")
+    var tube: CPUParticles2D = game.world.get_node("PneumaticTube/Exhaust")
+    check(wake.emitting and wake.is_visible_in_tree() and tube.emitting, "normal opening")
     var state = game.book.growth
     game.book.stage = Stage.CENSORED
     game.growth.bind(state, -1)
     game.world.apply_stage()
-    check(not wake.emitting and not game.world.get_node("Spots/Awning/Pier").visible, "theft")
+    check(not wake.emitting and not tube.emitting and not game.world.get_node("Spots/Awning/Pier").visible, "theft")
     state.earn(215, 950)
     for i in range(1, 4):
         state.owned["GFX_0%d" % i] = true
     game.world.apply_stage()
-    check(wake.emitting and game.world.get_node("Spots/Awning/Pier").visible, "paint restored")
+    check(wake.emitting and tube.emitting and game.world.get_node("Spots/Awning/Pier").visible, "paint restored")
     game.book.stage = Stage.RELEASED
     game.world.apply_stage()
     check(not wake.emitting, "released objects still floating")

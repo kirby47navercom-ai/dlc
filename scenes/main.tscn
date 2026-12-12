@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://city/streets/Exhaust.tscn" id="exhaust"]
+
 [ext_resource type="PackedScene" path="res://growth/Growth.tscn" id="Growth"]
 
 [ext_resource type="PackedScene" path="res://actors/detective.tscn" id="Actor"]
@@ -117,6 +119,8 @@ position = Vector2(2020, 375)
 scale = Vector2(1.16, 1.16)
 material = ExtResource("Cut")
 texture = ExtResource("pipe")
+
+[node name="Exhaust" parent="World/PneumaticTube" instance=ExtResource("exhaust")]
 
 [node name="WestFoot" type="Sprite2D" parent="World/PneumaticTube"]
 show_behind_parent = true

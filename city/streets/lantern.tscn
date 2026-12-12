@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://city/streets/lamplight.gd" id="pulse"]
+
 [ext_resource type="Texture2D" path="res://art/city/lamp.tres" id="lamp"]
 [ext_resource type="Texture2D" path="res://art/shadow.tres" id="shadow"]
 [ext_resource type="Texture2D" path="res://art/shine.tres" id="shine"]
@@ -25,6 +27,7 @@ texture = ExtResource("shadow")
 
 [node name="Light" type="Node2D" parent="."]
 material = SubResource("Glow")
+script = ExtResource("pulse")
 
 [node name="Crown" type="Sprite2D" parent="Light"]
 use_parent_material = true

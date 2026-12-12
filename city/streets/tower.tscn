@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Material" path="res://city/streets/foliage.tres" id="leaves"]
+
 [ext_resource type="Material" path="res://art/cutout.tres" id="cut"]
 [ext_resource type="Material" path="res://art/field_ink.tres" id="field_ink"]
 [ext_resource type="Material" path="res://art/city/ink.tres" id="ink"]
@@ -117,7 +119,7 @@ scale = Vector2(1.132, 1.132)
 position = Vector2(365, 686.2)
 scale = Vector2(0.4, 0.4)
 texture = ExtResource("shrub")
-material = ExtResource("ink")
+material = ExtResource("leaves")
 
 [node name="Contact" type="Sprite2D" parent="Decor/shrub2"]
 show_behind_parent = true
@@ -133,7 +135,7 @@ scale = Vector2(1.053, 1.053)
 position = Vector2(5382, 696.892)
 scale = Vector2(0.334, 0.334)
 texture = ExtResource("shrub")
-material = ExtResource("ink")
+material = ExtResource("leaves")
 
 [node name="Contact" type="Sprite2D" parent="Decor/shrub5"]
 show_behind_parent = true
@@ -161,7 +163,7 @@ texture = ExtResource("shadow")
 position = Vector2(1420, 685.876)
 scale = Vector2(0.402, 0.402)
 texture = ExtResource("shrub")
-material = ExtResource("ink")
+material = ExtResource("leaves")
 
 [node name="Contact" type="Sprite2D" parent="Decor/shrub8"]
 show_behind_parent = true
@@ -173,7 +175,7 @@ texture = ExtResource("shadow")
 position = Vector2(2278, 696.406)
 scale = Vector2(0.337, 0.337)
 texture = ExtResource("shrub")
-material = ExtResource("ink")
+material = ExtResource("leaves")
 
 [node name="Contact" type="Sprite2D" parent="Decor/shrub9"]
 show_behind_parent = true
@@ -189,7 +191,7 @@ scale = Vector2(1.084, 1.084)
 position = Vector2(3888, 675.832)
 scale = Vector2(0.464, 0.464)
 texture = ExtResource("shrub")
-material = ExtResource("ink")
+material = ExtResource("leaves")
 
 [node name="Contact" type="Sprite2D" parent="Decor/shrub11"]
 show_behind_parent = true

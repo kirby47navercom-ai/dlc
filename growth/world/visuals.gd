@@ -224,6 +224,12 @@ func _street_lighting() -> void:
     var painted: bool = _state.has("GFX_03")
     var light: bool = _state.has("GFX_04")
     for fixture in _world.get_node("Decor").get_children():
+        if fixture.has_node("Exhaust"):
+            var plume: CPUParticles2D = fixture.get_node("Exhaust")
+            plume.visible = _state.has("GFX_02")
+            plume.emitting = plume.visible
+        if fixture.material is ShaderMaterial and fixture.material.shader == preload("res://city/streets/foliage.gdshader"):
+            fixture.material.set_shader_parameter("breeze", painted)
         if fixture.has_node("Light"):
             fixture.get_node("Light").visible = light
             fixture.get_node("Light").modulate = sunlight[_index]

@@ -63,6 +63,9 @@ func apply_stage(animate := false) -> void:
     for wake: CPUParticles2D in [$Spots/Hat/Updraft, $Spots/Capsule/Updraft]:
         wake.visible = lifted
         wake.emitting = lifted
+    var steam: bool = normal or book.growth.has("GFX_02")
+    $PneumaticTube/Exhaust.visible = steam
+    $PneumaticTube/Exhaust.emitting = steam
     var shadows: bool = normal or book.growth.has("GFX_03")
     $Spots/Awning/Pier.visible = shadows
     $PneumaticTube/WestFoot.visible = shadows

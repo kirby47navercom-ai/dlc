@@ -27,8 +27,9 @@ Godot 4.7.2, 기본 뷰포트 1600×900, GL Compatibility. [첫 사건](scenes/m
 - [글꼴 목록과 출처](interface/type/README.md)에서 제목, 설명, 필기, 표찰, 계측기를 나눠 확인한다. [공용 서식](interface/press)의 SVG와 StyleBoxTexture로 종이 모서리와 키 안내를 조절한다.
 - [거리](city/streets)의 지지대와 고리는 `pier.tscn`, `suspension.tscn`에서 편집한다. 발판을 옮기면 `Surface`의 상단과 [균열 마커](growth/Routes.tscn), 조사 지점의 발 높이를 함께 확인한다. 가로등은 `lantern.tscn`, 방향 표지는 `engraving.tscn`이다.
 - [월드 연출](growth/world/Visuals.tscn)의 `crossing_space`는 통행할 때 행인이 옅어지는 거리다. `sunlight`와 `shadows`는 구역 순서대로 배치한다. [후처리](scenes/effects/pixelate.gdshader)의 `daylight`는 월드에서만 켠다. 글자와 조작 버튼은 월드 필터 위의 CanvasLayer에서 그린다.
-
 - 수첩의 [물감 효과](city/book/watercolor.gdshader)는 복구한 그래픽 수에 따라 제본과 장소 사진, 탐정 삽화에만 적용한다. 조사 하이라이트를 사면 사진에 테이프가 붙고 단서 조합을 사면 추리 기록이 고정된다. [작업대](growth/ui/print_quality.gd)와 [황동 장치](city/machines/drafting/patina.gdshader)에서도 복구 정도를 확인한다.
+- 대화창은 [HUD](interface/hud.tscn)의 `PaperMotion`, 수첩은 [Book](city/book/Book.tscn)의 `PageMotion`, 작업대는 [Workshop](growth/ui/Workshop.tscn)의 `Motion`에서 등장 시간과 진폭을 조절한다. 장치·제보·오버클럭의 전환 시간은 각 씬의 인스펙터에서 편집한다. UI_GUIDE 복구 전후를 구분하고 등장 중에도 입력을 받는다. 닫거나 다른 창으로 넘어갈 때 이전 애니메이션을 중지하고 원래 위치로 되돌린다.
+- [기송관 증기](city/streets/Exhaust.tscn)는 각 파이프 아래의 Exhaust에서 위치를 바꾼다. [화분](city/streets/foliage.tres)의 period와 leaf_travel은 잎의 흔들림 주기와 폭이다. [가로등](city/streets/lantern.tscn)의 Light에서 밝기 변화와 주기를 수정한다.
 
 ## 검증
 

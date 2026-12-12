@@ -1,0 +1,1037 @@
+{
+  "schema": "sound-effects/1",
+  "title": "솔브릿지 · 기계 장치",
+  "seed": 29065,
+  "level": {
+    "mode": "match",
+    "target_lufs": -22,
+    "ceiling_dbtp": -4.5,
+    "limit_db": 2
+  },
+  "variants": 1,
+  "sounds": [
+    {
+      "id": "clutch",
+      "category": "ui",
+      "notes": "황동 홈에 핀이 걸리고 용수철이 한 번 되튄다.",
+      "layers": [
+        {
+          "source": {
+            "type": "noise",
+            "color": "pink"
+          },
+          "start": 0,
+          "length": 0.049,
+          "filter": {
+            "type": "bandpass",
+            "cutoff": 2820,
+            "q": 0.86
+          },
+          "gain_db": -4,
+          "env": [
+            [0, 0],
+            [0.001, 0.78],
+            [0.003, 1],
+            [0.008, 0.5],
+            [0.012, 0.29],
+            [0.016, 0.51],
+            [0.02, 0.15],
+            [0.049, 0]
+          ]
+        },
+        {
+          "source": {
+            "type": "modal",
+            "t_d": 12,
+            "modes": 6,
+            "hardness": 0.96,
+            "detune_cents": 27
+          },
+          "start": 0.001,
+          "length": 0.09,
+          "pitch": 702,
+          "gain_db": -15
+        },
+        {
+          "source": {
+            "type": "modal",
+            "t_d": 7,
+            "modes": 6,
+            "hardness": 0.96,
+            "detune_cents": 27
+          },
+          "start": 0.001,
+          "length": 0.08,
+          "pitch": 289,
+          "gain_db": -15
+        },
+        {
+          "source": {
+            "type": "noise",
+            "color": "pink"
+          },
+          "start": 0.024,
+          "length": 0.093,
+          "filter": {
+            "type": "bandpass",
+            "cutoff": 820,
+            "q": 0.86
+          },
+          "gain_db": -2,
+          "env": [
+            [0, 0],
+            [0.001, 0.78],
+            [0.003, 1],
+            [0.008, 0.5],
+            [0.012, 0.29],
+            [0.016, 0.51],
+            [0.02, 0.15],
+            [0.093, 0]
+          ]
+        },
+        {
+          "source": {
+            "type": "modal",
+            "t_d": 13,
+            "modes": 6,
+            "hardness": 0.96,
+            "detune_cents": 27
+          },
+          "start": 0.025,
+          "length": 0.126,
+          "pitch": 138,
+          "gain_db": -11
+        },
+        {
+          "source": {
+            "type": "modal",
+            "t_d": 18,
+            "modes": 6,
+            "hardness": 0.96,
+            "detune_cents": 27
+          },
+          "start": 0.024,
+          "length": 0.164,
+          "pitch": 365,
+          "gain_db": -14
+        },
+        {
+          "source": {
+            "type": "modal",
+            "t_d": 16,
+            "modes": 6,
+            "hardness": 0.96,
+            "detune_cents": 27
+          },
+          "start": 0.025,
+          "length": 0.087,
+          "pitch": 1220,
+          "gain_db": -19
+        },
+        {
+          "source": {
+            "type": "noise",
+            "color": "pink"
+          },
+          "start": 0.065,
+          "length": 0.054,
+          "filter": {
+            "type": "bandpass",
+            "cutoff": 1340,
+            "q": 0.86
+          },
+          "gain_db": -11,
+          "env": [
+            [0, 0],
+            [0.001, 0.78],
+            [0.003, 1],
+            [0.008, 0.5],
+            [0.012, 0.29],
+            [0.016, 0.51],
+            [0.02, 0.15],
+            [0.054, 0]
+          ]
+        },
+        {
+          "source": {
+            "type": "modal",
+            "t_d": 20,
+            "modes": 6,
+            "hardness": 0.96,
+            "detune_cents": 27
+          },
+          "start": 0.064,
+          "length": 0.179,
+          "pitch": 527,
+          "gain_db": -18
+        },
+        {
+          "source": {
+            "type": "modal",
+            "t_d": 13,
+            "modes": 6,
+            "hardness": 0.96,
+            "detune_cents": 27
+          },
+          "start": 0.07,
+          "length": 0.122,
+          "pitch": 165,
+          "gain_db": -20
+        },
+        {
+          "source": {
+            "type": "noise",
+            "color": "pink"
+          },
+          "start": 0.013,
+          "length": 0.039,
+          "filter": {
+            "type": "bandpass",
+            "cutoff": 4270,
+            "q": 0.86
+          },
+          "gain_db": -4,
+          "env": [
+            [0, 0],
+            [0.001, 0.78],
+            [0.003, 1],
+            [0.008, 0.5],
+            [0.012, 0.29],
+            [0.016, 0.51],
+            [0.02, 0.15],
+            [0.039, 0]
+          ]
+        },
+        {
+          "source": {
+            "type": "noise",
+            "color": "pink"
+          },
+          "start": 0.031,
+          "length": 0.098,
+          "filter": {
+            "type": "bandpass",
+            "cutoff": 2310,
+            "q": 0.86
+          },
+          "gain_db": -3,
+          "env": [
+            [0, 0],
+            [0.001, 0.78],
+            [0.003, 1],
+            [0.008, 0.5],
+            [0.012, 0.29],
+            [0.016, 0.51],
+            [0.02, 0.15],
+            [0.098, 0]
+          ]
+        },
+        {
+          "source": {
+            "type": "noise",
+            "color": "pink"
+          },
+          "start": 0.069,
+          "length": 0.054,
+          "filter": {
+            "type": "bandpass",
+            "cutoff": 3180,
+            "q": 0.86
+          },
+          "gain_db": -10,
+          "env": [
+            [0, 0],
+            [0.001, 0.78],
+            [0.003, 1],
+            [0.008, 0.5],
+            [0.012, 0.29],
+            [0.016, 0.51],
+            [0.02, 0.15],
+            [0.054, 0]
+          ]
+        },
+        {
+          "source": {
+            "type": "modal",
+            "t_d": 17,
+            "modes": 3,
+            "hardness": 0.98,
+            "detune_cents": 9
+          },
+          "start": 0.026,
+          "length": 0.134,
+          "pitch": 1910,
+          "gain_db": -14
+        }
+      ]
+    },
+    {
+      "id": "vent",
+      "category": "foley",
+      "notes": "감압구가 열리고 가는 증기 소리가 굵어졌다 사라진다.",
+      "layers": [
+        {
+          "source": {
+            "type": "noise",
+            "color": "pink"
+          },
+          "start": 0,
+          "length": 0.566,
+          "filter": {
+            "type": "bandpass",
+            "cutoff": [
+              [0, 2890],
+              [0.056, 4390],
+              [0.139, 3960],
+              [0.383, 3060],
+              [0.566, 1650]
+            ],
+            "q": 0.57
+          },
+          "gain_db": -2,
+          "env": [
+            [0, 0],
+            [0.006, 0.68],
+            [0.011, 0.36],
+            [0.024, 0.88],
+            [0.06, 1],
+            [0.091, 0.8],
+            [0.133, 0.92],
+            [0.182, 0.65],
+            [0.245, 0.56],
+            [0.341, 0.31],
+            [0.442, 0.09],
+            [0.566, 0]
+          ]
+        },
+        {
+          "source": {
+            "type": "noise",
+            "color": "pink"
+          },
+          "start": 0.013,
+          "length": 0.504,
+          "filter": {
+            "type": "bandpass",
+            "cutoff": [
+              [0, 650],
+              [0.129, 1170],
+              [0.362, 710],
+              [0.504, 320]
+            ],
+            "q": 0.7
+          },
+          "gain_db": -5,
+          "env": [
+            [0, 0],
+            [0.025, 0.69],
+            [0.105, 0.85],
+            [0.152, 0.73],
+            [0.221, 0.69],
+            [0.372, 0.27],
+            [0.504, 0]
+          ]
+        },
+        {
+          "source": {
+            "type": "noise",
+            "color": "pink"
+          },
+          "start": 0.011,
+          "length": 0.294,
+          "filter": {
+            "type": "bandpass",
+            "cutoff": [
+              [0, 1150],
+              [0.049, 1940],
+              [0.278, 1600]
+            ],
+            "q": 4.9
+          },
+          "gain_db": -14,
+          "env": [
+            [0, 0],
+            [0.028, 0.3],
+            [0.086, 0.77],
+            [0.17, 0.59],
+            [0.294, 0]
+          ]
+        },
+        {
+          "source": {
+            "type": "modal",
+            "t_d": 28,
+            "modes": 6,
+            "hardness": 0.45,
+            "detune_cents": 9
+          },
+          "start": 0,
+          "length": 0.18,
+          "pitch": 276,
+          "gain_db": -17
+        }
+      ]
+    },
+    {
+      "id": "gate",
+      "category": "foley",
+      "notes": "빗장과 맞은편 걸쇠가 차례로 풀린다. 경첩이 돌고 양쪽 문이 벽에 닿는다.",
+      "layers": [
+        {
+          "source": {
+            "type": "noise",
+            "color": "pink"
+          },
+          "start": 0.001,
+          "length": 0.076,
+          "filter": {
+            "type": "bandpass",
+            "cutoff": 1690,
+            "q": 0.86
+          },
+          "gain_db": -4,
+          "env": [
+            [0, 0],
+            [0.001, 0.78],
+            [0.003, 1],
+            [0.008, 0.5],
+            [0.012, 0.29],
+            [0.016, 0.51],
+            [0.02, 0.15],
+            [0.076, 0]
+          ]
+        },
+        {
+          "source": {
+            "type": "modal",
+            "t_d": 13,
+            "modes": 6,
+            "hardness": 0.96,
+            "detune_cents": 27
+          },
+          "start": 0,
+          "length": 0.123,
+          "pitch": 187,
+          "gain_db": -12
+        },
+        {
+          "source": {
+            "type": "modal",
+            "t_d": 19,
+            "modes": 6,
+            "hardness": 0.96,
+            "detune_cents": 27
+          },
+          "start": 0,
+          "length": 0.18,
+          "pitch": 388,
+          "gain_db": -15
+        },
+        {
+          "source": {
+            "type": "noise",
+            "color": "pink"
+          },
+          "start": 0.048,
+          "length": 0.134,
+          "filter": {
+            "type": "bandpass",
+            "cutoff": 690,
+            "q": 0.86
+          },
+          "gain_db": -1,
+          "env": [
+            [0, 0],
+            [0.001, 0.78],
+            [0.003, 1],
+            [0.008, 0.5],
+            [0.012, 0.29],
+            [0.016, 0.51],
+            [0.02, 0.15],
+            [0.134, 0]
+          ]
+        },
+        {
+          "source": {
+            "type": "modal",
+            "t_d": 24,
+            "modes": 6,
+            "hardness": 0.96,
+            "detune_cents": 27
+          },
+          "start": 0.049,
+          "length": 0.28,
+          "pitch": 161,
+          "gain_db": -10
+        },
+        {
+          "source": {
+            "type": "modal",
+            "t_d": 26,
+            "modes": 6,
+            "hardness": 0.96,
+            "detune_cents": 27
+          },
+          "start": 0.049,
+          "length": 0.34,
+          "pitch": 253,
+          "gain_db": -15
+        },
+        {
+          "source": {
+            "type": "modal",
+            "t_d": 32,
+            "modes": 6,
+            "hardness": 0.96,
+            "detune_cents": 27
+          },
+          "start": 0.051,
+          "length": 0.32,
+          "pitch": 641,
+          "gain_db": -16
+        },
+        {
+          "source": {
+            "type": "noise",
+            "color": "pink"
+          },
+          "start": 0.074,
+          "length": 0.604,
+          "filter": {
+            "type": "bandpass",
+            "cutoff": [
+              [0, 420],
+              [0.129, 950],
+              [0.448, 730],
+              [0.604, 240]
+            ],
+            "q": 0.57
+          },
+          "gain_db": -6,
+          "env": [
+            [0, 0],
+            [0.04, 0.36],
+            [0.13, 0.68],
+            [0.26, 0.87],
+            [0.39, 0.68],
+            [0.51, 0.47],
+            [0.604, 0]
+          ]
+        },
+        {
+          "source": {
+            "type": "noise",
+            "color": "pink"
+          },
+          "start": 0.119,
+          "length": 0.533,
+          "filter": {
+            "type": "bandpass",
+            "cutoff": [
+              [0, 687],
+              [0.19, 492],
+              [0.349, 586],
+              [0.533, 362]
+            ],
+            "q": 9.7
+          },
+          "gain_db": -14,
+          "env": [
+            [0, 0],
+            [0.051, 0.33],
+            [0.153, 0.68],
+            [0.218, 0.28],
+            [0.304, 0.49],
+            [0.413, 0.75],
+            [0.533, 0]
+          ]
+        },
+        {
+          "source": {
+            "type": "noise",
+            "color": "pink"
+          },
+          "start": 0.709,
+          "length": 0.121,
+          "filter": {
+            "type": "bandpass",
+            "cutoff": 870,
+            "q": 0.86
+          },
+          "gain_db": -6,
+          "env": [
+            [0, 0],
+            [0.001, 0.78],
+            [0.003, 1],
+            [0.008, 0.5],
+            [0.012, 0.29],
+            [0.016, 0.51],
+            [0.02, 0.15],
+            [0.121, 0]
+          ]
+        },
+        {
+          "source": {
+            "type": "modal",
+            "t_d": 22,
+            "modes": 6,
+            "hardness": 0.96,
+            "detune_cents": 27
+          },
+          "start": 0.71,
+          "length": 0.219,
+          "pitch": 174,
+          "gain_db": -14
+        },
+        {
+          "source": {
+            "type": "modal",
+            "t_d": 14,
+            "modes": 6,
+            "hardness": 0.96,
+            "detune_cents": 27
+          },
+          "start": 0.71,
+          "length": 0.157,
+          "pitch": 359,
+          "gain_db": -18
+        },
+        {
+          "source": {
+            "type": "noise",
+            "color": "pink"
+          },
+          "start": 0.757,
+          "length": 0.113,
+          "filter": {
+            "type": "bandpass",
+            "cutoff": 610,
+            "q": 0.86
+          },
+          "gain_db": -5,
+          "env": [
+            [0, 0],
+            [0.001, 0.78],
+            [0.003, 1],
+            [0.008, 0.5],
+            [0.012, 0.29],
+            [0.016, 0.51],
+            [0.02, 0.15],
+            [0.113, 0]
+          ]
+        },
+        {
+          "source": {
+            "type": "modal",
+            "t_d": 23,
+            "modes": 6,
+            "hardness": 0.96,
+            "detune_cents": 27
+          },
+          "start": 0.757,
+          "length": 0.245,
+          "pitch": 154,
+          "gain_db": -11
+        },
+        {
+          "source": {
+            "type": "modal",
+            "t_d": 27,
+            "modes": 6,
+            "hardness": 0.96,
+            "detune_cents": 27
+          },
+          "start": 0.757,
+          "length": 0.271,
+          "pitch": 217,
+          "gain_db": -15
+        },
+        {
+          "source": {
+            "type": "modal",
+            "t_d": 23,
+            "modes": 6,
+            "hardness": 0.96,
+            "detune_cents": 27
+          },
+          "start": 0.777,
+          "length": 0.244,
+          "pitch": 617,
+          "gain_db": -21
+        },
+        {
+          "source": {
+            "type": "noise",
+            "color": "pink"
+          },
+          "start": 0.048,
+          "length": 0.65,
+          "filter": {
+            "type": "bandpass",
+            "cutoff": [
+              [0, 890],
+              [0.19, 1230],
+              [0.43, 680],
+              [0.65, 1030]
+            ],
+            "q": 1.21
+          },
+          "gain_db": -6,
+          "env": [
+            [0, 0],
+            [0.017, 0.94],
+            [0.058, 0.48],
+            [0.066, 0.85],
+            [0.144, 0.46],
+            [0.154, 0.76],
+            [0.242, 0.45],
+            [0.392, 0.27],
+            [0.511, 0.14],
+            [0.612, 0.42],
+            [0.65, 0]
+          ]
+        },
+        {
+          "source": {
+            "type": "noise",
+            "color": "pink"
+          },
+          "start": 0.105,
+          "length": 0.05,
+          "filter": {
+            "type": "bandpass",
+            "cutoff": 2080,
+            "q": 0.86
+          },
+          "gain_db": -14,
+          "env": [
+            [0, 0],
+            [0.001, 0.78],
+            [0.003, 1],
+            [0.008, 0.5],
+            [0.012, 0.29],
+            [0.016, 0.51],
+            [0.02, 0.15],
+            [0.05, 0]
+          ]
+        },
+        {
+          "source": {
+            "type": "noise",
+            "color": "pink"
+          },
+          "start": 0.177,
+          "length": 0.05,
+          "filter": {
+            "type": "bandpass",
+            "cutoff": 1945,
+            "q": 0.86
+          },
+          "gain_db": -14.48,
+          "env": [
+            [0, 0],
+            [0.001, 0.78],
+            [0.003, 1],
+            [0.008, 0.5],
+            [0.012, 0.29],
+            [0.016, 0.51],
+            [0.02, 0.15],
+            [0.05, 0]
+          ]
+        },
+        {
+          "source": {
+            "type": "noise",
+            "color": "pink"
+          },
+          "start": 0.255,
+          "length": 0.05,
+          "filter": {
+            "type": "bandpass",
+            "cutoff": 1810,
+            "q": 0.86
+          },
+          "gain_db": -14.96,
+          "env": [
+            [0, 0],
+            [0.001, 0.78],
+            [0.003, 1],
+            [0.008, 0.5],
+            [0.012, 0.29],
+            [0.016, 0.51],
+            [0.02, 0.15],
+            [0.05, 0]
+          ]
+        },
+        {
+          "source": {
+            "type": "noise",
+            "color": "pink"
+          },
+          "start": 0.339,
+          "length": 0.05,
+          "filter": {
+            "type": "bandpass",
+            "cutoff": 1675,
+            "q": 0.86
+          },
+          "gain_db": -15.44,
+          "env": [
+            [0, 0],
+            [0.001, 0.78],
+            [0.003, 1],
+            [0.008, 0.5],
+            [0.012, 0.29],
+            [0.016, 0.51],
+            [0.02, 0.15],
+            [0.05, 0]
+          ]
+        },
+        {
+          "source": {
+            "type": "noise",
+            "color": "pink"
+          },
+          "start": 0.429,
+          "length": 0.05,
+          "filter": {
+            "type": "bandpass",
+            "cutoff": 1540,
+            "q": 0.86
+          },
+          "gain_db": -15.92,
+          "env": [
+            [0, 0],
+            [0.001, 0.78],
+            [0.003, 1],
+            [0.008, 0.5],
+            [0.012, 0.29],
+            [0.016, 0.51],
+            [0.02, 0.15],
+            [0.05, 0]
+          ]
+        },
+        {
+          "source": {
+            "type": "noise",
+            "color": "pink"
+          },
+          "start": 0.525,
+          "length": 0.05,
+          "filter": {
+            "type": "bandpass",
+            "cutoff": 1405,
+            "q": 0.86
+          },
+          "gain_db": -16.4,
+          "env": [
+            [0, 0],
+            [0.001, 0.78],
+            [0.003, 1],
+            [0.008, 0.5],
+            [0.012, 0.29],
+            [0.016, 0.51],
+            [0.02, 0.15],
+            [0.05, 0]
+          ]
+        },
+        {
+          "source": {
+            "type": "noise",
+            "color": "pink"
+          },
+          "start": 0.627,
+          "length": 0.05,
+          "filter": {
+            "type": "bandpass",
+            "cutoff": 1270,
+            "q": 0.86
+          },
+          "gain_db": -16.88,
+          "env": [
+            [0, 0],
+            [0.001, 0.78],
+            [0.003, 1],
+            [0.008, 0.5],
+            [0.012, 0.29],
+            [0.016, 0.51],
+            [0.02, 0.15],
+            [0.05, 0]
+          ]
+        },
+        {
+          "source": {
+            "type": "modal",
+            "t_d": 54,
+            "modes": 5,
+            "hardness": 0.97,
+            "detune_cents": 9
+          },
+          "start": 0.062,
+          "length": 0.421,
+          "pitch": 1822,
+          "gain_db": -18
+        }
+      ]
+    },
+    {
+      "id": "key",
+      "category": "foley",
+      "notes": "열쇠 모서리가 두 번 바닥에 닿으며 가볍게 울린다.",
+      "layers": [
+        {
+          "source": {
+            "type": "noise",
+            "color": "pink"
+          },
+          "start": 0,
+          "length": 0.06,
+          "filter": {
+            "type": "bandpass",
+            "cutoff": 3370,
+            "q": 0.86
+          },
+          "gain_db": -6,
+          "env": [
+            [0, 0],
+            [0.001, 0.78],
+            [0.003, 1],
+            [0.008, 0.5],
+            [0.012, 0.29],
+            [0.016, 0.51],
+            [0.02, 0.15],
+            [0.06, 0]
+          ]
+        },
+        {
+          "source": {
+            "type": "modal",
+            "t_d": 25,
+            "modes": 6,
+            "hardness": 0.96,
+            "detune_cents": 27
+          },
+          "start": 0,
+          "length": 0.187,
+          "pitch": 1244,
+          "gain_db": -12
+        },
+        {
+          "source": {
+            "type": "modal",
+            "t_d": 21,
+            "modes": 6,
+            "hardness": 0.96,
+            "detune_cents": 27
+          },
+          "start": 0.001,
+          "length": 0.187,
+          "pitch": 738,
+          "gain_db": -10
+        },
+        {
+          "source": {
+            "type": "modal",
+            "t_d": 17,
+            "modes": 6,
+            "hardness": 0.96,
+            "detune_cents": 27
+          },
+          "start": 0.005,
+          "length": 0.126,
+          "pitch": 426,
+          "gain_db": -13
+        },
+        {
+          "source": {
+            "type": "modal",
+            "t_d": 18,
+            "modes": 3,
+            "hardness": 0.96,
+            "detune_cents": 27
+          },
+          "start": 0.018,
+          "length": 0.113,
+          "pitch": 1864,
+          "gain_db": -14
+        },
+        {
+          "source": {
+            "type": "modal",
+            "t_d": 11,
+            "modes": 6,
+            "hardness": 0.96,
+            "detune_cents": 27
+          },
+          "start": 0.028,
+          "length": 0.092,
+          "pitch": 236,
+          "gain_db": -15
+        },
+        {
+          "source": {
+            "type": "noise",
+            "color": "pink"
+          },
+          "start": 0.24,
+          "length": 0.048,
+          "filter": {
+            "type": "bandpass",
+            "cutoff": 3745,
+            "q": 0.86
+          },
+          "gain_db": -11,
+          "env": [
+            [0, 0],
+            [0.001, 0.78],
+            [0.003, 1],
+            [0.008, 0.5],
+            [0.012, 0.29],
+            [0.016, 0.51],
+            [0.02, 0.15],
+            [0.048, 0]
+          ]
+        },
+        {
+          "source": {
+            "type": "modal",
+            "t_d": 21,
+            "modes": 4,
+            "hardness": 0.96,
+            "detune_cents": 27
+          },
+          "start": 0.24,
+          "length": 0.185,
+          "pitch": 1174,
+          "gain_db": -17
+        },
+        {
+          "source": {
+            "type": "modal",
+            "t_d": 17,
+            "modes": 6,
+            "hardness": 0.96,
+            "detune_cents": 27
+          },
+          "start": 0.24,
+          "length": 0.152,
+          "pitch": 880,
+          "gain_db": -15
+        },
+        {
+          "source": {
+            "type": "modal",
+            "t_d": 13,
+            "modes": 6,
+            "hardness": 0.96,
+            "detune_cents": 27
+          },
+          "start": 0.254,
+          "length": 0.12,
+          "pitch": 352,
+          "gain_db": -18
+        }
+      ]
+    }
+  ]
+}

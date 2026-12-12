@@ -154,7 +154,7 @@ func interrupt(reason: String) -> void:
             match reason:
                 "quick reversal", "late reversal":
                     check(hero.facing == 1 and hero.position.x > before, reason + " input lag")
-                "jump": check(hero.velocity.y < 0 and hero.clip.animation == &"up", "Jump priority")
+                "jump": check(hero.velocity.y < 0 and hero.clip.animation == &"launch", "Jump priority")
                 "dash": check(hero._dash_time > 0 and hero.clip.animation == &"run", "Dash priority")
                 "inspect": check(hero.clip.animation == &"look", "Inspect priority")
                 "crouch": check(hero.clip.animation == &"crouch", "Crouch priority")

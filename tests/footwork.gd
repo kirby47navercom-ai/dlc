@@ -38,7 +38,10 @@ func floor_at(normal: Vector2, distance: float) -> void:
 func contact() -> void:
     var running: bool = hero.clip.animation == &"run"
     check(hero.is_on_floor(), "Midair footstep")
-    check(hero.clip.frame in ([2, 8] if running else [0, 6]), "Footstep outside contact frame")
+    if hero.clip.animation in [&"roll", &"land"]:
+        check(hero.clip.frame == 0, "Late landing sound")
+    else:
+        check(hero.clip.frame in ([2, 8] if running else [0, 6]), "Footstep outside contact frame")
     contacts.append(hero.position.x)
 
 
@@ -67,7 +70,7 @@ func cadence(side: StringName, running: bool) -> void:
         check(absf(advance - step * i) <= tick + 0.1, "Stride drift %.2f" % advance)
     Input.action_release(side)
     Input.action_release(&"sprint")
-    await frames(10)
+    await frames(12)
     check(hero.clip.animation == &"idle" and absf(hero.clip.position.x) < 0.01, "Settled at rest")
 
 
@@ -101,18 +104,20 @@ func run() -> void:
     Input.action_press(&"jump")
     await frames(2)
     Input.action_release(&"jump")
-    var previous := -126.0
-    var switched := false
+    # 눈동자 중심을 부츠 원점에 맞춘 원화별 좌표와 대조한다.
+    var eyes := {&"launch": [128.0], &"up": [126.4], &"apex": [120.8, 111.6, 101.8], &"down": [94.0]}
+    var previous := 0.0
     for i in 40:
         await physics_frame
-        var up: bool = hero.clip.animation == &"up"
-        var eye: float = (hero.clip.transform * Vector2(10, -126 if up else -94)).y
-        if not up and not switched:
-            check(absf(eye - previous) <= 13.0, "Head snap %.2f" % absf(eye - previous))
-            switched = true
+        var clip: AnimatedSprite2D = hero.clip
+        var eye := (clip.transform * Vector2(12, -eyes[clip.animation][clip.frame])).y
+        if i > 0:
+            check(absf(eye - previous) <= 12.0, "Head snap %.2f" % absf(eye - previous))
         previous = eye
-    check(switched and contacts.is_empty(), "Apex or air step")
+    check(hero.clip.animation == &"down" and contacts.is_empty(), "Apex or air step")
     await frames(25)
+    check(contacts.size() == 1, "Single landing step")
+    contacts.clear()
     var profile := PROFILE.new()
     hero.configure(profile)
     Input.action_press(&"left")

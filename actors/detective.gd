@@ -14,8 +14,6 @@ signal dashed
 @export var jump_speed := 1025.0
 @export_range(0.0, 0.25, 0.005, "suffix:s") var coyote_time := 0.10
 @export_range(0.01, 0.25, 0.005, "suffix:s") var jump_buffer_time := 0.12
-@export_range(0.0, 0.05, 0.005) var landing_squash := 0.035
-@export_range(0.05, 0.25, 0.01, "suffix:s") var landing_recovery := 0.13
 
 @onready var art: Node2D = $Art
 @onready var clip: AnimatedSprite2D = $Art/Idle
@@ -35,7 +33,6 @@ var facing := 1.0
 var _grace := 0.0
 var _jump_buffer := 0.0
 var _ignore_jump := false
-var _impact := 0.0
 var boost := false
 var wind := 0.0
 var _dash_time := 0.0
@@ -72,9 +69,6 @@ func _clear_jump() -> void:
     _grace = 0.0
     _jump_buffer = 0.0
     _ignore_jump = Input.is_action_pressed(&"jump") or Input.is_action_just_pressed(&"jump")
-    if _impact > 0.0:
-        _impact = 0.0
-        art.transform = Transform2D(Vector2(facing, 0), Vector2.DOWN, art.position)
 
 
 func arrive() -> void:
@@ -166,20 +160,10 @@ func _physics_process(delta: float) -> void:
     var landing_speed := velocity.y
     move_and_slide()
     $Wake.emitting = boost and _dash_time > 0
-    _impact = maxf(0.0, _impact - delta) if is_on_floor() else 0.0
-    if not grounded and is_on_floor() and can_move and mobility and landing_speed > 250:
-        _impact = landing_recovery
-    if landing_speed > 1130 and is_on_floor() and _model and mobility:
-        if _model.has("ACH_ROOF"):
-            # High falls are fully absorbed by the rooftop badge.
-            _impact = 0.0
-            $Dust.restart()
-        else:
-            _landing = 0.10
-    # Scale around the feet without decomposing the mirrored transform.
-    # The low frame-rate presentation owns the position offset.
-    var squash := landing_squash * pow(_impact / landing_recovery, 2.0)
-    art.transform = Transform2D(Vector2(facing * (1.0 + squash), 0), Vector2(0, 1.0 - squash), art.position)
+    if landing_speed > 1130 and is_on_floor() and _model and mobility and not _model.has("ACH_ROOF"):
+        _landing = 0.10
+    # 착지 때 무릎이 접히는 깊이는 원화에서 표현한다. 발을 중심으로 방향만 바꾼다.
+    art.transform = Transform2D(Vector2(facing, 0), Vector2.DOWN, art.position)
     if is_on_floor() and not Input.is_action_pressed(&"jump") and _combo and landing_speed > 50:
         _combo = false
     $Shadow.visible = is_on_floor()

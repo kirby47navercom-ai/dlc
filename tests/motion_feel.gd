@@ -86,19 +86,19 @@ func landing(sign_x: float) -> bool:
     Input.action_release(key)
     var offset := Vector2(-3, 1)
     actor.art.position = offset
-    var lowest := 1.0
-    for i in 28:
+    var landed := false
+    for i in 34:
         await physics_frame
         var art: Transform2D = actor.art.transform
         check(art.origin == offset, "presentation offset")
-        check(art.y.y >= 0.95 and art.y.y <= 1.0 and is_zero_approx(art.y.x), "upright and bounded")
-        check(sign_x * art.x.x >= 1 and sign_x * art.x.x <= 1.05, "facing and width")
-        if not actor.is_on_floor():
-            check(art.y.is_equal_approx(Vector2.DOWN), "no midair stretch")
-        else:
-            lowest = minf(lowest, art.y.y)
+        check(art.y.is_equal_approx(Vector2.DOWN), "no vertical distortion")
+        check(art.x.is_equal_approx(Vector2(sign_x, 0)), "facing and width")
+        if actor.is_on_floor():
+            if not landed:
+                check(actor.clip.animation == &"land" and actor.clip.frame == 0, "landing pose on contact")
+            landed = true
             check(absf(actor.position.y) < 1, "shoes on floor")
-    check(lowest < 0.98 and actor.art.transform.y.is_equal_approx(Vector2.DOWN), "brief landing impact and recovery")
+    check(landed and actor.clip.animation == &"idle", "landing completed at rest")
     return true
 
 

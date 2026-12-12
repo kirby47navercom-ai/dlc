@@ -117,6 +117,8 @@ func run() -> void:
                     check(gap < -15 and gap > -27,"running stride")
                 elif action == &"run" and index in [1,5,7,11]:
                     check(gap < -0.5 and gap > -5.0,"toe-off or descent %d gap %.2f" % [index, gap])
+                elif action == &"apex" and index > 0:
+                    check(gap < -10.0 and gap > -13.0, "folded knees at apex " + str(gap))
                 else:
                     check(absf(gap) < 0.5,"ground contact " + action + str(gap))
                 if action in [&"idle",&"walk",&"turn",&"walk_turn"]:
@@ -124,8 +126,12 @@ func run() -> void:
                 if action == &"pivot" or (action == &"run" and index not in [0,6]):
                     check(absf(pixels-166) <= 4,"running size " + action + str(pixels))
                 check(absf(pose.scale.y-pose.scale.x) < 0.001,"undistorted " + action)
+                if action in [&"brake", &"shift", &"ease", &"launch"]:
+                    check(absf(pixels - 169) < 4, "pace height " + action + str(pixels))
+                if action in [&"land", &"roll"]:
+                    check(160 < pixels and pixels < 175, "landing height " + action + str(pixels))
                 frames[tex] = true
-    check(frames.size()==44,"missing hero frames")
+    check(frames.size()==68,"missing hero frames")
     # A mirrored transform in Godot may have a negative Y scale. A landing tween
     # that writes scale.y can flip the entire body through zero.
     for direction in [actor.left_action, actor.right_action]:
@@ -140,5 +146,5 @@ func run() -> void:
             check(is_equal_approx(art.x.length(),1) and art.y.is_equal_approx(Vector2.DOWN),"landing distortion")
             check(signf(art.x.x) == actor.facing,"landing flipped")
         check(actor.is_on_floor() and absf(actor.position.y) < 1, "never landed")
-    print("Actor scale: 44 detective frames, both landings, 7 districts, square, owl, echo, %d failures" % failures)
+    print("Actor scale: 68 detective frames, both landings, 7 districts, square, owl, echo, %d failures" % failures)
     quit(1 if failures else 0)

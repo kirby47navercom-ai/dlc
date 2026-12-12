@@ -46,6 +46,8 @@ func _ready() -> void:
     $Notes/Case/Prev.pressed.connect(_turn.bind(-1))
     $Notes/Case/Next.pressed.connect(_turn.bind(1))
     $Notes/Record/ToBadges.pressed.connect(badges_requested.emit)
+    $Notes/Dispatch/Open.pressed.connect(_toggle_ledger)
+    $Notes/Ledger/Back.pressed.connect(_toggle_ledger)
     $Notes/Details.pressed.connect(_toggle_details)
     $Notes/Insert/Back.pressed.connect(_toggle_details)
     $Notes/Fold.pressed.connect(_close)
@@ -68,7 +70,7 @@ func open(is_map: bool, story: Node, record: Node, goal: String) -> void:
     $Notes/Case/Snapshot/Tape.visible = _state.has("UI_GUIDE")
     $Notes/Case/Washi.visible = _state.has("UI_BOARD")
     var lead: Label = _ledger.get_node("Goal")
-    var objective := goal.trim_suffix("Tab   수첩").strip_edges()
+    var objective := goal.trim_suffix("Tab   수첩").strip_edges().trim_suffix("·").strip_edges()
     lead.text = _lines(objective, lead.get_theme_font("font"), lead.get_theme_font_size("font_size"), lead.size.x)
     $Notes/Record/Arrow.visible = lead.get_line_count() <= 3
     show()
@@ -102,6 +104,13 @@ func handle_key(event: InputEventKey) -> void:
     if not visible or not event.pressed or event.echo:
         return
     var key := event.physical_keycode if event.physical_keycode else event.keycode
+    if $Notes/Ledger.visible:
+        if key in [KEY_F2, KEY_ESCAPE, KEY_TAB]:
+            _toggle_ledger()
+        return
+    if key == KEY_F2 and not _map and not $Notes/Insert.visible:
+        _toggle_ledger()
+        return
     if key == KEY_F1 and not _map:
         _toggle_details()
         return
@@ -138,6 +147,21 @@ func handle_key(event: InputEventKey) -> void:
                 _choose(_cursor)
 
 
+func _toggle_ledger() -> void:
+    sound.emit(&"select")
+    _ledger_page(not $Notes/Ledger.visible)
+
+
+func _ledger_page(active: bool) -> void:
+    for item in [_page,_ledger,$Notes/Dispatch,$Notes/Help,$Notes/Details,$Notes/Fold]:
+        item.visible = not active
+    $Notes/ToRoute.visible = not active and _state.has("UI_MAP")
+    if active:
+        $Notes/Ledger.display(_state)
+    else:
+        $Notes/Ledger.hide()
+
+
 func _toggle_details() -> void:
     sound.emit(&"select")
     _set_details(not $Notes/Insert.visible)
@@ -154,7 +178,7 @@ func _switch(to_map: bool) -> void:
     _map = to_map
     $Route.visible = _map
     $Notes.visible = not _map
-    $Notes/ToRoute.visible = _state.has("UI_MAP")
+    _ledger_page(false)
     _turn(0)
     $PageMotion.open_page(_map, _state.has("UI_GUIDE"), _pins[_record.zone].get_node("Point"))
 
@@ -353,6 +377,7 @@ func _trace(step: float) -> void:
 
 
 func _record_page() -> void:
+    $Notes/Ledger.summary(_state, $Notes/Dispatch)
     var can_open_badges := not badges_requested.get_connections().is_empty()
     $Notes/Record/ToBadges.visible = can_open_badges
     $Notes/Record/Achievements.visible = not can_open_badges

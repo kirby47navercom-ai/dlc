@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://city/book/Ledger.tscn" id="ledger_scene"]
+
 [ext_resource type="Script" path="res://city/book/page_motion.gd" id="motion"]
 [ext_resource type="Texture2D" path="res://city/book/ripple.svg" id="ripple"]
 [ext_resource type="Script" path="res://city/book/book.gd" id="book"]
@@ -474,9 +476,9 @@ stretch_mode = 5
 [node name="Title" type="Label" parent="Route"]
 mouse_filter = 2
 offset_left = 178
-offset_top = 785
+offset_top = 775
 offset_right = 363
-offset_bottom = 831
+offset_bottom = 822
 text = "전차 노선도"
 theme_override_fonts/font = ExtResource("memo")
 theme_override_font_sizes/font_size = 41
@@ -487,9 +489,9 @@ vertical_alignment = 1
 [node name="Keys" type="Label" parent="Route"]
 mouse_filter = 2
 offset_left = 179
-offset_top = 829
-offset_right = 384
-offset_bottom = 867
+offset_top = 835
+offset_right = 386
+offset_bottom = 872
 text = "A / D   행선지 선택"
 theme_override_fonts/font = ExtResource("folio_body")
 theme_override_font_sizes/font_size = 19
@@ -938,10 +940,10 @@ vertical_alignment = 1
 
 
 [node name="First" type="Button" parent="Notes/Case"]
-offset_left = 0.0
-offset_top = 345.0
-offset_right = 608.0
-offset_bottom = 489.0
+offset_left = 0
+offset_top = 338
+offset_right = 608
+offset_bottom = 482
 mouse_filter = 0
 focus_mode = 0
 mouse_default_cursor_shape = 2
@@ -1063,10 +1065,10 @@ autowrap_mode = 3
 text = "수사 메모"
 
 [node name="Second" type="Button" parent="Notes/Case"]
-offset_left = 0.0
-offset_top = 502.0
-offset_right = 608.0
-offset_bottom = 646.0
+offset_left = 0
+offset_top = 487
+offset_right = 608
+offset_bottom = 631
 mouse_filter = 0
 focus_mode = 0
 mouse_default_cursor_shape = 2
@@ -1188,7 +1190,7 @@ autowrap_mode = 3
 text = "수사 메모"
 
 [node name="Thread" type="Line2D" parent="Notes/Case"]
-points = PackedVector2Array(17, 387, 1, 426, -4, 462, 0, 516, 17, 555)
+points = PackedVector2Array(17, 380, 1, 419, -4, 452, 0, 503, 17, 540)
 width = 3.5
 default_color = Color(0.705, 0.168, 0.093, 1)
 antialiased = true
@@ -1308,10 +1310,10 @@ expand_mode = 1
 rotation = 0.067
 
 [node name="Deduction" type="Label" parent="Notes/Case"]
-offset_left = 737.0
-offset_top = 291.0
-offset_right = 1163.0
-offset_bottom = 338.0
+offset_left = 737
+offset_top = 285
+offset_right = 1163
+offset_bottom = 333
 mouse_filter = 2
 text = "추리 기록"
 theme_override_fonts/font = ExtResource("tag")
@@ -1322,10 +1324,10 @@ vertical_alignment = 1
 
 
 [node name="Connection" type="Label" parent="Notes/Case"]
-offset_left = 735.0
-offset_top = 340.0
-offset_right = 1262.0
-offset_bottom = 449.0
+offset_left = 735
+offset_top = 354
+offset_right = 1262
+offset_bottom = 449
 mouse_filter = 2
 text = "단서 두 개를 골라 연결한다."
 theme_override_fonts/font = ExtResource("memo")
@@ -1571,6 +1573,85 @@ theme_override_colors/font_color = Color(0.38,0.251,0.185,1)
 horizontal_alignment = 0
 vertical_alignment = 1
 
+
+[node name="Dispatch" type="Control" parent="Notes"]
+offset_left = 141
+offset_top = 710
+offset_right = 751
+offset_bottom = 803
+mouse_filter = 2
+rotation = -0.009
+pivot_offset = Vector2(305,47)
+
+[node name="Paper" type="TextureRect" parent="Notes/Dispatch"]
+offset_left = -6
+offset_top = -1
+offset_right = 612
+offset_bottom = 92
+mouse_filter = 2
+texture = ExtResource("scrap")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Next" type="Label" parent="Notes/Dispatch"]
+offset_left = 18
+offset_top = 2
+offset_right = 414
+offset_bottom = 44
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.502, 0.1608, 0.0941, 1)
+theme_override_fonts/font = ExtResource("folio_title")
+theme_override_font_sizes/font_size = 22
+text = "잘린 30초    ·    중앙역 · 주조소"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Jobs" type="Label" parent="Notes/Dispatch"]
+offset_left = 18
+offset_top = 43
+offset_right = 416
+offset_bottom = 78
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.0902, 0.2275, 0.3059, 1)
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 20
+text = "균열 + 제보     우표 2장과 25 XP"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Open" type="Button" parent="Notes/Dispatch"]
+offset_left = 423
+offset_top = 16
+offset_right = 590
+offset_bottom = 70
+mouse_filter = 0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+text = "F2   복원 기록"
+theme_override_styles/normal = SubResource("zero")
+theme_override_styles/hover = SubResource("hover")
+theme_override_styles/pressed = SubResource("hover")
+theme_override_styles/hover_pressed = SubResource("hover")
+theme_override_styles/disabled = SubResource("zero")
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 23
+theme_override_colors/font_color = Color(0.26,0.16,0.08,1)
+theme_override_colors/font_hover_color = Color(0.26,0.16,0.08,1)
+theme_override_colors/font_pressed_color = Color(0.26,0.16,0.08,1)
+
+
+[node name="Link" type="TextureRect" parent="Notes/Dispatch/Open"]
+offset_left = 9
+offset_top = 39
+offset_right = 154
+offset_bottom = 51
+mouse_filter = 2
+texture = ExtResource("underline")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Ledger" parent="Notes" instance=ExtResource("ledger_scene")]
+visible = false
 
 [node name="Help" type="Label" parent="Notes"]
 offset_left = 110.0

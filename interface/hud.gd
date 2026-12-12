@@ -28,14 +28,11 @@ var _body := ""
 var detect_lies := false
 var expressive := false
 const OWL = preload("res://art/slices/owl.tres")
-const FACES = {
-    "마르코": [preload("res://art/city/bust1.tres"), preload("res://art/city/face1.tres")],
-    "그레타": [preload("res://art/city/bust2.tres"), preload("res://art/city/face2.tres")],
-    "클라라": [preload("res://art/city/bust3.tres"), preload("res://art/city/face3.tres")],
-    "레오": [preload("res://art/city/bust4.tres"), preload("res://art/city/face4.tres")],
-    "토비": [preload("res://art/city/bust5.tres"), preload("res://art/city/face5.tres")],
-    "베르너": [preload("res://art/city/bust6.tres"), preload("res://art/city/face6.tres")]
-}
+## 주민마다 기본 자세와 표정이 있는 자세의 흉상 영역을 따로 조정한다.
+@export var FACES: Dictionary
+@export var wide_poses: Array[Texture2D]
+@export var soft_edges: ShaderMaterial
+var _soft_frames: Dictionary[Texture2D, Material] = {}
 var _timer: Tween
 var _focus: Tween
 var _lines := PackedStringArray()
@@ -45,9 +42,16 @@ func _ready() -> void:
     for panel_node in [talk, notice, prompt, card]:
         _styles[panel_node] = panel_node.get_theme_stylebox("panel")
     for label in [$Screen/Card/Body, $Screen/Card/Title, $Screen/Card/Item,
-            $Screen/Talk/Speaker, $Screen/Talk/Body, $Screen/Talk/Owl]:
+            $Screen/Talk/Speaker, $Screen/Talk/Body, $Screen/Talk/Guest]:
         _original[label] = label.get_rect()
     _portraits = $Screen/Card/Item.material
+    for pose in wide_poses:
+        if pose is AtlasTexture:
+            var crop := pose as AtlasTexture
+            var span := Vector2(crop.region.position.x, crop.region.end.x) / crop.atlas.get_width()
+            var edge := soft_edges.duplicate() as ShaderMaterial
+            edge.set_shader_parameter("span", span)
+            _soft_frames[pose] = edge
     clear()
 
 
@@ -86,19 +90,50 @@ func _speech() -> void:
     var owl := _speaker == "부엉이"
     var guest := FACES.has(_speaker)
     var alert := _lie and (_has("UI_BOARD") if _growth else detect_lies)
-    $Screen/Talk/Owl.texture = FACES[_speaker][int(expressive)] if guest else OWL
-    $Screen/Talk/Owl.visible = _decorated and (owl or guest)
+    $Screen/Talk/Owl.visible = _decorated and owl
+    $Screen/Talk/Guest.visible = _decorated and guest
+    if guest:
+        $Screen/Talk/Guest.texture = FACES[_speaker][int(expressive)]
+        $Screen/Talk/Guest.material = _soft_frames.get($Screen/Talk/Guest.texture, _portraits)
     $Screen/Talk/Detective.visible = _decorated and not (owl or guest)
     $Screen/Talk/Speaker.text = "태엽 부엉이" if owl else _speaker
     var body := $Screen/Talk/Body
     body.material = null if _decorated or alert else graphite
-    body.text = "[color=#ff8983][u]" + _spoken + "[/u][/color]" if alert else _spoken
+    var phrasing := _dialogue_lines(body, _spoken)
+    body.text = "[color=#ff8983][u]" + phrasing + "[/u][/color]" if alert else phrasing
+
+
+# Korean autowrap may leave only a syllable or punctuation on line two.
+# Prefer a sentence break, then the most balanced space that fits both lines.
+func _dialogue_lines(body: RichTextLabel, words: String) -> String:
+    var font := body.get_theme_font("normal_font")
+    var size := body.get_theme_font_size("normal_font_size")
+    var room := body.size.x - 5.0
+    if font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x <= room:
+        return words
+    var best := INF
+    var split := -1
+    for i in range(1, words.length()-1):
+        if words[i] != " ":
+            continue
+        var left := font.get_string_size(words.left(i), HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+        var right := font.get_string_size(words.substr(i+1), HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+        if maxf(left, right) > room:
+            continue
+        var weight := absf(left - right)
+        if words[i-1] in [".", "?", "!"]:
+            weight *= 0.5
+        if weight < best:
+            split = i
+            best = weight
+    return words if split < 0 else words.left(split) + "\n" + words.substr(split+1)
 
 
 func _paper() -> void:
     var reading := _bag and _has("UI_LENS")
     var image := $Screen/Card/Item
     image.visible = (_decorated or reading) and image.texture != null
+    $Screen/Card/PortraitBase.visible = image.visible and "심문" in $Screen/Card/Category.text
     _room($Screen/Card/Title, image.visible)
     _room($Screen/Card/Body, image.visible)
     var highlight := reading and _has("ACH_READ")
@@ -109,7 +144,7 @@ func _paper() -> void:
                 note = note.replace(term, "[color=#ffdb75][b]" + term + "[/b][/color]")
     $Screen/Card/Body.material = null if _decorated or highlight else graphite
     $Screen/Card/Body.text = note
-    image.material = lens if reading else _portraits
+    image.material = lens if reading else _soft_frames.get(image.texture, _portraits)
     if reading and image.texture:
         var region := Rect2(0, 0, 1, 1)
         if image.texture is AtlasTexture:
@@ -149,7 +184,7 @@ func clear() -> void:
     for effect in [_sweep, _cut, _unfold]:
         if effect:
             effect.kill()
-    for control in [$Screen/Card/Item, $Screen/Talk/Owl]:
+    for control in [$Screen/Card/Item, $Screen/Talk/Guest]:
         control.position = _original[control].position
     _bag = false
     ring.scale = Vector2.ONE
@@ -207,9 +242,9 @@ func advance() -> bool:
     _speech()
     if _cut:
         _cut.kill()
-    $Screen/Talk/Owl.position = _original[$Screen/Talk/Owl].position
+    $Screen/Talk/Guest.position = _original[$Screen/Talk/Guest].position
     if FACES.has(_speaker) and _decorated and _has("SYS_INTER"):
-        _slide_in($Screen/Talk/Owl)
+        _slide_in($Screen/Talk/Guest)
     talk.get_node("Next").text = "E   계속   ›" if _lines.size() else "E   닫기   ›"
     talk.show()
     if _focus:

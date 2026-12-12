@@ -18,6 +18,8 @@
 [ext_resource type="PackedScene" path="res://actors/detective.tscn" id="Detective"]
 [ext_resource type="Material" path="res://art/cutout.tres" id="cut"]
 [ext_resource type="Texture2D" path="res://art/slices/owl.tres" id="owl"]
+[ext_resource type="PackedScene" path="res://actors/companion.tscn" id="companion"]
+[ext_resource type="Material" path="res://art/field_ink.tres" id="field_ink"]
 [ext_resource type="Texture2D" path="res://art/shine.tres" id="glow"]
 [ext_resource type="Texture2D" path="res://art/city/person5.tres" id="echo"]
 [ext_resource type="Texture2D" path="res://art/city/paper.tres" id="news"]
@@ -64,12 +66,8 @@ default_color = Color(1, 0.86, 0.43, 1)
 points = PackedVector2Array(0, 0, 0, 300)
 z_index = 3
 
-[node name="Owl" type="Sprite2D" parent="." ]
+[node name="Owl" parent="." instance=ExtResource("companion")]
 position = Vector2(416, 588)
-scale = Vector2(0.244, 0.244)
-material = ExtResource("cut")
-texture = ExtResource("owl")
-z_index = 5
 
 [node name="Gold" type="Sprite2D" parent="Owl" ]
 visible = false
@@ -94,9 +92,11 @@ scale_amount_max = 0.23
 [node name="Echo" type="Sprite2D" parent="." ]
 visible = false
 texture = ExtResource("echo")
-material = ExtResource("cut")
-position = Vector2(810, 685)
-scale = Vector2(0.36,0.36)
+texture_filter = 4
+material = ExtResource("field_ink")
+position = Vector2(810, 772)
+offset = Vector2(0, -245)
+scale = Vector2(0.339468, 0.339468)
 modulate = Color(0.62, 1, 1, 0.73)
 z_index = 2
 

@@ -1,5 +1,6 @@
 shader_type canvas_item;
 render_mode unshaded;
+#include "res://art/field_ink.gdshaderinc"
 
 uniform float size_px = 0.282;
 uniform float swing = 0.0;
@@ -27,6 +28,7 @@ void fragment() {
         uv += TEXTURE_PIXEL_SIZE / size_px * vec2(swing * (tail + hem * .4), lift * (tail * .72 + hem * .22));
     }
     vec4 tex = texture(TEXTURE, uv);
+    if (!owl) { tex.rgb = field_palette(tex.rgb); }
     if (!print) {
         float luma = dot(tex.rgb, vec3(.2126,.7152,.0722));
         tex.rgb = mix(vec3(luma), tex.rgb, 0.55);

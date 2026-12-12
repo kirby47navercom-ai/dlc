@@ -3,86 +3,102 @@
 [ext_resource type="Texture2D" path="res://growth/world/visitors.png" id="visitors"]
 [ext_resource type="Texture2D" path="res://growth/world/locals.png" id="locals"]
 [ext_resource type="Texture2D" path="res://art/shadow.tres" id="shadow"]
-[ext_resource type="Material" path="res://art/cutout.tres" id="ink"]
+[ext_resource type="Material" path="res://art/field_ink.tres" id="ink"]
 
 [sub_resource type="AtlasTexture" id="Courier0"]
 atlas = ExtResource("visitors")
-region = Rect2(41, 0, 424, 438)
+region = Rect2(42, 0, 416, 432)
+margin = Rect2(0, 12, 0, 12)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Courier1"]
 atlas = ExtResource("visitors")
-region = Rect2(473, 0, 424, 438)
+region = Rect2(475, 0, 416, 436)
+margin = Rect2(0, 8, 0, 8)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Courier2"]
 atlas = ExtResource("visitors")
-region = Rect2(899, 0, 424, 438)
+region = Rect2(903, 0, 416, 432)
+margin = Rect2(0, 12, 0, 12)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Courier3"]
 atlas = ExtResource("visitors")
-region = Rect2(1327, 0, 424, 438)
+region = Rect2(1332, 0, 416, 435)
+margin = Rect2(0, 9, 0, 9)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Guest0"]
 atlas = ExtResource("visitors")
-region = Rect2(41, 441, 424, 438)
+region = Rect2(32, 440, 416, 441)
+margin = Rect2(0, 3, 0, 3)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Guest1"]
 atlas = ExtResource("visitors")
-region = Rect2(473, 441, 424, 438)
+region = Rect2(468, 440, 416, 443)
+margin = Rect2(0, 1, 0, 1)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Guest2"]
 atlas = ExtResource("visitors")
-region = Rect2(899, 441, 424, 438)
+region = Rect2(898, 440, 416, 441)
+margin = Rect2(0, 3, 0, 3)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Guest3"]
 atlas = ExtResource("visitors")
-region = Rect2(1327, 441, 424, 438)
+region = Rect2(1332, 440, 416, 443)
+margin = Rect2(0, 1, 0, 1)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Baker0"]
 atlas = ExtResource("locals")
-region = Rect2(27, 0, 424, 438)
+region = Rect2(43, 0, 416, 432)
+margin = Rect2(0, 12, 0, 12)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Baker1"]
 atlas = ExtResource("locals")
-region = Rect2(457, 0, 424, 438)
+region = Rect2(470, 0, 416, 434)
+margin = Rect2(0, 10, 0, 10)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Baker2"]
 atlas = ExtResource("locals")
-region = Rect2(889, 0, 424, 438)
+region = Rect2(900, 0, 416, 432)
+margin = Rect2(0, 12, 0, 12)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Baker3"]
 atlas = ExtResource("locals")
-region = Rect2(1318, 0, 424, 438)
+region = Rect2(1336, 0, 416, 434)
+margin = Rect2(0, 10, 0, 10)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Maker0"]
 atlas = ExtResource("locals")
-region = Rect2(27, 441, 424, 438)
+region = Rect2(33, 440, 416, 438)
+margin = Rect2(0, 6, 0, 6)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Maker1"]
 atlas = ExtResource("locals")
-region = Rect2(457, 441, 424, 438)
+region = Rect2(457, 440, 416, 438)
+margin = Rect2(0, 6, 0, 6)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Maker2"]
 atlas = ExtResource("locals")
-region = Rect2(889, 441, 424, 438)
+region = Rect2(897, 440, 416, 437)
+margin = Rect2(0, 7, 0, 7)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Maker3"]
 atlas = ExtResource("locals")
-region = Rect2(1318, 441, 424, 438)
+region = Rect2(1319, 440, 416, 438)
+margin = Rect2(0, 6, 0, 6)
 filter_clip = true
 
 [sub_resource type="SpriteFrames" id="Pedestrians"]
@@ -129,17 +145,16 @@ animations = [{
 }]
 
 [node name="Walker" type="Node2D"]
-modulate = Color(0.95, 0.95, 0.97, 0.96)
 
 [node name="Shade" type="Sprite2D" parent="."]
 texture = ExtResource("shadow")
-scale = Vector2(0.51, 0.085)
+scale = Vector2(0.59, 0.125)
 
 [node name="Walker" type="AnimatedSprite2D" parent="."]
 material = ExtResource("ink")
 texture_filter = 4
-position = Vector2(0, -67)
-scale = Vector2(0.31, 0.31)
+offset = Vector2(0, -222)
+scale = Vector2(0.394, 0.394)
 sprite_frames = SubResource("Pedestrians")
 animation = &"Courier"
 autoplay = "Courier"

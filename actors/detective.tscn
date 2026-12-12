@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://actors/detective.gd" id="1_body"]
-[ext_resource type="Material" path="res://art/cutout.tres" id="2_clear"]
+[ext_resource type="Material" path="res://art/field_ink.tres" id="2_clear"]
 [ext_resource type="Texture2D" path="res://art/sd/detective/idle.png" id="idle"]
 [ext_resource type="Texture2D" path="res://art/sd/detective/walk.png" id="walk"]
 [ext_resource type="Texture2D" path="res://art/sd/detective/run.png" id="run"]
@@ -250,7 +250,7 @@ offset = Vector2(-320, -490)
 visible = false
 material = ExtResource("2_clear")
 texture_filter = 4
-scale = Vector2(0.275, 0.275)
+scale = Vector2(0.282, 0.282)
 sprite_frames = SubResource("pose_frames")
 animation = &"up"
 centered = false

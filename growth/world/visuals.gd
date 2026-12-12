@@ -7,6 +7,11 @@ extends Node2D
 @export var rail_speed := 176.0
 @export var rail_interval := 24.0
 @export var pass_speed := 96.0
+@export_range(60, 240) var dialogue_space := 148.0
+## 구역마다 행인의 배치는 달라져도 같은 사람의 키는 유지한다.
+@export var walker_scale: Dictionary[StringName, float] = {
+    &"Courier": 1.0, &"Guest": 1.0, &"Baker": 0.975, &"Maker": 1.018
+}
 @export_group("우체국부터 의회 탑까지")
 @export var shadows := PackedColorArray([
     Color("527fb1"), Color("5e91c1"), Color("96578a"), Color("579492"),
@@ -81,11 +86,7 @@ func bind(game: Node, state, zone: int) -> void:
     $Voices.hide()
     _grade.set_shader_parameter("shadow", shadows[_index])
     _grade.set_shader_parameter("sunlight", sunlight[_index])
-    for person in $Crowd.get_children():
-        var slot: int = (person.get_index() + _index) % CAST.size()
-        var gait := person.get_node("Walker") as AnimatedSprite2D
-        gait.play(CAST[slot])
-        gait.flip_h = (slot < 2) == (person.get_index() % 2 == 1)
+    _dress_walkers(_index)
     for ghost in $Wake.get_children():
         ghost.modulate.a = 0.0
         ghost.hide()
@@ -94,6 +95,16 @@ func bind(game: Node, state, zone: int) -> void:
     show()
     set_process(true)
     refresh()
+
+
+func _dress_walkers(index: int) -> void:
+    for person in $Crowd.get_children():
+        var slot: int = (person.get_index() + index) % CAST.size()
+        var gait := person.get_node("Walker") as AnimatedSprite2D
+        person.scale = Vector2.ONE * float(walker_scale.get(CAST[slot], 1.0))
+        person.modulate.a = 1.0
+        gait.play(CAST[slot])
+        gait.flip_h = (slot < 2) == (person.get_index() % 2 == 1)
 
 
 func refresh() -> void:
@@ -273,6 +284,8 @@ func _town(delta: float) -> void:
     var point: Vector2 = _hero.global_position
     if $Crowd.visible:
         # At 1× half the walkers are off stage. Shorten the interval, not the stride.
+        var dialogue: bool = _game.mode == _game.Mode.TALK
+        var subject: Node2D = _game.points.get_node("NPC") if dialogue and _zone >= 0 else null
         var route := _width + 240.0
         var period := route * 2.0 / _strength
         _distance = fmod(_distance + delta * pass_speed, period)
@@ -285,7 +298,15 @@ func _town(delta: float) -> void:
             var x := travelled - 120.0
             person.position.x = x if i % 2 == 0 else _width - x
             var distance := point.distance_to(person.global_position)
-            if distance < best:
+            # Leave a clear silhouette around the speakers without rescaling the crowd.
+            var opacity := 1.0
+            if dialogue:
+                var gap := distance
+                if subject and subject.visible:
+                    gap = minf(gap, subject.global_position.distance_to(person.global_position))
+                opacity = smoothstep(dialogue_space, dialogue_space + 90.0, gap)
+            person.modulate.a = move_toward(person.modulate.a, opacity, delta * 5.0)
+            if distance < best and person.modulate.a >= 0.85:
                 best = distance
                 speaker = person
     if $Lectern.visible and point.distance_to($Lectern.global_position) < 181:

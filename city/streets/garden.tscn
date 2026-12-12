@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Material" path="res://art/cutout.tres" id="cut"]
+[ext_resource type="Material" path="res://art/field_ink.tres" id="field_ink"]
 [ext_resource type="Material" path="res://art/city/ink.tres" id="ink"]
 [ext_resource type="Texture2D" path="res://art/city/view3.png" id="sky"]
 [ext_resource type="Script" path="res://scenes/sky.gd" id="sky_motion"]
@@ -234,20 +235,22 @@ height = 185.0
 
 [node name="Shade" type="Sprite2D" parent="Points/NPC" ]
 position = Vector2(0, 0)
-scale = Vector2(1.16, 0.18)
+scale = Vector2(0.59, 0.125)
 texture = ExtResource("shadow")
 
 [node name="Icon" type="Sprite2D" parent="Points/NPC" ]
-position = Vector2(0, -91)
-scale = Vector2(0.361, 0.361)
+scale = Vector2(0.352577, 0.352577)
+offset = Vector2(0, -246)
+texture_filter = 4
 texture = ExtResource("person3")
-material = ExtResource("cut")
+material = ExtResource("field_ink")
 
 [node name="Gesture" type="Sprite2D" parent="Points/NPC" ]
-position = Vector2(0, -91)
-scale = Vector2(0.361, 0.361)
+scale = Vector2(0.356994, 0.356994)
+offset = Vector2(0, -248)
+texture_filter = 4
 texture = ExtResource("gesture3")
-material = ExtResource("cut")
+material = ExtResource("field_ink")
 visible = false
 
 [node name="Glint" type="Sprite2D" parent="Points/NPC" ]

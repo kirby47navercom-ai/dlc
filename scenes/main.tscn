@@ -22,7 +22,7 @@
 [ext_resource type="Texture2D" path="res://art/slices/office.tres" id="office"]
 [ext_resource type="Texture2D" path="res://art/slices/pipe.tres" id="pipe"]
 [ext_resource type="Texture2D" path="res://art/slices/desk.tres" id="desk"]
-[ext_resource type="Texture2D" path="res://art/slices/owl.tres" id="owl"]
+[ext_resource type="PackedScene" path="res://actors/companion.tscn" id="companion"]
 [ext_resource type="Texture2D" path="res://art/slices/letter.tres" id="letter"]
 [ext_resource type="Texture2D" path="res://art/slices/ledge.tres" id="ledge"]
 [ext_resource type="Texture2D" path="res://art/slices/cap.tres" id="cap"]
@@ -350,11 +350,8 @@ limit_bottom = 900
 position_smoothing_enabled = true
 position_smoothing_speed = 9.0
 
-[node name="Owl" type="Sprite2D" parent="World"]
+[node name="Owl" parent="World" instance=ExtResource("companion")]
 position = Vector2(672, 542)
-scale = Vector2(0.297, 0.297)
-material = ExtResource("Cut")
-texture = ExtResource("owl")
 z_index = 2
 
 [node name="Glint" type="Sprite2D" parent="World"]

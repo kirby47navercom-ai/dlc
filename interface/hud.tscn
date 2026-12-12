@@ -4,7 +4,9 @@
 [ext_resource type="Script" path="res://interface/hud.gd" id="script"]
 [ext_resource type="PackedScene" path="res://interface/seal.tscn" id="seal"]
 [ext_resource type="Material" path="res://art/cutout.tres" id="clear"]
-[ext_resource type="Texture2D" path="res://art/slices/portrait.tres" id="portrait"]
+[ext_resource type="Texture2D" path="res://art/hero.png" id="hero"]
+[ext_resource type="Texture2D" path="res://art/city/residents.png" id="residents"]
+[ext_resource type="Texture2D" path="res://art/city/speaking.png" id="speaking"]
 [ext_resource type="Texture2D" path="res://art/slices/owl.tres" id="owl"]
 [ext_resource type="Texture2D" path="res://art/slices/stamp.tres" id="stamp"]
 [ext_resource type="Texture2D" path="res://art/slices/plate.tres" id="plate"]
@@ -14,6 +16,78 @@
 [ext_resource type="Texture2D" path="res://art/slices/desk.tres" id="desk"]
 
 [ext_resource type="Shader" path="res://growth/ui/graphite.gdshader" id="gray"]
+
+[sub_resource type="AtlasTexture" id="portrait"]
+atlas = ExtResource("hero")
+region = Rect2(0, 0, 770, 708)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="portrait_0_idle"]
+atlas = ExtResource("residents")
+region = Rect2(148, 0, 225, 211)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="portrait_0_pose"]
+atlas = ExtResource("speaking")
+region = Rect2(136, 6, 249, 233)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="portrait_1_idle"]
+atlas = ExtResource("residents")
+region = Rect2(641, 5, 249, 234)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="portrait_1_pose"]
+atlas = ExtResource("speaking")
+region = Rect2(656, 4, 233, 219)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="portrait_2_idle"]
+atlas = ExtResource("residents")
+region = Rect2(1159, 4, 211, 198)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="portrait_2_pose"]
+atlas = ExtResource("speaking")
+region = Rect2(1152, 6, 219, 206)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="portrait_3_idle"]
+atlas = ExtResource("residents")
+region = Rect2(148, 512, 226, 212)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="portrait_3_pose"]
+atlas = ExtResource("speaking")
+region = Rect2(160, 513, 225, 211)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="portrait_4_idle"]
+atlas = ExtResource("residents")
+region = Rect2(647, 512, 221, 208)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="portrait_4_pose"]
+atlas = ExtResource("speaking")
+region = Rect2(624, 546, 243, 228)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="portrait_5_idle"]
+atlas = ExtResource("residents")
+region = Rect2(1150, 512, 234, 220)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="portrait_5_pose"]
+atlas = ExtResource("speaking")
+region = Rect2(1156, 512, 219, 206)
+filter_clip = true
+
+[sub_resource type="Shader" id="soften"]
+code = "shader_type canvas_item;\nrender_mode unshaded;\n\n// 양팔을 바깥으로 펼친 자세만 그림의 가로 끝을 부드럽게 마감한다.\nuniform vec2 span = vec2(0.0, 1.0);\nuniform float fade : hint_range(0.01, 0.2) = 0.095;\nvarying vec4 tint;\nvoid vertex() {\n    tint = COLOR;\n}\nvoid fragment() {\n    vec4 paint = texture(TEXTURE, UV);\n    float p = (UV.x - span.x) / (span.y - span.x);\n    paint.a = smoothstep(0.34, 0.59, paint.a) * smoothstep(0.006, fade, min(p, 1.0 - p));\n    COLOR = paint * tint;\n}"
+
+[sub_resource type="ShaderMaterial" id="cut_arms"]
+resource_local_to_scene = true
+shader = SubResource("soften")
 
 [sub_resource type="SystemFont" id="bold"]
 font_names = PackedStringArray("Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans CJK KR")
@@ -116,6 +190,16 @@ shadow_offset = Vector2(0, 5)
 [node name="HUD" type="CanvasLayer" ]
 layer = 6
 script = ExtResource("script")
+soft_edges = SubResource("cut_arms")
+wide_poses = Array[Texture2D]([SubResource("portrait_3_pose"), SubResource("portrait_5_pose")])
+FACES = {
+"마르코": [SubResource("portrait_0_idle"), SubResource("portrait_0_pose")],
+"그레타": [SubResource("portrait_1_idle"), SubResource("portrait_1_pose")],
+"클라라": [SubResource("portrait_2_idle"), SubResource("portrait_2_pose")],
+"레오": [SubResource("portrait_3_idle"), SubResource("portrait_3_pose")],
+"토비": [SubResource("portrait_4_idle"), SubResource("portrait_4_pose")],
+"베르너": [SubResource("portrait_5_idle"), SubResource("portrait_5_pose")]
+}
 draft = SubResource("draft")
 graphite = SubResource("gray")
 lens = SubResource("glass")
@@ -183,15 +267,29 @@ theme_override_styles/panel = SubResource("box")
 
 
 [node name="Detective" type="TextureRect" parent="Screen/Talk" ]
-offset_left = -22.0
-offset_top = -91.0
-offset_right = 281.0
+offset_left = 0.0
+offset_top = -86.0
+offset_right = 286.0
 offset_bottom = 177.0
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
-texture = ExtResource("portrait")
+texture = SubResource("portrait")
+texture_filter = 4
 material = ExtResource("clear")
+
+[node name="Guest" type="TextureRect" parent="Screen/Talk"]
+offset_left = 4.0
+offset_top = -86.0
+offset_right = 284.0
+offset_bottom = 177.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = SubResource("portrait_0_idle")
+texture_filter = 4
+material = ExtResource("clear")
+visible = false
 
 [node name="Owl" type="TextureRect" parent="Screen/Talk" ]
 offset_left = 11.0
@@ -202,6 +300,7 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 texture = ExtResource("owl")
+texture_filter = 4
 material = ExtResource("clear")
 visible = false
 
@@ -314,7 +413,17 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 texture = ExtResource("letter")
+texture_filter = 4
 material = ExtResource("clear")
+
+[node name="PortraitBase" type="Panel" parent="Screen/Card"]
+visible = false
+offset_left = 42.0
+offset_top = 290.0
+offset_right = 256.0
+offset_bottom = 292.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("trim")
 
 [node name="Title" type="Label" parent="Screen/Card" ]
 offset_left = 288.0
@@ -448,6 +557,7 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 texture = ExtResource("letter")
+texture_filter = 4
 material = ExtResource("clear")
 
 [node name="Slot3" type="Panel" parent="Screen/Ring" ]

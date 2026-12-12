@@ -1,0 +1,140 @@
+extends SceneTree
+## Measure the drawn figures, not the dimensions of their transparent atlas cells.
+## Use --fixed-fps 60. No campaign state or save files are required.
+const HERO := preload("res://actors/detective.tscn")
+const PROFILE := preload("res://growth/state.gd")
+const STREETS := ["post", "station", "foundry", "garden", "press", "canal", "tower"]
+var failures := 0
+var bounds := {}
+
+
+func _initialize() -> void:
+    run.call_deferred()
+
+
+func check(ok: bool, note: String) -> void:
+    if not ok:
+        failures += 1
+        printerr("FAIL ", note)
+
+
+func ink(texture: AtlasTexture) -> Vector3:
+    if bounds.has(texture):
+        return bounds[texture]
+    var image := texture.atlas.get_image().get_region(texture.region)
+    image.convert(Image.FORMAT_RGBA8)
+    var data := image.get_data()
+    var w := image.get_width()
+    var top := image.get_height()
+    var last := -1
+    for p in range(w * image.get_height()):
+        if data[4*p+3] >= 120:
+            top = mini(top, p / w)
+            last = p / w
+    assert(last >= top)
+    # Average the outside edges of both shoes, ignoring the cuffs.
+    var low := w
+    var high := 0
+    for p in range((last - 28)*w,(last+1)*w):
+        if data[4*p+3] >= 120:
+            low = mini(low,p%w)
+            high = maxi(high,p%w)
+    bounds[texture] = Vector3(last+1-top, last+1, (low+high+1)*0.5)
+    return bounds[texture]
+
+
+func resident(art: Sprite2D, note: String) -> float:
+    var tex := art.texture as AtlasTexture
+    var area := ink(tex)
+    var origin := art.offset + tex.margin.position - tex.get_size() * 0.5
+    var feet := art.position + (origin+Vector2(area.z,area.y))*art.scale
+    check(feet.length() < 0.6, note + " drifting shoes " + str(feet))
+    check(is_equal_approx(art.scale.x,art.scale.y), note + " stretched")
+    var pixels := art.scale.y*area.x
+    check(158 <= pixels and pixels <= 182,note + " unexpected height " + str(pixels))
+    return pixels
+
+
+func cast() -> void:
+    var sizes := {}
+    var station: Node2D
+    for key in STREETS:
+        var street = load("res://city/streets/%s.tscn" % key).instantiate()
+        var npc = street.get_node("Points/NPC")
+        var stance := resident(npc.get_node("Icon"),key)
+        var reply := resident(npc.get_node("Gesture"),key)
+        check(absf(stance-reply) < 0.5,key + " talking pose")
+        check(absf(stance - sizes.get(npc.caption,stance)) < 0.5,key + " second appearance")
+        sizes[npc.caption] = stance
+        if key == "station":
+            station = street
+        else:
+            street.free()
+    for guest in station.get_node("Square").get_children():
+        var copy: Sprite2D = guest.duplicate()
+        copy.position.x = 0
+        var pixels := resident(copy,guest.name)
+        var name_index := int(String(guest.name).right(1))
+        check(absf(pixels - sizes[["그레타","클라라","레오","토비"][name_index-2]]) < 0.5,"crowd " + str(guest.name))
+        copy.free()
+    station.free()
+    var intro := preload("res://scenes/main.tscn").instantiate()
+    var campaign := preload("res://city/campaign.tscn").instantiate()
+    var before: Sprite2D = intro.get_node("World/Owl")
+    var after: Sprite2D = campaign.get_node("Owl")
+    check(before.texture == after.texture and before.scale == after.scale,"companion handoff")
+    var echo: Sprite2D = campaign.get_node("Echo")
+    echo.position = Vector2.ZERO
+    check(absf(resident(echo,"echo") - sizes["토비"]) < 0.5,"echo height")
+    intro.free()
+    campaign.free()
+
+
+func run() -> void:
+    cast()
+    var actor := HERO.instantiate()
+    var floor_node := StaticBody2D.new()
+    var shape := CollisionShape2D.new()
+    shape.shape = WorldBoundaryShape2D.new()
+    floor_node.add_child(shape)
+    root.add_child(floor_node)
+    root.add_child(actor)
+    var model := PROFILE.new()
+    model.unlock_old(["MOV_BASE","ACH_ROOF","MOV_AGILE"])
+    actor.configure(model)
+    var clips := actor.get_node("Art")
+    var frames := {}
+    for pose: AnimatedSprite2D in clips.get_children():
+        var bank := pose.sprite_frames
+        for action in bank.get_animation_names():
+            actor._play(pose,action)
+            for index in bank.get_frame_count(action):
+                var tex := bank.get_frame_texture(action,index) as AtlasTexture
+                var area := ink(tex)
+                var pixels := area.x * pose.scale.y
+                var gap := (area.y + pose.offset.y + tex.margin.position.y)*pose.scale.y
+                if action == &"run" and index in [0,3]:
+                    check(gap < -15 and gap > -27,"running stride")
+                else:
+                    check(absf(gap) < 0.5,"ground contact " + action + str(gap))
+                if action in [&"idle",&"walk"]:
+                    check(absf(pixels-169) < 2,"standing size " + action)
+                check(absf(pose.scale.y-pose.scale.x) < 0.001,"undistorted " + action)
+                frames[tex] = true
+    check(frames.size()==20,"missing hero frames")
+    # A mirrored transform in Godot may have a negative Y scale. A landing tween
+    # that writes scale.y can flip the entire body through zero.
+    for direction in [actor.left_action, actor.right_action]:
+        actor.position = Vector2(0,-430)
+        actor.velocity = Vector2.ZERO
+        Input.action_press(direction)
+        for i in 50:
+            if i == 8:
+                Input.action_release(direction)
+            await physics_frame
+            var art: Transform2D = actor.art.transform
+            check(is_equal_approx(art.x.length(),1) and art.y.is_equal_approx(Vector2.DOWN),"landing distortion")
+            check(signf(art.x.x) == actor.facing,"landing flipped")
+        check(actor.is_on_floor() and absf(actor.position.y) < 1, "never landed")
+    print("Actor scale: 20 detective frames, both landings, 7 districts, square, owl, echo, %d failures" % failures)
+    quit(1 if failures else 0)

@@ -40,7 +40,6 @@ var _agile := false
 var _combo := false
 var _landing := 0.0
 var _still := false
-var _roll: Tween
 
 
 func configure(model) -> void:
@@ -136,10 +135,7 @@ func _physics_process(delta: float) -> void:
     art.skew = (-0.115 * facing if running and _agile and absf(velocity.x)>1 else 0.0)
     if landing_speed > 1130 and is_on_floor() and _model and mobility:
         if _model.has("ACH_ROOF"):
-            if _roll: _roll.kill()
-            _roll = create_tween()
-            _roll.tween_property(art,"scale:y",0.77,0.06)
-            _roll.tween_property(art,"scale:y",1.0,0.14).set_trans(Tween.TRANS_BACK)
+            # Keep the silhouette and facing intact. Use the impact particles for feedback.
             $Dust.restart()
         else:
             _landing = 0.10

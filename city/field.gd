@@ -34,6 +34,9 @@ var _light := Color.TRANSPARENT
 var _wire_used := false
 var _help_wait := 0.0
 var _full := false
+@onready var _courier_texture: Texture2D = $Echo.texture
+@onready var _courier_scale: Vector2 = $Echo.scale
+@onready var _courier_offset: Vector2 = $Echo.offset
 
 
 func has(id: String) -> bool:
@@ -204,16 +207,25 @@ func _replay() -> void:
     if state.has("ACH_GLASS"):
         mark("pin")
         record.save_game()
-    _echo_start = Vector2(hero.position.x - 260, hero.position.y - 92)
+    _echo_start = hero.position - Vector2(260, 0)
     _echo_end = _echo_start + Vector2(670, 0)
-    $Echo.texture = points.get_node("NPC/Gesture").texture
     $Echo.flip_h = true
-    if zone in [1, 2, 4]:
-        $Echo.texture = preload("res://art/city/person5.tres")
-    if zone == 4:
+    if zone in [1, 2]:
+        $Echo.texture = _courier_texture
+        $Echo.offset = _courier_offset
+        $Echo.scale = _courier_scale
+    elif zone == 4:
         _echo_start = points.get_node("b").position + Vector2(-580, 317)
         _echo_end = points.get_node("b").position - Vector2(0, 95)
         $Echo.texture = preload("res://art/slices/capsule.tres")
+        $Echo.offset = Vector2.ZERO
+        $Echo.scale = Vector2(0.36,0.36)
+    else:
+        var pose: Sprite2D = points.get_node("NPC/Gesture")
+        $Echo.texture = pose.texture
+        $Echo.offset = pose.offset
+        $Echo.scale = pose.scale
+    $Echo.position = _echo_start
     $Echo.show()
     music.cue(&"reveal")
     _visuals()
@@ -259,8 +271,8 @@ func _process(delta: float) -> void:
         $Cable.points = PackedVector2Array([start, start.lerp(end,0.5)+Vector2(arc*sin(clock*19),arc),end])
     var npc := points.get_node("NPC")
     var moving: bool = state.has("GFX_03") and not resting
-    var speaking: bool = moving and ((mode == Mode.TALK and hud.talk.get_node("Speaker").text == chapter.speaker)
-            or (mode == Mode.FIELD and absf(npc.position.x - hero.position.x) < 315 and fmod(clock, 3.0) < 1.18))
+    # The alternative drawings are speaking poses. Do not flash between them while idle.
+    var speaking: bool = moving and mode == Mode.TALK and hud.talk.get_node("Speaker").text == chapter.speaker
     npc.get_node("Gesture").visible = speaking
     npc.get_node("Icon").visible = not speaking
     for sprite in [npc.get_node("Gesture"), npc.get_node("Icon")]:

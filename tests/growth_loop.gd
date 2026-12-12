@@ -128,7 +128,7 @@ func argue(correct: bool) -> void:
         await tap()
         check(city.mode == city.Mode.FIELD, "back to field")
     else:
-        check(panel.get_node("Hint").text == question[5], "error hint")
+        check(panel.get_node("Hint").text.replace("\n"," ") == question[5], "error hint")
 
 
 func spawn_station() -> void:

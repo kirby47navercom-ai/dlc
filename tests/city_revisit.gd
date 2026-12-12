@@ -170,7 +170,8 @@ func run() -> void:
     await tap(KEY_TAB)
     await tap()
     await tap()
-    expect(game.get_node("Book/Notes/Case/Connection").text == game.chapter.link, "evidence link")
+    expect(game.story.conclusion(game.record) == 3,"the ending revises the original theory")
+    expect(game.get_node("Book/Notes/Case/Connection").text == game.story.findings[3], "post-office evidence after the ending")
     await snap("journal")
     await tap(KEY_TAB)
     # The old fixture predates the film branch. Earn any shortfall through repeatable patrols.

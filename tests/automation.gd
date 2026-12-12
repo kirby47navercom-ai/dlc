@@ -168,7 +168,10 @@ func sweep() -> void:
     await go(755,false)
     check(field.salvage.catch_left > 2 and Vector2i(s.stamps,s.xp) == before + Vector2i(1,10), "moving pickup")
     check(field.area.mask == 0, "regular rift still there")
-    check(not city.hud.prompt.visible and field.get_node("Visuals/Patch/Catch/Text").text.contains("수거"), "one paired prompt")
+    var pickup := field.get_node("Visuals/Patch/Catch/Text") as HBoxContainer
+    check(not city.hud.prompt.visible and pickup.is_visible_in_tree(), "one paired prompt")
+    check(pickup.get_node("Caps/First").keycode() == KEY_E and not pickup.get_node("Caps/Second").visible, "one E keycap")
+    check(pickup.get_node("Caption").text == "수거 + 급송 ×2", "paired pickup caption")
     await snap("rush")
     # Gold doubles the manual 3 stamps, never the owl's two 1-stamp grants.
     var manual := 6 if int(field.area.gold) & 1 else 3
@@ -188,6 +191,7 @@ func sweep() -> void:
     # Leave the pocket watch first. A tap there also starts the investigation.
     await go(edge + 250, false)
     check(city._nearest() == null and field.salvage.catch_left > 0, "uncontested E input")
+    check(pickup.get_node("Caption").text == "하이파이브 ×2", "return to standalone catch")
     key(KEY_E,true)
     await frames(19)
     key(KEY_E,false)

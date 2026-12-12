@@ -656,5 +656,5 @@ func field_tick(delta: float) -> void:
     if salvage.catch_left > 0:
         if merge_pickup:
             game.hud.prompt.hide()
-        $Visuals/Patch/Catch/Text.text = "E   수거 + 급송 ×2" if merge_pickup else "E   하이파이브  ×2"
+        $Visuals/Patch/Catch/Text.assign("E","수거 + 급송 ×2" if merge_pickup else "하이파이브 ×2")
     _wire_collect = false

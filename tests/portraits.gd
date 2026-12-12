@@ -106,10 +106,37 @@ func check_expressions() -> void:
     check(is_zero_approx(face.rotation) and face.scale == Vector2.ONE, "Interrupted pose returned to baseline")
 
 
+func timed_expressions() -> void:
+    var script := preload("res://case/dialogue.tscn").instantiate()
+    var face := hud.get_node("Screen/Talk/Detective") as TextureRect
+    var timer: Timer = hud.get_node("ExpressionCue")
+    hud.apply_growth(null)
+    hud.say(script.opening)
+    check(face.texture == hud.expressions[0] and not timer.is_stopped(), "Opening begins with calm pose")
+    var text: String = hud.talk.get_node("Body").get_parsed_text()
+    await create_timer(0.71).timeout
+    check(face.texture == hud.expressions[2] and timer.is_stopped(), "Second beat is skeptical")
+    check(text == hud.talk.get_node("Body").get_parsed_text(), "Keep typesetting fixed")
+    hud.say(script.opening)
+    hud.advance()
+    check(timer.is_stopped(), "Cancel on fast forward")
+    await create_timer(0.73).timeout
+    check(face.texture == hud.expressions[1], "No previous timer firing late")
+    hud.say(script.opening)
+    hud.clear()
+    check(timer.is_stopped() and not hud.talk.visible, "Stop on dismissal")
+    hud.apply_growth(preload("res://growth/state.gd").new())
+    hud.say(script.opening)
+    check(timer.is_stopped() and not face.visible, "No post-theft animation")
+    hud.clear()
+    script.free()
+
+
 func run() -> void:
     root.add_child(hud)
     root.add_child(board)
     check_expressions()
+    await timed_expressions()
     state.unlock_old(["UI_GUIDE"])
     var names: Array = ["탐정", "부엉이"] + hud.FACES.keys()
     var measured := {}

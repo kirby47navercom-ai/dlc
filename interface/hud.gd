@@ -31,8 +31,11 @@ var _sweep: Tween
 var _unfold: Tween
 var _speaker := ""
 var _expression := 1
+var _second_pose := 0
 ## 대본의 탐정@1~9 순서와 맞춘다. 태그가 없는 대본과 이전 저장도 그대로 읽는다.
-@export var expressions: Array[Texture2D]
+@export var cast: Resource
+var expressions: Array[Texture2D]:
+    get: return cast.expressions
 var _lie := false
 var _spoken := ""
 var _bag := false
@@ -50,8 +53,10 @@ var detect_lies := false
 var expressive := false
 const OWL = preload("res://art/slices/owl.tres")
 ## 주민마다 기본 자세와 표정이 있는 자세의 흉상 영역을 따로 조정한다.
-@export var FACES: Dictionary
-@export var wide_poses: Array[Texture2D]
+var FACES: Dictionary:
+    get: return cast.guests
+var wide_poses: Array[Texture2D]:
+    get: return cast.wide_poses
 @export var soft_edges: ShaderMaterial
 var _soft_frames: Dictionary[Texture2D, Material] = {}
 var _timer: Tween
@@ -73,6 +78,7 @@ func _ready() -> void:
             var edge := soft_edges.duplicate() as ShaderMaterial
             edge.set_shader_parameter("span", span)
             _soft_frames[pose] = edge
+    $ExpressionCue.timeout.connect(_react_to_line)
     $Screen/Talk/Detective.material = _cutout($Screen/Talk/Detective.texture)
     $Screen/Talk/Owl.material = _cutout($Screen/Talk/Owl.texture)
     clear()
@@ -80,16 +86,7 @@ func _ready() -> void:
 
 func _cutout(pose: Texture2D) -> Material:
     if not _stickers.has(pose):
-        var paper := sticker.duplicate() as ShaderMaterial
-        if pose is AtlasTexture:
-            var atlas := pose as AtlasTexture
-            var rect := atlas.region
-            var size := atlas.atlas.get_size()
-            paper.set_shader_parameter("crop", Vector4(rect.position.x / size.x, rect.position.y / size.y,
-                    rect.size.x / size.x, rect.size.y / size.y))
-        paper.set_shader_parameter("soft", pose in wide_poses)
-        paper.set_shader_parameter("painted", _painted)
-        _stickers[pose] = paper
+        _stickers[pose] = cast.sticker_for(pose, sticker, _painted)
     return _stickers[pose]
 
 
@@ -168,6 +165,24 @@ func _portrait_id() -> int:
     return _expression if _expression in [1, 2, 3, 4, 9] else 1
 
 
+func _change_drawing() -> void:
+    var face: TextureRect = $Screen/Talk/Detective
+    if face.visible and not expressions.is_empty():
+        face.texture = expressions[clampi(_portrait_id() - 1, 0, expressions.size() - 1)]
+        face.material = _cutout(face.texture)
+
+
+func _react_to_line() -> void:
+    if not talk.visible or _speaker != "탐정" or not _decorated or _second_pose <= 0:
+        return
+    var previous := _portrait_id()
+    _expression = _second_pose
+    _second_pose = 0
+    if previous != _portrait_id():
+        _change_drawing()
+        motion.reaction(_portrait_id())
+
+
 func _speech() -> void:
     var owl := _speaker == "부엉이"
     var guest := FACES.has(_speaker)
@@ -179,9 +194,7 @@ func _speech() -> void:
         $Screen/Talk/Guest.material = _cutout($Screen/Talk/Guest.texture)
     var face: TextureRect = $Screen/Talk/Detective
     face.visible = _decorated and not (owl or guest)
-    if face.visible and not expressions.is_empty():
-        face.texture = expressions[clampi(_portrait_id() - 1, 0, expressions.size() - 1)]
-        face.material = _cutout(face.texture)
+    _change_drawing()
     $Screen/Talk/Speaker.text = "태엽 부엉이" if owl else _speaker
     $Screen/Talk/Badge.modulate = name_paints.get(_speaker, name_paints["탐정"])
     var name_ink := INK if _speaker == "탐정" else Color("fffdf2")
@@ -299,6 +312,8 @@ func _input(event: InputEvent) -> void:
 
 
 func clear() -> void:
+    $ExpressionCue.stop()
+    _second_pose = 0
     motion.stop()
     for effect in [_sweep, _unfold, _pick, _chapter_motion, _timer]:
         if effect:
@@ -431,6 +446,8 @@ func say(text: String, _elevated := false) -> void:
 
 
 func advance() -> bool:
+    $ExpressionCue.stop()
+    _second_pose = 0
     if _lines.is_empty():
         talk.hide()
         return false
@@ -443,7 +460,14 @@ func advance() -> bool:
     _speaker = who.get_slice("@", 0)
     _expression = 1
     if _speaker == "탐정" and "@" in who:
-        _expression = clampi(who.get_slice("@", 1).to_int(), 1, maxi(expressions.size(), 1))
+        # 탐정@1>3/650 은 미소로 시작하고 650ms 뒤 의심으로 바꾼다.
+        var beat := who.get_slice("@",1)
+        _expression = clampi(beat.get_slice(">",0).to_int(),1,maxi(expressions.size(),1))
+        if ">" in beat and "/" in beat and _decorated:
+            _second_pose = beat.get_slice(">",1).get_slice("/",0).to_int()
+            var wait := beat.get_slice("/",1).to_int()
+            if _second_pose in range(1,expressions.size()+1) and wait > 0:
+                $ExpressionCue.start(0.001*wait)
     _spoken = line[-1]
     _speech()
     var pose := _portrait_id()

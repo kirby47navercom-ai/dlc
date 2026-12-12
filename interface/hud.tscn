@@ -5,9 +5,9 @@
 [ext_resource type="Script" path="res://interface/hud.gd" id="script"]
 [ext_resource type="PackedScene" path="res://interface/seal.tscn" id="seal"]
 [ext_resource type="Material" path="res://art/cutout.tres" id="clear"]
-[ext_resource type="Texture2D" path="res://art/dialogue/detective_expressions.png" id="expressions"]
-[ext_resource type="Texture2D" path="res://art/city/residents.png" id="residents"]
-[ext_resource type="Texture2D" path="res://art/city/speaking.png" id="speaking"]
+[ext_resource type="Resource" path="res://art/dialogue/cast.tres" id="cast"]
+[ext_resource type="AtlasTexture" path="res://art/dialogue/calm.tres" id="expression1"]
+[ext_resource type="AtlasTexture" path="res://art/dialogue/station.tres" id="portrait_0_idle"]
 [ext_resource type="Texture2D" path="res://art/slices/owl.tres" id="owl"]
 [ext_resource type="Texture2D" path="res://art/slices/plate.tres" id="plate"]
 [ext_resource type="Texture2D" path="res://art/slices/strap.tres" id="strap"]
@@ -43,120 +43,6 @@
 [sub_resource type="ShaderMaterial" id="sticker"]
 resource_local_to_scene = true
 shader = ExtResource("cutout")
-
-[sub_resource type="AtlasTexture" id="expression1"]
-resource_name = "미소"
-atlas = ExtResource("expressions")
-region = Rect2(0, 0, 418, 408)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="expression2"]
-resource_name = "설명"
-atlas = ExtResource("expressions")
-region = Rect2(418, 0, 418, 408)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="expression3"]
-resource_name = "의심"
-atlas = ExtResource("expressions")
-region = Rect2(836, 0, 418, 408)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="expression4"]
-resource_name = "놀람"
-atlas = ExtResource("expressions")
-region = Rect2(0, 418, 418, 407)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="expression5"]
-resource_name = "웃음"
-atlas = ExtResource("expressions")
-region = Rect2(418, 418, 418, 407)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="expression6"]
-resource_name = "윙크"
-atlas = ExtResource("expressions")
-region = Rect2(836, 418, 418, 407)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="expression7"]
-resource_name = "토라짐"
-atlas = ExtResource("expressions")
-region = Rect2(0, 836, 418, 408)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="expression8"]
-resource_name = "울먹임"
-atlas = ExtResource("expressions")
-region = Rect2(418, 836, 418, 407)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="expression9"]
-resource_name = "결의"
-atlas = ExtResource("expressions")
-region = Rect2(836, 836, 418, 408)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="portrait_0_idle"]
-atlas = ExtResource("residents")
-region = Rect2(148, 0, 225, 211)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="portrait_0_pose"]
-atlas = ExtResource("speaking")
-region = Rect2(136, 6, 249, 233)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="portrait_1_idle"]
-atlas = ExtResource("residents")
-region = Rect2(641, 5, 249, 234)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="portrait_1_pose"]
-atlas = ExtResource("speaking")
-region = Rect2(656, 4, 233, 219)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="portrait_2_idle"]
-atlas = ExtResource("residents")
-region = Rect2(1159, 4, 211, 198)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="portrait_2_pose"]
-atlas = ExtResource("speaking")
-region = Rect2(1152, 6, 219, 206)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="portrait_3_idle"]
-atlas = ExtResource("residents")
-region = Rect2(148, 512, 226, 212)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="portrait_3_pose"]
-atlas = ExtResource("speaking")
-region = Rect2(160, 513, 225, 211)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="portrait_4_idle"]
-atlas = ExtResource("residents")
-region = Rect2(647, 512, 221, 208)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="portrait_4_pose"]
-atlas = ExtResource("speaking")
-region = Rect2(624, 546, 243, 228)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="portrait_5_idle"]
-atlas = ExtResource("residents")
-region = Rect2(1150, 512, 234, 220)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="portrait_5_pose"]
-atlas = ExtResource("speaking")
-region = Rect2(1156, 512, 219, 206)
-filter_clip = true
 
 [sub_resource type="Shader" id="soften"]
 code = "shader_type canvas_item;\nrender_mode unshaded;\n\n// 양팔을 바깥으로 펼친 자세만 그림의 가로 끝을 부드럽게 마감한다.\nuniform vec2 span = vec2(0.0, 1.0);\nuniform float fade : hint_range(0.01, 0.2) = 0.095;\nvarying vec4 tint;\nvoid vertex() {\n    tint = COLOR;\n}\nvoid fragment() {\n    vec4 paint = texture(TEXTURE, UV);\n    float p = (UV.x - span.x) / (span.y - span.x);\n    paint.a = smoothstep(0.34, 0.59, paint.a) * smoothstep(0.006, fade, min(p, 1.0 - p));\n    COLOR = paint * tint;\n}"
@@ -236,17 +122,8 @@ height = 240
 layer = 6
 script = ExtResource("script")
 sticker = SubResource("sticker")
-expressions = Array[Texture2D]([SubResource("expression1"), SubResource("expression2"), SubResource("expression3"), SubResource("expression4"), SubResource("expression5"), SubResource("expression6"), SubResource("expression7"), SubResource("expression8"), SubResource("expression9")])
+cast = ExtResource("cast")
 soft_edges = SubResource("cut_arms")
-wide_poses = Array[Texture2D]([SubResource("portrait_3_pose"), SubResource("portrait_5_pose")])
-FACES = {
-"마르코": [SubResource("portrait_0_idle"), SubResource("portrait_0_pose")],
-"그레타": [SubResource("portrait_1_idle"), SubResource("portrait_1_pose")],
-"클라라": [SubResource("portrait_2_idle"), SubResource("portrait_2_pose")],
-"레오": [SubResource("portrait_3_idle"), SubResource("portrait_3_pose")],
-"토비": [SubResource("portrait_4_idle"), SubResource("portrait_4_pose")],
-"베르너": [SubResource("portrait_5_idle"), SubResource("portrait_5_pose")]
-}
 draft = SubResource("draft")
 selected_slot = SubResource("picked")
 graphite = SubResource("gray")
@@ -462,7 +339,7 @@ offset_bottom = 177.0
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
-texture = SubResource("expression1")
+texture = ExtResource("expression1")
 texture_filter = 4
 material = ExtResource("clear")
 
@@ -475,7 +352,7 @@ offset_bottom = 177.0
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
-texture = SubResource("portrait_0_idle")
+texture = ExtResource("portrait_0_idle")
 texture_filter = 4
 material = ExtResource("clear")
 visible = false
@@ -1019,6 +896,9 @@ theme_override_font_sizes/font_size = 21
 text = "A / D   선택        E 떼기   대조        Esc   취소"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="ExpressionCue" type="Timer" parent="."]
+one_shot = true
 
 [node name="PaperMotion" type="Node" parent="."]
 script = ExtResource("motion")

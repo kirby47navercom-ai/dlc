@@ -180,6 +180,12 @@ func run() -> void:
     var game = preload("res://scenes/main.tscn").instantiate()
     game.get_node("Investigation").save_path = file
     root.add_child(game)
+    for i in 2:
+        check(game.hud._speaker == "탐정", "detective opens the investigation")
+        game.world._process(1.0 / 60.0)
+        check(game.world.owl._motion == &"flight" and not game.world.owl._answer_pending, "listen while the detective speaks")
+        check(game.hud.advance(), "opening continues")
+    check(game.hud._speaker == "부엉이", "owl answers the detective")
     for fps in [30, 60, 120]:
         flight(game, fps)
         feathers(game, fps)

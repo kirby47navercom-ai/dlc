@@ -83,6 +83,15 @@ func mail() -> void:
         if i == 1:
             await tap(KEY_F)
             await frames(40)
+            key(KEY_D, true)
+            for tick in 80:
+                if game.hero.position.x >= target.x - 12:
+                    break
+                await physics_frame
+            key(KEY_D, false)
+            await frames(3)
+        print("Express %d in %.2fs (S %ds)" % [i+1, runtime._elapsed, cutoff])
+        check(runtime._elapsed > 0.0 and runtime._elapsed < cutoff - 0.4, "S reachable without clock adjustment")
         check(game.hero.position.distance_to(target) < 106, "reach mail target %d" % i)
         # Advance the actual field timer close to either side of the rank boundary.
         var fast := i != 2
@@ -122,13 +131,13 @@ func pickups() -> void:
         game.record.level = 6
         state.stamps = 0
         runtime.refresh()
-        var rescue: float = runtime.routes.get_child(4).position.x
-        for x in [rescue, rescue + (230 if district == 0 else -230)]:
+        for x in [runtime.routes.get_node("Rescue").position.x, runtime.routes.get_node("Reserve").position.x]:
             await at(x)
             check(runtime.nearest() == 4 and not runtime._story_priority(), "rescue point blocked")
             var prior: int = state.xp
             await tap()
             check(state.xp == prior + 15, "rescue pickup")
+            check(runtime.nearest() != 4, "second rescue needs movement")
         check(not runtime.emergency, "rescue ends when funded")
 
 

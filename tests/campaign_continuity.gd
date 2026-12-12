@@ -7,6 +7,12 @@ var city
 var phase := "post office"
 
 
+func key(code: Key, pressed: bool) -> void:
+    # 여러 물리 틱을 한 프레임에 그릴 때도 누른 순간과 놓은 순간을 구분한다.
+    super.key(code, pressed)
+    Input.flush_buffered_events()
+
+
 func check(ok: bool, note: String) -> void:
     if ok:
         return
@@ -33,18 +39,18 @@ func post_office() -> void:
     await finish_lines()
     await go(930, false)
     await tap(KEY_SPACE)
-    await go(2170)
+    await go(alley_x("Capsule") - 30)
     await frames(36)
     await tap()
     await frames(66)
     await finish_lines()
     check(book.stage == Stage.CENSORED and not actor.mobility, "censorship")
-    for x in [1833, 1222]:
+    for x in [alley_x("Hat") - 3, 1222]:
         await go(x)
         await tap()
         await finish_lines()
     check(book.evidence == 3 and book.stamps == 6, "first budget")
-    await go(3564)
+    await go(alley_x("Bench") - 61)
     await tap()
     await purchase("UI_LENS", [KEY_D, KEY_D, KEY_S])
     await purchase("MOV_BASE", [KEY_A, KEY_A])
@@ -69,14 +75,14 @@ func post_office() -> void:
     check(not "송장 판독" in game.hud.card.get_node("Keys").text, "premature read action advertised")
     await tap()
     check(book.evidence == 7 and game.mode == Mode.FIELD, "early read does not bypass drain")
-    await go(2653)
+    await go(alley_x("Drain") - 2)
     key(KEY_S, true)
     await frames(12)
     await tap()
     key(KEY_S, false)
     await finish_lines()
     check(book.stage == Stage.DETAIL and book.evidence == 15, "prepaid lens")
-    await go(3564)
+    await go(alley_x("Bench") - 61)
     await tap()
     await purchase("UI_RING")
     await purchase("SYS_PRESS", [KEY_A])
@@ -87,18 +93,18 @@ func post_office() -> void:
     await tap()
     await finish_lines()
     check(book.stage == Stage.TRACE and book.stamps == 6, "read after advance purchase")
-    await go(2650)
+    await go(alley_x("Drain") - 5)
     await submit(3)
-    await go(2190)
+    await go(alley_x("Capsule") - 10)
     await submit(2)
-    await go(1840)
+    await go(alley_x("Hat") + 4)
     await submit(0)
     check(book.solved == 7 and book.growth.has("ACH_ZERO"), "flawless first case")
-    await go(3052)
+    await go(alley_x("Lever") + 2)
     await tap()
     await frames(130)
     await finish_lines()
-    await go(4410)
+    await go(alley_x("Gate") - 60)
     await tap()
     await frames(292)
     await finish_lines()
@@ -129,6 +135,10 @@ func dialogue() -> void:
     check(false, "dialogue stalled")
 
 
+func platform_x(id: String) -> float:
+    return city.street.get_node("Paths/" + id).position.x
+
+
 func walk(x: float) -> void:
     check(city.mode == city.Mode.FIELD, "walk")
     var direction := signf(x - actor.position.x)
@@ -136,7 +146,8 @@ func walk(x: float) -> void:
         return
     var code := KEY_D if direction > 0 else KEY_A
     key(code, true)
-    for i in 1350:
+    var steps := ceili(absf(x - actor.position.x) / actor.walk_speed * Engine.physics_ticks_per_second)
+    for i in steps + 95:
         if (x - actor.position.x) * direction <= 3:
             break
         await physics_frame
@@ -208,9 +219,9 @@ func gather() -> void:
         check(city.has("asked"), "question recorded")
     await inspect("a", KEY_Q if city.zone in [3, 6] else KEY_NONE)
     if city.zone == 4:
-        await walk(2220)
+        await walk(platform_x("RoofStart") - 220)
         await leap()
-        await walk(2580)
+        await walk(platform_x("RoofStart") + 140)
         await leap(true)
     await inspect("b", KEY_R if city.zone in [4, 6] else KEY_NONE)
     check(city.has("a") and city.has("b"), "evidence")
@@ -286,9 +297,9 @@ func districts() -> void:
     await exit_at("East", 3)
     phase = "garden"
     await gather()
-    await walk(2350)
+    await walk(platform_x("Step") - 220)
     await leap()
-    await walk(2670)
+    await walk(platform_x("Step") + 100)
     await leap()
     for i in 3:
         for j in i + 1:
@@ -308,7 +319,7 @@ func districts() -> void:
     await gather()
     await inspect("switch0")
     await leap()
-    await walk(2770)
+    await walk(platform_x("Lost1") + 50)
     await leap()
     for i in range(1, 4):
         await inspect("switch%d" % i)
@@ -375,7 +386,7 @@ func play() -> void:
     while Time.get_ticks_msec() < deadline:
         OS.delay_msec(2)
         await process_frame
-    print("PASS keyboard-only campaign, natural exits, 865 XP, 37 stamps")
+    print("PASS keyboard-only campaign, natural exits, 865 XP, 37 stamps in ", Engine.get_physics_frames(), " ticks")
     quit()
 
 

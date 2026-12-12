@@ -24,6 +24,7 @@ var stage := Stage.NORMAL
 var evidence := 0
 var solved := 0
 var resume_x := 0.0
+var original_street := false
 var save_path := "user://postal_case_01.json"
 var stamps: int:
     get: return growth.stamps
@@ -82,11 +83,13 @@ func present(site: int, clue: int) -> bool:
 
 
 func save_at(x: float) -> bool:
-    var data := {"version": Slot.VERSION, "growth":growth.snapshot(), "stage":stage, "evidence":evidence, "solved":solved, "x":x}
+    var data := {"version": Slot.VERSION, "street_layout":2, "growth":growth.snapshot(),
+            "stage":stage, "evidence":evidence, "solved":solved, "x":x}
     if not _slot.save(save_path, data, _decode):
         save_failed.emit()
         return false
     resume_x = x
+    original_street = false
     return true
 
 
@@ -99,6 +102,7 @@ func restore() -> bool:
     evidence = state.evidence
     solved = state.solved
     resume_x = state.x
+    original_street = state.original_street
     return true
 
 
@@ -135,7 +139,8 @@ func _decode(data: Dictionary) -> Dictionary:
             return {}
         if (step >= 2 and not restored.has("MOV_BASE")) or (step >= 3 and not restored.has("UI_LENS")) or (step >= 4 and not restored.has("SYS_PRESS")):
             return {}
-    return {"growth":restored, "stage":step, "evidence":items, "solved":answers, "x":float(data.x)}
+    return {"growth":restored, "stage":step, "evidence":items, "solved":answers,
+            "x":float(data.x), "original_street":data.get("street_layout", 1) == 1}
 
 
 func reset_case() -> bool:
@@ -148,4 +153,5 @@ func reset_case() -> bool:
     evidence = 0
     solved = 0
     resume_x = 0.0
+    original_street = false
     return true

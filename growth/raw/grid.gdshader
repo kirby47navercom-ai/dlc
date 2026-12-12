@@ -2,8 +2,9 @@ shader_type canvas_item;
 render_mode unshaded;
 uniform int grade = 0;
 uniform bool floor_band = false;
+uniform float span = 6600.0;
 void fragment(){
-    vec2 id = UV * vec2(6600.0, floor_band ? 155.0 : 960.0);
+    vec2 id = UV * vec2(span, floor_band ? 155.0 : 960.0);
     vec2 tile = fract(id / 64.0);
     float lines = 1.0 - step(0.185,min(tile.x,tile.y));
     vec3 sky = vec3(0.775 + lines * 0.043);

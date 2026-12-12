@@ -44,6 +44,10 @@ func _ready() -> void:
     hud.insight.finished.connect(_focus_line)
     book.save_failed.connect(hud.save_warning, CONNECT_DEFERRED)
     if book.restore():
+        if book.original_street:
+            book.resume_x = world.from_original_street(book.resume_x)
+            if book.growth.runs.has("offer_x"):
+                book.growth.runs.offer_x = world.from_original_street(book.growth.runs.offer_x)
         world.reset_position(book.resume_x)
         growth.bind(book.growth,-1)
         world.apply_stage()
@@ -496,7 +500,7 @@ func _hint() -> String:
             return "Tab   단서 가방"
         if book.stamps < book.growth.entry(id).cost:
             return "E   균열 수거    ·    %s까지 우표 %d장" % [book.growth.entry(id).title, book.growth.entry(id).cost - book.stamps]
-        return "오른쪽 검수 작업대    ·    다음 조사에 필요한 기능   " + book.growth.entry(id).title
+        return growth.workbench_hint() + "    ·    다음 조사에 필요한 기능   " + book.growth.entry(id).title
     elif book.stage == Stage.CENSORED:
         index = 2 if book.found(Clue.PLATE) else 1
     elif book.stage == Stage.MOBILITY:

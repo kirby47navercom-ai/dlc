@@ -18,6 +18,9 @@ func bind(owner_game: Node, data, index: int) -> void:
     zone = index
     hero = game.hero
     camera = hero.get_node("Follow")
+    for sheet: ColorRect in [$Backdrop, $Grid]:
+        sheet.offset_right = camera.limit_right + 130.0
+        sheet.material.set_shader_parameter(&"span", sheet.size.x)
     _last = hero.position
     _age = 0.0
     active = data != null

@@ -40,7 +40,7 @@ func _ready() -> void:
     hud.save_status(record)
 
 
-func travel(index: int, via_lift := false) -> void:
+func travel(index: int, via_lift := false, on_foot := false) -> void:
     if index < 0 or index > mini(record.level, 6):
         hud.hint("노선 폐쇄    ·    " + goal(), 4.2)
         return
@@ -54,12 +54,16 @@ func travel(index: int, via_lift := false) -> void:
         street.queue_free()
         music.cue(&"travel")
     _last_goal = ""
+    var previous := zone
     zone = index
     record.zone = index
     chapter = story.get_child(index)
     street = districts[index].instantiate()
     $Block.add_child(street)
     points = street.get_node("Points")
+    # 좌우 충돌벽 바깥의 보도 폭은 같다. 구역을 갈 때마다 새 거리에서 계산한다.
+    $Detective/Follow.limit_right = roundi(street.get_node("Street/East").position.x
+            + street.get_node("Street/West").position.x)
     _clockwork.clear()
     for device in get_tree().get_nodes_in_group(&"street_clockwork"):
         if street.is_ancestor_of(device):
@@ -77,6 +81,12 @@ func travel(index: int, via_lift := false) -> void:
         hero.position = points.get_node("Lift").position - Vector2(112, 0)
         if not (state.has("ACH_TRAIN") and state.settings.skip):
             points.get_node("Lift/Icon").play_once(0.7, false, true)
+    elif on_foot and (index < record.level or has("visited")):
+        # 처음에는 거리 입구로, 걸어서 되돌아올 땐 출발지 표지판 옆으로 돌아온다.
+        for sign in points.get_children():
+            if sign.destination == previous and sign.has_node("Arrival"):
+                hero.position = sign.get_node("Arrival").global_position
+                break
     $Detective/Follow.reset_smoothing()
     $Detective/Follow.force_update_scroll()
     owl.position = hero.position + Vector2(-126, -182)
@@ -293,7 +303,7 @@ func _interact() -> void:
         elif id == "Lift" and not (state.has("ACH_TRAIN") and state.settings.skip):
             _ride_lift(spot)
         else:
-            travel(spot.destination, id == "Lift")
+            travel(spot.destination, id == "Lift", true)
         return
     if id == "reverse" and record.level == 7:
         growth.overclock()
@@ -484,7 +494,7 @@ func _need(id: String) -> String:
     var target: Resource = state.entry(id)
     if state.rank() < target.level:
         return "%s   ·   게임 Lv. %d 필요    /    균열과 제보로 경험치 획득" % [target.title,target.level]
-    var help := "균열 수거" if state.stamps < target.cost else "검수 작업대"
+    var help: String = "균열 수거" if state.stamps < target.cost else growth.workbench_hint()
     return "%s   ·   %s    우표 %d장 필요 / 보유 %d장" % [help,target.title,target.cost,state.stamps]
 
 
@@ -600,7 +610,7 @@ func goal() -> String:
         var dest: String = story.get_child(record.level).region
         return ("M   노선도에서 " + dest + " 선택") if state.has("UI_MAP") else ("다음 목적지    ·    " + dest)
     if has("won"):
-        return "오른쪽 검수 작업대    ·    사건 보고"
+        return growth.workbench_hint() + "    ·    사건 보고"
     if not has("npc"):
         return "E   %s에게 말 걸기         Tab   수첩" % chapter.speaker
     if not state.has("SYS_INTER"):

@@ -452,7 +452,9 @@ func _process(delta: float) -> void:
             thermal = false
             _visuals()
     if zone == 4:
-        var gust: bool = fmod(clock, 4.8) < 1.85 and hero.position.x > 2150 and hero.position.x < 4800
+        var gust: bool = (fmod(clock, 4.8) < 1.85
+                and hero.position.x > street.get_node("WindStart").position.x
+                and hero.position.x < street.get_node("WindEnd").position.x)
         hero.wind = -245 if gust else 0
         $Detective/Gazette.amount = 24 if gust else 6
         if gust and not _old_wind and hero.position.y < 620:

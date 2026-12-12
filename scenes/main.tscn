@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" path="res://interface/hud.tscn" id="Hud"]
 [ext_resource type="Script" path="res://case/investigation.gd" id="Book"]
 [ext_resource type="Script" path="res://scenes/sky.gd" id="Backdrop"]
+[ext_resource type="Script" path="res://scenes/reach_guide.gd" id="reach_guide"]
 [ext_resource type="Script" path="res://scenes/point.gd" id="Marker"]
 [ext_resource type="Material" path="res://art/cutout.tres" id="Cut"]
 [ext_resource type="Texture2D" path="res://art/shadow.tres" id="shadow"]
@@ -56,7 +57,7 @@ normal = Vector2(-1, 0)
 size = Vector2(165, 166)
 
 [sub_resource type="RectangleShape2D" id="shelf"]
-size = Vector2(403, 18)
+size = Vector2(730, 18)
 
 [node name="Main" type="Node2D"]
 script = ExtResource("Game")
@@ -82,7 +83,7 @@ script = ExtResource("Backdrop")
 [node name="Daylight" type="ColorRect" parent="World"]
 offset_left = -50.0
 offset_top = -50.0
-offset_right = 4860.0
+offset_right = 5820.0
 offset_bottom = 920.0
 mouse_filter = 2
 color = Color(0.92, 0.976, 1, 0.29)
@@ -111,6 +112,13 @@ material = ExtResource("Cut")
 texture = ExtResource("deck")
 centered = false
 
+[node name="Walkway4" type="Sprite2D" parent="World/Quay"]
+position = Vector2(4799, 377)
+scale = Vector2(0.738, 0.737)
+material = ExtResource("Cut")
+texture = ExtResource("deck")
+centered = false
+
 [node name="PostOffice" type="Sprite2D" parent="World"]
 position = Vector2(313, 377)
 scale = Vector2(1.115, 1.115)
@@ -118,7 +126,7 @@ material = ExtResource("Cut")
 texture = ExtResource("office")
 
 [node name="PneumaticTube" type="Sprite2D" parent="World"]
-position = Vector2(2020, 375)
+position = Vector2(2030, 375)
 scale = Vector2(1.16, 1.16)
 material = ExtResource("Cut")
 texture = ExtResource("pipe")
@@ -148,10 +156,11 @@ position = Vector2(55, 0)
 shape = SubResource("left")
 
 [node name="Right" type="CollisionShape2D" parent="World/Street"]
-position = Vector2(4745, 0)
+position = Vector2(5705, 0)
 shape = SubResource("right")
 
 [node name="Spots" type="Node2D" parent="World"]
+script = ExtResource("reach_guide")
 position = Vector2(0, 0)
 
 [node name="Awning" type="Node2D" parent="World/Spots"]
@@ -162,19 +171,19 @@ prompt_height = 137.0
 
 [node name="Pier" parent="World/Spots/Awning" instance=ExtResource("Pier")]
 z_index = 0
-position = Vector2(166, 38)
+position = Vector2(455, 38)
 scale = Vector2(0.505, 0.777)
 
 [node name="Canopy" type="Sprite2D" parent="World/Spots/Awning"]
-position = Vector2(0, 89)
-scale = Vector2(1, 1)
+position = Vector2(148, 89)
+scale = Vector2(1.763, 1)
 material = ExtResource("Cut")
 texture = ExtResource("ledge")
 
 [node name="Platform" type="StaticBody2D" parent="World/Spots/Awning"]
 
 [node name="Top" type="CollisionShape2D" parent="World/Spots/Awning/Platform"]
-position = Vector2(0, 9)
+position = Vector2(148, 9)
 shape = SubResource("shelf")
 one_way_collision = true
 
@@ -215,7 +224,7 @@ duration = 0.57
 position = Vector2(849, 772)
 
 [node name="Hat" type="Node2D" parent="World/Spots"]
-position = Vector2(1836, 772)
+position = Vector2(1810, 772)
 script = ExtResource("Marker")
 reach = 151.0
 prompt_height = 488.0
@@ -254,7 +263,7 @@ visible = false
 rotation = 0.683
 
 [node name="Capsule" type="Node2D" parent="World/Spots"]
-position = Vector2(2200, 772)
+position = Vector2(2250, 772)
 script = ExtResource("Marker")
 reach = 157.0
 prompt_height = 520.0
@@ -285,7 +294,7 @@ visible = false
 rotation = 0.46
 
 [node name="Drain" type="Node2D" parent="World/Spots"]
-position = Vector2(2655, 772)
+position = Vector2(2840, 772)
 script = ExtResource("Marker")
 reach = 166.0
 prompt_height = 332.0
@@ -305,7 +314,7 @@ visible = false
 rotation = 0.22
 
 [node name="Lever" type="Node2D" parent="World/Spots"]
-position = Vector2(3050, 772)
+position = Vector2(3480, 772)
 script = ExtResource("Marker")
 reach = 142.0
 prompt_height = 332.0
@@ -335,7 +344,7 @@ script = ExtResource("grip")
 frame = 7
 
 [node name="Bench" type="Node2D" parent="World/Spots"]
-position = Vector2(3625, 772)
+position = Vector2(4510, 772)
 script = ExtResource("Marker")
 reach = 228.0
 prompt_height = 401.0
@@ -352,7 +361,7 @@ material = ExtResource("Cut")
 texture = ExtResource("desk")
 
 [node name="Gate" type="Node2D" parent="World/Spots"]
-position = Vector2(4470, 772)
+position = Vector2(5400, 772)
 script = ExtResource("Marker")
 reach = 213.0
 prompt_height = 362.0
@@ -365,7 +374,7 @@ scale = Vector2(1.045, 1.045)
 position = Vector2(0, 0)
 
 [node name="GateKey" type="Sprite2D" parent="World/Pickups"]
-position = Vector2(2180, 733)
+position = Vector2(2230, 733)
 scale = Vector2(0.676017, 0.676017)
 texture = ExtResource("key")
 hframes = 6
@@ -384,7 +393,7 @@ position = Vector2(811, 772)
 position = Vector2(0, -322)
 limit_left = 0
 limit_top = 0
-limit_right = 4800
+limit_right = 5760
 limit_bottom = 900
 position_smoothing_enabled = true
 position_smoothing_speed = 9.0

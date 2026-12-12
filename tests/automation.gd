@@ -50,12 +50,12 @@ func alley() -> void:
     await finish_lines()
     await go(930,false)
     await tap(KEY_SPACE)
-    await go(2170)
+    await go(alley_x("Capsule") - 30)
     await frames(36)
     await tap()
     await frames(66)
     await finish_lines()
-    for x in [1833,1222]:
+    for x in [alley_x("Hat") - 3, 1222]:
         await go(x)
         await tap()
         await finish_lines()
@@ -83,16 +83,18 @@ func alley() -> void:
     check(game.mode == Mode.FIELD and not game.growth.near_offer(), "no second offer on reload")
     var field = game.growth
     var shard = field.get_node("Salvage/Shard")
-    for x in [1425,2830]:
+    var first: float = field.routes.get_node("First").position.x
+    var second: float = field.routes.get_node("Second").position.x
+    for x in [first,second]:
         await go(x,false)
         await tap()
     check(field.area.mask == 3 and not field.emergency, "clear ground")
     field.field_tick(25)
     check(not shard.visible, "no stationary spawn")
-    await go(3090,false)
+    await go(second + 260,false)
     check(not shard.visible, "below 300px")
-    await go(3170,false)
-    check(shard.visible and shard.position.x == 1425, "farthest site")
+    await go(second + 340,false)
+    check(shard.visible and shard.position.x == first, "farthest site")
     var save: Dictionary = book.growth.snapshot().duplicate(true)
     book.growth.stamps = 0
     field.refresh()
@@ -108,7 +110,7 @@ func alley() -> void:
     check(Vector2i(book.stamps,book.xp) == before + Vector2i(1,8) and not shard.visible, "one shard")
     check(book.growth.runs.shard_cd > 19, "initial delay")
     book.growth.runs.shards = 5
-    await go(1810,false)
+    await go(alley_x("Hat") - 26,false)
     check(not shard.visible, "cooldown independent of walk")
     field.field_tick(20.1)
     await go(shard.position.x,false)
@@ -188,7 +190,7 @@ func sweep() -> void:
     check(field.salvage.catch_left == 0 and s.stamps == after, "outside radius")
     await go(edge + 100, false)
     check(field.salvage.catch_left > 0, "enter radius")
-    # Leave the pocket watch first. A tap there also starts the investigation.
+    # Leave the route board first. A tap there also starts the investigation.
     await go(edge + 250, false)
     check(city._nearest() == null and field.salvage.catch_left > 0, "uncontested E input")
     check(pickup.get_node("Caption").text == "하이파이브 ×2", "return to standalone catch")

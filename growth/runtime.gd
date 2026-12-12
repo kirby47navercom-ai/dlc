@@ -118,6 +118,19 @@ func offer_desk() -> void:
     _grace = offer_delay
 
 
+## 같은 작업대도 승강기나 지름길에서 돌아올 때는 반대편에 있다.
+func workbench_hint() -> String:
+    var desk: Node2D = game.world.spots.get_node("Bench") if zone < 0 else game.points.get_node_or_null("Desk")
+    if desk == null:
+        return "검수 작업대"
+    var feet: Vector2 = game.hero.global_position
+    if (desk.contains(feet) if zone < 0 else desk.near(feet)):
+        return "E   검수 작업대"
+    if absf(desk.global_position.x - feet.x) < desk.reach:
+        return "검수 작업대"
+    return ("A" if feet.x > desk.global_position.x else "D") + "   검수 작업대"
+
+
 func near_offer() -> bool:
     if zone != -1 or not active or state.runs.get("desk_used",false) or not state.runs.has("offer_x"):
         return false
@@ -505,12 +518,12 @@ func collect(i: int) -> void:
     if not $Rifts.visible or not $Rifts.get_child(i).visible:
         return
     if i == 4:
-        # Reposition an emergency fragment so standing still never produces income.
-        var rescue := routes.get_child(4)
-        if not rescue.has_meta("origin"):
-            rescue.set_meta("origin", rescue.position.x)
-        var origin := float(rescue.get_meta("origin"))
-        rescue.position.x = origin if rescue.position.x != origin else origin + (230 if zone <= 0 else -230)
+        # 양쪽 모두 실제 거리 씬에서 비워 둔 자리다. 회수 반경을 키워도 한 자리에서 두 번 닿지 않는다.
+        var rescue := routes.get_node("Rescue") as Marker2D
+        var other := routes.get_node("Reserve") as Marker2D
+        var last := rescue.position
+        rescue.position = other.position
+        other.position = last
     else:
         area.mask = int(area.mask) | (1 << i)
         if (int(area.mask) & _regular_mask()) == _regular_mask():

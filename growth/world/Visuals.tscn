@@ -122,10 +122,10 @@ cloth = SubResource("Cloth")
 visible = true
 
 [node name="Memo" type="Marker2D" parent="Anchors/Post"]
-position = Vector2(2425, 772)
+position = Vector2(3850, 772)
 
 [node name="Outlet" type="Marker2D" parent="Anchors/Post"]
-position = Vector2(2190, 703)
+position = Vector2(2270, 703)
 
 [node name="HighLine" type="Marker2D" parent="Anchors/Post"]
 position = Vector2(0, 365)
@@ -134,10 +134,10 @@ position = Vector2(0, 365)
 visible = false
 
 [node name="Memo" type="Marker2D" parent="Anchors/Terminal"]
-position = Vector2(2020, 772)
+position = Vector2(9640, 772)
 
 [node name="Outlet" type="Marker2D" parent="Anchors/Terminal"]
-position = Vector2(1410, 703)
+position = Vector2(1730, 703)
 
 [node name="HighLine" type="Marker2D" parent="Anchors/Terminal"]
 position = Vector2(0, 558)
@@ -146,10 +146,10 @@ position = Vector2(0, 558)
 visible = false
 
 [node name="Memo" type="Marker2D" parent="Anchors/Foundry"]
-position = Vector2(2760, 772)
+position = Vector2(6930, 772)
 
 [node name="Outlet" type="Marker2D" parent="Anchors/Foundry"]
-position = Vector2(2750, 703)
+position = Vector2(5270, 703)
 
 [node name="HighLine" type="Marker2D" parent="Anchors/Foundry"]
 position = Vector2(0, 378)
@@ -158,10 +158,10 @@ position = Vector2(0, 378)
 visible = false
 
 [node name="Memo" type="Marker2D" parent="Anchors/Garden"]
-position = Vector2(3200, 772)
+position = Vector2(4490, 772)
 
 [node name="Outlet" type="Marker2D" parent="Anchors/Garden"]
-position = Vector2(2310, 703)
+position = Vector2(3860, 703)
 
 [node name="HighLine" type="Marker2D" parent="Anchors/Garden"]
 position = Vector2(0, 305)
@@ -170,10 +170,10 @@ position = Vector2(0, 305)
 visible = false
 
 [node name="Memo" type="Marker2D" parent="Anchors/Press"]
-position = Vector2(3240, 772)
+position = Vector2(3660, 772)
 
 [node name="Outlet" type="Marker2D" parent="Anchors/Press"]
-position = Vector2(1520, 703)
+position = Vector2(2740, 703)
 
 [node name="HighLine" type="Marker2D" parent="Anchors/Press"]
 position = Vector2(0, 342)
@@ -182,10 +182,10 @@ position = Vector2(0, 342)
 visible = false
 
 [node name="Memo" type="Marker2D" parent="Anchors/Canal"]
-position = Vector2(3720, 772)
+position = Vector2(5290, 772)
 
 [node name="Outlet" type="Marker2D" parent="Anchors/Canal"]
-position = Vector2(3340, 703)
+position = Vector2(4990, 703)
 
 [node name="HighLine" type="Marker2D" parent="Anchors/Canal"]
 position = Vector2(0, 300)
@@ -194,10 +194,10 @@ position = Vector2(0, 300)
 visible = false
 
 [node name="Memo" type="Marker2D" parent="Anchors/Tower"]
-position = Vector2(3740, 772)
+position = Vector2(6090, 772)
 
 [node name="Outlet" type="Marker2D" parent="Anchors/Tower"]
-position = Vector2(2090, 703)
+position = Vector2(5180, 703)
 
 [node name="HighLine" type="Marker2D" parent="Anchors/Tower"]
 position = Vector2(0, 373)

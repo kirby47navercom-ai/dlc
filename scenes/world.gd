@@ -45,6 +45,22 @@ func _step(id: String) -> void:
         sound.get_node(id).play()
 
 
+## 과거 저장은 4800px 골목의 X만 갖고 있다. 상자 왼쪽과 두 지점 사이의 진행률을 보존한다.
+func from_original_street(x: float) -> float:
+    var old := 1090.0
+    if x <= old:
+        return x
+    var now := moving_box.x
+    for pair in [[1836.0, $Spots/Hat], [2200.0, $Spots/Capsule], [2655.0, $Spots/Drain],
+            [3050.0, $Spots/Lever], [3625.0, $Spots/Bench], [4470.0, $Spots/Gate], [4745.0, $Street/Right]]:
+        var next: float = pair[1].position.x
+        if x <= pair[0]:
+            return remap(x, old, pair[0], now, next)
+        old = pair[0]
+        now = next
+    return now
+
+
 func reset_position(x: float) -> void:
     hero.position = spawn
     if x > 0:

@@ -37,7 +37,7 @@ func pressure() -> void:
     book.stage = Stage.TRACE
     book.growth.last_badge = ""
     game.growth.bind(book.growth, -1)
-    game.world.reset_position(3050)
+    game.world.reset_position(alley_x("Lever"))
     game.world.apply_stage()
     game._field()
     var press = game.world.pressure
@@ -109,7 +109,7 @@ func pressure() -> void:
     await frames(103)
     check(events == ["latch","vent"] and not grip.visible and actor.art.visible, "accelerated release once")
     await finish_lines()
-    await go(4410)
+    await go(alley_x("Gate") - 60)
     var gate = game.world.get_node("Spots/Gate/Gateway")
     var origin: Vector2 = gate.position
     await tap()

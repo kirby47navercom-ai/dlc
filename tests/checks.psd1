@@ -26,6 +26,7 @@
         'tests/chain_fx'
         'tests/motion_feel'
         'tests/world_art'
+        'tests/street_layout'
         'tests/footwork'
         'tests/scrapbook_resources'
         'tests/companion_motion'
@@ -51,6 +52,7 @@
     motion = @('tests/mirrored_motion','tests/transitions','tests/turning','tests/footwork','tests/motion_feel','tests/insight','tests/mechanisms')
     rendered = @{
         'tests/pixel_layer_test' = 'PASS pixel layer'
+        'tests/street_layout' = '16 rendered ends, 0 failures'
         'tests/field_outline' = 'Field outline failures: 0'
         'tests/field_effects' = '18 rendered frames, 0 failures'
         'tests/graphic_previews' = '14 rendered frames, 0 failures'

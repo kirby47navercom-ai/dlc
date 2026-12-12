@@ -45,11 +45,16 @@ func enter(zone: int) -> void:
     check(game.zone == zone and hero.is_on_floor() and absf(hero.position.y - floor_y) < 1, "spawn")
 
 
+func platform_x(id: String) -> float:
+    return game.street.get_node("Paths/" + id).position.x
+
+
 func walk(x: float) -> void:
     var sign_x := signf(x - hero.position.x)
     var direction := KEY_D if sign_x > 0 else KEY_A
     key(direction, true)
-    for i in 800:
+    var steps := ceili(absf(x - hero.position.x) / hero.walk_speed * Engine.physics_ticks_per_second)
+    for i in steps + 95:
         if (x - hero.position.x) * sign_x <= 0:
             break
         await physics_frame
@@ -125,11 +130,25 @@ func post() -> void:
     print("PASS post office wall jump to safe")
 
 
+func loft(zone: int, first: String, top: String) -> void:
+    await enter(zone)
+    await walk(platform_x(first) - 210)
+    await leap(first)
+    await walk(platform_x(first) + 65)
+    await leap(top)
+    await reach("heat")
+    var marker := game.growth.routes.get_node("Amplifier") as Marker2D
+    await walk(marker.position.x)
+    check(hero.is_on_floor() and hero.position.distance_to(marker.position) < 12 and game._nearest() == null,
+            "separate the rift from the heat clue")
+    print("PASS ", game.street.name, " loft and optional rift")
+
+
 func garden() -> void:
     await enter(3)
-    await walk(2350)
+    await walk(platform_x("Step") - 220)
     await leap("Step")
-    await walk(2670)
+    await walk(platform_x("Step") + 100)
     await leap("Terrace0")
     for i in 3:
         await reach("prism%d" % i)
@@ -138,9 +157,9 @@ func garden() -> void:
 
 func press() -> void:
     await enter(4)
-    await walk(2220)
+    await walk(platform_x("RoofStart") - 220)
     await leap("RoofStart")
-    await walk(2580)
+    await walk(platform_x("RoofStart") + 140)
     await leap("Pipe", true)
     await reach("b")
     for i in 3:
@@ -170,7 +189,7 @@ func canal() -> void:
         game.record.mark(tag)
     await toggle(0)
     await leap("Lost1")
-    await walk(2770)
+    await walk(platform_x("Lost1") + 50)
     await leap("Lost2")
     for i in range(1, 4):
         await toggle(i)
@@ -194,6 +213,8 @@ func run() -> void:
     game.state.migrate_city(6, {}, 0, 50, 600)
     game.apply_growth()
     await post()
+    await loft(1,"TowerStep","TowerLoft")
+    await loft(2,"Step","Loft")
     await garden()
     await press()
     await canal()

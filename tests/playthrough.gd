@@ -73,13 +73,18 @@ func finish_lines() -> void:
     check(false, "dialogue did not close")
 
 
+func alley_x(spot: String) -> float:
+    return game.world.spots.get_node(spot).position.x
+
+
 func go(x: float, sprint := true) -> void:
     var dir := signf(x - actor.position.x)
     var code := KEY_D if dir > 0 else KEY_A
     if sprint:
         key(KEY_SHIFT, true)
     key(code, true)
-    for i in 850:
+    var max_walk := ceili(absf(x - actor.position.x) / actor.stripped_speed * Engine.physics_ticks_per_second)
+    for i in max_walk + 80:
         if (x - actor.position.x) * dir < 4.0:
             break
         await physics_frame
@@ -91,7 +96,7 @@ func go(x: float, sprint := true) -> void:
 
 
 func repair(expected: int) -> void:
-    await go(3564)
+    await go(alley_x("Bench") - 61)
     await tap()
     check(game.mode == Mode.BENCH, "bench")
     await frames(8)
@@ -141,7 +146,7 @@ func play() -> void:
     await tap(KEY_TAB)
     await go(930, false)
     await tap(KEY_SPACE)
-    await go(2170)
+    await go(alley_x("Capsule") - 30)
     await frames(36)
     await snap("station")
     await tap()
@@ -153,7 +158,7 @@ func play() -> void:
     await tap(KEY_SPACE)
     await tap(KEY_TAB)
     check(actor.is_on_floor() and game.mode == Mode.FIELD, "locked jump and bag")
-    await go(1833)
+    await go(alley_x("Hat") - 3)
     await frames(8)
     await snap("censored")
     check(game.growth.get_node("Prototype").rate == 6 and not game.world.get_node("City").visible, "stripped")
@@ -165,7 +170,7 @@ func play() -> void:
     check(book.evidence == 3 and book.xp == 45 and book.stamps == 6, "strap and plate")
     await repair(Stage.MOBILITY)
     print("PASS loss, both clues, mobility")
-    await go(2653)
+    await go(alley_x("Drain") - 2)
     await tap()
     check(book.evidence == 3, "drain needs crouch")
     key(KEY_S, true)
@@ -207,10 +212,10 @@ func play() -> void:
     await finish_lines()
     check(book.stage == Stage.TRACE and book.stamps == 6, "trace")
     print("PASS both jumps, crouch, detail and trace")
-    await go(3050)
+    await go(alley_x("Lever"))
     await tap()
     check(book.stage == Stage.TRACE, "lever before proof")
-    await go(2650)
+    await go(alley_x("Drain") - 5)
     await submit(0)
     check(book.solved == 0, "wrong evidence")
     await submit(3)
@@ -225,19 +230,19 @@ func play() -> void:
     await tap(KEY_ESCAPE)
     await tap()
     check(game.mode == Mode.FIELD and book.solved == 4, "resume after cancelled reset")
-    await go(2190)
+    await go(alley_x("Capsule") - 10)
     await submit(2)
-    await go(1840)
+    await go(alley_x("Hat") + 4)
     await submit(0)
     check(book.solved == 7, "all three proofs")
-    await go(3052)
+    await go(alley_x("Lever") + 2)
     await tap()
     await frames(45)
     await snap("release")
     await frames(85)
     check(book.stage == Stage.RELEASED, "release")
     await finish_lines()
-    await go(4410)
+    await go(alley_x("Gate") - 60)
     await tap()
     await frames(292)
     await snap("train")

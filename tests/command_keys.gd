@@ -65,7 +65,13 @@ func alley_keys() -> void:
     inspect_caps(h.notice,"E A D E")
     check(h.notice.size.x < 1500 and h.notice.get_node("Input").size.x < h.notice.size.x,"hold/switch/release fits")
     await capture("hold")
-    h.hint("배달 S    ·    우표 +6     XP +35")
+    var start: Vector2 = actor.position
+    for step in [[-330,"D"],[0,"E"],[330,"A"]]:
+        actor.position = game.world.spots.get_node("Bench").position + Vector2(step[0],0)
+        h.hint(game.growth.workbench_hint())
+        inspect_caps(h.notice,step[1])
+    actor.position = start
+    h.hint("배달 S    ·    배달 A    ·    우표 +6     XP +35")
     inspect_caps(h.notice,"")
     check(h.notice.get_node("Line").visible,"rank and XP remain text")
     h.nearby("E   조사     F   와이어",Vector2(52,440))

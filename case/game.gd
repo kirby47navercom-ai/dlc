@@ -168,7 +168,7 @@ func _input(event: InputEvent) -> void:
                 choice = wrapi(choice + step, 0, 4)
                 _bag()
             elif accept:
-                if choice == 2 and book.stage == Stage.DETAIL and not book.found(Clue.READ):
+                if _can_read_invoice():
                     _gain(Clue.READ, text.decoded)
                 else:
                     _field(_hint())
@@ -370,18 +370,24 @@ func next_feature() -> String:
     return book.next_feature()
 
 
+func _can_read_invoice() -> bool:
+    return choice == 2 and book.stage == Stage.DETAIL and not book.found(Clue.READ)
+
+
 func _bag() -> void:
     _set_mode(Mode.BAG)
     if book.stage == Stage.NORMAL:
         hud.panel("기송관 우체국     /     단서 가방", "공중에 뜬 배달 모자", text.hints[0], "Tab   닫기", COMPANION)
         return
-    var unread: bool = choice == 2 and not book.found(Clue.READ)
-    var body: String = "검열 자국 아래 글씨가 보이기 시작했어.\n송장을 펴서 화물 기록을 확인해 보자." if unread else text.notes[choice]
+    var body: String = text.notes[choice]
+    if choice == 2 and not book.found(Clue.READ):
+        # A prepaid lens can expose the bag before the second field clue is found.
+        body = "검열 자국 아래 글씨가 보이기 시작했어.\n송장을 펴서 화물 기록을 확인해 보자." if _can_read_invoice() else _hint()
     if not book.found(1 << choice):
         hud.panel("단서 가방", "빈 기록", "아직 발견하지 못했어.", "A / D   넘기기      B   업적      Tab   닫기", COMPANION)
         return
     hud.panel("단서 가방     /     %d  ·  4            우표 %d장    게임 경험치 %d" % [choice + 1, book.stamps, book.xp],
-        text.names[choice], body, "A / D   넘기기         " + ("E   송장 판독         " if unread else "") + "Tab   닫기",
+        text.names[choice], body, "A / D   넘기기         " + ("E   송장 판독         " if _can_read_invoice() else "") + "Tab   닫기",
         ITEMS[choice])
 
 

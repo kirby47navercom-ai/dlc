@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://city/book/page_motion.gd" id="motion"]
+[ext_resource type="Texture2D" path="res://city/book/ripple.svg" id="ripple"]
 [ext_resource type="Script" path="res://city/book/book.gd" id="book"]
 [ext_resource type="Theme" path="res://interface/lettering.tres" id="font"]
 [ext_resource type="Texture2D" path="res://art/city/railmap.png" id="railmap"]
@@ -87,6 +89,7 @@ ink = ExtResource("ink")
 scenery = Array[Texture2D]([ExtResource("view0"), ExtResource("view1"), ExtResource("view2"), ExtResource("view3"), ExtResource("view4"), ExtResource("view5"), ExtResource("view6")])
 
 [node name="Route" type="Control" parent="."]
+pivot_offset = Vector2(800, 450)
 visible = false
 mouse_filter = 2
 offset_right = 1600
@@ -109,6 +112,18 @@ texture_mode = 1
 texture_repeat = 2
 antialiased = true
 visible = false
+
+
+[node name="Signal" type="TextureRect" parent="Route"]
+visible = false
+offset_left = 773.0
+offset_top = 360.0
+offset_right = 893.0
+offset_bottom = 480.0
+mouse_filter = 2
+texture = ExtResource("ripple")
+expand_mode = 1
+pivot_offset = Vector2(60,60)
 
 [node name="Stops" type="Control" parent="Route"]
 mouse_filter = 2
@@ -690,6 +705,7 @@ text = "M   접기"
 
 
 [node name="Notes" type="Control" parent="."]
+pivot_offset = Vector2(800, 450)
 offset_left = 0.0
 offset_top = 0.0
 offset_right = 1600.0
@@ -1232,6 +1248,7 @@ vertical_alignment = 1
 
 
 [node name="Marginalia" type="TextureRect" parent="Notes/Record"]
+pivot_offset = Vector2(147, 273)
 offset_left = 318.0
 offset_top = 1.0
 offset_right = 610.0
@@ -1847,3 +1864,6 @@ theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(1,0.965,0.89,1)
 theme_override_colors/font_hover_color = Color(1,0.965,0.89,1)
 theme_override_colors/font_pressed_color = Color(1,0.965,0.89,1)
+
+[node name="PageMotion" type="Node" parent="."]
+script = ExtResource("motion")

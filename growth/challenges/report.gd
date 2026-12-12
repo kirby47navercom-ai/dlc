@@ -5,6 +5,7 @@ signal completed(success: bool, errors: int)
 signal sound(id: StringName)
 
 enum State {READ, HOLD, CHOOSE, SOLVED}
+const PanelMotion := preload("res://city/machines/panel_motion.gd")
 const INK := Color("285467")
 const WAX := Color("ae3b2e")
 
@@ -12,8 +13,25 @@ const WAX := Color("ae3b2e")
 @export var selected_style: StyleBox
 @export var idle_style: StyleBox
 
+@export_group("제보지와 증거 고리")
+@export_range(0.0, 0.4, 0.01, "suffix:s") var entry_time := 0.14
+@export_range(0.0, 40.0, 1.0, "suffix:px") var entry_lift := 18.0
+@export_range(0.25, 1.0, 0.01) var ring_start := 0.64
+@export_range(0.0, 0.08, 0.01, "suffix:s") var owl_delay := 0.04
+@export_range(0.0, 0.2, 0.01, "suffix:s") var pointer_time := 0.08
+@export_range(0.0, 3.0, 0.1, "suffix:°") var owl_tilt := 1.8
+@export_range(1.2, 5.0, 0.1, "suffix:s") var owl_period := 3.0
+@export_range(0.0, 0.3, 0.01, "suffix:s") var finding_time := 0.12
+@export_range(0, 40, 1, "suffix:px") var finding_slide := 16.0
+
+@onready var _owl_angle: float = $Ring/Partner.rotation
 @onready var _plates := $Ring/Choices.get_children()
 
+var motion_enabled := true
+var _intro := PanelMotion.new()
+var _age := 0.0
+var _turn_age := 0.0
+var _turn_start := 0.0
 var _state := State.READ
 var _elapsed := 0.0
 var _cursor := 0
@@ -51,6 +69,24 @@ func begin(question: PackedStringArray, protect: bool, synergy: bool) -> void:
     $Ring.show()
     $Explanation.hide()
     _refresh()
+    _present()
+
+
+func _present() -> void:
+    _intro.begin(self, entry_time if motion_enabled else 0.0, Tween.TRANS_CUBIC)
+    _intro.reveal($Shade)
+    for paper in [$Folder, $Leaves, $Letter, $Hint, $Footer]:
+        _intro.reveal(paper, Vector2.DOWN * entry_lift)
+    _intro.reveal($Ring, Vector2.ZERO, ring_start)
+    _intro.reveal($Ring/Partner, Vector2.ZERO, 1.0, owl_delay)
+
+
+func stop_motion() -> void:
+    _intro.reset()
+    _age = 0.0
+    _turn_age = 0.0
+    $Ring/Pointer.rotation = 0.0
+    $Ring/Partner.rotation = _owl_angle
 
 
 func _transcribe(words: String) -> String:
@@ -94,11 +130,22 @@ func handle_key(code: Key, pressed: bool) -> void:
         _cursor = wrapi(_cursor + step, 0, 4)
         if _cursor == _excluded:
             _cursor = wrapi(_cursor + step, 0, 4)
-        sound.emit(&"select")
+        _turn_start = $Ring/Pointer.rotation
+        _turn_age = 0.0
         _refresh()
+        if motion_enabled and pointer_time > 0.0:
+            $Ring/Pointer.rotation = _turn_start
+        sound.emit(&"select")
 
 
 func tick(delta: float) -> void:
+    if motion_enabled and _state != State.SOLVED:
+        _age += delta
+        $Ring/Partner.rotation = _owl_angle + deg_to_rad(owl_tilt) * sin(TAU * _age / owl_period)
+        if _state == State.CHOOSE and _turn_age < pointer_time:
+            _turn_age = minf(_turn_age + delta, pointer_time)
+            var t := 1.0 - pow(1.0 - _turn_age / pointer_time, 3.0)
+            $Ring/Pointer.rotation = lerp_angle(_turn_start, _cursor * PI * 0.5, t)
     if _state != State.HOLD:
         return
     _elapsed += delta
@@ -107,6 +154,7 @@ func tick(delta: float) -> void:
     $Ring/Pointer.rotation = TAU * progress
     if _elapsed >= hold_time:
         _state = State.CHOOSE
+        _turn_age = pointer_time
         _refresh()
         sound.emit(&"reveal")
 
@@ -139,6 +187,8 @@ func _submit() -> void:
         _state = State.SOLVED
         $Ring.hide()
         $Explanation.show()
+        _intro.begin(self, finding_time if motion_enabled else 0.0, Tween.TRANS_CUBIC)
+        _intro.reveal($Explanation, Vector2.RIGHT * finding_slide)
         $Explanation/Proof.text = _copy[1]
         $Explanation/Reason.text = _copy[6]
         $Letter/Task.text = "대조 결과"

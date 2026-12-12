@@ -2,7 +2,6 @@ extends CanvasLayer
 
 @export var draft: StyleBoxFlat
 @export var selected_slot: StyleBoxFlat
-@export_range(0.08, 0.6) var unfold_seconds := 0.22
 const INK := Color("422f26")
 const COPPER := Color("843e29")
 const PENCIL := Color("303030")
@@ -14,7 +13,8 @@ const PENCIL := Color("303030")
 }
 var _stickers: Dictionary[Texture2D, ShaderMaterial] = {}
 var _chapter_motion: Tween
-var _arrival: Tween
+var _pick: Tween
+var _choice := -1
 var _is_direction := false
 var _closed_style: StyleBox
 var _prompt_value := ""
@@ -27,7 +27,6 @@ var _painted := true
 var _styles := {}
 var _original := {}
 var _portraits: Material
-var _cut: Tween
 var _sweep: Tween
 var _unfold: Tween
 var _speaker := ""
@@ -36,6 +35,7 @@ var _spoken := ""
 var _bag := false
 var _body := ""
 
+@onready var motion := $PaperMotion
 @onready var screen := $Screen
 @onready var talk := $Screen/Talk
 @onready var card := $Screen/Card
@@ -52,7 +52,6 @@ const OWL = preload("res://art/slices/owl.tres")
 @export var soft_edges: ShaderMaterial
 var _soft_frames: Dictionary[Texture2D, Material] = {}
 var _timer: Tween
-var _focus: Tween
 var _lines := PackedStringArray()
 
 
@@ -97,6 +96,10 @@ func _has(id: String) -> bool:
 
 func apply_growth(state: RefCounted) -> void:
     _growth = state
+    var animate := state == null or _has("UI_GUIDE")
+    if motion.enabled != animate:
+        motion.stop()
+    motion.enabled = animate
     _decorated = state == null or _has("UI_GUIDE") or _has("GFX_03") or _has("SYS_INTER")
     # UI restores the function. Paint, edging and taped portraits return with the art.
     _painted = state == null or _has("GFX_01")
@@ -123,6 +126,7 @@ func apply_growth(state: RefCounted) -> void:
     $Screen/Talk/Wash.visible = expressive
     $Screen/Talk/Tape.visible = _decorated and (state == null or _has("GFX_02"))
     $Screen/Talk/Return.visible = _decorated
+    $Screen/Talk/Arrow.visible = _decorated
     $Screen/Notice/Line.add_theme_color_override("font_color", INK if _decorated else PENCIL)
     $Screen/Prompt/Line.add_theme_color_override("font_color", INK if _decorated else PENCIL)
     $Screen/Talk/Next.add_theme_color_override("font_color", COPPER if _decorated else PENCIL)
@@ -138,11 +142,12 @@ func apply_growth(state: RefCounted) -> void:
     $Screen/Talk/Body.position.y = 60 if _decorated else 44
     $Screen/Talk/Body.size.y = 99 if _decorated else 87
     $Screen/Talk/Next.position = Vector2(1189, 77) if _decorated else Vector2(1116, 58)
-    $Screen/Talk/Next.size.x = 89 if _decorated else 151
+    $Screen/Talk/Next.size.x = 70 if _decorated else 151
     $Screen/Talk/Next.add_theme_font_size_override("font_size", 34 if _decorated else 27)
     _prompt_value = ""
     if talk.visible:
         _speech()
+        motion.speech(false, false, _decorated)
     if card.visible:
         _paper()
 
@@ -168,7 +173,7 @@ func _speech() -> void:
     var name_ink := INK if _speaker == "탐정" else Color("fffdf2")
     $Screen/Talk/Speaker.add_theme_color_override("font_color", name_ink if _decorated else PENCIL)
     var next := "계속" if _lines.size() else "닫기"
-    $Screen/Talk/Next.text = (next + " ›") if _decorated else ("E   " + next)
+    $Screen/Talk/Next.text = next if _decorated else ("E   " + next)
     var body := $Screen/Talk/Body
     body.material = null
     var phrasing := _dialogue_lines(body, _spoken)
@@ -279,27 +284,16 @@ func _input(event: InputEvent) -> void:
             lens.set_shader_parameter("center", center)
 
 
-func _slide_in(control: Control) -> void:
-    if _cut:
-        _cut.kill()
-    var x := control.position.x
-    control.position.x -= 70
-    _cut = create_tween().set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
-    _cut.tween_property(control, "position:x", x, 0.26)
-
-
 func clear() -> void:
-    for effect in [_sweep, _cut, _unfold, _arrival, _chapter_motion, _timer, _focus]:
+    motion.stop()
+    for effect in [_sweep, _unfold, _pick, _chapter_motion, _timer]:
         if effect:
             effect.kill()
-    for control in [$Screen/Card/Item, $Screen/Talk/Guest]:
-        control.position = _original[control].position
+    _choice = -1
     _bag = false
     $Screen/Prompt/Hold.hide()
     _prompt_value = ""
     _is_direction = false
-    card.scale = Vector2.ONE
-    card.modulate = Color.WHITE
     ring.scale = Vector2.ONE
     ring.modulate = Color.WHITE
     for layer in screen.get_children():
@@ -330,11 +324,13 @@ func chapter(number: int, title: String, region: String) -> void:
     fit(heading, 327, 37)
     sheet.show()
     sheet.modulate.a = 1
-    sheet.position.x = -128
+    sheet.position.x = 0
     _chapter_motion = create_tween()
-    _chapter_motion.tween_property(sheet, "position:x", 0, 0.34).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
+    if motion.enabled:
+        _chapter_motion.tween_property(sheet, "position:x", 0, 0.34).from(-128.0).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
     _chapter_motion.tween_interval(2.7)
-    _chapter_motion.tween_property(sheet, "modulate:a", 0, 0.28)
+    if motion.enabled:
+        _chapter_motion.tween_property(sheet, "modulate:a", 0, 0.28)
     _chapter_motion.tween_callback(sheet.hide)
 
 
@@ -359,13 +355,16 @@ func hint(line: String, duration := 2.6, direction := false) -> void:
     var width := clampf(fit(label, 1420, 22) + 65, 182.0, 1510.0)
     label.size.x = width - 52
     notice.size.x = width
-    notice.position = Vector2(roundf((1600.0 - width) * .5), 23)
+    notice.position = Vector2(roundf((1600.0 - width) * .5), 37)
     notice.show()
     notice.modulate.a = 1.0
     _timer = create_tween()
-    _timer.tween_property(notice, "position:y", 37, 0.16).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+    if motion.enabled:
+        _timer.tween_property(notice, "position:y", 37, motion.prompt_time).from(23.0).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+        _timer.parallel().tween_property(notice, "modulate:a", 1.0, motion.prompt_time).from(0.0)
     _timer.tween_interval(duration)
-    _timer.tween_property(notice, "modulate:a", 0.0, 0.23)
+    if motion.enabled:
+        _timer.tween_property(notice, "modulate:a", 0.0, 0.10)
     _timer.tween_callback(notice.hide)
 
 
@@ -424,25 +423,12 @@ func advance() -> bool:
     var line := _lines[0].split("|", true, 1)
     _lines.remove_at(0)
     _lie = line[0].begins_with("!")
+    var previous := _speaker
     _speaker = line[0].trim_prefix("!")
     _spoken = line[-1]
     _speech()
-    if _cut:
-        _cut.kill()
-    $Screen/Talk/Guest.position = _original[$Screen/Talk/Guest].position
-    if FACES.has(_speaker) and _decorated and _has("SYS_INTER"):
-        _slide_in($Screen/Talk/Guest)
-    if not talk.visible:
-        var baseline := 696.0 if _decorated else 752.0
-        talk.position.y = baseline + 19
-        _arrival = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-        _arrival.tween_property(talk,"position:y",baseline,unfold_seconds)
+    motion.speech(not talk.visible, previous != _speaker, _decorated)
     talk.show()
-    if _focus:
-        _focus.kill()
-    talk.modulate.a = 0.62
-    _focus = create_tween()
-    _focus.tween_property(talk, "modulate:a", 1.0, 0.13)
     return true
 
 
@@ -461,12 +447,8 @@ func panel(category: String, title: String, text: String, controls: String, icon
     fit($Screen/Card/Category, 521, 35)
     card.get_node("Item").texture = icon
     _paper()
-    if "심문" in category and _has("SYS_INTER"):
-        _slide_in($Screen/Card/Item)
+    motion.sheet("심문" in category and _has("SYS_INTER"))
     card.show()
-    card.scale = Vector2(.97,.97)
-    _arrival = create_tween().set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
-    _arrival.tween_property(card, "scale", Vector2.ONE, unfold_seconds)
 
 
 func select(index: int, text: String, anchor: Vector2) -> void:
@@ -474,20 +456,33 @@ func select(index: int, text: String, anchor: Vector2) -> void:
     notice.hide()
     $Screen/Shade.show()
     if not ring.visible and _has("UI_RING"):
-        ring.scale = Vector2.ONE * 0.55
+        ring.scale = Vector2.ONE * 0.60
         ring.modulate.a = 0.12
-        _unfold = create_tween().set_parallel()
-        _unfold.tween_property(ring, "scale", Vector2.ONE, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-        _unfold.tween_property(ring, "modulate:a", 1.0, 0.14)
+        _unfold = create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+        _unfold.tween_property(ring, "scale", Vector2.ONE, motion.ring_time)
+        _unfold.tween_property(ring, "modulate:a", 1.0, motion.ring_time)
+        _unfold.tween_property($Screen/Shade, "modulate:a", 1.0, motion.ring_time).from(0.0)
     ring.show()
     ring.position.x = clampf(anchor.x - 220, 98, 1060)
     ring.position.y = clampf(anchor.y - 676, 57, 304)
     ring.get_node("Name").text = text
+    if index == _choice:
+        return
+    if _pick:
+        _pick.kill()
+    var changing: bool = motion.enabled and _choice >= 0
+    if changing:
+        _pick = create_tween().set_parallel().set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
+    _choice = index
     for i in 4:
         var slot := ring.get_node("Slot%d" % i)
         slot.add_theme_stylebox_override("panel", selected_slot if i == index else _closed_style)
         slot.modulate = Color.WHITE if i == index else Color(.83,.82,.75,1)
-        slot.scale = Vector2.ONE * (1.18 if i == index else 0.86)
+        var zoom := Vector2.ONE * (1.18 if i == index else 0.86)
+        if changing:
+            _pick.tween_property(slot, "scale", zoom, motion.turn_time)
+        else:
+            slot.scale = zoom
 
 
 func stamp_in() -> void:
@@ -495,6 +490,6 @@ func stamp_in() -> void:
     $Screen/Shade.show()
     stamp.show()
     stamp.scale = Vector2.ONE * 3.0
-    var hit := create_tween()
-    hit.tween_property(stamp, "scale", Vector2.ONE * 0.9, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-    hit.tween_property(stamp, "scale", Vector2.ONE, 0.09)
+    _unfold = create_tween()
+    _unfold.tween_property(stamp, "scale", Vector2.ONE * 0.9, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+    _unfold.tween_property(stamp, "scale", Vector2.ONE, 0.09)

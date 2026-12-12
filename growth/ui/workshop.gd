@@ -20,8 +20,6 @@ const CREAM := Color("fff5db")
 const VERMILION := Color("a4382c")
 const BADGE_COLUMNS := 4
 
-@onready var _invest_y: float = $Desk/Invest.position.y
-@onready var _badges_y: float = $Desk/Badges.position.y
 @onready var _tabs := $Desk/Invest/Branches.get_children()
 @onready var _layouts := $Desk/Invest/Layouts.get_children()
 @onready var _handle: TextureRect = $Desk/Invest/Choice/Restore/Handle
@@ -45,7 +43,6 @@ var _badge := 0
 var _option := -1
 var _pending := ""
 var _lever: Tween
-var _leaf: Tween
 var _pulse: Tween
 var _world: Tween
 var _pending_tune := 0
@@ -94,19 +91,16 @@ func open(state: RefCounted, recommended: String = "", badges: bool = false) -> 
     for i in state.badges.size():
         if state.badges[i].id == recommended:
             _badge = i
-    if _lever:
-        _lever.kill()
-    _handle.rotation = 0.0
-    _reset_pulse()
-    _reset_world()
+    _reset_effects()
     show()
     refresh()
-    _turn_sheet()
+    $Motion.present(_show_badges, true)
 
 
 func _close() -> void:
     if visible:
         preview.emit("")
+        _reset_effects()
         hide()
         closed.emit()
 
@@ -115,25 +109,23 @@ func _switch() -> void:
     if _read_only:
         _close()
         return
+    _reset_effects()
     _show_badges = not _show_badges
     if _show_badges:
         preview.emit("")
     _option = -1
     sound.emit(&"select")
     refresh()
-    _turn_sheet()
+    $Motion.present(_show_badges, false)
 
 
-func _turn_sheet() -> void:
-    if _leaf:
-        _leaf.kill()
-    $Desk/Invest.position.y = _invest_y
-    $Desk/Badges.position.y = _badges_y
-    if _state.rank() < 3 and not _state.has("UI_GUIDE"):
-        return
-    var sheet: Control = $Desk/Badges if _show_badges else $Desk/Invest
-    _leaf = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-    _leaf.tween_property(sheet, "position:y", sheet.position.y, 0.16).from(sheet.position.y + 12.0)
+func _reset_effects() -> void:
+    $Motion.reset()
+    if _lever:
+        _lever.kill()
+    _handle.rotation = 0.0
+    _reset_pulse()
+    _reset_world()
 
 
 func handle_key(event: InputEventKey) -> void:
@@ -193,15 +185,17 @@ func _move(dx: int, dy: int) -> void:
 
 
 func _pick_branch(index: int) -> void:
+    var changed := index != _branch
     _branch = index
-    _pick_row(0)
+    _pick_row(0, changed)
 
 
-func _pick_row(index: int) -> void:
+func _pick_row(index: int, branch_changed := false) -> void:
     _row = index
     sound.emit(&"select")
     _reset_pulse()
     _invest()
+    $Motion.point_at(_rows[index], branch_changed)
 
 
 func _pick_badge(index: int) -> void:
@@ -214,6 +208,7 @@ func _pick_badge(index: int) -> void:
 func _buy() -> void:
     if _read_only or _show_badges or not _pending.is_empty():
         return
+    $Motion.finish_entry()
     var id: String = _groups[_branch][_row].id
     if (_branch != 5 and _state.has(id)) or not _state.reason(id).is_empty():
         sound.emit(&"error")
@@ -233,6 +228,7 @@ func _buy() -> void:
 func refresh(feedback: String = "") -> void:
     if not _state:
         return
+    $Motion.configure(_state, _show_badges)
     $Print.apply(_state)
     var level: int = _state.rank()
     $Desk/Heading.text = "업적과 설정" if _show_badges else "복원 작업대"
@@ -509,6 +505,7 @@ func _badge_page() -> void:
     _write_effect(_reward.get_node("Effect"), selected.effect)
     _reward.get_node("Emblem").texture = _medals[_badge].get_node("Icon").texture
     _reward.get_node("Emblem").material = _medals[_badge].get_node("Icon").material
+    $Motion.select_stamp(_medals[_badge] if _option < 0 else null)
     $Desk/Progress.text = "업적   %d / %d" % [count, _medals.size()]
     if _option < 0:
         $Desk/Keys.text = "W A S D   업적 보기       E   설정으로 이동"

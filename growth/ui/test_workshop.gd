@@ -72,8 +72,10 @@ func _check_drawing(item: Resource) -> void:
     _check(selected, "Missing part " + item.id)
 
 
-func _capture(tag: String) -> void:
+func _capture(tag: String, settled := true) -> void:
     if "capture" in OS.get_cmdline_user_args() and DisplayServer.get_name() != "headless":
+        if settled:
+            await create_timer(0.30).timeout
         await RenderingServer.frame_post_draw
         var image := root.get_texture().get_image()
         image.resize(1200, 675, Image.INTERPOLATE_LANCZOS)
@@ -86,8 +88,72 @@ func _purchase(id: String) -> void:
     shop.refresh("복원 기록을 갱신했어요.")
 
 
+func _motion_cases() -> void:
+    var board: Control = shop.get_node("Desk/Invest/Blueprint")
+    var gear: Control = board.get_node("Gear")
+    var pages: Control = shop.get_node("Desk/Badges/Leaves")
+    var list: Control = shop.get_node("Desk/Invest/List")
+    var stamp: Control = shop.get_node("Desk/Badges/List/Medal0")
+    var seal: Control = stamp.get_node("Seal")
+    var motion := shop.get_node("Motion")
+    var locked := preload("res://growth/state.gd").new()
+    shop.open(locked)
+    _check(board.scale == Vector2.ONE and not motion.is_processing(), "v0.1 must stay still")
+    var restored := preload("res://growth/state.gd").new()
+    restored.earn(80, 580)
+    shop.open(restored)
+    _check(board.scale == Vector2.ONE, "Rank alone should not unfold the workshop")
+    var target: Rect2 = list.get_child(0).get_global_rect()
+    var medal_target := stamp.get_global_rect()
+    restored.unlock_old(["UI_GUIDE", "ACH_PUSH"])
+    shop.open(restored)
+    _check(board.scale.x < 1 and not motion.is_processing(), "Opening with no ambient motion")
+    _check(list.get_child(0).get_global_rect() == target, "Opening moved the purchase target")
+    _click("Switch")
+    _check(pages.position.x > 0 and stamp.get_global_rect() == medal_target, "Album targets must stay fixed")
+    _check(seal.material == null, "Polish before graphics restoration")
+    _click("Badges/List/Medal3")
+    _check(shop.get_node("Desk/Badges/List/Medal3").button_pressed, "Immediate album click")
+    restored.unlock_old(["GFX_01", "GFX_02", "GFX_03"])
+    shop.open(restored)
+    await create_timer(0.04).timeout
+    _check(gear.rotation > 0.0 and list.get_child(0).modulate.a >= list.get_child(4).modulate.a,
+            "Blueprint stagger and moving gear")
+    await _capture("unfold", false)
+    await create_timer(0.28).timeout
+    _check(board.scale == Vector2.ONE and list.get_child(4).modulate.a == 1.0, "Blueprint settling")
+    shop.open(restored, "ACH_PUSH", true)
+    _check(pages.scale.x < 1 and pages.rotation < 0 and seal.material != null, "Album opening and shine")
+    await create_timer(0.05).timeout
+    await _capture("opening_album", false)
+    _press(KEY_D)
+    _check(seal.material == null, "Glint left on old stamp")
+    _press(KEY_ESCAPE)
+    _check(pages.scale == Vector2.ONE and pages.rotation == 0 and gear.rotation == 0.0, "Close while opening")
+    for i in 6:
+        shop.open(restored)
+        _press(KEY_B)
+        _press(KEY_B)
+        _press(KEY_D)
+        _press(KEY_ESCAPE)
+    var buy := func(id: String):
+        _check(restored.purchase(id), "Purchase while unfolding")
+        shop.refresh()
+    shop.request_buy.connect(buy)
+    shop.open(restored, "MOV_BASE")
+    _click("Invest/Choice/Restore")
+    _check(restored.has("MOV_BASE") and shop.get_node("Banner").visible, "Lever on first frame")
+    _press(KEY_B)
+    _check(not shop.get_node("Banner").visible and shop.get_node("Desk").modulate.a == 1.0, "Old patch reveal")
+    _press(KEY_ESCAPE)
+    shop.request_buy.disconnect(buy)
+    await create_timer(0.26).timeout
+    _check(not shop.visible and not motion.is_processing() and seal.material == null, "Residual animation")
+
+
 func _exercise() -> void:
     root.add_child(shop)
+    await _motion_cases()
     shop.request_buy.connect(_purchase)
     shop.closed.connect(func(): closing += 1)
     shop.settings_changed.connect(func(): changes += 1)
@@ -216,5 +282,5 @@ func _exercise() -> void:
     _press(KEY_B)
     _check(not shop.visible and closing == 3, "Read-only badges")
     if not errors:
-        print("PASS Workshop: 27 upgrades, 12 rewards, tuning, keyboard, mouse, settings")
+        print("PASS Workshop: motion gates, instant input, rapid switches, 27 upgrades, 12 rewards, tuning, settings")
     quit(errors)

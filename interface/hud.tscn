@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://interface/keepsake/motion.gd" id="motion"]
 [ext_resource type="Theme" path="res://interface/lettering.tres" id="skin"]
 [ext_resource type="Script" path="res://interface/hud.gd" id="script"]
 [ext_resource type="PackedScene" path="res://interface/seal.tscn" id="seal"]
@@ -119,7 +120,7 @@ shader = SubResource("soften")
 shader = ExtResource("gray")
 
 [sub_resource type="Shader" id="lens_shader"]
-code = "shader_type canvas_item;\nrender_mode unshaded;\nuniform vec4 region = vec4(0.0, 0.0, 1.0, 1.0);\nuniform vec2 center = vec2(0.52, 0.53);\nuniform float radius = 0.29;\nuniform float zoom = 1.65;\nuniform bool brass = true;\n\nvoid fragment() {\n    vec2 p = (UV - region.xy) / region.zw;\n    vec2 delta = p - center;\n    float r = length(delta);\n    float rim = 1.0 - smoothstep(0.008, 0.016, abs(r - radius));\n    float glass = 1.0 - smoothstep(radius - 0.012, radius, r);\n    vec2 sample_point = mix(p, center + delta / zoom, glass);\n    vec4 sample_color = texture(TEXTURE, region.xy + region.zw * sample_point);\n    vec3 tint = brass ? vec3(0.98, 0.77, 0.40) : vec3(0.88);\n    vec3 photo = brass ? sample_color.rgb : vec3(dot(sample_color.rgb, vec3(0.24, 0.64, 0.12)));\n    float gleam = 0.16 * glass * exp(-230.0 * pow(abs(delta.x + delta.y + 0.23), 2.0));\n    COLOR = vec4(mix(photo + gleam, tint, rim), max(rim, smoothstep(0.33, 0.57, sample_color.a)));\n}"
+code = "shader_type canvas_item;\nrender_mode unshaded;\nuniform vec4 region = vec4(0.0, 0.0, 1.0, 1.0);\nuniform vec2 center = vec2(0.52, 0.53);\nuniform float radius = 0.29;\nuniform float zoom = 1.65;\nuniform bool brass = true;\nvarying vec4 opacity;\nvoid vertex() { opacity = COLOR; }\n\nvoid fragment() {\n    vec2 p = (UV - region.xy) / region.zw;\n    vec2 delta = p - center;\n    float r = length(delta);\n    float rim = 1.0 - smoothstep(0.008, 0.016, abs(r - radius));\n    float glass = 1.0 - smoothstep(radius - 0.012, radius, r);\n    vec2 sample_point = mix(p, center + delta / zoom, glass);\n    vec4 sample_color = texture(TEXTURE, region.xy + region.zw * sample_point);\n    vec3 tint = brass ? vec3(0.98, 0.77, 0.40) : vec3(0.88);\n    vec3 photo = brass ? sample_color.rgb : vec3(dot(sample_color.rgb, vec3(0.24, 0.64, 0.12)));\n    float gleam = 0.16 * glass * exp(-230.0 * pow(abs(delta.x + delta.y + 0.23), 2.0));\n    COLOR = vec4(mix(photo + gleam, tint, rim), max(rim, smoothstep(0.33, 0.57, sample_color.a))) * opacity;\n}"
 
 [sub_resource type="ShaderMaterial" id="glass"]
 resource_local_to_scene = true
@@ -211,6 +212,7 @@ mouse_filter = 2
 theme = ExtResource("skin")
 
 [node name="Duration" type="Panel" parent="Screen"]
+pivot_offset = Vector2(215, 36)
 visible = false
 offset_left = 1310.0
 offset_top = 29.0
@@ -402,6 +404,7 @@ texture = ExtResource("wash")
 expand_mode = 1
 
 [node name="Detective" type="TextureRect" parent="Screen/Talk" ]
+pivot_offset = Vector2(143, 263)
 offset_left = 0.0
 offset_top = -86.0
 offset_right = 286.0
@@ -414,6 +417,7 @@ texture_filter = 4
 material = ExtResource("clear")
 
 [node name="Guest" type="TextureRect" parent="Screen/Talk"]
+pivot_offset = Vector2(140, 263)
 offset_left = 4.0
 offset_top = -86.0
 offset_right = 284.0
@@ -427,6 +431,7 @@ material = ExtResource("clear")
 visible = false
 
 [node name="Owl" type="TextureRect" parent="Screen/Talk" ]
+pivot_offset = Vector2(125, 196)
 offset_left = 11.0
 offset_top = -25.0
 offset_right = 260.0
@@ -485,6 +490,7 @@ mouse_filter = 2
 color = Color(0.30,0.30,0.30,0.54)
 
 [node name="Badge" type="TextureRect" parent="Screen/Talk"]
+pivot_offset = Vector2(116, 35)
 offset_left = 275.0
 offset_top = 1.0
 offset_right = 507.0
@@ -549,13 +555,26 @@ vertical_alignment = 1
 [node name="Next" type="Label" parent="Screen/Talk"]
 offset_left = 1189.0
 offset_top = 77.0
-offset_right = 1278.0
+offset_right = 1259.0
 offset_bottom = 135.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.49,0.23,0.15,1)
 theme_override_fonts/font = ExtResource("memo")
 theme_override_font_sizes/font_size = 34
-text = "계속  ›"
+text = "계속"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Arrow" type="Label" parent="Screen/Talk"]
+offset_left = 1253.0
+offset_top = 77.0
+offset_right = 1275.0
+offset_bottom = 135.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.49,0.23,0.15,1)
+theme_override_fonts/font = ExtResource("memo")
+theme_override_font_sizes/font_size = 34
+text = "›"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -564,6 +583,7 @@ offset_left = 0.0
 offset_top = 0.0
 offset_right = 1600.0
 offset_bottom = 900.0
+
 mouse_filter = 2
 color = Color(0.102,0.073,0.093,0.52)
 visible = false
@@ -651,6 +671,7 @@ texture = ExtResource("p_mat")
 expand_mode = 1
 
 [node name="Seal" type="TextureRect" parent="Screen/Card"]
+pivot_offset = Vector2(86, 50)
 offset_left = 823.0
 offset_top = 12.0
 offset_right = 995.0
@@ -948,3 +969,6 @@ theme_override_font_sizes/font_size = 21
 text = "A / D   선택        E 떼기   대조        Esc   취소"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="PaperMotion" type="Node" parent="."]
+script = ExtResource("motion")

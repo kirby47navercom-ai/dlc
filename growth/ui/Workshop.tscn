@@ -2,6 +2,9 @@
 
 [ext_resource type="Script" path="res://growth/ui/workshop.gd" id="shop"]
 [ext_resource type="Script" path="res://growth/ui/print_quality.gd" id="quality"]
+[ext_resource type="Script" path="res://growth/ui/workshop_motion.gd" id="motion"]
+[ext_resource type="Shader" path="res://growth/ui/seal_shine.gdshader" id="shine"]
+[ext_resource type="Texture2D" path="res://growth/ui/big_gear.svg" id="big_gear"]
 [ext_resource type="Shader" path="res://growth/ui/graphite.gdshader" id="graphite"]
 [ext_resource type="Shader" path="res://growth/ui/stencil.gdshader" id="stencil"]
 [ext_resource type="Shader" path="res://growth/ui/preview.gdshader" id="preview"]
@@ -69,6 +72,10 @@
 [ext_resource type="Texture2D" path="res://art/city/station.tres" id="station"]
 [ext_resource type="Texture2D" path="res://art/city/seat.tres" id="seat"]
 [ext_resource type="Texture2D" path="res://art/city/press.tres" id="steam_press"]
+
+[sub_resource type="ShaderMaterial" id="seal_shine"]
+resource_local_to_scene = true
+shader = ExtResource("shine")
 
 [sub_resource type="ShaderMaterial" id="gray"]
 shader = ExtResource("graphite")
@@ -235,6 +242,10 @@ stencil = SubResource("stencil")
 colored = SubResource("color")
 draft_page = SubResource("draft_page")
 draft_cover = SubResource("draft_cover")
+
+[node name="Motion" type="Node" parent="."]
+script = ExtResource("motion")
+shine = SubResource("seal_shine")
 
 [node name="Shade" type="TextureRect" parent="."]
 mouse_filter = 2
@@ -724,6 +735,17 @@ expand_mode = 1
 stretch_mode = 0
 rotation = -0.013
 pivot_offset = Vector2(420, 310)
+
+[node name="Gear" type="TextureRect" parent="Desk/Invest/Blueprint"]
+mouse_filter = 2
+offset_left = 332
+offset_top = 138
+offset_right = 750
+offset_bottom = 556
+pivot_offset = Vector2(209, 209)
+texture = ExtResource("big_gear")
+expand_mode = 1
+stretch_mode = 0
 
 [node name="Tape" type="TextureRect" parent="Desk/Invest"]
 mouse_filter = 2
@@ -2320,7 +2342,13 @@ offset_right = 1494
 offset_bottom = 854
 visible = false
 
-[node name="Shadow" type="Panel" parent="Desk/Badges"]
+[node name="Leaves" type="Control" parent="Desk/Badges"]
+mouse_filter = 2
+offset_right = 1404
+offset_bottom = 667
+pivot_offset = Vector2(774, 333)
+
+[node name="Shadow" type="Panel" parent="Desk/Badges/Leaves"]
 mouse_filter = 2
 offset_left = 17
 offset_top = 19
@@ -2328,7 +2356,7 @@ offset_right = 1401
 offset_bottom = 674
 theme_override_styles/panel = SubResource("shadow")
 
-[node name="Album" type="Panel" parent="Desk/Badges"]
+[node name="Album" type="Panel" parent="Desk/Badges/Leaves"]
 mouse_filter = 2
 offset_right = 1404
 offset_bottom = 667
@@ -2336,7 +2364,7 @@ theme_override_styles/panel = ExtResource("folio_cover")
 rotation = -0.009
 pivot_offset = Vector2(701, 330)
 
-[node name="AlbumLeft" type="Panel" parent="Desk/Badges"]
+[node name="AlbumLeft" type="Panel" parent="Desk/Badges/Leaves"]
 mouse_filter = 2
 offset_left = 19
 offset_top = 12
@@ -2346,7 +2374,7 @@ theme_override_styles/panel = ExtResource("folio_paper")
 rotation = -0.016
 pivot_offset = Vector2(376, 319)
 
-[node name="AlbumRight" type="Panel" parent="Desk/Badges"]
+[node name="AlbumRight" type="Panel" parent="Desk/Badges/Leaves"]
 mouse_filter = 2
 offset_left = 775
 offset_top = 13
@@ -2356,7 +2384,7 @@ theme_override_styles/panel = ExtResource("folio_paper")
 rotation = 0.015
 pivot_offset = Vector2(310, 311)
 
-[node name="Binder" type="TextureRect" parent="Desk/Badges"]
+[node name="Binder" type="TextureRect" parent="Desk/Badges/Leaves"]
 mouse_filter = 2
 offset_left = 731
 offset_top = 16
@@ -2366,7 +2394,7 @@ texture = ExtResource("binder")
 expand_mode = 1
 stretch_mode = 0
 
-[node name="Title" type="Label" parent="Desk/Badges"]
+[node name="Title" type="Label" parent="Desk/Badges/Leaves"]
 mouse_filter = 2
 offset_left = 68
 offset_top = 31
@@ -2381,7 +2409,7 @@ vertical_alignment = 1
 rotation = -0.024
 pivot_offset = Vector2(170, 41)
 
-[node name="RewardLine" type="Label" parent="Desk/Badges"]
+[node name="RewardLine" type="Label" parent="Desk/Badges/Leaves"]
 mouse_filter = 2
 offset_left = 261
 offset_top = 39
@@ -2396,7 +2424,7 @@ vertical_alignment = 1
 rotation = -0.038
 pivot_offset = Vector2(228, 30)
 
-[node name="TitleRule" type="TextureRect" parent="Desk/Badges"]
+[node name="TitleRule" type="TextureRect" parent="Desk/Badges/Leaves"]
 mouse_filter = 2
 offset_left = 57
 offset_top = 89
@@ -3348,6 +3376,7 @@ stretch_mode = 6
 
 [node name="Emblem" type="TextureRect" parent="Desk/Badges/Reward"]
 mouse_filter = 2
+pivot_offset = Vector2(109, 115)
 offset_left = 304
 offset_right = 522
 offset_bottom = 147

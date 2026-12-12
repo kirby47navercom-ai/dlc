@@ -2,6 +2,10 @@ extends SceneTree
 ## godot --headless --fixed-fps 60 --script res://city/machines/test_devices.gd
 ## 그래픽 모드에서 마지막에 -- capture 를 붙이면 장치별 화면을 user://에 보관한다.
 
+class Campaign extends Node:
+    var state := {"v0.1": true}
+
+
 const INPUTS := {
     "board": [KEY_D, KEY_RIGHT, KEY_E],
     "rail": [KEY_RIGHT, KEY_E],
@@ -41,6 +45,8 @@ func _press(key: Key, down := true, echo := false) -> void:
 
 func _capture(id: String) -> void:
     if "capture" in OS.get_cmdline_user_args() and DisplayServer.get_name() != "headless":
+        if id in INPUTS:
+            await create_timer(machine.entry_time + 0.02).timeout
         await RenderingServer.frame_post_draw
         var screen := root.get_texture().get_image()
         screen.resize(960, 540, Image.INTERPOLATE_LANCZOS)
@@ -49,11 +55,28 @@ func _capture(id: String) -> void:
 
 func _exercise() -> void:
     machine = load("res://city/machines/Machines.tscn").instantiate()
-    root.add_child(machine)
+    var host := Campaign.new()
+    root.add_child(host)
+    host.add_child(machine)
     machine.finished.connect(func(id: String, success: bool):
         results.append(id + ("+" if success else "-")))
     machine.sound.connect(func(id: StringName): cues.append(id))
     _expect(not machine.visible, "Startup")
+    var console: Control = machine.get_node("Console")
+    var rest := console.position
+    machine.open_device("board")
+    _expect(console.position == rest and console.modulate.a == 1 and not machine.is_processing(),
+        "unrestored device is still")
+    _press(KEY_ESCAPE)
+    host.state = {"UI_GUIDE": true, "GFX_03": true, "GFX_04": true, "GFX_06": true}
+    machine.open_device("board")
+    _expect(console.position.y == rest.y + machine.entry_lift and console.modulate.a == 0,
+        "device enters from below")
+    _press(KEY_D)
+    _expect(machine._cursor == 1, "input during arrival")
+    await process_frame
+    _press(KEY_ESCAPE)
+    _expect(console.position == rest and console.modulate.a == 1, "cancel resets entrance")
     for id: String in INPUTS:
         results.clear()
         cues.clear()
@@ -64,6 +87,7 @@ func _exercise() -> void:
         _press(KEY_ESCAPE)
         _press(KEY_E)
         _expect(results == [id + "-"] and not machine.visible, id + " cancel")
+        _expect(console.position == rest and console.modulate.a == 1.0, id + " no partial pose")
         machine.open_device(id)
         var reverse := id == "reverse"
         var guide := machine.get_node("Console/Instructions")
@@ -73,7 +97,7 @@ func _exercise() -> void:
         _press(KEY_X if id == "reverse" else KEY_E)
         _expect(cues.back() == &"error" and machine.visible, id + " wrong answer")
         if id == "reverse":
-            await create_timer(1.5).timeout
+            await create_timer(machine.sweep_duration * 0.5 - machine._sweep).timeout
             await _capture("gold")
         for key: Key in INPUTS[id]:
             _press(key)

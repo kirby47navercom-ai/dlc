@@ -28,6 +28,7 @@ func start_overclock(stage: int, synergy: bool = false) -> void:
 
 func _start(activity: String, panel: Control) -> void:
     if _current:
+        _current.stop_motion()
         _current.hide()
     _current = panel
     _activity = activity
@@ -40,6 +41,7 @@ func _start(activity: String, panel: Control) -> void:
 func _restore_artwork() -> void:
     # 단서와 조작법은 복구 단계와 무관하게 읽을 수 있게 둔다.
     var state = get_parent().get("state")
+    _current.motion_enabled = state == null or state.has("UI_GUIDE")
     var reflection: bool = not state or state.has("GFX_03")
     var color: bool = not state or state.has("GFX_06")
     var dye := Color.WHITE if color else Color("e5dfd7")
@@ -67,6 +69,7 @@ func _physics_process(delta: float) -> void:
 
 func _finish(success: bool, errors: int) -> void:
     var id := _activity
+    _current.stop_motion()
     _current.hide()
     _current = null
     _activity = ""

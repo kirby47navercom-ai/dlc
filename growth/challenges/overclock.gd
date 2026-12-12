@@ -3,6 +3,7 @@ extends Control
 signal completed(success: bool, errors: int)
 signal sound(id: StringName)
 
+const PanelMotion := preload("res://city/machines/panel_motion.gd")
 const MINT := Color(0.51, 0.988, 0.816)
 const BRASS := Color(1, 0.839, 0.518)
 const CORAL := Color(1, 0.65, 0.54)
@@ -24,11 +25,24 @@ const CORAL := Color(1, 0.65, 0.54)
 @export_group("반사 효과")
 @export_range(0.1, 0.6, 0.01) var pulse_duration := 0.32
 
+@export_group("오버클럭 등장과 회중시계")
+@export_range(0.0, 0.4, 0.01, "suffix:s") var entry_time := 0.18
+@export_range(0.0, 48.0, 1.0, "suffix:px") var entry_lift := 24.0
+@export_range(0.0, 0.25, 0.01, "suffix:s") var hud_time := 0.14
+@export_range(0.0, 24.0, 1.0, "suffix:px") var hud_drop := 12.0
+@export_range(0.0, 1.5, 0.1, "suffix:°") var clock_swing := 0.8
+@export_range(0.8, 4.0, 0.1, "suffix:s") var clock_period := 1.8
+
+@onready var _card_angle: float = $Modal/Card/Clock.rotation
+@onready var _watch_angle: float = $Status/Watch.rotation
 @onready var _pads := $Pads.get_children()
 @onready var _actor := $Player
 @onready var _bolt := $Bolt
 @onready var _bonus: String = $Modal/Book/Bonus.text
 
+var motion_enabled := true
+var _intro := PanelMotion.new()
+var _age := 0.0
 var _running := false
 var _rank := 0
 var _needed := 0
@@ -90,6 +104,16 @@ func begin(stage: int, synergy: bool) -> void:
     $Modal/Book/Heading.text = "%d초 안에 렌즈 %d회 충전" % [duration, _needed]
     $Modal/Book/Bonus.text = _bonus + ("    ·    반사 시간 +15%" if synergy else "")
     $Modal.show()
+    _intro.begin(self, entry_time if motion_enabled else 0.0)
+    for part in [$Modal/Backing, $Modal/Card, $Modal/Book, $Modal/Start, $Modal/Play, $Modal/Cancel, $Modal/Retreat]:
+        _intro.reveal(part, Vector2.DOWN * entry_lift)
+
+
+func stop_motion() -> void:
+    _intro.reset()
+    _age = 0.0
+    $Modal/Card/Clock.rotation = _card_angle
+    $Status/Watch.rotation = _watch_angle
 
 
 func _show_controls(active: bool) -> void:
@@ -110,6 +134,9 @@ func handle_key(code: Key, pressed: bool) -> void:
             _running = true
             $Modal.hide()
             _show_controls(true)
+            _intro.begin(self, hud_time if motion_enabled else 0.0)
+            _intro.reveal($Status, Vector2.UP * hud_drop)
+            _intro.reveal($Mode, Vector2.UP * hud_drop)
             sound.emit(&"reveal")
         return
     if not pressed:
@@ -313,6 +340,13 @@ func _countdown() -> void:
 
 
 func tick(delta: float) -> void:
+    if motion_enabled:
+        _age += delta
+        var angle := deg_to_rad(clock_swing) * sin(TAU * _age / clock_period)
+        if _running:
+            $Status/Watch.rotation = _watch_angle + angle
+        else:
+            $Modal/Card/Clock.rotation = _card_angle + angle
     if not _running:
         return
     _time -= delta

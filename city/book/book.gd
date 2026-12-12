@@ -146,6 +146,7 @@ func _toggle_details() -> void:
 func _set_details(active: bool) -> void:
     $Notes/Curtain.visible = active
     $Notes/Insert.visible = active
+    $PageMotion.details(active)
 
 
 func _switch(to_map: bool) -> void:
@@ -155,6 +156,7 @@ func _switch(to_map: bool) -> void:
     $Notes.visible = not _map
     $Notes/ToRoute.visible = _state.has("UI_MAP")
     _turn(0)
+    $PageMotion.open_page(_map, _state.has("UI_GUIDE"), _pins[_record.zone].get_node("Point"))
 
 
 func _turn(step: int) -> void:
@@ -164,6 +166,8 @@ func _turn(step: int) -> void:
         _route()
     else:
         _case()
+        if step:
+            $PageMotion.turn(step)
 
 
 func _hover(index: int) -> void:

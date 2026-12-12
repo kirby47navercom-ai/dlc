@@ -30,6 +30,7 @@ func press(key: Key, repeat := false) -> void:
 
 func capture(tag: String) -> void:
     if "capture" in OS.get_cmdline_user_args() and DisplayServer.get_name() != "headless":
+        await create_timer(0.3).timeout
         await RenderingServer.frame_post_draw
         var image := root.get_texture().get_image()
         image.resize(1120, 630, Image.INTERPOLATE_LANCZOS)
@@ -84,6 +85,7 @@ func run() -> void:
     check(book.visible and book.get_node("Notes").visible, "Initial journal")
     press(KEY_M)
     check(book.get_node("Notes").visible, "Map shortcut locked")
+    check(book.get_node("Notes").scale == Vector2.ONE, "Paper motion locked")
     await capture("start")
     var insert := book.get_node("Notes/Insert")
     check(not insert.visible and not book.get_node("Notes/Case/Washi").visible, "Initial stationery")
@@ -108,6 +110,7 @@ func run() -> void:
             record.growth.unlock_old(["UI_GUIDE", "UI_MAP"])
             record.growth.archive["1"] = {"mask": 1}
             book.open(true, story, record, "")
+            check(book.get_node("Route/Signal").visible and book.get_node("Route").scale.x < 1.0, "Map unfolding")
             check(book.get_node("Route/Stops/Tower").disabled, "Tower lock")
             check("균열  1개" in book.get_node("Route/Remaining").text, "Partially cleared area")
             press(KEY_D, true)
@@ -130,7 +133,14 @@ func run() -> void:
     record.growth.completion()
     record.repair()
     book.open(false, story, record, "숨겨진 기록을 모두 찾았어. 우체국 벤치에서 부엉이와 잠깐 쉬어 가자.")
+    check(book.get_node("Notes").scale.x < 1.0, "Journal unfolds")
+    for i in 3:
+        press(KEY_F1)
+        press(KEY_ESCAPE)
+        press(KEY_M)
+        press(KEY_TAB)
     press(KEY_F1)
+    check(insert.scale.x < 1.0 and not book.get_node("Route/Signal").visible, "Insert and pin reset")
     check(insert.visible and "Q" in insert.get_node("Tools").text, "Restored commands")
     check(book.get_node("Notes/Case/Washi").visible, "Restored binding")
     for field in ["Move", "Action", "Tools"]:
@@ -185,6 +195,7 @@ func run() -> void:
     check(book.get_node("Notes/Case/Connection").text == story.get_child(1).link, "Mouse pairing")
     press(KEY_ESCAPE)
     check(arrivals.back() == -1, "Cancel")
+    check(book.get_node("Notes").scale == Vector2.ONE and book.get_node("Notes").rotation == 0.0, "Immediate close resets")
     record.free()
     story.free()
     if not failures:

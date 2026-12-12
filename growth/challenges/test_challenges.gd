@@ -1,6 +1,10 @@
 extends SceneTree
 ## godot --headless --script res://growth/challenges/test_challenges.gd
 ## Add -- capture with a renderer to inspect user://challenge_*.jpg.
+class Runtime extends Node:
+    var state := {"v0.1": true}
+
+
 const STEP := 1.0 / 60.0
 const QUESTIONS := preload("res://growth/catalog.tres")
 var layer := preload("res://growth/challenges/Challenges.tscn").instantiate()
@@ -44,6 +48,8 @@ func advance(frames: int) -> void:
 func capture(label: String) -> void:
     if not screenshots:
         return
+    if label in ["choose", "confirmed", "opening", "dot"]:
+        await create_timer(0.23).timeout
     await RenderingServer.frame_post_draw
     var picture := root.get_texture().get_image()
     picture.resize(960, 540, Image.INTERPOLATE_LANCZOS)
@@ -79,6 +85,9 @@ func inspect_cases() -> void:
         expect(report.get_node("Footer/Duration").visible and report.get_node("Ring/Pointer").visible,
             "held key activates selector")
         if i == 0:
+            advance(6)
+            var angle: float = report.get_node("Ring/Pointer").rotation
+            expect(absf(angle_difference(angle, report._cursor * PI / 2.0)) < 0.001, "pointer finds selected card")
             await capture("choose")
         key(KEY_E, false)
         expect(report.get_node("Hint").text == question[5], "retry hint")
@@ -159,18 +168,43 @@ func round_trip(stage: int) -> void:
 
 
 func run() -> void:
-    root.add_child(layer)
+    var host := Runtime.new()
+    root.add_child(host)
+    host.add_child(layer)
     report = layer.get_node("Report")
     clock = layer.get_node("Overclock")
     screenshots = "capture" in OS.get_cmdline_user_args() and DisplayServer.get_name() != "headless"
     layer.finished.connect(func(id: String, success: bool, errors: int):
         outcomes.append("%s/%s/%d" % [id, success, errors]))
+    var letter: Panel = report.get_node("Letter")
+    var ring: Control = report.get_node("Ring")
+    var card: Panel = clock.get_node("Modal/Card")
+    var origin := letter.position
+    var card_origin := card.position
+    layer.start_report(QUESTIONS.reports[0].split("|"), false)
+    expect(letter.position == origin and ring.scale == Vector2.ONE, "unrestored report is still")
+    layer.start_overclock(1)
+    expect(card.position == card_origin and card.modulate.a == 1.0, "unrestored course is still")
+    host.state = {"UI_GUIDE": true, "GFX_03": true, "GFX_06": true}
+    layer.start_report(QUESTIONS.reports[0].split("|"), false)
+    expect(letter.position.y > origin.y and ring.scale.x < 1.0, "report rises and ring unfolds")
+    layer.start_overclock(1)
+    expect(letter.position == origin and ring.scale == Vector2.ONE, "interrupt restores report")
+    expect(card.position.y > card_origin.y, "course card rises")
+    tap(KEY_E)
+    expect(clock._running and card.position == card_origin, "start during entry")
+    expect(is_equal_approx(clock._time, clock.duration), "no briefing time lost")
+    tap(KEY_ESCAPE)
+    expect(outcomes.pop_back() == "overclock/false/0" and not layer.visible, "cancel before first tick")
     # Confirm that a visible challenge also advances through normal engine ticks.
     layer.start_report(QUESTIONS.reports[0].split("|"), false)
     key(KEY_E)
     for i in 23:
         await physics_frame
     expect(report._state == report.State.CHOOSE, "live physics hold")
+    await create_timer(0.20).timeout
+    expect(letter.position == origin and ring.scale == Vector2.ONE and ring.modulate.a == 1.0,
+        "report reaches authored layout")
     tap(KEY_ESCAPE)
     key(KEY_E, false)
     expect(outcomes.pop_back() == "inspect/false/0" and not layer.visible, "cancel held report")

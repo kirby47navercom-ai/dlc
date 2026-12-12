@@ -265,6 +265,7 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 0
 texture = ExtResource("owl")
+pivot_offset = Vector2(75, 58)
 material = ExtResource("wash")
 
 [node name="Pointer" type="Node2D" parent="Ring"]

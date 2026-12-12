@@ -1,5 +1,6 @@
 extends SceneTree
 ## godot --headless --script res://city/book/test_hud.gd
+## With a renderer, append -- --frames=<directory> to inspect entrances.
 
 var hud := preload("res://interface/hud.tscn").instantiate()
 var state := preload("res://growth/state.gd").new()
@@ -83,6 +84,70 @@ func review() -> void:
     campaign.free()
 
 
+func snapshot(step: String) -> void:
+    for arg in OS.get_cmdline_user_args():
+        if arg.begins_with("--frames=") and DisplayServer.get_name() != "headless":
+            await RenderingServer.frame_post_draw
+            var image := root.get_texture().get_image()
+            var folder := arg.trim_prefix("--frames=")
+            image.resize(1152, 648, Image.INTERPOLATE_LANCZOS)
+            check(image.save_jpg(folder.path_join("motion_" + step + ".jpg"), 0.96) == OK, "capture " + step)
+
+
+func transitions() -> void:
+    var arrow: Label = hud.talk.get_node("Arrow")
+    var still := preload("res://growth/state.gd").new()
+    hud.apply_growth(still)
+    hud.say("탐정|...")
+    check(hud.talk.position.y == 752 and hud.talk.modulate.a == 1 and not arrow.visible, "v0.1 remains static")
+    state.unlock_old(["GFX_01", "GFX_02"])
+    hud.apply_growth(state)
+    hud.say("탐정|...\n탐정|...\n부엉이|...")
+    var initial_x := arrow.position.x
+    check(hud.talk.position.y > 696 and hud.talk.modulate.a < 1, "Letter starts below its baseline")
+    await process_frame
+    await snapshot("letter_start")
+    await create_timer(0.26).timeout
+    check(hud.talk.position.y == 696 and hud.talk.modulate.a == 1, "Letter lands once")
+    check(arrow.position.x > initial_x and arrow.position.x <= initial_x + hud.motion.arrow_travel, "Arrow breath")
+    hud.advance()
+    check(hud.talk.get_node("Detective").rotation == 0, "Continued speech holds portrait still")
+    hud.advance()
+    check(hud.talk.modulate.a == 1 and hud.talk.get_node("Owl").visible, "Rapid input keeps the letter")
+    await process_frame
+    await snapshot("cut")
+    hud.clear()
+    check(hud.talk.get_node("Owl").scale == Vector2.ONE and hud.talk.get_node("Owl").rotation == 0, "Cutout reset")
+    var anchor := Vector2(770, 500)
+    var start: Vector2 = hud.card.position
+    hud.panel("단서 가방", "붉은 송장", "...", "Tab   닫기", LETTER)
+    check(hud.card.scale.x < 1 and hud.card.rotation < 0, "Card unfolds")
+    await process_frame
+    await snapshot("card_start")
+    hud.clear()
+    hud.panel("단서 가방", "붉은 송장", "...", "Tab   닫기", LETTER)
+    check(hud.card.position.x > start.x and hud.card.modulate.a == 1, "Page turn keeps the backing")
+    hud.clear()
+    hud.select(1, "잘린 턱끈", anchor)
+    hud.select(2, "붉은 송장", anchor)
+    hud.select(3, "발자국", anchor)
+    await create_timer(0.24).timeout
+    check(is_equal_approx(hud.ring.get_node("Slot3").scale.x, 1.18), "Only latest item selected")
+    check(is_equal_approx(hud.ring.get_node("Slot2").scale.x, 0.86), "Previous focus removed")
+    hud.clear()
+    var deadline := create_timer(0.25)
+    while deadline.time_left > 0:
+        # Field prompts and growth prompts can replace each other in one frame.
+        hud.prompt.hide()
+        hud.nearby("E   균열 수거", anchor)
+        await process_frame
+    check(hud.prompt.modulate.a == 1 and hud.prompt.scale == Vector2.ONE, "No repeated entrances")
+    await snapshot("prompt")
+    hud.clear()
+    check(not hud.prompt.visible and not hud.card.visible and hud.card.position == start, "No ghosts")
+    print("HUD transitions, fast input, selection and simultaneous field prompts")
+
+
 func run() -> void:
     root.add_child(hud)
     hud.apply_growth(null)
@@ -128,6 +193,7 @@ func run() -> void:
     hud.apply_growth(state)
     check("[u]" in hud.talk.get_node("Body").text, "Lie detector")
     await capture("lie")
+    await transitions()
     review()
     if not errors:
         print("PASS growth HUD, lens, clue highlight, ring, interview, lie detector")

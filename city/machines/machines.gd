@@ -3,6 +3,7 @@ extends CanvasLayer
 signal finished(id: String, success: bool)
 signal sound(id: StringName)
 
+const PanelMotion := preload("res://city/machines/panel_motion.gd")
 const GOLD_FRACTION := 0.2
 const Brass := Color(1, 0.843, 0.526)
 const Mint := Color(0.48, 0.943, 0.828)
@@ -18,6 +19,16 @@ const Icons := {
     "기억 회로": preload("res://art/city/circuit.tres")
 }
 
+@export_group("계측기 등장과 손떨림")
+@export_range(0.0, 0.4, 0.01, "suffix:s") var entry_time := 0.18
+@export_range(0, 48, 1, "suffix:px") var entry_lift := 24.0
+@export_range(0.0, 3.0, 0.1, "suffix:°") var owl_tilt := 1.6
+@export_range(1.0, 6.0, 0.1, "suffix:s") var owl_period := 3.2
+@export_range(0.0, 1.0, 0.1, "suffix:°") var watch_tremor := 0.8
+@export_range(0.05, 0.7, 0.01, "suffix:s") var watch_settle := 0.38
+@export_range(0.0, 6.0, 0.5, "suffix:px") var pointer_lift := 3.0
+@export_range(0.8, 4.0, 0.1, "suffix:s") var pointer_period := 1.4
+
 @export_group("인쇄소")
 @export var false_words := PackedStringArray(["수취인", "사고사", "역에서 승차"])
 @export_group("검열 역전")
@@ -31,6 +42,13 @@ const Icons := {
 @onready var _press_rest: float = $Console/Press/Selected.position.y
 @onready var _weights := [$Console/Scale/Weight0, $Console/Scale/Weight1, $Console/Scale/Weight2]
 @onready var _loops := [$Console/Scale/Loop0, $Console/Scale/Loop1, $Console/Scale/Loop2]
+@onready var _owl_angle: float = $Console/Partner.rotation
+@onready var _minute_angle: float = $Console/Board/Watch/Long.rotation
+@onready var _arrow_y: float = $Console/Lens/Pointer.position.y
+var _intro := PanelMotion.new()
+var _motion_enabled := false
+var _age := 0.0
+var _watch_age := 0.0
 var _weight_y: Array[float]
 var _loop_y: Array[float]
 
@@ -70,6 +88,7 @@ func open_device(id: String, initial: int = 0) -> void:
             return
     if _ending:
         _ending.kill()
+    _rest_motion()
     _device = id
     _busy = false
     _sweep = 0.0
@@ -78,7 +97,10 @@ func open_device(id: String, initial: int = 0) -> void:
         console.get_node(section).visible = display == section
     show()
     _load_row(id, initial)
-    set_process(id == "reverse")
+    _intro.begin(self, entry_time if _motion_enabled else 0.0)
+    _intro.reveal($Scrim)
+    _intro.reveal(console, Vector2.DOWN * entry_lift)
+    set_process(id == "reverse" or _motion_enabled)
 
 
 func _load_row(id: String, initial: int) -> void:
@@ -102,6 +124,7 @@ func _load_row(id: String, initial: int) -> void:
 func _finish_panel() -> void:
     # 개별 장치 검수 씬에는 캠페인 진행도가 없다.
     var state = get_parent().get("state")
+    _motion_enabled = state == null or state.has("UI_GUIDE")
     var light := 1.0
     if state:
         light = 0.15
@@ -117,7 +140,7 @@ func _finish_panel() -> void:
     frame.material.set_shader_parameter("metal", _row.metal)
     frame.material.set_shader_parameter("plate", _row.plate)
     frame.material.set_shader_parameter("patina", 0.27 * (1.0 - light))
-    frame.material.set_shader_parameter("polish", light)
+    frame.material.set_shader_parameter("polish", light if _motion_enabled else 0.0)
     $Console/RightTape.visible = not state or state.has("UI_GUIDE")
 
 
@@ -224,6 +247,7 @@ func _close(success: bool) -> void:
     if _animation:
         _animation.kill()
     hide()
+    _rest_motion()
     set_process(false)
     finished.emit(id, success)
 
@@ -245,6 +269,7 @@ func _redraw(tween: bool) -> void:
             var delta_minutes := 20 - _cursor * 5
             $Console/Board/Elapsed.text = ("정차 시간     %d분" % delta_minutes if delta_minutes >= 0
                     else "출발 시각 초과")
+            _watch_age = 0.0
             arrival.scale.y = 1
             if tween:
                 _next_animation()
@@ -322,7 +347,30 @@ func _redraw(tween: bool) -> void:
             _process(0.0)
 
 
+func _rest_motion() -> void:
+    _intro.reset()
+    _age = 0.0
+    _watch_age = 0.0
+    $Console/Partner.rotation = _owl_angle
+    $Console/Partner.position = _partner_rest
+    $Console/Board/Watch/Long.rotation = _minute_angle
+    $Console/Lens/Pointer.position.y = _arrow_y
+
+
 func _process(delta: float) -> void:
+    if _motion_enabled:
+        _age += delta
+        $Console/Partner.rotation = _owl_angle + deg_to_rad(owl_tilt) * sin(TAU * _age / owl_period)
+        if _device == "board" and _watch_age < watch_settle:
+            # 멎은 시계는 조절 직후에만 흔들리고 원래 단서 눈금으로 돌아온다.
+            _watch_age = minf(_watch_age + delta, watch_settle)
+            var phase := _watch_age / watch_settle
+            var recoil := sin(phase * TAU * 2.0) * (1.0 - phase)
+            $Console/Board/Watch/Long.rotation = _minute_angle + deg_to_rad(watch_tremor) * recoil
+        elif _device.begins_with("lens"):
+            $Console/Lens/Pointer.position.y = _arrow_y + pointer_lift * sin(TAU * _age / pointer_period)
+    if _device != "reverse":
+        return
     _sweep = fmod(_sweep + delta, sweep_duration * 2)
     var progress := pingpong(_sweep, sweep_duration) / sweep_duration
     var angle := (progress - 0.5) * deg_to_rad(144)

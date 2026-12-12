@@ -1,0 +1,75 @@
+extends Node
+## 각 노드의 음량은 해당 트랙의 최대 음량이다. 두 층은 서로 독립적으로 이어진다.
+
+@export_range(0.05, 3.0, 0.05) var transition_seconds := 0.85
+@export_range(-30, 0, 0.5) var life_under_score_db := -5.0
+@export var districts := PackedStringArray([
+    "Post", "Terminal", "Foundry", "Glasshouse", "Press", "Archive", "Sunloom", "Sunrise"
+])
+
+var _base: Dictionary[AudioStreamPlayer, float] = {}
+var _fades: Dictionary[AudioStreamPlayer, Tween] = {}
+var _cues: Dictionary[StringName, AudioStreamPlayer] = {}
+var _index := -1
+var _full := false
+
+
+func _ready() -> void:
+    for layer in [$Score, $Life]:
+        for track: AudioStreamPlayer in layer.get_children():
+            _base[track] = track.volume_linear
+    for effect: AudioStreamPlayer in $Cues.get_children():
+        _cues[effect.name] = effect
+
+
+func visit(index: int, full: bool = true) -> void:
+    if index < 0 or index >= districts.size():
+        push_warning("알 수 없는 음악 구역 번호 %d" % index)
+        return
+    if index == _index and full == _full:
+        return
+    _index = index
+    _full = full
+    for track: AudioStreamPlayer in _base:
+        var level := 0.0
+        if track.name == districts[index]:
+            if track.get_parent() == $Life:
+                level = _base[track] * (db_to_linear(life_under_score_db) if full else 1.0)
+            elif full:
+                level = _base[track]
+        _crossfade(track, level)
+
+
+func _crossfade(track: AudioStreamPlayer, level: float) -> void:
+    if _fades.has(track):
+        _fades[track].kill()
+        _fades.erase(track)
+    if not track.playing:
+        if level == 0.0:
+            return
+        track.volume_linear = 0.0
+        track.play()
+    var fade := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+    _fades[track] = fade
+    fade.tween_property(track, "volume_linear", level, transition_seconds)
+    if level == 0.0:
+        fade.tween_callback(track.stop)
+    fade.tween_callback(func() -> void: _fades.erase(track))
+
+
+func cue(id: StringName) -> void:
+    if _cues.has(id):
+        _cues[id].play()
+
+
+func stop_all() -> void:
+    for fade: Tween in _fades.values():
+        fade.kill()
+    _fades.clear()
+    for track: AudioStreamPlayer in _base:
+        track.stop()
+        track.volume_linear = _base[track]
+    for player: AudioStreamPlayer in _cues.values():
+        player.stop()
+    _index = -1
+    _full = false

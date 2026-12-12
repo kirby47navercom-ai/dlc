@@ -1,0 +1,63 @@
+extends SceneTree
+
+const SCENE := preload("res://audio/city/Soundscape.tscn")
+var errors := 0
+
+
+func _initialize() -> void:
+    run.call_deferred()
+
+
+func check(condition: bool, message: String) -> void:
+    if not condition:
+        errors += 1
+        printerr(message)
+
+
+func run() -> void:
+    var city := SCENE.instantiate()
+    root.add_child(city)
+    city.transition_seconds = 0.08
+    var music: Node = city.get_node("Score")
+    var life: Node = city.get_node("Life")
+    var cues: Node = city.get_node("Cues")
+    check(city.districts.size() == 8 and cues.get_child_count() == 8, "Unexpected track count")
+    for track: AudioStreamPlayer in music.get_children() + life.get_children():
+        check(track.stream.loop and track.stream.get_length() > 15, "Loop settings for " + str(track.name))
+    for effect: AudioStreamPlayer in cues.get_children():
+        check(not effect.stream.loop, "One-shot should not loop")
+        city.cue(effect.name)
+        check(effect.playing, "Cannot play effect " + str(effect.name))
+        effect.stop()
+    city.visit(1, false)
+    await create_timer(0.17).timeout
+    var station_life: AudioStreamPlayer = life.get_node("Terminal")
+    var station_music: AudioStreamPlayer = music.get_node("Terminal")
+    var original_gain := station_life.volume_linear
+    check(station_life.playing and not station_music.playing, "Ambient-only entry")
+    city.visit(1, true)
+    await create_timer(0.17).timeout
+    check(station_music.playing and station_life.volume_linear < original_gain, "Full score entry")
+    for i in city.districts.size():
+        city.visit(i)
+        var selected: AudioStreamPlayer = music.get_node(city.districts[i])
+        check(selected.playing, "Missing track for %d" % i)
+        await process_frame
+    await create_timer(0.18).timeout
+    for track: AudioStreamPlayer in music.get_children() + life.get_children():
+        check(track.playing == (track.name == &"Sunrise"), "Abandoned fade for " + str(track.name))
+    city.visit(1, false)
+    city.cue(&"travel")
+    city.stop_all()
+    await create_timer(0.2).timeout
+    for track: AudioStreamPlayer in music.get_children() + life.get_children() + cues.get_children():
+        check(not track.playing, "Sound remained after stop_all")
+    city.visit(1, true)
+    await create_timer(0.17).timeout
+    check(station_music.playing and station_life.playing, "Restart after stop_all")
+    city.stop_all()
+    city.queue_free()
+    await create_timer(0.2).timeout
+    if not errors:
+        print("PASS 16 loops, 8 cues, score unlock, rapid district changes, stop and restart")
+    quit(errors)

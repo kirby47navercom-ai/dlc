@@ -113,14 +113,22 @@ func _exercise() -> void:
         await create_timer(0.59).timeout
         _expect(results == [id + "-", id + "+"] and not machine.visible, id + " complete")
     machine.assisted = true
-    machine.shield = true
+    machine.backups = 1
     machine.open_device("reverse")
     _expect(machine.get_node("Console/Reverse/Axis/Window").scale.x > 1.0, "assist expands target")
     var indicator: Label = machine.get_node("Console/Reverse/Beat")
     var before := indicator.text
     _press(KEY_X)
     _expect(indicator.text != before, "spent backup clears indicator")
-    _expect(not machine.shield and cues.back() == &"reveal", "backup intercepts early stamp")
+    _expect(machine.backups == 0 and cues.back() == &"reveal", "backup intercepts early stamp")
+    _press(KEY_ESCAPE)
+    machine.backups = 2
+    machine.open_device("reverse")
+    _expect("2회" in indicator.text, "Case and level protection stack")
+    _press(KEY_X)
+    _expect("1회" in indicator.text and machine.backups == 1, "Use one charge")
+    _press(KEY_X)
+    _expect(machine.backups == 0 and machine.visible, "Second interception keeps device open")
     _press(KEY_ESCAPE)
     machine.assisted = false
     machine.open_device("reverse")

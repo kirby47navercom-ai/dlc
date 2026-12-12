@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" path="res://growth/Routes.tscn" id="routes"]
 [ext_resource type="PackedScene" path="res://growth/raw/Prototype.tscn" id="prototype"]
 [ext_resource type="Script" path="res://growth/runtime.gd" id="script"]
+[ext_resource type="PackedScene" path="res://growth/redaction/Redaction.tscn" id="counter"]
 [ext_resource type="PackedScene" path="res://growth/ui/Workshop.tscn" id="shop"]
 [ext_resource type="PackedScene" path="res://growth/challenges/Challenges.tscn" id="games"]
 [ext_resource type="PackedScene" path="res://growth/world/Visuals.tscn" id="visuals"]
@@ -26,6 +27,9 @@ script = ExtResource("script")
 visible = false
 
 [node name="Challenges" parent="." instance=ExtResource("games")]
+visible = false
+
+[node name="Redaction" parent="." instance=ExtResource("counter")]
 visible = false
 
 [node name="Rifts" type="Node2D" parent="."]

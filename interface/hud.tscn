@@ -5,7 +5,7 @@
 [ext_resource type="Script" path="res://interface/hud.gd" id="script"]
 [ext_resource type="PackedScene" path="res://interface/seal.tscn" id="seal"]
 [ext_resource type="Material" path="res://art/cutout.tres" id="clear"]
-[ext_resource type="Texture2D" path="res://art/hero.png" id="hero"]
+[ext_resource type="Texture2D" path="res://art/dialogue/detective_expressions.png" id="expressions"]
 [ext_resource type="Texture2D" path="res://art/city/residents.png" id="residents"]
 [ext_resource type="Texture2D" path="res://art/city/speaking.png" id="speaking"]
 [ext_resource type="Texture2D" path="res://art/slices/owl.tres" id="owl"]
@@ -44,9 +44,58 @@
 resource_local_to_scene = true
 shader = ExtResource("cutout")
 
-[sub_resource type="AtlasTexture" id="portrait"]
-atlas = ExtResource("hero")
-region = Rect2(0, 0, 770, 708)
+[sub_resource type="AtlasTexture" id="expression1"]
+resource_name = "미소"
+atlas = ExtResource("expressions")
+region = Rect2(0, 0, 418, 408)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="expression2"]
+resource_name = "설명"
+atlas = ExtResource("expressions")
+region = Rect2(418, 0, 418, 408)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="expression3"]
+resource_name = "의심"
+atlas = ExtResource("expressions")
+region = Rect2(836, 0, 418, 408)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="expression4"]
+resource_name = "놀람"
+atlas = ExtResource("expressions")
+region = Rect2(0, 418, 418, 407)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="expression5"]
+resource_name = "웃음"
+atlas = ExtResource("expressions")
+region = Rect2(418, 418, 418, 407)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="expression6"]
+resource_name = "윙크"
+atlas = ExtResource("expressions")
+region = Rect2(836, 418, 418, 407)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="expression7"]
+resource_name = "토라짐"
+atlas = ExtResource("expressions")
+region = Rect2(0, 836, 418, 408)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="expression8"]
+resource_name = "울먹임"
+atlas = ExtResource("expressions")
+region = Rect2(418, 836, 418, 407)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="expression9"]
+resource_name = "결의"
+atlas = ExtResource("expressions")
+region = Rect2(836, 836, 418, 408)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="portrait_0_idle"]
@@ -187,6 +236,7 @@ height = 240
 layer = 6
 script = ExtResource("script")
 sticker = SubResource("sticker")
+expressions = Array[Texture2D]([SubResource("expression1"), SubResource("expression2"), SubResource("expression3"), SubResource("expression4"), SubResource("expression5"), SubResource("expression6"), SubResource("expression7"), SubResource("expression8"), SubResource("expression9")])
 soft_edges = SubResource("cut_arms")
 wide_poses = Array[Texture2D]([SubResource("portrait_3_pose"), SubResource("portrait_5_pose")])
 FACES = {
@@ -343,10 +393,10 @@ texture = ExtResource("p_chapter")
 expand_mode = 1
 
 [node name="Index" type="Label" parent="Screen/Chapter"]
-offset_left = 123.0
-offset_top = 17.0
-offset_right = 451.0
-offset_bottom = 57.0
+offset_left = 123
+offset_top = 13
+offset_right = 451
+offset_bottom = 45
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.49,0.23,0.15,1)
 theme_override_fonts/font = ExtResource("body")
@@ -356,10 +406,10 @@ horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="Title" type="Label" parent="Screen/Chapter"]
-offset_left = 120.0
-offset_top = 44.0
-offset_right = 466.0
-offset_bottom = 100.0
+offset_left = 120
+offset_top = 50
+offset_right = 466
+offset_bottom = 102
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.249,0.169,0.134,1)
 theme_override_fonts/font = ExtResource("tag")
@@ -412,7 +462,7 @@ offset_bottom = 177.0
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
-texture = SubResource("portrait")
+texture = SubResource("expression1")
 texture_filter = 4
 material = ExtResource("clear")
 

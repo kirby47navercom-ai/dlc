@@ -1,0 +1,1078 @@
+[gd_scene format=3]
+
+[ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
+[ext_resource type="Font" path="res://interface/press/tag.tres" id="tag"]
+[ext_resource type="StyleBox" path="res://interface/press/paper.tres" id="paper"]
+[ext_resource type="Script" path="res://growth/redaction/slips.gd" id="control"]
+[ext_resource type="Texture2D" path="res://art/slices/stamp.tres" id="stamp"]
+[ext_resource type="Texture2D" path="res://art/city/flowers.tres" id="green"]
+[ext_resource type="Texture2D" path="res://art/city/press.tres" id="press"]
+[ext_resource type="Material" path="res://art/cutout.tres" id="ink"]
+[ext_resource type="Texture2D" path="res://growth/ui/peg.svg" id="redpin"]
+[ext_resource type="Texture2D" path="res://growth/ui/press.svg" id="stampmark"]
+[ext_resource type="Texture2D" path="res://city/book/stroke.svg" id="pad"]
+
+[sub_resource type="StyleBoxFlat" id="ink"]
+bg_color = Color(0.0706, 0.2039, 0.2745, 1)
+border_color = Color(0.9137, 0.749, 0.4549, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+
+
+[sub_resource type="StyleBoxFlat" id="hot"]
+bg_color = Color(0.5686, 0.1961, 0.1333, 1)
+border_color = Color(0.9333, 0.7804, 0.5059, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+
+
+[sub_resource type="StyleBoxFlat" id="gold"]
+bg_color = Color(1, 0.8745, 0.5373, 1)
+border_color = Color(0.6706, 0.3412, 0.1647, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_left = 7
+corner_radius_bottom_right = 7
+
+
+[sub_resource type="StyleBoxFlat" id="rose"]
+bg_color = Color(0.6745, 0.2235, 0.1373, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_left = 6
+corner_radius_bottom_right = 6
+
+
+[sub_resource type="StyleBoxFlat" id="shadow"]
+bg_color = Color(0.1804, 0.102, 0.051, 0.502)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+
+
+[sub_resource type="StyleBoxFlat" id="edge"]
+bg_color = Color(0.9882, 0.9137, 0.7569, 1)
+border_color = Color(0.7373, 0.5608, 0.3451, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_left = 9
+corner_radius_bottom_right = 9
+
+
+[sub_resource type="StyleBoxEmpty" id="empty"]
+
+[node name="Slips" type="Control"]
+offset_left = 0
+offset_top = 0
+offset_right = 1180
+offset_bottom = 412
+mouse_filter = 2
+script = ExtResource("control")
+
+[node name="Glass" type="Control" parent="."]
+offset_left = 0
+offset_top = 0
+offset_right = 1180
+offset_bottom = 194
+mouse_filter = 2
+
+[node name="Stroke" type="TextureRect" parent="Glass"]
+offset_left = 0
+offset_top = 118
+offset_right = 147
+offset_bottom = 173
+mouse_filter = 2
+texture = ExtResource("pad")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Icon" type="TextureRect" parent="Glass"]
+offset_left = 14
+offset_top = 8
+offset_right = 140
+offset_bottom = 109
+mouse_filter = 2
+texture = ExtResource("green")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("ink")
+
+[node name="Row" type="Label" parent="Glass"]
+offset_left = 0
+offset_top = 95
+offset_right = 156
+offset_bottom = 141
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.1373, 0.2314, 0.2784, 1)
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 29
+text = "온실"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Mode" type="Label" parent="Glass"]
+offset_left = 0
+offset_top = 147
+offset_right = 154
+offset_bottom = 186
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.5255, 0.1725, 0.0902, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 21
+text = "송신"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Cursor" type="Label" parent="Glass"]
+offset_left = 119
+offset_top = 54
+offset_right = 166
+offset_bottom = 111
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.6235, 0.1882, 0.098, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 22
+text = "▶"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Slip0" type="Control" parent="Glass"]
+offset_left = 170
+offset_top = 4
+offset_right = 493
+offset_bottom = 185
+mouse_filter = 2
+rotation = -0.016
+pivot_offset = Vector2(160,90)
+
+[node name="Shadow" type="Panel" parent="Glass/Slip0"]
+offset_left = 3
+offset_top = 6
+offset_right = 326
+offset_bottom = 187
+mouse_filter = 2
+theme_override_styles/panel = SubResource("shadow")
+
+[node name="Chosen" type="Panel" parent="Glass/Slip0"]
+offset_left = -3
+offset_top = -3
+offset_right = 326
+offset_bottom = 184
+mouse_filter = 2
+theme_override_styles/panel = SubResource("hot")
+
+[node name="Stock" type="Panel" parent="Glass/Slip0"]
+offset_left = 0
+offset_top = 0
+offset_right = 323
+offset_bottom = 181
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("paper")
+
+[node name="Stamp" type="TextureRect" parent="Glass/Slip0"]
+offset_left = 230
+offset_top = 21
+offset_right = 309
+offset_bottom = 102
+mouse_filter = 2
+texture = ExtResource("stamp")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("ink")
+rotation = 0.05
+
+[node name="Postmark" type="TextureRect" parent="Glass/Slip0"]
+offset_left = 205
+offset_top = 53
+offset_right = 316
+offset_bottom = 124
+mouse_filter = 2
+texture = ExtResource("stampmark")
+expand_mode = 1
+stretch_mode = 5
+rotation = -0.21
+modulate = Color(0.41,0.34,0.29,0.61)
+
+[node name="Number" type="Label" parent="Glass/Slip0"]
+offset_left = 15
+offset_top = 4
+offset_right = 77
+offset_bottom = 40
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.5765, 0.1725, 0.0863, 1)
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 19
+text = "송 1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Code" type="Label" parent="Glass/Slip0"]
+offset_left = 16
+offset_top = 41
+offset_right = 224
+offset_bottom = 83
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.1412, 0.2118, 0.2824, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 27
+text = "남쪽 3번 관"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Time" type="Label" parent="Glass/Slip0"]
+offset_left = 16
+offset_top = 79
+offset_right = 224
+offset_bottom = 126
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.2431, 0.1647, 0.1098, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 25
+text = "07시 15분"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Rule" type="Line2D" parent="Glass/Slip0"]
+points = PackedVector2Array(24, 128, 298, 127)
+width = 1.1
+default_color = Color(0.6706, 0.5255, 0.3529, 1)
+antialiased = true
+
+[node name="Memo" type="Label" parent="Glass/Slip0"]
+offset_left = 12
+offset_top = 133
+offset_right = 311
+offset_bottom = 175
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.3569, 0.2549, 0.1647, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 20
+text = "우표 3장·친전 봉인"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Pick" type="Button" parent="Glass/Slip0"]
+offset_left = 0
+offset_top = 0
+offset_right = 323
+offset_bottom = 181
+focus_mode = 0
+mouse_default_cursor_shape = 2
+text = ""
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("empty")
+theme_override_styles/hover = SubResource("empty")
+theme_override_styles/pressed = SubResource("empty")
+theme_override_styles/hover_pressed = SubResource("empty")
+theme_override_styles/disabled = SubResource("empty")
+theme_override_styles/focus = SubResource("empty")
+theme_override_colors/font_color = Color(1, 0.9529, 0.8235, 1)
+theme_override_colors/font_hover_color = Color(1, 0.9529, 0.8235, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.9529, 0.8235, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 0.9529, 0.8235, 1)
+theme_override_colors/font_disabled_color = Color(1, 0.9529, 0.8235, 1)
+
+[node name="Slip1" type="Control" parent="Glass"]
+offset_left = 509
+offset_top = 4
+offset_right = 832
+offset_bottom = 185
+mouse_filter = 2
+rotation = 0.013
+pivot_offset = Vector2(160,90)
+
+[node name="Shadow" type="Panel" parent="Glass/Slip1"]
+offset_left = 3
+offset_top = 6
+offset_right = 326
+offset_bottom = 187
+mouse_filter = 2
+theme_override_styles/panel = SubResource("shadow")
+
+[node name="Chosen" type="Panel" parent="Glass/Slip1"]
+offset_left = -3
+offset_top = -3
+offset_right = 326
+offset_bottom = 184
+mouse_filter = 2
+theme_override_styles/panel = SubResource("hot")
+visible = false
+
+[node name="Stock" type="Panel" parent="Glass/Slip1"]
+offset_left = 0
+offset_top = 0
+offset_right = 323
+offset_bottom = 181
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("paper")
+
+[node name="Stamp" type="TextureRect" parent="Glass/Slip1"]
+offset_left = 230
+offset_top = 21
+offset_right = 309
+offset_bottom = 102
+mouse_filter = 2
+texture = ExtResource("stamp")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("ink")
+rotation = 0.05
+
+[node name="Postmark" type="TextureRect" parent="Glass/Slip1"]
+offset_left = 205
+offset_top = 53
+offset_right = 316
+offset_bottom = 124
+mouse_filter = 2
+texture = ExtResource("stampmark")
+expand_mode = 1
+stretch_mode = 5
+rotation = -0.21
+modulate = Color(0.41,0.34,0.29,0.61)
+
+[node name="Number" type="Label" parent="Glass/Slip1"]
+offset_left = 15
+offset_top = 4
+offset_right = 77
+offset_bottom = 40
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.5765, 0.1725, 0.0863, 1)
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 19
+text = "송 2"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Code" type="Label" parent="Glass/Slip1"]
+offset_left = 16
+offset_top = 41
+offset_right = 224
+offset_bottom = 83
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.1412, 0.2118, 0.2824, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 27
+text = "남쪽 3번 관"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Time" type="Label" parent="Glass/Slip1"]
+offset_left = 16
+offset_top = 79
+offset_right = 224
+offset_bottom = 126
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.2431, 0.1647, 0.1098, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 25
+text = "07시 15분"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Rule" type="Line2D" parent="Glass/Slip1"]
+points = PackedVector2Array(24, 128, 298, 127)
+width = 1.1
+default_color = Color(0.6706, 0.5255, 0.3529, 1)
+antialiased = true
+
+[node name="Memo" type="Label" parent="Glass/Slip1"]
+offset_left = 12
+offset_top = 133
+offset_right = 311
+offset_bottom = 175
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.3569, 0.2549, 0.1647, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 20
+text = "우표 3장·친전 봉인"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Pick" type="Button" parent="Glass/Slip1"]
+offset_left = 0
+offset_top = 0
+offset_right = 323
+offset_bottom = 181
+focus_mode = 0
+mouse_default_cursor_shape = 2
+text = ""
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("empty")
+theme_override_styles/hover = SubResource("empty")
+theme_override_styles/pressed = SubResource("empty")
+theme_override_styles/hover_pressed = SubResource("empty")
+theme_override_styles/disabled = SubResource("empty")
+theme_override_styles/focus = SubResource("empty")
+theme_override_colors/font_color = Color(1, 0.9529, 0.8235, 1)
+theme_override_colors/font_hover_color = Color(1, 0.9529, 0.8235, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.9529, 0.8235, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 0.9529, 0.8235, 1)
+theme_override_colors/font_disabled_color = Color(1, 0.9529, 0.8235, 1)
+
+[node name="Slip2" type="Control" parent="Glass"]
+offset_left = 848
+offset_top = 4
+offset_right = 1171
+offset_bottom = 185
+mouse_filter = 2
+rotation = 0.009
+pivot_offset = Vector2(160,90)
+
+[node name="Shadow" type="Panel" parent="Glass/Slip2"]
+offset_left = 3
+offset_top = 6
+offset_right = 326
+offset_bottom = 187
+mouse_filter = 2
+theme_override_styles/panel = SubResource("shadow")
+
+[node name="Chosen" type="Panel" parent="Glass/Slip2"]
+offset_left = -3
+offset_top = -3
+offset_right = 326
+offset_bottom = 184
+mouse_filter = 2
+theme_override_styles/panel = SubResource("hot")
+visible = false
+
+[node name="Stock" type="Panel" parent="Glass/Slip2"]
+offset_left = 0
+offset_top = 0
+offset_right = 323
+offset_bottom = 181
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("paper")
+
+[node name="Stamp" type="TextureRect" parent="Glass/Slip2"]
+offset_left = 230
+offset_top = 21
+offset_right = 309
+offset_bottom = 102
+mouse_filter = 2
+texture = ExtResource("stamp")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("ink")
+rotation = 0.05
+
+[node name="Postmark" type="TextureRect" parent="Glass/Slip2"]
+offset_left = 205
+offset_top = 53
+offset_right = 316
+offset_bottom = 124
+mouse_filter = 2
+texture = ExtResource("stampmark")
+expand_mode = 1
+stretch_mode = 5
+rotation = -0.21
+modulate = Color(0.41,0.34,0.29,0.61)
+
+[node name="Number" type="Label" parent="Glass/Slip2"]
+offset_left = 15
+offset_top = 4
+offset_right = 77
+offset_bottom = 40
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.5765, 0.1725, 0.0863, 1)
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 19
+text = "송 3"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Code" type="Label" parent="Glass/Slip2"]
+offset_left = 16
+offset_top = 41
+offset_right = 224
+offset_bottom = 83
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.1412, 0.2118, 0.2824, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 27
+text = "남쪽 3번 관"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Time" type="Label" parent="Glass/Slip2"]
+offset_left = 16
+offset_top = 79
+offset_right = 224
+offset_bottom = 126
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.2431, 0.1647, 0.1098, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 25
+text = "07시 15분"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Rule" type="Line2D" parent="Glass/Slip2"]
+points = PackedVector2Array(24, 128, 298, 127)
+width = 1.1
+default_color = Color(0.6706, 0.5255, 0.3529, 1)
+antialiased = true
+
+[node name="Memo" type="Label" parent="Glass/Slip2"]
+offset_left = 12
+offset_top = 133
+offset_right = 311
+offset_bottom = 175
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.3569, 0.2549, 0.1647, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 20
+text = "우표 3장·친전 봉인"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Pick" type="Button" parent="Glass/Slip2"]
+offset_left = 0
+offset_top = 0
+offset_right = 323
+offset_bottom = 181
+focus_mode = 0
+mouse_default_cursor_shape = 2
+text = ""
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("empty")
+theme_override_styles/hover = SubResource("empty")
+theme_override_styles/pressed = SubResource("empty")
+theme_override_styles/hover_pressed = SubResource("empty")
+theme_override_styles/disabled = SubResource("empty")
+theme_override_styles/focus = SubResource("empty")
+theme_override_colors/font_color = Color(1, 0.9529, 0.8235, 1)
+theme_override_colors/font_hover_color = Color(1, 0.9529, 0.8235, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.9529, 0.8235, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 0.9529, 0.8235, 1)
+theme_override_colors/font_disabled_color = Color(1, 0.9529, 0.8235, 1)
+
+[node name="Press" type="Control" parent="."]
+offset_left = 0
+offset_top = 218
+offset_right = 1180
+offset_bottom = 412
+mouse_filter = 2
+
+[node name="Stroke" type="TextureRect" parent="Press"]
+offset_left = 0
+offset_top = 118
+offset_right = 147
+offset_bottom = 173
+mouse_filter = 2
+texture = ExtResource("pad")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Icon" type="TextureRect" parent="Press"]
+offset_left = 14
+offset_top = 8
+offset_right = 140
+offset_bottom = 109
+mouse_filter = 2
+texture = ExtResource("press")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("ink")
+
+[node name="Row" type="Label" parent="Press"]
+offset_left = 0
+offset_top = 95
+offset_right = 156
+offset_bottom = 141
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.1373, 0.2314, 0.2784, 1)
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 29
+text = "인쇄소"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Mode" type="Label" parent="Press"]
+offset_left = 0
+offset_top = 147
+offset_right = 154
+offset_bottom = 186
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.5255, 0.1725, 0.0902, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 21
+text = "수신"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Cursor" type="Label" parent="Press"]
+offset_left = 119
+offset_top = 54
+offset_right = 166
+offset_bottom = 111
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.6235, 0.1882, 0.098, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 22
+text = "▶"
+horizontal_alignment = 1
+vertical_alignment = 1
+visible = false
+
+[node name="Slip0" type="Control" parent="Press"]
+offset_left = 170
+offset_top = 4
+offset_right = 493
+offset_bottom = 185
+mouse_filter = 2
+rotation = -0.008
+pivot_offset = Vector2(160,90)
+
+[node name="Shadow" type="Panel" parent="Press/Slip0"]
+offset_left = 3
+offset_top = 6
+offset_right = 326
+offset_bottom = 187
+mouse_filter = 2
+theme_override_styles/panel = SubResource("shadow")
+
+[node name="Chosen" type="Panel" parent="Press/Slip0"]
+offset_left = -3
+offset_top = -3
+offset_right = 326
+offset_bottom = 184
+mouse_filter = 2
+theme_override_styles/panel = SubResource("hot")
+
+[node name="Stock" type="Panel" parent="Press/Slip0"]
+offset_left = 0
+offset_top = 0
+offset_right = 323
+offset_bottom = 181
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("paper")
+
+[node name="Stamp" type="TextureRect" parent="Press/Slip0"]
+offset_left = 230
+offset_top = 21
+offset_right = 309
+offset_bottom = 102
+mouse_filter = 2
+texture = ExtResource("stamp")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("ink")
+rotation = 0.05
+
+[node name="Postmark" type="TextureRect" parent="Press/Slip0"]
+offset_left = 205
+offset_top = 53
+offset_right = 316
+offset_bottom = 124
+mouse_filter = 2
+texture = ExtResource("stampmark")
+expand_mode = 1
+stretch_mode = 5
+rotation = -0.21
+modulate = Color(0.41,0.34,0.29,0.61)
+
+[node name="Number" type="Label" parent="Press/Slip0"]
+offset_left = 15
+offset_top = 4
+offset_right = 77
+offset_bottom = 40
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.5765, 0.1725, 0.0863, 1)
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 19
+text = "수 1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Code" type="Label" parent="Press/Slip0"]
+offset_left = 16
+offset_top = 41
+offset_right = 224
+offset_bottom = 83
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.1412, 0.2118, 0.2824, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 27
+text = "남쪽 3번 관"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Time" type="Label" parent="Press/Slip0"]
+offset_left = 16
+offset_top = 79
+offset_right = 224
+offset_bottom = 126
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.2431, 0.1647, 0.1098, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 25
+text = "07시 15분"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Rule" type="Line2D" parent="Press/Slip0"]
+points = PackedVector2Array(24, 128, 298, 127)
+width = 1.1
+default_color = Color(0.6706, 0.5255, 0.3529, 1)
+antialiased = true
+
+[node name="Memo" type="Label" parent="Press/Slip0"]
+offset_left = 12
+offset_top = 133
+offset_right = 311
+offset_bottom = 175
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.3569, 0.2549, 0.1647, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 20
+text = "우표 3장·친전 봉인"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Pick" type="Button" parent="Press/Slip0"]
+offset_left = 0
+offset_top = 0
+offset_right = 323
+offset_bottom = 181
+focus_mode = 0
+mouse_default_cursor_shape = 2
+text = ""
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("empty")
+theme_override_styles/hover = SubResource("empty")
+theme_override_styles/pressed = SubResource("empty")
+theme_override_styles/hover_pressed = SubResource("empty")
+theme_override_styles/disabled = SubResource("empty")
+theme_override_styles/focus = SubResource("empty")
+theme_override_colors/font_color = Color(1, 0.9529, 0.8235, 1)
+theme_override_colors/font_hover_color = Color(1, 0.9529, 0.8235, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.9529, 0.8235, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 0.9529, 0.8235, 1)
+theme_override_colors/font_disabled_color = Color(1, 0.9529, 0.8235, 1)
+
+[node name="Slip1" type="Control" parent="Press"]
+offset_left = 509
+offset_top = 4
+offset_right = 832
+offset_bottom = 185
+mouse_filter = 2
+rotation = 0.008
+pivot_offset = Vector2(160,90)
+
+[node name="Shadow" type="Panel" parent="Press/Slip1"]
+offset_left = 3
+offset_top = 6
+offset_right = 326
+offset_bottom = 187
+mouse_filter = 2
+theme_override_styles/panel = SubResource("shadow")
+
+[node name="Chosen" type="Panel" parent="Press/Slip1"]
+offset_left = -3
+offset_top = -3
+offset_right = 326
+offset_bottom = 184
+mouse_filter = 2
+theme_override_styles/panel = SubResource("hot")
+visible = false
+
+[node name="Stock" type="Panel" parent="Press/Slip1"]
+offset_left = 0
+offset_top = 0
+offset_right = 323
+offset_bottom = 181
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("paper")
+
+[node name="Stamp" type="TextureRect" parent="Press/Slip1"]
+offset_left = 230
+offset_top = 21
+offset_right = 309
+offset_bottom = 102
+mouse_filter = 2
+texture = ExtResource("stamp")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("ink")
+rotation = 0.05
+
+[node name="Postmark" type="TextureRect" parent="Press/Slip1"]
+offset_left = 205
+offset_top = 53
+offset_right = 316
+offset_bottom = 124
+mouse_filter = 2
+texture = ExtResource("stampmark")
+expand_mode = 1
+stretch_mode = 5
+rotation = -0.21
+modulate = Color(0.41,0.34,0.29,0.61)
+
+[node name="Number" type="Label" parent="Press/Slip1"]
+offset_left = 15
+offset_top = 4
+offset_right = 77
+offset_bottom = 40
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.5765, 0.1725, 0.0863, 1)
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 19
+text = "수 2"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Code" type="Label" parent="Press/Slip1"]
+offset_left = 16
+offset_top = 41
+offset_right = 224
+offset_bottom = 83
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.1412, 0.2118, 0.2824, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 27
+text = "남쪽 3번 관"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Time" type="Label" parent="Press/Slip1"]
+offset_left = 16
+offset_top = 79
+offset_right = 224
+offset_bottom = 126
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.2431, 0.1647, 0.1098, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 25
+text = "07시 15분"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Rule" type="Line2D" parent="Press/Slip1"]
+points = PackedVector2Array(24, 128, 298, 127)
+width = 1.1
+default_color = Color(0.6706, 0.5255, 0.3529, 1)
+antialiased = true
+
+[node name="Memo" type="Label" parent="Press/Slip1"]
+offset_left = 12
+offset_top = 133
+offset_right = 311
+offset_bottom = 175
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.3569, 0.2549, 0.1647, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 20
+text = "우표 3장·친전 봉인"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Pick" type="Button" parent="Press/Slip1"]
+offset_left = 0
+offset_top = 0
+offset_right = 323
+offset_bottom = 181
+focus_mode = 0
+mouse_default_cursor_shape = 2
+text = ""
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("empty")
+theme_override_styles/hover = SubResource("empty")
+theme_override_styles/pressed = SubResource("empty")
+theme_override_styles/hover_pressed = SubResource("empty")
+theme_override_styles/disabled = SubResource("empty")
+theme_override_styles/focus = SubResource("empty")
+theme_override_colors/font_color = Color(1, 0.9529, 0.8235, 1)
+theme_override_colors/font_hover_color = Color(1, 0.9529, 0.8235, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.9529, 0.8235, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 0.9529, 0.8235, 1)
+theme_override_colors/font_disabled_color = Color(1, 0.9529, 0.8235, 1)
+
+[node name="Slip2" type="Control" parent="Press"]
+offset_left = 848
+offset_top = 4
+offset_right = 1171
+offset_bottom = 185
+mouse_filter = 2
+rotation = -0.014
+pivot_offset = Vector2(160,90)
+
+[node name="Shadow" type="Panel" parent="Press/Slip2"]
+offset_left = 3
+offset_top = 6
+offset_right = 326
+offset_bottom = 187
+mouse_filter = 2
+theme_override_styles/panel = SubResource("shadow")
+
+[node name="Chosen" type="Panel" parent="Press/Slip2"]
+offset_left = -3
+offset_top = -3
+offset_right = 326
+offset_bottom = 184
+mouse_filter = 2
+theme_override_styles/panel = SubResource("hot")
+visible = false
+
+[node name="Stock" type="Panel" parent="Press/Slip2"]
+offset_left = 0
+offset_top = 0
+offset_right = 323
+offset_bottom = 181
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("paper")
+
+[node name="Stamp" type="TextureRect" parent="Press/Slip2"]
+offset_left = 230
+offset_top = 21
+offset_right = 309
+offset_bottom = 102
+mouse_filter = 2
+texture = ExtResource("stamp")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("ink")
+rotation = 0.05
+
+[node name="Postmark" type="TextureRect" parent="Press/Slip2"]
+offset_left = 205
+offset_top = 53
+offset_right = 316
+offset_bottom = 124
+mouse_filter = 2
+texture = ExtResource("stampmark")
+expand_mode = 1
+stretch_mode = 5
+rotation = -0.21
+modulate = Color(0.41,0.34,0.29,0.61)
+
+[node name="Number" type="Label" parent="Press/Slip2"]
+offset_left = 15
+offset_top = 4
+offset_right = 77
+offset_bottom = 40
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.5765, 0.1725, 0.0863, 1)
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 19
+text = "수 3"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Code" type="Label" parent="Press/Slip2"]
+offset_left = 16
+offset_top = 41
+offset_right = 224
+offset_bottom = 83
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.1412, 0.2118, 0.2824, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 27
+text = "남쪽 3번 관"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Time" type="Label" parent="Press/Slip2"]
+offset_left = 16
+offset_top = 79
+offset_right = 224
+offset_bottom = 126
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.2431, 0.1647, 0.1098, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 25
+text = "07시 15분"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Rule" type="Line2D" parent="Press/Slip2"]
+points = PackedVector2Array(24, 128, 298, 127)
+width = 1.1
+default_color = Color(0.6706, 0.5255, 0.3529, 1)
+antialiased = true
+
+[node name="Memo" type="Label" parent="Press/Slip2"]
+offset_left = 12
+offset_top = 133
+offset_right = 311
+offset_bottom = 175
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.3569, 0.2549, 0.1647, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 20
+text = "우표 3장·친전 봉인"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Pick" type="Button" parent="Press/Slip2"]
+offset_left = 0
+offset_top = 0
+offset_right = 323
+offset_bottom = 181
+focus_mode = 0
+mouse_default_cursor_shape = 2
+text = ""
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("empty")
+theme_override_styles/hover = SubResource("empty")
+theme_override_styles/pressed = SubResource("empty")
+theme_override_styles/hover_pressed = SubResource("empty")
+theme_override_styles/disabled = SubResource("empty")
+theme_override_styles/focus = SubResource("empty")
+theme_override_colors/font_color = Color(1, 0.9529, 0.8235, 1)
+theme_override_colors/font_hover_color = Color(1, 0.9529, 0.8235, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.9529, 0.8235, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 0.9529, 0.8235, 1)
+theme_override_colors/font_disabled_color = Color(1, 0.9529, 0.8235, 1)
+
+[node name="Thread" type="Line2D" parent="."]
+points = PackedVector2Array(329, 180, 329, 211, 329, 231)
+width = 4
+default_color = Color(0.6902, 0.1961, 0.1059, 1)
+antialiased = true
+
+[node name="Pin0" type="TextureRect" parent="."]
+offset_left = 310
+offset_top = 144
+offset_right = 359
+offset_bottom = 198
+mouse_filter = 2
+texture = ExtResource("redpin")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Pin1" type="TextureRect" parent="."]
+offset_left = 310
+offset_top = 194
+offset_right = 359
+offset_bottom = 248
+mouse_filter = 2
+texture = ExtResource("redpin")
+expand_mode = 1
+stretch_mode = 5

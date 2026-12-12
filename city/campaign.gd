@@ -83,6 +83,8 @@ func travel(index: int, via_lift := false) -> void:
             _ending()
         elif index == 1:
             _say(story.square, _leave_square)
+    elif state.runs.has("unread_case"):
+        growth.read_testimony(int(state.runs.unread_case)-1)
     elif mark("visited") and (record.level == index or (index == 0 and record.level == 1)):
         _say(chapter.intro)
         hud.chapter(index + 1, chapter.title, chapter.region)
@@ -349,7 +351,7 @@ func _operate(id: String) -> void:
     elif id == _next_device() and id not in ["Vault", "Archive"]:
         _mode(Mode.MACHINE)
         $Machines.assisted = state.linked("SYS")
-        $Machines.shield = state.rank() >= 10
+        $Machines.backups = state.backups()
         $Machines.open_device(id)
     else:
         hud.hint(goal())
@@ -427,7 +429,7 @@ func replay_stamp() -> void:
     _practice = true
     _mode(Mode.MACHINE)
     $Machines.assisted = state.linked("SYS")
-    $Machines.shield = state.rank() >= 10
+    $Machines.backups = state.backups()
     $Machines.open_device("reverse")
 
 

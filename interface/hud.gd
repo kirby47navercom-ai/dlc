@@ -30,6 +30,9 @@ var _portraits: Material
 var _sweep: Tween
 var _unfold: Tween
 var _speaker := ""
+var _expression := 1
+## 대본의 탐정@1~9 순서와 맞춘다. 태그가 없는 대본과 이전 저장도 그대로 읽는다.
+@export var expressions: Array[Texture2D]
 var _lie := false
 var _spoken := ""
 var _bag := false
@@ -158,6 +161,13 @@ func _room(label: Control, with_picture: bool) -> void:
     label.size.x = area.end.x - label.position.x
 
 
+func _portrait_id() -> int:
+    if expressive or (_growth and _growth.rank() >= 6):
+        return _expression
+    # 인쇄 기능만 돌아온 상태. 웃거나 우는 섬세한 표정은 6레벨 또는 표정 복원 때 되찾는다.
+    return _expression if _expression in [1, 2, 3, 4, 9] else 1
+
+
 func _speech() -> void:
     var owl := _speaker == "부엉이"
     var guest := FACES.has(_speaker)
@@ -167,7 +177,11 @@ func _speech() -> void:
     if guest:
         $Screen/Talk/Guest.texture = FACES[_speaker][int(expressive)]
         $Screen/Talk/Guest.material = _cutout($Screen/Talk/Guest.texture)
-    $Screen/Talk/Detective.visible = _decorated and not (owl or guest)
+    var face: TextureRect = $Screen/Talk/Detective
+    face.visible = _decorated and not (owl or guest)
+    if face.visible and not expressions.is_empty():
+        face.texture = expressions[clampi(_portrait_id() - 1, 0, expressions.size() - 1)]
+        face.material = _cutout(face.texture)
     $Screen/Talk/Speaker.text = "태엽 부엉이" if owl else _speaker
     $Screen/Talk/Badge.modulate = name_paints.get(_speaker, name_paints["탐정"])
     var name_ink := INK if _speaker == "탐정" else Color("fffdf2")
@@ -424,10 +438,18 @@ func advance() -> bool:
     _lines.remove_at(0)
     _lie = line[0].begins_with("!")
     var previous := _speaker
-    _speaker = line[0].trim_prefix("!")
+    var last_pose := _portrait_id()
+    var who := line[0].trim_prefix("!")
+    _speaker = who.get_slice("@", 0)
+    _expression = 1
+    if _speaker == "탐정" and "@" in who:
+        _expression = clampi(who.get_slice("@", 1).to_int(), 1, maxi(expressions.size(), 1))
     _spoken = line[-1]
     _speech()
+    var pose := _portrait_id()
     motion.speech(not talk.visible, previous != _speaker, _decorated)
+    if _decorated and talk.visible and _speaker == "탐정" and previous == _speaker and last_pose != pose:
+        motion.reaction(pose)
     talk.show()
     return true
 

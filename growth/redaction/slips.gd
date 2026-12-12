@@ -1,0 +1,117 @@
+extends Control
+## 두 장에 적힌 소인과 각인이 모두 같아야 한다. 각인만 맞는 묶음에는 오답도 남는다.
+signal input_key(key: int)
+const Archive = preload("res://growth/redaction/archive.tres")
+var columns := Vector2i(0,0)
+var row := 0
+var orders := [[0,1,2],[0,1,2]]
+var magnify := false
+var assist := false
+var slower := false
+var _shift: Tween
+@onready var rows := [$Glass,$Press]
+
+
+func _ready() -> void:
+    for i in 2:
+        for j in 3:
+            _card(i,j).get_node("Pick").pressed.connect(_pick.bind(i,j))
+
+
+func _card(i: int, j: int) -> Control:
+    return rows[i].get_node("Slip%d" % j)
+
+
+func start(state, fresh: bool) -> void:
+    if fresh:
+        row = 0
+        columns = Vector2i.ZERO
+        for group in orders:
+            group.shuffle()
+        # 시작하자마자 E만 누르면 맞는 조합은 피한다.
+        if Archive.matches(orders[0][0],orders[1][0]):
+            orders[1].push_back(orders[1].pop_front())
+    assist = state.has("SYS_ECHO") or state.has("MOV_WIRE") or state.has("ANI_04") or state.linked("ANI")
+    slower = state.linked("ANI")
+    magnify = false
+    for i in 2:
+        var data: PackedStringArray = Archive.sent if i == 0 else Archive.received
+        for j in 3:
+            var fields := data[orders[i][j]].split("|")
+            var slip := _card(i,j)
+            slip.get_node("Code").text = fields[0]
+            slip.get_node("Time").text = fields[1]
+            slip.get_node("Memo").text = fields[2]
+    _select(true)
+
+
+func _pick(i: int, j: int) -> void:
+    row = i
+    columns[row] = j
+    _select(false)
+    input_key.emit(KEY_NONE)
+
+
+func _select(snap: bool) -> void:
+    if _shift: _shift.kill()
+    _shift = create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+    for i in 2:
+        rows[i].get_node("Cursor").visible = row == i
+        var pin := get_node("Pin%d" % i) as TextureRect
+        var limit := _card(i,columns[i]).position.x + 138.0
+        if snap:
+            pin.position.x = limit
+        _shift.tween_property(pin,"position:x",limit,0.16)
+        for j in 3:
+            var slip := _card(i,j)
+            var current := j == columns[i]
+            var active := current and i == row
+            slip.get_node("Chosen").visible = current
+            slip.get_node("Chosen").modulate = Color.WHITE if active else Color("c28965")
+            _shift.tween_property(slip,"scale",Vector2.ONE * (1.029 if active else 1.0),0.14)
+            var match_code := _card(1-i,columns[1-i]).get_node("Code").text as String
+            var dim: bool = magnify and row != i and slip.get_node("Code").text != match_code
+            slip.modulate = Color("c7bbab") if dim and not current else Color.WHITE
+            slip.get_node("Code").add_theme_color_override("font_color",Color("8c270e") if magnify and not dim else Color("243648"))
+    play(0.0)
+
+
+func play(_delta: float) -> void:
+    var start: Vector2 = $Pin0.position + Vector2(24,30)
+    var end: Vector2 = $Pin1.position + Vector2(24,29)
+    var gap := end.x - start.x
+    $Thread.points = PackedVector2Array([start,start + Vector2(gap * 0.08,25),end - Vector2(gap * 0.08,16),end])
+
+
+func key(code: int) -> int:
+    match code:
+        KEY_A, KEY_LEFT, KEY_D, KEY_RIGHT:
+            columns[row] = posmod(columns[row] + (-1 if code in [KEY_A,KEY_LEFT] else 1), 3)
+        KEY_W, KEY_UP, KEY_S, KEY_DOWN, KEY_SPACE:
+            row = 1 - row
+        KEY_Q, KEY_F, KEY_R:
+            magnify = assist and not magnify
+        KEY_E:
+            return 1 if Archive.matches(orders[0][columns.x],orders[1][columns.y]) else -1
+        _:
+            return 0
+    _select(false)
+    return 0
+
+
+func tip() -> String:
+    if magnify:
+        return "붉은 각인이 같은 우편을 추렸다. 이제 시각을 대조한다."
+    return "윗줄과 아랫줄에서 한 장씩 고른다. 같은 시각만으로는 부족하다."
+
+
+func keys() -> String:
+    return "W / S   송수신 전환       A / D   우편 선택"
+
+
+func action() -> String:
+    return "E   대조"
+
+
+func aid() -> String:
+    return ("Q   원본 보기" if magnify else "Q   각인 추적") if assist else ""

@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://growth/redaction/RedLetter.tscn" id="red_letter"]
 [ext_resource type="Material" path="res://city/streets/foliage.tres" id="leaves"]
 
 [ext_resource type="Material" path="res://art/cutout.tres" id="cut"]
@@ -743,3 +744,6 @@ material = ExtResource("field_ink")
 script = ExtResource("resident")
 poses = ExtResource("poses5")
 idle_delay = 1.6
+
+[node name="RedLetter" parent="." instance=ExtResource("red_letter")]
+position = Vector2(1212, 772)

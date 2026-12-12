@@ -34,6 +34,10 @@ script = ExtResource("book")
 hero_scene = ExtResource("camera")
 resident = ExtResource("station")
 owl = ExtResource("wings")
+running = PackedStringArray("run", "run", "ease", "walk", "brake", "turn", "walk", "shift")
+sprint_seconds = PackedFloat32Array(0.54, 0.54, 0.2, 0.73, 0.22, 0.21, 0.73, 0.2)
+jump = PackedStringArray("launch", "up", "apex", "down", "land", "idle")
+jump_seconds = PackedFloat32Array(0.09, 0.36, 0.29, 0.39, 0.31, 0.32)
 
 [node name="Veil" type="ColorRect" parent="."]
 offset_left = 0

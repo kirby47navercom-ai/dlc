@@ -1,0 +1,186 @@
+extends "res://tests/automation.gd"
+## 실제 거리의 봉투에서 키보드로 세 사건에 진입한다. 이 테스트 전용 저장 하나만 사용한다.
+const Archive = preload("res://growth/redaction/archive.tres")
+var panel
+
+
+func conversation() -> void:
+    for i in 15:
+        if city.mode != city.Mode.TALK:
+            return
+        await tap()
+
+
+func visit(zone: int, index: int) -> void:
+    city.travel(zone)
+    await conversation()
+    var seal := city.street.get_node("RedLetter") as Node2D
+    check(seal.is_visible_in_tree() and city.growth._case == index, "Visible in district %d" % zone)
+    city.hero.position = seal.global_position - Vector2(58,0)
+    city.hero.velocity = Vector2.ZERO
+    await frames(8)
+    check(city.growth._near_letter(), "Approach on foot %d" % zone)
+    check(city.hud.prompt.visible and Archive.files[index].title in city.hud.prompt.get_node("Line").text, "Field hint %d" % zone)
+
+
+func enter_case(index: int) -> void:
+    await tap()
+    check(city.mode == city.Mode.TALK and city.hud._speaker == "탐정", "Lead begins investigation %d" % index)
+    await conversation()
+    panel = city.growth.redaction
+    check(panel.visible and panel.index == index and not city.hero.can_move, "Puzzle owns input")
+    await frames(20)
+
+
+func no_credit(before: Vector2i) -> void:
+    check(before == Vector2i(city.state.stamps,city.state.xp), "Retries cost no currency and yield no currency")
+
+
+func reject() -> void:
+    var before := Vector2i(city.state.stamps,city.state.xp)
+    await tap()
+    check(panel.phase == panel.Phase.RETRY and panel.get_node("Result").visible, "Wrong result")
+    await frames(8)
+    no_credit(before)
+    await tap()
+    check(panel.phase == panel.Phase.OBSERVE and not panel.get_node("Result").visible, "Retry")
+
+
+func timed_retry() -> void:
+    panel._focus(false)
+    var t: float = panel.remaining
+    panel._process(5)
+    check(is_equal_approx(panel.remaining,t), "Pause when unfocused")
+    panel._focus(true)
+    panel._process(200)
+    check(panel.phase == panel.Phase.RETRY, "Timeout")
+    await tap(KEY_SPACE)
+    panel._process(200)
+    check(panel.timeless and panel.phase == panel.Phase.OBSERVE, "Untimed after timeout")
+
+
+func reels() -> void:
+    var p = panel._board
+    await tap(KEY_SPACE)
+    check(p.held, "Pause film")
+    var cuts := [{},{},{}]
+    for frame in 24:
+        await tap(KEY_W)
+        for i in 3:
+            var actor_frame: int = p.get_child(i).get_node("Window/Citizen/Walker").frame
+            cuts[i][actor_frame] = true
+    for i in 3:
+        check(cuts[i].size() == (6 if i == p.forged else 24), "Forensic frame count")
+    if p.cursor == p.forged: await tap(KEY_D)
+    var keep: int = p.forged
+    await reject()
+    check(keep == p.forged, "Preserve evidence")
+    await tap(KEY_Q)
+    check(p.analyzed, "Replay tool works")
+    for i in 3:
+        if p.cursor == p.forged: break
+        await tap(KEY_A)
+    await tap()
+
+
+func slips() -> void:
+    var p = panel._board
+    var choices := 0
+    var target := Vector2i.ZERO
+    for i in 3:
+        for j in 3:
+            if Archive.matches(p.orders[0][i], p.orders[1][j]):
+                target = Vector2i(i,j)
+                choices += 1
+    check(choices == 1 and target != Vector2i.ZERO, "Exactly one unselected matching letter")
+    await reject()
+    await timed_retry()
+    await tap(KEY_Q)
+    check(p.magnify, "Inspect source")
+    for i in target.x: await tap(KEY_D)
+    await tap(KEY_S)
+    for i in target.y: await tap(KEY_D)
+    check(p.columns == target, "Both records selected")
+    await tap()
+
+
+func cipher() -> void:
+    var p = panel._board
+    var spent: Dictionary = city.state.invested()
+    check(spent[p.blocked] == spent.values().max() and not p.blocked in p.tools and p.tools[0] != p.tools[1], "Investment-sensitive ban")
+    check(p.solution[0] != p.solution[1] and p.solution[0] != p.solution[2] and p.solution[1] != p.solution[2], "Distinct digits")
+    var code: Array = p.solution.duplicate()
+    await tap(KEY_Q)
+    await tap(KEY_R)
+    check(p.shown == [true,true], "Both clues visible")
+    await reject()
+    await timed_retry()
+    check(code == p.solution and p.shown == [true,true], "Numbers and scans survive retry")
+    for i in 3:
+        if p.cursor == 0: break
+        await tap(KEY_A)
+    for digit in code:
+        await tap((KEY_0 + int(digit)) as Key)
+    check(p.dials == code, "Three digits")
+    await tap()
+
+
+func play() -> void:
+    file = "user://three_letters_%d_%d.json" % [OS.get_process_id(),Time.get_ticks_usec()]
+    await station()
+    city.record.level = 6
+    for zone in range(1,6):
+        for event in city.record.REWARDS:
+            city.record.mark("%d:%s" % [zone,event])
+    city.state.migrate_city(6,city.record.flags,0,0,1270)
+    city.state.last_badge = ""
+    for i in 3:
+        await visit(i*2+1,i)
+        var start := Vector2i(city.state.stamps,city.state.xp)
+        await enter_case(i)
+        if not panel.visible: break
+        await tap(KEY_ESCAPE)
+        check(city.mode == city.Mode.FIELD and city.hero.can_move and not panel.visible, "Cancel and unlock")
+        check(not city.state.has("ACH_COUNTER%d" % (i+1)), "No premature reward")
+        no_credit(start)
+        await visit(i*2+2,i)
+        await enter_case(i)
+        if not panel.visible: break
+        start = Vector2i(city.state.stamps,city.state.xp)
+        match i:
+            0: await reels()
+            1: await slips()
+            2: await cipher()
+        check(panel.phase == panel.Phase.SOLVED and city.state.runs.get("unread_case",0) == i+1, "Stored before closing")
+        var prize: Vector2i = city.state.CATALOG.breach_reward[i]
+        var paid := start + prize + Vector2i(2,15)
+        check(city.state.claim_case(i).is_empty(), "No second claim")
+        no_credit(paid)
+        if i == 0:
+            await unload()
+            city = City.instantiate()
+            city.save_path = file + ".city"
+            root.add_child(city)
+            await frames(7)
+            check(city.mode == city.Mode.TALK and city.state.runs.get("unread_case",0) == 1, "Interrupted result resumes")
+        else:
+            await tap()
+        check(city.hud._spoken == Archive.files[i].ending.get_slice("\n",0).get_slice("|",1), "Correct ending")
+        await conversation()
+        check(city.mode == city.Mode.FIELD and not city.state.runs.has("unread_case"), "Return to field after testimony")
+        check(not city.growth._letter.visible, "Spent beacon removed")
+        no_credit(paid)
+    check(city.state.pending_case() == -1 and city.state.has("ACH_COUNTER3"), "All three resolved")
+    check(city.state.backups() == 2, "Case and level both grant protection")
+    await unload()
+    await station()
+    check(not city.state.runs.has("unread_case") and city.state.pending_case() == -1, "Persistence after reading")
+    await unload()
+    var sample := Growth.new()
+    sample.migrate_city(6,{"6:won": true},0,0,1800)
+    check(not sample.case_ready(0), "Companion gone")
+    sample.unlock_old(["SYS_OWL"])
+    check(sample.case_ready(0), "Companion restored")
+    await drain_audio()
+    print("Three letters, six districts, retries, interrupted reward, testimony, %d failures" % failures)
+    quit(1 if failures else 0)

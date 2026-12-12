@@ -7,6 +7,9 @@ extends Node
 @export_range(0, 7, 0.25, "suffix:°") var portrait_tilt := 3.5
 @export_range(0.6, 4.0, 0.1, "suffix:s") var arrow_period := 1.2
 @export_range(0.0, 6.0, 0.5, "suffix:px") var arrow_travel := 3.0
+## 표정을 바꿀 때 종이 흉상의 무게중심만 기울인다. 같은 화자의 이름표는 계속 읽힌다.
+@export var reaction_angles := PackedFloat32Array([-0.6, 1.4, -2.2, 3.6, -2.8, 2.6, -3.0, 1.2, -1.6])
+@export var reaction_seconds := PackedFloat32Array([0.2, 0.16, 0.26, 0.12, 0.16, 0.14, 0.2, 0.42, 0.13])
 @export_group("증거와 심문")
 @export_range(0.08, 0.5, 0.01, "suffix:s") var unfold_time := 0.18
 @export_range(0.88, 1, 0.01) var closed_scale := 0.94
@@ -90,6 +93,20 @@ func stop() -> void:
 
 func _ease() -> Tween:
     return create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+
+func reaction(pose: int) -> void:
+    var i := pose - 1
+    if not enabled or i < 0 or i >= mini(reaction_angles.size(), reaction_seconds.size()):
+        return
+    _reset_cut()
+    _current = _talk.get_node("Detective")
+    var duration := maxf(0.05, reaction_seconds[i])
+    _cut = create_tween().set_trans(Tween.TRANS_SINE)
+    _cut.tween_property(_current, "rotation_degrees", reaction_angles[i], duration * 0.45)
+    if pose in [4, 5]:
+        _cut.tween_property(_current, "rotation_degrees", -reaction_angles[i] * 0.33, duration * 0.6)
+    _cut.tween_property(_current, "rotation_degrees", 0.0, duration)
 
 
 func speech(opening: bool, changed: bool, printed: bool) -> void:

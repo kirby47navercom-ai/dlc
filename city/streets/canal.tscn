@@ -1,4 +1,5 @@
 [gd_scene format=3]
+[ext_resource type="PackedScene" path="res://growth/redaction/RedLetter.tscn" id="red_letter"]
 [ext_resource type="PackedScene" path="res://city/streets/Exhaust.tscn" id="exhaust"]
 
 [ext_resource type="Material" path="res://city/streets/foliage.tres" id="leaves"]
@@ -811,3 +812,6 @@ position = Vector2(0, -399)
 scale = Vector2(0.395, 0.395)
 texture = ExtResource("shine")
 visible = false
+
+[node name="RedLetter" parent="." instance=ExtResource("red_letter")]
+position = Vector2(1290, 772)

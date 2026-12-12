@@ -119,6 +119,10 @@ func invested() -> Dictionary:
     return result
 
 
+func backups() -> int:
+    return int(rank() >= 10) + int(has("ACH_COUNTER3"))
+
+
 func resonance() -> int:
     var threes := 0
     var fours := 0
@@ -487,6 +491,9 @@ func restore(data: Variant) -> bool:
         match key:
             "mail_cd", "train_cd", "oc_cd", "chain_time", "sweep_cd", "shard_cd", "shard_walk", "sweep_walk", "offer_x", "commission_cd":
                 if typeof(value) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(value) or value < 0:
+                    return false
+            "unread_case":
+                if not _integer(value) or value < 1 or value > 3 or "ACH_COUNTER%d" % int(value) not in data.owned:
                     return false
             "commission":
                 if not _integer(value) or value >= CATALOG.commission_pairs.size():

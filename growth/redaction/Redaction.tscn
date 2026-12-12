@@ -1,0 +1,558 @@
+[gd_scene format=3]
+
+[ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
+[ext_resource type="Font" path="res://interface/press/title.tres" id="title"]
+[ext_resource type="Font" path="res://interface/press/memo.tres" id="memo"]
+[ext_resource type="Font" path="res://interface/press/tag.tres" id="tag"]
+[ext_resource type="Font" path="res://interface/press/number.tres" id="num"]
+[ext_resource type="StyleBox" path="res://interface/press/paper.tres" id="paper"]
+[ext_resource type="StyleBox" path="res://interface/press/cover.tres" id="cover"]
+[ext_resource type="Script" path="res://growth/redaction/redaction.gd" id="control"]
+[ext_resource type="PackedScene" path="res://growth/redaction/Reels.tscn" id="reel"]
+[ext_resource type="PackedScene" path="res://growth/redaction/Slips.tscn" id="mail"]
+[ext_resource type="PackedScene" path="res://growth/redaction/Cipher.tscn" id="cipher"]
+[ext_resource type="Texture2D" path="res://growth/ui/press.svg" id="seal"]
+[ext_resource type="Texture2D" path="res://growth/ui/peg.svg" id="peg"]
+[ext_resource type="Texture2D" path="res://city/book/tape.svg" id="tape"]
+[ext_resource type="Texture2D" path="res://city/book/underline.svg" id="titleLine"]
+[ext_resource type="Texture2D" path="res://art/slices/owl.tres" id="owl"]
+[ext_resource type="Material" path="res://art/cutout.tres" id="ink"]
+[ext_resource type="Texture2D" path="res://art/city/watch.tres" id="clock"]
+[ext_resource type="Shader" path="res://growth/redaction/clock_ink.gdshader" id="wash"]
+
+[sub_resource type="StyleBoxFlat" id="ink"]
+bg_color = Color(0.0706, 0.2039, 0.2745, 1)
+border_color = Color(0.9137, 0.749, 0.4549, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+
+
+[sub_resource type="StyleBoxFlat" id="hot"]
+bg_color = Color(0.5686, 0.1961, 0.1333, 1)
+border_color = Color(0.9333, 0.7804, 0.5059, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+
+
+[sub_resource type="StyleBoxFlat" id="gold"]
+bg_color = Color(1, 0.8745, 0.5373, 1)
+border_color = Color(0.6706, 0.3412, 0.1647, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_left = 7
+corner_radius_bottom_right = 7
+
+
+[sub_resource type="StyleBoxFlat" id="rose"]
+bg_color = Color(0.6745, 0.2235, 0.1373, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_left = 6
+corner_radius_bottom_right = 6
+
+
+[sub_resource type="StyleBoxFlat" id="shadow"]
+bg_color = Color(0.1804, 0.102, 0.051, 0.502)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+
+
+[sub_resource type="StyleBoxFlat" id="edge"]
+bg_color = Color(0.9882, 0.9137, 0.7569, 1)
+border_color = Color(0.7373, 0.5608, 0.3451, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_left = 9
+corner_radius_bottom_right = 9
+
+
+[sub_resource type="StyleBoxEmpty" id="empty"]
+
+[sub_resource type="ShaderMaterial" id="flood"]
+shader = ExtResource("wash")
+
+[node name="Redaction" type="CanvasLayer"]
+layer = 28
+script = ExtResource("control")
+
+[node name="Dusk" type="ColorRect" parent="."]
+offset_left = 0
+offset_top = 0
+offset_right = 1600
+offset_bottom = 900
+mouse_filter = 2
+color = Color(0.04, 0.08, 0.1, 0.69)
+
+[node name="Sheet" type="Control" parent="."]
+offset_left = 145
+offset_top = 58
+offset_right = 1455
+offset_bottom = 842
+mouse_filter = 2
+pivot_offset = Vector2(655, 392)
+
+[node name="Backing" type="Panel" parent="Sheet"]
+offset_left = -13
+offset_top = -9
+offset_right = 1332
+offset_bottom = 800
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("cover")
+rotation = -0.013
+pivot_offset = Vector2(672, 404)
+
+[node name="Leaf" type="Panel" parent="Sheet"]
+offset_left = 1
+offset_top = 3
+offset_right = 1311
+offset_bottom = 787
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("paper")
+rotation = 0.006
+pivot_offset = Vector2(655, 392)
+
+[node name="Tape" type="TextureRect" parent="Sheet"]
+offset_left = 969
+offset_top = -20
+offset_right = 1173
+offset_bottom = 41
+mouse_filter = 2
+texture = ExtResource("tape")
+expand_mode = 1
+stretch_mode = 0
+rotation = 0.060
+
+[node name="Watch" type="TextureRect" parent="Sheet"]
+offset_left = 29
+offset_top = 14
+offset_right = 145
+offset_bottom = 129
+mouse_filter = 2
+texture = ExtResource("clock")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("ink")
+rotation = -0.14
+pivot_offset = Vector2(72, 72)
+
+[node name="Section" type="Label" parent="Sheet"]
+offset_left = 156
+offset_top = 9
+offset_right = 546
+offset_bottom = 46
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.6, 0.2039, 0.1294, 1)
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 31
+text = "주홍 균열   /   01"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Heading" type="Label" parent="Sheet"]
+offset_left = 153
+offset_top = 59
+offset_right = 846
+offset_bottom = 118
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.0902, 0.2196, 0.2941, 1)
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 48
+text = "잘린 30초"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Line" type="TextureRect" parent="Sheet"]
+offset_left = 141
+offset_top = 115
+offset_right = 796
+offset_bottom = 125
+mouse_filter = 2
+texture = ExtResource("titleLine")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Objective" type="Label" parent="Sheet"]
+offset_left = 72
+offset_top = 134
+offset_right = 1244
+offset_bottom = 174
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.2118, 0.1569, 0.1216, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 26
+text = "동작이 뚝뚝 끊기는 필름 한 통을 찾아낸다."
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Reward" type="Label" parent="Sheet"]
+offset_left = 690
+offset_top = 38
+offset_right = 1050
+offset_bottom = 82
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.4941, 0.2, 0.1333, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 23
+text = "우표 8장  +  65 XP"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Count" type="Label" parent="Sheet"]
+offset_left = 737
+offset_top = 80
+offset_right = 1058
+offset_bottom = 123
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.098, 0.2353, 0.298, 1)
+theme_override_fonts/font = ExtResource("num")
+theme_override_font_sizes/font_size = 23
+text = "천천히 관찰"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Close" type="Button" parent="Sheet"]
+offset_left = 1097
+offset_top = 55
+offset_right = 1251
+offset_bottom = 112
+focus_mode = 0
+mouse_default_cursor_shape = 2
+text = "Esc  덮기"
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("edge")
+theme_override_styles/hover = SubResource("edge")
+theme_override_styles/pressed = SubResource("edge")
+theme_override_styles/hover_pressed = SubResource("edge")
+theme_override_styles/disabled = SubResource("edge")
+theme_override_styles/focus = SubResource("edge")
+theme_override_colors/font_color = Color(0.2275, 0.1569, 0.102, 1)
+theme_override_colors/font_hover_color = Color(0.2275, 0.1569, 0.102, 1)
+theme_override_colors/font_pressed_color = Color(0.2275, 0.1569, 0.102, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.2275, 0.1569, 0.102, 1)
+theme_override_colors/font_disabled_color = Color(0.2275, 0.1569, 0.102, 1)
+
+[node name="Ink" type="ColorRect" parent="Sheet"]
+offset_left = 65
+offset_top = 173
+offset_right = 1245
+offset_bottom = 188
+mouse_filter = 2
+material = SubResource("flood")
+color = Color(0.68, 0.13, 0.06, 1)
+
+[node name="Reels" parent="Sheet" instance=ExtResource("reel")]
+offset_left = 65
+offset_top = 188
+offset_right = 1245
+offset_bottom = 600
+visible = true
+
+[node name="Slips" parent="Sheet" instance=ExtResource("mail")]
+offset_left = 65
+offset_top = 188
+offset_right = 1245
+offset_bottom = 600
+visible = false
+
+[node name="Cipher" parent="Sheet" instance=ExtResource("cipher")]
+offset_left = 65
+offset_top = 188
+offset_right = 1245
+offset_bottom = 600
+visible = false
+
+[node name="Rule" type="Line2D" parent="Sheet"]
+points = PackedVector2Array(68, 608, 356, 607, 1002, 609, 1241, 607)
+width = 1.4
+default_color = Color(0.7176, 0.6078, 0.4353, 1)
+antialiased = true
+
+[node name="Owl" type="TextureRect" parent="Sheet"]
+offset_left = 48
+offset_top = 618
+offset_right = 140
+offset_bottom = 697
+mouse_filter = 2
+texture = ExtResource("owl")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("ink")
+rotation = -0.1
+
+[node name="Tip" type="Label" parent="Sheet"]
+offset_left = 152
+offset_top = 613
+offset_right = 1050
+offset_bottom = 671
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.3451, 0.1608, 0.0941, 1)
+theme_override_fonts/font = ExtResource("memo")
+theme_override_font_sizes/font_size = 32
+text = "한 컷씩 넘겨 보면 같은 그림이 반복되는 필름을 찾을 수 있다."
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Input" type="Label" parent="Sheet"]
+offset_left = 143
+offset_top = 675
+offset_right = 999
+offset_bottom = 733
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.0941, 0.2196, 0.2941, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 24
+text = "A / D  필름 선택     Space  정지     W  한 컷 넘기기"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Action" type="Button" parent="Sheet"]
+offset_left = 1010
+offset_top = 660
+offset_right = 1246
+offset_bottom = 735
+focus_mode = 0
+mouse_default_cursor_shape = 2
+text = "E   대조"
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 28
+theme_override_styles/normal = SubResource("ink")
+theme_override_styles/hover = SubResource("hot")
+theme_override_styles/pressed = SubResource("hot")
+theme_override_styles/hover_pressed = SubResource("hot")
+theme_override_styles/disabled = SubResource("ink")
+theme_override_styles/focus = SubResource("ink")
+theme_override_colors/font_color = Color(1, 0.9451, 0.8118, 1)
+theme_override_colors/font_hover_color = Color(1, 0.9451, 0.8118, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.9451, 0.8118, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 0.9451, 0.8118, 1)
+theme_override_colors/font_disabled_color = Color(1, 0.9451, 0.8118, 1)
+
+[node name="Aid" type="Button" parent="Sheet"]
+offset_left = 1068
+offset_top = 615
+offset_right = 1246
+offset_bottom = 654
+focus_mode = 0
+mouse_default_cursor_shape = 2
+text = "Q   감식"
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("hot")
+theme_override_styles/hover = SubResource("ink")
+theme_override_styles/pressed = SubResource("ink")
+theme_override_styles/hover_pressed = SubResource("ink")
+theme_override_styles/disabled = SubResource("hot")
+theme_override_styles/focus = SubResource("hot")
+theme_override_colors/font_color = Color(1, 0.9608, 0.8667, 1)
+theme_override_colors/font_hover_color = Color(1, 0.9608, 0.8667, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.9608, 0.8667, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 0.9608, 0.8667, 1)
+theme_override_colors/font_disabled_color = Color(1, 0.9608, 0.8667, 1)
+
+[node name="Result" type="Control" parent="."]
+offset_left = 0
+offset_top = 0
+offset_right = 1600
+offset_bottom = 900
+mouse_filter = 2
+visible = false
+
+[node name="Fog" type="ColorRect" parent="Result"]
+offset_left = 0
+offset_top = 0
+offset_right = 1600
+offset_bottom = 900
+mouse_filter = 0
+color = Color(0.058, 0.106, 0.133, 0.72)
+
+[node name="Note" type="Control" parent="Result"]
+offset_left = 331
+offset_top = 251
+offset_right = 1269
+offset_bottom = 649
+mouse_filter = 2
+pivot_offset = Vector2(469, 199)
+
+[node name="Under" type="Panel" parent="Result/Note"]
+offset_left = 0
+offset_top = 0
+offset_right = 937
+offset_bottom = 406
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("cover")
+rotation = 0.027
+pivot_offset = Vector2(467, 203)
+
+[node name="Paper" type="Panel" parent="Result/Note"]
+offset_left = 0
+offset_top = 0
+offset_right = 938
+offset_bottom = 398
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("paper")
+
+[node name="Peg" type="TextureRect" parent="Result/Note"]
+offset_left = 412
+offset_top = -18
+offset_right = 512
+offset_bottom = 57
+mouse_filter = 2
+texture = ExtResource("peg")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Heading" type="Label" parent="Result/Note"]
+offset_left = 61
+offset_top = 39
+offset_right = 757
+offset_bottom = 119
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.0941, 0.2196, 0.2941, 1)
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 45
+text = "잘린 30초"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Mark" type="TextureRect" parent="Result/Note"]
+offset_left = 715
+offset_top = 10
+offset_right = 899
+offset_bottom = 145
+mouse_filter = 2
+texture = ExtResource("seal")
+expand_mode = 1
+stretch_mode = 5
+pivot_offset = Vector2(92, 68)
+rotation = -0.20
+
+[node name="Seal" type="Label" parent="Result/Note"]
+offset_left = 728
+offset_top = 43
+offset_right = 879
+offset_bottom = 115
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.6784, 0.1725, 0.0824, 1)
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 44
+text = "복원"
+horizontal_alignment = 1
+vertical_alignment = 1
+pivot_offset = Vector2(75, 36)
+rotation = -0.20
+
+[node name="Note" type="Label" parent="Result/Note"]
+offset_left = 65
+offset_top = 135
+offset_right = 885
+offset_bottom = 219
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.2549, 0.1804, 0.1412, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 27
+text = "우표 +8   XP +65"
+horizontal_alignment = 0
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Tip" type="Label" parent="Result/Note"]
+offset_left = 65
+offset_top = 221
+offset_right = 885
+offset_bottom = 272
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.5059, 0.2078, 0.1333, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 22
+text = "업적 달성"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Slow" type="Button" parent="Result/Note"]
+offset_left = 69
+offset_top = 289
+offset_right = 333
+offset_bottom = 354
+focus_mode = 0
+mouse_default_cursor_shape = 2
+text = "Space   시간 제한 해제"
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 21
+theme_override_styles/normal = SubResource("edge")
+theme_override_styles/hover = SubResource("edge")
+theme_override_styles/pressed = SubResource("edge")
+theme_override_styles/hover_pressed = SubResource("edge")
+theme_override_styles/disabled = SubResource("edge")
+theme_override_styles/focus = SubResource("edge")
+theme_override_colors/font_color = Color(0.2196, 0.1608, 0.1098, 1)
+theme_override_colors/font_hover_color = Color(0.2196, 0.1608, 0.1098, 1)
+theme_override_colors/font_pressed_color = Color(0.2196, 0.1608, 0.1098, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.2196, 0.1608, 0.1098, 1)
+theme_override_colors/font_disabled_color = Color(0.2196, 0.1608, 0.1098, 1)
+
+[node name="Continue" type="Button" parent="Result/Note"]
+offset_left = 602
+offset_top = 289
+offset_right = 859
+offset_bottom = 354
+focus_mode = 0
+mouse_default_cursor_shape = 2
+text = "E   기록 확인"
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 25
+theme_override_styles/normal = SubResource("ink")
+theme_override_styles/hover = SubResource("hot")
+theme_override_styles/pressed = SubResource("hot")
+theme_override_styles/hover_pressed = SubResource("hot")
+theme_override_styles/disabled = SubResource("ink")
+theme_override_styles/focus = SubResource("ink")
+theme_override_colors/font_color = Color(1, 0.9529, 0.8235, 1)
+theme_override_colors/font_hover_color = Color(1, 0.9529, 0.8235, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.9529, 0.8235, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 0.9529, 0.8235, 1)
+theme_override_colors/font_disabled_color = Color(1, 0.9529, 0.8235, 1)
+
+[node name="Back" type="Button" parent="Result/Note"]
+offset_left = 388
+offset_top = 289
+offset_right = 559
+offset_bottom = 354
+focus_mode = 0
+mouse_default_cursor_shape = 2
+text = "Esc  덮기"
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("edge")
+theme_override_styles/hover = SubResource("edge")
+theme_override_styles/pressed = SubResource("edge")
+theme_override_styles/hover_pressed = SubResource("edge")
+theme_override_styles/disabled = SubResource("edge")
+theme_override_styles/focus = SubResource("edge")
+theme_override_colors/font_color = Color(0.2039, 0.1569, 0.1098, 1)
+theme_override_colors/font_hover_color = Color(0.2039, 0.1569, 0.1098, 1)
+theme_override_colors/font_pressed_color = Color(0.2039, 0.1569, 0.1098, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.2039, 0.1569, 0.1098, 1)
+theme_override_colors/font_disabled_color = Color(0.2039, 0.1569, 0.1098, 1)

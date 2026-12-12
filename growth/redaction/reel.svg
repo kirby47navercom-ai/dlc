@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="373" height="239" viewBox="0 0 373 239">
+<defs><pattern id="film" width="23" height="19" patternUnits="userSpaceOnUse">
+<rect width="23" height="19" fill="#242c2b"/><rect x="7" y="4.5" width="11" height="9" rx="2" fill="#eed8ac"/>
+</pattern></defs><rect width="373" height="19" fill="url(#film)"/><rect y="220" width="373" height="19" fill="url(#film)" style="fill:#202a28"/>
+<rect width="373" height="19" fill="url(#film)" transform="translate(0 220)"/>
+<path d="M0 0h7v239H0zm366 0h7v239h-7z" fill="#242c2b"/>
+<path d="M7 19h359M7 220h359" stroke="#dcae5d" stroke-width="1.5"/>
+<path d="m7 110 7 9-7 9zm359 0-7 9 7 9z" fill="#fadb83"/></svg>

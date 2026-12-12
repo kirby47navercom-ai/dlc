@@ -65,9 +65,51 @@ func sample(section: Control, index: int, row: int, name: String, card := false)
     board.add_child(title)
 
 
+func check_expressions() -> void:
+    var face: TextureRect = hud.get_node("Screen/Talk/Detective")
+    var seen := {}
+    var script_lines := PackedStringArray()
+    for i in 9:
+        script_lines.append("탐정@%d|..." % (i+1))
+    hud.apply_growth(null)
+    hud.say("\n".join(script_lines))
+    for i in 9:
+        if i: check(hud.advance(), "Expression advance")
+        check(face.visible and hud._expression == i+1 and not seen.has(face.texture), "Distinct expression " + str(i+1))
+        seen[face.texture] = true
+        var area := measure(face)
+        check(absf(area.end.y - 177.0) < 1.0 and absf(area.size.y - 259.0) <= 2, "Atlas baseline " + str(i+1))
+        check(area.position.x > 0 and area.end.x < 290, "Atlas overflow")
+        check(hud.talk.get_node("Speaker").text == "탐정" and hud.talk.get_node("Body").get_parsed_text() == "...", "Hidden direction")
+        var pose := face.texture as AtlasTexture
+        var crop: Vector4 = face.material.get_shader_parameter("crop")
+        check(crop.is_equal_approx(Vector4(pose.region.position.x,pose.region.position.y,418,pose.region.size.y) / 1254.0), "Paper edge crosses poses")
+        if i:
+            check(face.modulate.a == 1 and face.scale == Vector2.ONE, "No fade or resize inside a turn")
+    var draft := preload("res://growth/state.gd").new()
+    hud.apply_growth(draft)
+    hud.say(script_lines[7])
+    check(not face.visible, "Prologue loss")
+    draft.unlock_old(["UI_GUIDE"])
+    hud.apply_growth(draft)
+    check(face.visible and face.texture == hud.expressions[0] and not face.material.get_shader_parameter("painted"), "Basic pencil")
+    draft.earn(0, draft.levels[5])
+    hud.apply_growth(draft)
+    check(face.texture == hud.expressions[7], "Level restores fine expressions")
+    hud.say("탐정|...\n부엉이|...\n탐정@5|...")
+    check(face.texture == hud.expressions[0], "Untagged fallback")
+    hud.advance()
+    check(not face.visible and hud.talk.get_node("Owl").visible, "Owl answers")
+    hud.advance()
+    check(face.visible and face.texture == hud.expressions[4] and not hud.talk.get_node("Owl").visible, "Reaction")
+    hud.clear()
+    check(is_zero_approx(face.rotation) and face.scale == Vector2.ONE, "Interrupted pose returned to baseline")
+
+
 func run() -> void:
     root.add_child(hud)
     root.add_child(board)
+    check_expressions()
     state.unlock_old(["UI_GUIDE"])
     var names: Array = ["탐정", "부엉이"] + hud.FACES.keys()
     var measured := {}
@@ -128,5 +170,5 @@ func run() -> void:
         await RenderingServer.frame_post_draw
         root.get_texture().get_image().save_png("user://portraits_after.png")
     if not errors:
-        print("PASS dialogue and interview portraits, 6 guests x 2 poses, detective, owl, censorship")
+        print("PASS dialogue and interview portraits, 6 guests x 2 poses, 9 detective expressions, owl, censorship")
     quit(errors)

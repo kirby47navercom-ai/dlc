@@ -1,0 +1,800 @@
+[gd_scene format=3]
+
+[ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
+[ext_resource type="Font" path="res://interface/press/tag.tres" id="tag"]
+[ext_resource type="Font" path="res://interface/press/number.tres" id="num"]
+[ext_resource type="StyleBox" path="res://interface/press/cover.tres" id="cover"]
+[ext_resource type="StyleBox" path="res://interface/press/paper.tres" id="paper"]
+[ext_resource type="Script" path="res://growth/redaction/cipher.gd" id="control"]
+[ext_resource type="Material" path="res://art/cutout.tres" id="outline"]
+[ext_resource type="Texture2D" path="res://growth/ui/press.svg" id="mark"]
+[ext_resource type="Texture2D" path="res://art/city/watch.tres" id="watch"]
+[ext_resource type="Texture2D" path="res://art/city/bag.tres" id="bag"]
+[ext_resource type="Texture2D" path="res://art/slices/key.tres" id="keypic"]
+[ext_resource type="Texture2D" path="res://art/city/safe.tres" id="lock"]
+[ext_resource type="Texture2D" path="res://city/book/tape.svg" id="tape"]
+[ext_resource type="Texture2D" path="res://city/book/stroke.svg" id="pad"]
+
+[sub_resource type="StyleBoxFlat" id="ink"]
+bg_color = Color(0.0706, 0.2039, 0.2745, 1)
+border_color = Color(0.9137, 0.749, 0.4549, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+
+
+[sub_resource type="StyleBoxFlat" id="hot"]
+bg_color = Color(0.5686, 0.1961, 0.1333, 1)
+border_color = Color(0.9333, 0.7804, 0.5059, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+
+
+[sub_resource type="StyleBoxFlat" id="gold"]
+bg_color = Color(1, 0.8745, 0.5373, 1)
+border_color = Color(0.6706, 0.3412, 0.1647, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_left = 7
+corner_radius_bottom_right = 7
+
+
+[sub_resource type="StyleBoxFlat" id="rose"]
+bg_color = Color(0.6745, 0.2235, 0.1373, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_left = 6
+corner_radius_bottom_right = 6
+
+
+[sub_resource type="StyleBoxFlat" id="shadow"]
+bg_color = Color(0.1804, 0.102, 0.051, 0.502)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+
+
+[sub_resource type="StyleBoxFlat" id="edge"]
+bg_color = Color(0.9882, 0.9137, 0.7569, 1)
+border_color = Color(0.7373, 0.5608, 0.3451, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_left = 9
+corner_radius_bottom_right = 9
+
+
+[sub_resource type="StyleBoxEmpty" id="empty"]
+
+[node name="Cipher" type="Control"]
+offset_left = 0
+offset_top = 0
+offset_right = 1180
+offset_bottom = 412
+mouse_filter = 2
+script = ExtResource("control")
+
+[node name="Motor" type="Panel" parent="."]
+offset_left = 308
+offset_top = 16
+offset_right = 872
+offset_bottom = 401
+mouse_filter = 2
+theme_override_styles/panel = SubResource("shadow")
+
+[node name="Platen" type="Panel" parent="."]
+offset_left = 302
+offset_top = 5
+offset_right = 877
+offset_bottom = 394
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("cover")
+
+[node name="Lockcase" type="Panel" parent="."]
+offset_left = 314
+offset_top = 14
+offset_right = 867
+offset_bottom = 384
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("paper")
+
+[node name="Lock" type="TextureRect" parent="."]
+offset_left = 324
+offset_top = 19
+offset_right = 424
+offset_bottom = 103
+mouse_filter = 2
+texture = ExtResource("lock")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("outline")
+
+[node name="Wash" type="TextureRect" parent="."]
+offset_left = 438
+offset_top = 13
+offset_right = 742
+offset_bottom = 88
+mouse_filter = 2
+texture = ExtResource("pad")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Banned" type="Label" parent="."]
+offset_left = 412
+offset_top = 22
+offset_right = 748
+offset_bottom = 82
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.3059, 0.1569, 0.0941, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 24
+text = "시스템  ·  29장 투자"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Seal" type="TextureRect" parent="."]
+offset_left = 750
+offset_top = 17
+offset_right = 848
+offset_bottom = 92
+mouse_filter = 2
+texture = ExtResource("mark")
+expand_mode = 1
+stretch_mode = 5
+rotation = -0.13
+pivot_offset = Vector2(57,45)
+
+[node name="Blocked" type="Label" parent="."]
+offset_left = 743
+offset_top = 19
+offset_right = 855
+offset_bottom = 83
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.5686, 0.1569, 0.0667, 1)
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 33
+text = "봉인"
+horizontal_alignment = 1
+vertical_alignment = 1
+rotation = -0.14
+pivot_offset = Vector2(56,31)
+
+[node name="Note" type="Label" parent="."]
+offset_left = 373
+offset_top = 315
+offset_right = 803
+offset_bottom = 367
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.4235, 0.2039, 0.1176, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 20
+text = "왼쪽부터 숫자를 맞춘다."
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Dial0" type="Control" parent="."]
+offset_left = 361
+offset_top = 97
+offset_right = 499
+offset_bottom = 320
+mouse_filter = 2
+pivot_offset = Vector2(69,111)
+
+[node name="Face" type="Panel" parent="Dial0"]
+offset_left = 0
+offset_top = 0
+offset_right = 138
+offset_bottom = 222
+mouse_filter = 2
+theme_override_styles/panel = SubResource("ink")
+
+[node name="Glyph" type="TextureRect" parent="Dial0"]
+offset_left = 17
+offset_top = 2
+offset_right = 121
+offset_bottom = 81
+mouse_filter = 2
+texture = ExtResource("watch")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("outline")
+
+[node name="Tag" type="Label" parent="Dial0"]
+offset_left = 4
+offset_top = 72
+offset_right = 134
+offset_bottom = 111
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.9412, 0.7922, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 20
+text = "시계"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Rim" type="Panel" parent="Dial0"]
+offset_left = 9
+offset_top = 120
+offset_right = 129
+offset_bottom = 211
+mouse_filter = 2
+theme_override_styles/panel = SubResource("gold")
+visible = true
+
+[node name="Value" type="Label" parent="Dial0"]
+offset_left = 5
+offset_top = 116
+offset_right = 129
+offset_bottom = 212
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.1059, 0.1922, 0.2745, 1)
+theme_override_fonts/font = ExtResource("num")
+theme_override_font_sizes/font_size = 60
+text = "0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Pick" type="Button" parent="Dial0"]
+offset_left = 0
+offset_top = 0
+offset_right = 138
+offset_bottom = 222
+focus_mode = 0
+mouse_default_cursor_shape = 2
+text = ""
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("empty")
+theme_override_styles/hover = SubResource("empty")
+theme_override_styles/pressed = SubResource("empty")
+theme_override_styles/hover_pressed = SubResource("empty")
+theme_override_styles/disabled = SubResource("empty")
+theme_override_styles/focus = SubResource("empty")
+theme_override_colors/font_color = Color(1, 0.9529, 0.8235, 1)
+theme_override_colors/font_hover_color = Color(1, 0.9529, 0.8235, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.9529, 0.8235, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 0.9529, 0.8235, 1)
+theme_override_colors/font_disabled_color = Color(1, 0.9529, 0.8235, 1)
+
+[node name="Dial1" type="Control" parent="."]
+offset_left = 521
+offset_top = 97
+offset_right = 659
+offset_bottom = 320
+mouse_filter = 2
+pivot_offset = Vector2(69,111)
+
+[node name="Face" type="Panel" parent="Dial1"]
+offset_left = 0
+offset_top = 0
+offset_right = 138
+offset_bottom = 222
+mouse_filter = 2
+theme_override_styles/panel = SubResource("ink")
+
+[node name="Glyph" type="TextureRect" parent="Dial1"]
+offset_left = 17
+offset_top = 2
+offset_right = 121
+offset_bottom = 81
+mouse_filter = 2
+texture = ExtResource("bag")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("outline")
+
+[node name="Tag" type="Label" parent="Dial1"]
+offset_left = 4
+offset_top = 72
+offset_right = 134
+offset_bottom = 111
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.9412, 0.7922, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 20
+text = "가방"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Rim" type="Panel" parent="Dial1"]
+offset_left = 9
+offset_top = 120
+offset_right = 129
+offset_bottom = 211
+mouse_filter = 2
+theme_override_styles/panel = SubResource("gold")
+visible = false
+
+[node name="Value" type="Label" parent="Dial1"]
+offset_left = 5
+offset_top = 116
+offset_right = 129
+offset_bottom = 212
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.9765, 0.9059, 0.749, 1)
+theme_override_fonts/font = ExtResource("num")
+theme_override_font_sizes/font_size = 60
+text = "0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Pick" type="Button" parent="Dial1"]
+offset_left = 0
+offset_top = 0
+offset_right = 138
+offset_bottom = 222
+focus_mode = 0
+mouse_default_cursor_shape = 2
+text = ""
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("empty")
+theme_override_styles/hover = SubResource("empty")
+theme_override_styles/pressed = SubResource("empty")
+theme_override_styles/hover_pressed = SubResource("empty")
+theme_override_styles/disabled = SubResource("empty")
+theme_override_styles/focus = SubResource("empty")
+theme_override_colors/font_color = Color(1, 0.9529, 0.8235, 1)
+theme_override_colors/font_hover_color = Color(1, 0.9529, 0.8235, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.9529, 0.8235, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 0.9529, 0.8235, 1)
+theme_override_colors/font_disabled_color = Color(1, 0.9529, 0.8235, 1)
+
+[node name="Dial2" type="Control" parent="."]
+offset_left = 681
+offset_top = 97
+offset_right = 819
+offset_bottom = 320
+mouse_filter = 2
+pivot_offset = Vector2(69,111)
+
+[node name="Face" type="Panel" parent="Dial2"]
+offset_left = 0
+offset_top = 0
+offset_right = 138
+offset_bottom = 222
+mouse_filter = 2
+theme_override_styles/panel = SubResource("ink")
+
+[node name="Glyph" type="TextureRect" parent="Dial2"]
+offset_left = 17
+offset_top = 2
+offset_right = 121
+offset_bottom = 81
+mouse_filter = 2
+texture = ExtResource("keypic")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("outline")
+
+[node name="Tag" type="Label" parent="Dial2"]
+offset_left = 4
+offset_top = 72
+offset_right = 134
+offset_bottom = 111
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.9412, 0.7922, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 20
+text = "열쇠"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Rim" type="Panel" parent="Dial2"]
+offset_left = 9
+offset_top = 120
+offset_right = 129
+offset_bottom = 211
+mouse_filter = 2
+theme_override_styles/panel = SubResource("gold")
+visible = false
+
+[node name="Value" type="Label" parent="Dial2"]
+offset_left = 5
+offset_top = 116
+offset_right = 129
+offset_bottom = 212
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.9765, 0.9059, 0.749, 1)
+theme_override_fonts/font = ExtResource("num")
+theme_override_font_sizes/font_size = 60
+text = "0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Pick" type="Button" parent="Dial2"]
+offset_left = 0
+offset_top = 0
+offset_right = 138
+offset_bottom = 222
+focus_mode = 0
+mouse_default_cursor_shape = 2
+text = ""
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("empty")
+theme_override_styles/hover = SubResource("empty")
+theme_override_styles/pressed = SubResource("empty")
+theme_override_styles/hover_pressed = SubResource("empty")
+theme_override_styles/disabled = SubResource("empty")
+theme_override_styles/focus = SubResource("empty")
+theme_override_colors/font_color = Color(1, 0.9529, 0.8235, 1)
+theme_override_colors/font_hover_color = Color(1, 0.9529, 0.8235, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.9529, 0.8235, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 0.9529, 0.8235, 1)
+theme_override_colors/font_disabled_color = Color(1, 0.9529, 0.8235, 1)
+
+[node name="Slip0" type="Control" parent="."]
+offset_left = 3
+offset_top = 26
+offset_right = 285
+offset_bottom = 364
+mouse_filter = 2
+rotation = -0.026
+pivot_offset = Vector2(141,169)
+
+[node name="Backing" type="Panel" parent="Slip0"]
+offset_left = 0
+offset_top = 9
+offset_right = 282
+offset_bottom = 347
+mouse_filter = 2
+theme_override_styles/panel = SubResource("shadow")
+
+[node name="Note" type="Panel" parent="Slip0"]
+offset_left = 0
+offset_top = 0
+offset_right = 282
+offset_bottom = 338
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("paper")
+
+[node name="Tape" type="TextureRect" parent="Slip0"]
+offset_left = 45
+offset_top = -14
+offset_right = 223
+offset_bottom = 31
+mouse_filter = 2
+texture = ExtResource("tape")
+expand_mode = 1
+stretch_mode = 0
+rotation = 0.02
+
+[node name="Tool" type="Label" parent="Slip0"]
+offset_left = 8
+offset_top = 24
+offset_right = 274
+offset_bottom = 77
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.1255, 0.2235, 0.2824, 1)
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 31
+text = "와이어"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Cut" type="Line2D" parent="Slip0"]
+points = PackedVector2Array(28, 80, 253, 81)
+width = 1.4
+default_color = Color(0.749, 0.5451, 0.3412, 1)
+antialiased = true
+
+[node name="ToolPic" type="TextureRect" parent="Slip0"]
+offset_left = 71
+offset_top = 94
+offset_right = 208
+offset_bottom = 220
+mouse_filter = 2
+texture = ExtResource("keypic")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("outline")
+
+[node name="Fact0" type="Control" parent="Slip0"]
+offset_left = 21
+offset_top = 86
+offset_right = 260
+offset_bottom = 157
+mouse_filter = 2
+visible = false
+
+[node name="Icon" type="TextureRect" parent="Slip0/Fact0"]
+offset_left = 4
+offset_top = 3
+offset_right = 71
+offset_bottom = 68
+mouse_filter = 2
+texture = ExtResource("watch")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("outline")
+
+[node name="Name" type="Label" parent="Slip0/Fact0"]
+offset_left = 74
+offset_top = 4
+offset_right = 160
+offset_bottom = 66
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.2078, 0.1882, 0.1137, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 24
+text = "시계"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Code" type="Label" parent="Slip0/Fact0"]
+offset_left = 161
+offset_top = 2
+offset_right = 234
+offset_bottom = 66
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.6157, 0.2118, 0.1176, 1)
+theme_override_fonts/font = ExtResource("num")
+theme_override_font_sizes/font_size = 35
+text = "8"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Fact1" type="Control" parent="Slip0"]
+offset_left = 21
+offset_top = 159
+offset_right = 260
+offset_bottom = 230
+mouse_filter = 2
+visible = false
+
+[node name="Icon" type="TextureRect" parent="Slip0/Fact1"]
+offset_left = 4
+offset_top = 3
+offset_right = 71
+offset_bottom = 68
+mouse_filter = 2
+texture = ExtResource("watch")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("outline")
+
+[node name="Name" type="Label" parent="Slip0/Fact1"]
+offset_left = 74
+offset_top = 4
+offset_right = 160
+offset_bottom = 66
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.2078, 0.1882, 0.1137, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 24
+text = "시계"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Code" type="Label" parent="Slip0/Fact1"]
+offset_left = 161
+offset_top = 2
+offset_right = 234
+offset_bottom = 66
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.6157, 0.2118, 0.1176, 1)
+theme_override_fonts/font = ExtResource("num")
+theme_override_font_sizes/font_size = 35
+text = "8"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Scan" type="Button" parent="Slip0"]
+offset_left = 27
+offset_top = 250
+offset_right = 255
+offset_bottom = 313
+focus_mode = 0
+mouse_default_cursor_shape = 2
+text = "Q   판독"
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 25
+theme_override_styles/normal = SubResource("ink")
+theme_override_styles/hover = SubResource("hot")
+theme_override_styles/pressed = SubResource("hot")
+theme_override_styles/hover_pressed = SubResource("hot")
+theme_override_styles/disabled = SubResource("ink")
+theme_override_styles/focus = SubResource("ink")
+theme_override_colors/font_color = Color(1, 0.9529, 0.8235, 1)
+theme_override_colors/font_hover_color = Color(1, 0.9529, 0.8235, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.9529, 0.8235, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 0.9529, 0.8235, 1)
+theme_override_colors/font_disabled_color = Color(1, 0.9529, 0.8235, 1)
+
+[node name="Slip1" type="Control" parent="."]
+offset_left = 895
+offset_top = 26
+offset_right = 1177
+offset_bottom = 364
+mouse_filter = 2
+rotation = 0.016
+pivot_offset = Vector2(141,169)
+
+[node name="Backing" type="Panel" parent="Slip1"]
+offset_left = 0
+offset_top = 9
+offset_right = 282
+offset_bottom = 347
+mouse_filter = 2
+theme_override_styles/panel = SubResource("shadow")
+
+[node name="Note" type="Panel" parent="Slip1"]
+offset_left = 0
+offset_top = 0
+offset_right = 282
+offset_bottom = 338
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("paper")
+
+[node name="Tape" type="TextureRect" parent="Slip1"]
+offset_left = 45
+offset_top = -14
+offset_right = 223
+offset_bottom = 31
+mouse_filter = 2
+texture = ExtResource("tape")
+expand_mode = 1
+stretch_mode = 0
+rotation = 0.02
+
+[node name="Tool" type="Label" parent="Slip1"]
+offset_left = 8
+offset_top = 24
+offset_right = 274
+offset_bottom = 77
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.1255, 0.2235, 0.2824, 1)
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 31
+text = "잔상"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Cut" type="Line2D" parent="Slip1"]
+points = PackedVector2Array(28, 80, 253, 81)
+width = 1.4
+default_color = Color(0.749, 0.5451, 0.3412, 1)
+antialiased = true
+
+[node name="ToolPic" type="TextureRect" parent="Slip1"]
+offset_left = 71
+offset_top = 94
+offset_right = 208
+offset_bottom = 220
+mouse_filter = 2
+texture = ExtResource("watch")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("outline")
+
+[node name="Fact0" type="Control" parent="Slip1"]
+offset_left = 21
+offset_top = 86
+offset_right = 260
+offset_bottom = 157
+mouse_filter = 2
+visible = false
+
+[node name="Icon" type="TextureRect" parent="Slip1/Fact0"]
+offset_left = 4
+offset_top = 3
+offset_right = 71
+offset_bottom = 68
+mouse_filter = 2
+texture = ExtResource("watch")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("outline")
+
+[node name="Name" type="Label" parent="Slip1/Fact0"]
+offset_left = 74
+offset_top = 4
+offset_right = 160
+offset_bottom = 66
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.2078, 0.1882, 0.1137, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 24
+text = "시계"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Code" type="Label" parent="Slip1/Fact0"]
+offset_left = 161
+offset_top = 2
+offset_right = 234
+offset_bottom = 66
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.6157, 0.2118, 0.1176, 1)
+theme_override_fonts/font = ExtResource("num")
+theme_override_font_sizes/font_size = 35
+text = "8"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Fact1" type="Control" parent="Slip1"]
+offset_left = 21
+offset_top = 159
+offset_right = 260
+offset_bottom = 230
+mouse_filter = 2
+visible = false
+
+[node name="Icon" type="TextureRect" parent="Slip1/Fact1"]
+offset_left = 4
+offset_top = 3
+offset_right = 71
+offset_bottom = 68
+mouse_filter = 2
+texture = ExtResource("watch")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("outline")
+
+[node name="Name" type="Label" parent="Slip1/Fact1"]
+offset_left = 74
+offset_top = 4
+offset_right = 160
+offset_bottom = 66
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.2078, 0.1882, 0.1137, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 24
+text = "시계"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Code" type="Label" parent="Slip1/Fact1"]
+offset_left = 161
+offset_top = 2
+offset_right = 234
+offset_bottom = 66
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.6157, 0.2118, 0.1176, 1)
+theme_override_fonts/font = ExtResource("num")
+theme_override_font_sizes/font_size = 35
+text = "8"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Scan" type="Button" parent="Slip1"]
+offset_left = 27
+offset_top = 250
+offset_right = 255
+offset_bottom = 313
+focus_mode = 0
+mouse_default_cursor_shape = 2
+text = "R   판독"
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 25
+theme_override_styles/normal = SubResource("ink")
+theme_override_styles/hover = SubResource("hot")
+theme_override_styles/pressed = SubResource("hot")
+theme_override_styles/hover_pressed = SubResource("hot")
+theme_override_styles/disabled = SubResource("ink")
+theme_override_styles/focus = SubResource("ink")
+theme_override_colors/font_color = Color(1, 0.9529, 0.8235, 1)
+theme_override_colors/font_hover_color = Color(1, 0.9529, 0.8235, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.9529, 0.8235, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 0.9529, 0.8235, 1)
+theme_override_colors/font_disabled_color = Color(1, 0.9529, 0.8235, 1)

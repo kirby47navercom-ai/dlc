@@ -53,7 +53,7 @@ var _weight_y: Array[float]
 var _loop_y: Array[float]
 
 var assisted := false
-var shield := false
+var backups := 0
 var _device := ""
 var _cursor := 0
 var _row: Node
@@ -153,8 +153,8 @@ func handle_key(event: InputEventKey) -> void:
         return
     if _device == "reverse":
         if key == KEY_X:
-            if not _golden and shield:
-                shield = false
+            if not _golden and backups > 0:
+                backups -= 1
                 _message("백업 사용   ·   검열 도장 무효화", BACKUP_INK)
                 sound.emit(&"reveal")
                 _sweep = sweep_duration * 0.28
@@ -382,4 +382,4 @@ func _process(delta: float) -> void:
     $Console/Reverse/Axis/Flash.visible = _golden
     $Console/Reverse/Window.text = "X    반사" if _golden else "대기"
     $Console/Reverse/Window.add_theme_color_override("font_color", Brass if _golden else Muted)
-    $Console/Reverse/Beat.text = "금빛 구간" if _golden else ("백업  1회" if shield else "바늘이 중앙에 올 때")
+    $Console/Reverse/Beat.text = "금빛 구간" if _golden else ("백업  %d회" % backups if backups else "바늘이 중앙에 올 때")

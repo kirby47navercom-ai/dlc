@@ -224,12 +224,17 @@ func play() -> void:
     rules()
     await alley()
     await sweep()
+    await drain_audio()
+    print("Automation: portable first choice, shards, 5 tiers, travel and catches, %d failures" % failures)
+    quit(1 if failures else 0)
+
+
+# 고정 FPS로 끝내도 오디오 믹서는 실제 시간에 맞춰 마지막 재생 객체를 내려놓는다.
+func drain_audio() -> void:
     var deadline := Time.get_ticks_msec() + 250
     while Time.get_ticks_msec() < deadline:
         OS.delay_msec(2)
         await process_frame
-    print("Automation: portable first choice, shards, 5 tiers, travel and catches, %d failures" % failures)
-    quit(1 if failures else 0)
 
 
 func _finalize() -> void:

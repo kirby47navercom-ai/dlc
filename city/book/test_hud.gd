@@ -27,7 +27,7 @@ func capture(tag: String) -> void:
         image.save_jpg("user://hud_" + tag + ".jpg", 0.95)
 
 
-func check_lines(source: Node) -> int:
+func check_lines(source: Object) -> int:
     var total := 0
     var body: RichTextLabel = hud.talk.get_node("Body")
     for prop in source.get_property_list():
@@ -45,7 +45,8 @@ func check_lines(source: Node) -> int:
                     continue
                 hud.say(line)
                 total += 1
-                var who := line.get_slice("|", 0).trim_prefix("!")
+                var who := line.get_slice("|", 0).trim_prefix("!").get_slice("@", 0)
+                check(hud._speaker == who and "@" not in hud.talk.get_node("Speaker").text, "Speaker tag leaked " + line)
                 check(who in ["탐정", "부엉이"] or hud.FACES.has(who), "Unknown speaker " + who)
                 check(body.get_content_height() <= body.size.y and body.get_line_count() <= 2, "Text outside letter " + line)
                 check(("[u]" in body.text) == line.begins_with("!"), "Testimony tag " + line)
@@ -77,7 +78,9 @@ func review() -> void:
     var total := check_lines(first) + check_lines(story) + check_lines(campaign)
     for chapter in story.get_children():
         total += check_lines(chapter)
-    check(total >= 270, "Incomplete dialogue coverage")
+    for file in preload("res://growth/redaction/archive.tres").files:
+        total += check_lines(file)
+    check(total >= 306, "Incomplete dialogue coverage")
     print("Dialogue checks ", total)
     first.free()
     story.free()

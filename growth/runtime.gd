@@ -5,6 +5,10 @@ extends Node2D
 @export var offer_delay := 0.4
 var _grace := 0.0
 
+const Archive = preload("res://growth/redaction/archive.tres")
+@onready var redaction := $Redaction
+var _letter: Node2D
+var _case := -1
 @onready var shop := $Workshop
 @onready var games := $Challenges
 @onready var game := get_parent()
@@ -23,6 +27,9 @@ var _wire_collect := false
 
 
 func _ready() -> void:
+    redaction.sound.connect(_cue)
+    redaction.resolved.connect(_file_case)
+    redaction.closed.connect(_resume_case)
     shop.request_buy.connect(_buy)
     shop.closed.connect(_close)
     shop.sound.connect(_cue)
@@ -41,6 +48,7 @@ func bind(progress, index: int) -> void:
     state = progress
     zone = index
     active = true
+    _letter = game.street.get_node_or_null("RedLetter") if zone >= 0 else null
     routes = $Routes.get_child(index+1)
     var key := str(zone)
     for k in state.archive:
@@ -144,6 +152,10 @@ func _close() -> void:
 func handle(event: InputEvent) -> bool:
     if not active:
         return false
+    if redaction.visible:
+        if event is InputEventKey and event.pressed and not event.echo:
+            redaction.key(event.physical_keycode if event.physical_keycode else event.keycode)
+        return true
     if event is InputEventKey and not event.is_echo():
         var button: int = event.physical_keycode if event.physical_keycode else event.keycode
         if button == KEY_E:
@@ -172,6 +184,9 @@ func handle(event: InputEvent) -> bool:
         return false
     if code == KEY_C and state.has("ECO_CALL"):
         open()
+        return true
+    if code in [KEY_E, KEY_ENTER, KEY_KP_ENTER] and _near_letter():
+        _read_letter()
         return true
     if code == KEY_E:
         if _at_box():
@@ -303,6 +318,7 @@ func _rescue_needed() -> bool:
 func refresh() -> void:
     if not active:
         return
+    _refresh_letter()
     $Visuals.refresh()
     $Prototype.refresh()
     _current = int(state.runs.get("question",-1))
@@ -327,6 +343,54 @@ func refresh() -> void:
         if route == 1 and zone == 0 and not state.has("MOV_WIRE"):
             stop.y = 772
         $Postbox.position = stop - Vector2(0,103)
+
+
+func _refresh_letter() -> void:
+    _case = state.pending_case()
+    if not is_instance_valid(_letter):
+        return
+    _letter.visible = state.case_ready(_case) and zone in Archive.files[_case].zones
+
+
+func _near_letter() -> bool:
+    return _mail <= 0 and is_instance_valid(_letter) and _letter.nearby(game.hero) and not _story_priority()
+
+
+func _read_letter() -> void:
+    if state.case_ready(_case):
+        game._say(Archive.files[_case].opening, _open_case.bind(_case))
+
+
+func _open_case(number: int) -> void:
+    if not state.case_ready(number):
+        game._field()
+        return
+    game.lock_growth()
+    redaction.open(state,number)
+
+
+func _file_case(number: int) -> void:
+    # 보상 창에서 종료해도 재지급하지 않는다. 미처 읽지 못한 증언은 다음 진입에 보여 준다.
+    state.runs.unread_case = number + 1
+    _update()
+
+
+func _resume_case(number: int, won: bool) -> void:
+    if won:
+        read_testimony(number)
+    else:
+        game._field()
+        game.save_now()
+
+
+func read_testimony(number: int) -> void:
+    game._say(Archive.files[number].ending, _read_done)
+
+
+func _read_done() -> void:
+    state.runs.erase("unread_case")
+    game.save_now()
+    game._field(game.goal())
 
 
 func _story_priority() -> bool:
@@ -435,6 +499,8 @@ func field_tick(delta: float) -> void:
             var offset: float = site.position.x - game.hero.position.x
             if absf(offset) < absf(nearest_x):
                 nearest_x = offset
+    if is_instance_valid(_letter) and _letter.visible and absf(_letter.position.x - game.hero.position.x) < absf(nearest_x):
+        nearest_x = _letter.position.x - game.hero.position.x
     if $Postbox.visible and absf($Postbox.position.x-game.hero.position.x) < absf(nearest_x):
         nearest_x = $Postbox.position.x-game.hero.position.x
     $Pulse.visible = state.linked("UI") and is_finite(nearest_x) and fmod(_clock,3) < 1
@@ -450,6 +516,9 @@ func field_tick(delta: float) -> void:
         game.hud.prompt.hide()
         if site_id != -1 and not _story_priority() and (state.linked("ECO") or (state.linked("MOV") and (game.hero._dash_time > 0 or _wire_collect))):
             collect(site_id)
+    elif _near_letter():
+        var anchor: Vector2 = _letter.get_global_transform_with_canvas().origin - Vector2(0,240)
+        game.hud.nearby("E   주홍 균열   ·   " + Archive.files[_case].title, anchor)
     elif offer:
         if _grace <= 0:
             game.hud.nearby("E   부엉이 작업대  ·  우표 %d장" % state.stamps, owl.get_global_transform_with_canvas().origin - Vector2(0,80))

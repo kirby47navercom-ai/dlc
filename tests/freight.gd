@@ -92,6 +92,8 @@ func play() -> void:
     register=notebook.registry
     city.state.unlock_old(["MOV_AGILE","UI_MAP","UI_GUIDE","GFX_01","GFX_02","GFX_03","ANI_01","ANI_02"])
     city.apply_growth()
+    city.growth.refresh()
+    check(city.street.get_node("Vista").visible,"tracking after street restoration")
     await track()
     city.record.save_failed.connect(func(): check(false,"active tram slot failed"))
     city.record.level=5

@@ -26,6 +26,7 @@ func watch(id: String,wait: int) -> void:
             break
         await physics_frame
     check(not show.slip.visible,"automatic close "+id)
+    check(show._rest>25.0 and not show.available("next"),"another joke must wait "+id)
     show._rest=0.0
     check(not show.available(id),"once "+id)
 
@@ -60,15 +61,16 @@ func leap(glide: bool) -> void:
     key(KEY_SPACE,false)
 
 
-func play() -> void:
-    file="user://asides_%d_%d.json" % [OS.get_process_id(),Time.get_ticks_usec()]
+func hide_in_alley(features: Array) -> void:
     spawn()
     await frames(9)
     stage_game=game
     book.stage=Stage.MOBILITY
     book.evidence=3
-    book.growth.xp=490
-    book.growth.unlock_old(["MOV_BASE","GFX_01","GFX_02","GFX_03","ANI_01"])
+    book.growth.xp=490 if "GFX_03" in features else 45
+    book.growth.stamps=42 if "GFX_03" in features else 6
+    for feature in features:
+        check(book.growth.purchase(feature),"initial investment "+feature)
     game.growth.bind(book.growth,-1)
     game.growth.show()
     game.apply_growth()
@@ -81,8 +83,35 @@ func play() -> void:
     key(KEY_S,true)
     await frames(5)
     await tap()
-    await watch("crate",12)
     key(KEY_S,false)
+    await frames(16)
+    check(show._pending=="crate" and show.slip.visible,"box aside")
+
+
+func print_stage(draw: bool) -> void:
+    await hide_in_alley(["MOV_BASE","UI_GUIDE"] if draw else ["MOV_BASE"])
+    check(show.face.visible==draw,"portrait follows paper")
+    check(show.slip.material==game.hud.graphite,"monochrome paper")
+    check(show.words.text.begins_with("노라")==(not draw),"typed speaker before portrait")
+    check(show.slip.position.x+show.slip.size.x<1580,"right margin")
+    if draw:
+        await frames(185)
+        check(show._line==2 and not show.face.material.get_shader_parameter("painted"),"Otto has no paint")
+    await snap("quiet_ink" if draw else "quiet_draft")
+    await tap(KEY_N)
+    check(game.growth.dossier.visible and not show.slip.visible,"the case takes priority")
+    game.queue_free()
+    await frames(6)
+    check(Slot.clear(file,true),"clear isolated print stage")
+
+
+func play() -> void:
+    file="user://asides_%d_%d.json" % [OS.get_process_id(),Time.get_ticks_usec()]
+    await print_stage(false)
+    await print_stage(true)
+    await hide_in_alley(["MOV_BASE","GFX_01","GFX_02","GFX_03","ANI_01","UI_GUIDE","ANI_04"])
+    check(show.face.visible and show.slip.material==null,"watercolour returns")
+    await watch("crate",12)
     await tap()
     game.queue_free()
     await frames(6)

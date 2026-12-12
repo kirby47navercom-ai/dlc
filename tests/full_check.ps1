@@ -62,7 +62,7 @@ foreach ($item in $checks.rendered.GetEnumerator() | Sort-Object Key) {
 }
 $images = @{
     'reopen_*'=8; 'margin_*'=7; 'assembly_*'=8; 'lab_*'=22; 'memory_*'=8; 'map_*'=5;
-    'scale_*'=6; 'trace_*'=14; 'aside_*'=6;
+    'scale_*'=6; 'trace_*'=14; 'aside_*'=6; 'quiet_*'=2;
     'route_*'=12; 'fx_*'=18; '*_study'=14; 'leaf_*'=38; 'insight_*'=12; 'post_*'=16; 'keys_*'=12; 'gear_*'=18; 'street_*'=16; 'jump_HookLanding'=1; 'jump_Roof0'=1}
 foreach ($set in $images.GetEnumerator()) {
     if (@(Get-ChildItem -LiteralPath $work -Filter ($set.Key + '.png')).Count -ne $set.Value) {

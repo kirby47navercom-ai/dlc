@@ -10,6 +10,7 @@ extends Node2D
 @export_range(0.08,0.3,0.01) var pop_time := .16
 @export_range(0.05,0.18,0.01) var char_time := .096
 @export_range(5,180,1) var interval := 45
+@export var draft_margin := 20.0
 @export_group("행동")
 @export var flower_reach := 192.0
 @export var glide_length := 0.42
@@ -21,6 +22,8 @@ extends Node2D
 @onready var slip: Panel = $Whisper/Slip
 @onready var words: Label = $Whisper/Slip/Words
 @onready var face: TextureRect = $Whisper/Slip/Face
+@onready var _paper: StyleBox = slip.get_theme_stylebox("panel")
+@onready var _illustrated_left := words.position.x
 var _game
 var _hero
 var _owl
@@ -89,7 +92,8 @@ func _stop() -> void:
 func behind_box(box: Node2D) -> bool:
     if not _hero.crouched or not available("crate"):
         return false
-    box.get_node("Wood").play_once(1.06)
+    if _state.people_restored():
+        box.get_node("Wood").play_once(1.06)
     runtime._cue(&"latch")
     _owl.set_perch(box.global_position+perch,4.8)
     _start_line("crate")
@@ -168,7 +172,11 @@ func _start_line(id: String) -> void:
 
 
 func _next() -> void:
+    var hud = _game.hud
     if _line>=_lines.size():
+        if not hud.motion.enabled:
+            _stop()
+            return
         _busy=create_tween().set_parallel()
         _busy.tween_property(slip,"modulate:a",0.0,pop_time)
         _busy.tween_property(slip,"position:y",slip.position.y-7,pop_time)
@@ -177,20 +185,26 @@ func _next() -> void:
         return
     var parts := _lines[_line].split("|",false,1)
     var nora := parts[0].begins_with("탐정")
-    var hud = _game.hud
-    words.text=parts[1]
-    words.add_theme_color_override("font_color",Color("193549") if nora else Color("7d3928"))
-    if nora:
+    var decorated: bool = hud._decorated
+    slip.add_theme_stylebox_override("panel",_paper if decorated else hud.draft)
+    slip.material=null if hud._painted else hud.graphite
+    face.visible=decorated
+    words.position.x=_illustrated_left if decorated else draft_margin
+    var speaker: String=hud.speaker_names.get(parts[0].get_slice("@",0),"")
+    words.text=parts[1] if decorated else speaker+"　"+parts[1]
+    var ink := Color("193549") if nora else Color("7d3928")
+    words.add_theme_color_override("font_color",ink if hud._painted else hud.PENCIL)
+    if decorated and nora:
         var pose := clampi(int(parts[0].get_slice("@",1)),1,hud.expressions.size())
         if not hud.expressive and _state.rank()<6 and pose not in [1,2,3,4,9]:
             pose=1
         face.texture=hud.expressions[pose-1]
         face.material=hud._cutout(face.texture)
-    else:
+    elif decorated:
         face.texture=hud.OWL
-        face.material=preload("res://art/city/ink.tres")
-        if _state.owl_moving():
-            _owl.acknowledge()
+        face.material=hud._cutout(face.texture)
+    if not nora and _state.owl_moving():
+        _owl.acknowledge()
     var span := words.get_theme_font("font").get_string_size(words.text,HORIZONTAL_ALIGNMENT_LEFT,-1,words.get_theme_font_size("font")).x
     words.size.x=ceilf(span)+4
     slip.size.x=words.position.x+words.size.x+21

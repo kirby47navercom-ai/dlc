@@ -1,7 +1,7 @@
 extends "res://tests/playthrough.gd"
 ## godot --headless --fixed-fps 60 --script res://tests/growth_loop.gd
-## Use real inputs to spend the first case's entire starting budget on optional
-## choices, then recover movement. The station fixture isolates repeat payouts.
+## Spend all six stamps on artwork and investigation, then recover movement via rifts.
+## The station fixture isolates repeat payouts.
 
 const Campaign := preload("res://city/campaign.tscn")
 var city

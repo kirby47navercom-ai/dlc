@@ -3,12 +3,15 @@ extends SceneTree
 ## Expected numbers are independent of the editable catalog and save migration defaults.
 
 const Growth := preload("res://growth/state.gd")
+const Investigation := preload("res://case/investigation.gd")
 const City := preload("res://city/record.gd")
 const XP := [0, 30, 80, 130, 220, 330, 450, 570, 700, 840, 1020, 1240, 1500, 1800, 2150]
 const PIXELS := [11, 9, 7, 5, 4, 3, 2, 1]
 const TOTALS := {"MOV": 27, "SYS": 36, "UI": 17, "GFX": 33, "ECO": 21, "ANI": 28}
 const SYNERGIES := {"MOV": 3, "SYS": 3, "UI": 3, "GFX": 4, "ECO": 2, "ANI": 3}
 var failures := 0
+var opening_saves := 0
+var opening_sets := {}
 
 
 func check(ok: bool, description: String) -> void:
@@ -85,6 +88,80 @@ func choices() -> void:
     check(state.xp == 1043, "15 percent clue multiplier")
 
 
+func _resume_choice(state: RefCounted, file: String, order: Array) -> void:
+    var key := order.duplicate()
+    key.sort()
+    opening_sets[str(key)] = true
+    opening_saves += 1
+    var original := Investigation.new()
+    original.stage = Investigation.Stage.CENSORED
+    original.evidence = 3
+    original.growth = state
+    original.sync()
+    original.save_path = file
+    check(original.save_at(1222.0), "save opening investments " + str(order))
+    original.free()
+
+    var loaded := Investigation.new()
+    loaded.save_path = file
+    check(loaded.restore() and not loaded.restored_from_backup, "recover latest starting choice")
+    var restored = loaded.growth
+    check(restored.stamps == state.stamps and restored.xp == 45 and restored.owned == state.owned,
+            "opening balance and parts " + str(order))
+    if not restored.has("MOV_BASE"):
+        check(loaded.next_feature() == "MOV_BASE", "recommend movement after detour")
+        for i in 2:
+            if restored.reason("MOV_BASE").is_empty():
+                break
+            restored.reward("patrol")
+        check(restored.purchase("MOV_BASE"), "two ground pickups cover movement " + str(order))
+    loaded.sync()
+    check(loaded.stage == Investigation.Stage.MOBILITY, "can climb the awning " + str(order))
+    loaded.free()
+
+    for part in state.upgrades:
+        if state.has(part.id) or not state.reason(part.id).is_empty():
+            continue
+        var branch := Growth.new()
+        if branch.restore(state.snapshot()) and branch.purchase(part.id):
+            _resume_choice(branch, file, order + [part.id])
+        else:
+            check(false, "available first purchase " + part.id)
+
+
+func opening_budget() -> void:
+    var file := "user://opening_%d_%d.json" % [OS.get_process_id(),Time.get_ticks_usec()]
+    for id in ["hat","strap"]:
+        var page: Resource = preload("res://casework/files.tres").page(id)
+        check(page.tools.is_empty() and page.prior.is_empty(), "first two records need no tool")
+    # Include closing the desk early as well as every order that spends all six.
+    for route in [[1,2],[2,1]]:
+        var book := Investigation.new()
+        book.stage = Investigation.Stage.CENSORED
+        for clue in route:
+            check(book.collect(clue), "opening clue")
+        check(book.xp == 45 and book.stamps == 6, "opening budget")
+        _resume_choice(book.growth, file, [])
+        book.free()
+    check(opening_saves == 68 and opening_sets.size() == 19, "all opening orders and combinations")
+    check(preload("res://case/save_slot.gd").clear(file), "remove isolated test save")
+
+
+func _final_gate(state: RefCounted) -> void:
+    var before: int = state.stamps
+    for part in state.upgrades:
+        if part.id == "SYS_OWL":
+            continue
+        state.owned.erase(part.id)
+        check(not state.purchase("SYS_OWL") and state.stamps == before, "needs " + part.id)
+        state.owned[part.id] = true
+    var sealed: int = state.research.sealed
+    for i in 7:
+        state.research.sealed = sealed & ~(1 << i)
+        check(not state.purchase("SYS_OWL") and state.stamps == before, "needs case %d" % (i+1))
+    state.research.sealed = sealed
+
+
 func direct_path() -> void:
     var state := Growth.new()
     state.earn(12, 100)
@@ -133,7 +210,9 @@ func direct_path() -> void:
         var branch: String = entry.id.get_slice("_", 0)
         check(state.linked(branch) == (state.count_branch(branch) >= SYNERGIES[branch]), "synergy " + branch)
     check(state.last_tool().is_empty() and not state.has("SYS_OWL"),"all 32 tools in play")
-    check(city.mark("6:won") and state.purchase("SYS_OWL") and city.repair(),"last repair closes the story")
+    check(city.mark("6:won") and state.can_fix_owl, "only the last repair remains")
+    _final_gate(state)
+    check(state.purchase("SYS_OWL") and city.repair(),"last repair closes the story")
     check(state.has("ACH_100") and state.stamps == 143 + 6 + 24 + 4 - 162, "all fixed stamps and 6 patrols")
     check(state.xp == 1295 + 108, "all fixed XP and 6 patrols")
     state.settings.pixel = 9
@@ -231,8 +310,9 @@ func persistence() -> void:
 func _initialize() -> void:
     catalog()
     choices()
+    opening_budget()
     direct_path()
     activities()
     persistence()
-    print("Growth economy: 33 upgrades, 15 badges, 15 levels, %d failures" % failures)
+    print("Growth economy: 33 upgrades, 15 badges, 15 levels, 68 opening saves, 39 finale locks, %d failures" % failures)
     quit(1 if failures else 0)

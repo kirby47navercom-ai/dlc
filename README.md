@@ -18,7 +18,7 @@
 
 ## 시작하기
 
-Godot 4.7.2에서 [project.godot](project.godot)을 열고 F5를 누른다. 한글을 표시하려면 맑은 고딕, Noto Sans KR 등 한글 시스템 글꼴이 필요하다. 첫 대화를 넘긴 뒤 오른쪽 상자를 뛰어넘어 기송관 아래의 우편 캡슐을 살펴보자.
+Godot 4.7.2에서 [project.godot](project.godot)을 열고 F5를 누른다. [한글 네 서체와 계기판용 숫자](interface/type/README.md)를 게임에 함께 담았다. 첫 대화를 넘긴 뒤 오른쪽 상자를 뛰어넘어 기송관 아래의 우편 캡슐을 살펴보자.
 
 검열 직후에는 A·D로 왼쪽 모자와 나무 상자에 붙어 E로 조사한다. 단서 두 개를 찾은 자리에서 E를 한 번 더 누르면 부엉이가 첫 작업대를 펼친다. **우표 6장**으로 기능을 고른다. 첫 조립을 마친 뒤에는 오른쪽 검수 작업대를 쓴다. 차양에 오르려면 기본 기동이 필요하다. 돈이 모자라면 바닥에 뜬 균열 옆에서 E를 누른다.
 
@@ -29,6 +29,7 @@ Godot 4.7.2에서 [project.godot](project.godot)을 열고 F5를 누른다. 한�
 | E | 조사, 대화, 장치 조작, 작업대 복원 |
 | E 길게 | 1화에서 단서 고리를 열고 A·D로 증거를 고른 뒤 놓아서 대조 |
 | Tab | 단서 가방과 사건 수첩. 조합을 되찾으면 W·S와 E로 두 단서를 연결 |
+| F1 | 도시의 사건 수첩에서 조사 기록과 현재 쓸 수 있는 조작 펼치기. Esc로 수첩에 복귀 |
 | M | 전차 노선도. A·D와 E 또는 마우스로 이동 |
 | Q, R, F, X | 열감 투시, 3초 잔상, 와이어 훅, 검열 역전 |
 | A·D, W·S, E | 작업대의 계열과 항목 선택, 복원 |
@@ -54,9 +55,13 @@ Godot 4.7.2에서 [project.godot](project.godot)을 열고 F5를 누른다. 한�
 
 첫 사건에서는 가까이 다가간 물건을 조사한다. E를 길게 누르면 진행 표시가 차오르고 단서 링이 펼쳐진다. 대조가 끝난 곳은 안내가 사라진다. 길을 잃으면 Esc로 목표를 다시 확인할 수 있다.
 
-| 심문에서 질문 고르기 | 수첩에서 단서 조합하기 |
+도시에서 Tab을 누르면 탐정의 수첩이 열린다. 왼쪽에는 현장 사진과 증거 두 점, 오른쪽에는 다음 실마리와 수집 기록이 있다. 단서 조합을 복원한 뒤 증거 두 점을 고르면 압정 사이에 붉은 실이 이어지고 추리 메모가 완성된다. 그래픽을 되찾을수록 사진과 탐정의 삽화에 물감이 더해진다.
+
+![증기 전차 중앙역의 수첩과 두 단서를 연결해 얻은 기록](docs/journal.jpg)
+
+| 심문에서 질문 고르기 | F1로 기록과 조작 펼치기 |
 | --- | --- |
-| ![역장 심문](docs/interview.jpg) | ![사건 수첩](docs/journal.jpg) |
+| ![역장 심문](docs/interview.jpg) | ![게임 버전과 조사 기록, 복원된 조작](docs/details.jpg) |
 | **중앙역 시간표 맞추기** | **업적별 영구 효과 확인** |
 | ![운행 기록 대조](docs/board.jpg) | ![업적과 설정](docs/badges.jpg) |
 
@@ -93,9 +98,9 @@ Godot 4.7.2에서 [project.godot](project.godot)을 열고 F5를 누른다. 한�
 - [복원 설계도](growth/catalog.tres)에서 레벨, 가격, 제보와 주민 대사를 바꾼다. [전체 복원 장면](growth/Growth.tscn), [작업대](growth/ui/Workshop.tscn), [균열·배달 위치](growth/Routes.tscn), [반복 도전](growth/challenges/Challenges.tscn), [도시 연출](growth/world/Visuals.tscn)은 개별 씬으로 편집한다.
 - [필드 연출](growth/world/Feedback.tscn)의 복원 파동, 연계 톱니, 급송 표시와 다섯 가지 효과음을 조절할 수 있다. 첫 골목의 미세 파편은 [Growth](growth/Growth.tscn)의 `Salvage/Shard`에서 확인한다.
 - [첫 사건](scenes/main.tscn)의 `World/Spots`와 [도시의 일곱 씬](city/streets)의 `Points`, `Paths`, `Decor`에서 조사 지점과 발판, 장식을 직접 옮긴다.
-- [탐정](actors/detective.tscn)의 `Art`에서 SD 캐릭터의 자세와 프레임을 바꾼다. [대화창](interface/hud.tscn)의 `Screen` 아래에서 대사, 심문, 단서 링과 근접 안내를 편집한다. 종이, 황동 장식, 인장, 공통 글꼴은 [우편 서식](interface/press)에 있다.
+- [탐정](actors/detective.tscn)의 `Art`에서 SD 캐릭터의 자세와 프레임을 바꾼다. [대화창](interface/hud.tscn)의 `Screen` 아래에서 대사, 심문, 단서 링과 근접 안내를 편집한다. [편지와 초상화 장식](interface/keepsake), [종이와 공통 글꼴](interface/press)을 씬에서 조절할 수 있다.
 - [1화 대사](case/dialogue.tscn)와 [도시 이야기](city/story/Story.tscn)의 인스펙터에서 대사를 수정한다. 한 줄에 `화자|내용`으로 쓴다. 거짓 증언은 화자 앞에 `!`를 붙인다. [도시 진행](city/campaign.tscn)의 심문 및 수집 완료 그룹에서 질문과 마지막 대사를 편집한다.
-- [지도와 수첩](city/book/Book.tscn), [장치](city/machines/Machines.tscn), [구역 음악](audio/city/Soundscape.tscn)은 독립된 씬이다. 편집하려는 그룹의 눈 아이콘을 켜서 확인한다.
+- [지도와 수첩](city/book/Book.tscn), [장치](city/machines/Machines.tscn), [구역 음악](audio/city/Soundscape.tscn)은 독립된 씬이다. 수첩 기본 화면은 `Notes`, 별지는 `Notes/Insert`, 지도는 `Route`의 눈 아이콘을 켜서 확인한다.
 - [도시 진행](city/campaign.tscn)에서 구역 씬, 잔상 시간, 와이어 사정거리, 크레딧을 편집한다. 복원 판정과 저장 형식은 [개발 기록](CODEX_HANDOFF.md)에 정리했다.
 
 Windows x86-64 내보내기 설정은 [export_presets.cfg](export_presets.cfg)에 있다. 실행 파일과 녹화본은 로컬 `exports/`에 둔다.

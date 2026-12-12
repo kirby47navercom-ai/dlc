@@ -21,10 +21,13 @@ Godot 4.7.2, 기본 뷰포트 1600×900, GL Compatibility. [첫 사건](scenes/m
 
 ## 화면 편집과 연출
 
-- [HUD](interface/hud.tscn)의 `Screen/Talk`, `Card`, `Ring`, `Chapter`를 하나씩 표시해 편집한다. 대화창은 말하는 사람의 이름과 삽화를 분리한다. `Draft`는 검열 직후에만 쓰는 흑백 서식이다. `Prompt`는 근접 조작을, `Duration`은 투시와 잔상 시간을 표시한다. `hint`의 세 번째 인수로 true를 주면 근접 조작이 나타날 때 길 안내만 걷힌다.
-- [복원 작업대](growth/ui/Workshop.tscn)의 `Desk/Invest`와 `Desk/Badges`, [사건 수첩](city/book/Book.tscn)의 `Notes`와 `Route`는 같은 위치에 겹쳐 있다. 편집할 쪽만 켠다. [공용 서식](interface/press)의 SVG와 StyleBoxTexture로 종이 모서리와 키 안내를 조절한다.
+- [HUD](interface/hud.tscn)의 `Screen/Talk`, `Card`, `Ring`, `Chapter`를 하나씩 표시해 편집한다. 대화창은 말하는 사람의 이름과 삽화를 분리한다. `Draft`는 검열 직후에 쓰는 흑백 서식이다. [수채화 장식](interface/keepsake)에서 테이프와 리본, 도장, 말풍선을 수정한다. `Prompt`는 근접 조작을, `Duration`은 투시와 잔상 시간을 표시한다. `hint`의 세 번째 인수로 true를 주면 근접 조작이 나타날 때 길 안내만 걷힌다.
+- [복원 작업대](growth/ui/Workshop.tscn)의 `Desk/Invest`와 `Desk/Badges`, [사건 수첩](city/book/Book.tscn)의 `Notes`와 `Route`는 같은 위치에 겹쳐 있다. 편집할 쪽만 켠다. 청사진은 `Desk/Invest/Blueprint`, 단서 카드는 `Notes/Case/First`와 `Second`, 목표와 삽화는 `Notes/Record`에 있다. F1로 여는 조작 별지는 `Notes/Curtain`과 `Notes/Insert`를 함께 켠다. [엔딩](city/campaign.tscn)의 `Credits/Roll/Leaf`도 같은 제본과 삽화를 쓴다.
+- [글꼴 목록과 출처](interface/type/README.md)에서 제목, 설명, 필기, 표찰, 계측기를 나눠 확인한다. [공용 서식](interface/press)의 SVG와 StyleBoxTexture로 종이 모서리와 키 안내를 조절한다.
 - [거리](city/streets)의 지지대와 고리는 `pier.tscn`, `suspension.tscn`에서 편집한다. 발판을 옮기면 `Surface`의 상단과 [균열 마커](growth/Routes.tscn), 조사 지점의 발 높이를 함께 확인한다. 가로등은 `lantern.tscn`, 방향 표지는 `engraving.tscn`이다.
 - [월드 연출](growth/world/Visuals.tscn)의 `crossing_space`는 통행할 때 행인이 옅어지는 거리다. `sunlight`와 `shadows`는 구역 순서대로 배치한다. [후처리](scenes/effects/pixelate.gdshader)의 `daylight`는 월드에서만 켠다. 글자와 조작 버튼은 월드 필터 위의 CanvasLayer에서 그린다.
+
+- 수첩의 [물감 효과](city/book/watercolor.gdshader)는 복구한 그래픽 수에 따라 제본과 장소 사진, 탐정 삽화에만 적용한다. 조사 하이라이트를 사면 사진에 테이프가 붙고 단서 조합을 사면 추리 기록이 고정된다. [작업대](growth/ui/print_quality.gd)와 [황동 장치](city/machines/drafting/patina.gdshader)에서도 복구 정도를 확인한다.
 
 ## 검증
 
@@ -32,6 +35,7 @@ Godot 4.7.2, 기본 뷰포트 1600×900, GL Compatibility. [첫 사건](scenes/m
 
 ```sh
 godot --headless --import
+godot --headless --script res://tests/scrapbook_resources.gd
 godot --headless --fixed-fps 60 --script res://tests/automation.gd
 godot --headless --fixed-fps 60 --script res://tests/chain_fx.gd
 godot --headless --fixed-fps 60 --script res://tests/motion_feel.gd
@@ -61,6 +65,7 @@ godot --headless --fixed-fps 60 --script res://tests/city_platforms.gd
 godot --headless --fixed-fps 60 --script res://tests/city_revisit.gd
 ```
 
+- `scrapbook_resources`는 내장 글꼴 다섯 종과 대표 글자, 라이선스와 그림 네 점을 점검한다. `test_book`은 일곱 사건의 메모 크기와 강조, 별지의 키보드·마우스 입력을 확인한다. `test_workshop`은 부품 클릭 위치와 이름 폭, 선행 조건과 도면의 연결을 확인한다.
 - `world_art`는 검열 전후 효과, 가로등과 표지, 와이어 연결, 균열 착지 위치와 행인 겹침을 검사한다. `test_hud`는 본편과 도시 씬에서 발화를 읽어 2줄 높이와 화자, 거짓 증언 표시를 확인한다.
 - `automation`은 1화 첫 투자까지 키보드를 쓰고, 이후 테스트 전용 기록에서 이동량, 시간, 하이파이브, 특수 보상 중복을 점검한다. `chain_fx`는 복원과 연계의 음높이와 시점, `motion_feel`은 착지와 예약 입력 경계, `save_recovery`는 저장 손상·종료·마이그레이션을 점검한다.
 - `cast_scale`은 탐정 20프레임, 양쪽 방향의 고공 착지, 주민의 대기·발화, 부엉이, 광장과 잔상 크기를 잰다. `walkers`는 16프레임의 키와 발 위치를, `portraits`는 초상화와 심문 삽화를 확인한다.
@@ -74,7 +79,7 @@ godot --headless --fixed-fps 60 --script res://tests/city_revisit.gd
 
 ## 내보내기
 
-`Windows Desktop`은 실행 파일에 리소스를 포함한다. 씬 필터로 첫 장면만 지정하면 스크립트에서 불러오는 도시가 빠지므로 전체 게임 리소스에서 테스트와 옛 동작 시트를 제외한다. 결과는 로컬 `exports/dlc.exe`다.
+`Windows Desktop`은 실행 파일에 리소스를 포함한다. 씬 필터로 첫 장면만 지정하면 스크립트에서 불러오는 도시가 빠지므로 전체 게임 리소스에서 테스트와 옛 동작 시트를 제외한다. 결과는 로컬 `exports/dlc.exe`다. 글꼴 고지는 `include_filter`에서 포함한다. ZIP을 만들 때 [글꼴별 고지](interface/type) 다섯 개의 본문을 합친 `Font-LICENSES.txt`와 `Godot-LICENSE.txt`를 실행 파일 옆에 넣는다.
 
 내장 팩은 프로젝트 밖의 빈 작업 폴더에 검사할 테스트 스크립트만 복사한 뒤 확인한다. Godot에 `--main-pack <실행 파일 절대경로> --headless --fixed-fps 60 --script <테스트 절대경로>`를 준다. 원본 프로젝트의 `--path`를 함께 지정하면 누락된 파일까지 원본에서 읽을 수 있다. 창 닫기 테스트에서는 `--fixed-fps`를 뺀다. [오디오 점검](DEBUG_HANDOFF.md)도 참고한다.
 

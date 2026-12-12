@@ -1,5 +1,10 @@
 extends Node2D
 ## Shared layer for the prototype alley and each district. No persistent HUD.
+@onready var salvage := $Salvage
+@export var offer_reach := 104.0
+@export var offer_delay := 0.4
+var _grace := 0.0
+
 @onready var shop := $Workshop
 @onready var games := $Challenges
 @onready var game := get_parent()
@@ -27,6 +32,7 @@ func _ready() -> void:
     shop.preview.connect(_preview)
     games.sound.connect(_cue)
     games.finished.connect(_finish)
+    games.get_node("Report").mistake.connect(_report_error)
     $Rifts.hide()
 
 
@@ -48,6 +54,7 @@ func bind(progress, index: int) -> void:
         state.archive[key] = _new_area()
     area = state.archive[key]
     _available = state.available()
+    salvage.bind()
     $Visuals.bind(game,state,zone)
     $Prototype.bind(game,state,zone)
     refresh()
@@ -86,12 +93,27 @@ func _preview(id: String) -> void:
         pixels if zone < 0 or not game.pixel else maxi(13,pixels+2))
 
 
+func offer_desk() -> void:
+    state.runs.offer_x = game.hero.position.x
+    _grace = offer_delay
+
+
+func near_offer() -> bool:
+    if zone != -1 or not active or state.runs.get("desk_used",false) or not state.runs.has("offer_x"):
+        return false
+    return absf(game.hero.position.x - state.runs.offer_x) <= offer_reach and nearest() < 0
+
+
 func open(badges := false) -> void:
     if not active or _mail > 0:
         return
     if zone == -1 and not game.book.found(3):
         game.hud.hint(game._hint())
         return
+    if zone < 0 and not badges and state.runs.has("offer_x"):
+        state.runs.erase("offer_x")
+        state.runs.desk_used = true
+        game.save_now()
     _before = game.book.stage if zone < 0 else game.record.level
     if zone >= 0:
         state.can_fix_owl = zone == 0 and game.record.has("square") and game._nearest() == game.points.get_node("Desk")
@@ -110,7 +132,7 @@ func _buy(id: String) -> void:
             state.runs.epilogue_pending = true
     _available = state.available()
     _update()
-    $Visuals.patch()
+    $Visuals.patch(id)
     var feedback: String = "복원 완료    " + state.entry(id).title
     if id.begins_with("OC_"):
         feedback = "튜닝 완료    " + state.entry(id).title
@@ -129,6 +151,9 @@ func handle(event: InputEvent) -> bool:
     if not active:
         return false
     if event is InputEventKey and not event.is_echo():
+        var button: int = event.physical_keycode if event.physical_keycode else event.keycode
+        if button == KEY_E:
+            salvage.listen(event)
         if games.visible:
             games.handle_key(event)
             return true
@@ -160,9 +185,18 @@ func handle(event: InputEvent) -> bool:
             return true
         if _mail > 0:
             return true
+        if near_offer():
+            if _grace <= 0:
+                open()
+            return true
+        if salvage.near_shard() and not _story_priority():
+            salvage.collect()
+            return true
         var site := nearest()
         if site >= 0 and not _story_priority():
             collect(site)
+            return true
+        if salvage.catch_left > 0 and not _story_priority() and (game.world.nearby() if zone < 0 else game._nearest()) == null:
             return true
     if zone < 0:
         return false
@@ -182,6 +216,11 @@ func handle(event: InputEvent) -> bool:
         game.hud.hint(game.goal(),4.5)
         return true
     return false
+
+
+func _report_error() -> void:
+    state.runs.mistakes = int(state.runs.get("mistakes",0)) + 1
+    game.save_now()
 
 
 func _report() -> void:
@@ -212,8 +251,7 @@ func overclock() -> void:
 func _finish(kind: String, won: bool, errors: int) -> void:
     game._field()
     if kind == "inspect":
-        errors += int(state.runs.get("mistakes",0))
-        state.runs.mistakes = errors
+        errors = int(state.runs.get("mistakes",0))
         if won:
             _current = -1
             state.runs.question = -1
@@ -227,7 +265,7 @@ func _finish(kind: String, won: bool, errors: int) -> void:
 
 func _pay(kind: String, errors := 0, special := false) -> void:
     var message: String = state.reward(kind,errors,special,1 if zone == -1 else game.record.level)
-    _cue(&"success")
+    $Visuals.reward()
     game.hud.hint(message,2.4)
     _update()
 
@@ -264,6 +302,7 @@ func refresh() -> void:
         site.get_node("Fragment").modulate = Color(1.5,1,0.3) if gold & bit else Color.WHITE
         site.get_node("Halo").scale = Vector2.ONE * (1.84 if gold & bit else 1.02)
         site.get_node("Bits").color = Color(1,0.84,0.14) if gold & bit else Color(0.48,0.94,1.0)
+    salvage.refresh()
     $Postbox.visible = (zone == 1 and state.has("SYS_PRESS")) or (zone == 0 and _mail > 0)
     if $Postbox.visible:
         var route := int(state.runs.get("route",0))
@@ -329,6 +368,7 @@ func _deliver() -> void:
         game.travel(0)
         game._field("특급 배달    ·    오른쪽 빨간 우체통 앞에서 E!")
         game.hero.position.x = 600
+        salvage.reset_distance_origin()
         game.get_node("Detective/Follow").reset_smoothing()
         $Overlay/Clock.show()
     else:
@@ -343,6 +383,9 @@ func field_tick(delta: float) -> void:
     if not active:
         return
     state.tick(delta)
+    _grace = maxf(0.0,_grace-delta)
+    salvage.field_tick(delta)
+    $Visuals.chain_tick(salvage.catch_left)
     _clock += delta
     _tip -= delta
     if area.away and area.delay <= 0 and (int(area.mask) & _regular_mask()) == _regular_mask():
@@ -356,17 +399,18 @@ func field_tick(delta: float) -> void:
         var arrow := "왼쪽" if dx < 0 else "오른쪽"
         if $Postbox.position.y < game.hero.position.y-200:
             arrow += " 위"
-        $Overlay/Clock/Route.text = "특급 배달   %.1f초     %s  %d m      S   %d초 이내" % [_mail,arrow,absi(roundi(dx/40)),int(_rank_time)]
+        $Overlay/Clock/Route.text = "특급 배달   %.1f초     %s  %d m      S   %d초 이내" % [_mail,arrow,absi(roundi(dx/state.CATALOG.METRE)),int(_rank_time)]
         if _mail == 0:
             $Overlay/Clock.hide()
             refresh()
             game.hud.hint("시간이 다 됐어. 중앙역에서 다시 출발하자.")
     var owl: Node2D = game.world.get_node("Owl") if zone == -1 else game.owl
-    $Overlay/Tip.visible = _tip > 0 and $Rifts.visible and not game.hud.talk.visible
+    var offer := near_offer()
+    $Overlay/Tip.visible = not offer and salvage.catch_left <= 0 and _tip > 0 and $Rifts.visible and not game.hud.talk.visible
     if $Overlay/Tip.visible:
         var pos := owl.get_global_transform_with_canvas().origin
         $Overlay/Tip.position = Vector2(clampf(pos.x-250,20,1080),clampf(pos.y-115,146,724))
-    var nearest_x := INF
+    var nearest_x: float = $Salvage/Shard.position.x - game.hero.position.x if $Salvage/Shard.visible else INF
     for site in $Rifts.get_children():
         if site.visible:
             site.get_node("Halo").modulate.a = 0.65+0.26*sin(_clock*6)
@@ -382,12 +426,29 @@ func field_tick(delta: float) -> void:
         $Pulse.scale.x = signf(nearest_x)
         $Pulse.modulate.a = sin(PI * fmod(_clock,3))
     var site_id := nearest()
-    if _at_box():
+    var merge_pickup := false
+    if offer:
+        if _grace <= 0:
+            game.hud.nearby("E   부엉이 작업대  ·  우표 %d장" % state.stamps, owl.get_global_transform_with_canvas().origin - Vector2(0,80))
+    elif salvage.near_shard() and not _story_priority():
+        if state.linked("ECO") or (state.linked("MOV") and (game.hero._dash_time > 0 or _wire_collect)):
+            salvage.collect()
+        elif salvage.catch_left > 0:
+            merge_pickup = true
+        else:
+            game.hud.nearby("E   미세 파편", $Salvage/Shard.get_global_transform_with_canvas().origin - Vector2(0,146))
+    elif _at_box():
         game.hud.nearby("E   특급 배달 출발" if zone == 1 else "E   우편물 배달", $Postbox.get_global_transform_with_canvas().origin - Vector2(0,134))
     elif site_id != -1 and not _story_priority():
         var site := $Rifts.get_child(site_id)
         if state.linked("ECO") or (state.linked("MOV") and (game.hero._dash_time > 0 or _wire_collect)):
             collect(site_id)
+        elif salvage.catch_left > 0:
+            merge_pickup = true
         else:
             game.hud.nearby("E   긴급 균열" if site_id == 4 else "E   균열 수거",site.get_global_transform_with_canvas().origin - Vector2(0,146))
+    if salvage.catch_left > 0:
+        if merge_pickup:
+            game.hud.prompt.hide()
+        $Visuals/Patch/Catch/Text.text = "E   수거 + 급송 ×2" if merge_pickup else "E   하이파이브  ×2"
     _wire_collect = false

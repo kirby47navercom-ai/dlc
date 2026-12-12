@@ -243,14 +243,16 @@ func _invest(feedback := "") -> void:
         _tabs[i].get_node("Count").text = "%d / %d" % [count, _groups[i].size()]
         done += count
     var stages := 0
+    var capacity := 0
     for part in _state.tuning:
         stages += _state.tune(part.id)
+        capacity += _state.tune_cap(part.id)
     _tabs[5].set_pressed_no_signal(tuning)
-    _tabs[5].get_node("Count").text = "%d / 40" % stages
+    _tabs[5].get_node("Count").text = "%d / %d" % [stages,capacity]
     $Desk/Progress.text = "명성   %d" % _state.fame if tuning else "복원   %d / %d" % [done, _state.upgrades.size()]
     $Desk/Keys.text = "A / D   계열 이동       W / S   항목 선택       E   " + ("튜닝" if tuning else "복원")
     if tuning:
-        $Desk/Synergy.text = "각 부품은 10단계까지 강화해요. 최고 단계에서 한 번 더 튜닝할 때마다 명성을 1 얻어요."
+        $Desk/Synergy.text = "자율 회수는 5단까지, 다른 부품은 Lv. 11부터 10단까지 튜닝해요. 10단에서 다시 튜닝하면 명성을 얻어요."
     else:
         var code := str(_tabs[_branch].name)
         var threshold: int = _state.SYNERGY[code]
@@ -264,16 +266,17 @@ func _invest(feedback := "") -> void:
         if not line.visible:
             continue
         var item: Resource = entries[i]
-        var has_item: bool = not tuning and _state.has(item.id)
+        var has_item := _complete(item.id)
         var locked: bool = not has_item and not _state.reason(item.id).is_empty()
         line.set_pressed_no_signal(i == _row)
         line.get_node("Level").text = "%d단" % _state.tune(item.id) if tuning else "Lv. %d" % item.level
         line.get_node("Name").text = item.title
         line.get_node("Name").add_theme_color_override("font_color", MUTED if locked else PALE)
-        line.get_node("Cost").text = "복원 완료" if has_item else "우표  %d" % item.cost
+        var done_label := "최고 단계" if tuning else "복원 완료"
+        line.get_node("Cost").text = done_label if has_item else "우표  %d" % item.cost
         line.get_node("Cost").add_theme_color_override("font_color", MINT if has_item else (MUTED if locked else GOLD))
     var choice: Resource = entries[_row]
-    var owned: bool = not tuning and _state.has(choice.id)
+    var owned := _complete(choice.id)
     var reason: String = "" if owned else _state.reason(choice.id)
     var can_preview: bool = _state.rank() >= 3 and not owned
     var tag := "필수" if choice.mandatory else "선택"
@@ -285,6 +288,8 @@ func _invest(feedback := "") -> void:
     var cost := "Lv. %d    /    우표 %d장" % [choice.level, price]
     if tuning:
         cost = "현재 %d단    /    우표 %d장" % [_state.tune(choice.id), price]
+        if owned:
+            cost = "현재 %d단    /    최고 단계" % _state.tune(choice.id)
     if can_preview and _state.stamps >= price:
         cost += "    /    잔여 %d장" % (_state.stamps - price)
     _choice.get_node("Cost").text = cost
@@ -293,17 +298,41 @@ func _invest(feedback := "") -> void:
     var action := "E   복원하기"
     if tuning:
         var stage: int = _state.tune(choice.id)
-        need = "최고 단계 도달" if stage == 10 else "다음 단계    %d / 10" % (stage + 1)
-        action = "E   명성 +1" if stage == 10 else "E   튜닝하기"
+        var cap: int = _state.tune_cap(choice.id)
+        need = "최고 단계 도달" if stage == cap else "다음 단계    %d / %d" % [stage + 1, cap]
+        action = "E   명성 +1" if stage == cap else "E   튜닝하기"
+        if choice.id == "OC_AUTO":
+            var tier := mini(stage + 1, cap)
+            var radius: int = CATALOG.sweep_radius[tier - 1]
+            var reach := "반경 %.1fm" % (radius / CATALOG.METRE) if radius > 0 else ("현재 구역" if radius == 0 else "방문한 모든 구역")
+            var yield_amount: Vector2i = _state.sweep_yield(tier)
+            _choice.get_node("Effect").text = "%d단   %s   ·   %d초 · %dm 이동\n잔류 파편 회수   우표 +%d장   XP +%d\n%.1f초 안에 E   보상 두 배 · 연계 +%d초" % [
+                    tier, reach, CATALOG.sweep_seconds[tier-1], CATALOG.sweep_walk / CATALOG.METRE,
+                    yield_amount.x, yield_amount.y, CATALOG.high_five_seconds, CATALOG.chain_extension]
+            if stage > 0:
+                var left := ceili(_state.runs.get("sweep_cd", 0))
+                var distance := ceili((CATALOG.sweep_walk - _state.runs.get("sweep_walk", 0)) / CATALOG.METRE)
+                need = "다음 회수까지   %d초   ·   %dm   ·   이동 중 회수" % [left, maxi(distance,0)]
+            else:
+                need = "부엉이가 주워 와요. 일반 균열은 그대로 남아요."
     _choice.get_node("Need").text = need
     var status := "이미 복원했어요." if owned else reason
+    if owned and tuning:
+        status = "모든 구역에서 파편을 찾아올 수 있어요."
     if status.is_empty():
         status = "지금 튜닝할 수 있어요." if tuning else "지금 복원할 수 있어요."
     _choice.get_node("Status").text = feedback if not feedback.is_empty() else status
     _choice.get_node("Restore").disabled = owned or not reason.is_empty()
-    _choice.get_node("Restore").text = "복원 완료" if owned else (action if reason.is_empty() else "조건 미충족")
+    var done_label := "최고 단계" if tuning else "복원 완료"
+    _choice.get_node("Restore").text = done_label if owned else (action if reason.is_empty() else "조건 미충족")
     _preview(can_preview)
     preview.emit(choice.id if _pending.is_empty() else "")
+
+
+func _complete(id: String) -> bool:
+    if id == "OC_AUTO":
+        return _state.tune(id) == _state.tune_cap(id)
+    return _state.has(id)
 
 
 func _preview(enabled: bool) -> void:
@@ -356,13 +385,13 @@ func _reset_world() -> void:
 
 func _show_world(title: String) -> void:
     _reset_world()
-    $Banner/Patch.text = "RESTORED   +" + title
+    $Banner/Patch.text = ("튜닝 완료    " if _branch == 5 else "복원 완료    ") + title
     $Banner.modulate.a = 1.0
     $Banner.show()
     _world = create_tween().set_trans(Tween.TRANS_SINE)
-    _world.tween_property($Desk, "modulate:a", 0.09, 0.12)
-    _world.parallel().tween_property($Shade, "modulate:a", 0.02, 0.12)
-    _world.tween_interval(0.28)
+    _world.tween_property($Desk, "modulate:a", 0.0, 0.12)
+    _world.parallel().tween_property($Shade, "modulate:a", 0.0, 0.12)
+    _world.tween_interval(0.51 if _branch == 3 else 0.28)
     _world.tween_property($Desk, "modulate:a", 1.0, 0.2)
     _world.parallel().tween_property($Shade, "modulate:a", 1.0, 0.2)
     _world.tween_interval(1.22)

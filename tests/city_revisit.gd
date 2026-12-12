@@ -120,7 +120,7 @@ func run() -> void:
     fixture.flags.square = true
     fixture.growth = Growth.new()
     fixture.growth.migrate_city(7, fixture.flags, 0, 60, 700)
-    fixture.save_game()
+    expect(fixture.save_game(), "completed record accepts StringName flags")
     fixture.free()
     await spawn()
     expect(game.state.has("UI_MAP") and game.state.has("UI_BOARD"), "old map and notes")

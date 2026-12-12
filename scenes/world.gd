@@ -41,6 +41,13 @@ func reset_position(x: float) -> void:
     hero.position = spawn
     if x > 0:
         hero.position.x = clampf(x, $Street/Left.position.x + 55, $Street/Right.position.x - 55)
+    # A mid-jump checkpoint stores X only. Resume above the solid crate, never inside it.
+    if book.found(Clue.PLATE) and book.growth.has("MOV_BASE"):
+        var hull: CollisionShape2D = $Spots/Crate/Box/Hull
+        var half: Vector2 = hull.shape.size * 0.5
+        var center: Vector2 = $PushedTo.position + hull.position
+        if absf(hero.position.x - center.x) < half.x + hero.get_node("Body").shape.radius:
+            hero.position.y = center.y - half.y
     hero.velocity = Vector2.ZERO
     camera.reset_smoothing()
     $Owl.position = hero.position + Vector2(-owl_distance.x, owl_distance.y)

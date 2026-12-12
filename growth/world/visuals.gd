@@ -32,7 +32,6 @@ var _zone := -1
 var _index := 0
 var _width := 6400.0
 var _grade: ShaderMaterial
-var _patch_tween: Tween
 var _outfits: Array[ShaderMaterial] = []
 var _original_ink: Dictionary[CanvasItem, Material] = {}
 var _motion := Vector2.ZERO
@@ -57,6 +56,8 @@ func _ready() -> void:
 
 
 func bind(game: Node, state, zone: int) -> void:
+    if is_instance_valid(_hero) and _hero.is_connected("dashed", $Patch.steam):
+        _hero.disconnect("dashed", $Patch.steam)
     if not state:
         _hide_effects()
         return
@@ -67,6 +68,8 @@ func bind(game: Node, state, zone: int) -> void:
     _world = game.world if _zone < 0 else game.street
     _hero = game.hero
     _owl = game.world.get_node("Owl") if _zone < 0 else game.owl
+    $Patch.bind(game, state, _owl)
+    _hero.connect("dashed", $Patch.steam)
     _width = _hero.get_node("Follow").limit_right
     # The train runs behind the quay. Walkers pass behind both the interactive cast and clues.
     _sky = _world.get_node("City" if _zone < 0 else "Vista") as Sprite2D
@@ -111,6 +114,7 @@ func refresh() -> void:
     if not is_instance_valid(_world):
         return
     var level: int = _state.rank()
+    $Patch.refresh(level)
     if level == 1 and not _state.badges.any(func(item): return _state.has(item.id)):
         _hide_effects()
         return
@@ -181,9 +185,15 @@ func _plume(node: CPUParticles2D, enabled: bool) -> void:
     node.emitting = enabled
 
 
-func patch() -> void:
-    if _patch_tween:
-        _patch_tween.kill()
+func reward() -> void:
+    $Patch.reward()
+
+
+func chain_tick(catch_left := 0.0) -> void:
+    $Patch.chain_tick(catch_left)
+
+
+func patch(id := "") -> void:
     if _release:
         _release = false
         $Release.global_position = _hero.global_position - Vector2(0, 10)
@@ -194,11 +204,7 @@ func patch() -> void:
             var recoil := tube.create_tween()
             for shake in [4, -3, 2, -1, 0]:
                 recoil.tween_property(tube, "position:x", rest + shake, .044)
-    $Patch.show()
-    $Patch/Scan.material.set_shader_parameter("phase", 0.0)
-    _patch_tween = create_tween()
-    _patch_tween.tween_property($Patch/Scan.material, "shader_parameter/phase", 1.0, .6)
-    _patch_tween.tween_callback($Patch.hide)
+    $Patch.restore(id)
 
 
 func _hide_effects() -> void:
@@ -211,7 +217,7 @@ func _hide_effects() -> void:
     _outfits.clear()
     hide()
     $Light.hide()
-    $Patch.hide()
+    $Patch.clear()
     $Voices.hide()
     set_process(false)
 
@@ -244,6 +250,7 @@ func _process(delta: float) -> void:
         _fabric(delta)
     if $Wake.visible:
         _wake(delta)
+    $Patch.follow()
     _town(delta)
 
 
@@ -311,7 +318,7 @@ func _town(delta: float) -> void:
                 speaker = person
     if $Lectern.visible and point.distance_to($Lectern.global_position) < 181:
         speaker = $Lectern
-    if not speaker or _game.mode != _game.Mode.FIELD or _game.hud.prompt.is_visible_in_tree():
+    if not speaker or _game.mode != _game.Mode.FIELD or $Patch/Catch.visible or _game.hud.prompt.is_visible_in_tree():
         $Voices.hide()
         return
     var memo: bool = speaker == $Lectern

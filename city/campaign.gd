@@ -18,10 +18,8 @@ func _ready() -> void:
     record.save_path = save_path
     if initial_growth:
         record.growth = initial_growth
-    if not record.restore() and FileAccess.file_exists(save_path):
-        var backup := save_path + ".invalid-" + str(Time.get_unix_time_from_system())
-        if DirAccess.copy_absolute(save_path,backup) != OK:
-            record.save_path = save_path + ".recovered"
+    record.save_failed.connect(hud.save_warning, CONNECT_DEFERRED)
+    record.restore()
     state = record.growth
     hero.stepped.connect(_foot.bind("Step"))
     hero.jumped.connect(_foot.bind("Jump"))
@@ -31,6 +29,7 @@ func _ready() -> void:
         travel(record.zone)
         if record.level == 7 and state.runs.get("epilogue_pending",false):
             _say(story.repair, _roll)
+    hud.save_status(record)
 
 
 func travel(index: int, via_lift := false) -> void:

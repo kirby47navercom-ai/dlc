@@ -13,6 +13,8 @@
 [ext_resource type="Material" path="res://art/city/ink.tres" id="ink"]
 [ext_resource type="Material" path="res://art/cutout.tres" id="cut"]
 
+[ext_resource type="Script" path="res://growth/salvage.gd" id="salvage"]
+
 [sub_resource type="StyleBoxFlat" id="case"]
 bg_color = Color(0.022,0.115,0.128,0.95)
 border_color = Color(0.87,0.64,0.31,1)
@@ -192,6 +194,41 @@ gravity = Vector2(0,-41)
 scale_amount_min = 3.0
 scale_amount_max = 8.0
 color = Color(0.97,0.76,0.41,0.82)
+
+[node name="Salvage" type="Node2D" parent="."]
+z_index = 2
+script = ExtResource("salvage")
+
+[node name="Shard" type="Node2D" parent="Salvage" ]
+position = Vector2(2830, 688)
+scale = Vector2(0.78,0.78)
+
+[node name="Halo" type="Sprite2D" parent="Salvage/Shard" ]
+texture = ExtResource("gold")
+scale = Vector2(1.12,1.12)
+modulate = Color(0.32,0.98,1,0.88)
+
+[node name="Fragment" type="Sprite2D" parent="Salvage/Shard" ]
+texture = ExtResource("stamp")
+material = ExtResource("cut")
+scale = Vector2(0.105,0.105)
+rotation = 0.155
+
+[node name="Crack" type="Line2D" parent="Salvage/Shard" ]
+points = PackedVector2Array(0, -50, 37, 0, 0, 50, -37, 0, 0, -50)
+width = 5.0
+default_color = Color(0.54,1,0.97,1)
+
+[node name="Bits" type="CPUParticles2D" parent="Salvage/Shard" ]
+amount = 12
+lifetime = 1.4
+emission_shape = 3
+emission_rect_extents = Vector2(40,20)
+direction = Vector2(0,-1)
+gravity = Vector2(0,-41)
+scale_amount_min = 3.0
+scale_amount_max = 8.0
+color = Color(0.38,1,0.98,0.82)
 
 [node name="Postbox" type="Sprite2D" parent="." ]
 texture = ExtResource("box")

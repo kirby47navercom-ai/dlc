@@ -377,5 +377,4 @@ func play() -> void:
 
 func _finalize() -> void:
     for path in [file, file + ".city"]:
-        if FileAccess.file_exists(path):
-            DirAccess.remove_absolute(path)
+        preload("res://case/save_slot.gd").clear(path)

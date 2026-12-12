@@ -1,5 +1,16 @@
 extends Node
 ## 도시 탐색의 영속 상태. 사건 진도와 게임 복원 상태를 함께 저장한다.
+signal save_failed
+
+const Slot := preload("res://case/save_slot.gd")
+var _slot := Slot.new()
+var restored_from_backup: bool:
+    get: return _slot.restored_from_backup
+var save_blocked: bool:
+    get: return _slot.save_blocked
+var invalid_path: String:
+    get: return _slot.invalid_path
+
 const LAST_LEVEL := 7
 const REWARDS := {"npc": 2, "a": 2, "b": 2, "won": 4}
 const RARE := [
@@ -76,46 +87,46 @@ func repair() -> bool:
     return true
 
 
-func save_game() -> void:
-    var data := {"version": 2, "growth":growth.snapshot(), "zone": zone, "level": level, "flags": flags}
-    var temp := save_path + ".tmp"
-    var file := FileAccess.open(temp, FileAccess.WRITE)
-    if not file:
-        push_warning("도시 탐색 기록을 저장할 수 없어요.")
-        return
-    var written := file.store_string(JSON.stringify(data))
-    file.close()
-    if not written or DirAccess.rename_absolute(temp, save_path) != OK:
-        push_warning("도시 탐색 기록을 교체할 수 없어요.")
+func save_game() -> bool:
+    var data := {"version": Slot.VERSION, "growth":growth.snapshot(), "zone":zone, "level":level, "flags":flags}
+    if not _slot.save(save_path, data, _decode):
+        save_failed.emit()
+        return false
+    return true
 
 
 func restore() -> bool:
-    zone = 1
-    level = 1
-    flags = {}
-    if not FileAccess.file_exists(save_path):
+    var state := _slot.restore(save_path, _decode)
+    if state.is_empty():
+        zone = 1
+        level = 1
+        flags = {}
         return false
-    var parser := JSON.new()
-    if parser.parse(FileAccess.get_file_as_string(save_path)) != OK:
-        return false
-    var data = parser.data
-    if not data is Dictionary or (data.get("version") != 1 and data.get("version") != 2) or not data.get("flags") is Dictionary:
-        return false
+    growth = state.growth
+    flags = state.flags
+    level = state.level
+    zone = state.zone
+    return true
+
+
+func _decode(data: Dictionary) -> Dictionary:
+    if (data.get("version") != 1 and data.get("version") != Slot.VERSION) or not data.get("flags") is Dictionary:
+        return {}
     for key in ["zone", "level"]:
         if typeof(data.get(key)) not in [TYPE_FLOAT, TYPE_INT] or data[key] != int(data[key]):
-            return false
+            return {}
     if int(data.zone) not in range(0, LAST_LEVEL) or int(data.level) not in range(1, LAST_LEVEL + 1):
-        return false
+        return {}
     for tag in data.flags:
-        if tag.is_empty() or not data.flags[tag] is bool or not data.flags[tag]:
-            return false
+        if typeof(tag) not in [TYPE_STRING, TYPE_STRING_NAME] or str(tag).is_empty() or not data.flags[tag] is bool or not data.flags[tag]:
+            return {}
     var step := int(data.level)
     if data.zone > step:
-        return false
+        return {}
     for district in range(1,step):
         for event in REWARDS:
             if not data.flags.has("%d:%s" % [district,event]):
-                return false
+                return {}
     var restored := Growth.new()
     var count := 0
     var total := 0
@@ -133,12 +144,10 @@ func restore() -> bool:
                     points += 10*REWARDS[event]
         restored.migrate_city(step,data.flags,count,total,points)
     elif not restored.restore(data.get("growth")):
-        return false
+        return {}
     if not restored.has("SYS_PRESS") or (step == 7 and not restored.has("SYS_OWL")):
-        return false
+        return {}
     restored.rare = count
-    growth = restored
-    flags = data.flags
-    level = step
-    zone = int(data.zone)
-    return true
+    if (data.zone == 6 or data.flags.has("6:won")) and (step < 6 or not restored.has("SYS_REVERT")):
+        return {}
+    return {"growth":restored, "flags":data.flags, "level":step, "zone":int(data.zone)}

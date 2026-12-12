@@ -49,11 +49,14 @@ func _init() -> void:
     f.close()
     check(loaded.restore() and loaded.growth.has("SYS_PRESS") and loaded.growth.has("ACH_CASE1"), "Legacy solved")
     check(loaded.xp == 160 and loaded.stamps == 8, "Legacy completed balance")
+    check(Case.Slot.clear(book.save_path), "No fallback for invalid fixture")
     f = FileAccess.open(book.save_path, FileAccess.WRITE)
     f.store_string('{"version":1,"stage":4,"evidence":0,"solved":7,"x":2500}')
     f.close()
     check(not loaded.restore(), "Corrupt progression")
-    loaded.reset_case()
+    if not loaded.invalid_path.is_empty():
+        DirAccess.remove_absolute(loaded.invalid_path)
+    check(loaded.reset_case(), "Clear test save")
     loaded.free()
     book.free()
     if not failures:

@@ -194,6 +194,19 @@ func clear() -> void:
     _lines.clear()
 
 
+func save_status(slot: Node) -> void:
+    if slot.save_blocked:
+        save_warning()
+    elif slot.restored_from_backup:
+        hint("직전 백업에서 조사 기록을 복원했어요.", 3.0)
+    elif not slot.invalid_path.is_empty():
+        hint("손상된 기록을 별도로 보관했어요. 복원할 백업이 없어요.", 4.2)
+
+
+func save_warning() -> void:
+    hint("기록을 저장할 수 없어요. 게임 버전과 저장 폴더를 확인해 주세요.", 4.0)
+
+
 func hint(line: String, duration := 2.6) -> void:
     if _timer:
         _timer.kill()

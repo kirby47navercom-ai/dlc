@@ -287,7 +287,6 @@ func play() -> void:
     while Time.get_ticks_msec() < until:
         OS.delay_msec(2)
         await process_frame
-    if FileAccess.file_exists(file):
-        DirAccess.remove_absolute(file)
+    preload("res://case/save_slot.gd").clear(file)
     print("PASS city campaign, episodes 2–7 and post-credits free exploration")
     quit()

@@ -41,17 +41,15 @@ func _ready() -> void:
     get_tree().auto_accept_quit = false
     get_window().close_requested.connect(_close, CONNECT_ONE_SHOT)
     $Epilogue.hide()
+    book.save_failed.connect(hud.save_warning, CONNECT_DEFERRED)
     if book.restore():
-        growth.bind(book.growth,-1)
         world.reset_position(book.resume_x)
+        growth.bind(book.growth,-1)
         world.apply_stage()
         _menu(Mode.END if book.stage == Stage.SOLVED else Mode.RESUME)
     else:
-        if FileAccess.file_exists(book.save_path):
-            var backup: String = book.save_path + ".invalid-" + str(Time.get_unix_time_from_system())
-            if DirAccess.copy_absolute(book.save_path,backup) != OK:
-                book.save_path += ".recovered"
         _start()
+    hud.save_status(book)
 
 
 func _start() -> void:
@@ -93,7 +91,7 @@ func _say(words: String, next_tip := "") -> void:
 func _menu(which: Mode) -> void:
     _set_mode(which)
     if which == Mode.END:
-        if FileAccess.file_exists(book.save_path + ".city"):
+        if FileAccess.file_exists(book.save_path + ".city") or FileAccess.file_exists(book.save_path + ".city.bak"):
             hud.panel("전차 노선도     /     이어하기", "도시 탐사 기록",
                 "마지막으로 조사한 구역에서 이어갈 수 있어.\nTab으로 수첩을 펼치면 다음 실마리가 보여.",
                 "E   이어하기          R   처음부터", COMPANION)
@@ -157,10 +155,10 @@ func _input(event: InputEvent) -> void:
             if cancel:
                 _menu(_retry_mode)
             elif restart:
-                if FileAccess.file_exists(book.save_path + ".city"):
-                    DirAccess.remove_absolute(book.save_path + ".city")
-                book.reset_case()
-                _start()
+                if book.reset_case():
+                    _start()
+                else:
+                    hud.hint("기록을 지울 수 없어요. 저장 폴더를 확인해 주세요.")
         Mode.BAG:
             if cancel or tab:
                 _field(_hint())
@@ -329,11 +327,14 @@ func _gain(clue: int, line: String) -> void:
     var old := [book.stamps,book.xp,book.growth.rank()]
     if not book.collect(clue):
         return
+    if clue in [Clue.PLATE, Clue.STRAP] and book.found(3):
+        growth.offer_desk()
+        line += "\n" + text.first_desk
     _save()
     world.apply_stage(true)
     world.collect_stamp()
     growth.refresh()
-    _say(line, _hint())
+    _say(line, "" if growth.near_offer() else _hint())
     hud.hint(book.growth.bonus_notice(old[0],old[1],old[2]),2.3)
 
 
@@ -461,6 +462,8 @@ func _ending() -> void:
 
 
 func _hint() -> String:
+    if growth.near_offer():
+        return "여기서 E로 첫 복원   ·   우표 %d장으로 뭘 먼저 되찾을까?" % book.stamps
     var index := 0
     if book.can_repair():
         var id: String = next_feature()
@@ -509,6 +512,8 @@ func _close() -> void:
     if city:
         city.save_now()
         city.get_node("Soundscape").stop_all()
+    elif book.stage != Stage.NORMAL and mode != Mode.RESUME and mode != Mode.CONFIRM:
+        _save()
     # Release active streams while the mixer and scene tree are both alive.
     process_mode = Node.PROCESS_MODE_DISABLED
     for player in audio.get_children():

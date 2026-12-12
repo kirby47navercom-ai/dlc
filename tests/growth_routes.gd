@@ -130,12 +130,12 @@ func pickups() -> void:
             await tap()
             check(state.xp == prior + 15, "rescue pickup")
         check(not runtime.emergency, "rescue ends when funded")
-        game.record.level = 7
 
 
 func overclock() -> void:
     state.tick(150)
     state.can_fix_owl = true
+    game.record.level = 7
     state.unlock_old(["SYS_OWL"])
     await travel(6)
     await at(game.points.get_node("reverse").position.x)
@@ -188,10 +188,12 @@ func run() -> void:
     game.save_path = path
     root.add_child(game)
     await frames(8)
-    game.record.level = 7
+    game.record.level = 6
+    game.state.unlock_old(["SYS_REVERT"])
     game.record.flags.square = true
     for district in range(1, 7):
-        game.record.flags["%d:won" % district] = true
+        for event in game.record.REWARDS:
+            game.record.flags["%d:%s" % [district,event]] = true
         game.record.flags["%d:visited" % district] = true
     runtime = game.growth
     state = game.state
@@ -212,5 +214,4 @@ func run() -> void:
 
 
 func _finalize() -> void:
-    if FileAccess.file_exists(path):
-        DirAccess.remove_absolute(path)
+    preload("res://case/save_slot.gd").clear(path)

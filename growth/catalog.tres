@@ -283,7 +283,7 @@ script = ExtResource("Entry")
 resource_name = "휴대 작업대(부엉이)"
 id = "ECO_CALL"
 title = "휴대 작업대(부엉이)"
-effect = "C로 어디서든 부엉이 작업대를 열어요. 배달 성공 시 우표 +1장."
+effect = "C로 휴대 작업대를 열어요. 배달 보상 +1장. 노선 지도와 함께 갖추면 자율 회수 튜닝이 열려요."
 need = "ECO_TOWN"
 level = 6
 cost = 6
@@ -432,10 +432,23 @@ effect = "단계마다 행인, 증기, 흩날리는 꽃잎과 열차 밀도 +10%
 level = 11
 cost = 5
 
+[sub_resource type="Resource" id="OC_AUTO"]
+script = ExtResource("Entry")
+resource_name = "자율 회수 태엽"
+id = "OC_AUTO"
+title = "자율 회수 태엽"
+effect = "이동 중 부엉이가 균열에서 남은 파편을 찾아와요. E로 하이파이브하면 보상이 두 배!"
+level = 8
+cost = 5
+
 [resource]
 script = ExtResource("Curve")
-tuning = Array[Resource]([SubResource("OC_SPEED"), SubResource("OC_YIELD"), SubResource("OC_GOLD"), SubResource("OC_WORLD")])
-level_effects = PackedStringArray("6fps · 무음", "12fps와 효과음", "카메라와 발소리", "대시 설계도", "24fps와 환경음", "말풍선 표정", "30fps와 우표 +1", "원경 구름", "60fps와 주제곡", "결전 보호막", "반복 우표 +1", "노을 조명", "전차 대기 해제", "설계자 메모", "명성 보상")
+sweep_radius = PackedInt32Array(500, 1100, 2200, 0, -1)
+sweep_seconds = PackedInt32Array(45, 40, 35, 30, 25)
+sweep_stamps = PackedInt32Array(1, 1, 1, 2, 2)
+sweep_xp = PackedInt32Array(10, 12, 14, 16, 18)
+tuning = Array[Resource]([SubResource("OC_AUTO"), SubResource("OC_SPEED"), SubResource("OC_YIELD"), SubResource("OC_GOLD"), SubResource("OC_WORLD")])
+level_effects = PackedStringArray("6fps · 무음", "12fps와 효과음", "카메라와 발소리", "대시 설계도", "24fps와 환경음", "말풍선 표정", "30fps와 우표 +1", "구름과 자율 회수", "60fps와 주제곡", "결전 보호막", "반복 우표 +1", "노을 조명", "전차 대기 해제", "설계자 메모", "명성 보상")
 levels = PackedInt32Array(0, 30, 80, 130, 220, 330, 450, 570, 700, 840, 1020, 1240, 1500, 1800, 2150)
 pixels = PackedInt32Array(11, 9, 7, 5, 4, 3, 2, 1)
 upgrades = Array[Resource]([SubResource("MOV_BASE"), SubResource("MOV_AGILE"), SubResource("MOV_DASH"), SubResource("MOV_WIRE"), SubResource("MOV_FLOW"), SubResource("SYS_PRESS"), SubResource("SYS_INTER"), SubResource("SYS_THERM"), SubResource("SYS_ECHO"), SubResource("SYS_REVERT"), SubResource("SYS_OWL"), SubResource("UI_GUIDE"), SubResource("UI_LENS"), SubResource("UI_RING"), SubResource("UI_MAP"), SubResource("UI_BOARD"), SubResource("GFX_01"), SubResource("GFX_02"), SubResource("GFX_03"), SubResource("GFX_04"), SubResource("GFX_05"), SubResource("GFX_06"), SubResource("GFX_07"), SubResource("ECO_STAMP"), SubResource("ECO_TOWN"), SubResource("ECO_CALL"), SubResource("ECO_ARCHIVE")])

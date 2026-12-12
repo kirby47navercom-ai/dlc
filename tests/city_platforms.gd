@@ -187,7 +187,10 @@ func run() -> void:
     hero = game.hero
     var body := hero.get_node("Body") as CollisionShape2D
     check(body.shape.height == 142 and body.position.y == -71, "SD capsule")
-    game.record.level = 6
+    game.record.level = 5
+    for district in range(1,5):
+        for event in game.record.REWARDS:
+            game.record.flags["%d:%s" % [district,event]] = true
     game.state.migrate_city(6, {}, 0, 50, 600)
     game.apply_growth()
     await post()
@@ -205,5 +208,4 @@ func run() -> void:
 
 
 func _finalize() -> void:
-    if FileAccess.file_exists(file):
-        DirAccess.remove_absolute(file)
+    preload("res://case/save_slot.gd").clear(file)

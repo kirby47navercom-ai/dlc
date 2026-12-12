@@ -8,6 +8,7 @@ extends Node
 @export_multiline var invoice: String
 @export_multiline var prints: String
 @export_group("복원과 반박")
+@export_multiline var first_desk: String
 @export_multiline var mobility: String
 @export_multiline var detail: String
 @export_multiline var decoded: String

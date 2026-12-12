@@ -1,5 +1,16 @@
 extends Node
 ## 사건 단계는 현장에서 해야 할 일만 결정한다. 구매 순서와 게임 레벨은 독립이다.
+signal save_failed
+
+const Slot := preload("res://case/save_slot.gd")
+var _slot := Slot.new()
+var restored_from_backup: bool:
+    get: return _slot.restored_from_backup
+var save_blocked: bool:
+    get: return _slot.save_blocked
+var invalid_path: String:
+    get: return _slot.invalid_path
+
 enum Stage {NORMAL, CENSORED, MOBILITY, DETAIL, TRACE, RELEASED, SOLVED}
 enum Clue {PLATE = 1, STRAP = 2, INVOICE = 4, TRACK = 8, READ = 16}
 enum Site {HAT = 1, TUBE = 2, DRAIN = 4}
@@ -70,39 +81,46 @@ func present(site: int, clue: int) -> bool:
     return true
 
 
-func save_at(x: float) -> void:
+func save_at(x: float) -> bool:
+    var data := {"version": Slot.VERSION, "growth":growth.snapshot(), "stage":stage, "evidence":evidence, "solved":solved, "x":x}
+    if not _slot.save(save_path, data, _decode):
+        save_failed.emit()
+        return false
     resume_x = x
-    var data := {"version": 2, "growth":growth.snapshot(), "stage": stage, "evidence": evidence, "solved": solved, "x": x}
-    var file := FileAccess.open(save_path + ".tmp", FileAccess.WRITE)
-    if not file:
-        push_warning("사건 기록을 저장할 수 없어요.")
-        return
-    file.store_string(JSON.stringify(data))
-    file.close()
-    if DirAccess.rename_absolute(save_path + ".tmp", save_path) != OK:
-        push_warning("사건 기록을 교체할 수 없어요.")
+    return true
 
 
 func restore() -> bool:
-    if not FileAccess.file_exists(save_path):
+    var state := _slot.restore(save_path, _decode)
+    if state.is_empty():
         return false
-    var data = JSON.parse_string(FileAccess.get_file_as_string(save_path))
-    if not data is Dictionary or (data.get("version") != 1 and data.get("version") != 2):
-        return false
+    growth = state.growth
+    stage = state.stage as Stage
+    evidence = state.evidence
+    solved = state.solved
+    resume_x = state.x
+    return true
+
+
+func _decode(data: Dictionary) -> Dictionary:
+    if data.get("version") != 1 and data.get("version") != Slot.VERSION:
+        return {}
     for key in ["stage", "evidence", "solved", "x"]:
-        if typeof(data.get(key)) not in [TYPE_FLOAT, TYPE_INT]:
-            return false
+        if typeof(data.get(key)) not in [TYPE_FLOAT, TYPE_INT] or not is_finite(data[key]):
+            return {}
+        if key != "x" and data[key] != int(data[key]):
+            return {}
     var step := int(data.stage)
     var items := int(data.evidence)
     var answers := int(data.solved)
     if step < Stage.CENSORED or step > Stage.SOLVED or answers < 0 or answers > 7:
-        return false
+        return {}
     var required := [0, 0, 3, 15, 31, 31, 31]
     var permitted := [0, 3, 15, 31, 31, 31, 31]
     if items & required[step] != required[step] or items & ~permitted[step]:
-        return false
+        return {}
     if (step < Stage.TRACE and answers != 0) or (step >= Stage.RELEASED and answers != 7):
-        return false
+        return {}
     var restored := Growth.new()
     if data.version == 1:
         var earned := 0
@@ -114,22 +132,20 @@ func restore() -> bool:
         restored.migrate_first(step, items, earned, points, [0,0,3,8,12,12,12][step])
     else:
         if not restored.restore(data.get("growth")):
-            return false
+            return {}
         if (step >= 2 and not restored.has("MOV_BASE")) or (step >= 3 and not restored.has("UI_LENS")) or (step >= 4 and not restored.has("SYS_PRESS")):
-            return false
-    growth = restored
-    stage = step as Stage
-    evidence = items
-    solved = answers
-    resume_x = float(data.x)
-    return true
+            return {}
+    return {"growth":restored, "stage":step, "evidence":items, "solved":answers, "x":float(data.x)}
 
 
-func reset_case() -> void:
+func reset_case() -> bool:
+    if not Slot.clear(save_path, true):
+        save_failed.emit()
+        return false
+    _slot = Slot.new()
     growth = Growth.new()
     stage = Stage.NORMAL
     evidence = 0
     solved = 0
     resume_x = 0.0
-    if FileAccess.file_exists(save_path):
-        DirAccess.remove_absolute(save_path)
+    return true

@@ -65,6 +65,7 @@ func _initialize() -> void:
     _expect(not record.repair() and record.xp() == 1010, "endgame")
     _legacy(restored, 4)
     _legacy(restored, 7)
+    _expect(Record.Slot.clear(record.save_path), "no fallback for invalid fixtures")
     for broken in [
         "{",
         "{}",
@@ -79,7 +80,9 @@ func _initialize() -> void:
         file.close()
         _expect(not restored.restore() and restored.level == 1 and restored.zone == 1
             and restored.flags.is_empty(), "bad save")
-    DirAccess.remove_absolute(record.save_path)
+        if not restored.invalid_path.is_empty():
+            DirAccess.remove_absolute(restored.invalid_path)
+    _expect(Record.Slot.clear(record.save_path), "clear test save")
     record.free()
     restored.free()
     print("City save tests: %d failures" % failures)

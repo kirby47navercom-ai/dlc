@@ -1,0 +1,154 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://growth/world/feedback.gd" id="script"]
+[ext_resource type="Shader" path="res://growth/world/scan.gdshader" id="scan"]
+[ext_resource type="Shader" path="res://growth/world/escapement.gdshader" id="cog"]
+[ext_resource type="Theme" path="res://interface/lettering.tres" id="font"]
+[ext_resource type="Texture2D" path="res://art/slices/stamp.tres" id="stamp"]
+[ext_resource type="Material" path="res://art/cutout.tres" id="cut"]
+[ext_resource type="AudioStream" path="res://audio/feedback/windup.ogg" id="note"]
+[ext_resource type="AudioStream" path="res://audio/feedback/bloom.ogg" id="chord"]
+[ext_resource type="AudioStream" path="res://audio/feedback/pickup.ogg" id="chime"]
+[ext_resource type="AudioStream" path="res://audio/feedback/ticktock.ogg" id="tock"]
+[ext_resource type="AudioStream" path="res://audio/feedback/steam.ogg" id="steam"]
+
+[sub_resource type="ShaderMaterial" id="Scan"]
+resource_local_to_scene = true
+shader = ExtResource("scan")
+
+[sub_resource type="ShaderMaterial" id="Aura"]
+resource_local_to_scene = true
+shader = ExtResource("cog")
+
+[sub_resource type="ShaderMaterial" id="Impression"]
+shader = ExtResource("cog")
+shader_parameter/chain = 3
+
+[sub_resource type="StyleBoxFlat" id="Letter"]
+bg_color = Color(0.099,0.157,0.2,0.97)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.915,0.735,0.387,1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_left = 20
+corner_radius_bottom_right = 20
+shadow_color = Color(0.04,0.055,0.1,0.35)
+shadow_size = 3
+shadow_offset = Vector2(0,3)
+
+[sub_resource type="StyleBoxFlat" id="Track"]
+bg_color = Color(0.31,0.381,0.422,1)
+
+[sub_resource type="StyleBoxFlat" id="Gold"]
+bg_color = Color(1,0.809,0.423,1)
+
+[node name="Patch" type="CanvasLayer"]
+layer = 4
+script = ExtResource("script")
+
+[node name="Copy" type="BackBufferCopy" parent="."]
+copy_mode = 2
+visible = false
+
+[node name="Scan" type="ColorRect" parent="."]
+material = SubResource("Scan")
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Impression" type="ColorRect" parent="."]
+visible = false
+material = SubResource("Impression")
+offset_left = 422.0
+offset_top = 441.0
+offset_right = 598.0
+offset_bottom = 617.0
+pivot_offset = Vector2(88,88)
+mouse_filter = 2
+
+[node name="Aura" type="ColorRect" parent="."]
+material = SubResource("Aura")
+offset_left = 422.0
+offset_top = 441.0
+offset_right = 598.0
+offset_bottom = 617.0
+pivot_offset = Vector2(88,88)
+mouse_filter = 2
+
+[node name="Catch" type="Panel" parent="."]
+offset_left = 393.0
+offset_top = 383.0
+offset_right = 627.0
+offset_bottom = 439.0
+theme = ExtResource("font")
+theme_override_styles/panel = SubResource("Letter")
+mouse_filter = 2
+
+[node name="Text" type="Label" parent="Catch"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -8.0
+horizontal_alignment = 1
+vertical_alignment = 1
+mouse_filter = 2
+theme_override_colors/font_color = Color(1,0.929,0.776,1)
+theme_override_font_sizes/font_size = 23
+text = "E   하이파이브  ×2"
+
+[node name="Time" type="ProgressBar" parent="Catch"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 25.0
+offset_top = -13.0
+offset_right = -25.0
+offset_bottom = -9.0
+theme_override_styles/background = SubResource("Track")
+theme_override_styles/fill = SubResource("Gold")
+min_value = 0.0
+max_value = 1.0
+step = 0.0
+value = 0.72
+show_percentage = false
+mouse_filter = 2
+
+[node name="Fragment" type="Sprite2D" parent="."]
+texture_filter = 4
+texture = ExtResource("stamp")
+material = ExtResource("cut")
+position = Vector2(699,476)
+scale = Vector2(0.089,0.089)
+rotation = 0.155
+
+[node name="Sound" type="Node" parent="."]
+
+[node name="Windup" type="AudioStreamPlayer" parent="Sound"]
+stream = ExtResource("note")
+volume_db = -10.0
+
+[node name="Bloom" type="AudioStreamPlayer" parent="Sound"]
+stream = ExtResource("chord")
+volume_db = -10.0
+
+[node name="Chime" type="AudioStreamPlayer" parent="Sound"]
+stream = ExtResource("chime")
+volume_db = -10.0
+
+[node name="Tick" type="AudioStreamPlayer" parent="Sound"]
+stream = ExtResource("tock")
+volume_db = -14.0
+
+[node name="Steam" type="AudioStreamPlayer" parent="Sound"]
+stream = ExtResource("steam")
+volume_db = -16.0

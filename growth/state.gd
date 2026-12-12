@@ -83,6 +83,14 @@ func tune(id: String) -> int:
 
 
 func tuning_open() -> bool:
+    return rank() >= entry("OC_AUTO").level or (has("ECO_CALL") and has("UI_MAP"))
+
+
+func tune_cap(id: String) -> int:
+    return CATALOG.sweep_radius.size() if id == "OC_AUTO" else 10
+
+
+func full_tuning_open() -> bool:
     return rank() >= 11 or count_branch("") == upgrades.size()
 
 
@@ -93,7 +101,12 @@ func reason(id: String) -> String:
     if has(id):
         return "복원 완료"
     if id.begins_with("OC_"):
-        if not tuning_open():
+        if id == "OC_AUTO":
+            if not tuning_open():
+                return "Lv. %d 또는 휴대 작업대와 전차 노선 지도가 필요해요." % item.level
+            if tune(id) == tune_cap(id):
+                return "자율 회수 범위를 모두 넓혔어요."
+        elif not full_tuning_open():
             return "레벨 11 또는 모든 기능 복원이 필요해요."
     elif rank() < item.level:
         return "레벨 %d까지 경험치 %d 필요" % [item.level, levels[item.level-1] - xp]
@@ -112,11 +125,14 @@ func purchase(id: String) -> bool:
     var item: Resource = entry(id)
     stamps -= item.cost
     if id.begins_with("OC_"):
-        if tune(id) == 10:
+        if tune(id) == tune_cap(id):
             fame += 1
         else:
             tuning_levels[id] = tune(id) + 1
             item.cost = 5 + 3 * tune(id)
+            if id == "OC_AUTO":
+                var delay: int = CATALOG.sweep_seconds[tune(id)-1]
+                runs.sweep_cd = minf(runs.get("sweep_cd", delay), delay)
     else:
         owned[id] = true
         completion()
@@ -165,6 +181,15 @@ func bonus_notice(old_stamps: int, old_xp: int, old_rank: int) -> String:
     return "     ·     ".join(labels)
 
 
+func chain_limit() -> float:
+    return 130.0 if linked("ECO") else 90.0
+
+
+func sweep_yield(tier: int) -> Vector2i:
+    var boost := 1.0 + tune("OC_YIELD") * 0.1
+    return Vector2i(roundi(CATALOG.sweep_stamps[tier-1] * boost), roundi(CATALOG.sweep_xp[tier-1] * boost))
+
+
 func current_chain() -> int:
     return int(runs.get("chain",0)) if runs.get("chain_time",0) > 0 else 0
 
@@ -176,7 +201,7 @@ func reward(kind: String, errors := 0, special := false, chapter := 1) -> String
         n = 0
     n = mini(3, n + 1)
     runs.chain = n
-    runs.chain_time = 130.0 if linked("ECO") else 90.0
+    runs.chain_time = chain_limit()
     runs.last_kind = kind
     var money := int(rank() >= 7) + int(rank() >= 11)
     var points := 0
@@ -216,7 +241,7 @@ func reward(kind: String, errors := 0, special := false, chapter := 1) -> String
 
 
 func tick(delta: float) -> void:
-    for timer in ["mail_cd","oc_cd","chain_time","train_cd"]:
+    for timer in ["mail_cd","oc_cd","chain_time","train_cd","shard_cd","sweep_cd"]:
         if runs.get(timer,0) > 0:
             runs[timer] = maxf(0.0, runs[timer] - delta)
     for area: Dictionary in archive.values():
@@ -286,7 +311,7 @@ func restore(data: Variant) -> bool:
         if not id is String or not _data.has(id) or id.begins_with("OC_"):
             return false
     for id in data.tuning:
-        if not _data.has(id) or not id.begins_with("OC_") or not _integer(data.tuning[id]) or data.tuning[id] > 10:
+        if not _data.has(id) or not id.begins_with("OC_") or not _integer(data.tuning[id]) or data.tuning[id] > tune_cap(id):
             return false
     for key in data.archive:
         if key not in ["-1","0","1","2","3","4","5","6"]:
@@ -301,8 +326,11 @@ func restore(data: Variant) -> bool:
     for key in data.runs:
         var value = data.runs[key]
         match key:
-            "mail_cd", "train_cd", "oc_cd", "chain_time":
+            "mail_cd", "train_cd", "oc_cd", "chain_time", "sweep_cd", "shard_cd", "shard_walk", "sweep_walk", "offer_x":
                 if typeof(value) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(value) or value < 0:
+                    return false
+            "shard_site":
+                if not _integer(value) or value > 2:
                     return false
             "question":
                 if value != -1 and (not _integer(value) or value >= CATALOG.reports.size()):
@@ -313,7 +341,7 @@ func restore(data: Variant) -> bool:
             "last_kind":
                 if value not in ["mail","inspect","patrol","overclock"]:
                     return false
-            "missed", "epilogue_pending":
+            "missed", "epilogue_pending", "desk_used":
                 if not value is bool:
                     return false
             _:
@@ -335,7 +363,9 @@ func restore(data: Variant) -> bool:
     archive = data.archive.duplicate(true)
     settings = data.settings.duplicate(true)
     settings.pixel = int(settings.pixel)
-    tuning_levels = data.tuning.duplicate()
+    tuning_levels.clear()
+    for id in data.tuning:
+        tuning_levels[id] = int(data.tuning[id])
     for item in tuning:
         item.cost = 5 + 3 * tune(item.id)
     return true

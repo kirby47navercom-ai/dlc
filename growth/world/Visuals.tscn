@@ -4,7 +4,7 @@
 [ext_resource type="Shader" path="res://growth/world/vista.gdshader" id="vista"]
 [ext_resource type="Shader" path="res://growth/world/actor.gdshader" id="actor"]
 [ext_resource type="Shader" path="res://growth/world/light.gdshader" id="grade"]
-[ext_resource type="Shader" path="res://growth/world/scan.gdshader" id="scan"]
+[ext_resource type="PackedScene" path="res://growth/world/Feedback.tscn" id="feedback"]
 [ext_resource type="PackedScene" path="res://growth/world/Walker.tscn" id="walker"]
 [ext_resource type="Texture2D" path="res://growth/world/lectern.png" id="sign"]
 [ext_resource type="Texture2D" path="res://art/shadow.tres" id="shade"]
@@ -47,10 +47,6 @@ shader = ExtResource("actor")
 resource_local_to_scene = true
 shader = ExtResource("grade")
 shader_parameter/strength = 0.29
-
-[sub_resource type="ShaderMaterial" id="Scan"]
-resource_local_to_scene = true
-shader = ExtResource("scan")
 
 [sub_resource type="Gradient" id="SteamFalloff"]
 offsets = PackedFloat32Array(0, 0.29, 0.68, 1)
@@ -527,18 +523,8 @@ mouse_filter = 2
 [node name="Resample" type="BackBufferCopy" parent="Light"]
 copy_mode = 2
 
-[node name="Patch" type="CanvasLayer" parent="."]
-layer = 4
+[node name="Patch" parent="." instance=ExtResource("feedback")]
 visible = false
-
-[node name="Scan" type="ColorRect" parent="Patch"]
-material = SubResource("Scan")
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
 
 [node name="Voices" type="CanvasLayer" parent="."]
 layer = 5

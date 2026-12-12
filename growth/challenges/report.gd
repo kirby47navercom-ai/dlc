@@ -1,5 +1,6 @@
 extends Control
 ## 제보 원고 한 줄 = 인용문, 정답, 오답 세 개, 힌트, 해설.
+signal mistake
 signal completed(success: bool, errors: int)
 signal sound(id: StringName)
 
@@ -121,6 +122,7 @@ func _submit() -> void:
         sound.emit(&"success")
         return
     _errors += 1
+    mistake.emit()
     _state = State.READ
     $Hint.text = _copy[5]
     $Hint.add_theme_color_override("font_color", CORAL)

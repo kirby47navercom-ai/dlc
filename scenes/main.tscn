@@ -371,6 +371,9 @@ material = ExtResource("Cut")
 texture = ExtResource("key")
 visible = false
 
+[node name="OpeningAim" type="Marker2D" parent="World"]
+position = Vector2(1150, 450)
+
 [node name="Detective" parent="World" instance=ExtResource("Actor")]
 position = Vector2(811, 772)
 

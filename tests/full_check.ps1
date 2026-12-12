@@ -52,9 +52,10 @@ $tests = @(
     'tests/field_effects'
     'tests/graphic_previews'
     'tests/page_turn'
+    'tests/insight'
 )
 $realTime = @('tests/window_close','audio/city/test_soundscape','city/book/test_book','city/machines/test_record')
-$motion = @('tests/mirrored_motion','tests/transitions','tests/turning','tests/footwork','tests/motion_feel')
+$motion = @('tests/mirrored_motion','tests/transitions','tests/turning','tests/footwork','tests/motion_feel','tests/insight')
 
 function Invoke-GameCheck {
     param([string]$Name, [string[]]$Options, [string]$Expected)
@@ -105,6 +106,7 @@ Invoke-GameCheck 'previews' ($gl + @('res://tests/graphic_previews.gd','--',$cap
 if (@(Get-ChildItem -LiteralPath $work -Filter '*_study.png').Count -ne 14) { $failed.Add('previews') }
 
 Invoke-GameCheck 'paper' ($gl + @('res://tests/page_turn.gd','--',$capture)) '35 rendered frames, 0 failures'
+Invoke-GameCheck 'insight' ($gl + @('res://tests/insight.gd','--',$capture)) '6 rendered frames, 0 failures'
 if (@(Get-ChildItem -LiteralPath $work -Filter 'leaf_*.png').Count -ne 35) { $failed.Add('paper') }
 
 $checker = Join-Path $HOME '.codex/skills/godot-shaders-vfx/scripts/shader_check.py'

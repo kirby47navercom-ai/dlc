@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://interface/insight/insight.gd" id="motion"]
+[ext_resource type="AudioStream" path="res://audio/feedback/focus.wav" id="focus"]
+[ext_resource type="Shader" path="res://interface/insight/insight.gdshader" id="shader"]
+[ext_resource type="Texture2D" path="res://art/story/gaze.webp" id="eye"]
+[ext_resource type="Texture2D" path="res://art/hero.png" id="nora"]
+
+[sub_resource type="ShaderMaterial" id="ink"]
+resource_local_to_scene = true
+shader = ExtResource("shader")
+shader_parameter/eyes = ExtResource("eye")
+shader_parameter/profile = ExtResource("nora")
+shader_parameter/phase = 0.54
+shader_parameter/frame = 14
+
+[node name="Insight" type="ColorRect"]
+material = SubResource("ink")
+offset_right = 1600.0
+offset_bottom = 900.0
+mouse_filter = 2
+script = ExtResource("motion")
+
+[node name="Aperture" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("focus")
+volume_db = -6.0

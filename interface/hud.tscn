@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://interface/insight/Insight.tscn" id="insight"]
 [ext_resource type="Script" path="res://interface/keepsake/motion.gd" id="motion"]
 [ext_resource type="Theme" path="res://interface/lettering.tres" id="skin"]
 [ext_resource type="Script" path="res://interface/hud.gd" id="script"]
@@ -121,6 +122,7 @@ height = 240
 [node name="HUD" type="CanvasLayer" ]
 layer = 6
 script = ExtResource("script")
+speaker_names = {"탐정":"노라", "부엉이":"오토"}
 sticker = SubResource("sticker")
 cast = ExtResource("cast")
 soft_edges = SubResource("cut_arms")
@@ -896,6 +898,9 @@ theme_override_font_sizes/font_size = 21
 text = "A / D   선택        E 떼기   대조        Esc   취소"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Insight" parent="Screen" instance=ExtResource("insight")]
+visible = false
 
 [node name="ExpressionCue" type="Timer" parent="."]
 one_shot = true

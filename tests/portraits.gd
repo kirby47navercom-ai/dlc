@@ -80,7 +80,7 @@ func check_expressions() -> void:
         var area := measure(face)
         check(absf(area.end.y - 177.0) < 1.0 and absf(area.size.y - 259.0) <= 2, "Atlas baseline " + str(i+1))
         check(area.position.x > 0 and area.end.x < 290, "Atlas overflow")
-        check(hud.talk.get_node("Speaker").text == "탐정" and hud.talk.get_node("Body").get_parsed_text() == "...", "Hidden direction")
+        check(hud.talk.get_node("Speaker").text == "노라" and hud.talk.get_node("Body").get_parsed_text() == "...", "Hidden direction")
         var pose := face.texture as AtlasTexture
         var crop: Vector4 = face.material.get_shader_parameter("crop")
         check(crop.is_equal_approx(Vector4(pose.region.position.x,pose.region.position.y,418,pose.region.size.y) / 1254.0), "Paper edge crosses poses")

@@ -7,6 +7,8 @@ const Clue = Book.Clue
 @export_group("연출")
 @export var owl_distance := Vector2(133, -245)
 @export var float_amplitude := 9.0
+## 처음에 화면 안에 모자를 담은 뒤 이 거리만큼 걸어가며 추적 구도로 옮긴다.
+@export_range(500,1250,5,"suffix:px") var opening_lead_distance := 940.0
 
 @onready var hero := $Detective
 @onready var owl := $Owl
@@ -50,7 +52,9 @@ func reset_position(x: float) -> void:
         if absf(hero.position.x - center.x) < half.x + hero.get_node("Body").shape.radius:
             hero.position.y = center.y - half.y
     hero.velocity = Vector2.ZERO
+    camera.position.x = _opening_lead() if book.stage == Stage.NORMAL else 0.0
     camera.reset_smoothing()
+    camera.force_update_scroll()
     owl.position = hero.position + Vector2(-owl_distance.x, owl_distance.y)
     owl.reset_flight()
 
@@ -133,7 +137,16 @@ func point_to(spot: Node2D) -> void:
     _flash = 2.0
 
 
+func _opening_lead() -> float:
+    var distance: float = hero.position.x - spawn.x
+    var lead := maxf(0.0, $OpeningAim.position.x - spawn.x)
+    return lead * (1.0 - smoothstep(0.0, opening_lead_distance, distance))
+
+
 func _process(delta: float) -> void:
+    # Let the existing Camera2D smooth the target. Never wind the introduction back.
+    if camera.position.x > 0.0:
+        camera.position.x = minf(camera.position.x, _opening_lead()) if book.stage == Stage.NORMAL else 0.0
     _time += delta
     _flash -= delta
     if book.stage < Stage.RELEASED and (book.stage == Stage.NORMAL or book.growth.has("MOV_BASE")):

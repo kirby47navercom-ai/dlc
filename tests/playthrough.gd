@@ -66,7 +66,7 @@ func tap(code: Key = KEY_E) -> void:
 
 
 func finish_lines() -> void:
-    for i in 8:
+    for i in 16:
         if game.mode != Mode.TALK:
             return
         await tap()

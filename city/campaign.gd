@@ -104,6 +104,9 @@ func _input(event: InputEvent) -> void:
     match mode:
         Mode.TALK:
             if ok:
+                if hud.insight.visible:
+                    hud.insight.finish()
+                    return
                 music.cue(&"select")
                 if hud.advance():
                     duet.advance()
@@ -194,12 +197,12 @@ func _leave_book(destination: int) -> void:
         _field()
 
 
-func _say(lines: String, next := Callable(), track: Node2D = null) -> void:
+func _say(lines: String, next := Callable(), track: Node2D = null, deduction := false) -> void:
     _mode(Mode.TALK)
     _after = next
     if track and state.has("SYS_OWL") and state.motion_stage() == 4 and state.owl_moving():
         duet.start(track, owl_distance)
-    hud.say(lines, hero.position.y < 575)
+    hud.say(lines, hero.position.y < 575, deduction)
 
 
 func _ask() -> void:
@@ -288,13 +291,14 @@ func _reward(id: String, lines: String) -> void:
         apply_growth()
     record.save_game()
     if id == "won" and zone == 6:
-        _ending()
+        _ending(first)
     else:
-        _say(lines)
+        _say(lines, Callable(), null, first and id == "won")
     if first:
         if id in ["a","b"]:
             $Growth/Visuals.discovery(points.get_node(id + "/Icon"))
-        music.cue(&"success")
+        if id != "won" or not hud.insight.visible or state.motion_stage() < 1:
+            music.cue(&"success")
         hud.hint(state.bonus_notice(before[0],before[1],before[2]),2.7)
 
 
@@ -467,13 +471,13 @@ func _repair() -> void:
     hud.hint("새 노선 개방    ·    %s" % story.get_child(record.level).region)
 
 
-func _ending() -> void:
+func _ending(deduction := false) -> void:
     music.cue(&"finale")
     _shine_in(Color(0.086,0.13,0.19,0.95), 3.9)
     var dawn := create_tween()
     dawn.tween_property($Effects/Rays, "modulate:a", 2.3, 2.0)
     dawn.tween_property($Effects/Rays, "modulate:a", 0.89, 3.4)
-    _say(chapter.solved + "\n" + story.finale, func(): travel(1))
+    _say(chapter.solved + "\n" + story.finale, func(): travel(1), null, deduction)
 
 
 func _leave_square() -> void:

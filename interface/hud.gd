@@ -6,6 +6,8 @@ const INK := Color("422f26")
 const COPPER := Color("843e29")
 const PENCIL := Color("303030")
 @export var sticker: ShaderMaterial
+## 태그는 표정·거짓 증언 처리에 쓰고 이름표만 별도로 바꿀 수 있다.
+@export var speaker_names := {"탐정": "노라", "부엉이": "오토"}
 @export var name_paints := {
     "탐정": Color("f2ba54"), "부엉이": Color("c96141"), "마르코": Color("47767c"),
     "그레타": Color("905365"), "클라라": Color("507962"), "레오": Color("856044"),
@@ -41,6 +43,7 @@ var _spoken := ""
 var _bag := false
 var _body := ""
 
+@onready var insight := $Screen/Insight
 @onready var motion := $PaperMotion
 @onready var screen := $Screen
 @onready var talk := $Screen/Talk
@@ -78,6 +81,7 @@ func _ready() -> void:
             var edge := soft_edges.duplicate() as ShaderMaterial
             edge.set_shader_parameter("span", span)
             _soft_frames[pose] = edge
+    insight.finished.connect(_read_after_cut)
     $ExpressionCue.timeout.connect(_react_to_line)
     $Screen/Talk/Detective.material = _cutout($Screen/Talk/Detective.texture)
     $Screen/Talk/Owl.material = _cutout($Screen/Talk/Owl.texture)
@@ -195,7 +199,7 @@ func _speech() -> void:
     var face: TextureRect = $Screen/Talk/Detective
     face.visible = _decorated and not (owl or guest)
     _change_drawing()
-    $Screen/Talk/Speaker.text = "태엽 부엉이" if owl else _speaker
+    $Screen/Talk/Speaker.text = speaker_names.get(_speaker, _speaker)
     $Screen/Talk/Badge.modulate = name_paints.get(_speaker, name_paints["탐정"])
     var name_ink := INK if _speaker == "탐정" else Color("fffdf2")
     $Screen/Talk/Speaker.add_theme_color_override("font_color", name_ink if _decorated else PENCIL)
@@ -312,6 +316,7 @@ func _input(event: InputEvent) -> void:
 
 
 func clear() -> void:
+    insight.cancel()
     stamp.reset()
     $ExpressionCue.stop()
     _second_pose = 0
@@ -397,6 +402,8 @@ func hint(line: String, duration := 2.6, direction := false) -> void:
     if motion.enabled:
         _timer.tween_property(notice, "modulate:a", 0.0, 0.10)
     _timer.tween_callback(notice.hide)
+    if insight.visible:
+        _timer.pause()
 
 
 func nearby(line: String, anchor: Vector2) -> void:
@@ -441,13 +448,26 @@ func duration(action: String, left: float, total: float) -> void:
         $Screen/Duration/Remaining.size.x = 168 * clampf(left / total, 0, 1)
 
 
-func say(text: String, _elevated := false) -> void:
+func say(text: String, _elevated := false, deduction := false) -> void:
     clear()
     _lines = text.split("\n", false)
+    if deduction:
+        insight.play(_growth)
+        if insight.visible:
+            return
+    advance()
+
+
+func _read_after_cut() -> void:
+    if _timer and _timer.is_valid():
+        _timer.play()
     advance()
 
 
 func advance() -> bool:
+    if insight.visible:
+        insight.finish()
+        return true
     $ExpressionCue.stop()
     _second_pose = 0
     if _lines.is_empty():

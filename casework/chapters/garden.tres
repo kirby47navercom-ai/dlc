@@ -111,6 +111,13 @@ on_restore = "탐정@1|내려올 때 케이프에 바람을 받으면 멀리 있
 [sub_resource type="Resource" id="wall"]
 script = ExtResource("page")
 id = "wall"
+observation = "테라스 거울 뒤 좁은 난간에 화단 벽을 향해 햇살을 쏘는 투사 장치가 숨어 있었다."
+consistent = "화단 벽은 뒷방을 가리려 쏜 광학 투사 영상이었다."
+alternative = "화단 벽은 진짜 석벽이고 장치는 온실 조명 보조기였다."
+contradiction = "진짜 석벽과 조명기라면 거울 빛을 모았을 때 벽 한가운데 문 윤곽이 비칠 수 없다."
+hint = "부엉이|거울 빛 모았을 때 벽에 뭐가 보였지?"
+basis = PackedStringArray("glass", "cart", "mold")
+joint = "거울 빛에 비친 문 윤곽과 난간 뒤 투사기를 합쳐 막힌 석벽이 아닌 숨은 뒷방임을 드러냈다."
 title = "그림자가 없는 문"
 art = ExtResource("city_prism")
 other = ExtResource("city_safe")
@@ -175,6 +182,13 @@ on_restore = ""
 [sub_resource type="Resource" id="flower"]
 script = ExtResource("page")
 id = "flower"
+observation = "포장된 꽃다발이 탁자에 남았고 뒷방엔 상자 자국과 젖은 호외 잉크가 번져 있었다."
+consistent = "꽃은 구실이었고 뒷방 거래 끝에 젖은 호외를 챙겼다."
+alternative = "회수원이 혼자 꽃을 사다 쉬면서 호외만 읽고 나갔다."
+contradiction = "혼자 쉬다 갔다면 맞은편 두 찻잔 온기가 같다는 정황과 어긋난다."
+hint = "부엉이|뒷방 탁자 찻잔 자국이 몇 개였는지 봐."
+basis = PackedStringArray("cups", "key", "rails")
+joint = "두 찻잔의 같은 온기와 상자·잉크 흔적으로 꽃을 미끼로 한 거래와 호외 회수를 확인했다."
 title = "두고 간 꽃"
 art = ExtResource("city_flowers")
 other = ExtResource("city_flowers")

@@ -8,6 +8,7 @@ var data
 var operations := 0
 var trials := 0
 var opened := 0
+var turns := 0
 var screenshots := false
 var rest := 0
 
@@ -162,6 +163,8 @@ func prove(id: String) -> void:
         if not pages.visible or pages.view!=pages.View.LAB:
             break
         await solve_device(pages.model)
+    if pages.visible and pages.view==pages.View.REASON:
+        await decide(id)
     await read_lines()
     expect(data.proved(id) and pages.visible and pages.view==pages.View.REVIEW,"prove "+id)
     if screenshots:
@@ -169,6 +172,33 @@ func prove(id: String) -> void:
         await host.snap("law_"+id)
     await key(KEY_ESCAPE)
     expect(game.mode==game.Mode.FIELD and game.hero.can_move,"return "+id)
+
+
+func decide(id: String) -> void:
+    turns+=1
+    var test=pages.argument
+    var item: Resource=pages.page
+    expect(item.id==id,"matching experiment")
+    for prior in test.proofs:
+        expect(data.proved(prior),"unavailable earlier evidence "+prior)
+    if test.row==test.correct:
+        await key(KEY_S)
+    await key()
+    expect(pages.visible and not data.proved(id) and test.warning==item.contradiction,"incorrect inference rejected")
+    await key(KEY_H)
+    await read_lines()
+    expect(pages.visible and pages.view==pages.View.REASON,"Otto gives context")
+    await key(KEY_W)
+    if not test.proofs.is_empty():
+        if test.proofs[test.selected]==item.basis[0]:
+            await key(KEY_A)
+        await key()
+        expect(pages.visible and not data.proved(id) and not test.warning.is_empty(),"unrelated evidence rejected")
+        for i in 3:
+            if test.proofs[test.selected]==item.basis[0]:
+                break
+            await key(KEY_D)
+    await key()
 
 
 func seal(ch: int,try_wrong := false) -> void:

@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://casework/views/Reason.tscn" id="reason"]
+
 [ext_resource type="Material" path="res://art/city/ink.tres" id="cut"]
 [ext_resource type="Script" path="res://casework/casework.gd" id="logic"]
 [ext_resource type="Script" path="res://casework/views/spread.gd" id="spread"]
@@ -60,6 +62,9 @@ visible = false
 visible = false
 
 [node name="Review" parent="Spread" instance=ExtResource("review")]
+visible = false
+
+[node name="Reason" parent="Spread" instance=ExtResource("reason")]
 visible = false
 
 [node name="Band" type="TextureRect" parent="Spread"]

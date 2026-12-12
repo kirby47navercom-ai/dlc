@@ -12,6 +12,7 @@ const BROWN := Color("765136")
 @onready var index: Control = $Index
 @onready var lab: Control = $Experiment
 @onready var panel: Control = $Board
+@onready var reason: Control = $Reason
 @onready var review: Control = $Review
 @onready var gauge = $Experiment/Gauge
 @onready var commands = $Commands
@@ -26,7 +27,7 @@ var _frame := 0.0
 
 
 func show_page(node: Control) -> void:
-    for child in [index,lab,panel,review]:
+    for child in [index,lab,panel,review,reason]:
         child.visible = child==node
     if node!=lab:
         gauge.reset()
@@ -322,11 +323,44 @@ func theory(board, message := "") -> void:
     commands_for("A / D  가설    W / S  "+("물증" if board.inking else "주장")+"    E  "+("잇기" if board.inking else "선택")+"    F  입증    X  되돌리기    H  도움    Esc  보관")
 
 
+func interpret(argument, animated := false) -> void:
+    var page: Resource=argument.page
+    var comparing: bool=not argument.proofs.is_empty()
+    $Reason/Title.text=page.title
+    $Reason/Observed.text=page.observation
+    $Reason/Sample.texture=page.art
+    $Reason/Question.text=page.question
+    $Reason/Serial.visible=comparing
+    $Reason/Index.text="수첩에서 찾은 근거" if comparing else "함께 확인한 물증"
+    var evidence: Resource=registry.FILES.page(argument.proofs[argument.selected]) if comparing else page
+    $Reason/Serial.text="%02d   /   %02d" % [argument.selected+1,argument.proofs.size()]
+    $Reason/Source/Exhibit.texture=evidence.art if comparing else page.other
+    $Reason/Source/Title.text=evidence.title if comparing else page.captions[3]
+    $Reason/Source/Fact.text=evidence.finding if comparing else page.exhibit if page.exhibit else "   ·   ".join(page.captions)
+    var source: Control=$Reason/Source
+    if animated:
+        if _slide:
+            _slide.kill()
+        _slide=create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+        _slide.tween_property(source,"modulate:a",1.0,selection).from(.42)
+        _slide.tween_property(source,"rotation",0.0,selection).from(.024)
+    for i in 2:
+        var claim: Control=reason.get_node("Claim%d" % i)
+        var highlight: bool=argument.row==i
+        claim.get_node("Pin").modulate.a=1.0 if highlight else .18
+        claim.get_node("Ink").modulate=Color("ffc980ca") if highlight else Color("ecd2ac33")
+        _tag(claim.get_node("Words"),page.consistent if argument.correct==i else page.alternative,INK if highlight else BROWN)
+    $Reason/Caution.text="다시 짚을 부분" if argument.warning else "노라의 메모"
+    var message := "이 설명을 뒷받침할 기록을 꺼내 함께 제시한다." if comparing else "확인한 사실을 더 잘 설명하는 쪽을 고른다."
+    _tag($Reason/Remark,argument.warning if argument.warning else message,RED if argument.warning else INK)
+    commands_for(("A / D  근거    " if comparing else "")+"W / S  해석    E  제시    H  오토에게 묻기    Esc  보관")
+
+
 func reward(page: Resource, recent: bool) -> void:
     $Review/Topic.text = "실증 기록   ·   "+registry.FILES.files[registry.FILES.district(page.id)].region
     $Review/Title.text = page.title
     $Review/Card/Art.texture = page.art
-    $Review/Finding.text = page.finding
+    $Review/Finding.text = page.joint if page.joint else page.finding
     $Review/Result.text = "게임 기능 복원" if recent else "되찾은 규칙"
     $Review/Name.text = page.restoration
     $Review/Effect.text = page.ability

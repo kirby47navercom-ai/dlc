@@ -105,6 +105,8 @@ func restore(data: Variant) -> bool:
         var edit = data.work[id]
         if not edit is Dictionary or not _whole(edit.get("step"), 5) or not _whole(edit.get("plate"), 1):
             return false
+        if not _whole(edit.get("claim",0),1) or not _whole(edit.get("prior",0),2):
+            return false
         if not _whole(edit.get("frame",0),11) or not edit.get("paused",false) is bool:
             return false
         if not _whole(edit.get("focus"), 63) or not _list_valid(edit.get("values"), 64, 63):

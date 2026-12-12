@@ -50,6 +50,30 @@ func play() -> void:
     await frames(36)
     await snap("lab_board")
     screen.board=null
+    var reasons := 0
+    for folder in screen.FILES.files:
+        for record in folder.pages:
+            if record.observation.is_empty():
+                continue
+            screen.page=record
+            screen.argument=screen.Argument.new()
+            screen.argument.prepare(record,{})
+            screen._unfold(screen.View.REASON)
+            screen.spread.interpret(screen.argument)
+            await frames(2)
+            reasons+=1
+            if record.id in ["weight","punch","toby","reverse"]:
+                await frames(27)
+                await snap("lab_argument_"+record.id)
+                if record.id=="punch":
+                    screen.argument.warning=record.contradiction
+                    screen.spread.interpret(screen.argument)
+                    await frames(8)
+                    await snap("lab_reject")
+            for lane in ["Observed","Source/Fact","Claim0/Words","Claim1/Words","Remark","Question"]:
+                var line: Label=screen.spread.reason.get_node(lane)
+                check(line.get_visible_line_count()==line.get_line_count(),"clipped "+record.id+" "+lane)
+    check(reasons==15,"all key decisions")
     screen.page=screen.FILES.page("weight")
     screen._show_review(true)
     await frames(35)

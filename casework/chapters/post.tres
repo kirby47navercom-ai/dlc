@@ -84,6 +84,13 @@ on_restore = ""
 [sub_resource type="Resource" id="ink"]
 script = ExtResource("page")
 id = "ink"
+observation = "차양 천막에 걸린 송장의 검열인을 걷자 의회행 8kg 기밀 표기가 드러났다."
+consistent = "사라진 8kg 화물은 원래 의회행 기밀 수송품이었다."
+alternative = "사라진 8kg 화물은 의뢰장대로 일반 반송 우편이었다."
+contradiction = "일반 반송 우편이라면 검열인 아래 원래 행선지가 의회행 기밀일 리 없다."
+hint = "부엉이|도장 밑 행선지가 의뢰장 말이랑 같아?"
+basis = PackedStringArray()
+joint = "도장 아래 의회행 8kg 기밀 표기가 남아 있어 일반 반송 우편이 아님을 확인했다."
 title = "접힌 붉은 송장"
 art = ExtResource("slices_letter")
 other = ExtResource("slices_stamp")
@@ -181,6 +188,13 @@ on_restore = ""
 [sub_resource type="Resource" id="weight"]
 script = ExtResource("page")
 id = "weight"
+observation = "천장 자석과 기송관이 버틴 최대 하중은 모자와 얇은 쇠판 무게 수준에 그쳤다."
+consistent = "천장 장치 힘으로는 사람을 위로 끌어올릴 수 없다."
+alternative = "천장 장치 힘으로 배달부를 통째로 빨아들일 수 있다."
+contradiction = "모자와 얇은 쇠판 무게가 한계라면 성인 몸무게를 공중으로 들어 올릴 수 없다."
+hint = "부엉이|그 하중으로 사람 몸을 들 수 있겠어?"
+basis = PackedStringArray()
+joint = "자석과 관의 하중이 모자 수준에 그쳐 배달부가 빨려 올라갔다는 추측을 배제했다."
 title = "남지 않은 무게"
 art = ExtResource("slices_plate")
 other = ExtResource("slices_lever")

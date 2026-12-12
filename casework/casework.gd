@@ -4,7 +4,9 @@ const Registry = preload("res://casework/registry.gd")
 const Lab = preload("res://casework/models/bench.gd")
 const Board = preload("res://casework/models/board.gd")
 const FILES = Registry.FILES
-enum View { INDEX, LAB, BOARD, REVIEW }
+const Argument = preload("res://casework/models/argument.gd")
+enum View { INDEX, LAB, BOARD, REVIEW, REASON }
+var argument
 @onready var spread := $Spread
 @onready var turn := $Turn
 var registry := Registry.new()
@@ -71,8 +73,10 @@ func save() -> void:
 
 
 func _memory() -> void:
-    if view==View.LAB and model and not data.proved(page.id):
+    if view in [View.LAB,View.REASON] and model and not data.proved(page.id):
         data.work[page.id] = model.snapshot()
+        if view==View.REASON and argument:
+            data.work[page.id].merge(argument.snapshot())
         _mark()
     elif view==View.BOARD and board and not data.closed(ch):
         data.boards[str(ch)] = board.snapshot()
@@ -90,7 +94,7 @@ func _unfold(next: View, step := 1) -> void:
         turn.begin(step,false)
     _drag = Vector2.INF
     view = next
-    spread.show_page([spread.index,spread.lab,spread.panel,spread.review][next])
+    spread.show_page([spread.index,spread.lab,spread.panel,spread.review,spread.reason][next])
     if fresh:
         turn.prime()
     else:
@@ -152,6 +156,7 @@ func open(focus := "") -> void:
 func _index() -> void:
     _memory()
     model = null
+    argument = null
     board = null
     _unfold(View.INDEX,-1)
     spread.contents(ch,choice)
@@ -211,8 +216,10 @@ func _laboratory(resume: bool) -> void:
     var step := clampi(int(prior.get("step",0)),0,page.instruments.size()-1) if resume else 0
     model = Lab.new()
     model.configure(page,step)
-    if resume:
-        model.resume(prior)
+    if resume and model.resume(prior) and prior.has("claim") and not page.observation.is_empty():
+        if model.solved() and model.slot+1==page.instruments.size() and (model.kind!="film" or model.paused):
+            _interpret(prior)
+            return
     tips = 0
     _unfold(View.LAB)
     _memory()
@@ -273,7 +280,31 @@ func _check_lab() -> void:
         spread.experiment(model,0)
         turn.refresh()
         return
-    _complete()
+    if not page.observation.is_empty():
+        _interpret({})
+    else:
+        _complete()
+
+
+func _interpret(memory: Dictionary) -> void:
+    argument=Argument.new()
+    argument.prepare(page,memory)
+    _resume_argument()
+
+
+func _resume_argument() -> void:
+    _unfold(View.REASON)
+    spread.interpret(argument)
+    _memory()
+
+
+func _submit_argument() -> void:
+    if argument.valid():
+        _cue(&"latch")
+        _complete()
+        return
+    _cue()
+    spread.interpret(argument)
 
 
 func _judge() -> void:
@@ -407,6 +438,17 @@ func key(input: int) -> void:
             _cue()
             _memory()
             spread.theory(board,help)
+        View.REASON:
+            if code==KEY_E:
+                _submit_argument()
+            elif code==KEY_H:
+                _memory()
+                _say(page.hint,_resume_argument)
+            elif dx or dy:
+                argument.move(dx,dy)
+                _memory()
+                _cue()
+                spread.interpret(argument,dx!=0)
         View.REVIEW:
             if code==KEY_E:
                 _index()
@@ -440,7 +482,9 @@ func handle(event: InputEvent) -> bool:
 
 func _click(at: Vector2, button: int) -> void:
     if button in [MOUSE_BUTTON_WHEEL_DOWN,MOUSE_BUTTON_WHEEL_UP]:
-        if view==View.LAB and (model.network or model.kind=="overlay"):
+        if view==View.REASON and at.x<805:
+            key(KEY_D if button==MOUSE_BUTTON_WHEEL_DOWN else KEY_A)
+        elif view==View.LAB and (model.network or model.kind=="overlay"):
             model.action(1 if button==MOUSE_BUTTON_WHEEL_DOWN else -1)
             _memory()
             spread.update_device(model,tips)
@@ -512,6 +556,16 @@ func _click(at: Vector2, button: int) -> void:
                     board.target=i
                     key(KEY_E)
                     return
+        View.REASON:
+            for i in 2:
+                if spread.reason.get_node("Claim%d" % i).get_global_rect().has_point(at):
+                    if argument.row==i:
+                        key(KEY_E)
+                    else:
+                        key(KEY_S)
+                    return
+            if spread.reason.get_node("Source").get_global_rect().has_point(at):
+                key(KEY_A if at.x<430 else KEY_D)
         View.REVIEW:
             key(KEY_E)
 

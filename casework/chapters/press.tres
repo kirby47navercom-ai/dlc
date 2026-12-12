@@ -110,6 +110,13 @@ on_restore = "탐정@5|공중에서도 원하는 쪽으로 증기를 한 번 더
 [sub_resource type="Resource" id="punch"]
 script = ExtResource("page")
 id = "punch"
+observation = "옛 부국장실 펀치와 옥상 초고의 구멍이 오른쪽 윗귀 이 빠진 자국까지 겹쳐 맞았다."
+consistent = "세 곳의 같은 펀치 자국은 탐정을 부른 신호였다."
+alternative = "모자와 턱끈 흔적은 추적을 따돌릴 도주 위장이었다."
+contradiction = "몸을 숨길 위장이라면 의뢰장과 턱끈, 초고까지 같은 사무실 펀치로 맞출 리 없다."
+hint = "부엉이|첫 골목 의뢰장 구멍도 똑같지 않았어?"
+basis = PackedStringArray("strap", "type", "wall")
+joint = "초고 구멍을 하역 골목 의뢰장·턱끈 자국과 대조해 도주 위장이 아닌 의도적 신호로 바로잡았다."
 title = "세 장의 마름모"
 art = ExtResource("slices_stamp")
 other = ExtResource("slices_strap")
@@ -174,6 +181,13 @@ on_restore = ""
 [sub_resource type="Resource" id="paper"]
 script = ExtResource("page")
 id = "paper"
+observation = "윤전기 옆에 정정 기사 다발이 노끈에 묶인 채 인쇄소 출고 통로가 막혀 있었다."
+consistent = "거짓 부고를 뿌린 뒤 정정 보도까지 일부러 틀어막았다."
+alternative = "오보를 고쳐 찍어 냈으나 인쇄소 배송만 늦어진 셈이다."
+contradiction = "단순 배송 지연이라면 회수원이 온실에서 차단 호외를 챙긴 점이 안 풀린다."
+hint = "부엉이|온실에서 회수원이 뭘 챙겨 나갔더라?"
+basis = PackedStringArray("flower", "cups", "rails")
+joint = "온실의 보도 차단 호외와 묶인 정정 기사 다발을 연결해 오보가 아닌 조직적 보도 차단을 입증했다."
 title = "먼저 찍힌 부고"
 art = ExtResource("city_paper")
 other = ExtResource("city_type")

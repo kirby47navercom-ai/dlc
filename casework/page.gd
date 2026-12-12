@@ -37,3 +37,11 @@ extends Resource
 @export_multiline var ability: String
 @export var shortcut: String
 @export_multiline var on_restore: String
+@export_group("해석과 논증")
+@export_multiline var observation: String
+@export var consistent: String
+@export var alternative: String
+@export_multiline var contradiction: String
+@export_multiline var hint: String
+@export var basis: PackedStringArray
+@export_multiline var joint: String

@@ -18,6 +18,13 @@
 [sub_resource type="Resource" id="toby"]
 script = ExtResource("page")
 id = "toby"
+observation = "수로에 숨은 토비는 화물을 혼자 훔쳤다고 자백하면서도 신문사 얘기는 입을 닫았다."
+consistent = "의뢰인 토비는 레오를 지키려 죄를 혼자 뒤집어썼다."
+alternative = "토비는 화물을 훔쳐 수로로 숨어든 단독 절도범이었다."
+contradiction = "단독 절도범이라면 옛 부국장실 펀치 신호로 탐정을 부를 까닭이 없다."
+hint = "부엉이|세 곳에 남은 펀치 신호가 누굴 향했지?"
+basis = PackedStringArray("punch", "lead", "watch")
+joint = "세 곳에 찍힌 펀치 신호와 토비의 거짓 자백을 맞물려 레오를 감싸려던 의뢰인의 사정을 풀어냈다."
 title = "반송표의 주인"
 art = ExtResource("city_bag")
 other = ExtResource("slices_letter")
@@ -179,6 +186,13 @@ on_restore = ""
 [sub_resource type="Resource" id="wing"]
 script = ExtResource("page")
 id = "wing"
+observation = "테이프 붙은 눈에서 백업 회로가 깨어났으나 곁을 지키라는 명령 줄은 보이지 않았다."
+consistent = "눈은 백업 회로였고 곁을 지킨 건 오토의 선택이었다."
+alternative = "오토가 곁을 지킨 까닭은 설계자가 심은 복종 명령이다."
+contradiction = "설계된 복종 명령이라면 하인리히 일지에 오토를 자유롭게 반송한 경위와 어긋난다."
+hint = "부엉이|설계자 일지가 나를 왜 너한테 보냈대?"
+basis = PackedStringArray("diary", "boots", "ledger")
+joint = "일지의 반송 경위와 명령 없는 백업 회로를 대조해 오토의 동행이 스스로의 선택임을 확인했다."
 title = "두 눈의 시간차"
 art = ExtResource("slices_owl")
 other = ExtResource("city_core")

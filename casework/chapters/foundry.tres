@@ -147,6 +147,13 @@ on_restore = ""
 [sub_resource type="Resource" id="replace"]
 script = ExtResource("page")
 id = "replace"
+observation = "용광로 옆 저울 위에 크기가 다른 납덩이가 올라가 8kg 눈금을 맞추고 있었다."
+consistent = "회수원은 감사를 속이려 납덩이로 8kg 무게를 메웠다."
+alternative = "저울 위 납덩이는 용광로 수리에 쓰려던 일반 자재였다."
+contradiction = "단순 수리 자재라면 내용물을 빼돌린 전표 직후 8kg이 딱 맞지 않는다."
+hint = "부엉이|불탄 전표가 뭘 따로 빼랬는지 봐."
+basis = PackedStringArray("ticket", "mold", "rails")
+joint = "내용물을 따로 빼낸 전표 지시와 저울 위 8kg 납덩이가 맞물려 감사 눈속임 수법을 밝혀냈다."
 title = "납으로 갚은 8kg"
 art = ExtResource("city_balance")
 other = ExtResource("city_case")
@@ -179,6 +186,13 @@ on_restore = ""
 [sub_resource type="Resource" id="cart"]
 script = ExtResource("page")
 id = "cart"
+observation = "증기구 선반에 끼인 하역표에 주조소 하차 뒤 다음 행선지가 유리 온실로 찍혔다."
+consistent = "화물 알맹이를 챙긴 회수원이 유리 온실로 건너갔다."
+alternative = "주조소에 짐을 다 부린 뒤 빈 수레만 온실로 돌렸다."
+contradiction = "짐을 주조소에 다 부렸다면 8kg 납덩이로 가짜 무게를 채워 놓을 까닭이 없다."
+hint = "부엉이|주조소 저울에 뭘 대신 올려 뒀더라?"
+basis = PackedStringArray("replace", "mold", "watch")
+joint = "납덩이로 무게만 채운 정황과 온실행 하역표를 엮어 진짜 화물이 온실로 갔음을 짚었다."
 title = "수레의 두 그림자"
 art = ExtResource("city_luggage")
 other = ExtResource("city_case")

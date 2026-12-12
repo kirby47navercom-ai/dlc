@@ -79,6 +79,13 @@ on_restore = ""
 [sub_resource type="Resource" id="time"]
 script = ExtResource("page")
 id = "time"
+observation = "시계실 바닥에 10시 20분이라 적힌 전광판 도착 칸 조각이 뜯겨 있었다."
+consistent = "열차는 10시 20분에 섰고 누군가 도착 칸만 떼어 냈다."
+alternative = "도착 칸 조각은 낡은 옛 시간표에서 떨어진 오기였다."
+contradiction = "옛 시간표 오기라면 회중시계가 열차 충격으로 10시 20분에 멎은 시각과 안 맞는다."
+hint = "부엉이|역장 시계가 멈춘 시각을 떠올려 봐."
+basis = PackedStringArray("watch", "ink", "trail")
+joint = "뜯긴 10시 20분 도착 칸과 충격에 멎은 시계 시각이 맞물려 10분 정차를 증명했다."
 title = "누락된 도착 칸"
 art = ExtResource("city_board")
 other = ExtResource("city_watch")
@@ -176,6 +183,13 @@ on_restore = "탐정@4|허공에 얇은 증기 발판이 잠깐 잡혀. 한 번 
 [sub_resource type="Resource" id="pause"]
 script = ExtResource("page")
 id = "pause"
+observation = "천장 기록기 필름 속 마르코는 수레를 안내하던 중 10분 구간에서 영상이 끊겼다."
+consistent = "마르코도 그 10분 기억과 기록을 빼앗긴 피해자였다."
+alternative = "마르코가 범인과 짜고 수레 하차를 일부러 감춰 주었다."
+contradiction = "입을 맞춘 공범이라면 승강장 방송 띠가 외부에서 잘린 사실과 모순된다."
+hint = "부엉이|승강장 방송 띠도 어떻게 됐었지?"
+basis = PackedStringArray("tape", "rails", "ink")
+joint = "잘린 수레 방송 띠와 필름 공백이 정확히 겹쳐 역장 역시 기억이 지워진 피해자라 결론냈다."
 title = "역장이 잃은 열 분"
 art = ExtResource("city_diary")
 other = ExtResource("city_watch")

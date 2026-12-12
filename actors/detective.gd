@@ -17,6 +17,7 @@ signal dashed
 
 @onready var art: Node2D = $Art
 @onready var clip: AnimatedSprite2D = $Art/Idle
+@onready var traversal = $Traversal
 var can_move := true:
     set(value):
         if can_move != value:
@@ -58,6 +59,7 @@ var _precision_left := 0.0
 
 func configure(model) -> void:
     _model = model
+    $Traversal.proofs = model.research
     _tuned = 1.0 + model.tune("OC_SPEED")*0.03
     _agile = model.has("MOV_AGILE")
     boost = model.has("MOV_DASH")
@@ -112,6 +114,8 @@ func arrive() -> void:
     _stand_x = NAN
     _clear_jump()
     art.reset_motion()
+    traversal.reset()
+    _dash_wait = 0.0
     _precision_left = 0.0
     _landing = 0.0
     _boost_time = 3.0 if _model and _model.has("ACH_CASE1") else 0.0
@@ -136,6 +140,7 @@ func _physics_process(delta: float) -> void:
     if crouched:
         direction = 0.0
     var grounded := is_on_floor()
+    traversal.prime(delta,grounded,can_move and mobility,crouched)
     if grounded:
         _grace = coyote_time if can_move and mobility else 0.0
         _wall_ready = true
@@ -154,6 +159,8 @@ func _physics_process(delta: float) -> void:
         _kick_time = 0.0
     var start_dash := boost and mobility and can_move and _dash_wait <= 0 and Input.is_action_just_pressed(&"sprint")
     if start_dash:
+        if traversal.steer(direction,dash_duration):
+            _kick_time = 0.0
         _dash_time = dash_duration
         _dash_wait = 0.39 if _model and _model.has("MOV_FLOW") else 0.60
     if boost and _wall_ready and is_on_wall_only() and _jump_buffer > 0:
@@ -169,7 +176,13 @@ func _physics_process(delta: float) -> void:
     if _jump_buffer > 0 and (grounded or _grace > 0):
         _jump_buffer = 0
         _grace = 0
-        velocity.y = -jump_speed
+        velocity.y = -traversal.ground_jump(jump_speed,grounded)
+        jumped.emit()
+    elif _jump_buffer > 0.0 and not grounded and traversal.air_step():
+        _jump_buffer = 0.0
+        _dash_time = 0.0
+        _kick_time = 0.0
+        velocity.y = -traversal.step_speed
         jumped.emit()
     elif not grounded:
         # Test input before consuming the first airborne tick.
@@ -197,6 +210,8 @@ func _physics_process(delta: float) -> void:
             dashed.emit()
     elif can_move and not is_on_floor():
         velocity.x += wind
+    if can_move and mobility:
+        traversal.apply_air(delta,direction,_dash_time > 0)
     if not can_move and is_finite(_stand_x):
         var dx := _stand_x - global_position.x
         velocity.x = clampf(dx/delta, -run_speed, run_speed)

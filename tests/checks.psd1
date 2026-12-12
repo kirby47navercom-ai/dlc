@@ -11,6 +11,7 @@
         'growth/challenges/test_challenges'
         'city/book/test_hud'
         'tests/movement_test'
+        'tests/traversal'
         'tests/case_test'
         'tests/window_close'
         'city/book/test_book'
@@ -49,7 +50,7 @@
         'tests/scene_soak'
     )
     realTime = @('tests/window_close','audio/city/test_soundscape','city/book/test_book','city/machines/test_record')
-    motion = @('tests/mirrored_motion','tests/transitions','tests/turning','tests/footwork','tests/motion_feel','tests/insight','tests/mechanisms')
+    motion = @('tests/traversal','tests/mirrored_motion','tests/transitions','tests/turning','tests/footwork','tests/motion_feel','tests/insight','tests/mechanisms')
     rendered = @{
         'tests/pixel_layer_test' = 'PASS pixel layer'
         'tests/street_layout' = '16 rendered ends, 0 failures'

@@ -1,5 +1,7 @@
 extends RefCounted
-## 사건 진행과 독립된 게임 복원 기록. XP는 소모되지 않고 우표만 소비한다.
+## 작업대의 투자와 현장에서 증명한 규칙이 한 슬롯에 저장된다.
+const Research = preload("res://casework/progress.gd")
+var research := Research.new()
 const Press = preload("res://growth/press/editions.tres")
 enum Album { NONE, WAITING, CENTER, ANGLED }
 const CATALOG = preload("res://growth/catalog.tres")
@@ -489,7 +491,8 @@ func _migrate_balance(total: int, spent: int) -> void:
 
 func snapshot() -> Dictionary:
     return {"xp":xp,"stamps":stamps,"owned":owned.keys(),"runs":runs,"archive":archive,
-        "settings":settings,"tuning":tuning_levels,"fame":fame,"prior_film":prior_film}
+        "settings":settings,"tuning":tuning_levels,"fame":fame,"prior_film":prior_film,
+        "research":research.snapshot()}
 
 
 func restore(data: Variant) -> bool:
@@ -576,6 +579,10 @@ func restore(data: Variant) -> bool:
             return false
     if not _integer(data.settings.get("pixel")) or data.settings.pixel > 11:
         return false
+    var proofs := Research.new()
+    if data.has("research") and not proofs.restore(data.research):
+        return false
+    research = proofs
     xp = int(data.xp)
     stamps = int(data.stamps)
     fame = int(data.fame)

@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://actors/Traversal.tscn" id="traverse"]
 [ext_resource type="Script" path="res://actors/detective.gd" id="1_body"]
 [ext_resource type="Script" path="res://actors/footwork.gd" id="motion"]
 [ext_resource type="Material" path="res://art/field_ink.tres" id="2_clear"]
@@ -1843,6 +1844,8 @@ shape = SubResource("CapsuleShape2D_coat")
 [node name="Shadow" type="Sprite2D" parent="."]
 scale = Vector2(0.59, 0.125)
 texture = ExtResource("shadow")
+
+[node name="Traversal" parent="." instance=ExtResource("traverse")]
 
 [node name="Art" type="Node2D" parent="."]
 script = ExtResource("motion")

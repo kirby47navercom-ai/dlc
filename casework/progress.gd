@@ -1,0 +1,116 @@
+extends RefCounted
+## 플레이 중 증명한 사실이 곧 복구된 게임 규칙이다. 우표로 대체할 수 없다.
+const TOPICS := [
+    ["hat","strap","ink","trail","tube","weight"],
+    ["watch","iron","time","tape","rails","pause"],
+    ["lead","mold","cool","ticket","replace","cart"],
+    ["loop","key","glass","wall","cups","flower"],
+    ["type","draft","roller","punch","edit","paper"],
+    ["toby","boots","ledger","bridge","diary","wing"],
+    ["sun","order","consent","double","spare","reverse"],
+]
+var facts := {}
+var records := {}
+var work := {}
+var boards := {}
+var sealed := 0
+var distance := 0.0
+
+
+func proved(id: String) -> bool:
+    return facts.has(id)
+
+
+func prove(id: String) -> bool:
+    if proved(id) or chapter(id) < 0:
+        return false
+    facts[id] = true
+    work.erase(id)
+    return true
+
+
+func chapter(id: String) -> int:
+    for i in TOPICS.size():
+        if id in TOPICS[i]:
+            return i
+    return -1
+
+
+func count(ch: int) -> int:
+    var n := 0
+    for id in TOPICS[ch]:
+        n += int(proved(id))
+    return n
+
+
+func closed(ch: int) -> bool:
+    return (sealed & (1 << ch)) != 0
+
+
+func close(ch: int) -> bool:
+    if closed(ch) or count(ch) < TOPICS[ch].size():
+        return false
+    sealed |= 1 << ch
+    boards.erase(str(ch))
+    return true
+
+
+func snapshot() -> Dictionary:
+    return {"facts":facts.keys(), "records":records.keys(), "work":work.duplicate(true),
+        "boards":boards.duplicate(true), "sealed":sealed, "distance":distance}
+
+
+func _whole(value: Variant, limit: int) -> bool:
+    return typeof(value) in [TYPE_INT, TYPE_FLOAT] and is_finite(value) and value >= 0 and value <= limit and value == int(value)
+
+
+func _list_valid(values: Variant, capacity: int, limit: int) -> bool:
+    if not values is Array or values.size() > capacity:
+        return false
+    for value in values:
+        if not _whole(value,limit):
+            return false
+    return true
+
+
+func restore(data: Variant) -> bool:
+    if not data is Dictionary or not _whole(data.get("sealed"), 127):
+        return false
+    if typeof(data.get("distance")) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(data.distance) or data.distance<0 or data.distance>10000:
+        return false
+    if not data.get("facts") is Array or not data.get("records") is Array:
+        return false
+    if not data.get("work") is Dictionary or not data.get("boards") is Dictionary:
+        return false
+    for keys in [data.facts, data.records, data.work.keys()]:
+        for id in keys:
+            if not id is String or chapter(id)<0:
+                return false
+    for ch in TOPICS.size():
+        if int(data.sealed) & (1 << ch):
+            for id in TOPICS[ch]:
+                if not id in data.facts:
+                    return false
+    for id in data.work:
+        var edit = data.work[id]
+        if not edit is Dictionary or not _whole(edit.get("step"), 5) or not _whole(edit.get("plate"), 1):
+            return false
+        if not _whole(edit.get("focus"), 63) or not _list_valid(edit.get("values"), 64, 63):
+            return false
+    for key in data.boards:
+        if key not in ["0", "1", "2", "3", "4", "5", "6"]:
+            return false
+        var board = data.boards[key]
+        if not board is Dictionary or not _whole(board.get("theory"), 2) or not _list_valid(board.get("pins"), 6, 6) or board.pins.size()!=6:
+            return false
+    facts.clear()
+    records.clear()
+    for id in data.facts:
+        facts[id] = true
+    for id in data.records:
+        records[id] = true
+    work = data.work.duplicate(true)
+    boards = data.boards.duplicate(true)
+    sealed = int(data.sealed)
+    distance = float(data.distance)
+    return true

@@ -1,0 +1,11 @@
+extends Node
+## 기계별 안내와 선택지를 인스펙터에서 바꾼다.
+@export var section: String
+@export var heading: String
+@export var question: String
+@export var clue: String
+@export var correction: String
+@export var result: String
+@export var controls: String
+@export var options := PackedStringArray()
+@export var answer := 0

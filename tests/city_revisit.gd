@@ -1,0 +1,183 @@
+extends SceneTree
+## Drive the shipping scene through the first case handoff, then use a completed
+## save fixture to check travel, revisits and every optional reward without grinding.
+const MAIN := preload("res://scenes/main.tscn")
+var save := "user://city_revisit_%d.json" % OS.get_process_id()
+var app
+var game
+var capture := ""
+
+
+func _initialize() -> void:
+    for arg in OS.get_cmdline_user_args():
+        if arg.begins_with("--capture-dir=") and DisplayServer.get_name() != "headless":
+            capture = arg.trim_prefix("--capture-dir=")
+    run.call_deferred()
+
+
+func expect(ok: bool, label: String) -> void:
+    if not ok:
+        printerr("FAIL revisit ", label)
+        quit(1)
+
+
+func wait_frames(n: int) -> void:
+    for i in n:
+        await physics_frame
+
+
+func snap(label: String) -> void:
+    if capture.is_empty():
+        return
+    await wait_frames(28)
+    await RenderingServer.frame_post_draw
+    var img := root.get_texture().get_image()
+    img.save_png(capture.path_join(label + ".png"))
+    img.resize(960,540,Image.INTERPOLATE_LANCZOS)
+    img.save_jpg(capture.path_join(label + ".jpg"), 0.96)
+
+
+func tap(code := KEY_E) -> void:
+    for down in [true,false]:
+        var event := InputEventKey.new()
+        event.keycode = code
+        event.physical_keycode = code
+        event.pressed = down
+        Input.parse_input_event(event)
+        await wait_frames(2)
+
+
+func clear_lines() -> void:
+    for i in 24:
+        if game.mode != game.Mode.TALK:
+            break
+        await tap()
+    expect(game.mode == game.Mode.FIELD, "field control")
+
+
+func spawn() -> void:
+    app = MAIN.instantiate()
+    app.get_node("Investigation").save_path = save
+    root.add_child(app)
+    await wait_frames(6)
+    expect(app.mode == app.Mode.END, "continue prompt")
+    await tap()
+    await wait_frames(6)
+    game = app.city
+    expect(is_instance_valid(game), "city handoff")
+    await clear_lines()
+
+
+func unload() -> void:
+    game.music.stop_all()
+    app.queue_free()
+    await wait_frames(6)
+    var deadline := Time.get_ticks_msec() + 230
+    while Time.get_ticks_msec() < deadline:
+        OS.delay_msec(2)
+        await process_frame
+
+
+func approach(id: String, ground := false) -> void:
+    var target: Vector2 = game.points.get_node(id).position
+    if ground:
+        target.y = 772
+    game.hero.position = target - Vector2(95,0)
+    game.hero.velocity = Vector2.ZERO
+    await wait_frames(6)
+
+
+func get_bonus(id: String, key := KEY_E) -> void:
+    await approach(id)
+    if id == "heat":
+        await tap(KEY_Q)
+    if id == "diary":
+        await approach("Hook",true)
+        await tap(KEY_F)
+        await wait_frames(46)
+    await tap(key)
+    expect(game.has(id), "%d:%s" % [game.zone,id])
+    await clear_lines()
+
+
+func run() -> void:
+    var book = preload("res://case/investigation.gd").new()
+    book.save_path = save
+    book.stage = book.Stage.SOLVED
+    book.evidence = 31
+    book.solved = 7
+    book.save_at(4400)
+    book.free()
+    await spawn()
+    expect(game.zone == 1 and game.record.level == 1, "first station")
+    await tap(KEY_M)
+    expect(game.mode == game.Mode.FIELD, "map locked")
+    for i in range(1,7):
+        for event in ["npc","a","b","won","visited"]:
+            game.record.mark("%d:%s" % [i,event])
+        expect(game.record.repair(), "fixture")
+    game.record.mark("square")
+    game.record.save_game()
+    await unload()
+    await spawn()
+    await approach("NPC")
+    await tap()
+    await clear_lines()
+    await tap()
+    await tap()
+    await clear_lines()
+    expect(game.has("asked"), "delivery lead")
+    for i in [1,2,3,4,0]:
+        if i == 2:
+            await tap(KEY_M)
+            await tap(KEY_D)
+            await snap("railmap")
+            await tap()
+            await wait_frames(6)
+            await clear_lines()
+            expect(game.zone == 2, "M travel")
+        else:
+            game.travel(i)
+            await wait_frames(6)
+            await clear_lines()
+        if i in [1,2]:
+            await tap(KEY_R)
+            await clear_lines()
+            expect(game.has("echo"), "safe combination")
+            await get_bonus("heat")
+        if i < 4:
+            await get_bonus("diary")
+        await get_bonus("chest",KEY_X)
+    await get_bonus("safe")
+    await get_bonus("delivery")
+    expect(game.record.count_rare() == 15 and game.record.stamps() == 17, "15 collectibles and +17 stamps")
+    await tap(KEY_TAB)
+    await tap()
+    await tap()
+    expect(game.get_node("Book/Notes/Case/Connection").text == game.chapter.link, "evidence link")
+    await snap("journal")
+    await tap(KEY_TAB)
+    await approach("Seat")
+    await tap()
+    await snap("bench_ending")
+    await clear_lines()
+    await unload()
+    await spawn()
+    expect(game.record.count_rare() == 15 and game.record.level == 7, "complete reload")
+    expect(game.get_node("Owl/Gold").visible, "golden lens")
+    await unload()
+    app = MAIN.instantiate()
+    app.get_node("Investigation").save_path = save
+    root.add_child(app)
+    await wait_frames(6)
+    await tap(KEY_R)
+    await tap(KEY_R)
+    expect(not FileAccess.file_exists(save) and not FileAccess.file_exists(save+".city"), "reset")
+    app.queue_free()
+    await wait_frames(6)
+    var deadline := Time.get_ticks_msec() + 230
+    while Time.get_ticks_msec() < deadline:
+        OS.delay_msec(2)
+        await process_frame
+    print("PASS main handoff, train map, diary, all 15 collectibles, bench, restart")
+    quit()

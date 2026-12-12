@@ -1,0 +1,129 @@
+extends SceneTree
+## godot --headless --script res://city/book/test_book.gd
+## 렌더링 모드로 실행하고 뒤에 -- capture 를 붙이면 user://에 검수 이미지를 남긴다.
+
+var book := preload("res://city/book/Book.tscn").instantiate()
+var story := preload("res://city/story/Story.tscn").instantiate()
+var record := preload("res://city/record.gd").new()
+var failures := 0
+var arrivals: Array[int] = []
+
+
+func _initialize() -> void:
+    run.call_deferred()
+
+
+func check(ok: bool, message: String) -> void:
+    if not ok:
+        push_error(message)
+        failures += 1
+
+
+func press(key: Key, repeat := false) -> void:
+    var event := InputEventKey.new()
+    event.physical_keycode = key
+    event.pressed = true
+    event.echo = repeat
+    book.handle_key(event)
+
+
+func capture(tag: String) -> void:
+    if "capture" in OS.get_cmdline_user_args() and DisplayServer.get_name() != "headless":
+        await RenderingServer.frame_post_draw
+        var image := root.get_texture().get_image()
+        image.resize(1120, 630, Image.INTERPOLATE_LANCZOS)
+        var path := ProjectSettings.globalize_path("user://book_" + tag + ".jpg")
+        image.save_jpg(path, 0.95)
+        print(path)
+
+
+func check_text(block: String, chapter: int) -> void:
+    for line in block.split("\n"):
+        var parts := line.split("|")
+        check(parts.size() == 2 and not parts.has(""), "Invalid speech: " + line)
+        check(line.length() <= 47, "Long speech: " + line)
+        check(chapter >= 5 or not line.begins_with("!"), "Early red text: " + line)
+
+
+func check_story() -> void:
+    check(story.get_child_count() == 7, "District count")
+    for key in ["delivery", "safe", "finale", "square", "repair", "bench"]:
+        check_text(story.get(key), 0)
+    for chapter in story.get_children():
+        var i := chapter.get_index()
+        for key in ["intro", "talk", "ask", "solved", "restored", "after", "bonus", "echo", "journal"]:
+            check_text(chapter.get(key), i)
+        if i < 4:
+            check_text(chapter.diary, i)
+        check(chapter.clues.size() == 2 and chapter.notes.size() == 2 and chapter.clue_names.size() == 2, "Clues")
+        for clue in chapter.clues:
+            check_text(clue, i)
+        for summary in chapter.notes:
+            check(not summary.is_empty() and summary.length() <= 50, "Note: " + summary)
+        check(not chapter.link.is_empty() and chapter.link.length() <= 50, "Link: " + chapter.link)
+
+
+func click(button: Control) -> void:
+    for down in [true, false]:
+        var event := InputEventMouseButton.new()
+        event.position = button.get_global_rect().get_center()
+        event.pressed = down
+        event.button_index = MOUSE_BUTTON_LEFT
+        root.push_input(event, true)
+
+
+func run() -> void:
+    root.add_child(book)
+    check_story()
+    book.closed.connect(func(destination: int): arrivals.append(destination))
+    book.open(true, story, record, "")
+    check(not book.visible, "Map locked at the station")
+    book.open(false, story, record, "역장을 만나고 승강장에서 검열 열차의 흔적을 찾아보자.")
+    check(book.visible and book.get_node("Notes").visible, "Initial journal")
+    press(KEY_M)
+    check(book.get_node("Notes").visible, "Map shortcut locked")
+    await capture("start")
+    press(KEY_TAB)
+    check(arrivals == [-1] and not book.visible, "Closing the journal")
+    for i in range(1, 7):
+        for key in record.REWARDS:
+            record.mark("%d:%s" % [i, key])
+        record.repair()
+        if i == 1:
+            book.open(true, story, record, "")
+            check(book.get_node("Route/Stops/Tower").disabled, "Tower lock")
+            press(KEY_D, true)
+            await capture("early_route")
+            press(KEY_D)
+            press(KEY_E)
+            check(arrivals.back() == 2 and not book.visible, "Train to the foundry")
+    for tag in record.RARE:
+        record.mark(tag)
+    book.open(false, story, record, "숨겨진 기록을 모두 찾았어. 우체국 벤치에서 부엉이와 잠깐 쉬어 가자.")
+    var medals := book.get_node("Notes/Record/Medals") as Label
+    check("완전한 해상도" in medals.text and medals.get_line_count() <= 2, "Full set achievement")
+    for i in range(7):
+        var index := (i + record.zone) % 7
+        press(KEY_DOWN)
+        press(KEY_E)
+        press(KEY_E)
+        var link := book.get_node("Notes/Case/Connection")
+        check(link.text == story.get_child(index).link, "Combined clues in district %d" % index)
+        await capture("page_%d" % index)
+        press(KEY_D)
+    press(KEY_M)
+    await capture("route")
+    click(book.get_node("Route/Stops/Tower"))
+    check(arrivals.back() == 6 and not book.visible, "Travel by pin")
+    book.open(true, story, record, "")
+    press(KEY_TAB)
+    click(book.get_node("Notes/Case/First"))
+    click(book.get_node("Notes/Case/Second"))
+    check(book.get_node("Notes/Case/Connection").text == story.get_child(1).link, "Mouse pairing")
+    press(KEY_ESCAPE)
+    check(arrivals.back() == -1, "Cancel")
+    record.free()
+    story.free()
+    if not failures:
+        print("PASS 7 districts, locked pins, map and journal, keyboard and button events")
+    quit(failures)

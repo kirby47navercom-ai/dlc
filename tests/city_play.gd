@@ -1,0 +1,273 @@
+extends SceneTree
+## godot --headless --fixed-fps 60 --script res://tests/city_play.gd
+## Warp between interactable points. Advance dialogue, abilities and puzzles with real key events.
+## With a renderer, add -- --capture-dir=<absolute directory> to capture critical states.
+const Campaign := preload("res://city/campaign.tscn")
+const ANSWERS := {
+    "board": [KEY_D, KEY_D, KEY_E],
+    "rail": [KEY_D, KEY_E],
+    "scale": [KEY_D, KEY_E, KEY_A, KEY_E],
+    "type0": [KEY_D, KEY_E],
+    "type1": [KEY_A, KEY_E],
+    "type2": [KEY_D, KEY_E],
+    "lens0": [KEY_D, KEY_E],
+    "lens1": [KEY_A, KEY_E],
+    "lens2": [KEY_D, KEY_E],
+    "reverse": [KEY_X],
+}
+
+var game
+var file := "user://city_play_%d_%d.json" % [OS.get_process_id(), Time.get_ticks_usec()]
+var evidence_dir := ""
+var checkpoint := "start"
+
+
+func _initialize() -> void:
+    for arg in OS.get_cmdline_user_args():
+        if arg.begins_with("--capture-dir=") and DisplayServer.get_name() != "headless":
+            evidence_dir = arg.trim_prefix("--capture-dir=")
+    play.call_deferred()
+
+
+func check(ok: bool, label: String) -> void:
+    if ok:
+        return
+    printerr("FAIL ", label, " at ", checkpoint, " mode=", game.mode,
+            " level=", game.record.level, " zone=", game.record.zone,
+            " pos=", game.hero.position, " flags=", game.record.flags)
+    quit(1)
+
+
+func frames(n: int) -> void:
+    for i in n:
+        await physics_frame
+
+
+func snap(label: String) -> void:
+    if evidence_dir.is_empty():
+        return
+    await RenderingServer.frame_post_draw
+    var image := root.get_texture().get_image()
+    image.save_png(evidence_dir.path_join(label + ".png"))
+    image.resize(960, 540, Image.INTERPOLATE_LANCZOS)
+    image.save_jpg(evidence_dir.path_join(label + ".jpg"), 0.95)
+
+
+func tap(code: Key = KEY_E) -> void:
+    for down in [true, false]:
+        var event := InputEventKey.new()
+        event.physical_keycode = code
+        event.keycode = code
+        event.pressed = down
+        Input.parse_input_event(event)
+        await frames(2)
+
+
+func finish_lines() -> void:
+    for i in 480:
+        if game.mode == game.Mode.BUSY:
+            await physics_frame
+        elif game.mode == game.Mode.TALK:
+            await tap()
+        else:
+            return
+    check(false, "dialogue or transition stalled")
+
+
+func spawn() -> void:
+    game = Campaign.instantiate()
+    game.save_path = file
+    root.add_child(game)
+    await frames(12)
+    await finish_lines()
+    check(game.mode == game.Mode.FIELD, "enter field")
+
+
+func reload_case() -> void:
+    var before: Dictionary = game.record.flags.duplicate()
+    var zone: int = game.record.zone
+    var level: int = game.record.level
+    game.queue_free()
+    await frames(4)
+    await spawn()
+    check(game.record.zone == zone and game.record.level == level, "resume location")
+    for tag in before:
+        check(game.record.has(tag), "resume " + tag)
+    print("PASS city mid-case reload")
+
+
+func enter(district: int) -> void:
+    checkpoint = "district %d" % district
+    if game.record.zone != district:
+        var delta: int = district - game.record.zone
+        await tap(KEY_M)
+        check(game.mode == game.Mode.BOOK, "rail map")
+        for i in absi(delta):
+            await tap(KEY_D if delta > 0 else KEY_A)
+        await snap("map_to_%d" % district)
+        await tap()
+        await frames(8)
+        await finish_lines()
+    check(game.mode == game.Mode.FIELD and game.record.zone == district, "travel")
+
+
+func approach(id: String, from_ground := false) -> void:
+    checkpoint = "%d:%s" % [game.record.zone, id]
+    check(game.mode == game.Mode.FIELD, "field control")
+    var target: Vector2 = game.street.get_node("Points/" + id).position
+    if id == "NPC":
+        target.x -= 125.0
+    if from_ground:
+        target.y = game.street.get_node("Street/Ground").position.y
+    game.hero.velocity = Vector2.ZERO
+    game.hero.position = target
+    game.hero.get_node("Follow").reset_smoothing()
+    await frames(4)
+
+
+func interact(id: String, ability: Key = KEY_NONE) -> void:
+    await approach(id)
+    if ability != KEY_NONE:
+        await tap(ability)
+    await tap()
+    await finish_lines()
+
+
+func gather(district: int) -> void:
+    var prefix := "%d:" % district
+    await approach("NPC")
+    await snap("district_%d" % district)
+    await tap()
+    await finish_lines()
+    if district >= 2:
+        await tap()
+        check(game.mode == game.Mode.ASK, "interrogate")
+        await snap("ask_%d" % district)
+        await tap()
+        await finish_lines()
+        check(game.record.has(prefix + "asked"), "interrogation recorded")
+    check(game.record.has(prefix + "npc"), "testimony")
+    await interact("a", KEY_Q if district in [3, 6] else KEY_NONE)
+    check(game.record.has(prefix + "a"), "first evidence")
+    if district == 2:
+        await reload_case()
+    await interact("b", KEY_R if district in [4, 6] else KEY_NONE)
+    check(game.record.has(prefix + "b"), "second evidence")
+
+
+func solve(id: String) -> void:
+    if id == "lens2":
+        await approach("Hook", true)
+        await tap(KEY_F)
+        await frames(9)
+        await snap("tower_ascent")
+        await frames(51)
+        var lens: Vector2 = game.street.get_node("Points/lens2").position
+        check(game.hero.position.distance_to(lens) < 100, "wire ascent")
+        await snap("tower_wire")
+    else:
+        await approach(id)
+    if id == "lens0" and not game.thermal:
+        await tap(KEY_Q)
+    elif id == "lens1":
+        await tap(KEY_R)
+    await tap()
+    check(game.mode == game.Mode.MACHINE, "open " + id)
+    if id == "board":
+        await tap()
+        check(game.mode == game.Mode.MACHINE, "retry wrong arrival")
+        await tap(KEY_ESCAPE)
+        check(game.mode == game.Mode.FIELD and not game.record.has("1:board"), "cancel station")
+        await tap()
+        check(game.mode == game.Mode.MACHINE, "reopen station")
+    if id == "reverse":
+        await tap(KEY_X)
+        check(game.mode == game.Mode.MACHINE, "reject early counter")
+        await frames(80)
+    await snap(id)
+    for code: Key in ANSWERS[id]:
+        await tap(code)
+    await frames(36)
+    check(game.mode != game.Mode.MACHINE, "complete " + id)
+    await finish_lines()
+
+
+func puzzle(district: int) -> void:
+    match district:
+        1:
+            await solve("board")
+            await solve("rail")
+        2:
+            await solve("scale")
+        3:
+            for i in 3:
+                for turn in i + 1:
+                    await interact("prism%d" % i)
+            await snap("garden_prisms")
+            await interact("Vault")
+        4:
+            for i in 3:
+                await solve("type%d" % i)
+        5:
+            for i in 4:
+                await interact("switch%d" % i)
+            await snap("canal_switches")
+            await interact("Archive")
+        6:
+            for i in 3:
+                await solve("lens%d" % i)
+            await solve("reverse")
+    check(game.record.has("%d:won" % district), "case resolution")
+
+
+func repair(district: int) -> void:
+    if district == 6:
+        await enter(0)
+    await approach("Desk")
+    check(game.record.can_repair(), "repair unlocked")
+    await tap()
+    check(game.mode == game.Mode.REPAIR, "repair preview")
+    await snap("city_repair_%d" % district)
+    await tap()
+    await finish_lines()
+    check(game.record.level == district + 1, "upgrade")
+    if district == 6:
+        check(game.mode == game.Mode.CREDITS, "staff roll")
+        if not evidence_dir.is_empty():
+            await snap("city_credits_begin")
+            await frames(380)
+            await snap("city_credits")
+        await tap()
+        await finish_lines()
+    check(game.mode == game.Mode.FIELD, "return to exploration")
+
+
+func play() -> void:
+    await spawn()
+    await tap(KEY_M)
+    check(game.mode == game.Mode.FIELD, "locked map")
+    await tap(KEY_TAB)
+    check(game.mode == game.Mode.BOOK, "open case notes")
+    await snap("city_journal")
+    await tap(KEY_TAB)
+    check(game.mode == game.Mode.FIELD, "close notes")
+    for district in range(1, 7):
+        await enter(district)
+        await gather(district)
+        await puzzle(district)
+        await repair(district)
+        print("PASS district ", district, " level ", game.record.level,
+                " XP ", game.record.xp(), " stamps ", game.record.stamps())
+    check(game.record.xp() == 700 and not game.record.can_repair(), "final progression")
+    await snap("city_epilogue")
+    game.queue_free()
+    await frames(4)
+    # Like the original case test, give the audio thread wall time to release its last buffers.
+    var until := Time.get_ticks_msec() + 250
+    while Time.get_ticks_msec() < until:
+        OS.delay_msec(2)
+        await process_frame
+    if FileAccess.file_exists(file):
+        DirAccess.remove_absolute(file)
+    print("PASS city campaign, episodes 2–7 and post-credits free exploration")
+    quit()

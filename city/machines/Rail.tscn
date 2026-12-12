@@ -1,0 +1,187 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://interface/lettering.tres" id="theme"]
+[ext_resource type="Material" path="res://art/cutout.tres" id="trim"]
+[ext_resource type="Texture2D" path="res://art/slices/lever.tres" id="lever"]
+[ext_resource type="Texture2D" path="res://art/train.png" id="train"]
+
+[sub_resource type="StyleBoxFlat" id="station"]
+bg_color = Color(0.02,0.063,0.08, 1)
+border_color = Color(0.956, 0.74, 0.386, 1)
+border_width_left = 2
+border_width_right = 2
+border_width_top = 2
+border_width_bottom = 2
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_right = 9
+corner_radius_bottom_left = 9
+shadow_color = Color(0.004, 0.007, 0.012, 0.35)
+shadow_size = 0
+shadow_offset = Vector2(0, 0)
+
+[sub_resource type="StyleBoxFlat" id="relay"]
+bg_color = Color(1, 0.843, 0.526, 1)
+border_color = Color(0.565,0.39,0.19, 1)
+border_width_left = 3
+border_width_right = 3
+border_width_top = 3
+border_width_bottom = 3
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
+shadow_color = Color(0.004, 0.007, 0.012, 0.35)
+shadow_size = 0
+shadow_offset = Vector2(0, 0)
+
+[node name="Rail" type="Control"]
+offset_left = 0
+offset_top = 0
+offset_right = 1020
+offset_bottom = 320
+mouse_filter = 2
+theme = ExtResource("theme")
+
+[node name="Switch" type="TextureRect" parent="."]
+offset_left = 47
+offset_top = 39
+offset_right = 230
+offset_bottom = 236
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("lever")
+material = ExtResource("trim")
+pivot_offset = Vector2(91, 98)
+
+[node name="RailNo" type="Label" parent="."]
+offset_left = 18
+offset_top = 242
+offset_right = 264
+offset_bottom = 298
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.843, 0.526, 1)
+theme_override_font_sizes/font_size = 31
+text = "1번 선로"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Spine" type="ColorRect" parent="."]
+offset_left = 265
+offset_top = 29
+offset_right = 267
+offset_bottom = 291
+mouse_filter = 2
+color = Color(0.565,0.39,0.19, 1)
+
+[node name="Source" type="Line2D" parent="."]
+points = PackedVector2Array(300, 161, 490, 161)
+width = 11
+default_color = Color(0.956, 0.74, 0.386, 1)
+antialiased = true
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="Track0" type="Line2D" parent="."]
+points = PackedVector2Array(489, 161, 570, 52, 785, 52)
+width = 11
+default_color = Color(0.48, 0.943, 0.828, 1)
+antialiased = true
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="Stop0" type="Panel" parent="."]
+offset_left = 786
+offset_top = 18
+offset_right = 967
+offset_bottom = 86
+mouse_filter = 2
+theme_override_styles/panel = SubResource("station")
+
+[node name="Mark0" type="Label" parent="."]
+offset_left = 786
+offset_top = 18
+offset_right = 967
+offset_bottom = 86
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.48, 0.943, 0.828, 1)
+theme_override_font_sizes/font_size = 25
+text = "1번 선로"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Track1" type="Line2D" parent="."]
+points = PackedVector2Array(489, 161, 570, 160, 785, 160)
+width = 11
+default_color = Color(0.275,0.38,0.373, 1)
+antialiased = true
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="Stop1" type="Panel" parent="."]
+offset_left = 786
+offset_top = 126
+offset_right = 967
+offset_bottom = 194
+mouse_filter = 2
+theme_override_styles/panel = SubResource("station")
+
+[node name="Mark1" type="Label" parent="."]
+offset_left = 786
+offset_top = 126
+offset_right = 967
+offset_bottom = 194
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.64,0.768,0.755, 1)
+theme_override_font_sizes/font_size = 25
+text = "2번 선로"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Track2" type="Line2D" parent="."]
+points = PackedVector2Array(489, 161, 570, 268, 785, 268)
+width = 11
+default_color = Color(0.275,0.38,0.373, 1)
+antialiased = true
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="Stop2" type="Panel" parent="."]
+offset_left = 786
+offset_top = 234
+offset_right = 967
+offset_bottom = 302
+mouse_filter = 2
+theme_override_styles/panel = SubResource("station")
+
+[node name="Mark2" type="Label" parent="."]
+offset_left = 786
+offset_top = 234
+offset_right = 967
+offset_bottom = 302
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.64,0.768,0.755, 1)
+theme_override_font_sizes/font_size = 25
+text = "3번 선로"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Hinge" type="Panel" parent="."]
+offset_left = 469
+offset_top = 141
+offset_right = 509
+offset_bottom = 181
+mouse_filter = 2
+theme_override_styles/panel = SubResource("relay")
+
+[node name="Train" type="TextureRect" parent="."]
+offset_left = 560
+offset_top = 12
+offset_right = 765
+offset_bottom = 89
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("train")
+material = ExtResource("trim")

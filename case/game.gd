@@ -27,6 +27,7 @@ enum Mode {FIELD, TALK, BENCH, BAG, RING, RESUME, CONFIRM, BUSY, END}
 @onready var text := $Dialogue
 @onready var audio := $Sound
 var mode := Mode.FIELD
+var city: Node
 var choice := 0
 var _site := 0
 var _holding := 0.0
@@ -73,18 +74,23 @@ func _field(tip := "") -> void:
 func _say(words: String, next_tip := "") -> void:
     _set_mode(Mode.TALK)
     _tip_after = next_tip
-    hud.say(words)
+    hud.say(words, hero.position.y < 575 or book.stage == Stage.SOLVED)
 
 
 func _menu(which: Mode) -> void:
     _set_mode(which)
     if which == Mode.END:
+        if FileAccess.file_exists(book.save_path + ".city"):
+            hud.panel("전차 노선도     /     이어하기", "도시 탐사 기록",
+                "마지막으로 조사한 구역에서 이어갈 수 있어.\nTab으로 수첩을 펼치면 다음 실마리가 보여.",
+                "E   이어하기          R   처음부터", COMPANION)
+            return
         hud.panel("제1화     /     사건 해결", "공중에 뜬 배달 모자",
             "사라진 배달부의 위장 실종극을 밝혀냈어.\n그런데 열차엔 왜 같은 검열인이 찍혀 있었을까?",
-            "E   마지막 장면 다시 보기          R   다시 시작", KEY)
+            "E   중앙역으로          R   다시 시작", KEY)
     elif which == Mode.CONFIRM:
         hud.panel("제1화     /     다시 시작", "처음부터 조사할까?",
-            "이번 사건의 단서와 복원 기록이 지워져.\n다시 시작하려면 R을 한 번 더 눌러 줘.",
+            "모든 구역의 수집품과 복원 기록이 지워져.\n다시 시작하려면 R을 한 번 더 눌러 줘.",
             "R   처음부터          Esc   돌아가기", COMPANION)
     else:
         hud.panel("기송관 우체국     /     제1화", "공중에 뜬 배달 모자",
@@ -128,13 +134,15 @@ func _input(event: InputEvent) -> void:
                 _menu(Mode.CONFIRM)
             elif accept:
                 if mode == Mode.END:
-                    _ending()
+                    _continue_city()
                 else:
                     _field(_hint())
         Mode.CONFIRM:
             if cancel:
                 _menu(_retry_mode)
             elif restart:
+                if FileAccess.file_exists(book.save_path + ".city"):
+                    DirAccess.remove_absolute(book.save_path + ".city")
                 book.reset_case()
                 _start()
         Mode.BENCH:
@@ -424,7 +432,27 @@ func _hint() -> String:
     return text.hints[index]
 
 
+func _continue_city() -> void:
+    _set_mode(Mode.BUSY)
+    $Epilogue.hide()
+    $PixelLayer.hide()
+    world.camera.enabled = false
+    world.hide()
+    world.process_mode = Node.PROCESS_MODE_DISABLED
+    remove_child(world)
+    world.queue_free()
+    hud.hide()
+    for sound in audio.get_children():
+        if sound is AudioStreamPlayer:
+            sound.stop()
+    city = preload("res://city/campaign.tscn").instantiate()
+    city.save_path = book.save_path + ".city"
+    add_child(city)
+
+
 func _close() -> void:
+    if city:
+        city.get_node("Soundscape").stop_all()
     # Release active streams while the mixer and scene tree are both alive.
     process_mode = Node.PROCESS_MODE_DISABLED
     for player in audio.get_children():

@@ -1,0 +1,230 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://interface/lettering.tres" id="theme"]
+[ext_resource type="Material" path="res://art/cutout.tres" id="trim"]
+[ext_resource type="Texture2D" path="res://art/slices/cap.tres" id="hat"]
+[ext_resource type="Texture2D" path="res://art/city/paper.tres" id="paper"]
+[ext_resource type="Texture2D" path="res://art/city/circuit.tres" id="circuit"]
+[ext_resource type="Texture2D" path="res://art/city/solar.tres" id="lens"]
+[ext_resource type="Texture2D" path="res://art/shine.tres" id="shine"]
+
+[sub_resource type="StyleBoxFlat" id="glass"]
+bg_color = Color(0.051,0.267,0.23, 1)
+border_color = Color(0.956, 0.74, 0.386, 1)
+border_width_left = 3
+border_width_right = 3
+border_width_top = 3
+border_width_bottom = 3
+corner_radius_top_left = 128
+corner_radius_top_right = 128
+corner_radius_bottom_right = 128
+corner_radius_bottom_left = 128
+shadow_color = Color(0.004, 0.007, 0.012, 0.35)
+shadow_size = 6
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="inner"]
+bg_color = Color(0.035,0.12,0.152, 1)
+border_color = Color(0.565,0.39,0.19, 1)
+border_width_left = 1
+border_width_right = 1
+border_width_top = 1
+border_width_bottom = 1
+corner_radius_top_left = 125
+corner_radius_top_right = 125
+corner_radius_bottom_right = 125
+corner_radius_bottom_left = 125
+shadow_color = Color(0.004, 0.007, 0.012, 0.35)
+shadow_size = 0
+shadow_offset = Vector2(0, 0)
+
+[node name="Lens" type="Control"]
+offset_left = 0
+offset_top = 0
+offset_right = 1020
+offset_bottom = 320
+mouse_filter = 2
+theme = ExtResource("theme")
+
+[node name="Projection" type="TextureRect" parent="."]
+offset_left = 19
+offset_top = 16
+offset_right = 302
+offset_bottom = 299
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("lens")
+material = ExtResource("trim")
+
+[node name="Light" type="TextureRect" parent="."]
+offset_left = 62
+offset_top = 24
+offset_right = 257
+offset_bottom = 192
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("shine")
+modulate = Color(1, 0.94, 0.62, 0.41)
+
+[node name="Spine" type="ColorRect" parent="."]
+offset_left = 321
+offset_top = 29
+offset_right = 323
+offset_bottom = 291
+mouse_filter = 2
+color = Color(0.565,0.39,0.19, 1)
+
+[node name="Socket0" type="Control" parent="."]
+offset_left = 342
+offset_top = 34
+offset_right = 557
+offset_bottom = 280
+mouse_filter = 2
+pivot_offset = Vector2(107, 117)
+
+[node name="Frame" type="Panel" parent="Socket0"]
+offset_left = 17
+offset_top = 0
+offset_right = 198
+offset_bottom = 181
+mouse_filter = 2
+theme_override_styles/panel = SubResource("glass")
+
+[node name="Inner" type="Panel" parent="Socket0"]
+offset_left = 23
+offset_top = 6
+offset_right = 192
+offset_bottom = 175
+mouse_filter = 2
+theme_override_styles/panel = SubResource("inner")
+
+[node name="Item" type="TextureRect" parent="Socket0"]
+offset_left = 38
+offset_top = 26
+offset_right = 176
+offset_bottom = 154
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("circuit")
+material = ExtResource("trim")
+
+[node name="Name" type="Label" parent="Socket0"]
+offset_left = 3
+offset_top = 191
+offset_right = 212
+offset_bottom = 243
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.843, 0.526, 1)
+theme_override_font_sizes/font_size = 24
+text = "기억 회로"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Socket1" type="Control" parent="."]
+offset_left = 561
+offset_top = 34
+offset_right = 776
+offset_bottom = 280
+mouse_filter = 2
+pivot_offset = Vector2(107, 117)
+
+[node name="Frame" type="Panel" parent="Socket1"]
+offset_left = 17
+offset_top = 0
+offset_right = 198
+offset_bottom = 181
+mouse_filter = 2
+theme_override_styles/panel = SubResource("glass")
+
+[node name="Inner" type="Panel" parent="Socket1"]
+offset_left = 23
+offset_top = 6
+offset_right = 192
+offset_bottom = 175
+mouse_filter = 2
+theme_override_styles/panel = SubResource("inner")
+
+[node name="Item" type="TextureRect" parent="Socket1"]
+offset_left = 38
+offset_top = 26
+offset_right = 176
+offset_bottom = 154
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("hat")
+material = ExtResource("trim")
+
+[node name="Name" type="Label" parent="Socket1"]
+offset_left = 3
+offset_top = 191
+offset_right = 212
+offset_bottom = 243
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.843, 0.526, 1)
+theme_override_font_sizes/font_size = 24
+text = "쇠판 붙인 모자"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Socket2" type="Control" parent="."]
+offset_left = 780
+offset_top = 34
+offset_right = 995
+offset_bottom = 280
+mouse_filter = 2
+pivot_offset = Vector2(107, 117)
+
+[node name="Frame" type="Panel" parent="Socket2"]
+offset_left = 17
+offset_top = 0
+offset_right = 198
+offset_bottom = 181
+mouse_filter = 2
+theme_override_styles/panel = SubResource("glass")
+
+[node name="Inner" type="Panel" parent="Socket2"]
+offset_left = 23
+offset_top = 6
+offset_right = 192
+offset_bottom = 175
+mouse_filter = 2
+theme_override_styles/panel = SubResource("inner")
+
+[node name="Item" type="TextureRect" parent="Socket2"]
+offset_left = 38
+offset_top = 26
+offset_right = 176
+offset_bottom = 154
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("paper")
+material = ExtResource("trim")
+
+[node name="Name" type="Label" parent="Socket2"]
+offset_left = 3
+offset_top = 191
+offset_right = 212
+offset_bottom = 243
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.843, 0.526, 1)
+theme_override_font_sizes/font_size = 24
+text = "원본 호외"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Evidence" type="TextureRect" parent="."]
+visible = false
+offset_left = 90.0
+offset_top = 44.0
+offset_right = 228.0
+offset_bottom = 172.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("hat")
+material = ExtResource("trim")

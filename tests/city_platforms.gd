@@ -1,0 +1,207 @@
+extends SceneTree
+## godot --headless --fixed-fps 60 --script res://tests/city_platforms.gd
+## Start at each street's spawn and reach the upper floors using only normal keyboard input.
+const Campaign := preload("res://city/campaign.tscn")
+
+var game
+var hero: CharacterBody2D
+var file := "user://city_platforms_%d_%d.json" % [OS.get_process_id(), Time.get_ticks_usec()]
+
+
+func _initialize() -> void:
+    run.call_deferred()
+
+
+func check(ok: bool, message: String) -> void:
+    if ok:
+        return
+    printerr("FAIL ", message, " zone=", game.zone, " position=", hero.position,
+            " velocity=", hero.velocity, " floor=", hero.is_on_floor(), " pixel=", game.pixel)
+    quit(1)
+
+
+func key(code: Key, pressed: bool) -> void:
+    var event := InputEventKey.new()
+    event.keycode = code
+    event.physical_keycode = code
+    event.pressed = pressed
+    Input.parse_input_event(event)
+    Input.flush_buffered_events()
+
+
+func tap(code: Key) -> void:
+    key(code, true)
+    await physics_frame
+    key(code, false)
+    await physics_frame
+
+
+func enter(zone: int) -> void:
+    game.travel(zone)
+    game._field()
+    for i in 4:
+        await physics_frame
+    var floor_y: float = game.street.get_node("Street/Ground").position.y
+    check(game.zone == zone and hero.is_on_floor() and absf(hero.position.y - floor_y) < 1, "spawn")
+
+
+func walk(x: float) -> void:
+    var sign_x := signf(x - hero.position.x)
+    var direction := KEY_D if sign_x > 0 else KEY_A
+    key(direction, true)
+    for i in 800:
+        if (x - hero.position.x) * sign_x <= 0:
+            break
+        await physics_frame
+    key(direction, false)
+    await physics_frame
+    check(absf(hero.position.x - x) < 12, "walk to x=%d" % x)
+
+
+func landing(platform: String) -> void:
+    for i in 75:
+        if hero.is_on_floor():
+            break
+        await physics_frame
+    var surface := game.street.get_node("Paths/" + platform) as StaticBody2D
+    var hit := hero.get_last_slide_collision()
+    check(hero.is_on_floor() and hit != null and hit.get_collider() == surface,
+            "land on " + platform)
+
+
+func reach(point: String) -> void:
+    var spot := game.points.get_node(point) as Node2D
+    await walk(spot.position.x)
+    check(hero.is_on_floor() and game._nearest() == spot, "interact with " + point)
+
+
+func leap(platform: String, dash := false) -> void:
+    # The press has periodic headwinds. Wait at the edge for one clear second.
+    if game.zone == 4:
+        for i in 300:
+            var phase := fmod(game.clock, 4.8)
+            if phase > 1.90 and phase < 3.65 and hero.wind == 0:
+                break
+            await physics_frame
+        check(hero.wind == 0, "wait for wind to subside")
+    key(KEY_D, true)
+    key(KEY_SPACE, true)
+    if dash:
+        key(KEY_SHIFT, true)
+    await physics_frame
+    key(KEY_SPACE, false)
+    await physics_frame
+    check(not hero.is_on_floor() and hero.velocity.y < 0, "jump to " + platform)
+    if dash:
+        check(hero.velocity.x > hero.run_speed, "steam dash")
+    await landing(platform)
+    key(KEY_D, false)
+    if dash:
+        key(KEY_SHIFT, false)
+    await physics_frame
+
+
+func post() -> void:
+    await enter(0)
+    key(KEY_A, true)
+    for i in 650:
+        if hero.is_on_wall():
+            break
+        await physics_frame
+    check(hero.is_on_wall() and hero.is_on_floor(), "west pillar")
+    await tap(KEY_SPACE)
+    for i in 30:
+        if hero.position.y < 585:
+            break
+        await physics_frame
+    check(hero.is_on_wall_only() and hero.position.y < 585, "climb the wall")
+    await tap(KEY_SPACE)
+    key(KEY_A, false)
+    key(KEY_D, true)
+    check(hero.velocity.x > hero.walk_speed and hero.velocity.y < -900, "wall kick")
+    await landing("Awning")
+    key(KEY_D, false)
+    await reach("safe")
+    print("PASS post office wall jump to safe")
+
+
+func garden() -> void:
+    await enter(3)
+    await walk(2350)
+    await leap("Step")
+    await walk(2670)
+    await leap("Terrace0")
+    for i in 3:
+        await reach("prism%d" % i)
+    print("PASS greenhouse step and three terraces")
+
+
+func press() -> void:
+    await enter(4)
+    await walk(2220)
+    await leap("RoofStart")
+    await walk(2580)
+    await leap("Pipe", true)
+    await reach("b")
+    for i in 3:
+        await walk(hero.position.x + 145)
+        await leap("Roof%d" % i)
+        await reach("type%d" % i)
+    print("PASS printing press dash, pipe and three rooftop terminals")
+
+
+func toggle(index: int) -> void:
+    var id := "switch%d" % index
+    await reach(id)
+    await tap(KEY_E)
+    var expected := index % 2 == 0
+    check(game.has(id) and game.pixel == expected, "pixel switch " + id)
+    var layer := game.get_node("PixelLayer/Resolution") as ColorRect
+    var block: float = layer.material.get_shader_parameter("block_size")
+    check((block > 1.0) == expected, "pixel rendering " + id)
+    for path in game.street.get_node("Paths").get_children():
+        if path.has_meta("mode"):
+            check(path.get_node("Surface").disabled != expected, "collision " + str(path.name))
+
+
+func canal() -> void:
+    await enter(5)
+    for tag in ["5:npc", "5:a", "5:b", "5:asked"]:
+        game.record.mark(tag)
+    await toggle(0)
+    await leap("Lost1")
+    await walk(2770)
+    await leap("Lost2")
+    for i in range(1, 4):
+        await toggle(i)
+    await reach("Archive")
+    await tap(KEY_E)
+    check(game.has("won"), "archive")
+    print("PASS canal bridges, four switches, gates and archive")
+
+
+func run() -> void:
+    game = Campaign.instantiate()
+    game.save_path = file
+    root.add_child(game)
+    hero = game.hero
+    var body := hero.get_node("Body") as CollisionShape2D
+    check(body.shape.height == 142 and body.position.y == -71, "SD capsule")
+    game.record.level = 6
+    await post()
+    await garden()
+    await press()
+    await canal()
+    game.music.stop_all()
+    game.queue_free()
+    # Fixed-FPS playback can finish before the audio thread frees its buffers.
+    var until := Time.get_ticks_msec() + 250
+    while Time.get_ticks_msec() < until:
+        OS.delay_msec(2)
+        await process_frame
+    quit()
+
+
+func _finalize() -> void:
+    if FileAccess.file_exists(file):
+        DirAccess.remove_absolute(file)

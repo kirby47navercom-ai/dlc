@@ -1,0 +1,1309 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://city/book/book.gd" id="book"]
+[ext_resource type="Theme" path="res://interface/lettering.tres" id="font"]
+[ext_resource type="Texture2D" path="res://art/city/railmap.png" id="railmap"]
+[ext_resource type="Material" path="res://art/cutout.tres" id="edge"]
+[ext_resource type="Material" path="res://art/city/ink.tres" id="ink"]
+[ext_resource type="Texture2D" path="res://art/slices/cap.tres" id="cap"]
+[ext_resource type="Texture2D" path="res://art/slices/letter.tres" id="letter"]
+[ext_resource type="Texture2D" path="res://art/city/watch.tres" id="watch"]
+[ext_resource type="Texture2D" path="res://art/city/dust.tres" id="dust"]
+[ext_resource type="Texture2D" path="res://art/city/case.tres" id="case"]
+[ext_resource type="Texture2D" path="res://art/city/mould.tres" id="mould"]
+[ext_resource type="Texture2D" path="res://art/city/flowers.tres" id="flowers"]
+[ext_resource type="Texture2D" path="res://art/slices/key.tres" id="key"]
+[ext_resource type="Texture2D" path="res://art/city/type.tres" id="type"]
+[ext_resource type="Texture2D" path="res://art/city/paper.tres" id="paper"]
+[ext_resource type="Texture2D" path="res://art/city/bag.tres" id="bag"]
+[ext_resource type="Texture2D" path="res://art/city/circuit.tres" id="circuit"]
+[ext_resource type="Texture2D" path="res://art/city/core.tres" id="core"]
+[ext_resource type="Texture2D" path="res://art/slices/owl.tres" id="owl"]
+[ext_resource type="Texture2D" path="res://art/slices/stamp.tres" id="stamp"]
+
+[sub_resource type="StyleBoxFlat" id="brass"]
+bg_color = Color(0.0353, 0.1373, 0.1686, 1)
+border_color = Color(0.8745, 0.6784, 0.3725, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+shadow_size = 6
+shadow_color = Color(0.0314, 0.0588, 0.0824, 0.502)
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="button"]
+bg_color = Color(0.0353, 0.1373, 0.1686, 1)
+border_color = Color(0.8039, 0.6275, 0.3451, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="highlight"]
+bg_color = Color(0.1412, 0.3255, 0.3451, 1)
+border_color = Color(1, 0.8431, 0.5569, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="pushed"]
+bg_color = Color(0.4549, 0.1922, 0.1686, 1)
+border_color = Color(1, 0.8431, 0.5569, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="open"]
+bg_color = Color(0.0353, 0.1373, 0.1686, 1)
+border_color = Color(0.949, 0.7804, 0.4745, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+corner_radius_top_left = 23
+corner_radius_top_right = 23
+corner_radius_bottom_right = 23
+corner_radius_bottom_left = 23
+shadow_size = 7
+shadow_color = Color(0.0314, 0.0588, 0.0824, 0.502)
+shadow_offset = Vector2(0, 4)
+
+[sub_resource type="StyleBoxFlat" id="shut"]
+bg_color = Color(0.2627, 0.2824, 0.2902, 1)
+border_color = Color(0.8, 0.7608, 0.6667, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 23
+corner_radius_top_right = 23
+corner_radius_bottom_right = 23
+corner_radius_bottom_left = 23
+shadow_size = 6
+shadow_color = Color(0.0314, 0.0588, 0.0824, 0.502)
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="here"]
+bg_color = Color(0.651, 0.2039, 0.1373, 1)
+border_color = Color(1, 0.949, 0.8078, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+corner_radius_top_left = 23
+corner_radius_top_right = 23
+corner_radius_bottom_right = 23
+corner_radius_bottom_left = 23
+shadow_size = 8
+shadow_color = Color(0.0314, 0.0588, 0.0824, 0.502)
+shadow_offset = Vector2(0, 4)
+
+[sub_resource type="StyleBoxFlat" id="dot"]
+bg_color = Color(0.8588, 0.4118, 0.251, 1)
+border_color = Color(1, 0.949, 0.8078, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+corner_radius_top_left = 11
+corner_radius_top_right = 11
+corner_radius_bottom_right = 11
+corner_radius_bottom_left = 11
+shadow_size = 4
+shadow_color = Color(0.0314, 0.0588, 0.0824, 0.502)
+shadow_offset = Vector2(0, 2)
+
+[sub_resource type="StyleBoxFlat" id="card"]
+bg_color = Color(0.9765, 0.9294, 0.8, 1)
+border_color = Color(0.7451, 0.5922, 0.3647, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_size = 4
+shadow_color = Color(0.0314, 0.0588, 0.0824, 0.502)
+shadow_offset = Vector2(0, 2)
+
+[sub_resource type="StyleBoxFlat" id="focus"]
+bg_color = Color(1, 0.9647, 0.8706, 1)
+border_color = Color(0.6039, 0.3176, 0.1725, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_size = 4
+shadow_color = Color(0.0314, 0.0588, 0.0824, 0.502)
+shadow_offset = Vector2(0, 2)
+
+[sub_resource type="StyleBoxFlat" id="compare"]
+bg_color = Color(0.8824, 0.9098, 0.8, 1)
+border_color = Color(0.149, 0.4431, 0.4078, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_size = 4
+shadow_color = Color(0.0314, 0.0588, 0.0824, 0.502)
+shadow_offset = Vector2(0, 2)
+
+[sub_resource type="StyleBoxFlat" id="paper"]
+bg_color = Color(0.9843, 0.9373, 0.8118, 1)
+border_color = Color(0.6745, 0.4667, 0.2353, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 13
+corner_radius_top_right = 13
+corner_radius_bottom_right = 13
+corner_radius_bottom_left = 13
+
+[sub_resource type="StyleBoxFlat" id="liner"]
+bg_color = Color(0.8549, 0.7529, 0.5843, 1)
+border_color = Color(0.4392, 0.2784, 0.1804, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 13
+corner_radius_top_right = 13
+corner_radius_bottom_right = 13
+corner_radius_bottom_left = 13
+
+[sub_resource type="StyleBoxFlat" id="metal"]
+bg_color = Color(0.9176, 0.7255, 0.3529, 1)
+border_color = Color(0.5098, 0.3333, 0.1569, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+shadow_size = 5
+shadow_color = Color(0.0314, 0.0588, 0.0824, 0.502)
+shadow_offset = Vector2(0, 3)
+
+[node name="Book" type="CanvasLayer"]
+layer = 30
+script = ExtResource("book")
+illustrations = Array[Texture2D]([ExtResource("cap"), ExtResource("letter"), ExtResource("watch"), ExtResource("dust"), ExtResource("case"), ExtResource("mould"), ExtResource("flowers"), ExtResource("key"), ExtResource("type"), ExtResource("paper"), ExtResource("bag"), ExtResource("circuit"), ExtResource("core"), ExtResource("paper")])
+cutout = ExtResource("edge")
+ink = ExtResource("ink")
+
+[node name="Route" type="Control" parent="."]
+mouse_filter = 2
+offset_right = 1600
+offset_bottom = 900
+theme = ExtResource("font")
+
+[node name="City" type="TextureRect" parent="Route"]
+mouse_filter = 2
+offset_right = 1600
+offset_bottom = 900
+texture = ExtResource("railmap")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Stops" type="Control" parent="Route"]
+mouse_filter = 2
+offset_right = 1600
+offset_bottom = 790
+
+[node name="Post" type="Button" parent="Route/Stops"]
+offset_left = 1291
+offset_top = 642
+offset_right = 1515
+offset_bottom = 696
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("open")
+theme_override_styles/hover = SubResource("here")
+theme_override_styles/pressed = SubResource("here")
+theme_override_styles/disabled = SubResource("shut")
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.8745, 0.851, 0.7882, 1)
+text = "우체국 하역 골목"
+toggle_mode = true
+
+[node name="Stem" type="ColorRect" parent="Route/Stops/Post"]
+mouse_filter = 2
+offset_left = 109
+offset_top = 52
+offset_right = 115
+offset_bottom = 77
+color = Color(0.4078, 0.2667, 0.1333, 1)
+
+[node name="Glint" type="ColorRect" parent="Route/Stops/Post"]
+mouse_filter = 2
+offset_left = 111
+offset_top = 53
+offset_right = 113
+offset_bottom = 76
+color = Color(1, 0.8431, 0.5804, 1)
+
+[node name="Point" type="Panel" parent="Route/Stops/Post"]
+mouse_filter = 2
+offset_left = 101
+offset_top = 70
+offset_right = 123
+offset_bottom = 92
+theme_override_styles/panel = SubResource("dot")
+
+[node name="Station" type="Button" parent="Route/Stops"]
+offset_left = 721
+offset_top = 342
+offset_right = 945
+offset_bottom = 396
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("open")
+theme_override_styles/hover = SubResource("here")
+theme_override_styles/pressed = SubResource("here")
+theme_override_styles/disabled = SubResource("shut")
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.8745, 0.851, 0.7882, 1)
+text = "증기 전차 중앙역"
+toggle_mode = true
+
+[node name="Stem" type="ColorRect" parent="Route/Stops/Station"]
+mouse_filter = 2
+offset_left = 109
+offset_top = 52
+offset_right = 115
+offset_bottom = 77
+color = Color(0.4078, 0.2667, 0.1333, 1)
+
+[node name="Glint" type="ColorRect" parent="Route/Stops/Station"]
+mouse_filter = 2
+offset_left = 111
+offset_top = 53
+offset_right = 113
+offset_bottom = 76
+color = Color(1, 0.8431, 0.5804, 1)
+
+[node name="Point" type="Panel" parent="Route/Stops/Station"]
+mouse_filter = 2
+offset_left = 101
+offset_top = 70
+offset_right = 123
+offset_bottom = 92
+theme_override_styles/panel = SubResource("dot")
+
+[node name="Foundry" type="Button" parent="Route/Stops"]
+offset_left = 104
+offset_top = 585
+offset_right = 290
+offset_bottom = 639
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("open")
+theme_override_styles/hover = SubResource("here")
+theme_override_styles/pressed = SubResource("here")
+theme_override_styles/disabled = SubResource("shut")
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.8745, 0.851, 0.7882, 1)
+text = "구리 주조소"
+toggle_mode = true
+
+[node name="Stem" type="ColorRect" parent="Route/Stops/Foundry"]
+mouse_filter = 2
+offset_left = 90
+offset_top = 52
+offset_right = 96
+offset_bottom = 77
+color = Color(0.4078, 0.2667, 0.1333, 1)
+
+[node name="Glint" type="ColorRect" parent="Route/Stops/Foundry"]
+mouse_filter = 2
+offset_left = 92
+offset_top = 53
+offset_right = 94
+offset_bottom = 76
+color = Color(1, 0.8431, 0.5804, 1)
+
+[node name="Point" type="Panel" parent="Route/Stops/Foundry"]
+mouse_filter = 2
+offset_left = 82
+offset_top = 70
+offset_right = 104
+offset_bottom = 92
+theme_override_styles/panel = SubResource("dot")
+
+[node name="Glasshouse" type="Button" parent="Route/Stops"]
+offset_left = 161
+offset_top = 181
+offset_right = 333
+offset_bottom = 235
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("open")
+theme_override_styles/hover = SubResource("here")
+theme_override_styles/pressed = SubResource("here")
+theme_override_styles/disabled = SubResource("shut")
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.8745, 0.851, 0.7882, 1)
+text = "유리 온실"
+toggle_mode = true
+
+[node name="Stem" type="ColorRect" parent="Route/Stops/Glasshouse"]
+mouse_filter = 2
+offset_left = 83
+offset_top = 52
+offset_right = 89
+offset_bottom = 77
+color = Color(0.4078, 0.2667, 0.1333, 1)
+
+[node name="Glint" type="ColorRect" parent="Route/Stops/Glasshouse"]
+mouse_filter = 2
+offset_left = 85
+offset_top = 53
+offset_right = 87
+offset_bottom = 76
+color = Color(1, 0.8431, 0.5804, 1)
+
+[node name="Point" type="Panel" parent="Route/Stops/Glasshouse"]
+mouse_filter = 2
+offset_left = 75
+offset_top = 70
+offset_right = 97
+offset_bottom = 92
+theme_override_styles/panel = SubResource("dot")
+
+[node name="Press" type="Button" parent="Route/Stops"]
+offset_left = 1263
+offset_top = 352
+offset_right = 1447
+offset_bottom = 406
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("open")
+theme_override_styles/hover = SubResource("here")
+theme_override_styles/pressed = SubResource("here")
+theme_override_styles/disabled = SubResource("shut")
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.8745, 0.851, 0.7882, 1)
+text = "공중 인쇄소"
+toggle_mode = true
+
+[node name="Stem" type="ColorRect" parent="Route/Stops/Press"]
+mouse_filter = 2
+offset_left = 89
+offset_top = 52
+offset_right = 95
+offset_bottom = 77
+color = Color(0.4078, 0.2667, 0.1333, 1)
+
+[node name="Glint" type="ColorRect" parent="Route/Stops/Press"]
+mouse_filter = 2
+offset_left = 91
+offset_top = 53
+offset_right = 93
+offset_bottom = 76
+color = Color(1, 0.8431, 0.5804, 1)
+
+[node name="Point" type="Panel" parent="Route/Stops/Press"]
+mouse_filter = 2
+offset_left = 81
+offset_top = 70
+offset_right = 103
+offset_bottom = 92
+theme_override_styles/panel = SubResource("dot")
+
+[node name="Canal" type="Button" parent="Route/Stops"]
+offset_left = 753
+offset_top = 669
+offset_right = 927
+offset_bottom = 723
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("open")
+theme_override_styles/hover = SubResource("here")
+theme_override_styles/pressed = SubResource("here")
+theme_override_styles/disabled = SubResource("shut")
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.8745, 0.851, 0.7882, 1)
+text = "지하 수로"
+toggle_mode = true
+
+[node name="Stem" type="ColorRect" parent="Route/Stops/Canal"]
+mouse_filter = 2
+offset_left = 84
+offset_top = 52
+offset_right = 90
+offset_bottom = 77
+color = Color(0.4078, 0.2667, 0.1333, 1)
+
+[node name="Glint" type="ColorRect" parent="Route/Stops/Canal"]
+mouse_filter = 2
+offset_left = 86
+offset_top = 53
+offset_right = 88
+offset_bottom = 76
+color = Color(1, 0.8431, 0.5804, 1)
+
+[node name="Point" type="Panel" parent="Route/Stops/Canal"]
+mouse_filter = 2
+offset_left = 76
+offset_top = 70
+offset_right = 98
+offset_bottom = 92
+theme_override_styles/panel = SubResource("dot")
+
+[node name="Tower" type="Button" parent="Route/Stops"]
+offset_left = 809
+offset_top = 103
+offset_right = 997
+offset_bottom = 157
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("open")
+theme_override_styles/hover = SubResource("here")
+theme_override_styles/pressed = SubResource("here")
+theme_override_styles/disabled = SubResource("shut")
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.8745, 0.851, 0.7882, 1)
+text = "중앙 의회 탑"
+toggle_mode = true
+
+[node name="Stem" type="ColorRect" parent="Route/Stops/Tower"]
+mouse_filter = 2
+offset_left = 91
+offset_top = 52
+offset_right = 97
+offset_bottom = 77
+color = Color(0.4078, 0.2667, 0.1333, 1)
+
+[node name="Glint" type="ColorRect" parent="Route/Stops/Tower"]
+mouse_filter = 2
+offset_left = 93
+offset_top = 53
+offset_right = 95
+offset_bottom = 76
+color = Color(1, 0.8431, 0.5804, 1)
+
+[node name="Point" type="Panel" parent="Route/Stops/Tower"]
+mouse_filter = 2
+offset_left = 83
+offset_top = 70
+offset_right = 105
+offset_bottom = 92
+theme_override_styles/panel = SubResource("dot")
+
+[node name="Fold" type="Button" parent="Route"]
+offset_left = 1416
+offset_top = 25
+offset_right = 1566
+offset_bottom = 78
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("button")
+theme_override_styles/hover = SubResource("highlight")
+theme_override_styles/pressed = SubResource("pushed")
+theme_override_styles/disabled = SubResource("button")
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.8745, 0.851, 0.7882, 1)
+text = "M   접기"
+
+[node name="Strip" type="ColorRect" parent="Route"]
+mouse_filter = 2
+offset_top = 793
+offset_right = 1600
+offset_bottom = 900
+color = Color(0.0353, 0.1373, 0.1686, 0.9882)
+
+[node name="Gold" type="ColorRect" parent="Route"]
+mouse_filter = 2
+offset_top = 793
+offset_right = 1600
+offset_bottom = 796
+color = Color(0.949, 0.7804, 0.4745, 1)
+
+[node name="Title" type="Label" parent="Route"]
+mouse_filter = 2
+offset_left = 48
+offset_top = 808
+offset_right = 308
+offset_bottom = 848
+text = "전차 노선도"
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(1, 0.8431, 0.5569, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Keys" type="Label" parent="Route"]
+mouse_filter = 2
+offset_left = 48
+offset_top = 849
+offset_right = 428
+offset_bottom = 882
+text = "A / D  행선지 선택"
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Rule" type="ColorRect" parent="Route"]
+mouse_filter = 2
+offset_left = 294
+offset_top = 815
+offset_right = 296
+offset_bottom = 878
+color = Color(0.6824, 0.5647, 0.3686, 1)
+
+[node name="Origin" type="Label" parent="Route"]
+mouse_filter = 2
+offset_left = 340
+offset_top = 811
+offset_right = 1140
+offset_bottom = 843
+text = "현재  ·  증기 전차 중앙역"
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(1, 0.8431, 0.5569, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Target" type="Label" parent="Route"]
+mouse_filter = 2
+offset_left = 340
+offset_top = 841
+offset_right = 1168
+offset_bottom = 884
+text = "구리 주조소"
+theme_override_font_sizes/font_size = 29
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Limited" type="Label" parent="Route"]
+mouse_filter = 2
+offset_left = 687
+offset_top = 824
+offset_right = 1077
+offset_bottom = 871
+text = "회색 역은 아직 운행 전이야."
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(1, 0.8431, 0.5569, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ToPages" type="Button" parent="Route"]
+offset_left = 1113
+offset_top = 818
+offset_right = 1285
+offset_bottom = 877
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("button")
+theme_override_styles/hover = SubResource("highlight")
+theme_override_styles/pressed = SubResource("pushed")
+theme_override_styles/disabled = SubResource("button")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.8745, 0.851, 0.7882, 1)
+text = "Tab   수첩"
+
+[node name="Depart" type="Button" parent="Route"]
+offset_left = 1308
+offset_top = 818
+offset_right = 1557
+offset_bottom = 877
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("button")
+theme_override_styles/hover = SubResource("highlight")
+theme_override_styles/pressed = SubResource("pushed")
+theme_override_styles/disabled = SubResource("button")
+theme_override_font_sizes/font_size = 23
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.8745, 0.851, 0.7882, 1)
+text = "E   전차 타기"
+
+[node name="Notes" type="Control" parent="."]
+mouse_filter = 2
+offset_right = 1600
+offset_bottom = 900
+theme = ExtResource("font")
+visible = false
+
+[node name="Scrim" type="ColorRect" parent="Notes"]
+mouse_filter = 2
+offset_right = 1600
+offset_bottom = 900
+color = Color(0.0118, 0.1059, 0.1333, 0.7137)
+
+[node name="Cover" type="Panel" parent="Notes"]
+mouse_filter = 2
+offset_left = 65
+offset_top = 32
+offset_right = 1535
+offset_bottom = 869
+theme_override_styles/panel = SubResource("brass")
+
+[node name="Edges" type="Panel" parent="Notes"]
+mouse_filter = 2
+offset_left = 83
+offset_top = 49
+offset_right = 1517
+offset_bottom = 789
+theme_override_styles/panel = SubResource("liner")
+
+[node name="LeftPaper" type="Panel" parent="Notes"]
+mouse_filter = 2
+offset_left = 85
+offset_top = 47
+offset_right = 800
+offset_bottom = 781
+theme_override_styles/panel = SubResource("paper")
+
+[node name="RightPaper" type="Panel" parent="Notes"]
+mouse_filter = 2
+offset_left = 800
+offset_top = 47
+offset_right = 1515
+offset_bottom = 781
+theme_override_styles/panel = SubResource("paper")
+
+[node name="Spine" type="ColorRect" parent="Notes"]
+mouse_filter = 2
+offset_left = 794
+offset_top = 51
+offset_right = 806
+offset_bottom = 778
+color = Color(0.3961, 0.2588, 0.1373, 0.2)
+
+[node name="Ring0" type="Panel" parent="Notes"]
+mouse_filter = 2
+offset_left = 778
+offset_top = 111
+offset_right = 822
+offset_bottom = 125
+theme_override_styles/panel = SubResource("metal")
+
+[node name="Ring1" type="Panel" parent="Notes"]
+mouse_filter = 2
+offset_left = 778
+offset_top = 151
+offset_right = 822
+offset_bottom = 165
+theme_override_styles/panel = SubResource("metal")
+
+[node name="Ring2" type="Panel" parent="Notes"]
+mouse_filter = 2
+offset_left = 778
+offset_top = 367
+offset_right = 822
+offset_bottom = 381
+theme_override_styles/panel = SubResource("metal")
+
+[node name="Ring3" type="Panel" parent="Notes"]
+mouse_filter = 2
+offset_left = 778
+offset_top = 407
+offset_right = 822
+offset_bottom = 421
+theme_override_styles/panel = SubResource("metal")
+
+[node name="Ring4" type="Panel" parent="Notes"]
+mouse_filter = 2
+offset_left = 778
+offset_top = 626
+offset_right = 822
+offset_bottom = 640
+theme_override_styles/panel = SubResource("metal")
+
+[node name="Ring5" type="Panel" parent="Notes"]
+mouse_filter = 2
+offset_left = 778
+offset_top = 666
+offset_right = 822
+offset_bottom = 680
+theme_override_styles/panel = SubResource("metal")
+
+[node name="Case" type="Control" parent="Notes"]
+mouse_filter = 2
+offset_left = 132
+offset_top = 80
+offset_right = 752
+offset_bottom = 760
+
+[node name="Index" type="Label" parent="Notes/Case"]
+mouse_filter = 2
+offset_right = 420
+offset_bottom = 42
+text = "사건 수첩    /    02"
+theme_override_font_sizes/font_size = 25
+theme_override_colors/font_color = Color(0.5059, 0.2941, 0.1333, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Status" type="Label" parent="Notes/Case"]
+mouse_filter = 2
+offset_left = 405
+offset_right = 620
+offset_bottom = 42
+text = "조사 중"
+theme_override_font_sizes/font_size = 23
+theme_override_colors/font_color = Color(0.5843, 0.2118, 0.1686, 1)
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Line" type="ColorRect" parent="Notes/Case"]
+mouse_filter = 2
+offset_top = 53
+offset_right = 620
+offset_bottom = 55
+color = Color(0.7137, 0.5922, 0.4039, 1)
+
+[node name="Prev" type="Button" parent="Notes/Case"]
+offset_top = 80
+offset_right = 56
+offset_bottom = 137
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("button")
+theme_override_styles/hover = SubResource("highlight")
+theme_override_styles/pressed = SubResource("pushed")
+theme_override_styles/disabled = SubResource("button")
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.8745, 0.851, 0.7882, 1)
+text = "〈"
+
+[node name="Next" type="Button" parent="Notes/Case"]
+offset_left = 564
+offset_top = 80
+offset_right = 620
+offset_bottom = 137
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("button")
+theme_override_styles/hover = SubResource("highlight")
+theme_override_styles/pressed = SubResource("pushed")
+theme_override_styles/disabled = SubResource("button")
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.8745, 0.851, 0.7882, 1)
+text = "〉"
+
+[node name="Title" type="Label" parent="Notes/Case"]
+mouse_filter = 2
+offset_left = 60
+offset_top = 60
+offset_right = 560
+offset_bottom = 117
+text = "시간표에서 빠진 열 분"
+theme_override_font_sizes/font_size = 32
+theme_override_colors/font_color = Color(0.0941, 0.1882, 0.2039, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Place" type="Label" parent="Notes/Case"]
+mouse_filter = 2
+offset_left = 61
+offset_top = 118
+offset_right = 559
+offset_bottom = 152
+text = "증기 전차 중앙역   /   역장 마르코"
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.5059, 0.2941, 0.1333, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="First" type="Button" parent="Notes/Case"]
+offset_top = 176
+offset_right = 620
+offset_bottom = 321
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("card")
+theme_override_styles/hover = SubResource("focus")
+theme_override_styles/pressed = SubResource("compare")
+theme_override_styles/disabled = SubResource("card")
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.8745, 0.851, 0.7882, 1)
+text = ""
+toggle_mode = true
+
+[node name="Object" type="TextureRect" parent="Notes/Case/First"]
+mouse_filter = 2
+offset_left = 13
+offset_top = 13
+offset_right = 133
+offset_bottom = 132
+texture = ExtResource("watch")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("ink")
+
+[node name="Unknown" type="Label" parent="Notes/Case/First"]
+mouse_filter = 2
+offset_left = 13
+offset_top = 13
+offset_right = 133
+offset_bottom = 132
+visible = false
+text = "?"
+theme_override_font_sizes/font_size = 54
+theme_override_colors/font_color = Color(0.7255, 0.6078, 0.4118, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Heading" type="Label" parent="Notes/Case/First"]
+mouse_filter = 2
+offset_left = 150
+offset_top = 12
+offset_right = 519
+offset_bottom = 56
+text = "멎은 회중시계"
+theme_override_font_sizes/font_size = 25
+theme_override_colors/font_color = Color(0.0941, 0.1882, 0.2039, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Mark" type="Label" parent="Notes/Case/First"]
+mouse_filter = 2
+offset_left = 502
+offset_top = 12
+offset_right = 595
+offset_bottom = 56
+text = "선택"
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.5843, 0.2118, 0.1686, 1)
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Note" type="Label" parent="Notes/Case/First"]
+mouse_filter = 2
+offset_left = 150
+offset_top = 54
+offset_right = 598
+offset_bottom = 133
+text = "시계는 10시 20분에 멎었어. 출발 시각인 10시 30분보다 열 분 빠르네."
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.0941, 0.1882, 0.2039, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Second" type="Button" parent="Notes/Case"]
+offset_top = 337
+offset_right = 620
+offset_bottom = 482
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("card")
+theme_override_styles/hover = SubResource("focus")
+theme_override_styles/pressed = SubResource("compare")
+theme_override_styles/disabled = SubResource("card")
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.8745, 0.851, 0.7882, 1)
+text = ""
+toggle_mode = true
+
+[node name="Object" type="TextureRect" parent="Notes/Case/Second"]
+mouse_filter = 2
+offset_left = 13
+offset_top = 13
+offset_right = 133
+offset_bottom = 132
+texture = ExtResource("dust")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("ink")
+
+[node name="Unknown" type="Label" parent="Notes/Case/Second"]
+mouse_filter = 2
+offset_left = 13
+offset_top = 13
+offset_right = 133
+offset_bottom = 132
+visible = false
+text = "?"
+theme_override_font_sizes/font_size = 54
+theme_override_colors/font_color = Color(0.7255, 0.6078, 0.4118, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Heading" type="Label" parent="Notes/Case/Second"]
+mouse_filter = 2
+offset_left = 150
+offset_top = 12
+offset_right = 519
+offset_bottom = 56
+text = "급제동 쇳가루"
+theme_override_font_sizes/font_size = 25
+theme_override_colors/font_color = Color(0.0941, 0.1882, 0.2039, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Mark" type="Label" parent="Notes/Case/Second"]
+mouse_filter = 2
+offset_left = 502
+offset_top = 12
+offset_right = 595
+offset_bottom = 56
+text = "선택"
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.5843, 0.2118, 0.1686, 1)
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Note" type="Label" parent="Notes/Case/Second"]
+mouse_filter = 2
+offset_left = 150
+offset_top = 54
+offset_right = 598
+offset_bottom = 133
+text = "급제동으로 생긴 쇳가루가 2번 선로에만 쌓여 있어."
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.0941, 0.1882, 0.2039, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Break" type="ColorRect" parent="Notes/Case"]
+mouse_filter = 2
+offset_top = 512
+offset_right = 620
+offset_bottom = 514
+color = Color(0.7137, 0.5922, 0.4039, 1)
+
+[node name="Deduction" type="Label" parent="Notes/Case"]
+mouse_filter = 2
+offset_top = 526
+offset_right = 610
+offset_bottom = 569
+text = "단서 조합"
+theme_override_font_sizes/font_size = 23
+theme_override_colors/font_color = Color(0.5843, 0.2118, 0.1686, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Connection" type="Label" parent="Notes/Case"]
+mouse_filter = 2
+offset_top = 562
+offset_right = 622
+offset_bottom = 648
+text = "열차가 2번 선로에서 10시 20분부터 30분까지 짐을 내렸어."
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.0941, 0.1882, 0.2039, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Record" type="Control" parent="Notes"]
+mouse_filter = 2
+offset_left = 850
+offset_top = 80
+offset_right = 1465
+offset_bottom = 760
+
+[node name="Heading" type="Label" parent="Notes/Record"]
+mouse_filter = 2
+offset_right = 220
+offset_bottom = 42
+text = "지금 할 일"
+theme_override_font_sizes/font_size = 25
+theme_override_colors/font_color = Color(0.5843, 0.2118, 0.1686, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Stamp" type="TextureRect" parent="Notes/Record"]
+mouse_filter = 2
+offset_left = 259
+offset_top = -2
+offset_right = 310
+offset_bottom = 49
+texture = ExtResource("stamp")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("edge")
+
+[node name="Stamps" type="Label" parent="Notes/Record"]
+mouse_filter = 2
+offset_left = 312
+offset_right = 459
+offset_bottom = 42
+text = "우표  12"
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.5059, 0.2941, 0.1333, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Xp" type="Label" parent="Notes/Record"]
+mouse_filter = 2
+offset_left = 444
+offset_right = 615
+offset_bottom = 42
+text = "XP  120"
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.5059, 0.2941, 0.1333, 1)
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Line" type="ColorRect" parent="Notes/Record"]
+mouse_filter = 2
+offset_top = 53
+offset_right = 615
+offset_bottom = 55
+color = Color(0.7137, 0.5922, 0.4039, 1)
+
+[node name="Goal" type="Label" parent="Notes/Record"]
+mouse_filter = 2
+offset_top = 64
+offset_right = 615
+offset_bottom = 173
+text = "열차가 머문 시간을 확인하자."
+theme_override_font_sizes/font_size = 23
+theme_override_colors/font_color = Color(0.0941, 0.1882, 0.2039, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="SecondLine" type="ColorRect" parent="Notes/Record"]
+mouse_filter = 2
+offset_top = 188
+offset_right = 615
+offset_bottom = 190
+color = Color(0.7137, 0.5922, 0.4039, 1)
+
+[node name="Collected" type="Label" parent="Notes/Record"]
+mouse_filter = 2
+offset_top = 202
+offset_right = 280
+offset_bottom = 247
+text = "수집 기록"
+theme_override_font_sizes/font_size = 25
+theme_override_colors/font_color = Color(0.5843, 0.2118, 0.1686, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Total" type="Label" parent="Notes/Record"]
+mouse_filter = 2
+offset_left = 240
+offset_top = 202
+offset_right = 615
+offset_bottom = 247
+text = "수집  0 / 15    ·    해결  1 / 7"
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.5059, 0.2941, 0.1333, 1)
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Current" type="Label" parent="Notes/Record"]
+mouse_filter = 2
+offset_top = 252
+offset_right = 615
+offset_bottom = 330
+text = "설계자 일지   ·   검열 상자"
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.0941, 0.1882, 0.2039, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Achievements" type="Label" parent="Notes/Record"]
+mouse_filter = 2
+offset_top = 335
+offset_right = 70
+offset_bottom = 410
+text = "업적"
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.5059, 0.2941, 0.1333, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Medals" type="Label" parent="Notes/Record"]
+mouse_filter = 2
+offset_left = 73
+offset_top = 335
+offset_right = 615
+offset_bottom = 410
+text = "하역 골목 사건 해결"
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.5059, 0.2941, 0.1333, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="ThirdLine" type="ColorRect" parent="Notes/Record"]
+mouse_filter = 2
+offset_top = 427
+offset_right = 615
+offset_bottom = 429
+color = Color(0.7137, 0.5922, 0.4039, 1)
+
+[node name="Companion" type="TextureRect" parent="Notes/Record"]
+mouse_filter = 2
+offset_left = 510
+offset_top = 434
+offset_right = 611
+offset_bottom = 545
+texture = ExtResource("owl")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("edge")
+
+[node name="Controls" type="Label" parent="Notes/Record"]
+mouse_filter = 2
+offset_top = 439
+offset_right = 478
+offset_bottom = 481
+text = "조작"
+theme_override_font_sizes/font_size = 25
+theme_override_colors/font_color = Color(0.5843, 0.2118, 0.1686, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Move" type="Label" parent="Notes/Record"]
+mouse_filter = 2
+offset_top = 492
+offset_right = 527
+offset_bottom = 526
+text = "A / D   이동      S   앉기      Space   점프"
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.0941, 0.1882, 0.2039, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Action" type="Label" parent="Notes/Record"]
+mouse_filter = 2
+offset_top = 530
+offset_right = 615
+offset_bottom = 564
+text = "Shift   달리기      E   조사      M   노선도"
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.0941, 0.1882, 0.2039, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Tools" type="Label" parent="Notes/Record"]
+mouse_filter = 2
+offset_top = 568
+offset_right = 615
+offset_bottom = 653
+text = "Q   열감      R   잔상      F   와이어      X   검열 역전"
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.0941, 0.1882, 0.2039, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Help" type="Label" parent="Notes"]
+mouse_filter = 2
+offset_left = 119
+offset_top = 793
+offset_right = 1074
+offset_bottom = 859
+text = "A / D  사건 넘기기     W / S  단서 선택     E  맞춰 보기"
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="ToRoute" type="Button" parent="Notes"]
+offset_left = 1096
+offset_top = 799
+offset_right = 1273
+offset_bottom = 851
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("button")
+theme_override_styles/hover = SubResource("highlight")
+theme_override_styles/pressed = SubResource("pushed")
+theme_override_styles/disabled = SubResource("button")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.8745, 0.851, 0.7882, 1)
+text = "M   노선도"
+
+[node name="Fold" type="Button" parent="Notes"]
+offset_left = 1292
+offset_top = 799
+offset_right = 1479
+offset_bottom = 851
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("button")
+theme_override_styles/hover = SubResource("highlight")
+theme_override_styles/pressed = SubResource("pushed")
+theme_override_styles/disabled = SubResource("button")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.8745, 0.851, 0.7882, 1)
+text = "Tab   접기"

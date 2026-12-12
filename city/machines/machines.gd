@@ -1,0 +1,288 @@
+extends CanvasLayer
+## 플레이어 입력은 상위 장면에서 handle_key로만 전달받는다.
+signal finished(id: String, success: bool)
+signal sound(id: StringName)
+
+const GOLD_FRACTION := 0.2
+const Brass := Color(1, 0.843, 0.526)
+const Mint := Color(0.48, 0.943, 0.828)
+const Muted := Color(0.64, 0.768, 0.755)
+const Red := Color(1, 0.586, 0.455)
+const Dim := Color(0.52, 0.63, 0.62)
+const Icons := {
+    "쇠판 붙인 모자": preload("res://art/slices/cap.tres"),
+    "원본 호외": preload("res://art/city/paper.tres"),
+    "기억 회로": preload("res://art/city/circuit.tres")
+}
+
+@export_group("인쇄소")
+@export var false_words := PackedStringArray(["수취인", "사고사", "역에서 승차"])
+@export_group("검열 역전")
+@export_range(1.5, 6.0, 0.1) var sweep_duration := 3.0
+@export_range(0.1, 1.5, 0.01) var success_duration := 0.46
+
+@onready var console := $Console
+@onready var feedback := $Console/Feedback
+@onready var programs := $Programs
+@onready var _partner_rest: Vector2 = $Console/Partner.position
+@onready var _press_rest: float = $Console/Press/Selected.position.y
+@onready var _weights := [$Console/Scale/Weight0, $Console/Scale/Weight1, $Console/Scale/Weight2]
+@onready var _loops := [$Console/Scale/Loop0, $Console/Scale/Loop1, $Console/Scale/Loop2]
+var _weight_y: Array[float]
+var _loop_y: Array[float]
+
+var _device := ""
+var _cursor := 0
+var _row: Node
+var _busy := false
+var _sweep := 0.0
+var _golden := false
+var _last_gold := false
+var _animation: Tween
+var _ending: Tween
+
+
+func _ready() -> void:
+    for i in _weights.size():
+        _weight_y.append(_weights[i].position.y)
+        _loop_y.append(_loops[i].position.y)
+    hide()
+    set_process(false)
+
+
+func open_device(id: String, initial: int = 0) -> void:
+    var display := ""
+    match id:
+        "board": display = "Board"
+        "rail": display = "Rail"
+        "scale": display = "Scale"
+        "type0", "type1", "type2": display = "Press"
+        "lens0", "lens1", "lens2": display = "Lens"
+        "reverse": display = "Reverse"
+        _:
+            push_warning("Unknown mechanism: " + id)
+            finished.emit(id, false)
+            return
+    if _ending:
+        _ending.kill()
+    _device = id
+    _busy = false
+    _sweep = 0.0
+    _golden = false
+    for section in ["Board", "Rail", "Scale", "Press", "Lens", "Reverse"]:
+        console.get_node(section).visible = display == section
+    show()
+    _load_row(id, initial)
+    set_process(id == "reverse")
+
+
+func _load_row(id: String, initial: int) -> void:
+    _row = programs.get_node(id)
+    _cursor = clampi(initial, 0, maxi(0, _row.options.size() - 1))
+    $Console/Section.text = _row.section
+    $Console/Heading.text = _row.heading
+    $Console/Question.text = _row.question
+    $Console/Keys.text = _row.controls + "        Esc   돌아가기"
+    _message(_row.clue, Mint)
+    _redraw(false)
+
+
+func handle_key(event: InputEventKey) -> void:
+    if not visible or _busy or event.is_echo() or not event.pressed:
+        return
+    var key := event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode
+    if key == KEY_ESCAPE:
+        _close(false)
+        return
+    if _device == "reverse":
+        if key == KEY_X:
+            _submit(_golden)
+        return
+    match key:
+        KEY_A, KEY_LEFT, KEY_D, KEY_RIGHT:
+            var step := -1 if key == KEY_A or key == KEY_LEFT else 1
+            _cursor = wrapi(_cursor + step, 0, _row.options.size())
+            _redraw(true)
+            sound.emit(&"select")
+        KEY_E, KEY_ENTER:
+            _submit(_cursor == _row.answer)
+
+
+func _message(text: String, color: Color) -> void:
+    feedback.text = text
+    feedback.add_theme_color_override("font_color", color)
+
+
+func _submit(correct: bool) -> void:
+    if not correct:
+        _message(_row.correction, Red)
+        sound.emit(&"error")
+        if _device == "scale":
+            _redraw(false)
+            _next_animation()
+            var lean := 0.105 if _row.name == &"load" else -0.105
+            _animation.tween_property($Console/Scale/Balance, "rotation", lean, 0.1)
+            var rest := -0.065 if _row.name == &"load" else 0.0
+            _animation.tween_property($Console/Scale/Balance, "rotation", rest, 0.32)
+            var tap: Vector2 = $Console/Scale.position + $Console/Scale/Hook.position - Vector2(80, 6)
+            _animation.parallel().tween_property($Console/Partner, "position", tap, 0.3).set_trans(Tween.TRANS_QUAD)
+            _animation.tween_property($Console/Partner, "position", _partner_rest, 0.35)
+        elif _device.begins_with("type"):
+            _next_animation()
+            var slug := $Console/Press/Selected
+            slug.modulate = Red
+            _animation.tween_property(slug, "position:y", _press_rest - 19, 0.09)
+            _animation.tween_property(slug, "position:y", _press_rest, 0.28).set_trans(Tween.TRANS_BOUNCE)
+        return
+    if _device == "scale" and _row.name == &"scale":
+        _load_row("load", 0)
+        sound.emit(&"reveal")
+        return
+    _busy = true
+    set_process(false)
+    _message(_row.result, Mint)
+    $Console/Keys.text = "기록 복원"
+    if _device == "scale":
+        $Console/Scale/Pan1/Value.text = "납  8 kg"
+        $Console/Scale/Balance.rotation = 0.0
+        $Console/Scale/Log.text = "균형 확인"
+    elif _device.begins_with("type"):
+        var headlines := ["배달부  사고사", "배달부  생존", "배달부 생존,  수로로 탈출"]
+        $Console/Press/Sheet/Facsimile.text = headlines[int(_device.right(1))]
+        $Console/Press/Selected.modulate = Mint
+    elif _device == "reverse":
+        $Console/Reverse/Window.text = "반사 성공"
+        $Console/Reverse/Beat.text = "검열 해제"
+    sound.emit(&"success")
+    _ending = create_tween()
+    if _device == "reverse":
+        _ending.tween_property($Console/Reverse/Seal, "rotation", TAU, success_duration)
+        _ending.parallel().tween_property($Console/Reverse/Seal, "scale", Vector2.ZERO, success_duration)
+    elif _device.begins_with("lens"):
+        var evidence: TextureRect = get_node("Console/Lens/Socket%d/Item" % _cursor)
+        var image_copy := $Console/Lens/Evidence
+        image_copy.texture = evidence.texture
+        image_copy.global_position = evidence.global_position
+        evidence.hide()
+        image_copy.show()
+        image_copy.scale = Vector2.ONE
+        var center: Vector2 = $Console/Lens/Light.get_rect().get_center()
+        _ending.tween_property(image_copy, "position", center, success_duration).set_trans(Tween.TRANS_QUAD)
+        _ending.parallel().tween_property(image_copy, "scale", Vector2.ZERO, success_duration)
+    else:
+        _ending.tween_interval(success_duration)
+    _ending.tween_callback(_close.bind(true))
+
+
+func _close(success: bool) -> void:
+    var id := _device
+    _device = ""
+    _busy = false
+    if _animation:
+        _animation.kill()
+    hide()
+    set_process(false)
+    finished.emit(id, success)
+
+
+func _next_animation() -> void:
+    if _animation:
+        _animation.kill()
+    _animation = create_tween()
+
+
+func _redraw(tween: bool) -> void:
+    if _animation:
+        _animation.kill()
+    $Console/Partner.position = _partner_rest
+    match _device:
+        "board":
+            var arrival := $Console/Board/Arrival/Value
+            arrival.text = _row.options[_cursor]
+            var delta_minutes := 20 - _cursor * 5
+            $Console/Board/Elapsed.text = ("정차 시간     %d분" % delta_minutes if delta_minutes >= 0
+                    else "도착이 출발보다 늦어!")
+            arrival.scale.y = 1
+            if tween:
+                _next_animation()
+                _animation.tween_property(arrival, "scale:y", 1.0, 0.15).from(0.15)
+        "rail":
+            $Console/Rail/RailNo.text = _row.options[_cursor] + " 선로"
+            for i in 3:
+                var selected := i == _cursor
+                get_node("Console/Rail/Track%d" % i).default_color = Mint if selected else Color(0.275, 0.38, 0.373)
+                get_node("Console/Rail/Mark%d" % i).add_theme_color_override("font_color", Mint if selected else Muted)
+            var stop: Panel = get_node("Console/Rail/Stop%d" % _cursor)
+            var y: float = stop.get_rect().get_center().y - $Console/Rail/Train.size.y / 2.0
+            var angle := (_cursor - 1) * 0.18
+            if tween:
+                _next_animation()
+                _animation.tween_property($Console/Rail/Train, "position:y", y, 0.18).set_trans(Tween.TRANS_SINE)
+                _animation.parallel().tween_property($Console/Rail/Switch, "rotation", angle, 0.1)
+            else:
+                $Console/Rail/Train.position.y = y
+                $Console/Rail/Switch.rotation = angle
+        "scale":
+            var loaded := _row.name == &"load"
+            $Console/Scale/Pan0/Value.text = "추  8 kg" if loaded else "왼쪽"
+            $Console/Scale/Pan1/Value.text = "오른쪽"
+            $Console/Scale/Log.text = "오른쪽에 올릴 물건" if loaded else "왼쪽에 올릴 표준추"
+            $Console/Scale/Balance.rotation = -0.065 if loaded else 0.0
+            for i in 3:
+                var weight: Panel = _weights[i]
+                weight.get_node("Mass").text = _row.options[i]
+                weight.modulate = Color.WHITE if i == _cursor else Dim
+                var lift := 7.0 if i == _cursor else 0.0
+                weight.position.y = _weight_y[i] - lift
+                _loops[i].position.y = _loop_y[i] - lift
+            var target: float = _weights[_cursor].get_rect().get_center().x
+            if tween:
+                _next_animation()
+                _animation.tween_property($Console/Scale/Hook, "position:x", target, 0.15).set_trans(Tween.TRANS_SINE)
+            else:
+                $Console/Scale/Hook.position.x = target
+        "type0", "type1", "type2":
+            var index := int(_device.right(1))
+            var source: String = false_words[index]
+            $Console/Press/Sheet/Facsimile.text = ["[             ]  사고사", "배달부  [             ]", "배달부 생존,  [             ]"][index]
+            $Console/Press/Chute/Wrong.text = source
+            $Console/Press/Selected/Value.text = _row.options[_cursor]
+            $Console/Press/Selected.modulate = Color.WHITE
+            $Console/Press/Selected.position.y = _press_rest
+            if tween:
+                _next_animation()
+                _animation.tween_property($Console/Press/Selected, "position:y", _press_rest, 0.18).from(_press_rest - 16)
+        "lens0", "lens1", "lens2":
+            $Console/Lens/Evidence.hide()
+            $Console/Lens/Light.modulate.a = 0.41
+            for i in 3:
+                var socket := get_node("Console/Lens/Socket%d" % i)
+                var evidence: String = _row.options[i]
+                socket.get_node("Name").text = evidence
+                socket.get_node("Item").texture = Icons.get(evidence)
+                socket.get_node("Item").show()
+                socket.modulate = Color.WHITE if _cursor == i else Dim
+                socket.scale = Vector2.ONE * (1.1 if _cursor == i else 0.9)
+            if tween:
+                _next_animation()
+                _animation.tween_property($Console/Lens/Light, "modulate:a", 0.41, 0.27).from(0.96)
+        "reverse":
+            $Console/Reverse/Seal.rotation = -0.2
+            $Console/Reverse/Seal.scale = Vector2.ONE * 0.42
+            _last_gold = true
+            _process(0.0)
+
+
+func _process(delta: float) -> void:
+    _sweep = fmod(_sweep + delta, sweep_duration * 2)
+    var progress := pingpong(_sweep, sweep_duration) / sweep_duration
+    var angle := (progress - 0.5) * deg_to_rad(144)
+    _golden = absf(progress - 0.5) <= GOLD_FRACTION * 0.5
+    $Console/Reverse/Axis/Needle.rotation = angle
+    if _last_gold == _golden:
+        return
+    _last_gold = _golden
+    $Console/Reverse/Axis/Flash.visible = _golden
+    $Console/Reverse/Window.text = "X    지금!" if _golden else "기다려…"
+    $Console/Reverse/Window.add_theme_color_override("font_color", Brass if _golden else Muted)
+    $Console/Reverse/Beat.text = "검열 역전" if _golden else "바늘을 봐!"

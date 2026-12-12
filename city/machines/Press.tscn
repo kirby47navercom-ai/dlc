@@ -1,0 +1,223 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://interface/lettering.tres" id="theme"]
+[ext_resource type="Material" path="res://art/cutout.tres" id="trim"]
+[ext_resource type="Texture2D" path="res://art/city/type.tres" id="type"]
+[ext_resource type="Texture2D" path="res://art/city/press.tres" id="press"]
+
+[sub_resource type="StyleBoxFlat" id="paper"]
+bg_color = Color(0.996, 0.928, 0.757, 1)
+border_color = Color(0.565,0.39,0.19, 1)
+border_width_left = 3
+border_width_right = 3
+border_width_top = 3
+border_width_bottom = 3
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+shadow_color = Color(0.004, 0.007, 0.012, 0.35)
+shadow_size = 5
+shadow_offset = Vector2(0, 2.5)
+
+[sub_resource type="StyleBoxFlat" id="slug"]
+bg_color = Color(0.12,0.26,0.29, 1)
+border_color = Color(0.956, 0.74, 0.386, 1)
+border_width_left = 3
+border_width_right = 3
+border_width_top = 3
+border_width_bottom = 3
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_color = Color(0.004, 0.007, 0.012, 0.35)
+shadow_size = 6
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="socket"]
+bg_color = Color(0.02,0.063,0.08, 1)
+border_color = Color(0.565,0.39,0.19, 1)
+border_width_left = 2
+border_width_right = 2
+border_width_top = 2
+border_width_bottom = 2
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_color = Color(0.004, 0.007, 0.012, 0.35)
+shadow_size = 0
+shadow_offset = Vector2(0, 0)
+
+[node name="Press" type="Control"]
+offset_left = 0
+offset_top = 0
+offset_right = 1020
+offset_bottom = 320
+mouse_filter = 2
+theme = ExtResource("theme")
+
+[node name="Roller" type="TextureRect" parent="."]
+offset_left = 22
+offset_top = 43
+offset_right = 284
+offset_bottom = 268
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("press")
+material = ExtResource("trim")
+
+[node name="Sheet" type="Panel" parent="."]
+offset_left = 299
+offset_top = 26
+offset_right = 985
+offset_bottom = 140
+mouse_filter = 2
+theme_override_styles/panel = SubResource("paper")
+
+[node name="RuleA" type="ColorRect" parent="Sheet"]
+offset_left = 20
+offset_top = 16
+offset_right = 666
+offset_bottom = 18
+mouse_filter = 2
+color = Color(0.10, 0.116, 0.112, 1)
+
+[node name="RuleB" type="ColorRect" parent="Sheet"]
+offset_left = 20
+offset_top = 96
+offset_right = 666
+offset_bottom = 98
+mouse_filter = 2
+color = Color(0.10, 0.116, 0.112, 1)
+
+[node name="Extra" type="Label" parent="Sheet"]
+offset_left = 14
+offset_top = 23
+offset_right = 130
+offset_bottom = 90
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.74, 0.208, 0.147, 1)
+theme_override_font_sizes/font_size = 37
+text = "호외"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Hairline" type="ColorRect" parent="Sheet"]
+offset_left = 124
+offset_top = 24
+offset_right = 126
+offset_bottom = 92
+mouse_filter = 2
+color = Color(0.10, 0.116, 0.112, 1)
+
+[node name="Facsimile" type="Label" parent="Sheet"]
+offset_left = 138
+offset_top = 21
+offset_right = 674
+offset_bottom = 90
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.10, 0.116, 0.112, 1)
+theme_override_font_sizes/font_size = 32
+text = "배달부 사고사"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Chute" type="Panel" parent="."]
+offset_left = 299
+offset_top = 180
+offset_right = 985
+offset_bottom = 294
+mouse_filter = 2
+theme_override_styles/panel = SubResource("socket")
+
+[node name="Seal" type="TextureRect" parent="."]
+offset_left = 320
+offset_top = 164
+offset_right = 393
+offset_bottom = 269
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("type")
+material = ExtResource("trim")
+rotation = -0.18
+
+[node name="Wrong" type="Label" parent="Chute"]
+offset_left = 31
+offset_top = 25
+offset_right = 243
+offset_bottom = 89
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.586, 0.455, 1)
+theme_override_font_sizes/font_size = 27
+text = "사고사"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Cross" type="ColorRect" parent="Chute"]
+offset_left = 66
+offset_top = 56
+offset_right = 208
+offset_bottom = 59
+mouse_filter = 2
+color = Color(1, 0.586, 0.455, 1)
+
+[node name="Into" type="Label" parent="Chute"]
+offset_left = 226
+offset_top = 15
+offset_right = 290
+offset_bottom = 99
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.64,0.768,0.755, 1)
+theme_override_font_sizes/font_size = 33
+text = "→"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Selected" type="Panel" parent="."]
+offset_left = 657
+offset_top = 194
+offset_right = 898
+offset_bottom = 280
+mouse_filter = 2
+theme_override_styles/panel = SubResource("slug")
+pivot_offset = Vector2(120,43)
+
+[node name="Value" type="Label" parent="Selected"]
+offset_left = 0
+offset_top = 0
+offset_right = 241
+offset_bottom = 86
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.843, 0.526, 1)
+theme_override_font_sizes/font_size = 30
+text = "생존"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Left" type="Label" parent="."]
+offset_left = 600
+offset_top = 183
+offset_right = 657
+offset_bottom = 281
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.843, 0.526, 1)
+theme_override_font_sizes/font_size = 49
+text = "‹"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Right" type="Label" parent="."]
+offset_left = 898
+offset_top = 183
+offset_right = 955
+offset_bottom = 281
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.843, 0.526, 1)
+theme_override_font_sizes/font_size = 49
+text = "›"
+horizontal_alignment = 1
+vertical_alignment = 1

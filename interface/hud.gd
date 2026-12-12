@@ -61,7 +61,9 @@ func nearby(line: String, anchor: Vector2) -> void:
             clampf(anchor.y - 49, 128, 698)).round()
 
 
-func say(text: String) -> void:
+func say(text: String, elevated := false) -> void:
+    # Keep smaller SD actors visible during ground-level conversations.
+    talk.position.y = 669 if elevated else 214
     clear()
     _lines = text.split("\n", false)
     advance()

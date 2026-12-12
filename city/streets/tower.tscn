@@ -1,0 +1,452 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://art/cutout.tres" id="cut"]
+[ext_resource type="Material" path="res://art/city/ink.tres" id="ink"]
+[ext_resource type="Texture2D" path="res://art/city/view6.png" id="sky"]
+[ext_resource type="Script" path="res://scenes/sky.gd" id="sky_motion"]
+[ext_resource type="Texture2D" path="res://art/quay.png" id="deck"]
+[ext_resource type="Texture2D" path="res://art/city/lamp.tres" id="lamp"]
+[ext_resource type="Texture2D" path="res://art/city/shrub.tres" id="shrub"]
+[ext_resource type="Texture2D" path="res://art/city/station.tres" id="station"]
+[ext_resource type="Script" path="res://city/spot.gd" id="spot"]
+[ext_resource type="Texture2D" path="res://art/shadow.tres" id="shadow"]
+[ext_resource type="Texture2D" path="res://art/city/sign.tres" id="sign"]
+[ext_resource type="Texture2D" path="res://art/shine.tres" id="shine"]
+[ext_resource type="Texture2D" path="res://art/city/person6.tres" id="person6"]
+[ext_resource type="Texture2D" path="res://art/city/gesture6.tres" id="gesture6"]
+[ext_resource type="Texture2D" path="res://art/city/core.tres" id="core"]
+[ext_resource type="Texture2D" path="res://art/slices/letter.tres" id="letter"]
+[ext_resource type="Texture2D" path="res://art/city/solar.tres" id="solar"]
+[ext_resource type="Texture2D" path="res://art/slices/ledge.tres" id="ledge"]
+[ext_resource type="Texture2D" path="res://art/city/valve.tres" id="valve"]
+[ext_resource type="Texture2D" path="res://art/city/seat.tres" id="seat"]
+[ext_resource type="Texture2D" path="res://art/city/lift.tres" id="lift"]
+
+[sub_resource type="WorldBoundaryShape2D" id="Ground"]
+normal = Vector2(0, -1)
+
+[sub_resource type="WorldBoundaryShape2D" id="West"]
+normal = Vector2(1, 0)
+
+[sub_resource type="WorldBoundaryShape2D" id="East"]
+normal = Vector2(-1, 0)
+
+[sub_resource type="RectangleShape2D" id="HookLanding"]
+size = Vector2(326, 18)
+
+[node name="Tower" type="Node2D" ]
+
+[node name="Vista" type="Sprite2D" parent="." ]
+position = Vector2(-5, -16)
+scale = Vector2(1.26, 1.26)
+centered = false
+texture = ExtResource("sky")
+script = ExtResource("sky_motion")
+depth = 0.198
+
+[node name="Daylight" type="ColorRect" parent="." ]
+offset_right = 6450.0
+offset_bottom = 930.0
+mouse_filter = 2
+color = Color(1,0.968,0.89,0.19)
+
+[node name="Quay" type="Node2D" parent="." ]
+
+[node name="Span0" type="Sprite2D" parent="Quay" ]
+position = Vector2(-1, 377)
+scale = Vector2(0.738, 0.737)
+centered = false
+material = ExtResource("cut")
+texture = ExtResource("deck")
+
+[node name="Span1" type="Sprite2D" parent="Quay" ]
+position = Vector2(1599, 377)
+scale = Vector2(0.738, 0.737)
+centered = false
+material = ExtResource("cut")
+texture = ExtResource("deck")
+
+[node name="Span2" type="Sprite2D" parent="Quay" ]
+position = Vector2(3199, 377)
+scale = Vector2(0.738, 0.737)
+centered = false
+material = ExtResource("cut")
+texture = ExtResource("deck")
+
+[node name="Span3" type="Sprite2D" parent="Quay" ]
+position = Vector2(4799, 377)
+scale = Vector2(0.738, 0.737)
+centered = false
+material = ExtResource("cut")
+texture = ExtResource("deck")
+
+[node name="Spawn" type="Marker2D" parent="." ]
+position = Vector2(550, 772)
+
+[node name="Street" type="StaticBody2D" parent="." ]
+
+[node name="Ground" type="CollisionShape2D" parent="Street" ]
+position = Vector2(0, 772)
+shape = SubResource("Ground")
+
+[node name="West" type="CollisionShape2D" parent="Street" ]
+position = Vector2(65, 0)
+shape = SubResource("West")
+
+[node name="East" type="CollisionShape2D" parent="Street" ]
+position = Vector2(6335, 0)
+shape = SubResource("East")
+
+[node name="Decor" type="Node2D" parent="." ]
+
+[node name="lamp1" type="Sprite2D" parent="Decor" ]
+position = Vector2(80, 541.23)
+scale = Vector2(1.132, 1.132)
+texture = ExtResource("lamp")
+material = ExtResource("ink")
+
+[node name="shrub2" type="Sprite2D" parent="Decor" ]
+position = Vector2(365, 691.17)
+scale = Vector2(0.4, 0.4)
+texture = ExtResource("shrub")
+material = ExtResource("ink")
+
+[node name="lamp3" type="Sprite2D" parent="Decor" ]
+position = Vector2(1320, 557.4)
+scale = Vector2(1.053, 1.053)
+texture = ExtResource("lamp")
+material = ExtResource("ink")
+
+[node name="lamp4" type="Sprite2D" parent="Decor" ]
+position = Vector2(5130, 545.15)
+scale = Vector2(1.112, 1.112)
+texture = ExtResource("lamp")
+material = ExtResource("ink")
+
+[node name="shrub5" type="Sprite2D" parent="Decor" ]
+position = Vector2(5350, 688.72)
+scale = Vector2(0.411, 0.411)
+texture = ExtResource("shrub")
+material = ExtResource("ink")
+
+[node name="lamp6" type="Sprite2D" parent="Decor" ]
+position = Vector2(6330, 562.3)
+scale = Vector2(1.029, 1.029)
+texture = ExtResource("lamp")
+material = ExtResource("ink")
+
+[node name="station7" type="Sprite2D" parent="Decor" ]
+position = Vector2(990, 511.34000000000003)
+scale = Vector2(1.278, 1.278)
+texture = ExtResource("station")
+material = ExtResource("ink")
+
+[node name="shrub8" type="Sprite2D" parent="Decor" ]
+position = Vector2(1380, 661.77)
+scale = Vector2(0.543, 0.543)
+texture = ExtResource("shrub")
+material = ExtResource("ink")
+
+[node name="shrub9" type="Sprite2D" parent="Decor" ]
+position = Vector2(2180, 689.21)
+scale = Vector2(0.409, 0.409)
+texture = ExtResource("shrub")
+material = ExtResource("ink")
+
+[node name="lamp10" type="Sprite2D" parent="Decor" ]
+position = Vector2(3080, 551.03)
+scale = Vector2(1.084, 1.084)
+texture = ExtResource("lamp")
+material = ExtResource("ink")
+
+[node name="shrub11" type="Sprite2D" parent="Decor" ]
+position = Vector2(3870, 679.41)
+scale = Vector2(0.457, 0.457)
+texture = ExtResource("shrub")
+material = ExtResource("ink")
+
+[node name="lamp12" type="Sprite2D" parent="Decor" ]
+position = Vector2(4700, 551.52)
+scale = Vector2(1.081, 1.081)
+texture = ExtResource("lamp")
+material = ExtResource("ink")
+
+[node name="Paths" type="Node2D" parent="." ]
+
+[node name="Points" type="Node2D" parent="." ]
+
+[node name="West" type="Node2D" parent="Points" ]
+position = Vector2(190, 772)
+script = ExtResource("spot")
+caption = "중앙역 방면"
+height = 276.0
+destination = 1
+
+[node name="Shade" type="Sprite2D" parent="Points/West" ]
+position = Vector2(0, 0)
+scale = Vector2(1.74, 0.18)
+texture = ExtResource("shadow")
+
+[node name="Icon" type="Sprite2D" parent="Points/West" ]
+position = Vector2(0, -135)
+scale = Vector2(0.66, 0.66)
+texture = ExtResource("sign")
+material = ExtResource("ink")
+
+[node name="Glint" type="Sprite2D" parent="Points/West" ]
+position = Vector2(0, -285)
+scale = Vector2(0.395, 0.395)
+texture = ExtResource("shine")
+visible = false
+
+[node name="NPC" type="Node2D" parent="Points" ]
+position = Vector2(980, 772)
+script = ExtResource("spot")
+caption = "베르너"
+height = 185.0
+
+[node name="Shade" type="Sprite2D" parent="Points/NPC" ]
+position = Vector2(0, 0)
+scale = Vector2(1.16, 0.18)
+texture = ExtResource("shadow")
+
+[node name="Icon" type="Sprite2D" parent="Points/NPC" ]
+position = Vector2(0, -91)
+scale = Vector2(0.361, 0.361)
+texture = ExtResource("person6")
+material = ExtResource("cut")
+
+[node name="Gesture" type="Sprite2D" parent="Points/NPC" ]
+position = Vector2(0, -91)
+scale = Vector2(0.361, 0.361)
+texture = ExtResource("gesture6")
+material = ExtResource("cut")
+visible = false
+
+[node name="Glint" type="Sprite2D" parent="Points/NPC" ]
+position = Vector2(0, -194)
+scale = Vector2(0.395, 0.395)
+texture = ExtResource("shine")
+visible = false
+
+[node name="a" type="Node2D" parent="Points" ]
+position = Vector2(1670, 772)
+script = ExtResource("spot")
+caption = ""
+height = 146.0
+
+[node name="Shade" type="Sprite2D" parent="Points/a" ]
+position = Vector2(0, 0)
+scale = Vector2(0.92, 0.18)
+texture = ExtResource("shadow")
+
+[node name="Icon" type="Sprite2D" parent="Points/a" ]
+position = Vector2(0, -72)
+scale = Vector2(0.349, 0.349)
+texture = ExtResource("core")
+material = ExtResource("cut")
+
+[node name="Glint" type="Sprite2D" parent="Points/a" ]
+position = Vector2(0, -155)
+scale = Vector2(0.395, 0.395)
+texture = ExtResource("shine")
+visible = false
+
+[node name="b" type="Node2D" parent="Points" ]
+position = Vector2(2090, 772)
+script = ExtResource("spot")
+caption = ""
+height = 149.0
+
+[node name="Shade" type="Sprite2D" parent="Points/b" ]
+position = Vector2(0, 0)
+scale = Vector2(0.94, 0.18)
+texture = ExtResource("shadow")
+
+[node name="Icon" type="Sprite2D" parent="Points/b" ]
+position = Vector2(0, -73)
+scale = Vector2(0.492, 0.492)
+texture = ExtResource("letter")
+material = ExtResource("cut")
+
+[node name="Glint" type="Sprite2D" parent="Points/b" ]
+position = Vector2(0, -158)
+scale = Vector2(0.395, 0.395)
+texture = ExtResource("shine")
+visible = false
+
+[node name="lens0" type="Node2D" parent="Points" ]
+position = Vector2(2690, 772)
+script = ExtResource("spot")
+caption = "실종 조작"
+height = 326.0
+
+[node name="Shade" type="Sprite2D" parent="Points/lens0" ]
+position = Vector2(0, 0)
+scale = Vector2(2.05, 0.18)
+texture = ExtResource("shadow")
+
+[node name="Icon" type="Sprite2D" parent="Points/lens0" ]
+position = Vector2(0, -160)
+scale = Vector2(0.78, 0.78)
+texture = ExtResource("solar")
+material = ExtResource("cut")
+
+[node name="Glint" type="Sprite2D" parent="Points/lens0" ]
+position = Vector2(0, -335)
+scale = Vector2(0.395, 0.395)
+texture = ExtResource("shine")
+visible = false
+
+[node name="lens1" type="Node2D" parent="Points" ]
+position = Vector2(3500, 772)
+script = ExtResource("spot")
+caption = "기록 은폐"
+height = 326.0
+
+[node name="Shade" type="Sprite2D" parent="Points/lens1" ]
+position = Vector2(0, 0)
+scale = Vector2(2.05, 0.18)
+texture = ExtResource("shadow")
+
+[node name="Icon" type="Sprite2D" parent="Points/lens1" ]
+position = Vector2(0, -160)
+scale = Vector2(0.78, 0.78)
+texture = ExtResource("solar")
+material = ExtResource("cut")
+
+[node name="Glint" type="Sprite2D" parent="Points/lens1" ]
+position = Vector2(0, -335)
+scale = Vector2(0.395, 0.395)
+texture = ExtResource("shine")
+visible = false
+
+[node name="HookLanding" type="StaticBody2D" parent="Paths" ]
+position = Vector2(4330, 371)
+
+[node name="Canopy" type="Sprite2D" parent="Paths/HookLanding" ]
+position = Vector2(0, 51)
+scale = Vector2(0.787, 0.58)
+texture = ExtResource("ledge")
+material = ExtResource("cut")
+
+[node name="Surface" type="CollisionShape2D" parent="Paths/HookLanding" ]
+position = Vector2(0, 9)
+shape = SubResource("HookLanding")
+one_way_collision = true
+
+[node name="Hook" type="Node2D" parent="Points" ]
+position = Vector2(4330, 371)
+script = ExtResource("spot")
+caption = "천장 고리"
+height = 87.0
+
+[node name="Shade" type="Sprite2D" parent="Points/Hook" ]
+position = Vector2(0, 0)
+scale = Vector2(0.55, 0.18)
+texture = ExtResource("shadow")
+
+[node name="Icon" type="Sprite2D" parent="Points/Hook" ]
+position = Vector2(0, -223)
+scale = Vector2(0.208, 0.208)
+texture = ExtResource("valve")
+material = ExtResource("cut")
+
+[node name="Glint" type="Sprite2D" parent="Points/Hook" ]
+position = Vector2(0, -276)
+scale = Vector2(0.395, 0.395)
+texture = ExtResource("shine")
+visible = false
+
+[node name="lens2" type="Node2D" parent="Points" ]
+position = Vector2(4360, 371)
+script = ExtResource("spot")
+caption = "기억 삭제"
+height = 234.0
+
+[node name="Shade" type="Sprite2D" parent="Points/lens2" ]
+position = Vector2(0, 0)
+scale = Vector2(1.47, 0.18)
+texture = ExtResource("shadow")
+
+[node name="Icon" type="Sprite2D" parent="Points/lens2" ]
+position = Vector2(0, -115)
+scale = Vector2(0.56, 0.56)
+texture = ExtResource("solar")
+material = ExtResource("cut")
+
+[node name="Glint" type="Sprite2D" parent="Points/lens2" ]
+position = Vector2(0, -243)
+scale = Vector2(0.395, 0.395)
+texture = ExtResource("shine")
+visible = false
+
+[node name="reverse" type="Node2D" parent="Points" ]
+position = Vector2(5030, 772)
+script = ExtResource("spot")
+caption = "태양 편집기"
+height = 547.0
+
+[node name="Shade" type="Sprite2D" parent="Points/reverse" ]
+position = Vector2(0, 0)
+scale = Vector2(2.20, 0.18)
+texture = ExtResource("shadow")
+
+[node name="Icon" type="Sprite2D" parent="Points/reverse" ]
+position = Vector2(0, -268)
+scale = Vector2(1.309, 1.309)
+texture = ExtResource("solar")
+material = ExtResource("cut")
+
+[node name="Glint" type="Sprite2D" parent="Points/reverse" ]
+position = Vector2(0, -556)
+scale = Vector2(0.395, 0.395)
+texture = ExtResource("shine")
+visible = false
+
+[node name="Sky" type="Node2D" parent="Points" ]
+position = Vector2(5590, 772)
+script = ExtResource("spot")
+caption = "구름 전망대"
+height = 242.0
+
+[node name="Shade" type="Sprite2D" parent="Points/Sky" ]
+position = Vector2(0, 0)
+scale = Vector2(1.52, 0.18)
+texture = ExtResource("shadow")
+
+[node name="Icon" type="Sprite2D" parent="Points/Sky" ]
+position = Vector2(0, -119)
+scale = Vector2(0.579, 0.579)
+texture = ExtResource("seat")
+material = ExtResource("ink")
+
+[node name="Glint" type="Sprite2D" parent="Points/Sky" ]
+position = Vector2(0, -251)
+scale = Vector2(0.395, 0.395)
+texture = ExtResource("shine")
+visible = false
+
+[node name="Lift" type="Node2D" parent="Points" ]
+position = Vector2(6120, 772)
+script = ExtResource("spot")
+caption = "중앙역 방면"
+height = 390.0
+destination = 1
+
+[node name="Shade" type="Sprite2D" parent="Points/Lift" ]
+position = Vector2(0, 0)
+scale = Vector2(2.20, 0.18)
+texture = ExtResource("shadow")
+
+[node name="Icon" type="Sprite2D" parent="Points/Lift" ]
+position = Vector2(0, -191)
+scale = Vector2(0.933, 0.933)
+texture = ExtResource("lift")
+material = ExtResource("ink")
+
+[node name="Glint" type="Sprite2D" parent="Points/Lift" ]
+position = Vector2(0, -399)
+scale = Vector2(0.395, 0.395)
+texture = ExtResource("shine")
+visible = false

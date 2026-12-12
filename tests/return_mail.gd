@@ -143,7 +143,7 @@ func canal() -> void:
     check(city._proof == 1,"select strap")
     await tap()
     check(h.insight.visible and not h.talk.visible and not post.visible,"only the center strip")
-    await frames(24)
+    await frames(38)
     await capture("answer")
     await tap()
     check(not h.insight.visible and post.visible and h._line_number == 1,"skip keeps first line and proof")

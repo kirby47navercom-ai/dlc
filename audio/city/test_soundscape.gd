@@ -21,11 +21,13 @@ func run() -> void:
     var music: Node = city.get_node("Score")
     var life: Node = city.get_node("Life")
     var cues: Node = city.get_node("Cues")
-    check(city.districts.size() == 8 and cues.get_child_count() == 8, "Unexpected track count")
+    check(city.districts.size() == 8 and cues.get_child_count() == 9 and cues.has_node("fit"), "Unexpected track count")
     for track: AudioStreamPlayer in music.get_children() + life.get_children():
         check(track.stream.loop and track.stream.get_length() > 15, "Loop settings for " + str(track.name))
     for effect: AudioStreamPlayer in cues.get_children():
-        check(not effect.stream.loop, "One-shot should not loop")
+        var clip := effect.stream
+        check(clip.loop_mode == AudioStreamWAV.LOOP_DISABLED if clip is AudioStreamWAV else not clip.loop,
+                "One-shot should not loop " + str(effect.name))
         city.cue(effect.name)
         check(effect.playing, "Cannot play effect " + str(effect.name))
         effect.stop()
@@ -59,5 +61,5 @@ func run() -> void:
     city.queue_free()
     await create_timer(0.2).timeout
     if not errors:
-        print("PASS 16 loops, 8 cues, score unlock, rapid district changes, stop and restart")
+        print("PASS 16 loops, 9 cues, score unlock, rapid district changes, stop and restart")
     quit(errors)

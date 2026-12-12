@@ -46,6 +46,7 @@ func _restore_artwork() -> void:
     var color: bool = not state or state.has("GFX_06")
     var dye := Color.WHITE if color else Color("e5dfd7")
     if _current == $Report:
+        $Report.painted = not state or state.has("GFX_01")
         $Report/Ring/Partner.self_modulate = dye
         $Report/Letter/Stamp.self_modulate = dye
         $Report/Letter/Tape.visible = reflection

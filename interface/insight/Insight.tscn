@@ -2,22 +2,33 @@
 
 [ext_resource type="Script" path="res://interface/insight/insight.gd" id="motion"]
 [ext_resource type="AudioStream" path="res://audio/feedback/focus.wav" id="focus"]
+[ext_resource type="AudioStream" path="res://audio/feedback/impress.wav" id="first"]
+[ext_resource type="AudioStream" path="res://audio/feedback/engage.wav" id="last"]
 [ext_resource type="Shader" path="res://interface/insight/insight.gdshader" id="shader"]
 [ext_resource type="Texture2D" path="res://art/story/gaze.webp" id="eye"]
-[ext_resource type="Texture2D" path="res://interface/insight/verified.svg" id="verified"]
-[ext_resource type="Texture2D" path="res://interface/insight/strike.svg" id="strike"]
-[ext_resource type="Font" path="res://interface/press/tag.tres" id="tag"]
-[ext_resource type="Shader" path="res://growth/ui/graphite.gdshader" id="mono"]
-
-[sub_resource type="ShaderMaterial" id="graphite"]
-shader = ExtResource("mono")
+[ext_resource type="Texture2D" path="res://interface/insight/hae.svg" id="left"]
+[ext_resource type="Texture2D" path="res://interface/insight/gyeol.svg" id="right"]
+[ext_resource type="Shader" path="res://interface/insight/impress.gdshader" id="die"]
 
 [sub_resource type="ShaderMaterial" id="ink"]
 resource_local_to_scene = true
 shader = ExtResource("shader")
 shader_parameter/eyes = ExtResource("eye")
-shader_parameter/phase = 0.54
+shader_parameter/phase = 0.62
 shader_parameter/frame = 14
+shader_parameter/focus = Vector2(626.0, 473.0)
+
+[sub_resource type="ShaderMaterial" id="hae"]
+resource_local_to_scene = true
+shader = ExtResource("die")
+shader_parameter/lettering = ExtResource("left")
+shader_parameter/age = 0.37
+
+[sub_resource type="ShaderMaterial" id="gyeol"]
+resource_local_to_scene = true
+shader = ExtResource("die")
+shader_parameter/lettering = ExtResource("right")
+shader_parameter/age = 0.16
 
 [node name="Insight" type="ColorRect"]
 material = SubResource("ink")
@@ -25,37 +36,35 @@ offset_right = 1600.0
 offset_bottom = 900.0
 mouse_filter = 2
 script = ExtResource("motion")
-graphite = SubResource("graphite")
 
-[node name="Press" type="Node2D" parent="."]
-position = Vector2(1390, 366)
-rotation = -0.1745329
-
-[node name="Strike" type="Sprite2D" parent="Press"]
-visible = false
-texture = ExtResource("strike")
-
-[node name="Seal" type="Sprite2D" parent="Press"]
-scale = Vector2(0.5, 0.5)
-texture = ExtResource("verified")
-
-[node name="Verdict" type="Label" parent="Press"]
-offset_left = -51
-offset_top = -37
-offset_right = 132
-offset_bottom = 32
+[node name="Hae" type="ColorRect" parent="."]
+material = SubResource("hae")
+offset_left = 147.0
+offset_top = 379.0
+offset_right = 435.0
+offset_bottom = 667.0
+rotation = -0.143017
+pivot_offset = Vector2(144,144)
 mouse_filter = 2
-theme_override_fonts/font = ExtResource("tag")
-theme_override_font_sizes/font_size = 44
-theme_override_colors/font_color = Color(1,0.974,0.828,1)
-text = "추리 적중"
-horizontal_alignment = 1
-vertical_alignment = 1
-theme_override_constants/outline_size = 2
-theme_override_colors/font_outline_color = Color(0.4,0.08,0.045,0.86)
-theme_override_constants/shadow_offset_y = 3
-theme_override_colors/font_shadow_color = Color(0.32,0.05,0.01,0.7)
+
+[node name="Gyeol" type="ColorRect" parent="."]
+material = SubResource("gyeol")
+offset_left = 1165.0
+offset_top = 233.0
+offset_right = 1453.0
+offset_bottom = 521.0
+rotation = -0.143017
+pivot_offset = Vector2(144,144)
+mouse_filter = 2
 
 [node name="Aperture" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("focus")
-volume_db = -6.0
+volume_db = -10.0
+
+[node name="LeftKnock" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("first")
+volume_db = -5.5
+
+[node name="RightLock" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("last")
+volume_db = -4.0

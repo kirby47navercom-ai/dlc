@@ -33,12 +33,15 @@ const Icons := {
 @export var false_words := PackedStringArray(["수취인", "사고사", "역에서 승차"])
 @export_group("검열 역전")
 @export_range(1.5, 6.0, 0.1) var sweep_duration := 3.0
+@export_group("장치 해법")
+@export_range(0, 48, 1, "suffix:px") var stamp_lift := 33.0
 @export_range(0.1, 1.5, 0.01) var success_duration := 0.46
 
 @onready var console := $Console
 @onready var feedback := $Console/Feedback
 @onready var programs := $Programs
 @onready var _partner_rest: Vector2 = $Console/Partner.position
+@onready var _train_rest: float = $Console/Rail/Train.position.x
 @onready var _press_rest: float = $Console/Press/Selected.position.y
 @onready var _weights := [$Console/Scale/Weight0, $Console/Scale/Weight1, $Console/Scale/Weight2]
 @onready var _loops := [$Console/Scale/Loop0, $Console/Scale/Loop1, $Console/Scale/Loop2]
@@ -112,7 +115,6 @@ func _load_row(id: String, initial: int) -> void:
     $Console/Heading.text = _row.heading
     $Console/Question.text = _row.question
     _finish_panel()
-    $Console/Success.hide()
     $Console/Instructions.show()
     var reverse := _device == "reverse"
     $Console/Instructions/Adjust.visible = not reverse
@@ -212,12 +214,15 @@ func _submit(correct: bool) -> void:
         return
     _busy = true
     set_process(false)
+    # Resolve a selection even if the player confirms midway through a lever change.
+    if _device != "reverse":
+        _redraw(false)
     _message(_row.result)
     $Console/Instructions.hide()
-    $Console/Success.show()
     if _device == "scale":
         $Console/Scale/Pan1/Value.text = "납  8 kg"
-        $Console/Scale/Balance.rotation = 0.0
+        if not _motion_enabled:
+            $Console/Scale/Balance.rotation = 0.0
         $Console/Scale/Log.text = "균형 확인"
     elif _device.begins_with("type"):
         var headlines := ["배달부  사고사", "배달부  생존", "배달부 생존,  수로로 탈출"]
@@ -226,9 +231,43 @@ func _submit(correct: bool) -> void:
     elif _device == "reverse":
         $Console/Reverse/Window.text = "반사 성공"
         $Console/Reverse/Beat.text = "검열 해제"
-    sound.emit(&"success")
+    sound.emit(&"fit")
     _ending = create_tween()
-    if _device == "reverse":
+    _finish_device()
+
+
+func _finish_device() -> void:
+    # 타이밍은 종이에 핀이 닿는 효과음에 맞춘다. 성공 표시 대신 장치의 답이 남는다.
+    var travel := success_duration * 0.35
+    var settle := success_duration - travel
+    if not _motion_enabled:
+        _ending.tween_interval(success_duration)
+    elif _device == "board":
+        var arrival := $Console/Board/Arrival/Value
+        _ending.tween_property(arrival,"scale:y",0.12,travel).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+        _ending.tween_property(arrival,"scale:y",1.0,settle*0.52).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+        _ending.parallel().tween_property(arrival,"modulate",Mint,settle*0.52)
+        _ending.tween_interval(settle*0.48)
+    elif _device == "rail":
+        var train: TextureRect = $Console/Rail/Train
+        var stop: Control = get_node("Console/Rail/Stop%d" % _cursor)
+        var to_x := stop.position.x - train.size.x - 2.0
+        _ending.tween_property(train,"position:x",to_x,travel).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+        _ending.tween_property(train,"position:x",to_x - 4.0,settle*0.42).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+        _ending.parallel().tween_property(stop,"modulate",Mint,settle*0.42)
+        _ending.tween_interval(settle*0.58)
+    elif _device == "scale":
+        var beam := $Console/Scale/Balance
+        _ending.tween_property(beam,"rotation",0.016,travel)
+        _ending.tween_property(beam,"rotation",0.0,settle).set_trans(Tween.TRANS_SINE)
+    elif _device.begins_with("type"):
+        var slug := $Console/Press/Selected
+        var title := $Console/Press/Sheet/Facsimile
+        title.modulate.a = 0.0
+        _ending.tween_property(slug,"position:y",_press_rest - stamp_lift,travel).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+        _ending.tween_property(title,"modulate:a",1.0,settle*0.35)
+        _ending.parallel().tween_property(slug,"position:y",_press_rest,settle).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+    elif _device == "reverse":
         _ending.tween_property($Console/Reverse/Seal, "rotation", TAU, success_duration)
         _ending.parallel().tween_property($Console/Reverse/Seal, "scale", Vector2.ZERO, success_duration)
     elif _device.begins_with("lens"):
@@ -242,8 +281,6 @@ func _submit(correct: bool) -> void:
         var center: Vector2 = $Console/Lens/Light.get_rect().get_center()
         _ending.tween_property(image_copy, "position", center, success_duration).set_trans(Tween.TRANS_QUAD)
         _ending.parallel().tween_property(image_copy, "scale", Vector2.ZERO, success_duration)
-    else:
-        _ending.tween_interval(success_duration)
     _ending.tween_callback(_close.bind(true))
 
 
@@ -356,6 +393,13 @@ func _redraw(tween: bool) -> void:
 
 func _rest_motion() -> void:
     _intro.reset()
+    $Console/Board/Arrival/Value.modulate = Color.WHITE
+    $Console/Board/Arrival/Value.scale.y = 1.0
+    $Console/Rail/Train.position.x = _train_rest
+    for i in 3:
+        get_node("Console/Rail/Stop%d" % i).modulate = Color.WHITE
+    $Console/Press/Sheet/Facsimile.modulate.a = 1.0
+    $Console/Press/Selected.position.y = _press_rest
     _age = 0.0
     _watch_age = 0.0
     $Console/Partner.rotation = _owl_angle

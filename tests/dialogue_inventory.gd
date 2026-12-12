@@ -156,8 +156,9 @@ func _layout() -> void:
             elif state == null and row.id.begins_with("Report"):
                 match row.speaker:
                     "제보자": _label(report.get_node("Letter/Quote"),row,report._transcribe(row.line))
-                    "힌트": _label(report.get_node("Hint"),row,row.line)
-                    "추리": _label(report.get_node("Explanation/Reason"),row,row.line)
+                    "힌트", "추리":
+                        var paper: Label = report.get_node("Hint" if row.speaker == "힌트" else "Explanation/Reason")
+                        _label(paper,row,report.Paragraph.balance(paper,row.line))
     hud.clear()
     for test in [hud,machines,report]:
         test.queue_free()

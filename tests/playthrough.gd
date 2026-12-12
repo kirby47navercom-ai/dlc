@@ -110,9 +110,20 @@ func submit(index: int) -> void:
     for i in index:
         await tap(KEY_D)
     await snap("ring%d" % index)
+    var previous: int = book.solved
     key(KEY_E, false)
     await frames(6)
     check(game.mode == Mode.TALK, "feedback")
+    var match_mark := game.hud.get_node("Screen/Matched") as Panel
+    if previous == book.solved:
+        check(not match_mark.visible and not game.hud.insight.visible,"wrong answer never signals a hit")
+    elif book.solved == 7:
+        check(game.hud.insight.visible and not match_mark.visible,"case conclusion replaces evidence")
+    else:
+        check(match_mark.visible and not game.hud.insight.visible,"clue match only")
+        check(match_mark.get_node("Icon").texture == game.hud.ring.get_node("Slot%d/Icon"%index).texture,"the submitted evidence is visible")
+        await frames(8)
+        await snap("matched%d" % book.solved)
     await finish_lines()
 
 

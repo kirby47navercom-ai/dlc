@@ -466,33 +466,20 @@ modulate = Color(1, 1, 1, 1)
 
 [node name="Post" type="TextureRect" parent="Explanation"]
 offset_left = 219
-offset_top = -9
+offset_top = 28
 offset_right = 460
-offset_bottom = 184
+offset_bottom = 221
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 0
 texture = ExtResource("letter")
 material = ExtResource("wash")
 
-[node name="Proof" type="Label" parent="Explanation"]
-offset_left = 35
-offset_top = 198
-offset_right = 657
-offset_bottom = 285
-mouse_filter = 2
-theme_override_fonts/font = ExtResource("title")
-theme_override_colors/font_color = Color(0.259, 0.2, 0.18, 1)
-theme_override_font_sizes/font_size = 42
-text = "빈 깡통 울림음"
-horizontal_alignment = 1
-vertical_alignment = 1
-
 [node name="Underline" type="TextureRect" parent="Explanation"]
 offset_left = 137
-offset_top = 280
+offset_top = 231
 offset_right = 551
-offset_bottom = 305
+offset_bottom = 256
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 0
@@ -500,9 +487,9 @@ texture = ExtResource("chalk")
 
 [node name="Reason" type="Label" parent="Explanation"]
 offset_left = 55
-offset_top = 310
+offset_top = 262
 offset_right = 638
-offset_bottom = 503
+offset_bottom = 509
 mouse_filter = 2
 theme_override_fonts/font = ExtResource("memo")
 theme_override_colors/font_color = Color(0.157, 0.329, 0.404, 1)
@@ -512,6 +499,43 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 theme_override_constants/line_spacing = 4
+
+[node name="Matched" type="Panel" parent="."]
+visible = false
+offset_left = 238
+offset_top = 543
+offset_right = 532
+offset_bottom = 667
+mouse_filter = 2
+theme_override_styles/panel = SubResource("selected")
+rotation = -0.028
+pivot_offset = Vector2(147, 62)
+
+[node name="Name" type="Label" parent="Matched"]
+offset_left = 17
+offset_top = 16
+offset_right = 277
+offset_bottom = 102
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("tag")
+theme_override_colors/font_color = Color(0.46, 0.121, 0.078, 1)
+theme_override_font_sizes/font_size = 32
+text = "빈 깡통 울림음"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Pin" type="TextureRect" parent="Matched"]
+offset_left = 125
+offset_top = -11
+offset_right = 167
+offset_bottom = 31
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 0
+texture = ExtResource("pin")
+rotation = -0.05236
+pivot_offset = Vector2(21, 21)
 
 [node name="Footer" type="Control" parent="."]
 offset_left = 273

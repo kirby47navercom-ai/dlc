@@ -201,9 +201,9 @@ mouse_filter = 2
 theme_override_styles/panel = SubResource("relay")
 
 [node name="Train" type="TextureRect" parent="."]
-offset_left = 560
+offset_left = 523
 offset_top = 12
-offset_right = 765
+offset_right = 728
 offset_bottom = 89
 mouse_filter = 2
 expand_mode = 1

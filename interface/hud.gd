@@ -18,6 +18,8 @@ var _chapter_motion: Tween
 var _pick: Tween
 @onready var _ring_instructions: String = $Screen/Ring/Instruction/Apply.caption
 @export var argument_center := Vector2(1180, 905)
+@export_range(0.06,0.35,0.005,"suffix:s") var pin_time := 0.16
+var _match: Tween
 var _choice := -1
 var _is_direction := false
 var _closed_style: StyleBox
@@ -30,7 +32,7 @@ var _decorated := true
 var _painted := true
 var _styles := {}
 var _original := {}
-var _portraits: Material
+var _portraits: ShaderMaterial
 var _sweep: Tween
 var _unfold: Tween
 var _speaker := ""
@@ -128,6 +130,9 @@ func apply_growth(state: RefCounted) -> void:
         var slot := ring.get_node("Slot%d" % i)
         slot.material = null if _painted else graphite
         slot.get_node("Tack").material = null if _painted else graphite
+    _portraits.set_shader_parameter("painted",_painted)
+    for edge in _soft_frames.values():
+        edge.set_shader_parameter("painted",_painted)
     $Screen/Ring/Slot1/Icon.material.set_shader_parameter("painted",_painted)
     detect_lies = _has("UI_BOARD")
     expressive = state == null or _has("GFX_03")
@@ -319,12 +324,13 @@ func clear() -> void:
     exhibit.cancel()
     cinema.cancel()
     insight.cancel()
+    $Fit.stop()
     stamp.reset()
     $ExpressionCue.stop()
     _second_pose = 0
     $Screen/Shade.modulate.a = 1.0
     motion.stop()
-    for effect in [_sweep, _unfold, _pick, _chapter_motion, _timer]:
+    for effect in [_sweep, _unfold, _pick, _chapter_motion, _timer, _match]:
         if effect:
             effect.kill()
     _choice = -1
@@ -459,6 +465,36 @@ func say(text: String, _elevated := false, deduction := false, scene := &"") -> 
         if insight.visible:
             return
     advance()
+
+
+func match_piece(choice: int) -> void:
+    # 남은 두 단서의 성공 효과에는 방금 놓은 그림과 핀을 그대로 쓴다.
+    var source: Panel = ring.get_node("Slot%d" % choice)
+    var piece := $Screen/Matched as Panel
+    var art: TextureRect = source.get_node("Icon")
+    $Screen/Matched/Icon.texture = art.texture
+    $Screen/Matched/Icon.material = art.material
+    $Screen/Matched/Icon.texture_filter = art.texture_filter
+    $Screen/Matched/Tack.material = source.get_node("Tack").material
+    piece.material = source.material
+    var target: Vector2 = ring.position + ring.size * 0.5 - piece.pivot_offset
+    piece.modulate.a = 1.0
+    piece.position = target
+    piece.scale = Vector2.ONE
+    piece.rotation = source.rotation
+    piece.show()
+    _match = create_tween()
+    if motion.enabled:
+        _match.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+        _match.tween_property(piece,"position",target,pin_time).from(ring.position + source.position)
+        _match.parallel().tween_property(piece,"scale",Vector2.ONE,pin_time).from(source.scale)
+        _match.tween_interval(0.16)
+        _match.tween_property(piece,"modulate:a",0.0,0.12)
+        _match.parallel().tween_property(piece,"position:y",target.y+12.0,0.12)
+    else:
+        _match.tween_interval(0.38)
+    _match.tween_callback(piece.hide)
+    $Fit.play()
 
 
 func _read_after_cut() -> void:

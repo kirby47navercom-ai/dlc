@@ -1,0 +1,43 @@
+extends RefCounted
+## 좁은 메모와 말풍선에서 어절을 보존하고, 줄 수를 늘리지 않는 범위에서 길이를 맞춘다.
+
+
+static func balance(label: Label, source: String, width := 0.0) -> String:
+    var font := label.get_theme_font("font")
+    var size := label.get_theme_font_size("font_size")
+    var result := PackedStringArray()
+    for paragraph in source.split("\n"):
+        var words := paragraph.split(" ", false)
+        var widths := PackedFloat32Array()
+        var space := font.get_string_size(" ", HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+        for word in words:
+            widths.append(font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x)
+        var high := (width if width > 0.0 else label.size.x) - 4.0
+        var low := 0.0
+        var rows := _lines(words, widths, space, high)
+        # Balance the lines within the original height to avoid hanging a single word.
+        if rows.size() > 1:
+            for i in 6:
+                var middle := (low + high) * .5
+                var trial := _lines(words, widths, space, middle)
+                if trial.size() > rows.size():
+                    low = middle
+                else:
+                    rows = trial
+                    high = middle
+        result.append_array(rows)
+    return "\n".join(result)
+
+
+static func _lines(words: PackedStringArray, widths: PackedFloat32Array, space: float, limit: float) -> PackedStringArray:
+    var result := PackedStringArray()
+    var first := 0
+    var width := 0.0
+    for i in words.size():
+        if i > first and width + space + widths[i] > limit:
+            result.append(" ".join(words.slice(first, i)))
+            first = i
+            width = 0.0
+        width += widths[i] + (space if i > first else 0.0)
+    result.append(" ".join(words.slice(first)))
+    return result

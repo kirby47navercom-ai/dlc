@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="AudioStream" path="res://audio/feedback/fit.wav" id="fitting"]
 [ext_resource type="Script" path="res://audio/city/soundscape.gd" id="soundscape"]
 [ext_resource type="AudioStream" path="res://audio/city/score/post.ogg" id="score_post"]
 [ext_resource type="AudioStream" path="res://audio/city/score/terminal.ogg" id="score_terminal"]
@@ -106,6 +107,10 @@ volume_db = -8.0
 [node name="success" type="AudioStreamPlayer" parent="Cues"]
 stream = ExtResource("cues_success")
 volume_db = -8.0
+
+[node name="fit" type="AudioStreamPlayer" parent="Cues"]
+stream = ExtResource("fitting")
+volume_db = -8.5
 
 [node name="error" type="AudioStreamPlayer" parent="Cues"]
 stream = ExtResource("cues_error")

@@ -13,7 +13,7 @@
     {
       "id": "focus",
       "category": "ui",
-      "notes": "조리개가 열리고 눈을 뜨는 순간 황동 걸쇠가 맞물린다. 바람은 위로 스친다.",
+      "notes": "접힌 종이가 사선을 따라 재빨리 펼쳐진다.",
       "layers": [
         {
           "source": {
@@ -21,25 +21,25 @@
             "color": "pink"
           },
           "start": 0,
-          "length": 0.27,
+          "length": 0.228,
           "filter": {
             "type": "bandpass",
             "cutoff": [
               [
                 0,
-                610
+                740
               ],
               [
-                0.09,
-                1800
+                0.056,
+                3400
               ],
               [
-                0.173,
-                4100
+                0.119,
+                4400
               ],
               [
-                0.27,
-                1200
+                0.228,
+                640
               ]
             ],
             "q": 1.33
@@ -51,27 +51,39 @@
               0
             ],
             [
-              0.001,
+              0.002,
               0.17
             ],
             [
               0.006,
-              0.092
+              0.084
             ],
             [
-              0.063,
-              0.21
+              0.025,
+              0.28
             ],
             [
-              0.123,
-              0.84
+              0.051,
+              0.93
             ],
             [
-              0.16,
+              0.075,
+              0.52
+            ],
+            [
+              0.102,
               1
             ],
             [
-              0.27,
+              0.148,
+              0.36
+            ],
+            [
+              0.177,
+              0.44
+            ],
+            [
+              0.228,
               0
             ]
           ]
@@ -81,7 +93,7 @@
             "type": "noise",
             "color": "pink"
           },
-          "start": 0.055,
+          "start": 0.012,
           "length": 0.23,
           "filter": {
             "type": "bandpass",
@@ -130,99 +142,15 @@
           },
           "start": 0.028,
           "length": 0.069,
-          "pitch": 715,
+          "pitch": 498,
           "gain_db": -14
-        },
-        {
-          "source": {
-            "type": "modal",
-            "t_d": 15,
-            "modes": 3,
-            "hardness": 0.54
-          },
-          "start": 0.338,
-          "length": 0.08,
-          "pitch": 640,
-          "gain_db": -10
-        },
-        {
-          "source": {
-            "type": "modal",
-            "t_d": 13,
-            "modes": 3,
-            "hardness": 0.54
-          },
-          "start": 0.361,
-          "length": 0.13,
-          "pitch": 454,
-          "gain_db": -8
-        },
-        {
-          "source": {
-            "type": "modal",
-            "t_d": 155,
-            "modes": 3,
-            "hardness": 0.37
-          },
-          "start": 0.365,
-          "length": 0.443,
-          "pitch": 1318.51,
-          "gain_db": -14
-        },
-        {
-          "source": {
-            "type": "modal",
-            "t_d": 187,
-            "modes": 2,
-            "hardness": 0.29
-          },
-          "start": 0.368,
-          "length": 0.35,
-          "pitch": 1975.53,
-          "gain_db": -19
-        },
-        {
-          "source": {
-            "type": "noise",
-            "color": "pink"
-          },
-          "start": 0.359,
-          "length": 0.079,
-          "filter": {
-            "type": "bandpass",
-            "cutoff": 2810,
-            "q": 0.9
-          },
-          "gain_db": -4,
-          "env": [
-            [
-              0,
-              0
-            ],
-            [
-              0.004,
-              1
-            ],
-            [
-              0.009,
-              0.36
-            ],
-            [
-              0.019,
-              0.46
-            ],
-            [
-              0.079,
-              0
-            ]
-          ]
         }
       ]
     },
     {
       "id": "fit",
       "category": "ui",
-      "notes": "가죽 위의 고리가 종이 위로 미끄러져 두 구멍이 포개진다.",
+      "notes": "증거 쪽지를 옮긴 뒤 작은 핀을 고정하는 짧은 소리.",
       "layers": [
         {
           "source": {
@@ -357,6 +285,442 @@
             ],
             [
               0.039,
+              0
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "impress",
+      "category": "ui",
+      "notes": "‘해’ 활판이 인쇄지에 닿는 마른 첫 타격.",
+      "layers": [
+        {
+          "source": {
+            "type": "noise",
+            "color": "pink"
+          },
+          "start": 0,
+          "length": 0.062,
+          "filter": {
+            "type": "bandpass",
+            "cutoff": 2350,
+            "q": 0.9
+          },
+          "gain_db": -2,
+          "env": [
+            [
+              0,
+              0
+            ],
+            [
+              0.0015,
+              0.92
+            ],
+            [
+              0.005,
+              0.44
+            ],
+            [
+              0.011,
+              1
+            ],
+            [
+              0.021,
+              0.31
+            ],
+            [
+              0.038,
+              0.12
+            ],
+            [
+              0.047,
+              0.21
+            ],
+            [
+              0.062,
+              0
+            ]
+          ]
+        },
+        {
+          "source": {
+            "type": "noise",
+            "color": "pink"
+          },
+          "start": 0.004,
+          "length": 0.1185,
+          "filter": {
+            "type": "bandpass",
+            "cutoff": 585,
+            "q": 0.9
+          },
+          "gain_db": -3,
+          "env": [
+            [
+              0,
+              0
+            ],
+            [
+              0.006,
+              1
+            ],
+            [
+              0.0135,
+              0.36
+            ],
+            [
+              0.0285,
+              0.46
+            ],
+            [
+              0.1185,
+              0
+            ]
+          ]
+        },
+        {
+          "source": {
+            "type": "modal",
+            "t_d": 9,
+            "modes": 6,
+            "hardness": 0.89,
+            "detune_cents": 13
+          },
+          "start": 0.005,
+          "length": 0.125,
+          "pitch": 124,
+          "gain_db": -3
+        },
+        {
+          "source": {
+            "type": "modal",
+            "t_d": 25,
+            "modes": 6,
+            "hardness": 0.91,
+            "detune_cents": 13
+          },
+          "start": 0.003,
+          "length": 0.23,
+          "pitch": 370,
+          "gain_db": -4
+        },
+        {
+          "source": {
+            "type": "modal",
+            "t_d": 12,
+            "modes": 5,
+            "hardness": 0.96,
+            "detune_cents": 13
+          },
+          "start": 0,
+          "length": 0.083,
+          "pitch": 747.4,
+          "gain_db": -8
+        },
+        {
+          "source": {
+            "type": "modal",
+            "t_d": 11,
+            "modes": 5,
+            "hardness": 0.82,
+            "detune_cents": 13
+          },
+          "start": 0.008,
+          "length": 0.119,
+          "pitch": 264,
+          "gain_db": -7
+        },
+        {
+          "source": {
+            "type": "modal",
+            "t_d": 100,
+            "modes": 4,
+            "hardness": 0.7,
+            "detune_cents": 13
+          },
+          "start": 0.004,
+          "length": 0.295,
+          "pitch": 1110,
+          "gain_db": -16
+        },
+        {
+          "source": {
+            "type": "modal",
+            "t_d": 151,
+            "modes": 3,
+            "hardness": 0.6,
+            "detune_cents": 13
+          },
+          "start": 0.008,
+          "length": 0.253,
+          "pitch": 1480,
+          "gain_db": -21
+        },
+        {
+          "source": {
+            "type": "modal",
+            "t_d": 6,
+            "modes": 5,
+            "hardness": 0.85,
+            "detune_cents": 13
+          },
+          "start": 0.032,
+          "length": 0.075,
+          "pitch": 292.3,
+          "gain_db": -16
+        },
+        {
+          "source": {
+            "type": "noise",
+            "color": "pink"
+          },
+          "start": 0.037,
+          "length": 0.057,
+          "filter": {
+            "type": "bandpass",
+            "cutoff": 4500,
+            "q": 0.89
+          },
+          "gain_db": -11,
+          "env": [
+            [
+              0,
+              0
+            ],
+            [
+              0.002,
+              1
+            ],
+            [
+              0.007,
+              0.37
+            ],
+            [
+              0.01,
+              0.48
+            ],
+            [
+              0.057,
+              0
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "engage",
+      "category": "ui",
+      "notes": "‘결’ 활판이 맞물리며 단3도 위의 여운이 남는 마감음.",
+      "layers": [
+        {
+          "source": {
+            "type": "noise",
+            "color": "pink"
+          },
+          "start": 0,
+          "length": 0.062,
+          "filter": {
+            "type": "bandpass",
+            "cutoff": 3030,
+            "q": 0.9
+          },
+          "gain_db": -2,
+          "env": [
+            [
+              0,
+              0
+            ],
+            [
+              0.0015,
+              0.92
+            ],
+            [
+              0.005,
+              0.44
+            ],
+            [
+              0.011,
+              1
+            ],
+            [
+              0.021,
+              0.31
+            ],
+            [
+              0.038,
+              0.12
+            ],
+            [
+              0.047,
+              0.21
+            ],
+            [
+              0.062,
+              0
+            ]
+          ]
+        },
+        {
+          "source": {
+            "type": "noise",
+            "color": "pink"
+          },
+          "start": 0.002,
+          "length": 0.0995,
+          "filter": {
+            "type": "bandpass",
+            "cutoff": 753,
+            "q": 0.9
+          },
+          "gain_db": -3,
+          "env": [
+            [
+              0,
+              0
+            ],
+            [
+              0.005,
+              1
+            ],
+            [
+              0.0113,
+              0.36
+            ],
+            [
+              0.0239,
+              0.46
+            ],
+            [
+              0.0995,
+              0
+            ]
+          ]
+        },
+        {
+          "source": {
+            "type": "modal",
+            "t_d": 9,
+            "modes": 6,
+            "hardness": 0.89,
+            "detune_cents": 13
+          },
+          "start": 0.005,
+          "length": 0.125,
+          "pitch": 147,
+          "gain_db": -3
+        },
+        {
+          "source": {
+            "type": "modal",
+            "t_d": 25,
+            "modes": 6,
+            "hardness": 0.91,
+            "detune_cents": 13
+          },
+          "start": 0.003,
+          "length": 0.23,
+          "pitch": 440,
+          "gain_db": -4
+        },
+        {
+          "source": {
+            "type": "modal",
+            "t_d": 12,
+            "modes": 5,
+            "hardness": 0.96,
+            "detune_cents": 13
+          },
+          "start": 0,
+          "length": 0.083,
+          "pitch": 888.8,
+          "gain_db": -8
+        },
+        {
+          "source": {
+            "type": "modal",
+            "t_d": 11,
+            "modes": 5,
+            "hardness": 0.82,
+            "detune_cents": 13
+          },
+          "start": 0.008,
+          "length": 0.119,
+          "pitch": 311,
+          "gain_db": -7
+        },
+        {
+          "source": {
+            "type": "modal",
+            "t_d": 204,
+            "modes": 4,
+            "hardness": 0.7,
+            "detune_cents": 13
+          },
+          "start": 0.004,
+          "length": 0.414,
+          "pitch": 1320,
+          "gain_db": -13
+        },
+        {
+          "source": {
+            "type": "modal",
+            "t_d": 151,
+            "modes": 3,
+            "hardness": 0.6,
+            "detune_cents": 13
+          },
+          "start": 0.008,
+          "length": 0.253,
+          "pitch": 1760,
+          "gain_db": -21
+        },
+        {
+          "source": {
+            "type": "modal",
+            "t_d": 6,
+            "modes": 5,
+            "hardness": 0.85,
+            "detune_cents": 13
+          },
+          "start": 0.036,
+          "length": 0.075,
+          "pitch": 347.6,
+          "gain_db": -16
+        },
+        {
+          "source": {
+            "type": "noise",
+            "color": "pink"
+          },
+          "start": 0.037,
+          "length": 0.057,
+          "filter": {
+            "type": "bandpass",
+            "cutoff": 4500,
+            "q": 0.89
+          },
+          "gain_db": -11,
+          "env": [
+            [
+              0,
+              0
+            ],
+            [
+              0.002,
+              1
+            ],
+            [
+              0.007,
+              0.37
+            ],
+            [
+              0.01,
+              0.48
+            ],
+            [
+              0.057,
               0
             ]
           ]

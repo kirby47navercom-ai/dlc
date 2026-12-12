@@ -249,7 +249,7 @@ func _submit_proof() -> void:
     var first := mark("asked")
     record.save_game()
     _say(chapter.ask, Callable(), null, first, &"match")
-    if first and state.motion_stage() < 1:
+    if first and not hud.insight.visible:
         music.cue(&"success")
 
 
@@ -348,7 +348,7 @@ func _reward(id: String, lines: String) -> void:
     if first:
         if id in ["a","b"]:
             $Growth/Visuals.discovery(points.get_node(id + "/Icon"))
-        if id != "won" or not hud.insight.visible or state.motion_stage() < 1:
+        if id != "won" or not hud.insight.visible:
             music.cue(&"success")
         hud.hint(state.bonus_notice(before[0],before[1],before[2]),2.7)
 

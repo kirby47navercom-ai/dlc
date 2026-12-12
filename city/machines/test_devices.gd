@@ -107,10 +107,22 @@ func _exercise() -> void:
                 await _capture("loaded")
                 _press(KEY_E)
                 _expect(cues.back() == &"error", "second load wrong")
-        _expect(cues.back() == &"success", id + " success")
-        _expect(not guide.visible and machine.get_node("Console/Success").visible, id + " result")
+        _expect(cues.back() == &"fit", id + " success")
+        _expect(not guide.visible and machine._busy and not machine.has_node("Console/Success"),id + " no success badge")
+        var train: TextureRect = machine.get_node("Console/Rail/Train")
+        var start_x := train.position.x
+        await create_timer(machine.success_duration*0.37).timeout
+        _expect(machine.visible and machine._busy, id + " answer held")
+        match id:
+            "rail": _expect(train.position.x > start_x+20, "rail rolls to stop")
+            "board": _expect(machine.get_node("Console/Board/Arrival/Value").scale.y < 0.95, "flip time")
+            "scale": _expect(machine.get_node("Console/Scale/Balance").rotation > 0.0, "right pan settles")
+            "reverse": _expect(machine.get_node("Console/Reverse/Seal").scale.x < 0.4,"stamp falls off")
+            "type0","type1","type2": _expect(machine.get_node("Console/Press/Selected").position.y < machine._press_rest, "type strikes paper")
+            _: _expect(machine.get_node("Console/Lens/Evidence").visible, "evidence enters lens")
         _press(KEY_ESCAPE)
-        await create_timer(0.59).timeout
+        await create_timer(machine.success_duration*0.79).timeout
+        _expect(is_equal_approx(start_x,train.position.x) and machine.get_node("Console/Board/Arrival/Value").scale.y == 1.0, "restored after " + id)
         _expect(results == [id + "-", id + "+"] and not machine.visible, id + " complete")
     machine.assisted = true
     machine.backups = 1

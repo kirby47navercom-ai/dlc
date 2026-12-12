@@ -431,10 +431,10 @@ func _submit() -> void:
     _save()
     if _site == Site.TUBE:
         world.spin()
-    elif book.solved != 7 or book.growth.motion_stage() < 1:
-        audio.get_node("Reward").play()
     var responses := {Site.HAT: text.hat, Site.TUBE: text.capsule, Site.DRAIN: text.drain}
     _say(responses[_site], _hint(), book.solved == 7)
+    if book.solved != 7:
+        hud.match_piece(choice)
     if book.growth.last_badge:
         hud.hint(book.growth.bonus_notice(before[0],before[1],before[2]))
 

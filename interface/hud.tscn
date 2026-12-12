@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="AudioStream" path="res://audio/feedback/fit.wav" id="fitting"]
 [ext_resource type="Script" path="res://interface/keys/line.gd" id="keyline"]
 [ext_resource type="Script" path="res://city/story/cinema.gd" id="cinema"]
 [ext_resource type="PackedScene" path="res://case/post/Exhibit.tscn" id="mail"]
@@ -10,6 +11,7 @@
 [ext_resource type="Theme" path="res://interface/lettering.tres" id="skin"]
 [ext_resource type="Script" path="res://interface/hud.gd" id="script"]
 [ext_resource type="PackedScene" path="res://interface/seal.tscn" id="seal"]
+[ext_resource type="Shader" path="res://art/cutout.gdshader" id="art_ink"]
 [ext_resource type="Material" path="res://art/cutout.tres" id="clear"]
 [ext_resource type="Resource" path="res://art/dialogue/cast.tres" id="cast"]
 [ext_resource type="AtlasTexture" path="res://art/dialogue/calm.tres" id="expression1"]
@@ -50,7 +52,7 @@ resource_local_to_scene = true
 shader = ExtResource("cutout")
 
 [sub_resource type="Shader" id="soften"]
-code = "shader_type canvas_item;\nrender_mode unshaded;\n\n// 양팔을 바깥으로 펼친 자세만 그림의 가로 끝을 부드럽게 마감한다.\nuniform vec2 span = vec2(0.0, 1.0);\nuniform float fade : hint_range(0.01, 0.2) = 0.095;\nvarying vec4 tint;\nvoid vertex() {\n    tint = COLOR;\n}\nvoid fragment() {\n    vec4 paint = texture(TEXTURE, UV);\n    float p = (UV.x - span.x) / (span.y - span.x);\n    paint.a = smoothstep(0.34, 0.59, paint.a) * smoothstep(0.006, fade, min(p, 1.0 - p));\n    COLOR = paint * tint;\n}"
+code = "shader_type canvas_item;\nrender_mode unshaded;\n\n// 양팔을 바깥으로 펼친 자세만 그림의 가로 끝을 부드럽게 마감한다.\nuniform bool painted = true;\nuniform vec2 span = vec2(0.0, 1.0);\nuniform float fade : hint_range(0.01, 0.2) = 0.095;\nvarying vec4 tint;\nvoid vertex() {\n    tint = COLOR;\n}\nvoid fragment() {\n    vec4 paint = texture(TEXTURE, UV);\n    float p = (UV.x - span.x) / (span.y - span.x);\n    paint.a = smoothstep(0.34, 0.59, paint.a) * smoothstep(0.006, fade, min(p, 1.0 - p));\n    if (!painted) { paint.rgb = vec3(dot(paint.rgb, vec3(.26,.62,.12))); }\n    COLOR = paint * tint;\n}"
 
 [sub_resource type="ShaderMaterial" id="cut_arms"]
 resource_local_to_scene = true
@@ -58,6 +60,10 @@ shader = SubResource("soften")
 
 [sub_resource type="ShaderMaterial" id="gray"]
 shader = ExtResource("gray")
+
+[sub_resource type="ShaderMaterial" id="evidence_ink"]
+resource_local_to_scene = true
+shader = ExtResource("art_ink")
 
 [sub_resource type="ShaderMaterial" id="strap"]
 resource_local_to_scene = true
@@ -684,7 +690,7 @@ expand_mode = 1
 stretch_mode = 5
 texture = ExtResource("letter")
 texture_filter = 4
-material = ExtResource("clear")
+material = SubResource("evidence_ink")
 
 [node name="PortraitBase" type="Panel" parent="Screen/Card"]
 visible = false
@@ -824,7 +830,7 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 texture = ExtResource("plate")
-material = ExtResource("clear")
+material = SubResource("evidence_ink")
 
 [node name="Tack" type="TextureRect" parent="Screen/Ring/Slot0"]
 offset_left = 39.0
@@ -885,7 +891,7 @@ expand_mode = 1
 stretch_mode = 5
 texture = ExtResource("letter")
 texture_filter = 4
-material = ExtResource("clear")
+material = SubResource("evidence_ink")
 
 [node name="Tack" type="TextureRect" parent="Screen/Ring/Slot2"]
 offset_left = 39.0
@@ -915,7 +921,7 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 texture = ExtResource("print")
-material = ExtResource("clear")
+material = SubResource("evidence_ink")
 
 [node name="Tack" type="TextureRect" parent="Screen/Ring/Slot3"]
 offset_left = 39.0
@@ -964,6 +970,37 @@ keys = "Esc"
 caption = "취소"
 point_size = 20
 
+[node name="Matched" type="Panel" parent="Screen"]
+visible = false
+offset_left = 747.0
+offset_top = 319.0
+offset_right = 853.0
+offset_bottom = 425.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("cell")
+pivot_offset = Vector2(53, 53)
+rotation = 0.039
+
+[node name="Icon" type="TextureRect" parent="Screen/Matched" ]
+offset_left = 13.0
+offset_top = 14.0
+offset_right = 93.0
+offset_bottom = 92.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("plate")
+material = SubResource("evidence_ink")
+
+[node name="Tack" type="TextureRect" parent="Screen/Matched"]
+offset_left = 39.0
+offset_top = -9.0
+offset_right = 67.0
+offset_bottom = 21.0
+mouse_filter = 2
+texture = ExtResource("pin")
+expand_mode = 1
+
 [node name="Insight" parent="Screen" instance=ExtResource("insight")]
 visible = false
 
@@ -972,3 +1009,7 @@ one_shot = true
 
 [node name="PaperMotion" type="Node" parent="."]
 script = ExtResource("motion")
+
+[node name="Fit" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("fitting")
+volume_db = -7.5

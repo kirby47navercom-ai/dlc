@@ -5,6 +5,7 @@ signal completed(success: bool, errors: int)
 signal sound(id: StringName)
 
 enum State {READ, HOLD, CHOOSE, SOLVED}
+const Paragraph = preload("res://interface/press/paragraph.gd")
 const PanelMotion := preload("res://city/machines/panel_motion.gd")
 const INK := Color("285467")
 const WAX := Color("ae3b2e")
@@ -24,10 +25,16 @@ const WAX := Color("ae3b2e")
 @export_range(0.0, 0.3, 0.01, "suffix:s") var finding_time := 0.12
 @export_range(0, 40, 1, "suffix:px") var finding_slide := 16.0
 
+@export_range(0.055,0.40,0.005,"suffix:s") var pin_time := 0.16
+@onready var _memo: Vector2 = $Matched.position
+@onready var _tilt: float = $Matched.rotation
+var _pin: Tween
+
 @onready var _owl_angle: float = $Ring/Partner.rotation
 @onready var _plates := $Ring/Choices.get_children()
 
 var motion_enabled := true
+var painted := true
 var _intro := PanelMotion.new()
 var _age := 0.0
 var _turn_age := 0.0
@@ -64,6 +71,8 @@ func begin(question: PackedStringArray, protect: bool, synergy: bool) -> void:
     $Letter/Quote.text = _transcribe(_copy[0])
     $Letter/Shield.text = "첫 오답 보호" if protect else ""
     $Letter/Task.text = "대조 사항"
+    $Hint.show()
+    _clear_evidence()
     $Hint.text = "제보와 모순되는 증거를 찾는다."
     $Hint.add_theme_color_override("font_color", INK)
     $Ring.show()
@@ -82,6 +91,7 @@ func _present() -> void:
 
 
 func stop_motion() -> void:
+    _clear_evidence()
     _intro.reset()
     _age = 0.0
     _turn_age = 0.0
@@ -90,22 +100,7 @@ func stop_motion() -> void:
 
 
 func _transcribe(words: String) -> String:
-    # 좁은 제보지에서도 조사와 어미가 다음 줄로 떨어지지 않도록 어절 단위로 옮긴다.
-    var quote: Label = $Letter/Quote
-    var font := quote.get_theme_font("font")
-    var size_px := quote.get_theme_font_size("font_size")
-    var lines := PackedStringArray()
-    var line := ""
-    for word in ("“" + words + "”").split(" "):
-        var next := word if line.is_empty() else line + " " + word
-        var width := font.get_string_size(next, HORIZONTAL_ALIGNMENT_LEFT, -1, size_px).x
-        if not line.is_empty() and width > quote.size.x:
-            lines.append(line)
-            line = word
-        else:
-            line = next
-    lines.append(line)
-    return "\n".join(lines)
+    return Paragraph.balance($Letter/Quote,"“" + words + "”")
 
 
 func handle_key(code: Key, pressed: bool) -> void:
@@ -189,18 +184,17 @@ func _submit() -> void:
         $Explanation.show()
         _intro.begin(self, finding_time if motion_enabled else 0.0, Tween.TRANS_CUBIC)
         _intro.reveal($Explanation, Vector2.RIGHT * finding_slide)
-        $Explanation/Proof.text = _copy[1]
-        $Explanation/Reason.text = _copy[6]
+        $Explanation/Reason.text = Paragraph.balance($Explanation/Reason,_copy[6])
         $Letter/Task.text = "대조 결과"
         $Letter/Shield.text = ""
-        $Hint.text = "제보와 증거의 모순 확인"
-        $Hint.add_theme_color_override("font_color", INK)
-        sound.emit(&"success")
+        $Hint.hide()
+        _pin_evidence()
+        sound.emit(&"fit")
         return
     _errors += 1
     mistake.emit()
     _state = State.READ
-    $Hint.text = _copy[5]
+    $Hint.text = Paragraph.balance($Hint,_copy[5])
     $Letter/Task.text = "재검토"
     $Hint.add_theme_color_override("font_color", WAX)
     if _protected and _errors == 1:
@@ -208,3 +202,34 @@ func _submit() -> void:
     else:
         $Letter/Shield.text = "오답  %d회" % _errors
     sound.emit(&"error")
+
+
+# Move the chosen slip itself. All final positions and scales live on the scene.
+func _pin_evidence() -> void:
+    var slip := $Matched as Panel
+    $Matched/Name.text = _copy[1]
+    $Matched/Pin.modulate = Color.WHITE if painted else Color(0.68,0.66,0.63)
+    slip.show()
+    if not motion_enabled or pin_time <= 0.0:
+        return
+    var picked := _plates[_answer] as Panel
+    var origin := picked.get_global_transform() * picked.pivot_offset
+    var start := get_global_transform().affine_inverse() * origin - slip.pivot_offset
+    _pin = create_tween().set_parallel()
+    _pin.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+    _pin.tween_property(slip,"position",_memo,pin_time).from(start)
+    _pin.tween_property(slip,"rotation",_tilt,pin_time).from(picked.rotation)
+    _pin.tween_property(slip,"scale",Vector2.ONE,pin_time).from(picked.scale)
+    _pin.tween_property($Matched/Pin,"scale",Vector2.ONE,0.055).from(Vector2.ONE*1.48).set_delay(pin_time-0.055)
+    _pin.tween_property($Matched/Pin,"modulate:a",1.0,0.045).from(0.0).set_delay(pin_time-0.055)
+
+
+func _clear_evidence() -> void:
+    if _pin:
+        _pin.kill()
+    $Matched.hide()
+    $Matched.position = _memo
+    $Matched.rotation = _tilt
+    $Matched.scale = Vector2.ONE
+    $Matched/Pin.scale = Vector2.ONE
+    $Matched/Pin.modulate.a = 1.0

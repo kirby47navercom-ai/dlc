@@ -90,14 +90,21 @@ func inspect_cases() -> void:
             expect(absf(angle_difference(angle, report._cursor * PI / 2.0)) < 0.001, "pointer finds selected card")
             await capture("choose")
         key(KEY_E, false)
-        expect(report.get_node("Hint").text == question[5], "retry hint")
+        expect(report.get_node("Hint").text.replace("\n"," ") == question[5], "retry hint")
         expect(report.get_node("Hint").get_line_count() <= 2, "hint fits postscript " + str(i))
         expect(report.get_node("Letter/Shield").text == "첫 오답 무효", "shield")
         if i == 0:
             await capture("retry")
         choose(report._answer)
         key(KEY_E, false)
-        expect(report.get_node("Explanation/Reason").text == question[6], "explanation")
+        var why: Label = report.get_node("Explanation/Reason")
+        expect(why.text.replace("\n"," ") == question[6], "verbatim explanation")
+        for note: Label in [quote, report.get_node("Hint"), why]:
+            expect(note.get_line_count() == note.text.count("\n")+1, "whole words "+str(i)+" "+str(note.name))
+            expect(note.get_line_height()*note.get_line_count() <= note.size.y, "paragraph height "+str(i))
+        expect(report.get_node("Matched").visible and not report.get_node("Hint").visible, "chosen evidence takes the place of the hint")
+        expect(report.get_node("Matched/Name").text == question[1], "the actual slip was pinned")
+        expect(not report.has_node("Explanation/Proof"), "evidence title appears once")
         expect(not report.get_node("Footer/Turn").visible and not report.get_node("Ring").visible,
             "solved reports hide selection controls")
         if i == 5:

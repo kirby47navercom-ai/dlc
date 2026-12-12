@@ -57,6 +57,17 @@ func picture(label: String) -> Image:
     return image
 
 
+# Only count strongly inked strokes inside the paper margin.
+func impression(shot: Image, point: Vector2i) -> int:
+    var dots := 0
+    for y in range(point.y-70,point.y+70,2):
+        for x in range(point.x-125,point.x+125,2):
+            var c := shot.get_pixel(x,y)
+            if c.r < 0.17 and c.g < 0.19 and c.b < 0.29:
+                dots += 1
+    return dots
+
+
 func iris(image: Image, origin: Vector2i) -> int:
     var ruby := 0
     for y in range(origin.y-44,origin.y+44,2):
@@ -104,6 +115,9 @@ func run() -> void:
             for n in range(5,8):
                 state.owned["GFX_%02d" % n] = true
         hud.apply_growth(state)
+        for n in 4:
+            var art := hud.ring.get_node("Slot%d/Icon" % n) as TextureRect
+            check(art.material.get_shader_parameter("painted") == (tier > 0),"evidence pigment %d/%d" % [tier,n])
         hud.say(line,false,true)
         cut.set_process(false)
         check(cut.visible and not hud.talk.visible,"line withheld")
@@ -113,35 +127,66 @@ func run() -> void:
             cut._step(t/100.0)
             poses[cut._pose] = true
         check(poses.size() == [1,6,10,15,24][tier],"drawing cadence %d" % tier)
-        check(cut.material.get_shader_parameter("streaks") == (tier >= 3),"speed lines unlocked")
+        check(cut.material.get_shader_parameter("detail") == (tier >= 3),"print detail unlocked")
         check(cut.material.get_shader_parameter("pixel") == state.pixels(),"matches field quality")
+        for plate in ["Hae","Gyeol"]:
+            var glyph: Texture2D = cut.get_node(plate).material.get_shader_parameter("lettering")
+            check(glyph.resource_path.get_file() == plate.to_lower()+".svg",plate+" has its own drawing")
+        check(cut.get_node("Hae").material != cut.get_node("Gyeol").material,"independent timing")
+        check(cut.get_node("Hae").get_child_count() == 0 and cut.get_node("Gyeol").get_child_count() == 0,"original letter artwork")
+        check(not cut.find_children("*","Label").size(),"no verdict label or plaque")
+        check(cut.get_node("LeftKnock").stream != cut.get_node("RightLock").stream,"distinct press sounds")
+        var gap: float = cut._length * (cut._beats.y - cut._beats.x)
+        check(gap >= 0.15 and gap <= 0.23,"two beats, no long pause")
+        cut._step(cut._beats.x + 0.01)
+        check(cut.get_node("Hae").visible and not cut.get_node("Gyeol").visible,"first impression only")
+        cut._step(cut._beats.y + 0.01)
+        check(cut.get_node("Hae").visible and cut.get_node("Gyeol").visible,"two impressions")
         if tier == 0:
-            await sample(0.47,"draft")
+            await sample(0.30,"paper_left")
+            await sample(0.66,"draft")
         if tier == 1:
-            await sample(0.47,"wash")
+            await sample(0.65,"wash")
         if tier == 4:
             await sample(0.15,"entry")
-            var blink := await sample(0.285,"blink")
-            check(cut.get_node("Press").modulate.a == 0.0,"impact after blink")
-            var open := await sample(0.47,"eyes")
-            check(cut.get_node("Press").modulate.a > 0.98 and cut.get_node("Press/Strike").visible,"mark in sync")
+            var blink := await sample(0.19,"blink")
+            check(not cut.get_node("Hae").visible and not cut.get_node("Gyeol").visible,"impact after blink")
+            await sample(cut.left_at,"knock")
+            var first_ink := await sample(0.38,"left")
+            check(cut.get_node("Hae").visible and not cut.get_node("Gyeol").visible,"unprinted right side")
+            await sample(cut.right_at,"lock")
+            var open := await sample(cut.right_at + 0.018,"eyes")
+            var settled := await sample(0.689,"settled")
+            await sample(0.81,"lift")
             await sample(0.90,"exit")
             if live:
-                for focus in [Vector2i(725,465),Vector2i(1075,418)]:
+                for focus in [Vector2i(625,480),Vector2i(975,430)]:
                     var awake := iris(open,focus)
                     var closed := iris(blink,focus)
                     check(awake > 120 and closed < awake/2.0,"iris opens at %s, %d vs %d" % [focus,awake,closed])
-                check(open.get_pixel(1538,300).b > 0.38,"speed streak")
-                var red := 0
-                for y in range(334,392,2):
-                    for x in range(1350,1480,2):
-                        var color := open.get_pixel(x,y)
-                        if color.r - color.g > 0.31:
-                            red += 1
-                check(red > 480,"vermilion confirmation enters with the gaze")
+                var left := Vector2i(291,523)
+                var right := Vector2i(1309,377)
+                var a := impression(first_ink,left)
+                var b := impression(first_ink,right)
+                var c := impression(settled,left)
+                var d := impression(settled,right)
+                check(a > 1300 and b < 250,"only left ink on first knock %d/%d" % [a,b])
+                check(c > 1300 and d > 1300,"two individual impressions %d/%d" % [c,d])
+                check(open.get_pixel(655,470).r > 0.94,"reflection on the eye")
+        cut._process(cut._length * (cut._beats.x+0.008))
+        check(cut._played == 1,"first knock once")
+        cut._process(0.015)
+        check(cut._played == 1,"no repeated knock")
+        cut._process(gap)
+        check(cut._played == 3,"second lock once")
         check(hud.advance(),"skip accepted")
+        check(not cut.get_node("LeftKnock").playing and not cut.get_node("RightLock").playing,"skip stops both hits")
         check(not cut.visible and hud.talk.visible and hud._spoken == first,"skip keeps first reply")
         check(hud.advance() and hud._spoken == second,"one reply per input")
+    hud.say(line,false,true)
+    cut._process(cut._length * (cut.left_at+0.01))
+    check(cut._played == 1 and hud.advance(),"dismiss between impressions")
+    check(not cut.get_node("RightLock").playing and hud._spoken == first,"no ghost impact or lost line")
     hud.say(line,false,true)
     hud.hint(first,1.8)
     check(not hud._timer.is_running(),"bonus notice waits for cut")

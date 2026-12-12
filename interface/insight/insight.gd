@@ -1,41 +1,57 @@
 extends ColorRect
-## 추리가 확정되는 순간의 전용 필름. 대사 시간과 분리한다.
+## 노라의 시선과 활자, 효과음이 한 시계를 공유한다. 카메라와 필드 조명은 건드리지 않는다.
 
 signal finished
-@export_range(0.45, 1.6, 0.01) var duration := 0.92
-@export_range(0.2, 0.7, 0.01) var print_duration := 0.38
+@export_range(0.70, 1.6, 0.01) var duration := 1.18
+@export_range(0.45, 0.9, 0.01) var print_duration := 0.65
 @export_range(0, 23) var key_pose := 15
-@export var exposures := PackedInt32Array([1, 6, 10, 15, 24])
-@export var graphite: ShaderMaterial
-## 눈과 황동 걸쇠 소리, 적중 인장이 한 박자에 만난다.
-@export_range(0.32, 0.5, 0.005) var strike_at := 0.395
+@export var exposures := PackedInt32Array([1,6,10,15,24])
+@export_group("두 번 찍는 시각 · 전체 길이의 비율")
+@export_range(0.22, 0.40, 0.005) var left_at := 0.285
+@export_range(0.40, 0.60, 0.005) var right_at := 0.455
+@export var paper_at := Vector2(0.16,0.415)
 var _length := 0.0
 var _elapsed := 0.0
 var _poses := 1
 var _pose := -1
+var _played := 0
+var _beats := Vector2.ZERO
+@onready var _marks := [$Hae,$Gyeol]
+@onready var _sounds := [$LeftKnock,$RightLock]
+@onready var _levels := [$LeftKnock.volume_db,$RightLock.volume_db]
 
 
 func _ready() -> void:
-    hide()
-    set_process(false)
+    cancel()
 
 
 func play(state: RefCounted) -> void:
+    cancel()
     if state and not state.has("UI_RING"):
         return
     var level := 4 if not state else clampi(state.motion_stage(), 0, 4)
-    _poses = clampi(exposures[level], 1, 24)
-    _length = duration if _poses > 1 else print_duration
+    _poses = clampi(exposures[level],1,24)
+    var paper := _poses == 1
+    _length = print_duration if paper else duration
+    _beats = paper_at if paper else Vector2(left_at,right_at)
     _elapsed = 0.0
     _pose = -1
+    _played = 0
     var paint: int = 7 if not state else state.count_branch("GFX")
-    material.set_shader_parameter("pixel", float(state.pixels()) if state else 1.0)
-    material.set_shader_parameter("saturation", minf(1.0, paint / 3.0))
-    material.set_shader_parameter("streaks", paint >= 3 and _poses > 1)
-    material.set_shader_parameter("still", _poses == 1)
-    $Press/Seal.material = graphite if paint == 0 else null
-    if _poses > 1:
-        $Aperture.pitch_scale = 0.92 / duration
+    var richness := minf(1.0,paint/3.0)
+    material.set_shader_parameter("pixel",float(state.pixels()) if state else 1.0)
+    material.set_shader_parameter("saturation",richness)
+    material.set_shader_parameter("detail",paint >= 3 and not paper)
+    material.set_shader_parameter("still",paper)
+    material.set_shader_parameter("stitch",Vector2($Hae.position.x+$Hae.pivot_offset.x, $Gyeol.position.x+$Gyeol.pivot_offset.x))
+    for mark in _marks:
+        var die := mark.material as ShaderMaterial
+        die.set_shader_parameter("paper",paper)
+        die.set_shader_parameter("detail",paint >= 3)
+        die.set_shader_parameter("richness",richness)
+        die.set_shader_parameter("slope",material.get_shader_parameter("slope"))
+        die.set_shader_parameter("half_band",material.get_shader_parameter("half_band"))
+    if not paper:
         $Aperture.play()
     _step(0.0)
     show()
@@ -43,32 +59,47 @@ func play(state: RefCounted) -> void:
 
 
 func _step(phase: float) -> void:
-    var i := mini(int(phase * _poses), _poses - 1)
-    var pose := key_pose if _poses == 1 else roundi(23.0 * i / (_poses - 1))
-    if pose != _pose:
-        material.set_shader_parameter("frame", pose)
-        _pose = pose
-    material.set_shader_parameter("phase", phase)
-    var elapsed := phase - strike_at
-    var fade := 1.0 - smoothstep(0.76, 0.85, phase)
     var paper := _poses == 1
-    var amount := smoothstep(-0.062, 0.0, elapsed)
-    $Press.modulate.a = (smoothstep(0.0, 0.09, phase) if paper else amount) * fade
-    var zoom := lerpf(1.20, 0.935, amount) + 0.065 * smoothstep(0.0, 0.078, elapsed)
-    $Press.scale = Vector2.ONE if paper else Vector2.ONE * zoom
-    var rays: Sprite2D = $Press/Strike
-    rays.visible = not paper and elapsed >= 0.0 and elapsed < 0.22
-    if rays.visible:
-        rays.scale = Vector2.ONE * lerpf(0.78, 1.12, smoothstep(0.0, 0.18, elapsed))
-        rays.modulate.a = 1.0 - smoothstep(0.05, 0.22, elapsed)
+    var t := phase
+    if not paper:
+        # ‘해’에서 눈을 뜨고 ‘결’까지 잠시 시선을 고정한다.
+        if phase < left_at:
+            t = remap(phase,0.0,left_at,0.0,0.405)
+        elif phase < right_at:
+            t = remap(phase,left_at,right_at,0.405,0.493)
+        else:
+            t = remap(phase,right_at,1.0,0.493,1.0)
+    var i := mini(int(t * _poses),_poses - 1)
+    var pose := key_pose if paper else roundi(23.0 * i / (_poses-1))
+    if pose != _pose:
+        material.set_shader_parameter("frame",pose)
+        _pose = pose
+    material.set_shader_parameter("phase",phase)
+    var times := (Vector2.ONE * phase - _beats)*_length
+    material.set_shader_parameter("beats",times)
+    var ink := 1.0-smoothstep(0.782,0.848,phase)
+    for j in _marks.size():
+        var mark := _marks[j] as ColorRect
+        mark.visible = times[j] >= (0.0 if paper else -0.051) and ink > 0.0
+        if mark.visible:
+            var die := mark.material as ShaderMaterial
+            die.set_shader_parameter("age",times[j])
+            die.set_shader_parameter("phase",phase)
+            die.set_shader_parameter("opacity",ink)
 
 
 func _process(delta: float) -> void:
     _elapsed += delta
     if _elapsed >= _length:
         finish()
-    else:
-        _step(_elapsed / _length)
+        return
+    var phase := _elapsed / _length
+    _step(phase)
+    for j in 2:
+        if phase >= _beats[j] and (_played & (1 << j)) == 0:
+            _played |= 1 << j
+            _sounds[j].volume_db = _levels[j] - (5.0 if _poses == 1 else 0.0)
+            _sounds[j].play()
 
 
 func finish() -> void:
@@ -79,5 +110,7 @@ func finish() -> void:
 
 func cancel() -> void:
     $Aperture.stop()
+    for sound in _sounds:
+        sound.stop()
     hide()
     set_process(false)

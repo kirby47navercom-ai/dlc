@@ -1,6 +1,8 @@
 extends Node2D
 ## 두 월드의 같은 복원 효과. 말풍선과 패치 연출은 해상도 필터 뒤에 그린다.
 
+const Paragraph = preload("res://interface/press/paragraph.gd")
+
 @export_group("원경")
 @export var vista: ShaderMaterial
 @export var cloth: ShaderMaterial
@@ -458,7 +460,7 @@ func _town(delta: float) -> void:
     var label: Label = $Voices/Bubble/Line
     if _last_line != line:
         _last_line = line
-        label.text = _wrap(label, line.replace("] ", "]\n"))
+        label.text = Paragraph.balance(label, line.replace("] ", "]\n"),label.custom_minimum_size.x)
         bubble.reset_size()
     var anchor := speaker.get_global_transform_with_canvas().origin
     var x := clampf(anchor.x - bubble.size.x*.5, 26, 1574 - bubble.size.x)
@@ -467,45 +469,3 @@ func _town(delta: float) -> void:
     $Voices/Emotion.position = bubble.position + Vector2(bubble.size.x*.5,0)
     $Voices/Emotion.visible = not memo and _state.rank() >= 6
     $Voices.show()
-
-
-# Keep Korean words together, including the particle on the last syllable.
-func _wrap(label: Label, source: String) -> String:
-    var font := label.get_theme_font("font")
-    var size := label.get_theme_font_size("font_size")
-    var result := PackedStringArray()
-    for paragraph in source.split("\n"):
-        var words := paragraph.split(" ", false)
-        var widths := PackedFloat32Array()
-        var space := font.get_string_size(" ", HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
-        for word in words:
-            widths.append(font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x)
-        var high := label.custom_minimum_size.x - 4.0
-        var low := 0.0
-        var rows := _lines(words, widths, space, high)
-        # Balance the lines within the original height to avoid hanging a single word.
-        if rows.size() > 1:
-            for i in 6:
-                var middle := (low + high) * .5
-                var trial := _lines(words, widths, space, middle)
-                if trial.size() > rows.size():
-                    low = middle
-                else:
-                    rows = trial
-                    high = middle
-        result.append_array(rows)
-    return "\n".join(result)
-
-
-func _lines(words: PackedStringArray, widths: PackedFloat32Array, space: float, limit: float) -> PackedStringArray:
-    var result := PackedStringArray()
-    var first := 0
-    var width := 0.0
-    for i in words.size():
-        if i > first and width + space + widths[i] > limit:
-            result.append(" ".join(words.slice(first, i)))
-            first = i
-            width = 0.0
-        width += widths[i] + (space if i > first else 0.0)
-    result.append(" ".join(words.slice(first)))
-    return result

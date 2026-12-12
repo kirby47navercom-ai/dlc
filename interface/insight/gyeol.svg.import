@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://t78es33btx4u"
-path="res://.godot/imported/strike.svg-2abbe8032abfb7c9d170db0e5ebe67b8.ctex"
+uid="uid://capfmnyoaf81g"
+path="res://.godot/imported/gyeol.svg-e3d98a8001688f24b5c14b032a4b00b4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://interface/insight/strike.svg"
-dest_files=["res://.godot/imported/strike.svg-2abbe8032abfb7c9d170db0e5ebe67b8.ctex"]
+source_file="res://interface/insight/gyeol.svg"
+dest_files=["res://.godot/imported/gyeol.svg-e3d98a8001688f24b5c14b032a4b00b4.ctex"]
 
 [params]
 

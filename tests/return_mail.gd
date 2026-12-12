@@ -96,6 +96,7 @@ func recall(expected: int) -> void:
 func next_district() -> void:
     for id in city.record.REWARDS:
         city.record.mark("%d:%s" % [city.record.level,id])
+    city.state.research.inherit_until(city.record.level+1)
     check(city.record.repair(),"next district")
 
 
@@ -165,6 +166,7 @@ func canal() -> void:
 func friends() -> void:
     next_district()
     city.record.mark("square")
+    city.state.research.inherit_until(7)
     for id in city.record.REWARDS:
         city.record.mark("6:"+id)
     city.travel(0)

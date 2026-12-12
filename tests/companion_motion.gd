@@ -151,6 +151,7 @@ func residents(city) -> void:
     city.travel(1)
     check(rifts.visible and rifts.modulate.a == 1.0, "rifts on return")
     check(box.visible and box.modulate.a == 1.0, "postbox on return")
+    city.state.research.inherit_until(7)
     city.state.unlock_old(["SYS_OWL"])
     check(city.record.repair(), "repair")
     for zone in [0, 1]:

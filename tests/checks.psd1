@@ -15,6 +15,8 @@
         'tests/upper_routes'
         'tests/case_test'
         'tests/casework_models'
+        'tests/casework_layout'
+        'tests/asides'
         'tests/window_close'
         'city/book/test_book'
         'city/machines/test_record'
@@ -54,6 +56,8 @@
     realTime = @('tests/window_close','audio/city/test_soundscape','city/book/test_book','city/machines/test_record')
     motion = @('tests/traversal','tests/upper_routes','tests/mirrored_motion','tests/transitions','tests/turning','tests/footwork','tests/motion_feel','tests/insight','tests/mechanisms')
     rendered = @{
+        'tests/casework_layout' = 'Notebook · 9 instruments, page flip, findings, hypothesis and restored ability · 0 failures'
+        'tests/asides' = 'Asides · 5 optional interruptions avoided, fall, tram, gliding, wire, crate · 0 failures'
         'tests/upper_routes' = 'PASS 15 upper records, 7 streets, 12 screenshots'
         'tests/pixel_layer_test' = 'PASS pixel layer'
         'tests/street_layout' = '16 rendered ends, 0 failures'

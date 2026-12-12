@@ -1,0 +1,205 @@
+extends RefCounted
+## 키로만 수첩과 작업대를 조작한다. 모델의 결과를 읽되 저장·설정·선택값은 건드리지 않는다.
+var host: SceneTree
+var game
+var pages
+var state
+var data
+var operations := 0
+var trials := 0
+var opened := 0
+var screenshots := false
+var rest := 0
+
+
+func use(runner,scene) -> void:
+    host=runner
+    game=scene
+    pages=game.growth.dossier
+    state=game.growth.state
+    data=state.research
+
+
+func expect(ok: bool, message: String) -> void:
+    if not ok:
+        print("Journal: visible=",pages.visible," view=",pages.view," ch=",pages.ch," row=",pages.choice," mode=",game.mode," done=",data.facts.size())
+        host.check(false,message)
+
+
+func key(code: Key=KEY_E) -> void:
+    operations+=1
+    await host.tap(code)
+    if rest>0:
+        await host.frames(rest)
+
+
+func read_lines() -> void:
+    for i in 90:
+        if game.mode==game.Mode.TALK:
+            await key()
+        else:
+            return
+    expect(false,"dialogue stalled")
+
+
+func purchase(id: String) -> void:
+    var shop = game.growth.shop
+    expect(shop.visible,"open shop to buy "+id)
+    var tab := id.get_slice("_",0)
+    for i in 8:
+        if str(shop._tabs[shop._branch].name)==tab:
+            break
+        await key(KEY_D)
+    for i in 8:
+        var part: Resource = shop._groups[shop._branch][shop._row]
+        if part.id==id:
+            break
+        await key(KEY_S)
+    var prior: int=state.stamps
+    expect(shop._groups[shop._branch][shop._row].id==id and state.reason(id).is_empty(),id+" "+state.reason(id))
+    await key()
+    await host.frames(44)
+    expect(state.has(id) and prior-state.stamps==state.entry(id).cost,"cost "+id)
+
+
+func focus(ch: int,index: int) -> void:
+    if not pages.visible:
+        await key(KEY_N)
+    expect(pages.visible,"N open dossier")
+    if pages.view==pages.View.REVIEW:
+        await key()
+    expect(pages.view==pages.View.INDEX,"index")
+    for k in 7:
+        if pages.ch==ch:
+            break
+        await key(KEY_D if pages.ch<ch else KEY_A)
+    for k in 7:
+        if pages.choice==index:
+            break
+        await key(KEY_S if posmod(index-pages.choice,7)<4 else KEY_W)
+    expect(pages.ch==ch and pages.choice==index,"highlight %d/%d" % [ch,index])
+
+
+func open_proof(id: String) -> void:
+    var ch: int=data.chapter(id)
+    await focus(ch,data.TOPICS[ch].find(id))
+    var page: Resource=pages.FILES.page(id)
+    expect(pages.registry.can_open(page),id+" "+pages.registry.advice(page))
+    await key()
+    await read_lines()
+    expect(pages.visible and pages.view==pages.View.LAB and pages.page.id==id,"enter "+id)
+    opened+=1
+
+
+func solve_device(lab) -> void:
+    trials+=1
+    if lab.network:
+        var board=lab.network
+        for i in board.path.size():
+            var cell: int=board.path[i]
+            var into: int=board._side(board.path[i-1],cell) if i>0 else 0
+            var out: int=board._side(cell,board.path[i+1]) if i+1<board.path.size() else 0
+            for step in board.rows+board.columns:
+                var at: Vector2i=board.cell(lab.focus)
+                var end: Vector2i=board.cell(cell)
+                if end.x!=at.x:
+                    await key(KEY_A if end.x<at.x else KEY_D)
+                elif end.y!=at.y:
+                    await key(KEY_W if end.y<at.y else KEY_S)
+                else:
+                    break
+            for turn in 4:
+                if board.turn(cell,into)==out:
+                    break
+                await key(KEY_F)
+    elif lab.kind=="overlay":
+        for layer in range(lab.plate,lab.values.size()/3):
+            for axis in 2:
+                var delta: int=4-lab.values[3*layer+axis]
+                for step in absi(delta):
+                    var up: Key=KEY_W if axis else KEY_A
+                    var down: Key=KEY_S if axis else KEY_D
+                    await key(up if delta<0 else down)
+            for turn in 4:
+                if lab.layer_ready():
+                    break
+                await key(KEY_F)
+            expect(lab.layer_ready(),"overlay")
+            if layer+1<lab.values.size()/3:
+                await key()
+    elif lab.kind=="order":
+        for i in 4:
+            for j in 4:
+                if lab.focus==lab.values.find(i):
+                    break
+                await key(KEY_S)
+            for swap in lab.focus-i:
+                await key(KEY_A)
+    else:
+        if lab.kind=="film" and not lab.paused:
+            await key(KEY_R)
+        for step in 4:
+            if lab.focus==0:
+                break
+            await key(KEY_W)
+        for i in 4:
+            var change := posmod(lab.reference[i]-lab.values[i],lab.period)
+            if 2*change>lab.period:
+                change-=lab.period
+            for step in absi(change):
+                await key(KEY_A if change<0 else KEY_D)
+            expect(lab.values[i]==lab.reference[i],lab.kind+" dial")
+            if i<3:
+                await key(KEY_S)
+    expect(lab.solved(),"solve "+lab.page.id+" "+lab.kind)
+    await key()
+
+
+func prove(id: String) -> void:
+    if not pages.visible or pages.view!=pages.View.LAB:
+        await open_proof(id)
+    for i in 5:
+        if not pages.visible or pages.view!=pages.View.LAB:
+            break
+        await solve_device(pages.model)
+    await read_lines()
+    expect(data.proved(id) and pages.visible and pages.view==pages.View.REVIEW,"prove "+id)
+    if screenshots:
+        await host.frames(27)
+        await host.snap("law_"+id)
+    await key(KEY_ESCAPE)
+    expect(game.mode==game.Mode.FIELD and game.hero.can_move,"return "+id)
+
+
+func seal(ch: int,try_wrong := false) -> void:
+    await focus(ch,6)
+    await key()
+    expect(pages.view==pages.View.BOARD,"board")
+    var b=pages.board
+    if try_wrong:
+        await key(KEY_F)
+        expect(not data.closed(ch) and pages.visible,"blank board rejected")
+    for i in 6:
+        await key()
+        var target: int=b.findings.find(b.claims[b.row])
+        for step in 6:
+            if b.target==target:
+                break
+            await key(KEY_S if posmod(target-b.target,6)<=3 else KEY_W)
+        await key()
+    expect(b.matches()==6,"correct pins")
+    for k in 3:
+        if b.versions[b.theory]==b.book.supported:
+            break
+        await key(KEY_D)
+    if try_wrong:
+        await key(KEY_A)
+        await key(KEY_F)
+        expect(not data.closed(ch) and pages.visible,"competing theory rejected")
+        await key(KEY_D)
+    if screenshots:
+        await host.frames(20)
+        await host.snap("theory_"+str(ch))
+    await key(KEY_F)
+    await read_lines()
+    expect(data.closed(ch) and game.mode==game.Mode.FIELD,"seal chapter "+str(ch))

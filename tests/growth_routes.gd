@@ -111,7 +111,8 @@ func mail() -> void:
 
 func pickups() -> void:
     state.tick(130)
-    state.unlock_old(["SYS_REVERT"])
+    # Supply the air upgrade so the late legacy profile needs the five-stamp interview.
+    state.unlock_old(["SYS_REVERT","MOV_FLOW"])
     check(state.purchase("ECO_STAMP"), "third rift")
     for district in range(7):
         await travel(district)
@@ -127,7 +128,7 @@ func pickups() -> void:
             check(state.xp == before + 15 and (int(runtime.area.mask) & (1 << i)) != 0, label + " collection")
             if game.mode != game.Mode.FIELD:
                 game._field()
-        # Model an unfunded final repair while both ordinary rifts are gone.
+        # Model an unfunded legacy tool while both ordinary rifts are gone.
         game.record.level = 6
         state.stamps = 0
         runtime.refresh()

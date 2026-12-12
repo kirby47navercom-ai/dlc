@@ -118,6 +118,7 @@ func run() -> void:
     for i in range(1, 7):
         for key in record.REWARDS:
             record.mark("%d:%s" % [i, key])
+        record.growth.research.inherit_until(i+1)
         record.repair()
         if i == 1:
             book.open(true, story, record, "")

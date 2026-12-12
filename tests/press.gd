@@ -42,6 +42,7 @@ func origin() -> void:
     await station()
     var record = city.record
     record.level = 6
+    city.state.research.inherit_until(7)
     for district in range(1,6):
         for event in record.REWARDS:
             record.mark("%d:%s" % [district,event])

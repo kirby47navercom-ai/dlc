@@ -34,6 +34,7 @@ func pressure() -> void:
             check(book.growth.purchase(item.id), "case setup " + item.id)
     book.evidence = 31
     book.solved = 7
+    book.growth.research.inherit_until(1)
     book.stage = Stage.TRACE
     book.growth.last_badge = ""
     game.growth.bind(book.growth, -1)
@@ -88,6 +89,7 @@ func pressure() -> void:
     check(not grip.visible and press.valve.frame == 14 and not press.get_node("Puff").emitting, "restore is silent")
     await finish_lines()
     # 빠른 감압을 복원하고 손잡이 바로 앞에서 살짝 떠 있는 상태로 누른다.
+    book.growth.research.inherit_until(1)
     book.stage = Stage.TRACE
     book.growth.badge("ACH_PUSH")
     game.world.apply_stage()
@@ -189,6 +191,7 @@ func arrive(index: int, id: String) -> void:
 
 
 func district() -> void:
+    city.state.research.inherit_until(7)
     city.record.mark("1:board")
     await arrive(1,"rail")
     await tap()

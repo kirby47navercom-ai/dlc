@@ -20,6 +20,7 @@ func _legacy(restored: Record, level: int) -> void:
     file.store_string(JSON.stringify({"version": 1, "zone": level - 1, "level": level, "flags": flags}))
     file.close()
     _expect(restored.restore() and restored.level == level, "v1 import %d" % level)
+    _expect(restored.growth.research.closed(level-1), "v1 keeps every completed case")
     _expect(restored.growth.has("SYS_ECHO") and restored.growth.has("SYS_OWL") == (level == 7), "v1 systems")
     _expect(restored.stamps() == 2 * (level + 3) and restored.xp() == 100 * level + 15 * (level + 3), "v1 balance")
 
@@ -47,9 +48,14 @@ func _initialize() -> void:
         for event in ["a", "npc", "b"]:
             record.mark("%d:%s" % [district, event])
         _expect(record.stamps() == 25 + 12 * district and record.xp() == 320 + 115 * district, "case rewards")
+        _expect(not record.can_repair(), "story flags cannot replace proof")
+        record.growth.research.inherit_until(district+1)
         if district == 6:
             _expect(not record.repair(), "repair owl first")
             record.growth.can_fix_owl = true
+            for slot in record.growth.upgrades:
+                if slot.id not in ["SYS_THERM","SYS_ECHO","SYS_REVERT","SYS_OWL"]:
+                    record.growth.unlock_old([slot.id])
             for node in ["SYS_THERM", "SYS_ECHO", "SYS_REVERT", "SYS_OWL"]:
                 _expect(record.growth.purchase(node), "buy " + node)
         var balance := record.stamps()
@@ -62,7 +68,7 @@ func _initialize() -> void:
     record.zone = 0
     record.save_game()
     _expect(restored.restore() and restored.zone == 0 and restored.level == 7, "postal revisit")
-    _expect(not record.repair() and record.xp() == 1010, "endgame")
+    _expect(not record.repair() and record.xp() == 1025, "endgame")
     _legacy(restored, 4)
     _legacy(restored, 7)
     _expect(Record.Slot.clear(record.save_path), "no fallback for invalid fixtures")

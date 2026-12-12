@@ -24,10 +24,12 @@ func prepare() -> void:
         city.record.mark("%d:asked" % k)
     city.record.mark("square")
     city.record.level = 7
+    city.state.research.inherit_until(7)
     city.state.can_fix_owl = true
     for entry in city.state.upgrades:
-        if not city.state.has(entry.id):
+        if entry.id!="SYS_OWL" and not city.state.has(entry.id):
             check(city.state.purchase(entry.id),"fixture " + entry.id)
+    check(city.state.purchase("SYS_OWL"),"fixture closing repair")
     city.state.runs.album = city.state.Album.CENTER
     funds = Vector2i(city.state.stamps,city.state.xp)
     check(city.record.save_game(),"save restored game")

@@ -207,6 +207,7 @@ func run() -> void:
     var body := hero.get_node("Body") as CollisionShape2D
     check(body.shape.height == 142 and body.position.y == -71, "SD capsule")
     game.record.level = 5
+    game.state.research.inherit_until(6)
     for district in range(1,5):
         for event in game.record.REWARDS:
             game.record.flags["%d:%s" % [district,event]] = true

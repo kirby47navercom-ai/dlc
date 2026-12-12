@@ -128,8 +128,11 @@ func street() -> void:
             city.record.mark("%d:%s" % [index,event])
     city.record.mark("square")
     city.record.level = 7
-    city.state.can_fix_owl = true
-    check(city.state.purchase("SYS_OWL") and city.record.save_game(),"completed fixture")
+    # A released legacy save could repair Otto before restoring the faces and flapping.
+    # The new purchase order is tested in press and campaign_continuity.
+    city.state.research.inherit_until(7)
+    city.state.unlock_old(["SYS_OWL"])
+    check(city.record.save_game(),"completed pre-film fixture")
     city.travel(0)
     city._field()
     check(not mark.visible and not patch.get_node("Scan").visible,"travel cancels ink")

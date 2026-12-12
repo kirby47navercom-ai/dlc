@@ -266,6 +266,9 @@ func repair(district: int) -> void:
             await snap("city_credits")
         await tap()
         await finish_lines()
+        if game.growth.press.visible:
+            await tap(KEY_ESCAPE)
+            await finish_lines()
     check(game.mode == game.Mode.FIELD, "return to exploration")
 
 
@@ -277,6 +280,12 @@ func play() -> void:
     for district in range(1, 7):
         await enter(district)
         await gather(district)
+        # This scene fixture focuses on the old street devices. The continuity test plays all proofs.
+        game.state.research.inherit_until(district+1)
+        if district==6:
+            for part in game.state.upgrades:
+                if part.id!="SYS_OWL":
+                    game.state.unlock_old([part.id])
         await puzzle(district)
         await repair(district)
         print("PASS district ", district, " level ", game.record.level,

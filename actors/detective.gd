@@ -124,6 +124,16 @@ func arrive() -> void:
     _kick_time = 0
 
 
+func ask_otto() -> bool:
+    if not traversal.support():
+        return false
+    _kick_time = 0.0
+    _dash_time = 0.0
+    _jump_buffer = 0.0
+    jumped.emit()
+    return true
+
+
 func wire_release() -> void:
     _combo = _model and _model.has("MOV_FLOW")
 

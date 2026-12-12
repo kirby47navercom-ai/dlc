@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://city/streets/upper/station.tscn" id="roofs"]
 [ext_resource type="Script" path="res://scenes/mechanisms/film.gd" id="device_film"]
 [ext_resource type="PackedScene" path="res://growth/redaction/RedLetter.tscn" id="red_letter"]
 
@@ -80,7 +81,7 @@ script = ExtResource("sky_motion")
 depth = 0.198
 
 [node name="Daylight" type="ColorRect" parent="." ]
-offset_top = -300.0
+offset_top = -3532.0
 offset_right = 10460.0
 offset_bottom = 930.0
 mouse_filter = 2
@@ -191,6 +192,8 @@ show_behind_parent = true
 position = Vector2(0, 190)
 scale = Vector2(2.242, 0.35)
 texture = ExtResource("shadow")
+
+[node name="Upper" parent="." instance=ExtResource("roofs")]
 
 [node name="Paths" type="Node2D" parent="." ]
 

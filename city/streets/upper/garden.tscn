@@ -1,0 +1,78 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://city/streets/upper/upper.gd" id="upper"]
+[ext_resource type="PackedScene" path="res://city/streets/upper/Deck.tscn" id="deck"]
+[ext_resource type="PackedScene" path="res://city/streets/upper/Clipping.tscn" id="clue"]
+[ext_resource type="Texture2D" path="res://art/city/prism.tres" id="paper_wall"]
+[ext_resource type="Texture2D" path="res://art/city/paper.tres" id="paper_cups"]
+[ext_resource type="PackedScene" path="res://city/streets/upper/Current.tscn" id="steam"]
+
+[node name="Upper" type="Node2D"]
+script = ExtResource("upper")
+
+[node name="SkyLimit" type="Marker2D" parent="."]
+position = Vector2(4480, -2470)
+
+[node name="Decks" type="Node2D" parent="."]
+
+[node name="Lantern" parent="Decks" instance=ExtResource("deck")]
+position = Vector2(4480, -540)
+width = 480.0
+
+[node name="Mirror" parent="Decks" instance=ExtResource("deck")]
+position = Vector2(6750, -198)
+width = 440.0
+
+[node name="Loft" parent="Decks" instance=ExtResource("deck")]
+position = Vector2(2440, -490)
+width = 510.0
+
+[node name="Records" type="Node2D" parent="."]
+
+[node name="wall" parent="Records" instance=ExtResource("clue")]
+position = Vector2(6750, -198)
+id = "wall"
+title = "투사기 검열 렌즈"
+location = "온실 거울 뒤 틈"
+description = "테라스 거울 뒤편 좁은 난간에 가짜 햇살을 쏘아 대던 투사 장치가 숨어 있다."
+dialogue = "탐정@3|거울 뒤 허공을 활공해 건너왔어. 벽면을 향해 뻗은 낯선 렌즈가 숨어 있네.\n부엉이|화단 정면에선 빛에 눈이 부셔 못 봤는데, 뒤로 돌아오니 기계가 그대로야."
+requires = PackedStringArray("glass")
+
+[node name="Paper" parent="Records/wall" index="1"]
+scale = Vector2(0.34211, 0.34211)
+texture = ExtResource("paper_wall")
+
+[node name="cups" parent="Records" instance=ExtResource("clue")]
+position = Vector2(2440, -490)
+id = "cups"
+title = "지워진 차 계산서"
+location = "온실 위층 다락"
+description = "다방 주전자 증기가 오르는 위층 다락 선반에 찢긴 계산서 원본이 밀려 있다."
+dialogue = "탐정@2|증기를 타고 올라와 건너편 다락으로 미끄러졌어. 접힌 계산서 조각이 있네.\n부엉이|아래 탁자엔 한 사람 몫만 있었는데, 여기 원본은 뭔가 다른가 봐."
+requires = PackedStringArray("glass")
+
+[node name="Paper" parent="Records/cups" index="1"]
+scale = Vector2(0.34211, 0.34211)
+texture = ExtResource("paper_cups")
+
+[node name="Steam" type="Node2D" parent="."]
+
+[node name="Stack" parent="Steam" instance=ExtResource("steam")]
+position = Vector2(4440, 772)
+
+[node name="Tip" parent="Steam/Stack" index="0"]
+position = Vector2(0, -1357)
+
+[node name="Hooks" type="Node2D" parent="."]
+
+[node name="Starts" type="Node2D" parent="."]
+
+[node name="wall" type="Marker2D" parent="Starts"]
+position = Vector2(4440, 772)
+
+[node name="cups" type="Marker2D" parent="Starts"]
+position = Vector2(4440, 772)
+
+[editable path="Records/wall"]
+[editable path="Records/cups"]
+[editable path="Steam/Stack"]

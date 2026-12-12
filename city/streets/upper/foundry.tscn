@@ -1,0 +1,74 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://city/streets/upper/upper.gd" id="upper"]
+[ext_resource type="PackedScene" path="res://city/streets/upper/Deck.tscn" id="deck"]
+[ext_resource type="PackedScene" path="res://city/streets/upper/Clipping.tscn" id="clue"]
+[ext_resource type="Texture2D" path="res://art/city/mould.tres" id="paper_mold"]
+[ext_resource type="Texture2D" path="res://art/slices/letter.tres" id="paper_ticket"]
+[ext_resource type="PackedScene" path="res://city/streets/upper/Current.tscn" id="steam"]
+
+[node name="Upper" type="Node2D"]
+script = ExtResource("upper")
+
+[node name="SkyLimit" type="Marker2D" parent="."]
+position = Vector2(3130, -2712)
+
+[node name="Decks" type="Node2D" parent="."]
+
+[node name="Sluice" parent="Decks" instance=ExtResource("deck")]
+position = Vector2(3130, 38)
+width = 440.0
+
+[node name="Chimney" parent="Decks" instance=ExtResource("deck")]
+position = Vector2(4500, -782)
+width = 506.0
+
+[node name="Records" type="Node2D" parent="."]
+
+[node name="mold" parent="Records" instance=ExtResource("clue")]
+position = Vector2(3130, 38)
+id = "mold"
+title = "검열 도장 주형"
+location = "주조소 상부 배수로"
+description = "용광로 위쪽 배수 홈에 뜨거운 금속 틀을 서둘러 밀어 넣어 숨겨 두었다."
+dialogue = "탐정@3|높은 배수로 안쪽에 묵직한 금속 틀이 숨어 있었어. 가까이만 가도 후끈하네.\n부엉이|누가 사람 눈 피하려고 일부러 손 안 닿는 위쪽 홈에 밀어 넣은 모양이야."
+requires = PackedStringArray("rails")
+
+[node name="Paper" parent="Records/mold" index="1"]
+scale = Vector2(0.34211, 0.34211)
+texture = ExtResource("paper_mold")
+
+[node name="ticket" parent="Records" instance=ExtResource("clue")]
+position = Vector2(4500, -782)
+id = "ticket"
+title = "그을린 회수 전표"
+location = "용광로 배기 덕트"
+description = "불에 던졌던 전표와 주문서가 강한 열기 바람을 타고 위쪽 배기망에 걸렸다."
+dialogue = "탐정@2|뜨거운 김을 타고 덕트까지 올라왔더니, 덜 탄 종이 두 장이 철망에 걸렸어.\n부엉이|아궁이에 던진 게 상승 바람에 도로 올라온 거네. 운이 따랐어."
+requires = PackedStringArray("cool")
+
+[node name="Paper" parent="Records/ticket" index="1"]
+scale = Vector2(0.39722, 0.39722)
+texture = ExtResource("paper_ticket")
+
+[node name="Steam" type="Node2D" parent="."]
+
+[node name="Stack" parent="Steam" instance=ExtResource("steam")]
+position = Vector2(4100, 772)
+
+[node name="Tip" parent="Steam/Stack" index="0"]
+position = Vector2(0, -1612)
+
+[node name="Hooks" type="Node2D" parent="."]
+
+[node name="Starts" type="Node2D" parent="."]
+
+[node name="mold" type="Marker2D" parent="Starts"]
+position = Vector2(3500, 582)
+
+[node name="ticket" type="Marker2D" parent="Starts"]
+position = Vector2(4100, 772)
+
+[editable path="Records/mold"]
+[editable path="Records/ticket"]
+[editable path="Steam/Stack"]

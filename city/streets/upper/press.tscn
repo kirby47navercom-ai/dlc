@@ -1,0 +1,122 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://city/streets/upper/upper.gd" id="upper"]
+[ext_resource type="PackedScene" path="res://city/streets/upper/Deck.tscn" id="deck"]
+[ext_resource type="PackedScene" path="res://city/streets/upper/Clipping.tscn" id="clue"]
+[ext_resource type="Texture2D" path="res://art/city/paper.tres" id="paper_draft"]
+[ext_resource type="Texture2D" path="res://art/city/type.tres" id="paper_edit"]
+[ext_resource type="Texture2D" path="res://art/city/paper.tres" id="paper_consent"]
+[ext_resource type="Texture2D" path="res://art/mechanisms/valve.webp" id="valve"]
+[ext_resource type="Script" path="res://scenes/mechanisms/film.gd" id="film"]
+
+[node name="Upper" type="Node2D"]
+script = ExtResource("upper")
+
+[node name="SkyLimit" type="Marker2D" parent="."]
+position = Vector2(2770, -3283)
+
+[node name="Decks" type="Node2D" parent="."]
+
+[node name="Hanger" parent="Decks" instance=ExtResource("deck")]
+position = Vector2(2770, -695)
+width = 430.0
+
+[node name="Manuscript" parent="Decks" instance=ExtResource("deck")]
+position = Vector2(5040, -365)
+width = 510.0
+
+[node name="Type" parent="Decks" instance=ExtResource("deck")]
+position = Vector2(5520, -1190)
+width = 450.0
+
+[node name="Blank" parent="Decks" instance=ExtResource("deck")]
+position = Vector2(7060, 241)
+width = 435.0
+layer = 1
+
+[node name="Press" parent="Decks" instance=ExtResource("deck")]
+position = Vector2(7430, -243)
+width = 390.0
+layer = 2
+
+[node name="Attic" parent="Decks" instance=ExtResource("deck")]
+position = Vector2(7750, -807)
+width = 366.0
+layer = 1
+
+[node name="Ballot" parent="Decks" instance=ExtResource("deck")]
+position = Vector2(8240, -1353)
+width = 472.0
+layer = 2
+
+[node name="Records" type="Node2D" parent="."]
+
+[node name="draft" parent="Records" instance=ExtResource("clue")]
+position = Vector2(5040, -365)
+id = "draft"
+title = "옥상 원본 초고"
+location = "인쇄소 옥상 기송관"
+description = "윤전기가 돌기 직전 옥상으로 쏘아 올린 초고가 바람 부는 지붕 통에 걸렸다."
+dialogue = "탐정@4|와이어로 건너뛰고 바람을 타서 겨우 닿았어. 기송관 입구에 초고가 끼어 있네.\n부엉이|옥상 바람이 거세서 자칫하면 날아갈 뻔했어. 젖기 전에 잘 챙겼네."
+requires = PackedStringArray("glass")
+
+[node name="Paper" parent="Records/draft" index="1"]
+scale = Vector2(0.34211, 0.34211)
+texture = ExtResource("paper_draft")
+
+[node name="edit" parent="Records" instance=ExtResource("clue")]
+position = Vector2(5520, -1190)
+id = "edit"
+title = "미세 각인 활자판"
+location = "인쇄소 최상층 보"
+description = "윤전기 맨 위 천장 보의 비상 함에 기사 끝줄을 덧찍던 작은 동판이 숨겨졌다."
+dialogue = "탐정@3|인쇄소 맨 위 보까지 대각선으로 솟아올랐어. 기사 밑에 붙이던 작은 동판이야.\n부엉이|평소엔 인쇄공 손도 안 닿는 천장인데, 누가 몰래 기계를 달아 둔 모양이네."
+requires = PackedStringArray("roller")
+
+[node name="Paper" parent="Records/edit" index="1"]
+scale = Vector2(0.34211, 0.34211)
+texture = ExtResource("paper_edit")
+
+[node name="consent" parent="Records" instance=ExtResource("clue")]
+position = Vector2(8240, -1353)
+id = "consent"
+title = "시민 항의 원본판"
+location = "인쇄소 지워진 서고"
+description = "인쇄소 공중 허공에 도트로 전환해야 드러나는 지워진 서고와 청원 활자가 있다."
+dialogue = "탐정@4|인쇄소에 돌아와 두 겹을 바꾸니 숨은 서고가 열렸어. 시민 청원 활자판이야.\n부엉이|예전에 몇 번이나 지나친 빈 허공에 이런 방이 감춰져 있었을 줄이야."
+requires = PackedStringArray("bridge")
+
+[node name="Paper" parent="Records/consent" index="1"]
+scale = Vector2(0.34211, 0.34211)
+texture = ExtResource("paper_consent")
+
+[node name="Steam" type="Node2D" parent="."]
+
+[node name="Hooks" type="Node2D" parent="."]
+
+[node name="Spool" type="Node2D" parent="Hooks"]
+position = Vector2(2770, -695)
+
+[node name="Icon" type="Sprite2D" parent="Hooks/Spool"]
+position = Vector2(0, -221)
+scale = Vector2(0.475, 0.475)
+texture = ExtResource("valve")
+hframes = 5
+vframes = 4
+script = ExtResource("film")
+duration = 0.47
+
+[node name="Starts" type="Node2D" parent="."]
+
+[node name="draft" type="Marker2D" parent="Starts"]
+position = Vector2(2770, 772)
+
+[node name="edit" type="Marker2D" parent="Starts"]
+position = Vector2(5040, -365)
+
+[node name="consent" type="Marker2D" parent="Starts"]
+position = Vector2(7060, 772)
+
+[editable path="Records/draft"]
+[editable path="Records/edit"]
+[editable path="Records/consent"]

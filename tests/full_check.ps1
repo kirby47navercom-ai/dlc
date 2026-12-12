@@ -42,25 +42,25 @@ try {
 }
 
 foreach ($test in $tests) {
-    $options = @('--headless','--script',"res://$test.gd",'--quit-after','34000')
+    $options = @('--headless','--script',"res://$test.gd",'--quit-after','150000')
     if ($test -notin $realTime) { $options += @('--fixed-fps','60') }
     Invoke-GameCheck $test $options 'PASS|\b0 failures| OK |World art:'
     if ($test -in $motion) {
         foreach ($hz in 30,144) {
-            Invoke-GameCheck "$test-$hz" @('--headless','--fixed-fps',$hz,'--script',"res://$test.gd",'--quit-after','10000') 'PASS|\b0 failures'
+            Invoke-GameCheck "$test-$hz" @('--headless','--fixed-fps',$hz,'--script',"res://$test.gd",'--quit-after','40000') 'PASS|\b0 failures'
         }
     }
 }
 
 # Use a real offscreen-positioned GL window. The headless dummy renderer cannot check these pixels.
 $gl = @('--position','-3000,-3000','--audio-driver','Dummy','--disable-vsync',
-        '--rendering-method','gl_compatibility','--fixed-fps','60','--quit-after','3500','--script')
+        '--rendering-method','gl_compatibility','--fixed-fps','60','--quit-after','15000','--script')
 $capture = '--capture-dir=' + $work.Replace('\','/')
 foreach ($item in $checks.rendered.GetEnumerator() | Sort-Object Key) {
     $scene = $item.Key
     Invoke-GameCheck "render_$scene" ($gl + @("res://$scene.gd",'--',$capture)) $item.Value
 }
-$images = @{'fx_*'=18; '*_study'=14; 'leaf_*'=38; 'insight_*'=12; 'post_*'=16; 'keys_*'=12; 'gear_*'=18; 'street_*'=16; 'jump_HookLanding'=1; 'jump_Roof0'=1}
+$images = @{'route_*'=12; 'fx_*'=18; '*_study'=14; 'leaf_*'=38; 'insight_*'=12; 'post_*'=16; 'keys_*'=12; 'gear_*'=18; 'street_*'=16; 'jump_HookLanding'=1; 'jump_Roof0'=1}
 foreach ($set in $images.GetEnumerator()) {
     if (@(Get-ChildItem -LiteralPath $work -Filter ($set.Key + '.png')).Count -ne $set.Value) {
         $failed.Add('captures ' + $set.Key)

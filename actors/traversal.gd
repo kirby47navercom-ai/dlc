@@ -18,6 +18,11 @@ extends Node2D
 @export_group("인쇄소 · 전향")
 @export var jet_speed := 1430.0
 @export var jet_exit := 844.0
+@export_group("수로 · 오토")
+@export var wing_speed := 1168.0
+@export var assist_time := 0.44
+var assisted := false
+var wing_left := 0.0
 @onready var actor: CharacterBody2D = get_parent()
 var proofs
 var charge := 0.0
@@ -37,6 +42,8 @@ func unlocked(id: String) -> bool:
 
 func reset(landed := false) -> void:
     stepped = false
+    assisted = false
+    wing_left = 0.0
     aimed = false
     plunging = false
     riding = false
@@ -56,6 +63,7 @@ func release() -> void:
 
 
 func prime(delta: float, grounded: bool, enabled: bool, crouching: bool) -> void:
+    wing_left = maxf(0.0,wing_left-delta)
     if grounded:
         if plunging:
             burst(Vector2.UP)
@@ -118,6 +126,26 @@ func steer(horizontal: float, duration: float) -> bool:
     _jet_left = duration
     burst(-vector)
     return true
+
+
+func support() -> bool:
+    if assisted or actor.is_on_floor() or not actor.can_move or not actor.mobility or not unlocked("wing"):
+        return false
+    assisted = true
+    wing_left = assist_time
+    plunging = false
+    _jet_left = 0.0
+    vector = Vector2.ZERO
+    actor.velocity.y = -wing_speed
+    burst(Vector2.DOWN)
+    return true
+
+
+func wing_blend() -> float:
+    if wing_left <= 0.0:
+        return 0.0
+    var t := 1.0 - wing_left / assist_time
+    return smoothstep(0.0,0.18,t) * (1.0 - smoothstep(0.44,1.0,t))
 
 
 func burst(direction: Vector2) -> void:

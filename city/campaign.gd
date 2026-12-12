@@ -61,6 +61,8 @@ func travel(index: int, via_lift := false, on_foot := false) -> void:
     street = districts[index].instantiate()
     $Block.add_child(street)
     points = street.get_node("Points")
+    roofs = street.get_node("Upper")
+    $Detective/Follow.limit_top = roundi(roofs.get_node("SkyLimit").position.y)
     # 좌우 충돌벽 바깥의 보도 폭은 같다. 구역을 갈 때마다 새 거리에서 계산한다.
     $Detective/Follow.limit_right = roundi(street.get_node("Street/East").position.x
             + street.get_node("Street/West").position.x)
@@ -198,6 +200,12 @@ func _input(event: InputEvent) -> void:
                 _replay()
                 if zone in [1, 2] and not has("echo"):
                     _rare("echo", chapter.echo)
+            elif key == KEY_T and state.research.proved("bridge"):
+                pixel = not pixel
+                _visuals(hero)
+                music.cue(&"reveal")
+            elif key == KEY_F and not (record.level < 7 and record.has("6:won")) and (Input.is_action_pressed("up") or not _hook()) and hero.ask_otto():
+                music.cue(&"travel")
             elif key == KEY_F and state.has("MOV_WIRE"):
                 _wire()
             elif key == KEY_X and state.has("SYS_REVERT"):
@@ -292,6 +300,14 @@ func _ride_lift(spot: Node2D) -> void:
 
 
 func _interact() -> void:
+    var clipping: Node2D = roofs.nearby(hero)
+    if clipping:
+        state.research.records[clipping.id] = true
+        music.cue(&"reveal")
+        _visuals()
+        record.save_game()
+        _say(clipping.dialogue)
+        return
     var spot := _nearest()
     if not spot:
         hud.hint(goal(), 4)

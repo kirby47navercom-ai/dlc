@@ -1,0 +1,100 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://city/streets/upper/upper.gd" id="upper"]
+[ext_resource type="PackedScene" path="res://city/streets/upper/Deck.tscn" id="deck"]
+[ext_resource type="PackedScene" path="res://city/streets/upper/Clipping.tscn" id="clue"]
+[ext_resource type="Texture2D" path="res://art/city/solar.tres" id="paper_sun"]
+[ext_resource type="Texture2D" path="res://art/city/circuit.tres" id="paper_spare"]
+[ext_resource type="Texture2D" path="res://art/mechanisms/valve.webp" id="valve"]
+[ext_resource type="Script" path="res://scenes/mechanisms/film.gd" id="film"]
+
+[node name="Upper" type="Node2D"]
+script = ExtResource("upper")
+
+[node name="SkyLimit" type="Marker2D" parent="."]
+position = Vector2(3580, -3454)
+
+[node name="Decks" type="Node2D" parent="."]
+
+[node name="Tint" parent="Decks" instance=ExtResource("deck")]
+position = Vector2(3580, 328)
+width = 413.0
+layer = 1
+
+[node name="Beam" parent="Decks" instance=ExtResource("deck")]
+position = Vector2(4040, -170)
+width = 398.0
+layer = 2
+
+[node name="Aurora" parent="Decks" instance=ExtResource("deck")]
+position = Vector2(4630, -724)
+width = 404.0
+layer = 1
+
+[node name="Dome" parent="Decks" instance=ExtResource("deck")]
+position = Vector2(5180, -1280)
+width = 458.0
+layer = 2
+
+[node name="Winch" parent="Decks" instance=ExtResource("deck")]
+position = Vector2(6780, -335)
+width = 430.0
+
+[node name="Finial" parent="Decks" instance=ExtResource("deck")]
+position = Vector2(7440, -1524)
+width = 520.0
+
+[node name="Records" type="Node2D" parent="."]
+
+[node name="sun" parent="Records" instance=ExtResource("clue")]
+position = Vector2(5180, -1280)
+id = "sun"
+title = "기상 투사 이음판"
+location = "의회 탑 돔 천장"
+description = "돔 꼭대기 가짜 구름 뒤에 도트 발판으로만 밟히는 투사기 점검판이 숨어 있다."
+dialogue = "탐정@3|도트 발판을 번갈아 밟고 돔 천장까지 올라왔어. 구름 뒤 점검판이 만져져.\n부엉이|아래에선 감쪽같이 하늘처럼 보이더니, 코앞에선 철판 이음새가 그대로네."
+requires = PackedStringArray("bridge")
+
+[node name="Paper" parent="Records/sun" index="1"]
+scale = Vector2(0.34211, 0.34211)
+texture = ExtResource("paper_sun")
+
+[node name="spare" parent="Records" instance=ExtResource("clue")]
+position = Vector2(7440, -1524)
+id = "spare"
+title = "이중 백업 분배관"
+location = "편집기 외벽 첨탑"
+description = "편집기 외벽 첨탑 끝에 설계자가 숨긴 이중 기록 분배관이 매달려 있다."
+dialogue = "탐정@2|증기 도약에 활공, 네 받침까지 다 써서 첨탑 끝에 닿았어. 숨긴 분배관이야.\n부엉이|아슬아슬했지만 잘 붙들었네. 빛 새는 틈에 설계자 메모도 같이 보여."
+requires = PackedStringArray("wing")
+
+[node name="Paper" parent="Records/spare" index="1"]
+scale = Vector2(0.34211, 0.34211)
+texture = ExtResource("paper_spare")
+
+[node name="Steam" type="Node2D" parent="."]
+
+[node name="Hooks" type="Node2D" parent="."]
+
+[node name="Spool" type="Node2D" parent="Hooks"]
+position = Vector2(6780, -335)
+
+[node name="Icon" type="Sprite2D" parent="Hooks/Spool"]
+position = Vector2(0, -221)
+scale = Vector2(0.475, 0.475)
+texture = ExtResource("valve")
+hframes = 5
+vframes = 4
+script = ExtResource("film")
+duration = 0.47
+
+[node name="Starts" type="Node2D" parent="."]
+
+[node name="sun" type="Marker2D" parent="Starts"]
+position = Vector2(3580, 772)
+
+[node name="spare" type="Marker2D" parent="Starts"]
+position = Vector2(6780, 772)
+
+[editable path="Records/sun"]
+[editable path="Records/spare"]

@@ -30,6 +30,7 @@ var save_path := "user://postal_case_01.json.city"
 var mode := Mode.BUSY
 var chapter: Node
 var street: Node2D
+var roofs: Node2D
 var points: Node
 var zone := 1
 var clock := 0.0
@@ -191,7 +192,7 @@ func _resolution(source: Node2D) -> void:
         _wave.kill()
     filter.set_shader_parameter("block_size", target)
     filter.set_shader_parameter("memory_radius", -1.0)
-    if zone != 5 or not source or is_equal_approx(previous, target):
+    if not source or is_equal_approx(previous, target):
         return
     # 충돌과 이동은 즉시 갱신한다. 단말기의 램프에서 화면 해상도만 퍼진다.
     var origin := source.get_global_transform_with_canvas().origin / get_viewport_rect().size
@@ -209,6 +210,7 @@ func _resolution(source: Node2D) -> void:
 
 func _visuals(switch_light: Node2D = null) -> void:
     hero.configure(state)
+    roofs.refresh(state,record.level,pixel)
     hud.apply_growth(state)
     _full = state.has("ACH_100")
     _street_motion = state.people_restored()
@@ -329,6 +331,9 @@ func _nearest() -> Node2D:
 
 
 func _hook() -> Node2D:
+    var spool: Node2D = roofs.hook(hero,wire_reach)
+    if spool:
+        return spool
     var ring := points.get_node_or_null("Hook") as Node2D
     if ring and hero.position.y - ring.position.y > 75 and absf(hero.position.x - ring.position.x) < wire_reach:
         return ring
@@ -477,6 +482,11 @@ func _process(delta: float) -> void:
         growth.field_tick(delta)
         return
     var spot := _nearest()
+    var clipping: Node2D = roofs.nearby(hero)
+    if clipping:
+        hud.nearby("E   " + clipping.title, clipping.get_global_transform_with_canvas().origin + Vector2(0,-225))
+        growth.field_tick(delta)
+        return
     var label := _prompt(spot) if spot else ""
     var ring := _hook() if state.has("MOV_WIRE") else null
     if not label.is_empty():
@@ -488,7 +498,10 @@ func _process(delta: float) -> void:
             label += "     F   와이어"
         hud.nearby(label, anchor)
     elif ring:
-        hud.nearby("F   와이어 고리", ring.get_global_transform_with_canvas().origin + Vector2(0, 55))
+        var target := ring.get_global_transform_with_canvas().origin + Vector2(0, 55)
+        if target.y < 0.0:
+            target = hero.get_global_transform_with_canvas().origin + Vector2(0,-250)
+        hud.nearby("F   와이어 고리", target)
     else:
         hud.prompt.hide()
     growth.field_tick(delta)

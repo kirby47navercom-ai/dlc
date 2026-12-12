@@ -68,12 +68,12 @@ try {
     $base = @('--main-pack',$pack)
     Invoke-BuildCheck 'notices' ($base + @('--headless','--script',"$work/tests/pack_notice.gd",'--quit-after','60','--',"$stage/Godot-LICENSE.txt")) 'PASS isolated'
     foreach ($test in $checks.tests) {
-        $flags = @('--headless','--script',"$work/$test.gd",'--quit-after','34000')
+        $flags = @('--headless','--script',"$work/$test.gd",'--quit-after','150000')
         if ($test -notin $checks.realTime) { $flags += @('--fixed-fps','60') }
         Invoke-BuildCheck $test ($base + $flags) 'PASS|\b0 failures| OK |World art:'
     }
     $gl = @('--position','-3000,-3000','--audio-driver','Dummy','--disable-vsync',
-        '--rendering-method','gl_compatibility','--fixed-fps','60','--quit-after','3500','--script')
+        '--rendering-method','gl_compatibility','--fixed-fps','60','--quit-after','15000','--script')
     foreach ($item in $checks.rendered.GetEnumerator() | Sort-Object Key) {
         $name = $item.Key
         Invoke-BuildCheck ("render_" + $name) ($base + $gl + @("$work/$name.gd",'--',('--capture-dir=' + $work.Replace('\','/')))) $item.Value

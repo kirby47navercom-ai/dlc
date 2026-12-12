@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://city/streets/upper/deck.gd" id="layout"]
+[ext_resource type="PackedScene" path="res://city/streets/suspension.tscn" id="wires"]
+[ext_resource type="Texture2D" path="res://art/slices/ledge.tres" id="ledge"]
+[ext_resource type="Material" path="res://art/cutout.tres" id="ink"]
+[ext_resource type="Texture2D" path="res://art/city/valve.tres" id="seal"]
+
+[sub_resource type="RectangleShape2D" id="deck"]
+resource_local_to_scene = true
+size = Vector2(456,18)
+
+[node name="Deck" type="StaticBody2D"]
+script = ExtResource("layout")
+
+[node name="Hoist" type="Line2D" parent="."]
+width = 6.0
+points = PackedVector2Array(0, -226, 0, -2500)
+default_color = Color(0.115,0.123,0.126,1)
+
+[node name="Gilt" type="Line2D" parent="Hoist"]
+width = 2.5
+points = PackedVector2Array(-0.5, -226, -0.5, -2500)
+default_color = Color(0.83,0.58,0.26,1)
+
+[node name="Suspension" parent="." instance=ExtResource("wires")]
+scale = Vector2(0.84255, 1.0)
+
+[node name="Pulley" type="Sprite2D" parent="."]
+position = Vector2(0, -227)
+texture = ExtResource("seal")
+material = ExtResource("ink")
+scale = Vector2(0.145,0.145)
+
+[node name="Canopy" type="Sprite2D" parent="."]
+position = Vector2(0, 51)
+scale = Vector2(1.10145, 0.58)
+texture = ExtResource("ledge")
+material = ExtResource("ink")
+
+[node name="GridSeal" type="Polygon2D" parent="."]
+visible = false
+position = Vector2(-169, 34)
+polygon = PackedVector2Array(-20,-20,20,-20,20,20,-20,20)
+color = Color(0.018,0.145,0.21,1)
+
+[node name="Squares" type="Line2D" parent="GridSeal"]
+width = 11.0
+points = PackedVector2Array(-12,-7,-1,-7,-1,7,12,7)
+default_color = Color(0.44,1,1,1)
+
+[node name="InkSeal" type="Sprite2D" parent="."]
+visible = false
+position = Vector2(-169, 34)
+texture = ExtResource("seal")
+material = ExtResource("ink")
+scale = Vector2(0.15,0.15)
+
+[node name="Surface" type="CollisionShape2D" parent="."]
+position = Vector2(0, 9)
+shape = SubResource("deck")
+one_way_collision = true

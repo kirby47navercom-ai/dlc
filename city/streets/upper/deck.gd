@@ -1,0 +1,43 @@
+@tool
+extends StaticBody2D
+## 원점은 발이 닿는 중앙이다. 판정을 따로 맞출 필요가 없다.
+enum Layer { BOTH, GRID, INK }
+@export_range(210.0, 730.0, 1.0, "suffix:px") var width := 456.0:
+    set(v):
+        width = v
+        if is_node_ready():
+            _layout()
+@export var layer := Layer.BOTH:
+    set(v):
+        layer = v
+        if is_node_ready():
+            _layout()
+var available := true
+var _shift: Tween
+
+
+func _ready() -> void:
+    _layout()
+
+
+func _layout() -> void:
+    $Surface.shape.size.x = width
+    $Canopy.scale.x = width / 414.0
+    $Suspension.scale.x = (width - 60.0) / 470.0
+    $GridSeal.visible = layer == Layer.GRID
+    $InkSeal.visible = layer == Layer.INK
+    for badge in [$GridSeal, $InkSeal]:
+        badge.position.x = -width * 0.37
+    $Canopy.modulate = [Color.WHITE,Color(0.52,1.02,1.24),Color(1.23,0.78,0.62)][layer]
+
+
+func align_layer(pixel: bool, lit: bool) -> void:
+    var next := layer == Layer.BOTH or (lit and pixel == (layer == Layer.GRID))
+    if next == available:
+        return
+    available = next
+    $Surface.set_deferred("disabled", not next)
+    if _shift:
+        _shift.kill()
+    _shift = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+    _shift.tween_property(self,"modulate:a",1.0 if next else 0.19,0.18)

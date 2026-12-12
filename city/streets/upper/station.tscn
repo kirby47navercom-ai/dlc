@@ -1,0 +1,100 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://city/streets/upper/upper.gd" id="upper"]
+[ext_resource type="PackedScene" path="res://city/streets/upper/Deck.tscn" id="deck"]
+[ext_resource type="PackedScene" path="res://city/streets/upper/Clipping.tscn" id="clue"]
+[ext_resource type="Texture2D" path="res://art/city/board.tres" id="paper_time"]
+[ext_resource type="Texture2D" path="res://art/city/diary.tres" id="paper_pause"]
+[ext_resource type="Texture2D" path="res://art/city/luggage.tres" id="paper_cart"]
+[ext_resource type="PackedScene" path="res://city/streets/upper/Current.tscn" id="steam"]
+
+[node name="Upper" type="Node2D"]
+script = ExtResource("upper")
+
+[node name="SkyLimit" type="Marker2D" parent="."]
+position = Vector2(3730, -2460)
+
+[node name="Decks" type="Node2D" parent="."]
+
+[node name="ClockStep" parent="Decks" instance=ExtResource("deck")]
+position = Vector2(3730, 368)
+width = 332.0
+
+[node name="Clock" parent="Decks" instance=ExtResource("deck")]
+position = Vector2(4030, 20)
+width = 464.0
+
+[node name="Signal" parent="Decks" instance=ExtResource("deck")]
+position = Vector2(4510, -530)
+width = 445.0
+
+[node name="Freight" parent="Decks" instance=ExtResource("deck")]
+position = Vector2(6040, -435)
+width = 490.0
+
+[node name="Records" type="Node2D" parent="."]
+
+[node name="time" parent="Records" instance=ExtResource("clue")]
+position = Vector2(4030, 20)
+id = "time"
+title = "누락된 도착 시간표"
+location = "중앙역 고가 시계실"
+description = "전광판 교정 중 뜯겨 나간 도착 칸 원본이 정비 난간 위 시계실에 남았다."
+dialogue = "탐정@4|모아 뛰어서 겨우 닿은 시계실이야. 뜯긴 시간표 조각이 여기 끼어 있네.\n부엉이|승강장 아래 전광판에서 쏙 빠졌던 칸이랑 크기가 딱 맞을 것 같은데."
+requires = PackedStringArray("weight")
+
+[node name="Paper" parent="Records/time" index="1"]
+scale = Vector2(0.34211, 0.34211)
+texture = ExtResource("paper_time")
+
+[node name="pause" parent="Records" instance=ExtResource("clue")]
+position = Vector2(4510, -530)
+id = "pause"
+title = "승강장 감시 필름"
+location = "중앙역 상부 캣워크"
+description = "승강장 천장 보에 걸린 기록기가 급제동 시간대 필름 한 통을 남긴 채 멈췄다."
+dialogue = "탐정@2|허공 발판을 딛고 천장 보까지 올라왔어. 감시 기록기에 필름이 남아 있네.\n부엉이|승강장 바닥이 한눈에 내려다보이는 자리야. 역장님 동선도 찍혔겠어."
+requires = PackedStringArray("rails")
+
+[node name="Paper" parent="Records/pause" index="1"]
+scale = Vector2(0.34211, 0.34211)
+texture = ExtResource("paper_pause")
+
+[node name="cart" parent="Records" instance=ExtResource("clue")]
+position = Vector2(6040, -435)
+id = "cart"
+title = "수레 하역 기록지"
+location = "중앙역 화물 적재대"
+description = "전차 증기구 위 화물 선반에 수레가 주조소로 나가며 남긴 하역표가 끼었다."
+dialogue = "탐정@4|중앙역 증기구 위로 올라오니 수레 적재대가 보이네. 하역 기록지가 남아 있어.\n부엉이|전에 지나칠 땐 김만 뿜던 자리인데, 바람을 타고 보니 새 흔적이 잡히네."
+requires = PackedStringArray("cool")
+
+[node name="Paper" parent="Records/cart" index="1"]
+scale = Vector2(0.34211, 0.34211)
+texture = ExtResource("paper_cart")
+
+[node name="Steam" type="Node2D" parent="."]
+
+[node name="Stack" parent="Steam" instance=ExtResource("steam")]
+position = Vector2(5670, 772)
+
+[node name="Tip" parent="Steam/Stack" index="0"]
+position = Vector2(0, -1272)
+
+[node name="Hooks" type="Node2D" parent="."]
+
+[node name="Starts" type="Node2D" parent="."]
+
+[node name="time" type="Marker2D" parent="Starts"]
+position = Vector2(3730, 772)
+
+[node name="pause" type="Marker2D" parent="Starts"]
+position = Vector2(4030, 20)
+
+[node name="cart" type="Marker2D" parent="Starts"]
+position = Vector2(5670, 772)
+
+[editable path="Records/time"]
+[editable path="Records/pause"]
+[editable path="Records/cart"]
+[editable path="Steam/Stack"]

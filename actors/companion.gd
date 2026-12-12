@@ -149,6 +149,14 @@ func follow(delta: float, hero, distance: Vector2, limits: Vector2, expressive: 
         var passing := 1.0 - smoothstep(turn_margin, maxf(distance.x, turn_margin + 1), absf(dx))
         position.y = lerpf(position.y, minf(position.y, hero.position.y - overhead), passing)
         bank = deg_to_rad(bank_degrees) * clampf(_velocity.x / hero.walk_speed, -1.0, 1.0)
+    if not sleeping and hero.has_node("Traversal"):
+        var weight: float = hero.traversal.wing_blend()
+        if weight > 0.0:
+            var near_foot: Vector2 = hero.position + Vector2(-hero.facing*14.0, 43.0)
+            position = position.lerp(near_foot, weight)
+            # 발 앞을 가로지르지 않고 코트의 바깥쪽으로 파고든다.
+            position.x -= hero.facing * 62.0 * sin(PI * weight)
+            bank *= 1.0 - weight
     var speaking: bool = expressive and not sleeping and talk.visible and talk.get_node("Owl").visible
     var text: String = talk.get_node("Body").text if speaking else ""
     if text != _line:

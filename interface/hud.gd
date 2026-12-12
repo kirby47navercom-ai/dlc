@@ -7,6 +7,17 @@ extends CanvasLayer
 @onready var stamp := $Screen/Stamp
 @onready var notice := $Screen/Notice
 @onready var prompt := $Screen/Prompt
+var detect_lies := false
+var expressive := false
+const OWL = preload("res://art/slices/owl.tres")
+const FACES = {
+    "마르코": [preload("res://art/city/bust1.tres"), preload("res://art/city/face1.tres")],
+    "그레타": [preload("res://art/city/bust2.tres"), preload("res://art/city/face2.tres")],
+    "클라라": [preload("res://art/city/bust3.tres"), preload("res://art/city/face3.tres")],
+    "레오": [preload("res://art/city/bust4.tres"), preload("res://art/city/face4.tres")],
+    "토비": [preload("res://art/city/bust5.tres"), preload("res://art/city/face5.tres")],
+    "베르너": [preload("res://art/city/bust6.tres"), preload("res://art/city/face6.tres")]
+}
 var _timer: Tween
 var _focus: Tween
 var _lines := PackedStringArray()
@@ -62,11 +73,16 @@ func advance() -> bool:
         return false
     var line := _lines[0].split("|", true, 1)
     _lines.remove_at(0)
+    var lie := line[0].begins_with("!")
+    line[0] = line[0].trim_prefix("!")
     var owl := line[0] == "부엉이"
+    var guest := FACES.has(line[0])
+    talk.get_node("Owl").texture = FACES[line[0]][int(expressive)] if guest else OWL
+    talk.get_node("Body").modulate = Color(1, 0.38, 0.4) if lie and detect_lies else Color.WHITE
     talk.get_node("Speaker").text = "태엽 부엉이" if owl else line[0]
     talk.get_node("Body").text = line[-1]
-    talk.get_node("Owl").visible = owl
-    talk.get_node("Detective").visible = not owl
+    talk.get_node("Owl").visible = owl or guest
+    talk.get_node("Detective").visible = not (owl or guest)
     talk.get_node("Next").text = "E   계속   ›" if _lines.size() else "E   닫기   ›"
     talk.show()
     if _focus:

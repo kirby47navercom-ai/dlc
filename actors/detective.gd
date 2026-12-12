@@ -22,6 +22,15 @@ var facing := 1.0
 var _grace := 0.0
 var _jump_buffer := 0.0
 var _pace := 0.0
+var boost := false
+var wind := 0.0
+var _dash_time := 0.0
+var _dash_wait := 0.0
+var _kick_time := 0.0
+var _kick_velocity := 0.0
+var _wall_ready := true
+@export var dash_speed := 1130.0
+@export var dash_duration := 0.21
 
 
 func _physics_process(delta: float) -> void:
@@ -32,6 +41,7 @@ func _physics_process(delta: float) -> void:
         direction = 0.0
     if is_on_floor():
         _grace = 0.085
+        _wall_ready = true
     else:
         _grace -= delta
         velocity.y += gravity * delta
@@ -40,6 +50,21 @@ func _physics_process(delta: float) -> void:
         _jump_buffer = 0
     elif Input.is_action_just_pressed(&"jump"):
         _jump_buffer = 0.115
+    _dash_time -= delta
+    _dash_wait -= delta
+    _kick_time -= delta
+    if not can_move:
+        _dash_time = 0.0
+        _kick_time = 0.0
+    if boost and can_move and _dash_wait <= 0 and Input.is_action_just_pressed(&"sprint"):
+        _dash_time = dash_duration
+        _dash_wait = 0.60
+    if boost and _wall_ready and is_on_wall_only() and _jump_buffer > 0:
+        _wall_ready = false
+        _kick_time = 0.20
+        _kick_velocity = get_wall_normal().x * run_speed
+        _dash_time = 0.0
+        _grace = 0.01
     if _jump_buffer > 0 and _grace > 0:
         _jump_buffer = 0
         _grace = 0
@@ -50,6 +75,12 @@ func _physics_process(delta: float) -> void:
     if not is_zero_approx(direction):
         facing = signf(direction)
         art.transform = Transform2D(Vector2(facing, 0), Vector2.DOWN, Vector2.ZERO)
+    if _kick_time > 0:
+        velocity.x = _kick_velocity
+    elif _dash_time > 0:
+        velocity.x = facing * dash_speed
+    elif can_move and not is_on_floor():
+        velocity.x += wind
     move_and_slide()
     $Shadow.visible = is_on_floor()
     if not is_on_floor():

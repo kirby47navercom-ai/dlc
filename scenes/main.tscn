@@ -1,9 +1,35 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/effects/pixel_layer.tscn" id="1_filter"]
+[ext_resource type="PackedScene" path="res://actors/detective.tscn" id="2_detective"]
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_ground"]
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_left"]
+normal = Vector2(1, 0)
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_right"]
+normal = Vector2(-1, 0)
 
 [node name="Main" type="Node2D"]
 
 [node name="World" type="Node2D" parent="."]
+
+[node name="Street" type="StaticBody2D" parent="World"]
+
+[node name="Floor" type="CollisionShape2D" parent="World/Street"]
+position = Vector2(0, 772)
+shape = SubResource("WorldBoundaryShape2D_ground")
+
+[node name="Left" type="CollisionShape2D" parent="World/Street"]
+position = Vector2(60, 0)
+shape = SubResource("WorldBoundaryShape2D_left")
+
+[node name="Right" type="CollisionShape2D" parent="World/Street"]
+position = Vector2(1540, 0)
+shape = SubResource("WorldBoundaryShape2D_right")
+
+[node name="Detective" parent="World" instance=ExtResource("2_detective")]
+position = Vector2(400, 772)
 
 [node name="PixelLayer" parent="." instance=ExtResource("1_filter")]

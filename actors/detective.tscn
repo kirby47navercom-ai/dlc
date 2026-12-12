@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://actors/detective.gd" id="1_body"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_coat"]
+radius = 37.0
+height = 244.0
+
+[node name="Detective" type="CharacterBody2D"]
+script = ExtResource("1_body")
+
+[node name="Body" type="CollisionShape2D" parent="."]
+position = Vector2(0, -122)
+shape = SubResource("CapsuleShape2D_coat")
+
+[node name="Art" type="Node2D" parent="."]

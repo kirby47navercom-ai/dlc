@@ -164,6 +164,7 @@ func _place_actor() -> void:
     _grace = edge_grace
     _actor.position = _pads[_floor].position
     _actor.velocity = Vector2.ZERO
+    _actor.get_node("Art").reset_motion()
     _actor.get_node("Shadow").show()
 
 
@@ -171,6 +172,7 @@ func _move(delta: float) -> void:
     var left: bool = _held.get(KEY_A, false) or _held.get(KEY_LEFT, false)
     var right: bool = _held.get(KEY_D, false) or _held.get(KEY_RIGHT, false)
     var direction := int(right) - int(left)
+    var start_x: float = _actor.position.x
     var start_y: float = _actor.position.y
     _actor.position.x = clampf(_actor.position.x + direction * speed * delta, 55, size.x - 55)
     if direction:
@@ -203,13 +205,10 @@ func _move(delta: float) -> void:
         if _actor.position.y > size.y + 100:
             _miss("추락   ·   E로 발판 전환")
             _place_actor()
+            start_x = _actor.position.x
     _actor.get_node("Shadow").visible = _floor >= 0
-    if _floor < 0:
-        _actor._play(_actor.get_node("Art/Pose"), &"up" if _actor.velocity.y < 0 else &"down")
-    elif direction:
-        _actor._play(_actor.get_node("Art/Run"), &"run")
-    else:
-        _actor._play(_actor.get_node("Art/Idle"), &"idle")
+    _actor.get_node("Art").present(delta, _actor.position.x - start_x, _floor >= 0,
+        _actor.velocity.y, true, false, false)
 
 
 func _fly(delta: float) -> void:

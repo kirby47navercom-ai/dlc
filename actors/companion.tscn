@@ -1,9 +1,11 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://actors/companion.gd" id="motion"]
 [ext_resource type="Material" path="res://art/cutout.tres" id="cut"]
 [ext_resource type="Texture2D" path="res://art/slices/owl.tres" id="owl"]
 
 [node name="Owl" type="Sprite2D"]
+script = ExtResource("motion")
 scale = Vector2(0.297, 0.297)
 texture_filter = 4
 texture = ExtResource("owl")

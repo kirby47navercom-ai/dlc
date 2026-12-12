@@ -36,7 +36,6 @@ var _grace := 0.0
 var _jump_buffer := 0.0
 var _ignore_jump := false
 var _impact := 0.0
-var _pace := 0.0
 var boost := false
 var wind := 0.0
 var _dash_time := 0.0
@@ -80,6 +79,7 @@ func _clear_jump() -> void:
 
 func arrive() -> void:
     _clear_jump()
+    art.reset_motion()
     _landing = 0.0
     _boost_time = 3.0 if _model and _model.has("ACH_CASE1") else 0.0
     _combo = false
@@ -154,6 +154,7 @@ func _physics_process(delta: float) -> void:
         facing = signf(direction)
     if _kick_time > 0:
         velocity.x = _kick_velocity
+        facing = signf(_kick_velocity)
     elif _dash_time > 0:
         velocity.x = facing * dash_speed * _tuned
         if start_dash:
@@ -164,7 +165,6 @@ func _physics_process(delta: float) -> void:
         velocity.x += wind
     var landing_speed := velocity.y
     move_and_slide()
-    $Dust.emitting = mobility and is_on_floor() and absf(velocity.x)>2
     $Wake.emitting = boost and _dash_time > 0
     _impact = maxf(0.0, _impact - delta) if is_on_floor() else 0.0
     if not grounded and is_on_floor() and can_move and mobility and landing_speed > 250:
@@ -180,38 +180,20 @@ func _physics_process(delta: float) -> void:
     # The low frame-rate presentation owns the position offset.
     var squash := landing_squash * pow(_impact / landing_recovery, 2.0)
     art.transform = Transform2D(Vector2(facing * (1.0 + squash), 0), Vector2(0, 1.0 - squash), art.position)
-    if running and _agile and absf(velocity.x) > 1:
-        art.skew = -0.115 * facing
     if is_on_floor() and not Input.is_action_pressed(&"jump") and _combo and landing_speed > 50:
         _combo = false
     $Shadow.visible = is_on_floor()
-    if _still:
-        _play($Art/Idle, &"idle")
-        clip.pause()
-        clip.frame = 0
-    elif not is_on_floor():
-        _play($Art/Pose, &"up" if velocity.y < 0 else &"down")
-    elif examining or crouched:
-        _play($Art/Pose, &"crouch" if crouched else &"look")
-    elif absf(velocity.x) > 1:
-        if running:
-            _play($Art/Run, &"run")
-        else:
-            _play($Art/Walk, &"walk")
-            clip.speed_scale = 1.0 if mobility else 0.72
-        _pace += absf(velocity.x) * delta
-        if _pace >= 137:
-            _pace = 0
-            stepped.emit()
-    else:
-        _play($Art/Idle, &"idle")
+    art.present(delta, get_position_delta().x, is_on_floor(), velocity.y, running, _dash_time > 0.0, _still)
 
 
 func _play(next: AnimatedSprite2D, animation: StringName) -> void:
     if next == clip and clip.animation == animation:
-        if not _still and not clip.is_playing(): clip.play(animation)
+        if animation == &"idle" and not _still and not clip.is_playing():
+            clip.play(animation)
         return
     clip.stop()
+    clip.position = Vector2.ZERO
+    clip.rotation = 0.0
     clip.hide()
     clip = next
     clip.show()

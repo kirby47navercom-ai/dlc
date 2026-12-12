@@ -150,6 +150,21 @@ animations = [{
 texture = ExtResource("shadow")
 scale = Vector2(0.59, 0.125)
 
+[node name="Contacts" type="Node2D" parent="."]
+visible = false
+
+[node name="Front" type="Sprite2D" parent="Contacts"]
+position = Vector2(29, 0)
+scale = Vector2(0.18, 0.05)
+texture = ExtResource("shadow")
+self_modulate = Color(1, 1, 1, 0.75)
+
+[node name="Back" type="Sprite2D" parent="Contacts"]
+position = Vector2(-24, 0)
+scale = Vector2(0.18, 0.05)
+texture = ExtResource("shadow")
+self_modulate = Color(1, 1, 1, 0.75)
+
 [node name="Walker" type="AnimatedSprite2D" parent="."]
 material = ExtResource("ink")
 texture_filter = 4
@@ -157,4 +172,3 @@ offset = Vector2(0, -222)
 scale = Vector2(0.394, 0.394)
 sprite_frames = SubResource("Pedestrians")
 animation = &"Courier"
-autoplay = "Courier"

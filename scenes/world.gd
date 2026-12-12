@@ -9,6 +9,7 @@ const Clue = Book.Clue
 @export var float_amplitude := 9.0
 
 @onready var hero := $Detective
+@onready var owl := $Owl
 @onready var camera := $Detective/Follow
 @onready var sound := $"../Sound"
 @onready var book := $"../Investigation"
@@ -50,7 +51,8 @@ func reset_position(x: float) -> void:
             hero.position.y = center.y - half.y
     hero.velocity = Vector2.ZERO
     camera.reset_smoothing()
-    $Owl.position = hero.position + Vector2(-owl_distance.x, owl_distance.y)
+    owl.position = hero.position + Vector2(-owl_distance.x, owl_distance.y)
+    owl.reset_flight()
 
 
 func apply_stage(animate := false) -> void:
@@ -72,7 +74,7 @@ func apply_stage(animate := false) -> void:
         hero._still = false
         hero.mobility = true
         hero._model = null
-        $Owl.show()
+        owl.show()
         pixels.set_shader_parameter("grade",7)
     else:
         hero.configure(book.growth)
@@ -134,12 +136,9 @@ func _process(delta: float) -> void:
     if book.stage < Stage.RELEASED and (book.stage == Stage.NORMAL or book.growth.has("MOV_BASE")):
         hat.position.y = hat_y + float_amplitude * sin(_time * 2.4)
         tube.position.y = tube_y + float_amplitude * sin(_time * 3.3) + sin(_time * 25.0) * 1.45
-    var target: Vector2 = hero.position + Vector2(-hero.facing * owl_distance.x, owl_distance.y)
-    target.y += sin(_time * 4.0) * 10.0
-    target.x = clampf(target.x, $Street/Left.position.x + 40, $Street/Right.position.x - 40)
-    $Owl.position = $Owl.position.lerp(target, 1.0 - exp(-6.2 * delta))
-    $Owl.flip_h = hero.facing < 0
-    $Owl.rotation = 0.066 * sin(_time * 4.0)
+    var limits := Vector2($Street/Left.position.x + 40, $Street/Right.position.x - 40)
+    var expressive: bool = book.stage == Stage.NORMAL or book.growth.has("GFX_03")
+    owl.follow(delta, hero, owl_distance, limits, expressive, $"../HUD".talk)
     var focus: Node2D = _glow_target if _flash > 0 else nearby()
     $Glint.visible = focus != null and (_flash > 0 or (book.stage >= Stage.MOBILITY and hero.can_move))
     if $Glint.visible:

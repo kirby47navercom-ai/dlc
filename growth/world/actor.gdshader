@@ -25,7 +25,9 @@ void fragment() {
         float tail = smoothstep(24.0, 65.0, -local.x) * smoothstep(-145.0, -65.0, local.y);
         float hem = smoothstep(-68.0, -41.0, local.y) * (1.0-smoothstep(-35.0,-27.0,local.y))
                   * smoothstep(11.0, 24.0, -local.x);
-        uv += TEXTURE_PIXEL_SIZE / size_px * vec2(swing * (tail + hem * .4), lift * (tail * .72 + hem * .22));
+        // Keep both the boot line and the face clear of the ponytail's motion.
+        float cloth = 1.0 - smoothstep(-41.0, -24.0, local.y);
+        uv += TEXTURE_PIXEL_SIZE / size_px * cloth * vec2(swing * (tail + hem * .4), lift * (tail * .72 + hem * .22));
     }
     vec4 tex = texture(TEXTURE, uv);
     if (!owl) { tex.rgb = field_palette(tex.rgb); }

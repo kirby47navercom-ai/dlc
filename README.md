@@ -62,14 +62,18 @@ Godot 4.7.2에서 [project.godot](project.godot)을 열고 F5를 누른다. [한
 | 심문에서 질문 고르기 | F1로 기록과 조작 펼치기 |
 | --- | --- |
 | ![역장 심문](docs/interview.jpg) | ![게임 버전과 조사 기록, 복원된 조작](docs/details.jpg) |
-| **중앙역 시간표 맞추기** | **업적별 영구 효과 확인** |
-| ![운행 기록 대조](docs/board.jpg) | ![업적과 설정](docs/badges.jpg) |
+| **청사진에서 복원 경로 고르기** | **중앙역 시간표 맞추기** |
+| ![복원 작업대](docs/workshop.jpg) | ![운행 기록 대조](docs/board.jpg) |
+| **태엽과 부품 튜닝** | **업적별 영구 효과 확인** |
+| ![부엉이 튜닝](docs/tuning.jpg) | ![업적과 설정](docs/badges.jpg) |
 
 지도에서 역 이름이나 핀을 누르면 이동한다. 출발지와 선택한 목적지 사이에 선로가 표시된다. 이동할 수 없는 역은 잠금 표시로 구분한다. 수첩의 업적 도감 버튼을 누르면 달성 조건과 보상을 확인할 수 있다.
 
 ## 마을 사람들
 
 ![유리 온실의 탐정과 클라라, 행인](docs/greenhouse.jpg)
+
+기본 기동을 복원하면 탐정은 실제로 이동한 거리에 맞춰 걷고 달린다. 방향을 바꿀 때 부엉이는 탐정의 뒤를 따라 선회한다. 거리의 행인은 각자 보폭이 다르고, 주민들은 탐정을 돌아보거나 대화에 맞춰 고개를 든다.
 
 [인물별 대기·대화 자세와 탐정의 동작 비교](docs/cast.jpg)에서 발 위치와 키를 확인할 수 있다. 토비는 우체국과 수로에 모두 등장한다.
 
@@ -98,7 +102,7 @@ Godot 4.7.2에서 [project.godot](project.godot)을 열고 F5를 누른다. [한
 - [복원 설계도](growth/catalog.tres)에서 레벨, 가격, 제보와 주민 대사를 바꾼다. [전체 복원 장면](growth/Growth.tscn), [작업대](growth/ui/Workshop.tscn), [균열·배달 위치](growth/Routes.tscn), [반복 도전](growth/challenges/Challenges.tscn), [도시 연출](growth/world/Visuals.tscn)은 개별 씬으로 편집한다.
 - [필드 연출](growth/world/Feedback.tscn)의 복원 파동, 연계 톱니, 급송 표시와 다섯 가지 효과음을 조절할 수 있다. 첫 골목의 미세 파편은 [Growth](growth/Growth.tscn)의 `Salvage/Shard`에서 확인한다.
 - [첫 사건](scenes/main.tscn)의 `World/Spots`와 [도시의 일곱 씬](city/streets)의 `Points`, `Paths`, `Decor`에서 조사 지점과 발판, 장식을 직접 옮긴다.
-- [탐정](actors/detective.tscn)의 `Art`에서 SD 캐릭터의 자세와 프레임을 바꾼다. [대화창](interface/hud.tscn)의 `Screen` 아래에서 대사, 심문, 단서 링과 근접 안내를 편집한다. [편지와 초상화 장식](interface/keepsake), [종이와 공통 글꼴](interface/press)을 씬에서 조절할 수 있다.
+- [탐정](actors/detective.tscn)의 `Art`에서 SD 캐릭터의 보폭과 전환 시간, 자식 노드의 SpriteFrames에서 동작을 편집한다. [부엉이](actors/companion.tscn)의 추종 지연과 부유 높이는 루트에서 바꾼다. [대화창](interface/hud.tscn)의 `Screen` 아래에서 대사, 심문, 단서 링과 근접 안내를 편집한다. [편지와 초상화 장식](interface/keepsake), [종이와 공통 글꼴](interface/press)을 씬에서 조절할 수 있다.
 - [1화 대사](case/dialogue.tscn)와 [도시 이야기](city/story/Story.tscn)의 인스펙터에서 대사를 수정한다. 한 줄에 `화자|내용`으로 쓴다. 거짓 증언은 화자 앞에 `!`를 붙인다. [도시 진행](city/campaign.tscn)의 심문 및 수집 완료 그룹에서 질문과 마지막 대사를 편집한다.
 - [지도와 수첩](city/book/Book.tscn), [장치](city/machines/Machines.tscn), [구역 음악](audio/city/Soundscape.tscn)은 독립된 씬이다. 수첩 기본 화면은 `Notes`, 별지는 `Notes/Insert`, 지도는 `Route`의 눈 아이콘을 켜서 확인한다.
 - [도시 진행](city/campaign.tscn)에서 구역 씬, 잔상 시간, 와이어 사정거리, 크레딧을 편집한다. 복원 판정과 저장 형식은 [개발 기록](CODEX_HANDOFF.md)에 정리했다.

@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://actors/detective.gd" id="1_body"]
+[ext_resource type="Script" path="res://actors/footwork.gd" id="motion"]
 [ext_resource type="Material" path="res://art/field_ink.tres" id="2_clear"]
 [ext_resource type="Texture2D" path="res://art/sd/detective/idle.png" id="idle"]
 [ext_resource type="Texture2D" path="res://art/sd/detective/walk.png" id="walk"]
@@ -91,16 +92,16 @@ filter_clip = true
 [sub_resource type="SpriteFrames" id="walk_frames"]
 animations = [{
 "frames": [
-{"duration": 1.0, "texture": SubResource("walk_0")},
-{"duration": 1.0, "texture": SubResource("walk_1")},
-{"duration": 1.0, "texture": SubResource("walk_2")},
-{"duration": 1.0, "texture": SubResource("walk_3")},
-{"duration": 1.0, "texture": SubResource("walk_4")},
-{"duration": 1.0, "texture": SubResource("walk_5")}
+{"duration": 1.30, "texture": SubResource("walk_0")},
+{"duration": 0.90, "texture": SubResource("walk_1")},
+{"duration": 1.00, "texture": SubResource("walk_2")},
+{"duration": 1.40, "texture": SubResource("walk_3")},
+{"duration": 1.00, "texture": SubResource("walk_4")},
+{"duration": 0.80, "texture": SubResource("walk_5")}
 ],
 "loop": true,
 "name": &"walk",
-"speed": 7.00
+"speed": 16.00
 }]
 
 [sub_resource type="AtlasTexture" id="run_0"]
@@ -140,16 +141,16 @@ filter_clip = true
 [sub_resource type="SpriteFrames" id="run_frames"]
 animations = [{
 "frames": [
-{"duration": 1.0, "texture": SubResource("run_0")},
-{"duration": 1.0, "texture": SubResource("run_1")},
-{"duration": 1.0, "texture": SubResource("run_2")},
-{"duration": 1.0, "texture": SubResource("run_3")},
-{"duration": 1.0, "texture": SubResource("run_4")},
-{"duration": 1.0, "texture": SubResource("run_5")}
+{"duration": 1.60, "texture": SubResource("run_0")},
+{"duration": 1.45, "texture": SubResource("run_1")},
+{"duration": 1.75, "texture": SubResource("run_2")},
+{"duration": 1.60, "texture": SubResource("run_3")},
+{"duration": 1.20, "texture": SubResource("run_4")},
+{"duration": 2.00, "texture": SubResource("run_5")}
 ],
 "loop": true,
 "name": &"run",
-"speed": 12.38
+"speed": 28.25
 }]
 
 [sub_resource type="AtlasTexture" id="pose_0"]
@@ -220,6 +221,11 @@ scale = Vector2(0.59, 0.125)
 texture = ExtResource("shadow")
 
 [node name="Art" type="Node2D" parent="."]
+script = ExtResource("motion")
+walk_step = 64.0
+run_step = 96.0
+walk_soles = PackedFloat32Array(27, 2, -17, 30, 1, -18)
+run_soles = PackedFloat32Array(0, 6, -23, 0, -12, -36)
 
 [node name="Idle" type="AnimatedSprite2D" parent="Art"]
 material = ExtResource("2_clear")
@@ -264,10 +270,13 @@ offset = Vector2(-400, -627)
 [node name="Dust" type="CPUParticles2D" parent="."]
 position = Vector2(0,-7)
 emitting = false
-amount = 15
-lifetime = 0.3
+amount = 4
+lifetime = 0.21
+one_shot = true
+explosiveness = 0.92
+local_coords = false
 emission_shape = 3
-emission_rect_extents = Vector2(25,3)
+emission_rect_extents = Vector2(6,2)
 direction = Vector2(0,-1)
 spread = 45.0
 gravity = Vector2(0,-45)

@@ -15,8 +15,9 @@ Godot 4.7.2, 기본 뷰포트 1600×900, GL Compatibility. [첫 사건](scenes/m
 ## 캐릭터 작화와 기준점
 
 - 1600×900 기준으로 탐정의 대기 키는 약 169px이다. [탐정 씬](actors/detective.tscn)에서 동작마다 실제 불투명한 영역과 발 위치를 보고 맞춘다. 달리기에서 양발이 지면에서 떨어지는 두 프레임, 웅크리기와 돋보기 자세는 실루엣 높이가 다르다. 기동 복원 후 발판 이탈 허용 시간은 0.10초, 점프 입력 예약은 0.12초다. 착지 때는 발을 고정하고 최대 3.5%만 눌린 뒤 원래 크기로 복귀한다.
-- [필드 인물](docs/cast.jpg)의 신발 중심은 각 인물 아틀라스의 가로 여백으로 고정한다. 각 거리의 Points/NPC 아래 Icon과 Gesture의 offset이 발바닥의 세로 위치, scale이 키를 결정한다. 광장과 잔상도 같은 기준을 쓴다. [부엉이](actors/companion.tscn)는 양쪽 필드에서 한 씬을 공유한다.
-- [행인](growth/world/Walker.tscn)의 개별 프레임 여백은 신발과 머리에 맞춘다. [월드 연출](growth/world/Visuals.tscn)의 walker_scale이 배역별 배율, Crowd의 y가 발판 높이, dialogue_space가 대화 중 두 주인물 주변 행인의 투명도 적용 범위다.
+- [탐정의 Art](actors/detective.tscn)에서 한 걸음 길이, 프레임별 발 위치, 시작·정지·회전·정점 전환 시간을 조절한다. Walk와 Run의 SpriteFrames에 지정한 각 프레임 길이의 비율을 [실제 수평 이동량](actors/footwork.gd)에 대응한다. 기본 보폭은 걷기 64px, 달리기 96px다. 0부터 세어 걷기 0·3, 달리기 1·4가 접지 순간이다. Run 0·3은 비행 자세로 남겨 둔다. 오버클럭에도 같은 연출을 쓰되 발판 판정은 도전 씬이 맡는다.
+- [필드 인물](docs/cast.jpg)의 신발 중심은 각 인물 아틀라스의 가로 여백으로 고정한다. 각 거리의 Points/NPC 아래 Icon과 Gesture의 offset이 발바닥의 세로 위치, scale이 키를 결정한다. 광장과 잔상도 같은 기준을 쓴다. [부엉이](actors/companion.tscn)는 양쪽 필드에서 한 씬을 공유한다. 루트에서 추종 지연과 기울기, 부유 및 고개 움직임을 조절한다. [도시](city/campaign.tscn)에서 주민의 호흡, 발화, 시선 전환을 바꿀 수 있다. 중앙역 광장에 모이는 대화 중에는 주민을 가릴 수 있는 상호작용 표시를 걷어 낸다.
+- [행인](growth/world/Walker.tscn)의 `Contacts`에서 걸음별 그림자를, [도시 연출](growth/world/Visuals.tscn)의 `walker_foot_span`에서 인물별 발 간격을 맞춘다. 개별 프레임 여백은 신발과 머리에 맞춘다. [월드 연출](growth/world/Visuals.tscn)의 walker_scale이 배역별 배율, Crowd의 y가 발판 높이, dialogue_space가 대화 중 두 주인물 주변 행인의 투명도 적용 범위다.
 - [공통 외곽선 색](art/field_ink.gdshaderinc)은 기본 인물과 복원 이후의 움직이는 옷에 함께 적용한다. 텍스처를 바꿀 때 밉맵과 필터도 점검한다. [대화창](interface/hud.tscn)의 인물별 AtlasTexture로 흉상 위치를 맞춘다. 팔을 크게 편 그림은 손끝까지 넣으려고 얼굴을 줄이지 않고 가로 끝을 부드럽게 처리한다.
 
 ## 화면 편집과 연출
@@ -36,6 +37,8 @@ Godot 4.7.2, 기본 뷰포트 1600×900, GL Compatibility. [첫 사건](scenes/m
 ```sh
 godot --headless --import
 godot --headless --script res://tests/scrapbook_resources.gd
+godot --headless --fixed-fps 60 --script res://tests/footwork.gd
+godot --headless --fixed-fps 60 --script res://tests/companion_motion.gd
 godot --headless --fixed-fps 60 --script res://tests/automation.gd
 godot --headless --fixed-fps 60 --script res://tests/chain_fx.gd
 godot --headless --fixed-fps 60 --script res://tests/motion_feel.gd
@@ -68,6 +71,7 @@ godot --headless --fixed-fps 60 --script res://tests/city_revisit.gd
 - `scrapbook_resources`는 내장 글꼴 다섯 종과 대표 글자, 라이선스와 그림 네 점을 점검한다. `test_book`은 일곱 사건의 메모 크기와 강조, 별지의 키보드·마우스 입력을 확인한다. `test_workshop`은 부품 클릭 위치와 이름 폭, 선행 조건과 도면의 연결을 확인한다.
 - `world_art`는 검열 전후 효과, 가로등과 표지, 와이어 연결, 균열 착지 위치와 행인 겹침을 검사한다. `test_hud`는 본편과 도시 씬에서 발화를 읽어 2줄 높이와 화자, 거짓 증언 표시를 확인한다.
 - `automation`은 1화 첫 투자까지 키보드를 쓰고, 이후 테스트 전용 기록에서 이동량, 시간, 하이파이브, 특수 보상 중복을 점검한다. `chain_fx`는 복원과 연계의 음높이와 시점, `motion_feel`은 착지와 예약 입력 경계, `save_recovery`는 저장 손상·종료·마이그레이션을 점검한다.
+- `footwork`는 양방향 보폭, 접지 시점과 발소리, 벽에 막혔을 때의 정지, 점프 정점의 눈높이, 기능 박탈과 대시를 확인한다. `--fixed-fps`에 30, 60, 144를 각각 넣어 확인한다. `companion_motion`은 세 가지 갱신 간격의 부엉이 추종, 일곱 구역 인물의 방향과 자세, 광장 대화 및 재방문을 확인한다.
 - `cast_scale`은 탐정 20프레임, 양쪽 방향의 고공 착지, 주민의 대기·발화, 부엉이, 광장과 잔상 크기를 잰다. `walkers`는 16프레임의 키와 발 위치를, `portraits`는 초상화와 심문 삽화를 확인한다.
 - `campaign_continuity`는 새 기록에서 출발해 좌표 이동과 진행도 주입 없이 키 입력으로 7화까지 진행한다. 확대경 선구매, 조기 판독 방지, 지도 없는 구역 이동, 수리 직후 재접속, 크레딧 중복 방지와 재방문을 확인한다. 스크립트를 외부로 옮길 때는 상속한 playthrough의 입력 도우미와 city_play의 ANSWERS를 함께 제공한다.
 - `growth_economy`는 가격, 모든 레벨 경계, 보상과 명성을 검산한다. `growth_loop`는 첫 6장을 모두 쓰고 재접속한 뒤 긴급 균열까지 이용해 점프를 회복한다. 심문과 오답 보호를 지급한 별도 중앙역 상태에서 제보 취소 및 저장을 검사한다.

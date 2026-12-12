@@ -4,6 +4,14 @@ enum Mode {FIELD, TALK, ASK, REPAIR, MACHINE, BOOK, CREDITS, BUSY, WORKSHOP}
 @export var districts: Array[PackedScene]
 @export var wire_reach := 410.0
 @export var replay_seconds := 3.0
+@export_group("동행과 주민")
+@export var owl_distance := Vector2(127, -191)
+@export_range(1.5, 5, 0.1, "suffix:s") var breath_time := 2.8
+@export_range(0, 0.015, 0.001) var breath_gain := 0.012
+@export_range(0.04, 0.2, 0.01, "suffix:s") var look_time := 0.08
+@export_range(0, 80, 1, "suffix:px") var look_margin := 38.0
+@export_range(0.08, 0.3, 0.01, "suffix:s") var speech_time := 0.12
+@export_range(0, 3, 0.1, "suffix:px") var speech_lift := 3.0
 @onready var hero := $Detective
 @onready var record := $Record
 @onready var story := $Story
@@ -39,6 +47,92 @@ var _full := false
 @onready var _courier_offset: Vector2 = $Echo.offset
 
 
+# 원화마다 신발을 기준으로 맞춘 크기가 달라 최초 배율을 따로 보존한다.
+class Resident:
+    var speaker: String
+    var still: Sprite2D
+    var gesture: Sprite2D
+    var rest_size: Vector2
+    var gesture_size: Vector2
+    var direction := -1.0
+    var looks_right := false
+    var line := ""
+    var accent := 0.0
+
+    func _init(who: String, idle: Sprite2D, pose: Sprite2D = null) -> void:
+        speaker = who
+        still = idle
+        gesture = pose
+        rest_size = idle.scale
+        if pose:
+            gesture_size = pose.scale
+
+    func pose(reply: bool, amount: Vector2) -> void:
+        still.visible = not reply or not gesture
+        still.flip_h = direction > 0.0
+        still.scale = rest_size * amount
+        if gesture:
+            gesture.visible = reply
+            gesture.flip_h = still.flip_h
+            gesture.scale = gesture_size * amount
+
+
+var _witness: Node2D
+var _residents: Array[Resident] = []
+
+
+func _bind_residents(npc: Node2D) -> void:
+    _witness = npc
+    _residents.clear()
+    _residents.append(Resident.new(chapter.speaker, npc.get_node("Icon"), npc.get_node("Gesture")))
+    if zone == 1:
+        for guest: Sprite2D in street.get_node("Square").get_children():
+            var who: String = story.get_child(String(guest.name).right(1).to_int()).speaker
+            _residents.append(Resident.new(who, guest))
+    owl.reset_flight()
+
+
+func _residents_tick(delta: float, moving: bool) -> void:
+    var speaker: String = hud.talk.get_node("Speaker").text if moving and mode == Mode.TALK else ""
+    for i in _residents.size():
+        var person := _residents[i]
+        if not person.still.get_parent().visible:
+            continue
+        if not moving:
+            person.direction = -1.0
+            person.looks_right = false
+            person.accent = 0.0
+            person.line = ""
+            person.pose(false, Vector2.ONE)
+            continue
+        var dx: float = hero.global_position.x - person.still.global_position.x
+        if absf(dx) > look_margin:
+            person.looks_right = dx > 0.0
+        person.direction = move_toward(person.direction, 1.0 if person.looks_right else -1.0, 2.0 * delta / look_time)
+        var turn := 1.0 - person.direction * person.direction
+        # 각자 다른 박자로 호흡한다. 그림의 원점이 발바닥이어서 위치를 옮기지 않는다.
+        var lift := breath_gain * (0.5 - 0.5 * cos(clock * TAU / breath_time + i * 2.4))
+        var speaking := speaker == person.speaker
+        var line: String = hud.talk.get_node("Body").text if speaking else ""
+        if line != person.line:
+            person.line = line
+            person.accent = speech_time if speaking else 0.0
+        if person.accent > 0.0:
+            # 자세를 바꿀 때 가볍게 낮췄다가 올라온다. 총 폭은 약 3px.
+            person.accent = maxf(0.0, person.accent - delta)
+            var t := 1.0 - person.accent / speech_time
+            var height := absf(person.still.offset.y) * 2.0 * person.rest_size.y
+            var span := speech_lift / maxf(height, 1.0)
+            var high := minf(lift + span * 0.5, 0.015)
+            if t < 0.4:
+                lift = lerpf(lift, high - span, sin(PI * t / 0.4))
+            else:
+                lift = lerpf(lift, high, sin(PI * (t - 0.4) / 0.6))
+        person.pose(speaking, Vector2(1.0 - turn * 0.045, 1.0 + lift))
+    if moving:
+        _witness.get_node("Glint").modulate.a = 0.72 + 0.28 * sin(5.0 * clock)
+
+
 func has(id: String) -> bool:
     return record.has("%d:%s" % [zone, id])
 
@@ -49,6 +143,12 @@ func mark(id: String) -> bool:
 
 func _mode(next: Mode) -> void:
     mode = next
+    # 광장 엔딩 때만 주민을 가리는 수거·배달 표시를 가린다. 해금과 수거 기록은 유지한다.
+    var gathering: bool = next == Mode.TALK and zone == 1 and record.has("6:won") and not record.has("square")
+    $Growth/Rifts.modulate.a = 0.0 if gathering else 1.0
+    $Growth/Postbox.modulate.a = $Growth/Rifts.modulate.a
+    if gathering:
+        $Growth/Pulse.hide()  # 탐색으로 돌아가면 field_tick이 방향을 갱신한다.
     hero.can_move = next == Mode.FIELD
     hero.examining = next in [Mode.ASK, Mode.REPAIR]
     hud.clear()
@@ -74,6 +174,8 @@ func _visuals() -> void:
     $Detective/Air.modulate = Color(0.3, 0.94, 1) if zone == 5 else Color.WHITE
     street.get_node("Daylight").modulate.a = 0.56 if state.has("GFX_03") else 1.0
     var npc := points.get_node("NPC")
+    if npc != _witness:
+        _bind_residents(npc)
     npc.visible = (zone != 0 or record.level == 7) and (zone != 6 or not has("won"))
     if zone == 1:
         street.get_node("Square").visible = record.has("6:won") and record.level < 7
@@ -224,7 +326,7 @@ func _replay() -> void:
         var pose: Sprite2D = points.get_node("NPC/Gesture")
         $Echo.texture = pose.texture
         $Echo.offset = pose.offset
-        $Echo.scale = pose.scale
+        $Echo.scale = _residents[0].gesture_size
     $Echo.position = _echo_start
     $Echo.show()
     music.cue(&"reveal")
@@ -270,27 +372,16 @@ func _process(delta: float) -> void:
         return
     clock += delta
     var resting: bool = record.has("6:won") and record.level < 7
-    var target := Vector2(hero.position.x - 127 * hero.facing, hero.position.y - 191 + sin(clock*3.3)*11)
-    if resting:
-        target = hero.position + Vector2(-82,-85)
-    owl.position = owl.position.lerp(target, 1.0 - exp(-7.2*delta))
-    owl.modulate = Color(0.61,0.61,0.67) if resting else Color.WHITE
-    owl.rotation = 0.38 if resting else sin(clock*3.3)*0.042
+    var limits := Vector2(street.get_node("Street/West").position.x + 40,
+            street.get_node("Street/East").position.x - 40)
+    var expressive: bool = state.has("GFX_03")
+    owl.follow(delta, hero, owl_distance, limits, expressive, hud.talk, resting)
     if $Cable.visible:
         var end: Vector2 = hero.position + Vector2(0,-103)
         var start: Vector2 = $Cable.get_point_position(0)
         var arc := (end-start).length()*0.12
         $Cable.points = PackedVector2Array([start, start.lerp(end,0.5)+Vector2(arc*sin(clock*19),arc),end])
-    var npc := points.get_node("NPC")
-    var moving: bool = state.has("GFX_03") and not resting
-    # The alternative drawings are speaking poses. Do not flash between them while idle.
-    var speaking: bool = moving and mode == Mode.TALK and hud.talk.get_node("Speaker").text == chapter.speaker
-    npc.get_node("Gesture").visible = speaking
-    npc.get_node("Icon").visible = not speaking
-    for sprite in [npc.get_node("Gesture"), npc.get_node("Icon")]:
-        sprite.flip_h = hero.position.x > npc.position.x
-    if moving:
-        npc.get_node("Glint").modulate.a = 0.72 + 0.28 * sin(5.0*clock)
+    _residents_tick(delta, expressive and hero.mobility)
     if mode != Mode.FIELD:
         return
     if thermal and not state.has("ACH_FORGE"):

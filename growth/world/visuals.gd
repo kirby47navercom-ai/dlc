@@ -6,9 +6,18 @@ extends Node2D
 @export var cloth: ShaderMaterial
 @export var rail_speed := 176.0
 @export var rail_interval := 24.0
-@export var pass_speed := 96.0
+@export_group("행인")
+@export_range(0, 320, 1, "or_greater", "suffix:px/s") var pass_speed := 96.0
 @export_range(60, 240) var dialogue_space := 148.0
 @export_range(0, 100) var crossing_space := 54.0
+## 걷는 방향을 오른쪽으로 맞춘 원화의 중심 기준 좌표(px). X는 뒷발 끝, Y는 앞발 뒤꿈치.
+## 두 값의 차이가 한 걸음이다. 0번과 2번 프레임의 신발 접지 위치를 평균했다.
+@export var walker_foot_span: Dictionary[StringName, Vector2] = {
+    &"Courier": Vector2(-60, 74), &"Guest": Vector2(-64, 101),
+    &"Baker": Vector2(-57, 78), &"Maker": Vector2(-45, 77)
+}
+## 한 걸음에서 두 발의 하중이 겹치는 구간의 비율.
+@export_range(0.01, 0.24, 0.01) var foot_transfer := 0.12
 ## 구역마다 행인의 배치는 달라져도 같은 사람의 키는 유지한다.
 @export var walker_scale: Dictionary[StringName, float] = {
     &"Courier": 1.0, &"Guest": 1.0, &"Baker": 0.975, &"Maker": 1.018
@@ -37,6 +46,7 @@ var _outfits: Array[ShaderMaterial] = []
 var _original_ink: Dictionary[CanvasItem, Material] = {}
 var _motion := Vector2.ZERO
 var _spring := Vector2.ZERO
+var _fabric_phase := 0.0
 var _strength := 1.0
 var _train_time := 2.6
 var _distance := 0.0
@@ -112,8 +122,33 @@ func _dress_walkers(index: int) -> void:
         var gait := person.get_node("Walker") as AnimatedSprite2D
         person.scale = Vector2.ONE * float(walker_scale.get(CAST[slot], 1.0))
         person.modulate.a = 1.0
-        gait.play(CAST[slot])
-        gait.flip_h = (slot < 2) == (person.get_index() % 2 == 1)
+        gait.pause()
+        gait.animation = CAST[slot]
+        gait.set_frame_and_progress(0, 0.0)
+        # 원화는 앞의 두 행인이 오른쪽을, 나머지 두 행인은 왼쪽을 본다.
+        var rightward: bool = person.get_index() % 2 == 0
+        gait.flip_h = (slot < 2) != rightward
+        person.get_node("Contacts").scale.x = 1.0 if rightward else -1.0
+
+
+func _walk_pose(person: Node2D, travelled: float, show_contacts: bool) -> void:
+    var gait := person.get_node("Walker") as AnimatedSprite2D
+    var span: Vector2 = walker_foot_span[gait.animation] * absf(gait.scale.x)
+    var step := maxf(1.0, (span.y - span.x) * absf(person.scale.x))
+    # 양발 접지(0, 2)와 지지발 통과(1, 3)가 각각 해당 거리 구간의 중앙에 온다.
+    var phase := fposmod(travelled / step, 2.0)
+    var cursor := fposmod(phase * 2.0 + 0.5, 4.0)
+    gait.set_frame_and_progress(floori(cursor), fmod(cursor, 1.0))
+    var contacts := person.get_node("Contacts") as Node2D
+    contacts.visible = show_contacts
+    if not show_contacts:
+        return
+    for side in 2:
+        # 몸이 전진하는 만큼 접지점을 뒤로 보내, 하중을 실은 발의 그림자가 길 위에 남게 한다.
+        var foot := contacts.get_child(side) as Sprite2D
+        var time_in_step := fposmod(phase + side + 0.5, 2.0) - 0.5
+        foot.position.x = lerpf(span.y, span.x, time_in_step)
+        foot.modulate.a = 1.0 - smoothstep(0.0, foot_transfer, maxf(-time_in_step, time_in_step - 1.0))
 
 
 func refresh() -> void:
@@ -176,7 +211,7 @@ func refresh() -> void:
     $Light.visible = film or dusk
     _grade.set_shader_parameter("strength", .29 if film else 0.0)
     _grade.set_shader_parameter("dusk", dusk)
-    $Crowd.visible = _state.has("ECO_TOWN")
+    $Crowd.visible = level > 1 and _state.has("ECO_TOWN")
     $Wake.visible = level >= 13
     $Lectern.visible = level >= 14
     _plume($Weather/Breath, eyes)
@@ -242,6 +277,9 @@ func _hide_effects() -> void:
             sprite.material = _original_ink[sprite]
     _original_ink.clear()
     _outfits.clear()
+    _motion = Vector2.ZERO
+    _spring = Vector2.ZERO
+    _fabric_phase = 0.0
     hide()
     $Light.hide()
     $Patch.clear()
@@ -285,11 +323,15 @@ func _fabric(delta: float) -> void:
     # A damped spring follows the acceleration and release of a dash, jump or landing.
     var clip: AnimatedSprite2D = _hero.clip
     var target := Vector2(absf(_hero.velocity.x) * .003, _hero.velocity.y * .003)
-    var time := Time.get_ticks_msec() * .001
-    target += Vector2(sin(time * 2.9), cos(time * 2.4)) * 1.25
-    var step := minf(delta,.036)
-    _spring += ((target - _motion) * 99.0 - _spring * 13.0) * step
-    _motion += _spring * step
+    _fabric_phase = fmod(_fabric_phase + delta * 2.4, TAU)
+    target += Vector2(sin(_fabric_phase), cos(_fabric_phase)) * 1.15
+    # 관성은 짧은 고정 간격으로 계산해 30Hz에서도 급회전 직후의 흔들림을 억제한다.
+    var left := minf(delta, 0.1)
+    while left > 0.0:
+        var step := minf(left, 1.0 / 120.0)
+        _spring += ((target - _motion) * 99.0 - _spring * 13.0) * step
+        _motion = (_motion + _spring * step).limit_length(3.0)
+        left -= step
     clip.material.set_shader_parameter("swing", _motion.x)
     clip.material.set_shader_parameter("lift", _motion.y)
 
@@ -322,6 +364,7 @@ func _town(delta: float) -> void:
         var subject: Node2D = _game.points.get_node("NPC") if _zone >= 0 else null
         var route := _width + 240.0
         var period := route * 2.0 / _strength
+        var show_contacts: bool = _state.has("GFX_03")
         _distance = fmod(_distance + delta * pass_speed, period)
         for person in $Crowd.get_children():
             var i: int = person.get_index()
@@ -331,6 +374,7 @@ func _town(delta: float) -> void:
                 continue
             var x := travelled - 120.0
             person.position.x = x if i % 2 == 0 else _width - x
+            _walk_pose(person, travelled, show_contacts)
             var distance := point.distance_to(person.global_position)
             # Passing behind the actors should never add a second face to their silhouette.
             var gap := distance

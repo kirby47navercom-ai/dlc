@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://growth/film/Graphics.tscn" id="graphics"]
 [ext_resource type="PackedScene" path="res://growth/film/Faces.tscn" id="faces"]
 
 [ext_resource type="Texture2D" path="res://growth/ui/caption_ink.svg" id="caption_ink"]
@@ -18,10 +19,6 @@
 [ext_resource type="Material" path="res://art/cutout.tres" id="edge"]
 [ext_resource type="Material" path="res://art/city/ink.tres" id="ink"]
 [ext_resource type="Texture2D" path="res://art/city/view1.png" id="view1"]
-[ext_resource type="Texture2D" path="res://art/city/view2.png" id="view2"]
-[ext_resource type="Texture2D" path="res://art/city/view3.png" id="view3"]
-[ext_resource type="Texture2D" path="res://art/city/view5.png" id="view5"]
-[ext_resource type="Texture2D" path="res://art/city/view6.png" id="view6"]
 [ext_resource type="Texture2D" path="res://art/slices/portrait.tres" id="portrait"]
 [ext_resource type="Texture2D" path="res://art/slices/owl.tres" id="owl"]
 [ext_resource type="Texture2D" path="res://art/slices/stamp.tres" id="stamp"]
@@ -251,7 +248,7 @@ content_margin_right = 96.0
 [node name="Workshop" type="CanvasLayer"]
 layer = 45
 script = ExtResource("shop")
-places = Array[Texture2D]([ExtResource("view1"), ExtResource("view2"), ExtResource("railmap"), ExtResource("view3"), ExtResource("view5"), ExtResource("view1"), ExtResource("view6")])
+route_map = ExtResource("railmap")
 
 [node name="Print" type="Node" parent="."]
 script = ExtResource("quality")
@@ -2443,6 +2440,9 @@ stretch_mode = 5
 material = ExtResource("edge")
 
 [node name="Film" parent="Desk/Invest/Choice" instance=ExtResource("viewer")]
+visible = false
+
+[node name="Graphics" parent="Desk/Invest/Choice" instance=ExtResource("graphics")]
 visible = false
 
 [node name="Faces" parent="Desk/Invest/Choice" instance=ExtResource("faces")]

@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" path="res://art/sd/detective/walk_cycle.png" id="original"]
 [ext_resource type="SpriteFrames" path="res://city/streets/residents/station.tres" id="station"]
 [ext_resource type="SpriteFrames" path="res://art/sd/owl/flight_book.tres" id="wings"]
+[ext_resource type="PackedScene" path="res://growth/world/Walker.tscn" id="walker"]
 [ext_resource type="Material" path="res://art/field_ink.tres" id="outline"]
 [ext_resource type="Texture2D" path="res://growth/film/strip.svg" id="strip"]
 
@@ -33,6 +34,7 @@ clip_contents = true
 script = ExtResource("book")
 hero_scene = ExtResource("camera")
 resident = ExtResource("station")
+walker = ExtResource("walker")
 owl = ExtResource("wings")
 running = PackedStringArray("run", "run", "ease", "walk", "brake", "turn", "walk", "shift")
 sprint_seconds = PackedFloat32Array(0.54, 0.54, 0.2, 0.73, 0.22, 0.21, 0.73, 0.2)

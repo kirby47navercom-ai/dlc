@@ -253,8 +253,8 @@ func refresh() -> void:
     $Wake.visible = level >= 13
     $Lectern.visible = level >= 14
     _plume($Weather/Breath, eyes)
-    _plume($Weather/Blossoms, film and _index in [0, 3, 6])
-    _plume($Weather/Paper, film and _index not in [0, 3, 6])
+    _plume($Weather/Blossoms, film and petals())
+    _plume($Weather/Paper, film and not petals())
     _process(0.0)
 
 
@@ -281,6 +281,10 @@ func _street_lighting() -> void:
     for point in _world.get_node("Points").get_children():
         if point.has_node("Icon/Route"):
             point.get_node("Icon/Route").visible = _state.has("GFX_07") and _state.has("UI_MAP")
+
+
+func petals() -> bool:
+    return _index in [0, 3, 6]
 
 
 func _plume(node: CPUParticles2D, enabled: bool) -> void:

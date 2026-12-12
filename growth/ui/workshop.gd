@@ -8,8 +8,8 @@ signal sound(id: StringName)
 signal settings_changed()
 signal preview(id: String)
 
-@export_group("조작, 시스템, 편의, 그래픽, 성장, 동작, 튜닝 순서")
-@export var places: Array[Texture2D]
+@export_group("복원 미리보기")
+@export var route_map: Texture2D
 
 const CATALOG := preload("res://growth/catalog.tres")
 const INK := Color("3c3029")
@@ -27,6 +27,8 @@ const TUNING_TAB := 6
 @onready var _handle: TextureRect = $Desk/Invest/Choice/Restore/Handle
 @onready var _rows := $Desk/Invest/List.get_children()
 @onready var _choice := $Desk/Invest/Choice
+@onready var _graphics := $Desk/Invest/Choice/Graphics
+@onready var _faces := $Desk/Invest/Choice/Faces
 @onready var _photo := $Desk/Invest/Choice/Scene.material as ShaderMaterial
 @onready var _medals := $Desk/Badges/List.get_children()
 @onready var _reward := $Desk/Badges/Reward
@@ -65,6 +67,15 @@ func _ready() -> void:
     $Desk/Switch.pressed.connect(_switch)
     $Desk/Close.pressed.connect(_close)
     $Desk/Invest/Choice/Restore.pressed.connect(_buy)
+
+
+func frame_field(background: Texture2D, shade: Color, sun: Color, flags: Dictionary, petals: bool) -> void:
+    _graphics.backdrop = background
+    _graphics.shade = shade
+    _graphics.sun = sun
+    _faces.meetings = flags
+    _choice.get_node("Film").meetings = flags
+    _graphics.petals = petals
 
 
 func open(state: RefCounted, recommended: String = "", badges: bool = false) -> void:
@@ -122,6 +133,10 @@ func _switch() -> void:
 
 
 func _reset_effects() -> void:
+    _graphics.stop()
+    _faces.compare(false,_state)
+    _choice.get_node("Film").hide()
+    _choice.get_node("Film").set_process(false)
     $Motion.reset()
     if _lever:
         _lever.kill()
@@ -194,6 +209,7 @@ func _pick_branch(index: int) -> void:
 
 func _pick_row(index: int, branch_changed := false) -> void:
     _row = index
+    _reset_world()
     sound.emit(&"select")
     _reset_pulse()
     _invest()
@@ -442,12 +458,17 @@ func _preview(enabled: bool) -> void:
         strip.set_process(false)
     var visual := _branch == 3
     var split := enabled and visual
-    _choice.get_node("Faces").compare(split and _row == 2, _state)
-    _choice.get_node("Scene").texture = places[_branch]
+    var paper: bool = visual and _state.rank() >= 3
+    if paper:
+        _graphics.show_change(_row+1, _state, split, not _pending.is_empty() and not split)
+    else:
+        _graphics.stop()
+    _faces.compare(paper and _row == 2, _state, not split)
+    _choice.get_node("Scene").texture = route_map if _branch == 2 else _graphics.backdrop
     var part: TextureRect = _rows[_row].get_node("Part")
     _choice.get_node("Portrait").texture = part.texture
-    var cover: bool = animated or $Print.illustrated or split or (_branch == 2 and _state.has("UI_MAP"))
-    _choice.get_node("Scene").visible = cover
+    var cover: bool = animated or $Print.illustrated or paper or (_branch == 2 and _state.has("UI_MAP"))
+    _choice.get_node("Scene").visible = cover and not paper
     _choice.get_node("Draft").visible = not cover
     _choice.get_node("Branch").visible = not cover
     _choice.get_node("Branch").text = "%s    %02d / %02d" % [_tabs[_branch].get_node("Branch").text, _row + 1, _groups[_branch].size()]

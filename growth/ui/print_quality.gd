@@ -26,6 +26,8 @@ func _ready() -> void:
     # 편집기 원본과 흑백 시안을 한 번만 준비한다. 공유 스타일의 복제도 한 번이면 된다.
     var plain := {}
     for control: Control in get_parent().find_children("*", "Control"):
+        if control.get_viewport() != get_viewport():
+            continue # 비교용 현장에는 각자 복원 단계에 맞는 재질이 있다.
         if control is TextureRect:
             if control.name in [&"Icon", &"Postage"]:
                 _icons[control] = control.material

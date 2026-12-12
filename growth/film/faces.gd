@@ -7,7 +7,9 @@ extends Control
 @export_range(0.10,0.75) var anticipation := 0.32
 @export var reactions := PackedInt32Array([6,5,7,8])
 var _paper := {}
-var _guest_count := 1
+var meetings := {}
+var _met := PackedStringArray()
+var _single := false
 var _early := false
 var _painted := true
 var _seconds := 0.0
@@ -19,19 +21,22 @@ func _ready() -> void:
     set_process(false)
 
 
-func compare(enabled: bool, state) -> void:
+func compare(enabled: bool, state, completed := false) -> void:
     visible = enabled
     set_process(enabled)
     if not enabled: return
     _turn = 0
+    _single = completed
     _early = state.rank() < 6
     _painted = state.has("GFX_01")
     # 아직 만나지 않은 증인은 먼저 보여 주지 않는다.
-    _guest_count = 0
+    _met.clear()
     for i in witnesses.size():
-        if state.has(state.STORY_BADGES[i]):
-            _guest_count += 1
-    $Current.visible = state.has("SYS_INTER") or state.has("UI_GUIDE")
+        if meetings.get("%d:npc" % (i+1),false) and cast.guests.has(witnesses[i]):
+            _met.append(witnesses[i])
+    $Current.visible = not completed and (state.has("SYS_INTER") or state.has("UI_GUIDE"))
+    $Next.visible = not completed
+    $Single.visible = completed
     _next()
 
 
@@ -44,12 +49,12 @@ func _print(slot: TextureRect, pose: Texture2D, paint: bool) -> void:
 
 
 func _detective() -> bool:
-    return _guest_count == 0 or (_early and _turn%2 == 0)
+    return _met.is_empty() or ((_early or _single) and _turn%2 == 0)
 
 
 func _pair() -> Array:
-    var index := (_turn/2 if _early else _turn) % _guest_count
-    return cast.guests[witnesses[index]]
+    var index := (_turn/2 if _early or _single else _turn) % _met.size()
+    return cast.guests[_met[index]]
 
 
 func _next() -> void:
@@ -57,7 +62,7 @@ func _next() -> void:
     _changed = false
     var first: Texture2D = cast.expressions[0] if _detective() else _pair()[0]
     _print($Current,first,_painted)
-    _print($Next,first,true)
+    _print($Single if _single else $Next,first,true)
 
 
 func _process(delta: float) -> void:
@@ -69,11 +74,11 @@ func _process(delta: float) -> void:
     if not _changed and _seconds >= anticipation:
         _changed = true
         if _detective() and not reactions.is_empty():
-            var cycle := _turn if _guest_count == 0 else _turn/2
+            var cycle := _turn if _met.is_empty() else _turn/2
             var index := clampi(reactions[cycle % reactions.size()]-1, 0, cast.expressions.size()-1)
             # 레벨 6에서 먼저 되찾은 탐정의 표정은 양쪽에 함께 반영한다.
             if not _early and $Current.visible:
                 _print($Current,cast.expressions[index],_painted)
-            _print($Next,cast.expressions[index],true)
+            _print($Single if _single else $Next,cast.expressions[index],true)
         elif not _detective():
-            _print($Next,_pair()[1],true)
+            _print($Single if _single else $Next,_pair()[1],true)

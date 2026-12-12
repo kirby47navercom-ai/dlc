@@ -10,6 +10,7 @@ uniform bool rim = false;
 uniform bool eyes = false;
 uniform bool print = false;
 uniform bool enamel = false;
+uniform float glint_period : hint_range(1.5,10.0,.1) = 5.55;
 varying vec2 local;
 varying vec4 tint;
 
@@ -40,14 +41,16 @@ void fragment() {
     if (!owl && eyes) {
         float ruby = max(0.0, tex.r - max(tex.g,tex.b)) * smoothstep(-20.0,5.0,local.x)
                      * (1.0-smoothstep(-102.0,-86.0,local.y));
-        tex.r += 0.19 * ruby;
+        tex.r += 0.19 * ruby * (1.0-tex.r);
     }
     if (rim) {
         float a = texture(TEXTURE, uv + vec2(1.5,-1.5)*TEXTURE_PIXEL_SIZE/size_px).a;
-        tex.rgb += (1.0-smoothstep(0.22,0.86,a)) * vec3(0.87,0.6,0.27);
+        tex.rgb += (1.0-tex.rgb) * (1.0-smoothstep(0.22,0.86,a)) * vec3(0.87,0.6,0.27);
         if (owl || enamel) {
-            float flash = fract(TIME * 0.18 + dot(local,vec2(.0032,.0015)));
-            tex.rgb += (1.0-smoothstep(.0,.058,abs(flash-.5))) * vec3(1.,.88,.56) * (owl ? .68 : .22);
+            float flash = fract(TIME / glint_period + dot(local,vec2(.0032,.0015)));
+            float mask = smoothstep(.14,.49,dot(tex.rgb,vec3(.213,.715,.072)));
+            float shine = (1.0-smoothstep(.0,.054,abs(flash-.5))) * mask;
+            tex.rgb += (1.0-tex.rgb) * shine * vec3(1.,.88,.56) * (owl ? .72 : .29);
         }
     }
     #include "res://art/field_edge.gdshaderinc"

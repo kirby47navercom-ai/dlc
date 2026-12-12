@@ -1,0 +1,230 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://growth/film/study.gd" id="study"]
+[ext_resource type="Shader" path="res://growth/raw/grid.gdshader" id="grid"]
+[ext_resource type="Shader" path="res://growth/world/actor.gdshader" id="actor"]
+[ext_resource type="Shader" path="res://growth/world/vista.gdshader" id="vista"]
+[ext_resource type="Shader" path="res://growth/world/light.gdshader" id="light"]
+[ext_resource type="Texture2D" path="res://art/skyline.png" id="city"]
+[ext_resource type="Texture2D" path="res://art/train.png" id="train"]
+[ext_resource type="AtlasTexture" path="res://art/slices/pipe.tres" id="pipe"]
+[ext_resource type="Texture2D" path="res://art/sd/detective/motion/idle.png" id="idle"]
+[ext_resource type="Texture2D" path="res://art/sd/owl/flight.png" id="owl"]
+[ext_resource type="Material" path="res://art/cutout.tres" id="ink"]
+[ext_resource type="PackedScene" path="res://scenes/effects/pixel_layer.tscn" id="lens"]
+
+[sub_resource type="ShaderMaterial" id="sky"]
+resource_local_to_scene = true
+shader = ExtResource("vista")
+shader_parameter/clouds = false
+
+[sub_resource type="ShaderMaterial" id="grid"]
+resource_local_to_scene = true
+shader = ExtResource("grid")
+
+[sub_resource type="ShaderMaterial" id="color"]
+resource_local_to_scene = true
+shader = ExtResource("light")
+
+[sub_resource type="ShaderMaterial" id="coat"]
+resource_local_to_scene = true
+shader = ExtResource("actor")
+shader_parameter/print = true
+shader_parameter/glint_period = 2.6
+
+[sub_resource type="ShaderMaterial" id="metal"]
+resource_local_to_scene = true
+shader = ExtResource("actor")
+shader_parameter/print = true
+shader_parameter/owl = true
+shader_parameter/glint_period = 2.6
+
+[sub_resource type="AtlasTexture" id="pose"]
+atlas = ExtResource("idle")
+region = Rect2(0, 0, 576, 576)
+margin = Rect2(158, 188, 448, 192)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="wing"]
+atlas = ExtResource("owl")
+region = Rect2(0, 0, 448, 448)
+filter_clip = true
+
+[sub_resource type="Gradient" id="SteamFalloff"]
+offsets = PackedFloat32Array(0, 0.29, 0.68, 1)
+colors = PackedColorArray(1,1,1,0.92, 1,1,1,0.79, 1,1,1,0.23, 1,1,1,0)
+
+[sub_resource type="GradientTexture2D" id="Steam"]
+gradient = SubResource("SteamFalloff")
+width = 68
+height = 68
+fill = 1
+fill_from = Vector2(0.5,0.5)
+fill_to = Vector2(1,0.5)
+
+[sub_resource type="Gradient" id="Vapour"]
+offsets = PackedFloat32Array(0,0.12,0.40,1)
+colors = PackedColorArray(0.7,0.81,0.92,0, 1,0.986,0.963,0.43, 1,1,1,0.23, 1,1,1,0)
+
+[sub_resource type="Curve" id="Expand"]
+_data = [Vector2(0,0.09),0.0,2.4,0,0, Vector2(1,1),0.0,0.0,0,0]
+point_count = 2
+
+[sub_resource type="Gradient" id="Blossom"]
+offsets = PackedFloat32Array(0,0.38,0.74,1)
+colors = PackedColorArray(0.94,0.36,0.46,1, 1,0.67,0.64,1, 1,0.86,0.71,0.98, 1,1,1,0)
+
+[sub_resource type="GradientTexture2D" id="Petal"]
+gradient = SubResource("Blossom")
+width = 29
+height = 13
+fill = 1
+fill_from = Vector2(0.44,0.52)
+fill_to = Vector2(0.96,0.52)
+
+[sub_resource type="Gradient" id="Fall"]
+offsets = PackedFloat32Array(0,0.15,0.9,1)
+colors = PackedColorArray(1,1,1,0, 1,1,1,0.96, 1,0.87,0.89,0.69, 0.91,0.81,0.8,0)
+
+[sub_resource type="Gradient" id="Letter"]
+offsets = PackedFloat32Array(0,0.2,0.85,1)
+colors = PackedColorArray(0.84,0.53,0.27,1,1,0.9,0.67,1,1,0.983,0.9,1,0.95,0.73,0.55,1)
+
+[sub_resource type="GradientTexture2D" id="paper"]
+width = 15
+height = 10
+gradient = SubResource("Letter")
+fill_from = Vector2(0,0)
+fill_to = Vector2(1,0.7)
+
+[node name="Study" type="Node2D"]
+script = ExtResource("study")
+paper = SubResource("paper")
+
+[node name="Raw" type="ColorRect" parent="."]
+visible = false
+material = SubResource("grid")
+offset_right = 484
+offset_bottom = 211
+mouse_filter = 2
+
+[node name="Street" type="TextureRect" parent="."]
+material = SubResource("sky")
+offset_right = 484
+offset_bottom = 211
+texture = ExtResource("city")
+expand_mode = 1
+stretch_mode = 6
+mouse_filter = 2
+
+[node name="Towpath" type="Node2D" parent="."]
+visible = false
+
+[node name="Rail" type="Line2D" parent="Towpath"]
+points = PackedVector2Array(0,126,484,126)
+width = 4.0
+default_color = Color(0.17,0.22,0.26,0.95)
+
+[node name="Brass" type="Line2D" parent="Towpath"]
+points = PackedVector2Array(0,123,484,123)
+width = 2.0
+default_color = Color(0.94,0.7,0.35,1)
+
+[node name="Train" type="Sprite2D" parent="Towpath"]
+material = ExtResource("ink")
+position = Vector2(242, 85)
+texture = ExtResource("train")
+scale = Vector2(0.122,0.122)
+
+[node name="Leave" type="Marker2D" parent="Towpath"]
+position = Vector2(620,85)
+
+[node name="Arrive" type="Marker2D" parent="Towpath"]
+position = Vector2(-136,85)
+
+[node name="Pipe" type="Sprite2D" parent="."]
+visible = false
+position = Vector2(315,122)
+scale = Vector2(0.31,0.31)
+texture = ExtResource("pipe")
+material = ExtResource("ink")
+
+[node name="Steam" type="CPUParticles2D" parent="."]
+position = Vector2(282,155)
+amount = 4
+emitting = false
+lifetime = 1.8
+preprocess = 1.6
+texture = SubResource("Steam")
+direction = Vector2(-0.15,-1)
+gravity = Vector2(-10,-12)
+spread = 14.0
+initial_velocity_min = 60.0
+initial_velocity_max = 75.0
+scale_amount_min = 0.85
+scale_amount_max = 1.65
+scale_amount_curve = SubResource("Expand")
+color_ramp = SubResource("Vapour")
+
+[node name="Detective" type="Sprite2D" parent="."]
+material = SubResource("coat")
+position = Vector2(241,169)
+scale = Vector2(0.293,0.293)
+texture_filter = 4
+texture = SubResource("pose")
+centered = false
+offset = Vector2(-512,-720)
+
+[node name="CloseUp" type="Marker2D" parent="."]
+position = Vector2(238,203)
+
+[node name="ByPipe" type="Marker2D" parent="."]
+position = Vector2(210,153)
+
+[node name="ByOwl" type="Marker2D" parent="."]
+position = Vector2(203,153)
+
+[node name="Owl" type="Sprite2D" parent="."]
+position = Vector2(295,79)
+scale = Vector2(0.2434,0.2434)
+texture_filter = 4
+texture = SubResource("wing")
+material = SubResource("metal")
+
+[node name="Petals" type="CPUParticles2D" parent="."]
+position = Vector2(286,2)
+amount = 6
+emitting = false
+preprocess = 2.8
+lifetime = 3
+texture = SubResource("Petal")
+emission_shape = 3
+emission_rect_extents = Vector2(87,10)
+direction = Vector2(-0.46,1)
+gravity = Vector2(-4,10)
+spread = 12
+initial_velocity_min = 50.0
+initial_velocity_max = 66.0
+angular_velocity_min = -160
+angular_velocity_max = 200
+scale_amount_min = 0.79
+scale_amount_max = 1.05
+color_ramp = SubResource("Fall")
+
+[node name="Grade" type="CanvasLayer" parent="."]
+layer = 1
+visible = false
+
+[node name="Filter" type="ColorRect" parent="Grade"]
+material = SubResource("color")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Resample" type="BackBufferCopy" parent="Grade"]
+copy_mode = 2
+
+[node name="PixelLayer" parent="." instance=ExtResource("lens")]

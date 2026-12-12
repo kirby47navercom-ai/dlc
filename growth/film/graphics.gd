@@ -1,0 +1,70 @@
+extends Control
+## 실제 배경 원화와 복원 전후의 같은 구도를 비교한다. 비활성일 때 두 뷰포트 모두 멈춘다.
+@export_range(.15,.7,.01) var ink_seconds := .45
+@export_range(.1,.5,.01) var first_color := .31
+@export var backdrop: Texture2D = preload("res://art/skyline.png")
+@export var shade := Color("527fb1")
+@export var sun := Color("ffe0a6")
+@onready var sheet: ShaderMaterial = $Window.material
+var petals := true
+var _age := 0.0
+var _settle := false
+var _color := false
+
+
+func _ready() -> void:
+    $Window.texture = $After.get_texture()
+    sheet.set_shader_parameter("draft",$Before.get_texture())
+    visibility_changed.connect(_on_visible)
+    stop()
+
+
+func _on_visible() -> void:
+    if not is_visible_in_tree():
+        stop()
+
+
+func stop() -> void:
+    set_process(false)
+    for screen: SubViewport in [$Before,$After]:
+        screen.render_target_update_mode = SubViewport.UPDATE_DISABLED
+        screen.get_node("Study").stop()
+    hide()
+
+
+func show_change(shot: int, state, pair: bool, just_bought: bool) -> void:
+    var current: int = state.count_branch("GFX")
+    var next := shot if pair else current
+    var metal: bool = state.rank() >= 11
+    var block: int = state.pixels()
+    var target: int = state.CATALOG.pixels[next] if pair else block
+    _age = 0.0
+    _settle = just_bought
+    _color = pair and shot == 1
+    if pair:
+        $Before/Study.compose(shot,current,block,backdrop,shade,sun,metal,petals)
+    else:
+        $Before/Study.stop()
+    $After/Study.compose(shot,next,target,backdrop,shade,sun,metal,petals)
+    $Before.render_target_update_mode = SubViewport.UPDATE_ALWAYS if pair else SubViewport.UPDATE_DISABLED
+    $After.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+    sheet.set_shader_parameter("paired",pair)
+    sheet.set_shader_parameter("spread",0.0 if just_bought else 1.0)
+    sheet.set_shader_parameter("appear",0.0 if _color else 1.0)
+    show()
+    set_process(true)
+
+
+func _process(delta: float) -> void:
+    _age += delta
+    $After/Study.pose(maxf(_age-.65,0.0) if _settle else _age)
+    if _color:
+        sheet.set_shader_parameter("appear",minf(_age/first_color,1.0))
+        _color = _age < first_color
+    if _settle:
+        # The desk returns after the reveal on the street.
+        var phase := clampf((_age-.65)/ink_seconds,0.,1.)
+        sheet.set_shader_parameter("spread",phase)
+        if phase >= 1.0:
+            _settle = false
+            _age = ink_seconds

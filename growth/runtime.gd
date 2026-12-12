@@ -68,6 +68,10 @@ func bind(progress, index: int) -> void:
     area = state.archive[key]
     salvage.bind()
     $Visuals.bind(game,state,zone)
+    var painting: Sprite2D = game.world.get_node("City") if zone < 0 else game.street.get_node("Vista")
+    var region := maxi(0, zone)
+    shop.frame_field(painting.texture, $Visuals.shadows[region], $Visuals.sunlight[region],
+            game.record.flags if zone >= 0 else {}, $Visuals.petals())
     $Prototype.bind(game,state,zone)
     refresh()
 

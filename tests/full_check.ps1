@@ -50,6 +50,7 @@ $tests = @(
     'tests/film_comparison'
     'tests/dialogue_inventory'
     'tests/field_effects'
+    'tests/graphic_previews'
 )
 $realTime = @('tests/window_close','audio/city/test_soundscape','city/book/test_book','city/machines/test_record')
 $motion = @('tests/mirrored_motion','tests/transitions','tests/turning','tests/footwork','tests/motion_feel')
@@ -99,6 +100,8 @@ Invoke-GameCheck 'outlines' ($gl + 'res://tests/field_outline.gd') 'Field outlin
 $capture = '--capture-dir=' + $work.Replace('\','/')
 Invoke-GameCheck 'effects' ($gl + @('res://tests/field_effects.gd','--',$capture)) '18 rendered frames, 0 failures'
 if (@(Get-ChildItem -LiteralPath $work -Filter 'fx_*.png').Count -ne 18) { $failed.Add('captures') }
+Invoke-GameCheck 'previews' ($gl + @('res://tests/graphic_previews.gd','--',$capture)) '14 rendered frames, 0 failures'
+if (@(Get-ChildItem -LiteralPath $work -Filter '*_study.png').Count -ne 14) { $failed.Add('previews') }
 
 $checker = Join-Path $HOME '.codex/skills/godot-shaders-vfx/scripts/shader_check.py'
 if (Test-Path -LiteralPath $checker) {
@@ -116,5 +119,5 @@ if (Test-Path -LiteralPath $checker) {
 } else { Write-Warning '외부 셰이더 검사 도구를 찾지 못해 실제 렌더링 검사만 실행했다.' }
 
 if ($failed.Count) { throw "전체 검사 미완료  $($failed -join ', ')" }
-Write-Host "자동 검사 통과  $($tests.Count)종, 동작 추가 $($motion.Count * 2)회, 실제 렌더링 3종"
+Write-Host "자동 검사 통과  $($tests.Count)종, 동작 추가 $($motion.Count * 2)회, 실제 렌더링 4종"
 Write-Host '마지막으로 대사 제안과 캡처를 장면별로 대조한다.'

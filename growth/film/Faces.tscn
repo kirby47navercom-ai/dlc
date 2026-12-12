@@ -40,3 +40,15 @@ texture = ExtResource("pose")
 expand_mode = 1
 stretch_mode = 5
 texture_filter = 4
+
+[node name="Single" type="TextureRect" parent="."]
+visible = false
+offset_left = 138
+offset_top = 3
+offset_right = 346
+offset_bottom = 208
+mouse_filter = 2
+texture = ExtResource("pose")
+expand_mode = 1
+stretch_mode = 5
+texture_filter = 4

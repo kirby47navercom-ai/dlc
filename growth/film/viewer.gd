@@ -3,6 +3,9 @@ extends Control
 const Film = preload("res://growth/film/frames.tres")
 @export var hero_scene: PackedScene
 @export var resident: SpriteFrames
+@export var walker: PackedScene
+var meetings := {}
+var _guest: SpriteFrames
 @export var owl: SpriteFrames
 @export_range(0.5, 3.0) var period := 1.16
 @export_range(0.1, 0.5) var detective_scale := 0.25
@@ -36,6 +39,9 @@ func _ready() -> void:
         for key in sprite.sprite_frames.get_animation_names():
             _books[key] = sprite.sprite_frames
     body.free()
+    var street := walker.instantiate()
+    _guest = street.get_node("Walker").sprite_frames
+    street.free()
     set_process(false)
 
 
@@ -53,9 +59,12 @@ func show_pair(row: int, model) -> void:
     var offset := Vector2(-512,-720)
     var base_y := baseline
     if row == 3:
-        _bank = resident
+        # 역장과 만나기 전에는 이름 없는 행인의 필름으로 시연한다.
+        var seen: bool = meetings.get("1:npc",false)
+        _bank = resident if seen else _guest
+        _action = &"talk" if seen else &"Guest"
         scale_factor = citizen_scale
-        offset = Vector2(-176,-425)
+        offset = Vector2(-176,-425) if seen else Vector2(-176,-424)
         _stages[0] = 1 if model.has("GFX_03") else 0
     elif row == 5:
         _bank = owl
@@ -91,6 +100,9 @@ func show_pair(row: int, model) -> void:
 
 
 func _index(frame: int, stage: int) -> int:
+    if _action == &"Guest":
+        if stage == 0: return 0
+        return Film.loop_index(frame,_count,Film.crowd_steps) if stage < 4 else frame
     if _action == &"talk":
         if stage == 0:
             return 0

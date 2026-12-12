@@ -27,8 +27,29 @@ func watch(id: String,wait: int) -> void:
         await physics_frame
     check(not show.slip.visible,"automatic close "+id)
     check(show._rest>25.0 and not show.available("next"),"another joke must wait "+id)
-    show._rest=0.0
-    check(not show.available(id),"once "+id)
+    if id!="drop":
+        show._rest=0.0
+        check(not show.available(id),"once "+id)
+
+
+func board_after_miss() -> void:
+    # The first train falls inside the real interval. Keep the notebook open for a while.
+    city._leave_book(2)
+    await frames(110)
+    check(city.zone==2 and not show.slip.visible and not city.state.runs.has("aside_rail"),"no double aside during travel")
+    await tap(KEY_N)
+    await frames(16)
+    var left: float=show._rest
+    await frames(195)
+    check(city.growth.dossier.visible and is_equal_approx(left,show._rest),"read without spending field time")
+    await tap(KEY_N)
+    await frames(16)
+    await frames(maxi(0,ceili(show._rest * Engine.physics_ticks_per_second)-5))
+    check(not show.available("rail"),"remain quiet until the interval expires")
+    await frames(12)
+    check(show.available("rail") and not show.available("drop"),"only unseen asides return")
+    city._leave_book(1)
+    await watch("rail",140)
 
 
 func position_on(x: float) -> void:
@@ -50,7 +71,12 @@ func leap(glide: bool) -> void:
     key(KEY_S,true)
     await frames(25)
     key(KEY_SPACE,true)
-    await frames(2)
+    # Two physics ticks may share a render frame. Wait for real take-off.
+    for i in 12:
+        await physics_frame
+        if not actor.is_on_floor():
+            break
+    check(not actor.is_on_floor() and actor.velocity.y < -actor.jump_speed, "charged take-off")
     key(KEY_S,false)
     if not glide:
         key(KEY_SPACE,false)
@@ -59,6 +85,7 @@ func leap(glide: bool) -> void:
             break
         await physics_frame
     key(KEY_SPACE,false)
+    check(actor.is_on_floor(), "landed before checking the reaction")
 
 
 func hide_in_alley(features: Array) -> void:
@@ -130,8 +157,7 @@ func play() -> void:
     await position_on(3220)
     await leap(false)
     await watch("drop",90)
-    city._leave_book(2)
-    await watch("rail",140)
+    await board_after_miss()
     city.state.research.inherit_until(4)
     await visit(3)
     await position_on(990)
@@ -145,6 +171,10 @@ func play() -> void:
     city.record.flags["6:won"]=true
     check(not show.available("garden_test"), "Otto is asleep")
     city.record.flags.erase("6:won")
+    await unload()
+    await station()
+    for id in ["drop","rail","garden","wire"]:
+        check(city.state.runs.has("aside_"+id) and not city.growth.asides.available(id),"not repeated on reload "+id)
     await unload()
     await drain_audio()
     print("Asides · 5 optional interruptions avoided, fall, tram, gliding, wire, crate · %d failures" % failures)

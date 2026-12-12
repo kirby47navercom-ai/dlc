@@ -11,7 +11,8 @@
 [ext_resource type="Texture2D" path="res://art/train.png" id="train"]
 [ext_resource type="Texture2D" path="res://art/shine.tres" id="glow"]
 
-[ext_resource type="Theme" path="res://interface/lettering.tres" id="font"]
+[ext_resource type="Texture2D" path="res://interface/press/slip.svg" id="speech"]
+[ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
 [ext_resource type="Material" path="res://art/cutout.tres" id="ink"]
 
 [ext_resource type="Shader" path="res://growth/world/stratus.gdshader" id="haze"]
@@ -95,24 +96,16 @@ fill_to = Vector2(1,0.7)
 offsets = PackedFloat32Array(0,0.15,0.9,1)
 colors = PackedColorArray(1,1,1,0, 1,1,1,0.96, 1,0.87,0.89,0.69, 0.91,0.81,0.8,0)
 
-[sub_resource type="StyleBoxFlat" id="Notice"]
-bg_color = Color(0.1098,0.1843,0.2196,0.955)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.915,0.735,0.387,1)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_left = 14
-corner_radius_bottom_right = 14
-content_margin_left = 22.0
-content_margin_right = 22.0
-content_margin_top = 16.0
-content_margin_bottom = 16.0
-shadow_size = 6
-shadow_offset = Vector2(0,5)
-shadow_color = Color(0.113,0.067,0.05,0.21)
+[sub_resource type="StyleBoxTexture" id="Notice"]
+texture = ExtResource("speech")
+texture_margin_left = 24.0
+texture_margin_right = 24.0
+texture_margin_top = 12.0
+texture_margin_bottom = 14.0
+content_margin_left = 28.0
+content_margin_right = 28.0
+content_margin_top = 15.0
+content_margin_bottom = 15.0
 
 [node name="Visuals" type="Node2D"]
 script = ExtResource("main")
@@ -536,14 +529,15 @@ offset_top = 330.0
 offset_right = 814.0
 offset_bottom = 437.0
 mouse_filter = 2
-theme = ExtResource("font")
 theme_override_styles/panel = SubResource("Notice")
 
 [node name="Line" type="Label" parent="Voices/Bubble"]
 custom_minimum_size = Vector2(460,0)
 layout_mode = 2
 mouse_filter = 2
-theme_override_font_sizes/font_size = 23
+theme_override_fonts/font = ExtResource("body")
+theme_override_colors/font_color = Color(1,0.976,0.888,1)
+theme_override_font_sizes/font_size = 21
 autowrap_mode = 3
 horizontal_alignment = 1
 vertical_alignment = 1

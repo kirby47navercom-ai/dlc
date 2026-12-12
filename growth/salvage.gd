@@ -78,7 +78,7 @@ func _shard_tick(distance: float) -> void:
             runs.shard_site = i
     refresh()
     var direction := "왼쪽" if $Shard.position.x < game.hero.position.x else "오른쪽"
-    game.hud.hint("%s 골목에 미세 파편이 나타났어.   ·   E로 줍기" % direction)
+    game.hud.hint("%s 골목에 미세 파편 발생    ·    E   수거" % direction)
     game.save_now()
 
 

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="188" viewBox="0 0 400 188">
+<defs>
+ <linearGradient id="brass" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f8e8be"/><stop stop-color="#b87f3a" offset=".38"/><stop stop-color="#f3ca79" offset=".68"/><stop stop-color="#8e592a" offset="1"/></linearGradient>
+ <linearGradient id="vellum" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff9e5"/><stop stop-color="#f7edd2" offset=".68"/><stop stop-color="#ead5aa" offset="1"/></linearGradient>
+ <linearGradient id="ink" x1="0" y1="0" x2=".1" y2="1"><stop stop-color="#24494b"/><stop stop-color="#0f3035" offset=".7"/><stop stop-color="#0b2229" offset="1"/></linearGradient>
+ <linearGradient id="red" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e4613e"/><stop stop-color="#932824" offset="1"/></linearGradient>
+</defs>
+<path fill="#f9ebcc" opacity=".96" d="M8 11 H390 L398 25 V164 L388 177 H10 L2 166 V23Z"/>
+<g fill="none" stroke="#a32e23"><path stroke-width="8" d="M18 10 H382 L393 21 V166 L382 177 H18 L7 166 V21Z"/><path stroke-width="2" d="M24 21 H376 L382 27 V159 L376 166 H24 L18 159 V27Z"/>
+<g transform="translate(63 93)"><circle r="30" stroke-width="2"/><circle r="25"/><path d="M-17 -10 H17 V10 H-17Z M-17 -10 L0 4 17 -10 M-18 18 L17 -18" stroke-width="3"/></g><g transform="translate(335 93)"><circle r="30" stroke-width="2"/><circle r="25"/><path d="M-17 -10 H17 V10 H-17Z M-17 -10 L0 4 17 -10 M-18 18 L17 -18" stroke-width="3"/></g>
+<path d="M104 33 H296 M104 153 H296" stroke-width="4"/></g>
+</svg>

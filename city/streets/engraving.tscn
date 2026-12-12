@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://interface/lettering.tres" id="type"]
+
+[node name="Engraving" type="Label"]
+offset_left = -85.0
+offset_top = -82.0
+offset_right = 83.0
+offset_bottom = -34.0
+mouse_filter = 2
+theme = ExtResource("type")
+theme_override_colors/font_color = Color(1, 0.925, 0.687, 1)
+theme_override_colors/font_shadow_color = Color(0.106, 0.032, 0.012, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 1
+vertical_alignment = 1

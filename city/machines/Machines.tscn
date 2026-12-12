@@ -13,80 +13,25 @@
 [ext_resource type="PackedScene" path="res://city/machines/Lens.tscn" id="Lens"]
 [ext_resource type="PackedScene" path="res://city/machines/Reverse.tscn" id="Reverse"]
 
-[sub_resource type="StyleBoxFlat" id="case"]
-bg_color = Color(0.035,0.12,0.152, 1)
-border_color = Color(0.956, 0.74, 0.386, 1)
-border_width_left = 4
-border_width_right = 4
-border_width_top = 4
-border_width_bottom = 4
-corner_radius_top_left = 28
-corner_radius_top_right = 28
-corner_radius_bottom_right = 28
-corner_radius_bottom_left = 28
-shadow_color = Color(0.004, 0.007, 0.012, 0.35)
-shadow_size = 22
-shadow_offset = Vector2(0, 11)
+[ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
+[ext_resource type="Font" path="res://interface/press/title.tres" id="title"]
+[ext_resource type="StyleBox" path="res://interface/press/paper.tres" id="paperback"]
+[ext_resource type="StyleBox" path="res://interface/press/cover.tres" id="cover"]
+[ext_resource type="Texture2D" path="res://city/machines/drafting/deck.svg" id="deck"]
+[ext_resource type="Texture2D" path="res://city/machines/drafting/seal.svg" id="seal"]
+[ext_resource type="Texture2D" path="res://city/machines/drafting/postmark.svg" id="postmark"]
+[ext_resource type="Texture2D" path="res://city/machines/drafting/cap.svg" id="cap"]
+[ext_resource type="Texture2D" path="res://art/slices/stamp.tres" id="stamp"]
 
-[sub_resource type="StyleBoxFlat" id="lip"]
-bg_color = Color(0.035,0.12,0.152, 1)
-border_color = Color(0.565,0.39,0.19, 1)
-border_width_left = 1
-border_width_right = 1
-border_width_top = 1
-border_width_bottom = 1
-corner_radius_top_left = 20
-corner_radius_top_right = 20
-corner_radius_bottom_right = 20
-corner_radius_bottom_left = 20
-shadow_color = Color(0.004, 0.007, 0.012, 0.35)
-shadow_size = 0
-shadow_offset = Vector2(0, 0)
-
-[sub_resource type="StyleBoxFlat" id="screw"]
-bg_color = Color(1, 0.843, 0.526, 1)
-border_color = Color(0.43,0.218,0.094, 1)
-border_width_left = 3
-border_width_right = 3
-border_width_top = 3
-border_width_bottom = 3
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-shadow_color = Color(0.004, 0.007, 0.012, 0.35)
-shadow_size = 0
-shadow_offset = Vector2(0, 0)
-
-[sub_resource type="StyleBoxFlat" id="recess"]
-bg_color = Color(0.008,0.031,0.041, 1)
-border_color = Color(0.565,0.39,0.19, 1)
-border_width_left = 2
-border_width_right = 2
-border_width_top = 2
-border_width_bottom = 2
-corner_radius_top_left = 16
-corner_radius_top_right = 16
-corner_radius_bottom_right = 16
-corner_radius_bottom_left = 16
-shadow_color = Color(0.004, 0.007, 0.012, 0.35)
-shadow_size = 0
-shadow_offset = Vector2(0, 0)
-
-[sub_resource type="StyleBoxFlat" id="sunk"]
-bg_color = Color(0.035,0.12,0.152, 1)
-border_color = Color(0.12,0.26,0.29, 1)
-border_width_left = 2
-border_width_right = 2
-border_width_top = 2
-border_width_bottom = 2
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
-shadow_color = Color(0.004, 0.007, 0.012, 0.35)
-shadow_size = 0
-shadow_offset = Vector2(0, 0)
+[sub_resource type="StyleBoxFlat" id="depth"]
+bg_color = Color(0.376, 0.275, 0.184, 1)
+corner_radius_top_left = 0
+corner_radius_top_right = 0
+corner_radius_bottom_left = 0
+corner_radius_bottom_right = 0
+shadow_color = Color(0.03, 0.06, 0.07, 0.29)
+shadow_size = 24
+shadow_offset = Vector2(0, 12)
 
 [node name="Machines" type="CanvasLayer"]
 layer = 12
@@ -100,10 +45,11 @@ script = ExtResource("data")
 section = "중앙역   /   운행 기록"
 heading = "비어 있는 도착 시각"
 question = "급제동에 멈춘 시계와 출발 기록을 대조해 봐."
-clue = "회중시계의 긴바늘이 4에서 멎었어. 짧은바늘은 10을 조금 지났고."
-correction = "시곗바늘을 다시 봐. 한 눈금은 5분이야."
-result = "딱 10분!"
-controls = "A / D   5분씩 돌리기        E   도착 시각 기록"
+clue = "긴바늘은 4, 짧은바늘은 10을 조금 지나 멎었어."
+correction = "시곗바늘을 다시 봐. 한 눈금이 5분이야."
+result = "정확히 10분이야."
+adjust = "5분씩 돌리기"
+accept = "도착 시각 기록"
 options = PackedStringArray("10:10", "10:15", "10:20", "10:25", "10:30", "10:35")
 answer = 2
 
@@ -111,11 +57,12 @@ answer = 2
 script = ExtResource("data")
 section = "중앙역   /   선로 분기기"
 heading = "급제동이 걸린 선로"
-question = "검열 열차가 멈췄던 곳으로 분기 레버를 옮겨 봐."
-clue = "바퀴에 갈린 쇳가루가 어느 선로에 쌓여 있었더라?"
-correction = "첫 번째랑 세 번째 선로는 깨끗했잖아. 가운데를 봐!"
-result = "2번이야!"
-controls = "A / D   선로 전환        E   분기 잠금"
+question = "검열 열차가 멈췄던 선로로 분기 레버를 옮겨 봐."
+clue = "바퀴에 갈린 쇳가루가 어느 선로에 남아 있었지?"
+correction = "첫째와 셋째 선로는 깨끗했어. 가운데를 살펴봐."
+result = "2번 선로야."
+adjust = "선로 전환"
+accept = "분기 잠금"
 options = PackedStringArray("1번", "2번", "3번")
 answer = 1
 
@@ -123,11 +70,12 @@ answer = 1
 script = ExtResource("data")
 section = "구리 주조소   /   화물 검량대"
 heading = "화물의 무게를 재현해 봐"
-question = "먼저 왼쪽 접시에 송장과 같은 무게의 표준추를 올려 줘."
-clue = "원래 무게는 우체국에서 읽은 붉은 송장에 적혀 있었어."
-correction = "화물 무게가 8kg이었잖아. 다시 걸어 보자."
-result = "기준은 8kg이야. 이제 다른 쪽에 뭘 걸까?"
-controls = "A / D   크레인 이동        E   왼쪽에 싣기"
+question = "먼저 왼쪽 접시에 송장 무게와 같은 표준추를 올려 봐."
+clue = "원래 무게는 우체국 붉은 송장에 적혀 있었어."
+correction = "화물 무게는 8kg이야. 왼쪽에 다시 올려 보자."
+result = "8kg이야. 이제 오른쪽."
+adjust = "크레인 이동"
+accept = "왼쪽에 싣기"
 options = PackedStringArray("4 kg", "8 kg", "12 kg")
 answer = 1
 
@@ -135,11 +83,12 @@ answer = 1
 script = ExtResource("data")
 section = "구리 주조소   /   화물 검량대"
 heading = "무게를 속인 대체품"
-question = "오른쪽 접시에 화물 대신 들어 있던 물건을 올려 봐."
-clue = "이 크기에 8kg이나 나가는 금속이 뭐가 있을까?"
-correction = "저울이 기울었잖아. 납덩이를 오른쪽에 걸어 봐."
-result = "딱 8kg!"
-controls = "A / D   크레인 이동        E   오른쪽에 싣기"
+question = "오른쪽 접시에 화물 대신 들어 있던 걸 올려 봐."
+clue = "이 크기에 8kg이나 나가는 금속이 무엇일까."
+correction = "저울이 기울었어. 납덩이를 오른쪽에 올려 봐."
+result = "정확히 8kg이야."
+adjust = "크레인 이동"
+accept = "오른쪽에 싣기"
 options = PackedStringArray("빈 껍질", "나무틀", "납덩이")
 answer = 2
 
@@ -147,11 +96,12 @@ answer = 2
 script = ExtResource("data")
 section = "공중 인쇄소   /   제1 식자대"
 heading = "기사의 주인공"
-question = "붉게 찍힌 자리에 원본의 활자를 끼워 봐."
-clue = "모자랑 가방을 두고 사라진 게 누구였지?"
-correction = "사라진 건 역장도 기자도 아니잖아. 우체국에서 찾던 사람!"
-result = "배달부!"
-controls = "A / D   활자 교체        E   조판"
+question = "붉은 도장이 찍힌 자리에 원본 활자를 끼워 봐."
+clue = "모자와 가방을 두고 사라진 사람이 누구였지?"
+correction = "역장도 기자도 아니야. 우체국에서 찾던 사람이야."
+result = "배달부야."
+adjust = "활자 교체"
+accept = "조판"
 options = PackedStringArray("역장", "배달부", "기자")
 answer = 1
 
@@ -159,11 +109,12 @@ answer = 1
 script = ExtResource("data")
 section = "공중 인쇄소   /   제2 식자대"
 heading = "사라진 사람의 생사"
-question = "발자국과 원본 기사를 보고 거짓 기사를 고쳐 봐."
-clue = "두 발로 걸어서 빠져나간 사람을 죽었다고 썼더라."
-correction = "실종은 아직 모를 때 쓰는 말이야. 살아 있다는 기사를 찾아!"
-result = "살아 있어!"
-controls = "A / D   활자 교체        E   조판"
+question = "발자국과 원본 기록에 맞춰 거짓 문구를 고쳐 봐."
+clue = "두 발로 걸어 빠져나간 사람을 숨졌다고 적었어."
+correction = "실종은 행방을 모를 때 써. 살아 있다는 표현이야."
+result = "살아 있어."
+adjust = "활자 교체"
+accept = "조판"
 options = PackedStringArray("실종", "사고사", "생존")
 answer = 2
 
@@ -171,11 +122,12 @@ answer = 2
 script = ExtResource("data")
 section = "공중 인쇄소   /   제3 식자대"
 heading = "마지막 행선지"
-question = "부츠 자국이 가리키던 탈출 경로를 기사에 넣어 봐."
-clue = "가방이 찢겨 나간 곳, 철망 사이로 물이 흐르던 거 기억나?"
+question = "부츠 자국이 가리킨 탈출 경로를 기사에 넣어 봐."
+clue = "가방이 찢긴 곳, 철망 아래 물이 흐르던 거 기억나?"
 correction = "우체국 배수구 아래로 이어지는 길을 골라 봐."
-result = "수로구나!"
-controls = "A / D   활자 교체        E   조판"
+result = "수로로 향했어."
+adjust = "활자 교체"
+accept = "조판"
 options = PackedStringArray("탑으로 출근", "수로로 탈출", "역에서 승차")
 answer = 1
 
@@ -183,11 +135,12 @@ answer = 1
 script = ExtResource("data")
 section = "태양 편집실   /   제1축"
 heading = "실종 조작"
-question = "사람이 증발한 것처럼 꾸민 물건을 렌즈에 비춰 봐."
-clue = "공중에 혼자 둥둥 떠 있던 그 녀석 말이야."
-correction = "모자 챙에 쇠판을 붙인 뒤 자력으로 띄웠잖아."
-result = "멈췄어!"
-controls = "A / D   증거 전환        E   렌즈에 삽입"
+question = "사람이 사라진 것처럼 꾸민 물건을 렌즈에 비춰 봐."
+clue = "하역장 공중에 홀로 떠 있던 그 물건이야."
+correction = "모자 챙에 쇠판을 붙여 자력으로 띄워 뒀어."
+result = "첫 축이 멈췄어."
+adjust = "증거 전환"
+accept = "렌즈에 삽입"
 options = PackedStringArray("기억 회로", "쇠판 붙인 모자", "원본 호외")
 answer = 1
 
@@ -195,11 +148,12 @@ answer = 1
 script = ExtResource("data")
 section = "태양 편집실   /   제2축"
 heading = "기록 은폐"
-question = "검열관이 바꿔 쓴 기사와 대조할 증거를 찾아 봐."
+question = "검열관이 고쳐 쓴 기사와 대조할 증거를 찾아 봐."
 clue = "배달부가 살아 있다는 소식을 어디에 인쇄했더라?"
-correction = "기억 말고 종이 위의 기록! 인쇄소에서 바로잡은 거 말이야."
-result = "호외다!"
-controls = "A / D   증거 전환        E   렌즈에 삽입"
+correction = "기억 말고 종이 기록이야. 인쇄소에서 바로잡은 것."
+result = "원본 호외야."
+adjust = "증거 전환"
+accept = "렌즈에 삽입"
 options = PackedStringArray("쇠판 붙인 모자", "기억 회로", "원본 호외")
 answer = 2
 
@@ -207,11 +161,12 @@ answer = 2
 script = ExtResource("data")
 section = "태양 편집실   /   제3축"
 heading = "기억 삭제"
-question = "사람들의 잃어버린 기억이 보관된 매체를 비춰 봐."
-clue = "수로에서 도트랑 선화를 오가며 이어 붙였던 걸 찾아 봐."
-correction = "내 기억까지 들어 있던 회로를 꽂아 줘."
-result = "기억이 나!"
-controls = "A / D   증거 전환        E   렌즈에 삽입"
+question = "잃어버린 기억이 보관된 매체를 렌즈에 비춰 봐."
+clue = "수로에서 도트와 선화를 오가며 이어 붙였던 거야."
+correction = "내 기억까지 담겨 있던 회로를 꽂아 줘."
+result = "기억이 돌아왔어."
+adjust = "증거 전환"
+accept = "렌즈에 삽입"
 options = PackedStringArray("원본 호외", "기억 회로", "쇠판 붙인 모자")
 answer = 1
 
@@ -219,270 +174,357 @@ answer = 1
 script = ExtResource("data")
 section = "태양 편집실   /   최종 제어"
 heading = "검열 역전"
-question = "바늘이 중앙의 금빛 구간을 지날 때 도장을 되받아쳐!"
-clue = "맨 위의 금빛 구간이야. 놓쳐도 다시 돌아와."
-correction = "이번 건 흘려보내자. 렌즈에 금빛이 들어오면 X야!"
-result = "해냈어!"
-controls = "X   금빛 구간에서 반사"
+question = "바늘이 중앙의 금빛 구간을 지날 때 되받아쳐 봐."
+clue = "맨 위 금빛 구간이야. 놓쳐도 곧 다시 돌아와."
+correction = "이번 건 흘려보내자. 금빛이 들어오면 X를 눌러."
+result = "돌려보냈어."
+accept = "금빛 구간에서 반사"
 options = PackedStringArray()
 answer = 0
 
 [node name="Scrim" type="ColorRect" parent="."]
-offset_left = 0
-offset_top = 0
 offset_right = 1600
 offset_bottom = 900
 mouse_filter = 2
-color = Color(0.008,0.031,0.041, 0.64)
+color = Color(0.012, 0.066, 0.077, 0.68)
 
 [node name="Console" type="Control" parent="."]
-offset_left = 240
-offset_top = 93
-offset_right = 1360
-offset_bottom = 807
+offset_left = 205
+offset_top = 66
+offset_right = 1395
+offset_bottom = 834
 mouse_filter = 2
 theme = ExtResource("theme")
-pivot_offset = Vector2(560, 357)
+pivot_offset = Vector2(595, 384)
+
+[node name="Depth" type="Panel" parent="Console"]
+offset_left = 10
+offset_top = 10
+offset_right = 1180
+offset_bottom = 758
+mouse_filter = 2
+theme_override_styles/panel = SubResource("depth")
+
+[node name="Binding" type="Panel" parent="Console"]
+offset_left = -3
+offset_top = 0
+offset_right = 1193
+offset_bottom = 771
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("cover")
+rotation = -0.018
+pivot_offset = Vector2(595, 384)
 
 [node name="Cabinet" type="Panel" parent="Console"]
 offset_left = 0
 offset_top = 0
-offset_right = 1120
-offset_bottom = 714
+offset_right = 1190
+offset_bottom = 768
 mouse_filter = 2
-theme_override_styles/panel = SubResource("case")
+theme_override_styles/panel = ExtResource("paperback")
 
-[node name="Flange" type="Panel" parent="Console"]
-offset_left = 11
-offset_top = 11
-offset_right = 1109
-offset_bottom = 703
+[node name="Bookmark" type="TextureRect" parent="Console"]
+offset_left = 45
+offset_top = -6
+offset_right = 157
+offset_bottom = 159
 mouse_filter = 2
-theme_override_styles/panel = SubResource("lip")
-
-[node name="Rivet0" type="Panel" parent="Console"]
-offset_left = 29
-offset_top = 28
-offset_right = 49
-offset_bottom = 48
-mouse_filter = 2
-theme_override_styles/panel = SubResource("screw")
-
-[node name="Slot" type="ColorRect" parent="Console/Rivet0"]
-offset_left = 5
-offset_top = 9
-offset_right = 15
-offset_bottom = 11
-mouse_filter = 2
-color = Color(0.43,0.218,0.094, 1)
-pivot_offset = Vector2(5,1)
-rotation = 0.7
-
-[node name="Rivet1" type="Panel" parent="Console"]
-offset_left = 1071
-offset_top = 28
-offset_right = 1091
-offset_bottom = 48
-mouse_filter = 2
-theme_override_styles/panel = SubResource("screw")
-
-[node name="Slot" type="ColorRect" parent="Console/Rivet1"]
-offset_left = 5
-offset_top = 9
-offset_right = 15
-offset_bottom = 11
-mouse_filter = 2
-color = Color(0.43,0.218,0.094, 1)
-pivot_offset = Vector2(5,1)
-rotation = 0.7
-
-[node name="Rivet2" type="Panel" parent="Console"]
-offset_left = 29
-offset_top = 666
-offset_right = 49
-offset_bottom = 686
-mouse_filter = 2
-theme_override_styles/panel = SubResource("screw")
-
-[node name="Slot" type="ColorRect" parent="Console/Rivet2"]
-offset_left = 5
-offset_top = 9
-offset_right = 15
-offset_bottom = 11
-mouse_filter = 2
-color = Color(0.43,0.218,0.094, 1)
-pivot_offset = Vector2(5,1)
-rotation = 0.7
-
-[node name="Rivet3" type="Panel" parent="Console"]
-offset_left = 1071
-offset_top = 666
-offset_right = 1091
-offset_bottom = 686
-mouse_filter = 2
-theme_override_styles/panel = SubResource("screw")
-
-[node name="Slot" type="ColorRect" parent="Console/Rivet3"]
-offset_left = 5
-offset_top = 9
-offset_right = 15
-offset_bottom = 11
-mouse_filter = 2
-color = Color(0.43,0.218,0.094, 1)
-pivot_offset = Vector2(5,1)
-rotation = 0.7
+expand_mode = 1
+stretch_mode = 0
+texture = ExtResource("seal")
 
 [node name="Section" type="Label" parent="Console"]
-offset_left = 304
-offset_top = 20
-offset_right = 816
-offset_bottom = 58
+offset_left = 177
+offset_top = 36
+offset_right = 847
+offset_bottom = 70
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.956, 0.74, 0.386, 1)
-theme_override_font_sizes/font_size = 22
+theme_override_fonts/font = ExtResource("body")
+theme_override_colors/font_color = Color(0.682, 0.231, 0.18, 1)
+theme_override_font_sizes/font_size = 21
 text = "중앙역   /   운행 기록"
-horizontal_alignment = 1
+horizontal_alignment = 0
 vertical_alignment = 1
 
-[node name="RuleLeft" type="ColorRect" parent="Console"]
-offset_left = 82
-offset_top = 38
-offset_right = 338
-offset_bottom = 40
-mouse_filter = 2
-color = Color(0.565,0.39,0.19, 1)
-
-[node name="RuleRight" type="ColorRect" parent="Console"]
-offset_left = 782
-offset_top = 38
-offset_right = 1038
-offset_bottom = 40
-mouse_filter = 2
-color = Color(0.565,0.39,0.19, 1)
-
-[node name="Point344" type="Polygon2D" parent="Console"]
-polygon = PackedVector2Array(337, 39, 344, 33, 351, 39, 344, 45)
-color = Color(0.956, 0.74, 0.386, 1)
-antialiased = true
-
-[node name="Point776" type="Polygon2D" parent="Console"]
-polygon = PackedVector2Array(769, 39, 776, 33, 783, 39, 776, 45)
-color = Color(0.956, 0.74, 0.386, 1)
-antialiased = true
-
 [node name="Heading" type="Label" parent="Console"]
-offset_left = 70
-offset_top = 57
-offset_right = 1050
-offset_bottom = 119
+offset_left = 173
+offset_top = 65
+offset_right = 893
+offset_bottom = 123
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.965, 0.878, 1)
-theme_override_font_sizes/font_size = 39
+theme_override_fonts/font = ExtResource("title")
+theme_override_colors/font_color = Color(0.086, 0.231, 0.251, 1)
+theme_override_font_sizes/font_size = 43
 text = "비어 있는 도착 시각"
-horizontal_alignment = 1
+horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="Question" type="Label" parent="Console"]
-offset_left = 70
-offset_top = 121
-offset_right = 1050
-offset_bottom = 166
+offset_left = 178
+offset_top = 124
+offset_right = 1108
+offset_bottom = 173
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.965, 0.878, 1)
-theme_override_font_sizes/font_size = 25
-text = "급제동에 멈춘 시계와 출발 기록을 대조해 봐."
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Instrument" type="Panel" parent="Console"]
-offset_left = 43
-offset_top = 183
-offset_right = 1077
-offset_bottom = 517
-mouse_filter = 2
-theme_override_styles/panel = SubResource("recess")
-
-[node name="Board" parent="Console" instance=ExtResource("Board")]
-offset_left = 50
-offset_top = 190
-offset_right = 1070
-offset_bottom = 510
-
-[node name="Rail" parent="Console" instance=ExtResource("Rail")]
-offset_left = 50
-offset_top = 190
-offset_right = 1070
-offset_bottom = 510
-visible = false
-
-[node name="Scale" parent="Console" instance=ExtResource("Scale")]
-offset_left = 50
-offset_top = 190
-offset_right = 1070
-offset_bottom = 510
-visible = false
-
-[node name="Press" parent="Console" instance=ExtResource("Press")]
-offset_left = 50
-offset_top = 190
-offset_right = 1070
-offset_bottom = 510
-visible = false
-
-[node name="Lens" parent="Console" instance=ExtResource("Lens")]
-offset_left = 50
-offset_top = 190
-offset_right = 1070
-offset_bottom = 510
-visible = false
-
-[node name="Reverse" parent="Console" instance=ExtResource("Reverse")]
-offset_left = 50
-offset_top = 190
-offset_right = 1070
-offset_bottom = 510
-visible = false
-
-[node name="Partner" type="TextureRect" parent="Console"]
-offset_left = 60
-offset_top = 525
-offset_right = 153
-offset_bottom = 605
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-texture = ExtResource("owl")
-material = ExtResource("trim")
-
-[node name="Feedback" type="Label" parent="Console"]
-offset_left = 174
-offset_top = 535
-offset_right = 1065
-offset_bottom = 595
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.48, 0.943, 0.828, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_colors/font_color = Color(0.086, 0.231, 0.251, 1)
 theme_override_font_sizes/font_size = 24
-text = "회중시계의 긴바늘이 4에서 멎었어. 짧은바늘은 10을 조금 지났고."
+text = "급제동에 멈춘 시계와 출발 기록을 대조해 봐."
 horizontal_alignment = 0
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="Separator" type="ColorRect" parent="Console"]
-offset_left = 59
-offset_top = 614
-offset_right = 1061
-offset_bottom = 616
+[node name="Seal" type="TextureRect" parent="Console"]
+offset_left = 923
+offset_top = 30
+offset_right = 1143
+offset_bottom = 155
 mouse_filter = 2
-color = Color(0.565,0.39,0.19, 1)
+expand_mode = 1
+stretch_mode = 0
+texture = ExtResource("postmark")
+rotation = -0.13
+pivot_offset = Vector2(150, 61)
+modulate = Color(1, 1, 1, 0.83)
 
-[node name="Keys" type="Label" parent="Console"]
-offset_left = 65
-offset_top = 623
-offset_right = 1055
-offset_bottom = 687
+[node name="Stamp" type="TextureRect" parent="Console"]
+offset_left = 1044
+offset_top = 63
+offset_right = 1106
+offset_bottom = 125
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.843, 0.526, 1)
-theme_override_font_sizes/font_size = 24
-text = "A / D   5분씩 돌리기        E   도착 시각 기록        Esc   돌아가기"
+expand_mode = 1
+stretch_mode = 0
+texture = ExtResource("stamp")
+rotation = -0.13
+pivot_offset = Vector2(31, 31)
+material = ExtResource("trim")
+
+[node name="Blueprint" type="TextureRect" parent="Console"]
+offset_left = 45
+offset_top = 187
+offset_right = 1145
+offset_bottom = 541
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 0
+texture = ExtResource("deck")
+
+[node name="Board" parent="Console" instance=ExtResource("Board")]
+offset_left = 85
+offset_top = 204
+offset_right = 1105
+offset_bottom = 524
+
+[node name="Rail" parent="Console" instance=ExtResource("Rail")]
+offset_left = 85
+offset_top = 204
+offset_right = 1105
+offset_bottom = 524
+visible = false
+
+[node name="Scale" parent="Console" instance=ExtResource("Scale")]
+offset_left = 85
+offset_top = 204
+offset_right = 1105
+offset_bottom = 524
+visible = false
+
+[node name="Press" parent="Console" instance=ExtResource("Press")]
+offset_left = 85
+offset_top = 204
+offset_right = 1105
+offset_bottom = 524
+visible = false
+
+[node name="Lens" parent="Console" instance=ExtResource("Lens")]
+offset_left = 85
+offset_top = 204
+offset_right = 1105
+offset_bottom = 524
+visible = false
+
+[node name="Reverse" parent="Console" instance=ExtResource("Reverse")]
+offset_left = 85
+offset_top = 204
+offset_right = 1105
+offset_bottom = 524
+visible = false
+
+[node name="Partner" type="TextureRect" parent="Console"]
+offset_left = 64
+offset_top = 561
+offset_right = 167
+offset_bottom = 646
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("owl")
+stretch_mode = 5
+material = ExtResource("trim")
+
+[node name="Rule" type="ColorRect" parent="Console"]
+offset_left = 185
+offset_top = 579
+offset_right = 187
+offset_bottom = 628
+mouse_filter = 2
+color = Color(0.514, 0.38, 0.251, 0.42)
+
+[node name="Feedback" type="Label" parent="Console"]
+offset_left = 210
+offset_top = 550
+offset_right = 1121
+offset_bottom = 652
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("body")
+theme_override_colors/font_color = Color(0.086, 0.231, 0.251, 1)
+theme_override_font_sizes/font_size = 25
+text = "긴바늘은 4, 짧은바늘은 10을 조금 지나 멎었어."
+horizontal_alignment = 0
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="GuideRule" type="ColorRect" parent="Console"]
+offset_left = 65
+offset_top = 655
+offset_right = 1125
+offset_bottom = 656
+mouse_filter = 2
+color = Color(0.514, 0.38, 0.251, 0.48)
+
+[node name="GuideRule2" type="ColorRect" parent="Console"]
+offset_left = 65
+offset_top = 659
+offset_right = 1125
+offset_bottom = 660
+mouse_filter = 2
+color = Color(0.514, 0.38, 0.251, 0.36)
+
+[node name="Instructions" type="Control" parent="Console"]
+offset_left = 66
+offset_top = 676
+offset_right = 1118
+offset_bottom = 728
+mouse_filter = 2
+
+
+[node name="Adjust" type="TextureRect" parent="Console/Instructions"]
+offset_left = 0
+offset_top = 4
+offset_right = 74
+offset_bottom = 48
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 0
+texture = ExtResource("cap")
+
+[node name="Stroke" type="Label" parent="Console/Instructions/Adjust"]
+offset_left = 0
+offset_top = -1
+offset_right = 74
+offset_bottom = 43
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("body")
+theme_override_colors/font_color = Color(0.98, 0.925, 0.792, 1)
+theme_override_font_sizes/font_size = 22
+text = "A / D"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Action" type="Label" parent="Console/Instructions/Adjust"]
+offset_left = 90
+offset_top = -2
+offset_right = 390
+offset_bottom = 43
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("body")
+theme_override_colors/font_color = Color(0.086, 0.231, 0.251, 1)
+theme_override_font_sizes/font_size = 22
+text = "5분씩 돌리기"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Accept" type="TextureRect" parent="Console/Instructions"]
+offset_left = 365
+offset_top = 4
+offset_right = 439
+offset_bottom = 48
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 0
+texture = ExtResource("cap")
+
+[node name="Stroke" type="Label" parent="Console/Instructions/Accept"]
+offset_left = 0
+offset_top = -1
+offset_right = 74
+offset_bottom = 43
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("body")
+theme_override_colors/font_color = Color(0.98, 0.925, 0.792, 1)
+theme_override_font_sizes/font_size = 22
+text = "E"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Action" type="Label" parent="Console/Instructions/Accept"]
+offset_left = 90
+offset_top = -2
+offset_right = 420
+offset_bottom = 43
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("body")
+theme_override_colors/font_color = Color(0.086, 0.231, 0.251, 1)
+theme_override_font_sizes/font_size = 22
+text = "도착 시각 기록"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Cancel" type="TextureRect" parent="Console/Instructions"]
+offset_left = 850
+offset_top = 4
+offset_right = 924
+offset_bottom = 48
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 0
+texture = ExtResource("cap")
+
+[node name="Stroke" type="Label" parent="Console/Instructions/Cancel"]
+offset_left = 0
+offset_top = -1
+offset_right = 74
+offset_bottom = 43
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("body")
+theme_override_colors/font_color = Color(0.98, 0.925, 0.792, 1)
+theme_override_font_sizes/font_size = 22
+text = "Esc"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Action" type="Label" parent="Console/Instructions/Cancel"]
+offset_left = 90
+offset_top = -2
+offset_right = 205
+offset_bottom = 43
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("body")
+theme_override_colors/font_color = Color(0.086, 0.231, 0.251, 1)
+theme_override_font_sizes/font_size = 22
+text = "돌아가기"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Success" type="Label" parent="Console"]
+offset_left = 260
+offset_top = 667
+offset_right = 930
+offset_bottom = 735
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("title")
+theme_override_colors/font_color = Color(0.682, 0.231, 0.18, 1)
+theme_override_font_sizes/font_size = 28
+text = "기록 복원"
+horizontal_alignment = 1
+vertical_alignment = 1
+visible = false

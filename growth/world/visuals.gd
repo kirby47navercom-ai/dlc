@@ -8,6 +8,7 @@ extends Node2D
 @export var rail_interval := 24.0
 @export var pass_speed := 96.0
 @export_range(60, 240) var dialogue_space := 148.0
+@export_range(0, 100) var crossing_space := 54.0
 ## 구역마다 행인의 배치는 달라져도 같은 사람의 키는 유지한다.
 @export var walker_scale: Dictionary[StringName, float] = {
     &"Courier": 1.0, &"Guest": 1.0, &"Baker": 0.975, &"Maker": 1.018
@@ -81,6 +82,11 @@ func bind(game: Node, state, zone: int) -> void:
         _world.get_node("PneumaticTube").z_index = -2
     else:
         _world.get_node("Decor").z_index = -2
+        var layer := game.get_node_or_null("PixelLayer/Resolution") as ColorRect
+        if layer:
+            layer.material.set_shader_parameter("daylight", true)
+            layer.material.set_shader_parameter("sky_tint", sunlight[_index])
+            layer.material.set_shader_parameter("shade_tint", shadows[_index])
     var anchors := $Anchors.get_child(_index)
     $Lectern.position = anchors.get_node("Memo").position
     $Vent.position = anchors.get_node("Outlet").position
@@ -114,6 +120,8 @@ func refresh() -> void:
     if not is_instance_valid(_world):
         return
     var level: int = _state.rank()
+    if _zone >= 0:
+        _street_lighting()
     $Patch.refresh(level)
     if level == 1 and not _state.badges.any(func(item): return _state.has(item.id)):
         _hide_effects()
@@ -175,6 +183,25 @@ func refresh() -> void:
     _plume($Weather/Blossoms, film and _index in [0, 3, 6])
     _plume($Weather/Paper, film and _index not in [0, 3, 6])
     _process(0.0)
+
+
+func _street_lighting() -> void:
+    var painted: bool = _state.has("GFX_03")
+    var light: bool = _state.has("GFX_04")
+    for fixture in _world.get_node("Decor").get_children():
+        if fixture.has_node("Light"):
+            fixture.get_node("Light").visible = light
+            fixture.get_node("Light").modulate = sunlight[_index]
+        if fixture.has_node("Contact"):
+            fixture.get_node("Contact").visible = painted
+        if fixture.has_node("ContactEast"):
+            fixture.get_node("ContactEast").visible = painted
+    for path in _world.get_node("Paths").get_children():
+        if path.has_node("Structure"):
+            path.get_node("Structure").visible = painted
+    for point in _world.get_node("Points").get_children():
+        if point.has_node("Icon/Route"):
+            point.get_node("Icon/Route").visible = _state.has("GFX_07") and _state.has("UI_MAP")
 
 
 func _plume(node: CPUParticles2D, enabled: bool) -> void:
@@ -292,7 +319,7 @@ func _town(delta: float) -> void:
     if $Crowd.visible:
         # At 1× half the walkers are off stage. Shorten the interval, not the stride.
         var dialogue: bool = _game.mode == _game.Mode.TALK
-        var subject: Node2D = _game.points.get_node("NPC") if dialogue and _zone >= 0 else null
+        var subject: Node2D = _game.points.get_node("NPC") if _zone >= 0 else null
         var route := _width + 240.0
         var period := route * 2.0 / _strength
         _distance = fmod(_distance + delta * pass_speed, period)
@@ -305,20 +332,20 @@ func _town(delta: float) -> void:
             var x := travelled - 120.0
             person.position.x = x if i % 2 == 0 else _width - x
             var distance := point.distance_to(person.global_position)
-            # Leave a clear silhouette around the speakers without rescaling the crowd.
-            var opacity := 1.0
-            if dialogue:
-                var gap := distance
-                if subject and subject.visible:
-                    gap = minf(gap, subject.global_position.distance_to(person.global_position))
-                opacity = smoothstep(dialogue_space, dialogue_space + 90.0, gap)
-            person.modulate.a = move_toward(person.modulate.a, opacity, delta * 5.0)
+            # Passing behind the actors should never add a second face to their silhouette.
+            var gap := distance
+            if subject and subject.visible:
+                gap = minf(gap, subject.global_position.distance_to(person.global_position))
+            var radius := dialogue_space if dialogue else crossing_space
+            var opacity := smoothstep(radius, radius + 90.0, gap)
+            person.modulate.a = move_toward(person.modulate.a, opacity, delta * (5.0 if dialogue else 14.0))
             if distance < best and person.modulate.a >= 0.85:
                 best = distance
                 speaker = person
     if $Lectern.visible and point.distance_to($Lectern.global_position) < 181:
         speaker = $Lectern
-    if not speaker or _game.mode != _game.Mode.FIELD or $Patch/Catch.visible or _game.hud.prompt.is_visible_in_tree():
+    if (not speaker or _game.mode != _game.Mode.FIELD or $Patch/Catch.visible
+            or _game.hud.prompt.is_visible_in_tree() or _game.growth.get_node("Overlay/Clock").visible):
         $Voices.hide()
         return
     var memo: bool = speaker == $Lectern

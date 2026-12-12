@@ -12,65 +12,52 @@
 [ext_resource type="PackedScene" path="res://actors/detective.tscn" id="detective"]
 [ext_resource type="PackedScene" path="res://interface/seal.tscn" id="seal"]
 
-[sub_resource type="StyleBoxFlat" id="idle"]
-bg_color = Color(0.035,0.12,0.152, 1)
-border_color = Color(0.565,0.39,0.19, 1)
-border_width_left = 2
-border_width_right = 2
-border_width_top = 2
-border_width_bottom = 2
-corner_radius_top_left = 15
-corner_radius_top_right = 15
-corner_radius_bottom_right = 15
-corner_radius_bottom_left = 15
-shadow_color = Color(0.004, 0.007, 0.012, 0.35)
-shadow_size = 9
-shadow_offset = Vector2(0, 4.5)
+[ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
+[ext_resource type="Font" path="res://interface/press/title.tres" id="title"]
+[ext_resource type="StyleBox" path="res://interface/press/paper.tres" id="paperback"]
+[ext_resource type="Texture2D" path="res://city/machines/drafting/postmark.svg" id="postmark"]
+[ext_resource type="Texture2D" path="res://city/machines/drafting/dial.svg" id="dial"]
+[ext_resource type="Texture2D" path="res://city/machines/drafting/plate.svg" id="plate"]
+[ext_resource type="Texture2D" path="res://city/machines/drafting/deck.svg" id="deck"]
+[ext_resource type="Texture2D" path="res://city/machines/drafting/cap.svg" id="cap"]
+[ext_resource type="Texture2D" path="res://city/machines/drafting/seal.svg" id="ribbon"]
+[ext_resource type="Texture2D" path="res://art/slices/stamp.tres" id="stamp"]
+[ext_resource type="Texture2D" path="res://art/city/watch.tres" id="watch"]
+[ext_resource type="Texture2D" path="res://growth/challenges/burst.svg" id="burst"]
+[ext_resource type="Texture2D" path="res://growth/challenges/button.svg" id="button"]
+[ext_resource type="Texture2D" path="res://growth/challenges/clockcase.svg" id="clockcase"]
+[ext_resource type="Texture2D" path="res://growth/challenges/dot.svg" id="dot"]
+[ext_resource type="Texture2D" path="res://growth/challenges/line.svg" id="line"]
 
-[sub_resource type="StyleBoxFlat" id="command"]
-bg_color = Color(0.051,0.267,0.23, 1)
-border_color = Color(1, 0.843, 0.526, 1)
-border_width_left = 3
-border_width_right = 3
-border_width_top = 3
-border_width_bottom = 3
-corner_radius_top_left = 15
-corner_radius_top_right = 15
-corner_radius_bottom_right = 15
-corner_radius_bottom_left = 15
-shadow_color = Color(0.004, 0.007, 0.012, 0.35)
-shadow_size = 12
-shadow_offset = Vector2(0, 6)
+[ext_resource type="Texture2D" path="res://growth/challenges/thread.svg" id="thread"]
 
-[sub_resource type="StyleBoxFlat" id="chip"]
-bg_color = Color(0.02,0.063,0.08, 1)
-border_color = Color(1, 0.843, 0.526, 1)
-border_width_left = 2
-border_width_right = 2
-border_width_top = 2
-border_width_bottom = 2
+[sub_resource type="StyleBoxTexture" id="small"]
+texture = ExtResource("plate")
+
+[sub_resource type="StyleBoxTexture" id="metal"]
+texture = ExtResource("clockcase")
+
+[sub_resource type="Gradient" id="tone"]
+offsets = PackedFloat32Array(0.0, 0.52, 0.82, 1)
+colors = PackedColorArray(0.12,0.20,0.19,0.08, 0.05,0.20,0.25,0.21, 0.045,0.16,0.20,0.29, 0.04,0.13,0.17,0.60)
+
+[sub_resource type="GradientTexture2D" id="edge_shade"]
+gradient = SubResource("tone")
+width = 300
+height = 240
+fill = 1
+fill_from = Vector2(0.5, 0.35)
+fill_to = Vector2(0.94, 0.94)
+
+[sub_resource type="StyleBoxFlat" id="depth"]
+bg_color = Color(0.11, 0.161, 0.173, 1)
 corner_radius_top_left = 12
 corner_radius_top_right = 12
-corner_radius_bottom_right = 12
 corner_radius_bottom_left = 12
-shadow_color = Color(0.004, 0.007, 0.012, 0.35)
-shadow_size = 6
-shadow_offset = Vector2(0, 3)
-
-[sub_resource type="StyleBoxFlat" id="stage"]
-bg_color = Color(0.02,0.063,0.08, 1)
-border_color = Color(0.565,0.39,0.19, 1)
-border_width_left = 2
-border_width_right = 2
-border_width_top = 2
-border_width_bottom = 2
-corner_radius_top_left = 13
-corner_radius_top_right = 13
-corner_radius_bottom_right = 13
-corner_radius_bottom_left = 13
-shadow_color = Color(0.004, 0.007, 0.012, 0.35)
-shadow_size = 7
-shadow_offset = Vector2(0, 3.5)
+corner_radius_bottom_right = 12
+shadow_color = Color(0.03, 0.06, 0.07, 0.29)
+shadow_size = 18
+shadow_offset = Vector2(0, 9)
 
 [sub_resource type="ShaderMaterial" id="coarse"]
 shader = ExtResource("dots")
@@ -106,7 +93,16 @@ offset_top = 0
 offset_right = 1600
 offset_bottom = 900
 mouse_filter = 2
-color = Color(0.02,0.063,0.08, 0.29)
+color = Color(0.02,0.063,0.08, 0.20)
+
+[node name="Contrast" type="TextureRect" parent="."]
+offset_left = 0
+offset_top = 0
+offset_right = 1600
+offset_bottom = 900
+mouse_filter = 2
+expand_mode = 1
+texture = SubResource("edge_shade")
 
 [node name="Pads" type="Node2D" parent="."]
 position = Vector2(0, 0)
@@ -156,6 +152,12 @@ polygon = PackedVector2Array(-28, -222, 0, -193, 28, -222, 0, -211)
 color = Color(1, 0.843, 0.526, 1)
 antialiased = true
 
+[node name="Ink" type="Line2D" parent="Pads/P0/Mark"]
+points = PackedVector2Array(-28, -222, 0, -193, 28, -222, 0, -211, -28, -222)
+width = 2.7
+default_color = Color(0.4, 0.16, 0.04, 1)
+antialiased = true
+
 [node name="P1" type="Node2D" parent="Pads"]
 position = Vector2(474, 565)
 metadata/surface = "dot"
@@ -175,21 +177,32 @@ begin_cap_mode = 2
 end_cap_mode = 2
 
 [node name="Switch" type="Panel" parent="Pads/P1"]
-offset_left = -65
-offset_top = 65
-offset_right = 65
+offset_left = -77
+offset_top = 59
+offset_right = 77
 offset_bottom = 117
 mouse_filter = 2
-theme_override_styles/panel = SubResource("stage")
+theme_override_styles/panel = SubResource("small")
+
+[node name="Mark" type="TextureRect" parent="Pads/P1/Switch"]
+offset_left = 23
+offset_top = 11
+offset_right = 59
+offset_bottom = 47
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 0
+texture = ExtResource("dot")
 
 [node name="Name" type="Label" parent="Pads/P1/Switch"]
-offset_left = 0
+offset_left = 58
 offset_top = 0
-offset_right = 130
-offset_bottom = 52
+offset_right = 132
+offset_bottom = 58
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.48, 0.943, 0.828, 1)
-theme_override_font_sizes/font_size = 25
+theme_override_fonts/font = ExtResource("body")
+theme_override_colors/font_color = Color(0.549, 0.878, 0.784, 1)
+theme_override_font_sizes/font_size = 23
 text = "도트"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -231,21 +244,32 @@ begin_cap_mode = 2
 end_cap_mode = 2
 
 [node name="Switch" type="Panel" parent="Pads/P3"]
-offset_left = -65
-offset_top = 65
-offset_right = 65
+offset_left = -77
+offset_top = 59
+offset_right = 77
 offset_bottom = 117
 mouse_filter = 2
-theme_override_styles/panel = SubResource("stage")
+theme_override_styles/panel = SubResource("small")
+
+[node name="Mark" type="TextureRect" parent="Pads/P3/Switch"]
+offset_left = 23
+offset_top = 11
+offset_right = 59
+offset_bottom = 47
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 0
+texture = ExtResource("line")
 
 [node name="Name" type="Label" parent="Pads/P3/Switch"]
-offset_left = 0
+offset_left = 58
 offset_top = 0
-offset_right = 130
-offset_bottom = 52
+offset_right = 132
+offset_bottom = 58
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.843, 0.526, 1)
-theme_override_font_sizes/font_size = 25
+theme_override_fonts/font = ExtResource("body")
+theme_override_colors/font_color = Color(1, 0.831, 0.518, 1)
+theme_override_font_sizes/font_size = 23
 text = "선화"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -295,6 +319,12 @@ polygon = PackedVector2Array(-28, -222, 0, -193, 28, -222, 0, -211)
 color = Color(1, 0.843, 0.526, 1)
 antialiased = true
 
+[node name="Ink" type="Line2D" parent="Pads/P4/Mark"]
+points = PackedVector2Array(-28, -222, 0, -193, 28, -222, 0, -211, -28, -222)
+width = 2.7
+default_color = Color(0.4, 0.16, 0.04, 1)
+antialiased = true
+
 [node name="Player" parent="." instance=ExtResource("detective")]
 position = Vector2(148, 686)
 collision_layer = 0
@@ -302,6 +332,7 @@ collision_mask = 0
 
 [node name="Bolt" type="Node2D" parent="."]
 position = Vector2(1145, 427)
+visible = false
 
 [node name="Flash" type="TextureRect" parent="Bolt"]
 offset_left = -158
@@ -323,176 +354,238 @@ scale = Vector2(0.38, 0.38)
 rotation = -0.11
 
 [node name="Response" type="Node2D" parent="."]
-position = Vector2(148, 479)
+position = Vector2(1145, 325)
+visible = false
 
 [node name="Flare" type="TextureRect" parent="Response"]
-offset_left = -113
-offset_top = -92
-offset_right = 113
-offset_bottom = 92
+offset_left = -117
+offset_top = -110
+offset_right = 117
+offset_bottom = 110
 mouse_filter = 2
 expand_mode = 1
-stretch_mode = 5
+stretch_mode = 0
 texture = ExtResource("glow")
-modulate = Color(1,0.67,0.24,0.98)
+modulate = Color(1, 0.73, 0.38, 0.96)
 
-[node name="Button" type="Panel" parent="Response"]
-offset_left = -54
-offset_top = -32
-offset_right = 54
-offset_bottom = 32
+[node name="Button" type="TextureRect" parent="Response"]
+offset_left = -47
+offset_top = -47
+offset_right = 47
+offset_bottom = 47
 mouse_filter = 2
-theme_override_styles/panel = SubResource("chip")
+expand_mode = 1
+stretch_mode = 0
+texture = ExtResource("button")
 
 [node name="X" type="Label" parent="Response/Button"]
 offset_left = 0
-offset_top = 0
-offset_right = 108
-offset_bottom = 64
+offset_top = -3
+offset_right = 94
+offset_bottom = 91
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.843, 0.526, 1)
-theme_override_font_sizes/font_size = 38
+theme_override_fonts/font = ExtResource("body")
+theme_override_colors/font_color = Color(1, 0.973, 0.91, 1)
+theme_override_font_sizes/font_size = 41
 text = "X"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="Remaining" type="TextureProgressBar" parent="Response"]
+offset_left = -39
+offset_top = -39
+offset_right = 39
+offset_bottom = 39
+mouse_filter = 2
+max_value = 1.0
+step = 0.001
+value = 1.0
+fill_mode = 4
+texture_progress = ExtResource("thread")
+
+[node name="Pulse" type="Node2D" parent="."]
+position = Vector2(1452, 585)
+visible = false
+
+[node name="Glare" type="TextureRect" parent="Pulse"]
+offset_left = -134
+offset_top = -134
+offset_right = 134
+offset_bottom = 134
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 0
+texture = ExtResource("glow")
+modulate = Color(1, 0.89, 0.58, 0.64)
+
+[node name="Rays" type="TextureRect" parent="Pulse"]
+offset_left = -143
+offset_top = -143
+offset_right = 143
+offset_bottom = 143
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 0
+texture = ExtResource("burst")
+
 [node name="Status" type="Panel" parent="."]
-offset_left = 317
-offset_top = 22
-offset_right = 1283
-offset_bottom = 112
+offset_left = 28
+offset_top = 24
+offset_right = 453
+offset_bottom = 137
 mouse_filter = 2
-theme_override_styles/panel = SubResource("stage")
+theme_override_styles/panel = SubResource("metal")
 
-[node name="Rank" type="Label" parent="Status"]
-offset_left = 16
-offset_top = 5
-offset_right = 190
-offset_bottom = 85
+[node name="Watch" type="TextureRect" parent="Status"]
+offset_left = 27
+offset_top = 16
+offset_right = 98
+offset_bottom = 97
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.956, 0.74, 0.386, 1)
-theme_override_font_sizes/font_size = 26
-text = "1단계"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="SeparatorL" type="ColorRect" parent="Status"]
-offset_left = 192
-offset_top = 19
-offset_right = 194
-offset_bottom = 71
-mouse_filter = 2
-color = Color(0.565,0.39,0.19, 1)
+expand_mode = 1
+stretch_mode = 0
+texture = ExtResource("watch")
+material = ExtResource("trim")
 
 [node name="Time" type="Label" parent="Status"]
-offset_left = 194
-offset_top = 4
-offset_right = 417
-offset_bottom = 84
+offset_left = 103
+offset_top = 14
+offset_right = 250
+offset_bottom = 92
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.965, 0.878, 1)
-theme_override_font_sizes/font_size = 38
+theme_override_fonts/font = ExtResource("body")
+theme_override_colors/font_color = Color(1, 0.973, 0.91, 1)
+theme_override_font_sizes/font_size = 33
 text = "60.0초"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="SeparatorM" type="ColorRect" parent="Status"]
-offset_left = 417
-offset_top = 19
-offset_right = 419
-offset_bottom = 71
+[node name="Deadline" type="ColorRect" parent="Status"]
+offset_left = 114
+offset_top = 83
+offset_right = 239
+offset_bottom = 86
 mouse_filter = 2
-color = Color(0.565,0.39,0.19, 1)
+color = Color(0.902, 0.722, 0.396, 1)
+
+[node name="Separator" type="ColorRect" parent="Status"]
+offset_left = 257
+offset_top = 26
+offset_right = 258
+offset_bottom = 87
+mouse_filter = 2
+color = Color(0.902, 0.722, 0.396, 0.68)
 
 [node name="Score" type="Label" parent="Status"]
-offset_left = 419
-offset_top = 5
-offset_right = 739
-offset_bottom = 85
+offset_left = 263
+offset_top = 16
+offset_right = 401
+offset_bottom = 60
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.48, 0.943, 0.828, 1)
-theme_override_font_sizes/font_size = 29
-text = "렌즈  0 / 2"
+theme_override_fonts/font = ExtResource("body")
+theme_override_colors/font_color = Color(1, 0.831, 0.518, 1)
+theme_override_font_sizes/font_size = 24
+text = "렌즈  0 / 6"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="SeparatorR" type="ColorRect" parent="Status"]
-offset_left = 739
-offset_top = 19
-offset_right = 741
-offset_bottom = 71
-mouse_filter = 2
-color = Color(0.565,0.39,0.19, 1)
-
 [node name="Faults" type="Label" parent="Status"]
-offset_left = 741
-offset_top = 5
-offset_right = 958
-offset_bottom = 85
+offset_left = 263
+offset_top = 56
+offset_right = 401
+offset_bottom = 91
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.965, 0.878, 1)
-theme_override_font_sizes/font_size = 26
+theme_override_fonts/font = ExtResource("body")
+theme_override_colors/font_color = Color(0.729, 0.827, 0.8, 1)
+theme_override_font_sizes/font_size = 21
 text = "실수  0"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Target" type="Panel" parent="."]
-offset_left = 515
-offset_top = 711
-offset_right = 1085
-offset_bottom = 767
+[node name="Mode" type="Panel" parent="."]
+offset_left = 1320
+offset_top = 25
+offset_right = 1571
+offset_bottom = 121
 mouse_filter = 2
-theme_override_styles/panel = SubResource("command")
+theme_override_styles/panel = SubResource("metal")
 
-[node name="Goal" type="Label" parent="Target"]
-offset_left = 8
-offset_top = 4
-offset_right = 562
-offset_bottom = 52
+[node name="Cap" type="TextureRect" parent="Mode"]
+offset_left = 22
+offset_top = 24
+offset_right = 80
+offset_bottom = 72
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.965, 0.878, 1)
-theme_override_font_sizes/font_size = 25
-text = "금빛이 번쩍일 때 X로 반사해!"
+expand_mode = 1
+stretch_mode = 0
+texture = ExtResource("cap")
+
+[node name="Stroke" type="Label" parent="Mode/Cap"]
+offset_left = 0
+offset_top = -1
+offset_right = 58
+offset_bottom = 47
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("body")
+theme_override_colors/font_color = Color(0.98, 0.925, 0.792, 1)
+theme_override_font_sizes/font_size = 23
+text = "E"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Mode" type="Panel" parent="."]
-offset_left = 47
-offset_top = 35
-offset_right = 232
-offset_bottom = 100
+[node name="Dot" type="TextureRect" parent="Mode"]
+offset_left = 96
+offset_top = 30
+offset_right = 132
+offset_bottom = 66
 mouse_filter = 2
-theme_override_styles/panel = SubResource("chip")
+expand_mode = 1
+stretch_mode = 0
+texture = ExtResource("dot")
+visible = false
+
+[node name="Line" type="TextureRect" parent="Mode"]
+offset_left = 96
+offset_top = 30
+offset_right = 132
+offset_bottom = 66
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 0
+texture = ExtResource("line")
 
 [node name="Phase" type="Label" parent="Mode"]
-offset_left = 0
-offset_top = 0
-offset_right = 185
-offset_bottom = 65
+offset_left = 136
+offset_top = 16
+offset_right = 223
+offset_bottom = 80
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.843, 0.526, 1)
-theme_override_font_sizes/font_size = 28
+theme_override_fonts/font = ExtResource("body")
+theme_override_colors/font_color = Color(0.902, 0.722, 0.396, 1)
+theme_override_font_sizes/font_size = 27
 text = "선화"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Legend" type="Panel" parent="."]
-offset_left = 238
-offset_top = 815
-offset_right = 1362
-offset_bottom = 879
+[node name="Target" type="Panel" parent="."]
+offset_left = 540
+offset_top = 764
+offset_right = 1060
+offset_bottom = 850
 mouse_filter = 2
-theme_override_styles/panel = SubResource("stage")
+theme_override_styles/panel = SubResource("small")
+visible = false
 
-[node name="Keys" type="Label" parent="Legend"]
-offset_left = 10
-offset_top = 3
-offset_right = 1114
-offset_bottom = 61
+[node name="Goal" type="Label" parent="Target"]
+offset_left = 34
+offset_top = 2
+offset_right = 486
+offset_bottom = 84
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.843, 0.526, 1)
-theme_override_font_sizes/font_size = 24
-text = "A / D   이동         Space   점프         E   도트·선화 전환         X   반사         Esc   그만두기"
+theme_override_fonts/font = ExtResource("body")
+theme_override_colors/font_color = Color(1, 0.831, 0.518, 1)
+theme_override_font_sizes/font_size = 25
+text = "오른쪽 렌즈에 빛 전달"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -502,6 +595,7 @@ offset_top = 0
 offset_right = 1600
 offset_bottom = 900
 mouse_filter = 2
+visible = false
 
 [node name="Shade" type="ColorRect" parent="Modal"]
 offset_left = 0
@@ -509,101 +603,362 @@ offset_top = 0
 offset_right = 1600
 offset_bottom = 900
 mouse_filter = 2
-color = Color(0.02,0.063,0.08, 0.58)
+color = Color(0.031, 0.145, 0.176, 0.76)
+
+[node name="Shadow" type="Panel" parent="Modal"]
+offset_left = 242
+offset_top = 120
+offset_right = 1358
+offset_bottom = 780
+mouse_filter = 2
+theme_override_styles/panel = SubResource("depth")
 
 [node name="Book" type="Panel" parent="Modal"]
-offset_left = 266
-offset_top = 170
-offset_right = 1334
-offset_bottom = 721
+offset_left = 238
+offset_top = 112
+offset_right = 1362
+offset_bottom = 788
 mouse_filter = 2
-theme_override_styles/panel = SubResource("idle")
+theme_override_styles/panel = ExtResource("paperback")
 
-[node name="Tag" type="Label" parent="Modal/Book"]
-offset_left = 100
-offset_top = 27
-offset_right = 968
-offset_bottom = 81
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.956, 0.74, 0.386, 1)
-theme_override_font_sizes/font_size = 25
-text = "태양 편집실     /     오버클럭     /     1단계"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Rule" type="ColorRect" parent="Modal/Book"]
+[node name="Ribbon" type="TextureRect" parent="Modal/Book"]
 offset_left = 48
-offset_top = 90
-offset_right = 1020
-offset_bottom = 92
-mouse_filter = 2
-color = Color(0.565,0.39,0.19, 1)
-
-[node name="Image" type="TextureRect" parent="Modal/Book"]
-offset_left = 57
-offset_top = 123
-offset_right = 309
-offset_bottom = 390
+offset_top = -8
+offset_right = 158
+offset_bottom = 145
 mouse_filter = 2
 expand_mode = 1
-stretch_mode = 5
+stretch_mode = 0
+texture = ExtResource("ribbon")
+
+[node name="Tag" type="Label" parent="Modal/Book"]
+offset_left = 173
+offset_top = 38
+offset_right = 913
+offset_bottom = 78
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("body")
+theme_override_colors/font_color = Color(0.682, 0.231, 0.18, 1)
+theme_override_font_sizes/font_size = 22
+text = "태양 편집실    /    오버클럭    /    5단계"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Heading" type="Label" parent="Modal/Book"]
+offset_left = 171
+offset_top = 71
+offset_right = 923
+offset_bottom = 139
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("title")
+theme_override_colors/font_color = Color(0.086, 0.231, 0.251, 1)
+theme_override_font_sizes/font_size = 45
+text = "60초 안에 렌즈 6회 충전"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Postmark" type="TextureRect" parent="Modal/Book"]
+offset_left = 849
+offset_top = 39
+offset_right = 1074
+offset_bottom = 144
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 0
+texture = ExtResource("postmark")
+
+[node name="Stamp" type="TextureRect" parent="Modal/Book"]
+offset_left = 979
+offset_top = 63
+offset_right = 1043
+offset_bottom = 127
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 0
+texture = ExtResource("stamp")
+rotation = -0.19
+material = ExtResource("trim")
+
+[node name="Blueprint" type="TextureRect" parent="Modal/Book"]
+offset_left = 47
+offset_top = 162
+offset_right = 1077
+offset_bottom = 480
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 0
+texture = ExtResource("deck")
+
+[node name="Etching" type="TextureRect" parent="Modal/Book"]
+offset_left = 76
+offset_top = 186
+offset_right = 348
+offset_bottom = 458
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 0
+texture = ExtResource("dial")
+
+[node name="Lens" type="TextureRect" parent="Modal/Book"]
+offset_left = 92
+offset_top = 205
+offset_right = 332
+offset_bottom = 435
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 0
 texture = ExtResource("lens")
 material = ExtResource("trim")
 
-[node name="Heading" type="Label" parent="Modal/Book"]
-offset_left = 358
-offset_top = 107
-offset_right = 1038
-offset_bottom = 193
+[node name="Divider" type="ColorRect" parent="Modal/Book"]
+offset_left = 370
+offset_top = 200
+offset_right = 371
+offset_bottom = 440
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.965, 0.878, 1)
-theme_override_font_sizes/font_size = 39
-text = "60초 동안 렌즈에 빛을 채워!"
-horizontal_alignment = 0
-vertical_alignment = 1
+color = Color(0.902, 0.722, 0.396, 0.8)
 
-[node name="Instructions" type="Label" parent="Modal/Book"]
-offset_left = 358
-offset_top = 209
-offset_right = 1024
-offset_bottom = 387
+[node name="X" type="TextureRect" parent="Modal/Book"]
+offset_left = 412
+offset_top = 215
+offset_right = 481
+offset_bottom = 263
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.48, 0.943, 0.828, 1)
-theme_override_font_sizes/font_size = 26
-text = "날아오는 도장이 금빛일 때 X로 반사해.\n빛을 모아 반대편 렌즈로 옮겨 줘.\nE로 도트와 선화를 바꾸면 발판이 나타나!"
-horizontal_alignment = 0
-vertical_alignment = 1
-theme_override_constants/line_spacing = 14
-autowrap_mode = 3
+expand_mode = 1
+stretch_mode = 0
+texture = ExtResource("cap")
 
-[node name="Rule2" type="ColorRect" parent="Modal/Book"]
-offset_left = 48
-offset_top = 402
-offset_right = 1020
-offset_bottom = 404
+[node name="Stroke" type="Label" parent="Modal/Book/X"]
+offset_left = 0
+offset_top = -1
+offset_right = 69
+offset_bottom = 47
 mouse_filter = 2
-color = Color(0.565,0.39,0.19, 1)
-
-[node name="Action" type="Label" parent="Modal/Book"]
-offset_left = 40
-offset_top = 416
-offset_right = 1028
-offset_bottom = 473
-mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.843, 0.526, 1)
-theme_override_font_sizes/font_size = 28
-text = "E   시작하기          Esc   그만두기"
+theme_override_fonts/font = ExtResource("body")
+theme_override_colors/font_color = Color(0.98, 0.925, 0.792, 1)
+theme_override_font_sizes/font_size = 22
+text = "X"
 horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Reflect" type="Label" parent="Modal/Book"]
+offset_left = 502
+offset_top = 204
+offset_right = 1032
+offset_bottom = 270
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("body")
+theme_override_colors/font_color = Color(1, 0.973, 0.91, 1)
+theme_override_font_sizes/font_size = 26
+text = "금빛 도장을 반사해 반대편 렌즈로 운반"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="E" type="TextureRect" parent="Modal/Book"]
+offset_left = 412
+offset_top = 294
+offset_right = 481
+offset_bottom = 342
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 0
+texture = ExtResource("cap")
+
+[node name="Stroke" type="Label" parent="Modal/Book/E"]
+offset_left = 0
+offset_top = -1
+offset_right = 69
+offset_bottom = 47
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("body")
+theme_override_colors/font_color = Color(0.98, 0.925, 0.792, 1)
+theme_override_font_sizes/font_size = 22
+text = "E"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Shift" type="Label" parent="Modal/Book"]
+offset_left = 502
+offset_top = 284
+offset_right = 1032
+offset_bottom = 350
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("body")
+theme_override_colors/font_color = Color(1, 0.973, 0.91, 1)
+theme_override_font_sizes/font_size = 26
+text = "도트와 선화를 바꿔 발판 전환"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Walk" type="TextureRect" parent="Modal/Book"]
+offset_left = 412
+offset_top = 374
+offset_right = 520
+offset_bottom = 422
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 0
+texture = ExtResource("cap")
+
+[node name="Stroke" type="Label" parent="Modal/Book/Walk"]
+offset_left = 0
+offset_top = -1
+offset_right = 108
+offset_bottom = 47
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("body")
+theme_override_colors/font_color = Color(0.98, 0.925, 0.792, 1)
+theme_override_font_sizes/font_size = 22
+text = "A / D"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Move" type="Label" parent="Modal/Book"]
+offset_left = 540
+offset_top = 364
+offset_right = 696
+offset_bottom = 430
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("body")
+theme_override_colors/font_color = Color(0.98, 0.925, 0.792, 1)
+theme_override_font_sizes/font_size = 25
+text = "좌우 이동"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Space" type="TextureRect" parent="Modal/Book"]
+offset_left = 732
+offset_top = 374
+offset_right = 846
+offset_bottom = 422
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 0
+texture = ExtResource("cap")
+
+[node name="Stroke" type="Label" parent="Modal/Book/Space"]
+offset_left = 0
+offset_top = -1
+offset_right = 114
+offset_bottom = 47
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("body")
+theme_override_colors/font_color = Color(0.98, 0.925, 0.792, 1)
+theme_override_font_sizes/font_size = 22
+text = "Space"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Jump" type="Label" parent="Modal/Book"]
+offset_left = 867
+offset_top = 364
+offset_right = 1001
+offset_bottom = 430
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("body")
+theme_override_colors/font_color = Color(0.98, 0.925, 0.792, 1)
+theme_override_font_sizes/font_size = 25
+text = "점프"
+horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="Bonus" type="Label" parent="Modal/Book"]
-offset_left = 36
-offset_top = 475
-offset_right = 1032
-offset_bottom = 527
+offset_left = 78
+offset_top = 482
+offset_right = 1050
+offset_bottom = 554
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.64,0.768,0.755, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_colors/font_color = Color(0.682, 0.231, 0.18, 1)
+theme_override_font_sizes/font_size = 24
+text = "피격과 추락 없이 완료하면 추가 보상"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Rule" type="ColorRect" parent="Modal/Book"]
+offset_left = 77
+offset_top = 556
+offset_right = 1046
+offset_bottom = 558
+mouse_filter = 2
+color = Color(0.514, 0.38, 0.251, 0.52)
+
+[node name="Hairline" type="ColorRect" parent="Modal/Book"]
+offset_left = 77
+offset_top = 562
+offset_right = 1046
+offset_bottom = 563
+mouse_filter = 2
+color = Color(0.514, 0.38, 0.251, 0.4)
+
+[node name="Start" type="TextureRect" parent="Modal/Book"]
+offset_left = 77
+offset_top = 586
+offset_right = 152
+offset_bottom = 634
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 0
+texture = ExtResource("cap")
+
+[node name="Stroke" type="Label" parent="Modal/Book/Start"]
+offset_left = 0
+offset_top = -1
+offset_right = 75
+offset_bottom = 47
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("body")
+theme_override_colors/font_color = Color(0.98, 0.925, 0.792, 1)
 theme_override_font_sizes/font_size = 22
-text = "한 번도 맞거나 떨어지지 않으면 추가 보상을 받아."
+text = "E"
 horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Play" type="Label" parent="Modal/Book"]
+offset_left = 170
+offset_top = 573
+offset_right = 425
+offset_bottom = 645
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("body")
+theme_override_colors/font_color = Color(0.086, 0.231, 0.251, 1)
+theme_override_font_sizes/font_size = 24
+text = "시작하기"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Cancel" type="TextureRect" parent="Modal/Book"]
+offset_left = 861
+offset_top = 586
+offset_right = 936
+offset_bottom = 634
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 0
+texture = ExtResource("cap")
+
+[node name="Stroke" type="Label" parent="Modal/Book/Cancel"]
+offset_left = 0
+offset_top = -1
+offset_right = 75
+offset_bottom = 47
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("body")
+theme_override_colors/font_color = Color(0.98, 0.925, 0.792, 1)
+theme_override_font_sizes/font_size = 22
+text = "Esc"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Retreat" type="Label" parent="Modal/Book"]
+offset_left = 954
+offset_top = 573
+offset_right = 1076
+offset_bottom = 645
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("body")
+theme_override_colors/font_color = Color(0.086, 0.231, 0.251, 1)
+theme_override_font_sizes/font_size = 24
+text = "그만두기"
+horizontal_alignment = 0
 vertical_alignment = 1

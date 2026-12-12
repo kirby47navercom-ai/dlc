@@ -12,7 +12,6 @@
 [ext_resource type="Texture2D" path="res://art/city/view1.png" id="view1"]
 [ext_resource type="Texture2D" path="res://art/city/view2.png" id="view2"]
 [ext_resource type="Texture2D" path="res://art/city/view3.png" id="view3"]
-[ext_resource type="Texture2D" path="res://art/city/view4.png" id="view4"]
 [ext_resource type="Texture2D" path="res://art/city/view5.png" id="view5"]
 [ext_resource type="Texture2D" path="res://art/city/view6.png" id="view6"]
 [ext_resource type="Texture2D" path="res://art/slices/portrait.tres" id="portrait"]
@@ -26,13 +25,23 @@
 [ext_resource type="Texture2D" path="res://art/city/diary.tres" id="diary"]
 [ext_resource type="Texture2D" path="res://art/city/balance.tres" id="balance"]
 [ext_resource type="Texture2D" path="res://art/city/flowers.tres" id="flowers"]
-[ext_resource type="Texture2D" path="res://art/city/paper.tres" id="paper"]
 [ext_resource type="Texture2D" path="res://art/city/circuit.tres" id="circuit"]
 [ext_resource type="Texture2D" path="res://art/city/solar.tres" id="solar"]
 [ext_resource type="Texture2D" path="res://art/city/lamp.tres" id="lamp"]
-[ext_resource type="Texture2D" path="res://art/city/terminal.tres" id="terminal"]
 [ext_resource type="Texture2D" path="res://art/city/type.tres" id="type"]
 [ext_resource type="Texture2D" path="res://art/city/valve.tres" id="valve"]
+
+[ext_resource type="Font" path="res://interface/press/body.tres" id="folio_body"]
+[ext_resource type="Font" path="res://interface/press/title.tres" id="folio_title"]
+[ext_resource type="StyleBox" path="res://interface/press/paper.tres" id="folio_paper"]
+[ext_resource type="StyleBox" path="res://interface/press/cover.tres" id="folio_cover"]
+[ext_resource type="Texture2D" path="res://growth/ui/crest.svg" id="crest"]
+[ext_resource type="Texture2D" path="res://growth/ui/technical.svg" id="technical"]
+[ext_resource type="Texture2D" path="res://growth/ui/clamp.svg" id="clamp"]
+[ext_resource type="Texture2D" path="res://growth/ui/press.svg" id="press"]
+[ext_resource type="Texture2D" path="res://growth/ui/mark.svg" id="mark"]
+[ext_resource type="Texture2D" path="res://growth/ui/stamp_stock.svg" id="stamp_stock"]
+[ext_resource type="Texture2D" path="res://growth/ui/dial.svg" id="dial"]
 
 [sub_resource type="ShaderMaterial" id="gray"]
 shader = ExtResource("graphite")
@@ -48,174 +57,212 @@ shader_parameter/color_print = true
 resource_local_to_scene = true
 shader = ExtResource("preview")
 
-[sub_resource type="StyleBoxFlat" id="brass"]
-bg_color = Color(0.0235, 0.1176, 0.1529, 1)
-border_color = Color(0.8941, 0.7255, 0.4196, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-corner_radius_top_left = 23
-corner_radius_top_right = 23
-corner_radius_bottom_right = 23
-corner_radius_bottom_left = 23
-shadow_size = 25
-shadow_color = Color(0.0314, 0.0588, 0.0824, 0.502)
-shadow_offset = Vector2(0, 13)
-
-[sub_resource type="StyleBoxFlat" id="button"]
-bg_color = Color(0.0902, 0.2196, 0.2667, 1)
-border_color = Color(0.3216, 0.4471, 0.4784, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-corner_radius_top_left = 11
-corner_radius_top_right = 11
-corner_radius_bottom_right = 11
-corner_radius_bottom_left = 11
-
-[sub_resource type="StyleBoxFlat" id="tab"]
-bg_color = Color(0.0667, 0.2039, 0.2353, 1)
-border_color = Color(0.1373, 0.2824, 0.3176, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
+[sub_resource type="StyleBoxFlat" id="quiet"]
+bg_color = Color(0, 0, 0, 0)
+border_color = Color(0.8314, 0.6863, 0.4157, 0.5216)
 border_width_bottom = 1
-corner_radius_top_left = 11
-corner_radius_top_right = 11
-corner_radius_bottom_right = 11
-corner_radius_bottom_left = 11
 
-[sub_resource type="StyleBoxFlat" id="hover"]
-bg_color = Color(0.1255, 0.2745, 0.3216, 1)
-border_color = Color(0.651, 0.4863, 0.2667, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
+[sub_resource type="StyleBoxFlat" id="glow"]
+bg_color = Color(0.1961, 0.3137, 0.3333, 1)
+border_color = Color(0.9098, 0.7412, 0.4157, 1)
 border_width_bottom = 2
-corner_radius_top_left = 11
-corner_radius_top_right = 11
-corner_radius_bottom_right = 11
-corner_radius_bottom_left = 11
 
-[sub_resource type="StyleBoxFlat" id="active"]
-bg_color = Color(0.1098, 0.302, 0.3294, 1)
-border_color = Color(0.9529, 0.7529, 0.4275, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-corner_radius_top_left = 11
-corner_radius_top_right = 11
-corner_radius_bottom_right = 11
-corner_radius_bottom_left = 11
+[sub_resource type="StyleBoxFlat" id="pressed"]
+bg_color = Color(0.3412, 0.1451, 0.1216, 1)
+border_color = Color(0.8667, 0.7255, 0.502, 1)
+border_width_bottom = 2
+
+[sub_resource type="StyleBoxFlat" id="choice"]
+bg_color = Color(0.6784, 0.2392, 0.1725, 1)
+border_color = Color(0.4431, 0.1451, 0.1137, 1)
+border_width_bottom = 4
+shadow_color = Color(0.1294, 0.0549, 0.0157, 0.4667)
 shadow_size = 4
-shadow_color = Color(0.0314, 0.0588, 0.0824, 0.502)
 shadow_offset = Vector2(0, 2)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_left = 2
+corner_radius_bottom_right = 2
 
-[sub_resource type="StyleBoxFlat" id="row"]
-bg_color = Color(0.0667, 0.1843, 0.2196, 1)
-corner_radius_top_left = 11
-corner_radius_top_right = 11
-corner_radius_bottom_right = 11
-corner_radius_bottom_left = 11
+[sub_resource type="StyleBoxFlat" id="choice_hot"]
+bg_color = Color(0.7725, 0.3176, 0.2039, 1)
+border_color = Color(0.4588, 0.1608, 0.1137, 1)
+border_width_bottom = 4
+shadow_color = Color(0.1294, 0.0549, 0.0157, 0.4667)
+shadow_size = 4
+shadow_offset = Vector2(0, 2)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_left = 2
+corner_radius_bottom_right = 2
 
-[sub_resource type="StyleBoxFlat" id="track"]
-bg_color = Color(0.1451, 0.2667, 0.2941, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="xp"]
-bg_color = Color(0.9725, 0.7804, 0.4196, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="card"]
-bg_color = Color(0.9922, 0.949, 0.8314, 1)
-border_color = Color(0.9294, 0.7373, 0.4471, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-corner_radius_top_left = 16
-corner_radius_top_right = 16
-corner_radius_bottom_right = 16
-corner_radius_bottom_left = 16
-shadow_size = 10
-shadow_color = Color(0.0314, 0.0588, 0.0824, 0.502)
-shadow_offset = Vector2(0, 5)
-
-[sub_resource type="StyleBoxFlat" id="seal"]
-bg_color = Color(0.6314, 0.2118, 0.1333, 1)
-border_color = Color(0.5529, 0.1725, 0.098, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-corner_radius_top_left = 11
-corner_radius_top_right = 11
-corner_radius_bottom_right = 11
-corner_radius_bottom_left = 11
-
-[sub_resource type="StyleBoxFlat" id="sealHover"]
-bg_color = Color(0.7373, 0.2863, 0.1882, 1)
-border_color = Color(0.5216, 0.2078, 0.1373, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-corner_radius_top_left = 11
-corner_radius_top_right = 11
-corner_radius_bottom_right = 11
-corner_radius_bottom_left = 11
-
-[sub_resource type="StyleBoxFlat" id="sealDown"]
-bg_color = Color(0.4863, 0.1451, 0.098, 1)
-border_color = Color(0.498, 0.1451, 0.0824, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-corner_radius_top_left = 11
-corner_radius_top_right = 11
-corner_radius_bottom_right = 11
-corner_radius_bottom_left = 11
-
-[sub_resource type="StyleBoxFlat" id="off"]
-bg_color = Color(0.3843, 0.3529, 0.2824, 1)
-corner_radius_top_left = 11
-corner_radius_top_right = 11
-corner_radius_bottom_right = 11
-corner_radius_bottom_left = 11
-
-[sub_resource type="StyleBoxFlat" id="chip"]
-bg_color = Color(0.0235, 0.1529, 0.1804, 0.9216)
-border_color = Color(0.9059, 0.7137, 0.3412, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
+[sub_resource type="StyleBoxFlat" id="choice_low"]
+bg_color = Color(0.5255, 0.1882, 0.1294, 1)
+border_color = Color(0.4039, 0.1569, 0.0902, 1)
 border_width_bottom = 1
-corner_radius_top_left = 9
-corner_radius_top_right = 9
-corner_radius_bottom_right = 9
-corner_radius_bottom_left = 9
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_left = 2
+corner_radius_bottom_right = 2
+
+[sub_resource type="StyleBoxFlat" id="choice_off"]
+bg_color = Color(0.8471, 0.7843, 0.6353, 1)
+border_color = Color(0.5961, 0.5176, 0.4039, 1)
+border_width_bottom = 2
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_left = 2
+corner_radius_bottom_right = 2
 
 [sub_resource type="StyleBoxFlat" id="rivet"]
-bg_color = Color(0.9059, 0.7608, 0.4667, 1)
-border_color = Color(0.5529, 0.3686, 0.1961, 1)
+bg_color = Color(0.9608, 0.8235, 0.4627, 1)
+border_color = Color(0.3843, 0.2549, 0.1255, 1)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
+shadow_color = Color(0.1294, 0.0549, 0.0157, 0.4667)
+shadow_size = 2
+shadow_offset = Vector2(0, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+
+[sub_resource type="StyleBoxFlat" id="draft_page"]
+bg_color = Color(0.9647, 0.9176, 0.8078, 1)
+border_color = Color(0.651, 0.5608, 0.4392, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+
+[sub_resource type="StyleBoxFlat" id="draft_cover"]
+bg_color = Color(0.0706, 0.1882, 0.2118, 1)
+border_color = Color(0.8588, 0.7451, 0.5333, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+
+[sub_resource type="StyleBoxFlat" id="tab"]
+bg_color = Color(0, 0, 0, 0)
+border_color = Color(0.6392, 0.4824, 0.2824, 0.3333)
+border_width_right = 1
+
+[sub_resource type="StyleBoxFlat" id="tab_hover"]
+bg_color = Color(0.851, 0.7804, 0.6275, 0.5804)
+border_color = Color(0.5686, 0.4471, 0.3255, 1)
+border_width_bottom = 3
+
+[sub_resource type="StyleBoxFlat" id="tab_focus"]
+bg_color = Color(0.0706, 0.2392, 0.251, 1)
+border_color = Color(0.6941, 0.2667, 0.1922, 1)
+border_width_bottom = 5
+shadow_color = Color(0.1294, 0.0549, 0.0157, 0.4667)
+shadow_size = 3
+shadow_offset = Vector2(0, 2)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_left = 2
+corner_radius_bottom_right = 2
+
+[sub_resource type="StyleBoxFlat" id="row"]
+bg_color = Color(0, 0, 0, 0)
+border_color = Color(0.6, 0.451, 0.3059, 0.3922)
+border_width_bottom = 1
+
+[sub_resource type="StyleBoxFlat" id="row_hover"]
+bg_color = Color(0.898, 0.8078, 0.5961, 0.3333)
+border_color = Color(0.6706, 0.3882, 0.2314, 1)
+border_width_left = 3
+border_width_bottom = 1
+
+[sub_resource type="StyleBoxFlat" id="row_focus"]
+bg_color = Color(0.7255, 0.2588, 0.1961, 1)
+border_color = Color(0.549, 0.2039, 0.1451, 1)
+border_width_bottom = 3
+shadow_color = Color(0.1294, 0.0549, 0.0157, 0.4667)
+shadow_size = 3
+shadow_offset = Vector2(0, 2)
+corner_radius_top_left = 1
+corner_radius_top_right = 1
+corner_radius_bottom_left = 1
+corner_radius_bottom_right = 1
+
+[sub_resource type="StyleBoxFlat" id="chip"]
+bg_color = Color(0.0392, 0.1451, 0.1686, 0.9176)
+border_color = Color(0.9451, 0.7804, 0.498, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+
+[sub_resource type="StyleBoxFlat" id="xp"]
+bg_color = Color(0.9176, 0.7647, 0.4392, 1)
+border_color = Color(0.9961, 0.8941, 0.6706, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+
+[sub_resource type="StyleBoxFlat" id="track"]
+bg_color = Color(0.0235, 0.1412, 0.1765, 1)
+border_color = Color(0.6078, 0.5294, 0.3922, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+
+[sub_resource type="StyleBoxFlat" id="opt"]
+bg_color = Color(0.0706, 0.1647, 0.1765, 0.0863)
+border_color = Color(0.4824, 0.4039, 0.302, 0.4)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+
+[sub_resource type="StyleBoxFlat" id="opt_hover"]
+bg_color = Color(0.6039, 0.5294, 0.4824, 0.1804)
+border_color = Color(0.6784, 0.3804, 0.2471, 1)
+border_width_left = 2
+border_width_top = 1
+border_width_right = 2
+border_width_bottom = 1
+
+[sub_resource type="StyleBoxFlat" id="opt_focus"]
+bg_color = Color(0.0863, 0.2824, 0.2549, 1)
+border_color = Color(0.949, 0.8078, 0.5451, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+shadow_color = Color(0.1294, 0.0549, 0.0157, 0.4667)
+shadow_size = 2
+shadow_offset = Vector2(0, 1)
+
+[sub_resource type="StyleBoxFlat" id="slider"]
+bg_color = Color(0.6941, 0.5686, 0.4, 1)
+border_color = Color(0.4627, 0.3451, 0.1608, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+
+[sub_resource type="StyleBoxFlat" id="slider_fill"]
+bg_color = Color(0.7412, 0.2784, 0.1804, 1)
+
+[sub_resource type="StyleBoxTexture" id="medal"]
+texture = ExtResource("stamp_stock")
+modulate_color = Color(1, 1, 1, 1)
+
+[sub_resource type="StyleBoxTexture" id="medal_hover"]
+texture = ExtResource("stamp_stock")
+modulate_color = Color(0.9569, 0.7882, 0.549, 1)
+
+[sub_resource type="StyleBoxTexture" id="medal_focus"]
+texture = ExtResource("stamp_stock")
+modulate_color = Color(0.098, 0.2863, 0.3059, 1)
 
 [node name="Workshop" type="CanvasLayer"]
 layer = 45
@@ -230,275 +277,274 @@ script = ExtResource("quality")
 graphite = SubResource("gray")
 stencil = SubResource("stencil")
 colored = SubResource("color")
+draft_page = SubResource("draft_page")
+draft_cover = SubResource("draft_cover")
 
 [node name="Shade" type="ColorRect" parent="."]
 mouse_filter = 2
 offset_right = 1600
 offset_bottom = 900
-color = Color(0.0118, 0.098, 0.1294, 0.7373)
+color = Color(0.0353, 0.1137, 0.1373, 0.6314)
 
 [node name="Desk" type="Control" parent="."]
 mouse_filter = 2
-offset_left = 80
-offset_top = 43
-offset_right = 1520
-offset_bottom = 857
+offset_left = 79
+offset_top = 42
+offset_right = 1521
+offset_bottom = 858
 theme = ExtResource("font")
 
 [node name="Frame" type="Panel" parent="Desk"]
 mouse_filter = 2
-offset_right = 1440
-offset_bottom = 814
-theme_override_styles/panel = SubResource("brass")
+offset_right = 1442
+offset_bottom = 816
+theme_override_styles/panel = ExtResource("folio_cover")
 
 [node name="Rivet0" type="Panel" parent="Desk"]
 mouse_filter = 2
-offset_left = 16
-offset_top = 16
-offset_right = 26
-offset_bottom = 26
+offset_left = 15
+offset_top = 15
+offset_right = 25
+offset_bottom = 25
 theme_override_styles/panel = SubResource("rivet")
 
 [node name="Rivet1" type="Panel" parent="Desk"]
 mouse_filter = 2
-offset_left = 1415
-offset_top = 16
-offset_right = 1425
-offset_bottom = 26
+offset_left = 1417
+offset_top = 15
+offset_right = 1427
+offset_bottom = 25
 theme_override_styles/panel = SubResource("rivet")
 
 [node name="Rivet2" type="Panel" parent="Desk"]
 mouse_filter = 2
-offset_left = 16
-offset_top = 789
-offset_right = 26
-offset_bottom = 799
+offset_left = 15
+offset_top = 791
+offset_right = 25
+offset_bottom = 801
 theme_override_styles/panel = SubResource("rivet")
 
 [node name="Rivet3" type="Panel" parent="Desk"]
 mouse_filter = 2
-offset_left = 1415
-offset_top = 789
-offset_right = 1425
-offset_bottom = 799
+offset_left = 1417
+offset_top = 791
+offset_right = 1427
+offset_bottom = 801
 theme_override_styles/panel = SubResource("rivet")
+
+[node name="Crest" type="TextureRect" parent="Desk"]
+mouse_filter = 2
+offset_left = 37
+offset_top = 23
+offset_right = 141
+offset_bottom = 92
+texture = ExtResource("crest")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Heading" type="Label" parent="Desk"]
 mouse_filter = 2
-offset_left = 41
-offset_top = 25
-offset_right = 274
-offset_bottom = 91
+offset_left = 153
+offset_top = 19
+offset_right = 376
+offset_bottom = 93
 text = "복원 작업대"
-theme_override_font_sizes/font_size = 34
-theme_override_colors/font_color = Color(1, 0.8431, 0.5569, 1)
+theme_override_fonts/font = ExtResource("folio_title")
+theme_override_font_sizes/font_size = 38
+theme_override_colors/font_color = Color(1, 0.9451, 0.8118, 1)
 horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="Column" type="ColorRect" parent="Desk"]
 mouse_filter = 2
-offset_left = 251
-offset_top = 37
-offset_right = 253
-offset_bottom = 84
-color = Color(0.3804, 0.4667, 0.4667, 1)
+offset_left = 381
+offset_top = 31
+offset_right = 382
+offset_bottom = 85
+color = Color(0.9529, 0.7804, 0.5176, 0.5098)
 
 [node name="Version" type="Label" parent="Desk"]
 mouse_filter = 2
-offset_left = 284
-offset_top = 27
-offset_right = 457
-offset_bottom = 67
+offset_left = 408
+offset_top = 22
+offset_right = 503
+offset_bottom = 59
 text = "v0.2"
-theme_override_font_sizes/font_size = 29
-theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+theme_override_fonts/font = ExtResource("folio_title")
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.949, 0.8039, 0.5255, 1)
 horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="Rank" type="Label" parent="Desk"]
 mouse_filter = 2
-offset_left = 284
-offset_top = 66
-offset_right = 457
-offset_bottom = 94
+offset_left = 409
+offset_top = 55
+offset_right = 499
+offset_bottom = 86
 text = "Lv. 2"
+theme_override_fonts/font = ExtResource("folio_body")
 theme_override_font_sizes/font_size = 19
-theme_override_colors/font_color = Color(0.6196, 0.7373, 0.7529, 1)
+theme_override_colors/font_color = Color(1, 0.9451, 0.8118, 1)
 horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="Next" type="Label" parent="Desk"]
 mouse_filter = 2
-offset_left = 412
-offset_top = 25
-offset_right = 827
-offset_bottom = 65
-text = "45 / 80 XP    →    카메라와 발소리"
+offset_left = 501
+offset_top = 22
+offset_right = 892
+offset_bottom = 68
+text = "45 / 80 XP   →   카메라와 발소리"
+theme_override_fonts/font = ExtResource("folio_body")
 theme_override_font_sizes/font_size = 20
-theme_override_colors/font_color = Color(0.9059, 0.9529, 0.9059, 1)
+theme_override_colors/font_color = Color(1, 0.9451, 0.8118, 1)
 horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="Bar" type="ProgressBar" parent="Desk"]
 mouse_filter = 2
-offset_left = 413
-offset_top = 72
-offset_right = 809
-offset_bottom = 85
+offset_left = 501
+offset_top = 71
+offset_right = 881
+offset_bottom = 79
 theme_override_styles/background = SubResource("track")
 theme_override_styles/fill = SubResource("xp")
-value = 40
 show_percentage = false
+value = 38
 
 [node name="Postage" type="TextureRect" parent="Desk"]
 mouse_filter = 2
-offset_left = 844
-offset_top = 29
-offset_right = 908
-offset_bottom = 92
+offset_left = 920
+offset_top = 30
+offset_right = 972
+offset_bottom = 82
 texture = ExtResource("stamp")
 expand_mode = 1
 stretch_mode = 5
 material = ExtResource("edge")
+rotation = -0.13
+pivot_offset = Vector2(26, 26)
 
 [node name="Balance" type="Label" parent="Desk"]
 mouse_filter = 2
-offset_left = 923
-offset_top = 26
-offset_right = 1088
-offset_bottom = 93
+offset_left = 980
+offset_top = 23
+offset_right = 1101
+offset_bottom = 91
 text = "우표  6"
-theme_override_font_sizes/font_size = 26
-theme_override_colors/font_color = Color(1, 0.8431, 0.5569, 1)
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 25
+theme_override_colors/font_color = Color(0.949, 0.8039, 0.5255, 1)
 horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="Switch" type="Button" parent="Desk"]
-offset_left = 1090
-offset_top = 34
-offset_right = 1241
-offset_bottom = 88
+offset_left = 1100
+offset_top = 31
+offset_right = 1256
+offset_bottom = 79
 focus_mode = 0
 mouse_default_cursor_shape = 2
-theme_override_styles/normal = SubResource("button")
-theme_override_styles/hover = SubResource("hover")
-theme_override_styles/pressed = SubResource("active")
-theme_override_styles/hover_pressed = SubResource("active")
-theme_override_styles/disabled = SubResource("off")
+theme_override_styles/normal = SubResource("quiet")
+theme_override_styles/hover = SubResource("glow")
+theme_override_styles/pressed = SubResource("pressed")
+theme_override_styles/hover_pressed = SubResource("pressed")
+theme_override_styles/disabled = SubResource("quiet")
+theme_override_fonts/font = ExtResource("folio_body")
 theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
+theme_override_colors/font_color = Color(1, 0.9451, 0.8118, 1)
+theme_override_colors/font_hover_color = Color(1, 0.9451, 0.8118, 1)
+theme_override_colors/font_pressed_color = Color(0.949, 0.8039, 0.5255, 1)
+theme_override_colors/font_disabled_color = Color(0.7961, 0.7725, 0.6863, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.949, 0.8039, 0.5255, 1)
 text = "B   업적"
 
 [node name="Close" type="Button" parent="Desk"]
-offset_left = 1259
-offset_top = 34
+offset_left = 1272
+offset_top = 31
 offset_right = 1401
-offset_bottom = 88
+offset_bottom = 79
 focus_mode = 0
 mouse_default_cursor_shape = 2
-theme_override_styles/normal = SubResource("button")
-theme_override_styles/hover = SubResource("hover")
-theme_override_styles/pressed = SubResource("active")
-theme_override_styles/hover_pressed = SubResource("active")
-theme_override_styles/disabled = SubResource("off")
+theme_override_styles/normal = SubResource("quiet")
+theme_override_styles/hover = SubResource("glow")
+theme_override_styles/pressed = SubResource("pressed")
+theme_override_styles/hover_pressed = SubResource("pressed")
+theme_override_styles/disabled = SubResource("quiet")
+theme_override_fonts/font = ExtResource("folio_body")
 theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
+theme_override_colors/font_color = Color(1, 0.9451, 0.8118, 1)
+theme_override_colors/font_hover_color = Color(1, 0.9451, 0.8118, 1)
+theme_override_colors/font_pressed_color = Color(0.949, 0.8039, 0.5255, 1)
+theme_override_colors/font_disabled_color = Color(0.7961, 0.7725, 0.6863, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.949, 0.8039, 0.5255, 1)
 text = "Esc   닫기"
-
-[node name="UpperRule" type="ColorRect" parent="Desk"]
-mouse_filter = 2
-offset_left = 40
-offset_top = 114
-offset_right = 1400
-offset_bottom = 116
-color = Color(0.3333, 0.4392, 0.4627, 1)
-
-[node name="LowerRule" type="ColorRect" parent="Desk"]
-mouse_filter = 2
-offset_left = 40
-offset_top = 733
-offset_right = 1400
-offset_bottom = 735
-color = Color(0.3333, 0.4392, 0.4627, 1)
-
-[node name="Synergy" type="Label" parent="Desk"]
-mouse_filter = 2
-offset_left = 41
-offset_top = 740
-offset_right = 1216
-offset_bottom = 773
-text = "조작 시너지   0 / 3"
-theme_override_font_sizes/font_size = 20
-theme_override_colors/font_color = Color(1, 0.8431, 0.5569, 1)
-horizontal_alignment = 0
-vertical_alignment = 1
 
 [node name="Keys" type="Label" parent="Desk"]
 mouse_filter = 2
-offset_left = 41
-offset_top = 771
-offset_right = 1169
-offset_bottom = 803
+offset_left = 49
+offset_top = 745
+offset_right = 1049
+offset_bottom = 794
 text = "A / D   계열 이동       W / S   항목 선택       E   복원"
-theme_override_font_sizes/font_size = 19
-theme_override_colors/font_color = Color(0.9059, 0.9529, 0.9059, 1)
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(1, 0.9451, 0.8118, 1)
 horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="Progress" type="Label" parent="Desk"]
 mouse_filter = 2
-offset_left = 1080
-offset_top = 743
-offset_right = 1397
-offset_bottom = 802
+offset_left = 1111
+offset_top = 747
+offset_right = 1396
+offset_bottom = 793
 text = "복원   0 / 27"
-theme_override_font_sizes/font_size = 22
-theme_override_colors/font_color = Color(1, 0.8431, 0.5569, 1)
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.949, 0.8039, 0.5255, 1)
 horizontal_alignment = 2
 vertical_alignment = 1
 
 [node name="Invest" type="Control" parent="Desk"]
 mouse_filter = 2
-offset_left = 40
-offset_top = 141
-offset_right = 1400
-offset_bottom = 707
+offset_left = 26
+offset_top = 103
+offset_right = 1416
+offset_bottom = 731
+
+[node name="Ledger" type="Panel" parent="Desk/Invest"]
+mouse_filter = 2
+offset_right = 788
+offset_bottom = 628
+theme_override_styles/panel = ExtResource("folio_paper")
 
 [node name="Branches" type="Control" parent="Desk/Invest"]
 mouse_filter = 2
-offset_right = 230
-offset_bottom = 566
+offset_left = 30
+offset_top = 26
+offset_right = 758
+offset_bottom = 120
 
 [node name="MOV" type="Button" parent="Desk/Invest/Branches"]
-offset_right = 230
-offset_bottom = 88
+offset_right = 117
+offset_bottom = 86
 focus_mode = 0
 mouse_default_cursor_shape = 2
 theme_override_styles/normal = SubResource("tab")
-theme_override_styles/hover = SubResource("hover")
-theme_override_styles/pressed = SubResource("active")
-theme_override_styles/hover_pressed = SubResource("active")
-theme_override_styles/disabled = SubResource("off")
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
-text = ""
+theme_override_styles/hover = SubResource("tab_hover")
+theme_override_styles/pressed = SubResource("tab_focus")
+theme_override_styles/hover_pressed = SubResource("tab_focus")
+theme_override_styles/disabled = SubResource("tab")
 toggle_mode = true
 
 [node name="Icon" type="TextureRect" parent="Desk/Invest/Branches/MOV"]
 mouse_filter = 2
-offset_left = 12
-offset_top = 10
-offset_right = 84
-offset_bottom = 78
+offset_left = 4
+offset_top = 16
+offset_right = 55
+offset_bottom = 70
 texture = ExtResource("key")
 expand_mode = 1
 stretch_mode = 5
@@ -506,53 +552,49 @@ material = ExtResource("edge")
 
 [node name="Branch" type="Label" parent="Desk/Invest/Branches/MOV"]
 mouse_filter = 2
-offset_left = 98
-offset_top = 5
-offset_right = 209
-offset_bottom = 47
+offset_left = 52
+offset_top = 10
+offset_right = 117
+offset_bottom = 45
 text = "조작"
-theme_override_font_sizes/font_size = 24
-theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
-horizontal_alignment = 0
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.0863, 0.2314, 0.251, 1)
+horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Count" type="Label" parent="Desk/Invest/Branches/MOV"]
 mouse_filter = 2
-offset_left = 99
-offset_top = 46
-offset_right = 211
-offset_bottom = 76
+offset_left = 52
+offset_top = 43
+offset_right = 117
+offset_bottom = 75
 text = "0 / 5"
-theme_override_font_sizes/font_size = 18
-theme_override_colors/font_color = Color(0.6196, 0.7373, 0.7529, 1)
-horizontal_alignment = 0
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.4941, 0.298, 0.1373, 1)
+horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="SYS" type="Button" parent="Desk/Invest/Branches"]
-offset_top = 95
-offset_right = 230
-offset_bottom = 183
+offset_left = 122
+offset_right = 239
+offset_bottom = 86
 focus_mode = 0
 mouse_default_cursor_shape = 2
 theme_override_styles/normal = SubResource("tab")
-theme_override_styles/hover = SubResource("hover")
-theme_override_styles/pressed = SubResource("active")
-theme_override_styles/hover_pressed = SubResource("active")
-theme_override_styles/disabled = SubResource("off")
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
-text = ""
+theme_override_styles/hover = SubResource("tab_hover")
+theme_override_styles/pressed = SubResource("tab_focus")
+theme_override_styles/hover_pressed = SubResource("tab_focus")
+theme_override_styles/disabled = SubResource("tab")
 toggle_mode = true
 
 [node name="Icon" type="TextureRect" parent="Desk/Invest/Branches/SYS"]
 mouse_filter = 2
-offset_left = 12
-offset_top = 10
-offset_right = 84
-offset_bottom = 78
+offset_left = 4
+offset_top = 16
+offset_right = 55
+offset_bottom = 70
 texture = ExtResource("core")
 expand_mode = 1
 stretch_mode = 5
@@ -560,53 +602,49 @@ material = ExtResource("ink")
 
 [node name="Branch" type="Label" parent="Desk/Invest/Branches/SYS"]
 mouse_filter = 2
-offset_left = 98
-offset_top = 5
-offset_right = 209
-offset_bottom = 47
+offset_left = 52
+offset_top = 10
+offset_right = 117
+offset_bottom = 45
 text = "시스템"
-theme_override_font_sizes/font_size = 24
-theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
-horizontal_alignment = 0
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.0863, 0.2314, 0.251, 1)
+horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Count" type="Label" parent="Desk/Invest/Branches/SYS"]
 mouse_filter = 2
-offset_left = 99
-offset_top = 46
-offset_right = 211
-offset_bottom = 76
+offset_left = 52
+offset_top = 43
+offset_right = 117
+offset_bottom = 75
 text = "0 / 6"
-theme_override_font_sizes/font_size = 18
-theme_override_colors/font_color = Color(0.6196, 0.7373, 0.7529, 1)
-horizontal_alignment = 0
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.4941, 0.298, 0.1373, 1)
+horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="UI" type="Button" parent="Desk/Invest/Branches"]
-offset_top = 190
-offset_right = 230
-offset_bottom = 278
+offset_left = 244
+offset_right = 361
+offset_bottom = 86
 focus_mode = 0
 mouse_default_cursor_shape = 2
 theme_override_styles/normal = SubResource("tab")
-theme_override_styles/hover = SubResource("hover")
-theme_override_styles/pressed = SubResource("active")
-theme_override_styles/hover_pressed = SubResource("active")
-theme_override_styles/disabled = SubResource("off")
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
-text = ""
+theme_override_styles/hover = SubResource("tab_hover")
+theme_override_styles/pressed = SubResource("tab_focus")
+theme_override_styles/hover_pressed = SubResource("tab_focus")
+theme_override_styles/disabled = SubResource("tab")
 toggle_mode = true
 
 [node name="Icon" type="TextureRect" parent="Desk/Invest/Branches/UI"]
 mouse_filter = 2
-offset_left = 12
-offset_top = 10
-offset_right = 84
-offset_bottom = 78
+offset_left = 4
+offset_top = 16
+offset_right = 55
+offset_bottom = 70
 texture = ExtResource("diary")
 expand_mode = 1
 stretch_mode = 5
@@ -614,53 +652,49 @@ material = ExtResource("ink")
 
 [node name="Branch" type="Label" parent="Desk/Invest/Branches/UI"]
 mouse_filter = 2
-offset_left = 98
-offset_top = 5
-offset_right = 209
-offset_bottom = 47
+offset_left = 52
+offset_top = 10
+offset_right = 117
+offset_bottom = 45
 text = "편의"
-theme_override_font_sizes/font_size = 24
-theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
-horizontal_alignment = 0
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.0863, 0.2314, 0.251, 1)
+horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Count" type="Label" parent="Desk/Invest/Branches/UI"]
 mouse_filter = 2
-offset_left = 99
-offset_top = 46
-offset_right = 211
-offset_bottom = 76
+offset_left = 52
+offset_top = 43
+offset_right = 117
+offset_bottom = 75
 text = "0 / 5"
-theme_override_font_sizes/font_size = 18
-theme_override_colors/font_color = Color(0.6196, 0.7373, 0.7529, 1)
-horizontal_alignment = 0
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.4941, 0.298, 0.1373, 1)
+horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="GFX" type="Button" parent="Desk/Invest/Branches"]
-offset_top = 285
-offset_right = 230
-offset_bottom = 373
+offset_left = 366
+offset_right = 483
+offset_bottom = 86
 focus_mode = 0
 mouse_default_cursor_shape = 2
 theme_override_styles/normal = SubResource("tab")
-theme_override_styles/hover = SubResource("hover")
-theme_override_styles/pressed = SubResource("active")
-theme_override_styles/hover_pressed = SubResource("active")
-theme_override_styles/disabled = SubResource("off")
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
-text = ""
+theme_override_styles/hover = SubResource("tab_hover")
+theme_override_styles/pressed = SubResource("tab_focus")
+theme_override_styles/hover_pressed = SubResource("tab_focus")
+theme_override_styles/disabled = SubResource("tab")
 toggle_mode = true
 
 [node name="Icon" type="TextureRect" parent="Desk/Invest/Branches/GFX"]
 mouse_filter = 2
-offset_left = 12
-offset_top = 10
-offset_right = 84
-offset_bottom = 78
+offset_left = 4
+offset_top = 16
+offset_right = 55
+offset_bottom = 70
 texture = ExtResource("lamp")
 expand_mode = 1
 stretch_mode = 5
@@ -668,53 +702,49 @@ material = ExtResource("ink")
 
 [node name="Branch" type="Label" parent="Desk/Invest/Branches/GFX"]
 mouse_filter = 2
-offset_left = 98
-offset_top = 5
-offset_right = 209
-offset_bottom = 47
+offset_left = 52
+offset_top = 10
+offset_right = 117
+offset_bottom = 45
 text = "그래픽"
-theme_override_font_sizes/font_size = 24
-theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
-horizontal_alignment = 0
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.0863, 0.2314, 0.251, 1)
+horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Count" type="Label" parent="Desk/Invest/Branches/GFX"]
 mouse_filter = 2
-offset_left = 99
-offset_top = 46
-offset_right = 211
-offset_bottom = 76
+offset_left = 52
+offset_top = 43
+offset_right = 117
+offset_bottom = 75
 text = "0 / 7"
-theme_override_font_sizes/font_size = 18
-theme_override_colors/font_color = Color(0.6196, 0.7373, 0.7529, 1)
-horizontal_alignment = 0
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.4941, 0.298, 0.1373, 1)
+horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="ECO" type="Button" parent="Desk/Invest/Branches"]
-offset_top = 380
-offset_right = 230
-offset_bottom = 468
+offset_left = 488
+offset_right = 605
+offset_bottom = 86
 focus_mode = 0
 mouse_default_cursor_shape = 2
 theme_override_styles/normal = SubResource("tab")
-theme_override_styles/hover = SubResource("hover")
-theme_override_styles/pressed = SubResource("active")
-theme_override_styles/hover_pressed = SubResource("active")
-theme_override_styles/disabled = SubResource("off")
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
-text = ""
+theme_override_styles/hover = SubResource("tab_hover")
+theme_override_styles/pressed = SubResource("tab_focus")
+theme_override_styles/hover_pressed = SubResource("tab_focus")
+theme_override_styles/disabled = SubResource("tab")
 toggle_mode = true
 
 [node name="Icon" type="TextureRect" parent="Desk/Invest/Branches/ECO"]
 mouse_filter = 2
-offset_left = 12
-offset_top = 10
-offset_right = 84
-offset_bottom = 78
+offset_left = 4
+offset_top = 16
+offset_right = 55
+offset_bottom = 70
 texture = ExtResource("stamp")
 expand_mode = 1
 stretch_mode = 5
@@ -722,53 +752,49 @@ material = ExtResource("edge")
 
 [node name="Branch" type="Label" parent="Desk/Invest/Branches/ECO"]
 mouse_filter = 2
-offset_left = 98
-offset_top = 5
-offset_right = 209
-offset_bottom = 47
+offset_left = 52
+offset_top = 10
+offset_right = 117
+offset_bottom = 45
 text = "성장"
-theme_override_font_sizes/font_size = 24
-theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
-horizontal_alignment = 0
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.0863, 0.2314, 0.251, 1)
+horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Count" type="Label" parent="Desk/Invest/Branches/ECO"]
 mouse_filter = 2
-offset_left = 99
-offset_top = 46
-offset_right = 211
-offset_bottom = 76
+offset_left = 52
+offset_top = 43
+offset_right = 117
+offset_bottom = 75
 text = "0 / 4"
-theme_override_font_sizes/font_size = 18
-theme_override_colors/font_color = Color(0.6196, 0.7373, 0.7529, 1)
-horizontal_alignment = 0
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.4941, 0.298, 0.1373, 1)
+horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="OC" type="Button" parent="Desk/Invest/Branches"]
-offset_top = 475
-offset_right = 230
-offset_bottom = 563
+offset_left = 610
+offset_right = 727
+offset_bottom = 86
 focus_mode = 0
 mouse_default_cursor_shape = 2
 theme_override_styles/normal = SubResource("tab")
-theme_override_styles/hover = SubResource("hover")
-theme_override_styles/pressed = SubResource("active")
-theme_override_styles/hover_pressed = SubResource("active")
-theme_override_styles/disabled = SubResource("off")
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
-text = ""
+theme_override_styles/hover = SubResource("tab_hover")
+theme_override_styles/pressed = SubResource("tab_focus")
+theme_override_styles/hover_pressed = SubResource("tab_focus")
+theme_override_styles/disabled = SubResource("tab")
 toggle_mode = true
 
 [node name="Icon" type="TextureRect" parent="Desk/Invest/Branches/OC"]
 mouse_filter = 2
-offset_left = 12
-offset_top = 10
-offset_right = 84
-offset_bottom = 78
+offset_left = 4
+offset_top = 16
+offset_right = 55
+offset_bottom = 70
 texture = ExtResource("valve")
 expand_mode = 1
 stretch_mode = 5
@@ -776,446 +802,599 @@ material = ExtResource("ink")
 
 [node name="Branch" type="Label" parent="Desk/Invest/Branches/OC"]
 mouse_filter = 2
-offset_left = 98
-offset_top = 5
-offset_right = 209
-offset_bottom = 47
+offset_left = 52
+offset_top = 10
+offset_right = 117
+offset_bottom = 45
 text = "튜닝"
-theme_override_font_sizes/font_size = 24
-theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
-horizontal_alignment = 0
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.0863, 0.2314, 0.251, 1)
+horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Count" type="Label" parent="Desk/Invest/Branches/OC"]
 mouse_filter = 2
-offset_left = 99
-offset_top = 46
-offset_right = 211
-offset_bottom = 76
+offset_left = 52
+offset_top = 43
+offset_right = 117
+offset_bottom = 75
 text = "0 / 45"
-theme_override_font_sizes/font_size = 18
-theme_override_colors/font_color = Color(0.6196, 0.7373, 0.7529, 1)
-horizontal_alignment = 0
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.4941, 0.298, 0.1373, 1)
+horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="TuningHint" type="Label" parent="Desk/Invest"]
-visible = false
 mouse_filter = 2
-offset_top = 476
-offset_right = 230
-offset_bottom = 562
-text = "Lv. 8 또는 휴대 작업대와\n지도 복원 시 튜닝 개방"
+offset_left = 639
+offset_top = 27
+offset_right = 759
+offset_bottom = 112
+text = "튜닝 개방\nLv. 8"
+theme_override_fonts/font = ExtResource("folio_body")
 theme_override_font_sizes/font_size = 18
-theme_override_colors/font_color = Color(0.6196, 0.7373, 0.7529, 1)
+theme_override_colors/font_color = Color(0.3255, 0.4, 0.3843, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
+[node name="UpperRule" type="ColorRect" parent="Desk/Invest"]
+mouse_filter = 2
+offset_left = 34
+offset_top = 124
+offset_right = 754
+offset_bottom = 126
+color = Color(0.5922, 0.4392, 0.2471, 0.5647)
+
+[node name="Level" type="Label" parent="Desk/Invest"]
+mouse_filter = 2
+offset_left = 65
+offset_top = 128
+offset_right = 185
+offset_bottom = 161
+text = "필요 레벨"
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.4941, 0.298, 0.1373, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Item" type="Label" parent="Desk/Invest"]
+mouse_filter = 2
+offset_left = 199
+offset_top = 128
+offset_right = 433
+offset_bottom = 161
+text = "복원 항목"
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.4941, 0.298, 0.1373, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Amount" type="Label" parent="Desk/Invest"]
+mouse_filter = 2
+offset_left = 571
+offset_top = 128
+offset_right = 726
+offset_bottom = 161
+text = "우표"
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.4941, 0.298, 0.1373, 1)
+horizontal_alignment = 2
+vertical_alignment = 1
+
 [node name="List" type="Control" parent="Desk/Invest"]
 mouse_filter = 2
-offset_left = 252
-offset_right = 783
-offset_bottom = 566
+offset_left = 34
+offset_top = 165
+offset_right = 754
+offset_bottom = 533
 
 [node name="Entry0" type="Button" parent="Desk/Invest/List"]
-offset_right = 531
-offset_bottom = 73
+offset_right = 720
+offset_bottom = 51
 focus_mode = 0
 mouse_default_cursor_shape = 2
 theme_override_styles/normal = SubResource("row")
-theme_override_styles/hover = SubResource("hover")
-theme_override_styles/pressed = SubResource("active")
-theme_override_styles/hover_pressed = SubResource("active")
-theme_override_styles/disabled = SubResource("off")
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
-text = ""
+theme_override_styles/hover = SubResource("row_hover")
+theme_override_styles/pressed = SubResource("row_focus")
+theme_override_styles/hover_pressed = SubResource("row_focus")
+theme_override_styles/disabled = SubResource("row")
 toggle_mode = true
 
 [node name="Level" type="Label" parent="Desk/Invest/List/Entry0"]
 mouse_filter = 2
-offset_left = 16
-offset_right = 96
-offset_bottom = 73
+offset_left = 30
+offset_right = 138
+offset_bottom = 49
 text = "Lv. 2"
-theme_override_font_sizes/font_size = 19
-theme_override_colors/font_color = Color(0.6196, 0.7373, 0.7529, 1)
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.4941, 0.298, 0.1373, 1)
 horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="Name" type="Label" parent="Desk/Invest/List/Entry0"]
 mouse_filter = 2
-offset_left = 98
-offset_right = 385
-offset_bottom = 73
+offset_left = 165
+offset_right = 534
+offset_bottom = 49
 text = "기본 기동 복원"
-theme_override_font_sizes/font_size = 22
-theme_override_colors/font_color = Color(0.9059, 0.9529, 0.9059, 1)
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 23
+theme_override_colors/font_color = Color(0.0863, 0.2314, 0.251, 1)
 horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="Cost" type="Label" parent="Desk/Invest/List/Entry0"]
 mouse_filter = 2
-offset_left = 372
-offset_right = 505
-offset_bottom = 73
-text = "우표  2"
-theme_override_font_sizes/font_size = 20
-theme_override_colors/font_color = Color(1, 0.8431, 0.5569, 1)
+offset_left = 519
+offset_right = 693
+offset_bottom = 49
+text = "3장"
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.6431, 0.2196, 0.1725, 1)
 horizontal_alignment = 2
 vertical_alignment = 1
 
+[node name="Pointer" type="Label" parent="Desk/Invest/List/Entry0"]
+mouse_filter = 2
+offset_left = 6
+offset_right = 24
+offset_bottom = 48
+text = "◆"
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.9961, 0.8392, 0.5686, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="Entry1" type="Button" parent="Desk/Invest/List"]
-offset_top = 82
-offset_right = 531
-offset_bottom = 155
+offset_top = 53
+offset_right = 720
+offset_bottom = 104
 focus_mode = 0
 mouse_default_cursor_shape = 2
 theme_override_styles/normal = SubResource("row")
-theme_override_styles/hover = SubResource("hover")
-theme_override_styles/pressed = SubResource("active")
-theme_override_styles/hover_pressed = SubResource("active")
-theme_override_styles/disabled = SubResource("off")
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
-text = ""
+theme_override_styles/hover = SubResource("row_hover")
+theme_override_styles/pressed = SubResource("row_focus")
+theme_override_styles/hover_pressed = SubResource("row_focus")
+theme_override_styles/disabled = SubResource("row")
 toggle_mode = true
 
 [node name="Level" type="Label" parent="Desk/Invest/List/Entry1"]
 mouse_filter = 2
-offset_left = 16
-offset_right = 96
-offset_bottom = 73
+offset_left = 30
+offset_right = 138
+offset_bottom = 49
 text = "Lv. 3"
-theme_override_font_sizes/font_size = 19
-theme_override_colors/font_color = Color(0.6196, 0.7373, 0.7529, 1)
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.4941, 0.298, 0.1373, 1)
 horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="Name" type="Label" parent="Desk/Invest/List/Entry1"]
 mouse_filter = 2
-offset_left = 98
-offset_right = 385
-offset_bottom = 73
+offset_left = 165
+offset_right = 534
+offset_bottom = 49
 text = "민첩 발놀림"
-theme_override_font_sizes/font_size = 22
-theme_override_colors/font_color = Color(0.9059, 0.9529, 0.9059, 1)
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 23
+theme_override_colors/font_color = Color(0.0863, 0.2314, 0.251, 1)
 horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="Cost" type="Label" parent="Desk/Invest/List/Entry1"]
 mouse_filter = 2
-offset_left = 372
-offset_right = 505
-offset_bottom = 73
-text = "우표  3"
-theme_override_font_sizes/font_size = 20
-theme_override_colors/font_color = Color(1, 0.8431, 0.5569, 1)
+offset_left = 519
+offset_right = 693
+offset_bottom = 49
+text = "4장"
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.6431, 0.2196, 0.1725, 1)
 horizontal_alignment = 2
 vertical_alignment = 1
 
+[node name="Pointer" type="Label" parent="Desk/Invest/List/Entry1"]
+mouse_filter = 2
+offset_left = 6
+offset_right = 24
+offset_bottom = 48
+text = "◆"
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.9961, 0.8392, 0.5686, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+visible = false
+
 [node name="Entry2" type="Button" parent="Desk/Invest/List"]
-offset_top = 164
-offset_right = 531
-offset_bottom = 237
+offset_top = 106
+offset_right = 720
+offset_bottom = 157
 focus_mode = 0
 mouse_default_cursor_shape = 2
 theme_override_styles/normal = SubResource("row")
-theme_override_styles/hover = SubResource("hover")
-theme_override_styles/pressed = SubResource("active")
-theme_override_styles/hover_pressed = SubResource("active")
-theme_override_styles/disabled = SubResource("off")
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
-text = ""
+theme_override_styles/hover = SubResource("row_hover")
+theme_override_styles/pressed = SubResource("row_focus")
+theme_override_styles/hover_pressed = SubResource("row_focus")
+theme_override_styles/disabled = SubResource("row")
 toggle_mode = true
 
 [node name="Level" type="Label" parent="Desk/Invest/List/Entry2"]
 mouse_filter = 2
-offset_left = 16
-offset_right = 96
-offset_bottom = 73
+offset_left = 30
+offset_right = 138
+offset_bottom = 49
 text = "Lv. 4"
-theme_override_font_sizes/font_size = 19
-theme_override_colors/font_color = Color(0.6196, 0.7373, 0.7529, 1)
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.4941, 0.298, 0.1373, 1)
 horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="Name" type="Label" parent="Desk/Invest/List/Entry2"]
 mouse_filter = 2
-offset_left = 98
-offset_right = 385
-offset_bottom = 73
+offset_left = 165
+offset_right = 534
+offset_bottom = 49
 text = "증기 대시·벽 도약"
-theme_override_font_sizes/font_size = 22
-theme_override_colors/font_color = Color(0.9059, 0.9529, 0.9059, 1)
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 23
+theme_override_colors/font_color = Color(0.0863, 0.2314, 0.251, 1)
 horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="Cost" type="Label" parent="Desk/Invest/List/Entry2"]
 mouse_filter = 2
-offset_left = 372
-offset_right = 505
-offset_bottom = 73
-text = "우표  4"
-theme_override_font_sizes/font_size = 20
-theme_override_colors/font_color = Color(1, 0.8431, 0.5569, 1)
+offset_left = 519
+offset_right = 693
+offset_bottom = 49
+text = "6장"
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.6431, 0.2196, 0.1725, 1)
 horizontal_alignment = 2
 vertical_alignment = 1
 
+[node name="Pointer" type="Label" parent="Desk/Invest/List/Entry2"]
+mouse_filter = 2
+offset_left = 6
+offset_right = 24
+offset_bottom = 48
+text = "◆"
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.9961, 0.8392, 0.5686, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+visible = false
+
 [node name="Entry3" type="Button" parent="Desk/Invest/List"]
-offset_top = 246
-offset_right = 531
-offset_bottom = 319
+offset_top = 159
+offset_right = 720
+offset_bottom = 210
 focus_mode = 0
 mouse_default_cursor_shape = 2
 theme_override_styles/normal = SubResource("row")
-theme_override_styles/hover = SubResource("hover")
-theme_override_styles/pressed = SubResource("active")
-theme_override_styles/hover_pressed = SubResource("active")
-theme_override_styles/disabled = SubResource("off")
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
-text = ""
+theme_override_styles/hover = SubResource("row_hover")
+theme_override_styles/pressed = SubResource("row_focus")
+theme_override_styles/hover_pressed = SubResource("row_focus")
+theme_override_styles/disabled = SubResource("row")
 toggle_mode = true
 
 [node name="Level" type="Label" parent="Desk/Invest/List/Entry3"]
 mouse_filter = 2
-offset_left = 16
-offset_right = 96
-offset_bottom = 73
+offset_left = 30
+offset_right = 138
+offset_bottom = 49
 text = "Lv. 5"
-theme_override_font_sizes/font_size = 19
-theme_override_colors/font_color = Color(0.6196, 0.7373, 0.7529, 1)
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.4941, 0.298, 0.1373, 1)
 horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="Name" type="Label" parent="Desk/Invest/List/Entry3"]
 mouse_filter = 2
-offset_left = 98
-offset_right = 385
-offset_bottom = 73
+offset_left = 165
+offset_right = 534
+offset_bottom = 49
 text = "태엽 와이어 훅"
-theme_override_font_sizes/font_size = 22
-theme_override_colors/font_color = Color(0.9059, 0.9529, 0.9059, 1)
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 23
+theme_override_colors/font_color = Color(0.0863, 0.2314, 0.251, 1)
 horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="Cost" type="Label" parent="Desk/Invest/List/Entry3"]
 mouse_filter = 2
-offset_left = 372
-offset_right = 505
-offset_bottom = 73
-text = "우표  5"
-theme_override_font_sizes/font_size = 20
-theme_override_colors/font_color = Color(1, 0.8431, 0.5569, 1)
+offset_left = 519
+offset_right = 693
+offset_bottom = 49
+text = "7장"
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.6431, 0.2196, 0.1725, 1)
 horizontal_alignment = 2
 vertical_alignment = 1
 
+[node name="Pointer" type="Label" parent="Desk/Invest/List/Entry3"]
+mouse_filter = 2
+offset_left = 6
+offset_right = 24
+offset_bottom = 48
+text = "◆"
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.9961, 0.8392, 0.5686, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+visible = false
+
 [node name="Entry4" type="Button" parent="Desk/Invest/List"]
-offset_top = 328
-offset_right = 531
-offset_bottom = 401
+offset_top = 212
+offset_right = 720
+offset_bottom = 263
 focus_mode = 0
 mouse_default_cursor_shape = 2
 theme_override_styles/normal = SubResource("row")
-theme_override_styles/hover = SubResource("hover")
-theme_override_styles/pressed = SubResource("active")
-theme_override_styles/hover_pressed = SubResource("active")
-theme_override_styles/disabled = SubResource("off")
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
-text = ""
+theme_override_styles/hover = SubResource("row_hover")
+theme_override_styles/pressed = SubResource("row_focus")
+theme_override_styles/hover_pressed = SubResource("row_focus")
+theme_override_styles/disabled = SubResource("row")
 toggle_mode = true
 
 [node name="Level" type="Label" parent="Desk/Invest/List/Entry4"]
 mouse_filter = 2
-offset_left = 16
-offset_right = 96
-offset_bottom = 73
+offset_left = 30
+offset_right = 138
+offset_bottom = 49
 text = "Lv. 6"
-theme_override_font_sizes/font_size = 19
-theme_override_colors/font_color = Color(0.6196, 0.7373, 0.7529, 1)
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.4941, 0.298, 0.1373, 1)
 horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="Name" type="Label" parent="Desk/Invest/List/Entry4"]
 mouse_filter = 2
-offset_left = 98
-offset_right = 385
-offset_bottom = 73
+offset_left = 165
+offset_right = 534
+offset_bottom = 49
 text = "공중 연계 부스터"
-theme_override_font_sizes/font_size = 22
-theme_override_colors/font_color = Color(0.9059, 0.9529, 0.9059, 1)
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 23
+theme_override_colors/font_color = Color(0.0863, 0.2314, 0.251, 1)
 horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="Cost" type="Label" parent="Desk/Invest/List/Entry4"]
 mouse_filter = 2
-offset_left = 372
-offset_right = 505
-offset_bottom = 73
-text = "우표  6"
-theme_override_font_sizes/font_size = 20
-theme_override_colors/font_color = Color(1, 0.8431, 0.5569, 1)
+offset_left = 519
+offset_right = 693
+offset_bottom = 49
+text = "7장"
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.6431, 0.2196, 0.1725, 1)
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="Entry5" type="Button" parent="Desk/Invest/List"]
+[node name="Pointer" type="Label" parent="Desk/Invest/List/Entry4"]
+mouse_filter = 2
+offset_left = 6
+offset_right = 24
+offset_bottom = 48
+text = "◆"
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.9961, 0.8392, 0.5686, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
 visible = false
-offset_top = 410
-offset_right = 531
-offset_bottom = 483
+
+[node name="Entry5" type="Button" parent="Desk/Invest/List"]
+offset_top = 265
+offset_right = 720
+offset_bottom = 316
 focus_mode = 0
 mouse_default_cursor_shape = 2
 theme_override_styles/normal = SubResource("row")
-theme_override_styles/hover = SubResource("hover")
-theme_override_styles/pressed = SubResource("active")
-theme_override_styles/hover_pressed = SubResource("active")
-theme_override_styles/disabled = SubResource("off")
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
-text = ""
+theme_override_styles/hover = SubResource("row_hover")
+theme_override_styles/pressed = SubResource("row_focus")
+theme_override_styles/hover_pressed = SubResource("row_focus")
+theme_override_styles/disabled = SubResource("row")
 toggle_mode = true
+visible = false
 
 [node name="Level" type="Label" parent="Desk/Invest/List/Entry5"]
 mouse_filter = 2
-offset_left = 16
-offset_right = 96
-offset_bottom = 73
+offset_left = 30
+offset_right = 138
+offset_bottom = 49
 text = "Lv. 7"
-theme_override_font_sizes/font_size = 19
-theme_override_colors/font_color = Color(0.6196, 0.7373, 0.7529, 1)
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.4941, 0.298, 0.1373, 1)
 horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="Name" type="Label" parent="Desk/Invest/List/Entry5"]
 mouse_filter = 2
-offset_left = 98
-offset_right = 385
-offset_bottom = 73
-text = "조명 복원"
-theme_override_font_sizes/font_size = 22
-theme_override_colors/font_color = Color(0.9059, 0.9529, 0.9059, 1)
+offset_left = 165
+offset_right = 534
+offset_bottom = 49
+text = "도시의 색채"
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 23
+theme_override_colors/font_color = Color(0.0863, 0.2314, 0.251, 1)
 horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="Cost" type="Label" parent="Desk/Invest/List/Entry5"]
 mouse_filter = 2
-offset_left = 372
-offset_right = 505
-offset_bottom = 73
-text = "우표  7"
-theme_override_font_sizes/font_size = 20
-theme_override_colors/font_color = Color(1, 0.8431, 0.5569, 1)
+offset_left = 519
+offset_right = 693
+offset_bottom = 49
+text = "7장"
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.6431, 0.2196, 0.1725, 1)
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="Entry6" type="Button" parent="Desk/Invest/List"]
+[node name="Pointer" type="Label" parent="Desk/Invest/List/Entry5"]
+mouse_filter = 2
+offset_left = 6
+offset_right = 24
+offset_bottom = 48
+text = "◆"
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.9961, 0.8392, 0.5686, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
 visible = false
-offset_top = 492
-offset_right = 531
-offset_bottom = 565
+
+[node name="Entry6" type="Button" parent="Desk/Invest/List"]
+offset_top = 318
+offset_right = 720
+offset_bottom = 369
 focus_mode = 0
 mouse_default_cursor_shape = 2
 theme_override_styles/normal = SubResource("row")
-theme_override_styles/hover = SubResource("hover")
-theme_override_styles/pressed = SubResource("active")
-theme_override_styles/hover_pressed = SubResource("active")
-theme_override_styles/disabled = SubResource("off")
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
-text = ""
+theme_override_styles/hover = SubResource("row_hover")
+theme_override_styles/pressed = SubResource("row_focus")
+theme_override_styles/hover_pressed = SubResource("row_focus")
+theme_override_styles/disabled = SubResource("row")
 toggle_mode = true
+visible = false
 
 [node name="Level" type="Label" parent="Desk/Invest/List/Entry6"]
 mouse_filter = 2
-offset_left = 16
-offset_right = 96
-offset_bottom = 73
+offset_left = 30
+offset_right = 138
+offset_bottom = 49
 text = "Lv. 8"
-theme_override_font_sizes/font_size = 19
-theme_override_colors/font_color = Color(0.6196, 0.7373, 0.7529, 1)
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.4941, 0.298, 0.1373, 1)
 horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="Name" type="Label" parent="Desk/Invest/List/Entry6"]
 mouse_filter = 2
-offset_left = 98
-offset_right = 385
-offset_bottom = 73
-text = "선화 복원"
-theme_override_font_sizes/font_size = 22
-theme_override_colors/font_color = Color(0.9059, 0.9529, 0.9059, 1)
+offset_left = 165
+offset_right = 534
+offset_bottom = 49
+text = "원본 선화 완성"
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 23
+theme_override_colors/font_color = Color(0.0863, 0.2314, 0.251, 1)
 horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="Cost" type="Label" parent="Desk/Invest/List/Entry6"]
 mouse_filter = 2
-offset_left = 372
-offset_right = 505
-offset_bottom = 73
-text = "우표  8"
-theme_override_font_sizes/font_size = 20
-theme_override_colors/font_color = Color(1, 0.8431, 0.5569, 1)
+offset_left = 519
+offset_right = 693
+offset_bottom = 49
+text = "8장"
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.6431, 0.2196, 0.1725, 1)
 horizontal_alignment = 2
 vertical_alignment = 1
 
+[node name="Pointer" type="Label" parent="Desk/Invest/List/Entry6"]
+mouse_filter = 2
+offset_left = 6
+offset_right = 24
+offset_bottom = 48
+text = "◆"
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.9961, 0.8392, 0.5686, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+visible = false
+
+[node name="LowerRule" type="ColorRect" parent="Desk/Invest"]
+mouse_filter = 2
+offset_left = 34
+offset_top = 541
+offset_right = 754
+offset_bottom = 542
+color = Color(0.5686, 0.3961, 0.1961, 0.5059)
+
+[node name="FineRule" type="ColorRect" parent="Desk/Invest"]
+mouse_filter = 2
+offset_left = 34
+offset_top = 545
+offset_right = 754
+offset_bottom = 546
+color = Color(0.5686, 0.3961, 0.1961, 0.4353)
+
+[node name="Synergy" type="Label" parent="Desk/Invest"]
+mouse_filter = 2
+offset_left = 41
+offset_top = 550
+offset_right = 749
+offset_bottom = 607
+text = "조작   0 / 3   ·   대시와 와이어로 균열 자동 수거"
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.0863, 0.2314, 0.251, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+autowrap_mode = 3
+
 [node name="Choice" type="Panel" parent="Desk/Invest"]
 mouse_filter = 2
-offset_left = 804
-offset_right = 1360
-offset_bottom = 566
-theme_override_styles/panel = SubResource("card")
+offset_left = 801
+offset_right = 1390
+offset_bottom = 628
+theme_override_styles/panel = ExtResource("folio_paper")
 
-[node name="Draft" type="ColorRect" parent="Desk/Invest/Choice"]
+[node name="Draft" type="TextureRect" parent="Desk/Invest/Choice"]
 mouse_filter = 2
-offset_left = 11
-offset_top = 11
-offset_right = 545
-offset_bottom = 175
-color = Color(0.0863, 0.2196, 0.2627, 1)
+offset_left = 30
+offset_top = 30
+offset_right = 559
+offset_bottom = 224
+texture = ExtResource("technical")
+expand_mode = 1
+stretch_mode = 0
 visible = false
 
 [node name="Branch" type="Label" parent="Desk/Invest/Choice"]
 mouse_filter = 2
-offset_left = 31
-offset_top = 88
-offset_right = 293
-offset_bottom = 149
+offset_left = 54
+offset_top = 87
+offset_right = 310
+offset_bottom = 170
 text = "조작    01 / 05"
-theme_override_font_sizes/font_size = 25
-theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+theme_override_fonts/font = ExtResource("folio_title")
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(1, 0.9451, 0.8118, 1)
 horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="Scene" type="TextureRect" parent="Desk/Invest/Choice"]
 mouse_filter = 2
-offset_left = 11
-offset_top = 11
-offset_right = 545
-offset_bottom = 175
+offset_left = 30
+offset_top = 30
+offset_right = 559
+offset_bottom = 224
 texture = ExtResource("view1")
 expand_mode = 1
 stretch_mode = 0
@@ -1223,216 +1402,272 @@ material = SubResource("photo")
 
 [node name="Portrait" type="TextureRect" parent="Desk/Invest/Choice"]
 mouse_filter = 2
-offset_left = 320
-offset_top = 12
-offset_right = 534
-offset_bottom = 175
+offset_left = 289
+offset_top = 29
+offset_right = 541
+offset_bottom = 223
 texture = ExtResource("portrait")
 expand_mode = 1
 stretch_mode = 5
 material = ExtResource("edge")
 
+[node name="Mount" type="TextureRect" parent="Desk/Invest/Choice"]
+mouse_filter = 2
+offset_left = 30
+offset_top = 30
+offset_right = 559
+offset_bottom = 224
+texture = ExtResource("clamp")
+expand_mode = 1
+stretch_mode = 0
+
 [node name="Plate" type="Panel" parent="Desk/Invest/Choice"]
 mouse_filter = 2
-offset_left = 23
-offset_top = 22
-offset_right = 177
-offset_bottom = 60
+offset_left = 47
+offset_top = 46
+offset_right = 184
+offset_bottom = 83
 theme_override_styles/panel = SubResource("chip")
 
 [node name="Tag" type="Label" parent="Desk/Invest/Choice"]
 mouse_filter = 2
-offset_left = 23
-offset_top = 22
-offset_right = 177
-offset_bottom = 60
+offset_left = 47
+offset_top = 46
+offset_right = 184
+offset_bottom = 83
 text = "추천  ·  필수"
+theme_override_fonts/font = ExtResource("folio_body")
 theme_override_font_sizes/font_size = 18
-theme_override_colors/font_color = Color(1, 0.8431, 0.5569, 1)
+theme_override_colors/font_color = Color(1, 0.9451, 0.8118, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Divider" type="ColorRect" parent="Desk/Invest/Choice"]
-visible = false
 mouse_filter = 2
-offset_left = 277
-offset_top = 14
-offset_right = 279
-offset_bottom = 172
-color = Color(1, 0.9529, 0.851, 1)
+offset_left = 293
+offset_top = 36
+offset_right = 296
+offset_bottom = 217
+color = Color(1, 0.8863, 0.6667, 1)
+visible = false
 
 [node name="Comparison" type="Control" parent="Desk/Invest/Choice"]
-visible = false
 mouse_filter = 2
-offset_right = 556
-offset_bottom = 174
+offset_right = 589
+offset_bottom = 220
+visible = false
 
 [node name="ExistingPlate" type="Panel" parent="Desk/Invest/Choice/Comparison"]
 mouse_filter = 2
-offset_left = 20
-offset_top = 128
-offset_right = 137
-offset_bottom = 164
-theme_override_styles/panel = SubResource("chip")
-
-[node name="NextPlate" type="Panel" parent="Desk/Invest/Choice/Comparison"]
-mouse_filter = 2
-offset_left = 416
-offset_top = 128
-offset_right = 535
-offset_bottom = 164
+offset_left = 45
+offset_top = 169
+offset_right = 161
+offset_bottom = 206
 theme_override_styles/panel = SubResource("chip")
 
 [node name="Existing" type="Label" parent="Desk/Invest/Choice/Comparison"]
 mouse_filter = 2
-offset_left = 20
-offset_top = 128
-offset_right = 137
-offset_bottom = 164
+offset_left = 45
+offset_top = 169
+offset_right = 161
+offset_bottom = 206
 text = "현재 11px"
+theme_override_fonts/font = ExtResource("folio_body")
 theme_override_font_sizes/font_size = 17
-theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+theme_override_colors/font_color = Color(1, 0.9451, 0.8118, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="NextPlate" type="Panel" parent="Desk/Invest/Choice/Comparison"]
+mouse_filter = 2
+offset_left = 428
+offset_top = 169
+offset_right = 544
+offset_bottom = 206
+theme_override_styles/panel = SubResource("chip")
+
 [node name="Next" type="Label" parent="Desk/Invest/Choice/Comparison"]
 mouse_filter = 2
-offset_left = 416
-offset_top = 128
-offset_right = 535
-offset_bottom = 164
+offset_left = 428
+offset_top = 169
+offset_right = 544
+offset_bottom = 206
 text = "복원 5px"
+theme_override_fonts/font = ExtResource("folio_body")
 theme_override_font_sizes/font_size = 17
-theme_override_colors/font_color = Color(1, 0.8431, 0.5569, 1)
+theme_override_colors/font_color = Color(1, 0.9451, 0.8118, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Name" type="Label" parent="Desk/Invest/Choice"]
 mouse_filter = 2
-offset_left = 27
-offset_top = 188
-offset_right = 528
-offset_bottom = 242
+offset_left = 40
+offset_top = 239
+offset_right = 550
+offset_bottom = 291
 text = "기본 기동 복원"
-theme_override_font_sizes/font_size = 29
-theme_override_colors/font_color = Color(0.0941, 0.1882, 0.2039, 1)
+theme_override_fonts/font = ExtResource("folio_title")
+theme_override_font_sizes/font_size = 33
+theme_override_colors/font_color = Color(0.0863, 0.2314, 0.251, 1)
 horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="Cost" type="Label" parent="Desk/Invest/Choice"]
 mouse_filter = 2
-offset_left = 27
-offset_top = 239
-offset_right = 528
-offset_bottom = 277
-text = "Lv. 2    /    우표 3개"
+offset_left = 42
+offset_top = 296
+offset_right = 551
+offset_bottom = 329
+text = "Lv. 2   /   우표 3장"
+theme_override_fonts/font = ExtResource("folio_body")
 theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(0.5059, 0.2941, 0.1333, 1)
+theme_override_colors/font_color = Color(0.6431, 0.2196, 0.1725, 1)
 horizontal_alignment = 0
 vertical_alignment = 1
 
+[node name="Line" type="ColorRect" parent="Desk/Invest/Choice"]
+mouse_filter = 2
+offset_left = 42
+offset_top = 339
+offset_right = 547
+offset_bottom = 340
+color = Color(0.5882, 0.4627, 0.3137, 0.5686)
+
 [node name="Effect" type="Label" parent="Desk/Invest/Choice"]
 mouse_filter = 2
-offset_left = 27
-offset_top = 277
-offset_right = 531
-offset_bottom = 370
-text = "Shift로 달리고 Space로 뛰어. S로 몸을 낮출 수 있어."
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(0.0941, 0.1882, 0.2039, 1)
+offset_left = 42
+offset_top = 348
+offset_right = 554
+offset_bottom = 447
+text = "Shift로 달리고 Space로 점프해요. S로 몸을 낮춰 틈도 살펴볼 수 있어요."
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.0863, 0.2314, 0.251, 1)
 horizontal_alignment = 0
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="Line" type="ColorRect" parent="Desk/Invest/Choice"]
-mouse_filter = 2
-offset_left = 27
-offset_top = 377
-offset_right = 530
-offset_bottom = 379
-color = Color(0.8039, 0.6471, 0.4118, 1)
-
 [node name="Need" type="Label" parent="Desk/Invest/Choice"]
 mouse_filter = 2
-offset_left = 27
-offset_top = 387
-offset_right = 529
-offset_bottom = 423
+offset_left = 42
+offset_top = 453
+offset_right = 557
+offset_bottom = 489
 text = "선행 조건 없음"
+theme_override_fonts/font = ExtResource("folio_body")
 theme_override_font_sizes/font_size = 19
-theme_override_colors/font_color = Color(0.5059, 0.2941, 0.1333, 1)
+theme_override_colors/font_color = Color(0.4941, 0.298, 0.1373, 1)
 horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="Status" type="Label" parent="Desk/Invest/Choice"]
 mouse_filter = 2
-offset_left = 27
-offset_top = 423
-offset_right = 528
-offset_bottom = 484
-text = "지금 복원할 수 있어."
-theme_override_font_sizes/font_size = 20
-theme_override_colors/font_color = Color(0.5843, 0.2118, 0.1686, 1)
+offset_left = 42
+offset_top = 488
+offset_right = 556
+offset_bottom = 531
+text = "복원 가능"
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.6431, 0.2196, 0.1725, 1)
 horizontal_alignment = 0
 vertical_alignment = 1
 autowrap_mode = 3
 
 [node name="Restore" type="Button" parent="Desk/Invest/Choice"]
-offset_left = 26
-offset_top = 492
-offset_right = 530
-offset_bottom = 546
+offset_left = 39
+offset_top = 541
+offset_right = 549
+offset_bottom = 598
 focus_mode = 0
 mouse_default_cursor_shape = 2
-theme_override_styles/normal = SubResource("seal")
-theme_override_styles/hover = SubResource("sealHover")
-theme_override_styles/pressed = SubResource("sealDown")
-theme_override_styles/hover_pressed = SubResource("sealDown")
-theme_override_styles/disabled = SubResource("off")
-theme_override_font_sizes/font_size = 22
-theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
+theme_override_styles/normal = SubResource("choice")
+theme_override_styles/hover = SubResource("choice_hot")
+theme_override_styles/pressed = SubResource("choice_low")
+theme_override_styles/hover_pressed = SubResource("choice_low")
+theme_override_styles/disabled = SubResource("choice_off")
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 23
+theme_override_colors/font_color = Color(1, 0.9569, 0.8549, 1)
+theme_override_colors/font_hover_color = Color(1, 0.9686, 0.8706, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.8392, 0.6549, 1)
+theme_override_colors/font_disabled_color = Color(0.4157, 0.3333, 0.251, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 0.8392, 0.6549, 1)
 text = "E   복원하기"
 
 [node name="Badges" type="Control" parent="Desk"]
 mouse_filter = 2
-offset_left = 40
-offset_top = 141
-offset_right = 1400
-offset_bottom = 707
+offset_left = 26
+offset_top = 103
+offset_right = 1416
+offset_bottom = 731
 visible = false
+
+[node name="Album" type="Panel" parent="Desk/Badges"]
+mouse_filter = 2
+offset_right = 788
+offset_bottom = 628
+theme_override_styles/panel = ExtResource("folio_paper")
+
+[node name="Title" type="Label" parent="Desk/Badges"]
+mouse_filter = 2
+offset_left = 37
+offset_top = 25
+offset_right = 567
+offset_bottom = 69
+text = "업적 도감"
+theme_override_fonts/font = ExtResource("folio_title")
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.0863, 0.2314, 0.251, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="RewardLine" type="Label" parent="Desk/Badges"]
+mouse_filter = 2
+offset_left = 260
+offset_top = 28
+offset_right = 746
+offset_bottom = 69
+text = "첫 달성   ·   우표 2장과 15 XP"
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.6431, 0.2196, 0.1725, 1)
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="TopRule" type="ColorRect" parent="Desk/Badges"]
+mouse_filter = 2
+offset_left = 34
+offset_top = 77
+offset_right = 754
+offset_bottom = 78
+color = Color(0.6745, 0.5373, 0.3216, 1)
 
 [node name="List" type="Control" parent="Desk/Badges"]
 mouse_filter = 2
-offset_right = 770
-offset_bottom = 443
+offset_left = 34
+offset_top = 91
+offset_right = 754
+offset_bottom = 593
 
 [node name="Medal0" type="Button" parent="Desk/Badges/List"]
-offset_right = 377
-offset_bottom = 64
+offset_right = 170
+offset_bottom = 157
 focus_mode = 0
 mouse_default_cursor_shape = 2
-theme_override_styles/normal = SubResource("row")
-theme_override_styles/hover = SubResource("hover")
-theme_override_styles/pressed = SubResource("active")
-theme_override_styles/hover_pressed = SubResource("active")
-theme_override_styles/disabled = SubResource("off")
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
-text = ""
+theme_override_styles/normal = SubResource("medal")
+theme_override_styles/hover = SubResource("medal_hover")
+theme_override_styles/pressed = SubResource("medal_focus")
+theme_override_styles/hover_pressed = SubResource("medal_focus")
+theme_override_styles/disabled = SubResource("medal")
 toggle_mode = true
 
 [node name="Icon" type="TextureRect" parent="Desk/Badges/List/Medal0"]
 mouse_filter = 2
-offset_left = 9
-offset_top = 5
-offset_right = 66
-offset_bottom = 59
+offset_left = 42
+offset_top = 17
+offset_right = 128
+offset_bottom = 97
 texture = ExtResource("crate")
 expand_mode = 1
 stretch_mode = 5
@@ -1440,51 +1675,60 @@ material = ExtResource("edge")
 
 [node name="Name" type="Label" parent="Desk/Badges/List/Medal0"]
 mouse_filter = 2
-offset_left = 80
-offset_right = 296
-offset_bottom = 64
+offset_left = 7
+offset_top = 106
+offset_right = 163
+offset_bottom = 141
 text = "힘이 답이다"
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(0.9059, 0.9529, 0.9059, 1)
-horizontal_alignment = 0
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.0863, 0.2314, 0.251, 1)
+horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="State" type="Label" parent="Desk/Badges/List/Medal0"]
+[node name="Number" type="Label" parent="Desk/Badges/List/Medal0"]
 mouse_filter = 2
-offset_left = 265
-offset_right = 357
-offset_bottom = 64
-text = "미달성"
-theme_override_font_sizes/font_size = 18
-theme_override_colors/font_color = Color(0.6196, 0.7373, 0.7529, 1)
-horizontal_alignment = 2
+offset_left = 17
+offset_top = 15
+offset_right = 45
+offset_bottom = 39
+text = "01"
+theme_override_fonts/font = ExtResource("folio_title")
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.4941, 0.298, 0.1373, 1)
+horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Seal" type="TextureRect" parent="Desk/Badges/List/Medal0"]
+mouse_filter = 2
+offset_left = 124
+offset_top = 16
+offset_right = 153
+offset_bottom = 45
+texture = ExtResource("mark")
+expand_mode = 1
+stretch_mode = 5
+visible = false
 
 [node name="Medal1" type="Button" parent="Desk/Badges/List"]
-offset_left = 390
-offset_right = 767
-offset_bottom = 64
+offset_left = 183
+offset_right = 353
+offset_bottom = 157
 focus_mode = 0
 mouse_default_cursor_shape = 2
-theme_override_styles/normal = SubResource("row")
-theme_override_styles/hover = SubResource("hover")
-theme_override_styles/pressed = SubResource("active")
-theme_override_styles/hover_pressed = SubResource("active")
-theme_override_styles/disabled = SubResource("off")
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
-text = ""
+theme_override_styles/normal = SubResource("medal")
+theme_override_styles/hover = SubResource("medal_hover")
+theme_override_styles/pressed = SubResource("medal_focus")
+theme_override_styles/hover_pressed = SubResource("medal_focus")
+theme_override_styles/disabled = SubResource("medal")
 toggle_mode = true
 
 [node name="Icon" type="TextureRect" parent="Desk/Badges/List/Medal1"]
 mouse_filter = 2
-offset_left = 9
-offset_top = 5
-offset_right = 66
-offset_bottom = 59
+offset_left = 42
+offset_top = 17
+offset_right = 128
+offset_bottom = 97
 texture = ExtResource("letter")
 expand_mode = 1
 stretch_mode = 5
@@ -1492,51 +1736,60 @@ material = ExtResource("edge")
 
 [node name="Name" type="Label" parent="Desk/Badges/List/Medal1"]
 mouse_filter = 2
-offset_left = 80
-offset_right = 296
-offset_bottom = 64
+offset_left = 7
+offset_top = 106
+offset_right = 163
+offset_bottom = 141
 text = "고지대 수색"
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(0.9059, 0.9529, 0.9059, 1)
-horizontal_alignment = 0
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.0863, 0.2314, 0.251, 1)
+horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="State" type="Label" parent="Desk/Badges/List/Medal1"]
+[node name="Number" type="Label" parent="Desk/Badges/List/Medal1"]
 mouse_filter = 2
-offset_left = 265
-offset_right = 357
-offset_bottom = 64
-text = "미달성"
-theme_override_font_sizes/font_size = 18
-theme_override_colors/font_color = Color(0.6196, 0.7373, 0.7529, 1)
-horizontal_alignment = 2
+offset_left = 17
+offset_top = 15
+offset_right = 45
+offset_bottom = 39
+text = "02"
+theme_override_fonts/font = ExtResource("folio_title")
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.4941, 0.298, 0.1373, 1)
+horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Seal" type="TextureRect" parent="Desk/Badges/List/Medal1"]
+mouse_filter = 2
+offset_left = 124
+offset_top = 16
+offset_right = 153
+offset_bottom = 45
+texture = ExtResource("mark")
+expand_mode = 1
+stretch_mode = 5
+visible = false
 
 [node name="Medal2" type="Button" parent="Desk/Badges/List"]
-offset_top = 76
-offset_right = 377
-offset_bottom = 140
+offset_left = 366
+offset_right = 536
+offset_bottom = 157
 focus_mode = 0
 mouse_default_cursor_shape = 2
-theme_override_styles/normal = SubResource("row")
-theme_override_styles/hover = SubResource("hover")
-theme_override_styles/pressed = SubResource("active")
-theme_override_styles/hover_pressed = SubResource("active")
-theme_override_styles/disabled = SubResource("off")
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
-text = ""
+theme_override_styles/normal = SubResource("medal")
+theme_override_styles/hover = SubResource("medal_hover")
+theme_override_styles/pressed = SubResource("medal_focus")
+theme_override_styles/hover_pressed = SubResource("medal_focus")
+theme_override_styles/disabled = SubResource("medal")
 toggle_mode = true
 
 [node name="Icon" type="TextureRect" parent="Desk/Badges/List/Medal2"]
 mouse_filter = 2
-offset_left = 9
-offset_top = 5
-offset_right = 66
-offset_bottom = 59
+offset_left = 42
+offset_top = 17
+offset_right = 128
+offset_bottom = 97
 texture = ExtResource("diary")
 expand_mode = 1
 stretch_mode = 5
@@ -1544,52 +1797,60 @@ material = ExtResource("ink")
 
 [node name="Name" type="Label" parent="Desk/Badges/List/Medal2"]
 mouse_filter = 2
-offset_left = 80
-offset_right = 296
-offset_bottom = 64
+offset_left = 7
+offset_top = 106
+offset_right = 163
+offset_bottom = 141
 text = "진실의 해상도"
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(0.9059, 0.9529, 0.9059, 1)
-horizontal_alignment = 0
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.0863, 0.2314, 0.251, 1)
+horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="State" type="Label" parent="Desk/Badges/List/Medal2"]
+[node name="Number" type="Label" parent="Desk/Badges/List/Medal2"]
 mouse_filter = 2
-offset_left = 265
-offset_right = 357
-offset_bottom = 64
-text = "미달성"
-theme_override_font_sizes/font_size = 18
-theme_override_colors/font_color = Color(0.6196, 0.7373, 0.7529, 1)
-horizontal_alignment = 2
+offset_left = 17
+offset_top = 15
+offset_right = 45
+offset_bottom = 39
+text = "03"
+theme_override_fonts/font = ExtResource("folio_title")
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.4941, 0.298, 0.1373, 1)
+horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Seal" type="TextureRect" parent="Desk/Badges/List/Medal2"]
+mouse_filter = 2
+offset_left = 124
+offset_top = 16
+offset_right = 153
+offset_bottom = 45
+texture = ExtResource("mark")
+expand_mode = 1
+stretch_mode = 5
+visible = false
 
 [node name="Medal3" type="Button" parent="Desk/Badges/List"]
-offset_left = 390
-offset_top = 76
-offset_right = 767
-offset_bottom = 140
+offset_left = 549
+offset_right = 719
+offset_bottom = 157
 focus_mode = 0
 mouse_default_cursor_shape = 2
-theme_override_styles/normal = SubResource("row")
-theme_override_styles/hover = SubResource("hover")
-theme_override_styles/pressed = SubResource("active")
-theme_override_styles/hover_pressed = SubResource("active")
-theme_override_styles/disabled = SubResource("off")
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
-text = ""
+theme_override_styles/normal = SubResource("medal")
+theme_override_styles/hover = SubResource("medal_hover")
+theme_override_styles/pressed = SubResource("medal_focus")
+theme_override_styles/hover_pressed = SubResource("medal_focus")
+theme_override_styles/disabled = SubResource("medal")
 toggle_mode = true
 
 [node name="Icon" type="TextureRect" parent="Desk/Badges/List/Medal3"]
 mouse_filter = 2
-offset_left = 9
-offset_top = 5
-offset_right = 66
-offset_bottom = 59
+offset_left = 42
+offset_top = 17
+offset_right = 128
+offset_bottom = 97
 texture = ExtResource("valve")
 expand_mode = 1
 stretch_mode = 5
@@ -1597,51 +1858,60 @@ material = ExtResource("ink")
 
 [node name="Name" type="Label" parent="Desk/Badges/List/Medal3"]
 mouse_filter = 2
-offset_left = 80
-offset_right = 296
-offset_bottom = 64
+offset_left = 7
+offset_top = 106
+offset_right = 163
+offset_bottom = 141
 text = "첫 균열 돌파"
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(0.9059, 0.9529, 0.9059, 1)
-horizontal_alignment = 0
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.0863, 0.2314, 0.251, 1)
+horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="State" type="Label" parent="Desk/Badges/List/Medal3"]
+[node name="Number" type="Label" parent="Desk/Badges/List/Medal3"]
 mouse_filter = 2
-offset_left = 265
-offset_right = 357
-offset_bottom = 64
-text = "미달성"
-theme_override_font_sizes/font_size = 18
-theme_override_colors/font_color = Color(0.6196, 0.7373, 0.7529, 1)
-horizontal_alignment = 2
+offset_left = 17
+offset_top = 15
+offset_right = 45
+offset_bottom = 39
+text = "04"
+theme_override_fonts/font = ExtResource("folio_title")
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.4941, 0.298, 0.1373, 1)
+horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Seal" type="TextureRect" parent="Desk/Badges/List/Medal3"]
+mouse_filter = 2
+offset_left = 124
+offset_top = 16
+offset_right = 153
+offset_bottom = 45
+texture = ExtResource("mark")
+expand_mode = 1
+stretch_mode = 5
+visible = false
 
 [node name="Medal4" type="Button" parent="Desk/Badges/List"]
-offset_top = 152
-offset_right = 377
-offset_bottom = 216
+offset_top = 169
+offset_right = 170
+offset_bottom = 326
 focus_mode = 0
 mouse_default_cursor_shape = 2
-theme_override_styles/normal = SubResource("row")
-theme_override_styles/hover = SubResource("hover")
-theme_override_styles/pressed = SubResource("active")
-theme_override_styles/hover_pressed = SubResource("active")
-theme_override_styles/disabled = SubResource("off")
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
-text = ""
+theme_override_styles/normal = SubResource("medal")
+theme_override_styles/hover = SubResource("medal_hover")
+theme_override_styles/pressed = SubResource("medal_focus")
+theme_override_styles/hover_pressed = SubResource("medal_focus")
+theme_override_styles/disabled = SubResource("medal")
 toggle_mode = true
 
 [node name="Icon" type="TextureRect" parent="Desk/Badges/List/Medal4"]
 mouse_filter = 2
-offset_left = 9
-offset_top = 5
-offset_right = 66
-offset_bottom = 59
+offset_left = 42
+offset_top = 17
+offset_right = 128
+offset_bottom = 97
 texture = ExtResource("watch")
 expand_mode = 1
 stretch_mode = 5
@@ -1649,52 +1919,61 @@ material = ExtResource("ink")
 
 [node name="Name" type="Label" parent="Desk/Badges/List/Medal4"]
 mouse_filter = 2
-offset_left = 80
-offset_right = 296
-offset_bottom = 64
+offset_left = 7
+offset_top = 106
+offset_right = 163
+offset_bottom = 141
 text = "10분의 증인"
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(0.9059, 0.9529, 0.9059, 1)
-horizontal_alignment = 0
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.0863, 0.2314, 0.251, 1)
+horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="State" type="Label" parent="Desk/Badges/List/Medal4"]
+[node name="Number" type="Label" parent="Desk/Badges/List/Medal4"]
 mouse_filter = 2
-offset_left = 265
-offset_right = 357
-offset_bottom = 64
-text = "미달성"
-theme_override_font_sizes/font_size = 18
-theme_override_colors/font_color = Color(0.6196, 0.7373, 0.7529, 1)
-horizontal_alignment = 2
+offset_left = 17
+offset_top = 15
+offset_right = 45
+offset_bottom = 39
+text = "05"
+theme_override_fonts/font = ExtResource("folio_title")
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.4941, 0.298, 0.1373, 1)
+horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Seal" type="TextureRect" parent="Desk/Badges/List/Medal4"]
+mouse_filter = 2
+offset_left = 124
+offset_top = 16
+offset_right = 153
+offset_bottom = 45
+texture = ExtResource("mark")
+expand_mode = 1
+stretch_mode = 5
+visible = false
 
 [node name="Medal5" type="Button" parent="Desk/Badges/List"]
-offset_left = 390
-offset_top = 152
-offset_right = 767
-offset_bottom = 216
+offset_left = 183
+offset_top = 169
+offset_right = 353
+offset_bottom = 326
 focus_mode = 0
 mouse_default_cursor_shape = 2
-theme_override_styles/normal = SubResource("row")
-theme_override_styles/hover = SubResource("hover")
-theme_override_styles/pressed = SubResource("active")
-theme_override_styles/hover_pressed = SubResource("active")
-theme_override_styles/disabled = SubResource("off")
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
-text = ""
+theme_override_styles/normal = SubResource("medal")
+theme_override_styles/hover = SubResource("medal_hover")
+theme_override_styles/pressed = SubResource("medal_focus")
+theme_override_styles/hover_pressed = SubResource("medal_focus")
+theme_override_styles/disabled = SubResource("medal")
 toggle_mode = true
 
 [node name="Icon" type="TextureRect" parent="Desk/Badges/List/Medal5"]
 mouse_filter = 2
-offset_left = 9
-offset_top = 5
-offset_right = 66
-offset_bottom = 59
+offset_left = 42
+offset_top = 17
+offset_right = 128
+offset_bottom = 97
 texture = ExtResource("balance")
 expand_mode = 1
 stretch_mode = 5
@@ -1702,51 +1981,61 @@ material = ExtResource("ink")
 
 [node name="Name" type="Label" parent="Desk/Badges/List/Medal5"]
 mouse_filter = 2
-offset_left = 80
-offset_right = 296
-offset_bottom = 64
+offset_left = 7
+offset_top = 106
+offset_right = 163
+offset_bottom = 141
 text = "저울의 눈"
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(0.9059, 0.9529, 0.9059, 1)
-horizontal_alignment = 0
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.0863, 0.2314, 0.251, 1)
+horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="State" type="Label" parent="Desk/Badges/List/Medal5"]
+[node name="Number" type="Label" parent="Desk/Badges/List/Medal5"]
 mouse_filter = 2
-offset_left = 265
-offset_right = 357
-offset_bottom = 64
-text = "미달성"
-theme_override_font_sizes/font_size = 18
-theme_override_colors/font_color = Color(0.6196, 0.7373, 0.7529, 1)
-horizontal_alignment = 2
+offset_left = 17
+offset_top = 15
+offset_right = 45
+offset_bottom = 39
+text = "06"
+theme_override_fonts/font = ExtResource("folio_title")
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.4941, 0.298, 0.1373, 1)
+horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Seal" type="TextureRect" parent="Desk/Badges/List/Medal5"]
+mouse_filter = 2
+offset_left = 124
+offset_top = 16
+offset_right = 153
+offset_bottom = 45
+texture = ExtResource("mark")
+expand_mode = 1
+stretch_mode = 5
+visible = false
 
 [node name="Medal6" type="Button" parent="Desk/Badges/List"]
-offset_top = 228
-offset_right = 377
-offset_bottom = 292
+offset_left = 366
+offset_top = 169
+offset_right = 536
+offset_bottom = 326
 focus_mode = 0
 mouse_default_cursor_shape = 2
-theme_override_styles/normal = SubResource("row")
-theme_override_styles/hover = SubResource("hover")
-theme_override_styles/pressed = SubResource("active")
-theme_override_styles/hover_pressed = SubResource("active")
-theme_override_styles/disabled = SubResource("off")
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
-text = ""
+theme_override_styles/normal = SubResource("medal")
+theme_override_styles/hover = SubResource("medal_hover")
+theme_override_styles/pressed = SubResource("medal_focus")
+theme_override_styles/hover_pressed = SubResource("medal_focus")
+theme_override_styles/disabled = SubResource("medal")
 toggle_mode = true
 
 [node name="Icon" type="TextureRect" parent="Desk/Badges/List/Medal6"]
 mouse_filter = 2
-offset_left = 9
-offset_top = 5
-offset_right = 66
-offset_bottom = 59
+offset_left = 42
+offset_top = 17
+offset_right = 128
+offset_bottom = 97
 texture = ExtResource("flowers")
 expand_mode = 1
 stretch_mode = 5
@@ -1754,52 +2043,61 @@ material = ExtResource("ink")
 
 [node name="Name" type="Label" parent="Desk/Badges/List/Medal6"]
 mouse_filter = 2
-offset_left = 80
-offset_right = 296
-offset_bottom = 64
+offset_left = 7
+offset_top = 106
+offset_right = 163
+offset_bottom = 141
 text = "빛의 반사"
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(0.9059, 0.9529, 0.9059, 1)
-horizontal_alignment = 0
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.0863, 0.2314, 0.251, 1)
+horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="State" type="Label" parent="Desk/Badges/List/Medal6"]
+[node name="Number" type="Label" parent="Desk/Badges/List/Medal6"]
 mouse_filter = 2
-offset_left = 265
-offset_right = 357
-offset_bottom = 64
-text = "미달성"
-theme_override_font_sizes/font_size = 18
-theme_override_colors/font_color = Color(0.6196, 0.7373, 0.7529, 1)
-horizontal_alignment = 2
+offset_left = 17
+offset_top = 15
+offset_right = 45
+offset_bottom = 39
+text = "07"
+theme_override_fonts/font = ExtResource("folio_title")
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.4941, 0.298, 0.1373, 1)
+horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Seal" type="TextureRect" parent="Desk/Badges/List/Medal6"]
+mouse_filter = 2
+offset_left = 124
+offset_top = 16
+offset_right = 153
+offset_bottom = 45
+texture = ExtResource("mark")
+expand_mode = 1
+stretch_mode = 5
+visible = false
 
 [node name="Medal7" type="Button" parent="Desk/Badges/List"]
-offset_left = 390
-offset_top = 228
-offset_right = 767
-offset_bottom = 292
+offset_left = 549
+offset_top = 169
+offset_right = 719
+offset_bottom = 326
 focus_mode = 0
 mouse_default_cursor_shape = 2
-theme_override_styles/normal = SubResource("row")
-theme_override_styles/hover = SubResource("hover")
-theme_override_styles/pressed = SubResource("active")
-theme_override_styles/hover_pressed = SubResource("active")
-theme_override_styles/disabled = SubResource("off")
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
-text = ""
+theme_override_styles/normal = SubResource("medal")
+theme_override_styles/hover = SubResource("medal_hover")
+theme_override_styles/pressed = SubResource("medal_focus")
+theme_override_styles/hover_pressed = SubResource("medal_focus")
+theme_override_styles/disabled = SubResource("medal")
 toggle_mode = true
 
 [node name="Icon" type="TextureRect" parent="Desk/Badges/List/Medal7"]
 mouse_filter = 2
-offset_left = 9
-offset_top = 5
-offset_right = 66
-offset_bottom = 59
+offset_left = 42
+offset_top = 17
+offset_right = 128
+offset_bottom = 97
 texture = ExtResource("type")
 expand_mode = 1
 stretch_mode = 5
@@ -1807,51 +2105,60 @@ material = ExtResource("ink")
 
 [node name="Name" type="Label" parent="Desk/Badges/List/Medal7"]
 mouse_filter = 2
-offset_left = 80
-offset_right = 296
-offset_bottom = 64
+offset_left = 7
+offset_top = 106
+offset_right = 163
+offset_bottom = 141
 text = "잉크의 반격"
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(0.9059, 0.9529, 0.9059, 1)
-horizontal_alignment = 0
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.0863, 0.2314, 0.251, 1)
+horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="State" type="Label" parent="Desk/Badges/List/Medal7"]
+[node name="Number" type="Label" parent="Desk/Badges/List/Medal7"]
 mouse_filter = 2
-offset_left = 265
-offset_right = 357
-offset_bottom = 64
-text = "미달성"
-theme_override_font_sizes/font_size = 18
-theme_override_colors/font_color = Color(0.6196, 0.7373, 0.7529, 1)
-horizontal_alignment = 2
+offset_left = 17
+offset_top = 15
+offset_right = 45
+offset_bottom = 39
+text = "08"
+theme_override_fonts/font = ExtResource("folio_title")
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.4941, 0.298, 0.1373, 1)
+horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Seal" type="TextureRect" parent="Desk/Badges/List/Medal7"]
+mouse_filter = 2
+offset_left = 124
+offset_top = 16
+offset_right = 153
+offset_bottom = 45
+texture = ExtResource("mark")
+expand_mode = 1
+stretch_mode = 5
+visible = false
 
 [node name="Medal8" type="Button" parent="Desk/Badges/List"]
-offset_top = 304
-offset_right = 377
-offset_bottom = 368
+offset_top = 338
+offset_right = 170
+offset_bottom = 495
 focus_mode = 0
 mouse_default_cursor_shape = 2
-theme_override_styles/normal = SubResource("row")
-theme_override_styles/hover = SubResource("hover")
-theme_override_styles/pressed = SubResource("active")
-theme_override_styles/hover_pressed = SubResource("active")
-theme_override_styles/disabled = SubResource("off")
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
-text = ""
+theme_override_styles/normal = SubResource("medal")
+theme_override_styles/hover = SubResource("medal_hover")
+theme_override_styles/pressed = SubResource("medal_focus")
+theme_override_styles/hover_pressed = SubResource("medal_focus")
+theme_override_styles/disabled = SubResource("medal")
 toggle_mode = true
 
 [node name="Icon" type="TextureRect" parent="Desk/Badges/List/Medal8"]
 mouse_filter = 2
-offset_left = 9
-offset_top = 5
-offset_right = 66
-offset_bottom = 59
+offset_left = 42
+offset_top = 17
+offset_right = 128
+offset_bottom = 97
 texture = ExtResource("circuit")
 expand_mode = 1
 stretch_mode = 5
@@ -1859,52 +2166,61 @@ material = ExtResource("ink")
 
 [node name="Name" type="Label" parent="Desk/Badges/List/Medal8"]
 mouse_filter = 2
-offset_left = 80
-offset_right = 296
-offset_bottom = 64
+offset_left = 7
+offset_top = 106
+offset_right = 163
+offset_bottom = 141
 text = "기억의 바닥"
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(0.9059, 0.9529, 0.9059, 1)
-horizontal_alignment = 0
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.0863, 0.2314, 0.251, 1)
+horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="State" type="Label" parent="Desk/Badges/List/Medal8"]
+[node name="Number" type="Label" parent="Desk/Badges/List/Medal8"]
 mouse_filter = 2
-offset_left = 265
-offset_right = 357
-offset_bottom = 64
-text = "미달성"
-theme_override_font_sizes/font_size = 18
-theme_override_colors/font_color = Color(0.6196, 0.7373, 0.7529, 1)
-horizontal_alignment = 2
+offset_left = 17
+offset_top = 15
+offset_right = 45
+offset_bottom = 39
+text = "09"
+theme_override_fonts/font = ExtResource("folio_title")
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.4941, 0.298, 0.1373, 1)
+horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Seal" type="TextureRect" parent="Desk/Badges/List/Medal8"]
+mouse_filter = 2
+offset_left = 124
+offset_top = 16
+offset_right = 153
+offset_bottom = 45
+texture = ExtResource("mark")
+expand_mode = 1
+stretch_mode = 5
+visible = false
 
 [node name="Medal9" type="Button" parent="Desk/Badges/List"]
-offset_left = 390
-offset_top = 304
-offset_right = 767
-offset_bottom = 368
+offset_left = 183
+offset_top = 338
+offset_right = 353
+offset_bottom = 495
 focus_mode = 0
 mouse_default_cursor_shape = 2
-theme_override_styles/normal = SubResource("row")
-theme_override_styles/hover = SubResource("hover")
-theme_override_styles/pressed = SubResource("active")
-theme_override_styles/hover_pressed = SubResource("active")
-theme_override_styles/disabled = SubResource("off")
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
-text = ""
+theme_override_styles/normal = SubResource("medal")
+theme_override_styles/hover = SubResource("medal_hover")
+theme_override_styles/pressed = SubResource("medal_focus")
+theme_override_styles/hover_pressed = SubResource("medal_focus")
+theme_override_styles/disabled = SubResource("medal")
 toggle_mode = true
 
 [node name="Icon" type="TextureRect" parent="Desk/Badges/List/Medal9"]
 mouse_filter = 2
-offset_left = 9
-offset_top = 5
-offset_right = 66
-offset_bottom = 59
+offset_left = 42
+offset_top = 17
+offset_right = 128
+offset_bottom = 97
 texture = ExtResource("key")
 expand_mode = 1
 stretch_mode = 5
@@ -1912,51 +2228,61 @@ material = ExtResource("edge")
 
 [node name="Name" type="Label" parent="Desk/Badges/List/Medal9"]
 mouse_filter = 2
-offset_left = 80
-offset_right = 296
-offset_bottom = 64
+offset_left = 7
+offset_top = 106
+offset_right = 163
+offset_bottom = 141
 text = "노미스 추리"
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(0.9059, 0.9529, 0.9059, 1)
-horizontal_alignment = 0
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.0863, 0.2314, 0.251, 1)
+horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="State" type="Label" parent="Desk/Badges/List/Medal9"]
+[node name="Number" type="Label" parent="Desk/Badges/List/Medal9"]
 mouse_filter = 2
-offset_left = 265
-offset_right = 357
-offset_bottom = 64
-text = "미달성"
-theme_override_font_sizes/font_size = 18
-theme_override_colors/font_color = Color(0.6196, 0.7373, 0.7529, 1)
-horizontal_alignment = 2
+offset_left = 17
+offset_top = 15
+offset_right = 45
+offset_bottom = 39
+text = "10"
+theme_override_fonts/font = ExtResource("folio_title")
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.4941, 0.298, 0.1373, 1)
+horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Seal" type="TextureRect" parent="Desk/Badges/List/Medal9"]
+mouse_filter = 2
+offset_left = 124
+offset_top = 16
+offset_right = 153
+offset_bottom = 45
+texture = ExtResource("mark")
+expand_mode = 1
+stretch_mode = 5
+visible = false
 
 [node name="Medal10" type="Button" parent="Desk/Badges/List"]
-offset_top = 380
-offset_right = 377
-offset_bottom = 444
+offset_left = 366
+offset_top = 338
+offset_right = 536
+offset_bottom = 495
 focus_mode = 0
 mouse_default_cursor_shape = 2
-theme_override_styles/normal = SubResource("row")
-theme_override_styles/hover = SubResource("hover")
-theme_override_styles/pressed = SubResource("active")
-theme_override_styles/hover_pressed = SubResource("active")
-theme_override_styles/disabled = SubResource("off")
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
-text = ""
+theme_override_styles/normal = SubResource("medal")
+theme_override_styles/hover = SubResource("medal_hover")
+theme_override_styles/pressed = SubResource("medal_focus")
+theme_override_styles/hover_pressed = SubResource("medal_focus")
+theme_override_styles/disabled = SubResource("medal")
 toggle_mode = true
 
 [node name="Icon" type="TextureRect" parent="Desk/Badges/List/Medal10"]
 mouse_filter = 2
-offset_left = 9
-offset_top = 5
-offset_right = 66
-offset_bottom = 59
+offset_left = 42
+offset_top = 17
+offset_right = 128
+offset_bottom = 97
 texture = ExtResource("solar")
 expand_mode = 1
 stretch_mode = 5
@@ -1964,52 +2290,61 @@ material = ExtResource("ink")
 
 [node name="Name" type="Label" parent="Desk/Badges/List/Medal10"]
 mouse_filter = 2
-offset_left = 80
-offset_right = 296
-offset_bottom = 64
+offset_left = 7
+offset_top = 106
+offset_right = 163
+offset_bottom = 141
 text = "진짜 하늘"
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(0.9059, 0.9529, 0.9059, 1)
-horizontal_alignment = 0
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.0863, 0.2314, 0.251, 1)
+horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="State" type="Label" parent="Desk/Badges/List/Medal10"]
+[node name="Number" type="Label" parent="Desk/Badges/List/Medal10"]
 mouse_filter = 2
-offset_left = 265
-offset_right = 357
-offset_bottom = 64
-text = "미달성"
-theme_override_font_sizes/font_size = 18
-theme_override_colors/font_color = Color(0.6196, 0.7373, 0.7529, 1)
-horizontal_alignment = 2
+offset_left = 17
+offset_top = 15
+offset_right = 45
+offset_bottom = 39
+text = "11"
+theme_override_fonts/font = ExtResource("folio_title")
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.4941, 0.298, 0.1373, 1)
+horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Seal" type="TextureRect" parent="Desk/Badges/List/Medal10"]
+mouse_filter = 2
+offset_left = 124
+offset_top = 16
+offset_right = 153
+offset_bottom = 45
+texture = ExtResource("mark")
+expand_mode = 1
+stretch_mode = 5
+visible = false
 
 [node name="Medal11" type="Button" parent="Desk/Badges/List"]
-offset_left = 390
-offset_top = 380
-offset_right = 767
-offset_bottom = 444
+offset_left = 549
+offset_top = 338
+offset_right = 719
+offset_bottom = 495
 focus_mode = 0
 mouse_default_cursor_shape = 2
-theme_override_styles/normal = SubResource("row")
-theme_override_styles/hover = SubResource("hover")
-theme_override_styles/pressed = SubResource("active")
-theme_override_styles/hover_pressed = SubResource("active")
-theme_override_styles/disabled = SubResource("off")
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
-text = ""
+theme_override_styles/normal = SubResource("medal")
+theme_override_styles/hover = SubResource("medal_hover")
+theme_override_styles/pressed = SubResource("medal_focus")
+theme_override_styles/hover_pressed = SubResource("medal_focus")
+theme_override_styles/disabled = SubResource("medal")
 toggle_mode = true
 
 [node name="Icon" type="TextureRect" parent="Desk/Badges/List/Medal11"]
 mouse_filter = 2
-offset_left = 9
-offset_top = 5
-offset_right = 66
-offset_bottom = 59
+offset_left = 42
+offset_top = 17
+offset_right = 128
+offset_bottom = 97
 texture = ExtResource("owl")
 expand_mode = 1
 stretch_mode = 5
@@ -2017,304 +2352,328 @@ material = ExtResource("edge")
 
 [node name="Name" type="Label" parent="Desk/Badges/List/Medal11"]
 mouse_filter = 2
-offset_left = 80
-offset_right = 296
-offset_bottom = 64
+offset_left = 7
+offset_top = 106
+offset_right = 163
+offset_bottom = 141
 text = "완전한 해상도"
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(0.9059, 0.9529, 0.9059, 1)
-horizontal_alignment = 0
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.0863, 0.2314, 0.251, 1)
+horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="State" type="Label" parent="Desk/Badges/List/Medal11"]
+[node name="Number" type="Label" parent="Desk/Badges/List/Medal11"]
 mouse_filter = 2
-offset_left = 265
-offset_right = 357
-offset_bottom = 64
-text = "미달성"
-theme_override_font_sizes/font_size = 18
-theme_override_colors/font_color = Color(0.6196, 0.7373, 0.7529, 1)
-horizontal_alignment = 2
+offset_left = 17
+offset_top = 15
+offset_right = 45
+offset_bottom = 39
+text = "12"
+theme_override_fonts/font = ExtResource("folio_title")
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.4941, 0.298, 0.1373, 1)
+horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Seal" type="TextureRect" parent="Desk/Badges/List/Medal11"]
+mouse_filter = 2
+offset_left = 124
+offset_top = 16
+offset_right = 153
+offset_bottom = 45
+texture = ExtResource("mark")
+expand_mode = 1
+stretch_mode = 5
+visible = false
 
 [node name="Reward" type="Panel" parent="Desk/Badges"]
 mouse_filter = 2
-offset_left = 791
-offset_right = 1360
-offset_bottom = 444
-theme_override_styles/panel = SubResource("card")
+offset_left = 801
+offset_right = 1390
+offset_bottom = 430
+theme_override_styles/panel = ExtResource("folio_paper")
 
-[node name="Draft" type="ColorRect" parent="Desk/Badges/Reward"]
+[node name="Draft" type="TextureRect" parent="Desk/Badges/Reward"]
 mouse_filter = 2
-offset_left = 11
-offset_top = 11
-offset_right = 558
-offset_bottom = 148
-color = Color(0.0863, 0.2196, 0.2627, 1)
+offset_left = 30
+offset_top = 30
+offset_right = 559
+offset_bottom = 167
+texture = ExtResource("technical")
+expand_mode = 1
+stretch_mode = 0
 visible = false
 
 [node name="Number" type="Label" parent="Desk/Badges/Reward"]
 mouse_filter = 2
-offset_left = 31
-offset_top = 74
-offset_right = 293
-offset_bottom = 126
+offset_left = 49
+offset_top = 87
+offset_right = 285
+offset_bottom = 146
 text = "업적    01 / 12"
+theme_override_fonts/font = ExtResource("folio_title")
 theme_override_font_sizes/font_size = 25
-theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+theme_override_colors/font_color = Color(1, 0.9451, 0.8118, 1)
 horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="Illustration" type="TextureRect" parent="Desk/Badges/Reward"]
 mouse_filter = 2
-offset_left = 11
-offset_top = 11
-offset_right = 558
-offset_bottom = 148
+offset_left = 30
+offset_top = 30
+offset_right = 559
+offset_bottom = 167
 texture = ExtResource("railmap")
 expand_mode = 1
 stretch_mode = 6
 
 [node name="Emblem" type="TextureRect" parent="Desk/Badges/Reward"]
 mouse_filter = 2
-offset_left = 355
-offset_top = 17
-offset_right = 539
-offset_bottom = 139
+offset_left = 321
+offset_top = 36
+offset_right = 546
+offset_bottom = 162
 texture = ExtResource("owl")
 expand_mode = 1
 stretch_mode = 5
 material = ExtResource("edge")
 
+[node name="Mount" type="TextureRect" parent="Desk/Badges/Reward"]
+mouse_filter = 2
+offset_left = 30
+offset_top = 30
+offset_right = 559
+offset_bottom = 167
+texture = ExtResource("clamp")
+expand_mode = 1
+stretch_mode = 0
+
 [node name="Plate" type="Panel" parent="Desk/Badges/Reward"]
 mouse_filter = 2
-offset_left = 23
-offset_top = 22
-offset_right = 165
-offset_bottom = 60
+offset_left = 46
+offset_top = 44
+offset_right = 158
+offset_bottom = 81
 theme_override_styles/panel = SubResource("chip")
 
 [node name="State" type="Label" parent="Desk/Badges/Reward"]
 mouse_filter = 2
-offset_left = 23
-offset_top = 22
-offset_right = 165
-offset_bottom = 60
-text = "달성"
+offset_left = 46
+offset_top = 44
+offset_right = 158
+offset_bottom = 81
+text = "미달성"
+theme_override_fonts/font = ExtResource("folio_body")
 theme_override_font_sizes/font_size = 18
-theme_override_colors/font_color = Color(1, 0.8431, 0.5569, 1)
+theme_override_colors/font_color = Color(1, 0.9451, 0.8118, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Title" type="Label" parent="Desk/Badges/Reward"]
 mouse_filter = 2
-offset_left = 27
-offset_top = 157
-offset_right = 535
-offset_bottom = 207
+offset_left = 42
+offset_top = 176
+offset_right = 477
+offset_bottom = 232
 text = "힘이 답이다"
-theme_override_font_sizes/font_size = 28
-theme_override_colors/font_color = Color(0.0941, 0.1882, 0.2039, 1)
+theme_override_fonts/font = ExtResource("folio_title")
+theme_override_font_sizes/font_size = 31
+theme_override_colors/font_color = Color(0.0863, 0.2314, 0.251, 1)
 horizontal_alignment = 0
 vertical_alignment = 1
 
-[node name="Gain" type="Label" parent="Desk/Badges/Reward"]
+[node name="Imprint" type="TextureRect" parent="Desk/Badges/Reward"]
 mouse_filter = 2
-offset_left = 238
-offset_top = 159
-offset_right = 542
-offset_bottom = 208
-text = "우표 +2    XP +15"
-theme_override_font_sizes/font_size = 19
-theme_override_colors/font_color = Color(0.5843, 0.2118, 0.1686, 1)
-horizontal_alignment = 2
-vertical_alignment = 1
+offset_left = 430
+offset_top = 173
+offset_right = 553
+offset_bottom = 250
+texture = ExtResource("press")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Goal" type="Label" parent="Desk/Badges/Reward"]
 mouse_filter = 2
-offset_left = 27
-offset_top = 206
-offset_right = 537
-offset_bottom = 269
-text = "1화 상자를 밀어 쇠판을 찾아."
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(0.0941, 0.1882, 0.2039, 1)
+offset_left = 43
+offset_top = 227
+offset_right = 553
+offset_bottom = 287
+text = "1화 상자 밀어 쇠판 발견"
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.4941, 0.298, 0.1373, 1)
 horizontal_alignment = 0
 vertical_alignment = 1
 autowrap_mode = 3
 
 [node name="Line" type="ColorRect" parent="Desk/Badges/Reward"]
 mouse_filter = 2
-offset_left = 27
-offset_top = 280
-offset_right = 540
-offset_bottom = 282
-color = Color(0.8039, 0.6471, 0.4118, 1)
+offset_left = 43
+offset_top = 292
+offset_right = 547
+offset_bottom = 293
+color = Color(0.5843, 0.4392, 0.2784, 0.502)
 
 [node name="Permanent" type="Label" parent="Desk/Badges/Reward"]
 mouse_filter = 2
-offset_left = 27
-offset_top = 290
-offset_right = 539
-offset_bottom = 328
+offset_left = 43
+offset_top = 298
+offset_right = 335
+offset_bottom = 333
 text = "영구 효과"
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(0.5059, 0.2941, 0.1333, 1)
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.6431, 0.2196, 0.1725, 1)
 horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="Effect" type="Label" parent="Desk/Badges/Reward"]
 mouse_filter = 2
-offset_left = 27
-offset_top = 325
-offset_right = 539
-offset_bottom = 420
-text = "상자와 레버를 두 배 빠르게 움직일 수 있어."
-theme_override_font_sizes/font_size = 22
-theme_override_colors/font_color = Color(0.0941, 0.1882, 0.2039, 1)
+offset_left = 43
+offset_top = 333
+offset_right = 558
+offset_bottom = 399
+text = "상자를 밀거나 레버를 당길 때 걸리는 시간이 절반으로 줄어요."
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.0863, 0.2314, 0.251, 1)
 horizontal_alignment = 0
-vertical_alignment = 1
+vertical_alignment = 0
 autowrap_mode = 3
 
 [node name="Options" type="Control" parent="Desk/Badges"]
 mouse_filter = 2
-offset_top = 462
-offset_right = 1360
-offset_bottom = 566
+offset_left = 801
+offset_top = 443
+offset_right = 1390
+offset_bottom = 628
+
+[node name="Paper" type="Panel" parent="Desk/Badges/Options"]
+mouse_filter = 2
+offset_right = 589
+offset_bottom = 185
+theme_override_styles/panel = ExtResource("folio_paper")
 
 [node name="Skip" type="Button" parent="Desk/Badges/Options"]
-offset_right = 376
-offset_bottom = 104
+offset_left = 31
+offset_top = 24
+offset_right = 558
+offset_bottom = 67
 focus_mode = 0
 mouse_default_cursor_shape = 2
-theme_override_styles/normal = SubResource("tab")
-theme_override_styles/hover = SubResource("hover")
-theme_override_styles/pressed = SubResource("active")
-theme_override_styles/hover_pressed = SubResource("active")
-theme_override_styles/disabled = SubResource("off")
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
-text = ""
+theme_override_styles/normal = SubResource("opt")
+theme_override_styles/hover = SubResource("opt_hover")
+theme_override_styles/pressed = SubResource("opt_focus")
+theme_override_styles/hover_pressed = SubResource("opt_focus")
+theme_override_styles/disabled = SubResource("opt")
 toggle_mode = true
 
 [node name="Name" type="Label" parent="Desk/Badges/Options/Skip"]
 mouse_filter = 2
-offset_left = 23
-offset_top = 9
-offset_right = 222
-offset_bottom = 54
+offset_left = 14
+offset_right = 182
+offset_bottom = 43
 text = "전차 연출"
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(0.9059, 0.9529, 0.9059, 1)
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.0863, 0.2314, 0.251, 1)
 horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="Value" type="Label" parent="Desk/Badges/Options/Skip"]
 mouse_filter = 2
-offset_left = 23
-offset_top = 53
-offset_right = 365
-offset_bottom = 89
+offset_left = 170
+offset_right = 509
+offset_bottom = 43
 text = "10분의 증인 달성 후"
-theme_override_font_sizes/font_size = 19
-theme_override_colors/font_color = Color(1, 0.8431, 0.5569, 1)
-horizontal_alignment = 0
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.4941, 0.298, 0.1373, 1)
+horizontal_alignment = 2
 vertical_alignment = 1
 
 [node name="Dusk" type="Button" parent="Desk/Badges/Options"]
-offset_left = 394
-offset_right = 770
-offset_bottom = 104
+offset_left = 31
+offset_top = 71
+offset_right = 558
+offset_bottom = 114
 focus_mode = 0
 mouse_default_cursor_shape = 2
-theme_override_styles/normal = SubResource("tab")
-theme_override_styles/hover = SubResource("hover")
-theme_override_styles/pressed = SubResource("active")
-theme_override_styles/hover_pressed = SubResource("active")
-theme_override_styles/disabled = SubResource("off")
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
-text = ""
+theme_override_styles/normal = SubResource("opt")
+theme_override_styles/hover = SubResource("opt_hover")
+theme_override_styles/pressed = SubResource("opt_focus")
+theme_override_styles/hover_pressed = SubResource("opt_focus")
+theme_override_styles/disabled = SubResource("opt")
 toggle_mode = true
 
 [node name="Name" type="Label" parent="Desk/Badges/Options/Dusk"]
 mouse_filter = 2
-offset_left = 23
-offset_top = 9
-offset_right = 222
-offset_bottom = 54
+offset_left = 14
+offset_right = 182
+offset_bottom = 43
 text = "마을 조명"
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(0.9059, 0.9529, 0.9059, 1)
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.0863, 0.2314, 0.251, 1)
 horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="Value" type="Label" parent="Desk/Badges/Options/Dusk"]
 mouse_filter = 2
-offset_left = 23
-offset_top = 53
-offset_right = 365
-offset_bottom = 89
+offset_left = 170
+offset_right = 509
+offset_bottom = 43
 text = "Lv. 12부터"
-theme_override_font_sizes/font_size = 19
-theme_override_colors/font_color = Color(1, 0.8431, 0.5569, 1)
-horizontal_alignment = 0
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.4941, 0.298, 0.1373, 1)
+horizontal_alignment = 2
 vertical_alignment = 1
 
 [node name="Pixel" type="Button" parent="Desk/Badges/Options"]
-offset_left = 788
-offset_right = 1360
-offset_bottom = 104
+offset_left = 31
+offset_top = 118
+offset_right = 558
+offset_bottom = 161
 focus_mode = 0
 mouse_default_cursor_shape = 2
-theme_override_styles/normal = SubResource("tab")
-theme_override_styles/hover = SubResource("hover")
-theme_override_styles/pressed = SubResource("active")
-theme_override_styles/hover_pressed = SubResource("active")
-theme_override_styles/disabled = SubResource("off")
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
-text = ""
+theme_override_styles/normal = SubResource("opt")
+theme_override_styles/hover = SubResource("opt_hover")
+theme_override_styles/pressed = SubResource("opt_focus")
+theme_override_styles/hover_pressed = SubResource("opt_focus")
+theme_override_styles/disabled = SubResource("opt")
 toggle_mode = true
 
 [node name="Name" type="Label" parent="Desk/Badges/Options/Pixel"]
 mouse_filter = 2
-offset_left = 23
-offset_top = 9
-offset_right = 222
-offset_bottom = 54
+offset_left = 14
+offset_right = 182
+offset_bottom = 43
 text = "도트 크기"
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(0.9059, 0.9529, 0.9059, 1)
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.0863, 0.2314, 0.251, 1)
 horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="Value" type="Label" parent="Desk/Badges/Options/Pixel"]
 mouse_filter = 2
-offset_left = 23
-offset_top = 53
-offset_right = 365
-offset_bottom = 89
+offset_left = 170
+offset_right = 509
+offset_bottom = 43
 text = "완전한 해상도 달성 후"
-theme_override_font_sizes/font_size = 19
-theme_override_colors/font_color = Color(1, 0.8431, 0.5569, 1)
-horizontal_alignment = 0
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.4941, 0.298, 0.1373, 1)
+horizontal_alignment = 2
 vertical_alignment = 1
 
 [node name="Size" type="HSlider" parent="Desk/Badges/Options"]
-offset_left = 1052
-offset_top = 29
-offset_right = 1333
-offset_bottom = 82
+offset_left = 185
+offset_top = 118
+offset_right = 428
+offset_bottom = 161
 mouse_filter = 0
 focus_mode = 0
 min_value = 0
@@ -2322,28 +2681,34 @@ max_value = 11
 step = 1
 tick_count = 12
 scrollable = false
+visible = false
+theme_override_icons/grabber = ExtResource("dial")
+theme_override_icons/grabber_highlight = ExtResource("dial")
+theme_override_styles/slider = SubResource("slider")
+theme_override_styles/grabber_area = SubResource("slider_fill")
+theme_override_styles/grabber_area_highlight = SubResource("slider_fill")
 
 [node name="Banner" type="Control" parent="."]
 mouse_filter = 2
-offset_left = 490
-offset_top = 50
-offset_right = 1110
-offset_bottom = 125
-theme = ExtResource("font")
+offset_left = 478
+offset_top = 18
+offset_right = 1122
+offset_bottom = 103
 visible = false
+theme = ExtResource("font")
 
 [node name="Frame" type="Panel" parent="Banner"]
 mouse_filter = 2
-offset_right = 620
-offset_bottom = 75
-theme_override_styles/panel = SubResource("brass")
+offset_right = 644
+offset_bottom = 85
+theme_override_styles/panel = ExtResource("folio_cover")
 
 [node name="Postage" type="TextureRect" parent="Banner"]
 mouse_filter = 2
-offset_left = 12
-offset_top = 6
-offset_right = 76
-offset_bottom = 69
+offset_left = 36
+offset_top = 12
+offset_right = 96
+offset_bottom = 72
 texture = ExtResource("stamp")
 expand_mode = 1
 stretch_mode = 5
@@ -2351,11 +2716,12 @@ material = ExtResource("edge")
 
 [node name="Patch" type="Label" parent="Banner"]
 mouse_filter = 2
-offset_left = 78
-offset_right = 598
-offset_bottom = 75
+offset_left = 102
+offset_right = 612
+offset_bottom = 85
 text = "복원 완료    기본 기동 복원"
-theme_override_font_sizes/font_size = 26
-theme_override_colors/font_color = Color(1, 0.8431, 0.5569, 1)
+theme_override_fonts/font = ExtResource("folio_title")
+theme_override_font_sizes/font_size = 25
+theme_override_colors/font_color = Color(1, 0.9451, 0.8118, 1)
 horizontal_alignment = 1
 vertical_alignment = 1

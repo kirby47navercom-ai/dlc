@@ -28,7 +28,12 @@
 [ext_resource type="PackedScene" path="res://city/book/Book.tscn" id="Book"]
 [ext_resource type="PackedScene" path="res://city/machines/Machines.tscn" id="Machines"]
 [ext_resource type="PackedScene" path="res://audio/city/Soundscape.tscn" id="Soundscape"]
-[ext_resource type="Theme" path="res://interface/lettering.tres" id="theme"]
+[ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
+[ext_resource type="Font" path="res://interface/press/title.tres" id="title"]
+[ext_resource type="StyleBox" path="res://interface/press/paper.tres" id="paper"]
+[ext_resource type="StyleBox" path="res://interface/press/cover.tres" id="cover"]
+[ext_resource type="StyleBox" path="res://interface/press/slip.tres" id="slip"]
+[ext_resource type="Texture2D" path="res://interface/press/wing.svg" id="wing"]
 
 [ext_resource type="Shader" path="res://city/sunlight.gdshader" id="sun"]
 
@@ -37,6 +42,10 @@ shader = ExtResource("sun")
 
 [node name="Campaign" type="Node2D" ]
 script = ExtResource("logic")
+ask_question = "남은 이야기를 조금 더 여쭤봐도 될까요?"
+station_question = "배달부가 가리키던 곳이 어디였나요?"
+repeat_question = "조금 전 하신 말씀을 한 번 더 들려주시겠어요?"
+complete_lines = "부엉이|구석구석 빠짐없이 찾아냈네. 내 황금 렌즈도 제법 눈부시지.\n탐정|작은 흔적도 놓치지 않는 게 내 일이야. 이제 도시가 온전해졌어."
 districts = Array[PackedScene]([ExtResource("street0"), ExtResource("street1"), ExtResource("street2"), ExtResource("street3"), ExtResource("street4"), ExtResource("street5"), ExtResource("street6")])
 
 [node name="Record" type="Node" parent="." ]
@@ -183,81 +192,147 @@ offset_top = 0.0
 offset_right = 1600.0
 offset_bottom = 900.0
 mouse_filter = 2
-theme = ExtResource("theme")
 
-[node name="Stamp" type="TextureRect" parent="Credits/Roll" ]
-offset_left = 732.0
-offset_top = 41.0
-offset_right = 868.0
-offset_bottom = 165.0
+[node name="Binding" type="Panel" parent="Credits/Roll"]
+offset_left = 304.0
+offset_top = 81.0
+offset_right = 1296.0
+offset_bottom = 812.0
 mouse_filter = 2
+theme_override_styles/panel = ExtResource("cover")
+
+
+[node name="Leaf" type="Panel" parent="Credits/Roll"]
+offset_left = 329.0
+offset_top = 105.0
+offset_right = 1271.0
+offset_bottom = 786.0
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("paper")
+
+
+[node name="Mark" type="TextureRect" parent="Credits/Roll/Leaf"]
+offset_left = 399.0
+offset_top = 37.0
+offset_right = 543.0
+offset_bottom = 115.0
+mouse_filter = 2
+texture = ExtResource("wing")
 expand_mode = 1
 stretch_mode = 5
+modulate = Color(0.74,0.55,0.3,1)
+
+[node name="Stamp" type="TextureRect" parent="Credits/Roll/Leaf"]
+offset_left = 763.0
+offset_top = 47.0
+offset_right = 897.0
+offset_bottom = 179.0
+mouse_filter = 2
 texture = ExtResource("owl")
+expand_mode = 1
+stretch_mode = 5
 material = ExtResource("cut")
 
-[node name="Over" type="Label" parent="Credits/Roll" ]
-offset_left = 0.0
-offset_top = 174.0
-offset_right = 1600.0
-offset_bottom = 228.0
+[node name="Over" type="Label" parent="Credits/Roll/Leaf"]
+offset_left = 33.0
+offset_top = 125.0
+offset_right = 909.0
+offset_bottom = 165.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.831, 0.437, 1)
-theme_override_font_sizes/font_size = 27
+theme_override_colors/font_color = Color(0.6,0.206,0.14,1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 21
 text = "일곱 번째 사건     /     종착역"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 
-[node name="Title" type="Label" parent="Credits/Roll" ]
-offset_left = 0.0
-offset_top = 224.0
-offset_right = 1600.0
-offset_bottom = 326.0
+[node name="Title" type="Label" parent="Credits/Roll/Leaf"]
+offset_left = 33.0
+offset_top = 162.0
+offset_right = 909.0
+offset_bottom = 277.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.976, 0.9, 1)
+theme_override_colors/font_color = Color(0.077,0.19,0.2,1)
+theme_override_fonts/font = ExtResource("title")
 theme_override_font_sizes/font_size = 65
 text = "가짜 맑음의 끝"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 
-[node name="Cast" type="Label" parent="Credits/Roll" ]
-offset_left = 0.0
-offset_top = 379.0
-offset_right = 1600.0
-offset_bottom = 504.0
+[node name="Rule" type="ColorRect" parent="Credits/Roll/Leaf"]
+offset_left = 181.0
+offset_top = 293.0
+offset_right = 761.0
+offset_bottom = 294.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.805, 0.876, 0.868, 1)
-theme_override_font_sizes/font_size = 29
-text = "탐정과 태엽 부엉이\n마르코     그레타     클라라     레오     토비     베르너"
-horizontal_alignment = 1
-vertical_alignment = 1
-theme_override_constants/line_spacing = 24
+color = Color(0.59,0.39,0.18,0.6)
 
-[node name="Studio" type="Label" parent="Credits/Roll" ]
-offset_left = 0.0
-offset_top = 577.0
-offset_right = 1600.0
-offset_bottom = 706.0
+[node name="Cast" type="Label" parent="Credits/Roll/Leaf"]
+offset_left = 33.0
+offset_top = 320.0
+offset_right = 909.0
+offset_bottom = 372.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.976, 0.9, 1)
-theme_override_font_sizes/font_size = 24
-text = "사건 설계     Antigravity      ·      제작     Codex\n게임 엔진     Godot"
+theme_override_colors/font_color = Color(0.077,0.19,0.2,1)
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 30
+text = "탐정과 태엽 부엉이"
 horizontal_alignment = 1
 vertical_alignment = 1
-theme_override_constants/line_spacing = 22
 
-[node name="Hint" type="Label" parent="Credits" ]
-offset_left = 1200.0
-offset_top = 800.0
-offset_right = 1600.0
-offset_bottom = 877.0
+
+[node name="Guests" type="Label" parent="Credits/Roll/Leaf"]
+offset_left = 33.0
+offset_top = 381.0
+offset_right = 909.0
+offset_bottom = 425.0
 mouse_filter = 2
-theme = ExtResource("theme")
+theme_override_colors/font_color = Color(0.077,0.19,0.2,1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 23
+text = "마르코     그레타     클라라     레오     토비     베르너"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+
+[node name="Studio" type="Label" parent="Credits/Roll/Leaf"]
+offset_left = 33.0
+offset_top = 461.0
+offset_right = 909.0
+offset_bottom = 503.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.43,0.28,0.139,1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 19
+text = "사건 설계와 대사   Antigravity      /      제작   Codex      /      엔진   Godot"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+
+[node name="Hint" type="Panel" parent="Credits/Roll/Leaf"]
+offset_left = 315.0
+offset_top = 548.0
+offset_right = 627.0
+offset_bottom = 615.0
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("slip")
+
+
+[node name="Action" type="Label" parent="Credits/Roll/Leaf/Hint"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 312.0
+offset_bottom = 66.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1,0.975,0.878,1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 21
 text = "E     마을로 돌아가기"
+horizontal_alignment = 1
+vertical_alignment = 1
+
 
 [node name="Growth" parent="." instance=ExtResource("Growth")]
 

@@ -6,7 +6,9 @@
 [ext_resource type="PackedScene" path="res://growth/ui/Workshop.tscn" id="shop"]
 [ext_resource type="PackedScene" path="res://growth/challenges/Challenges.tscn" id="games"]
 [ext_resource type="PackedScene" path="res://growth/world/Visuals.tscn" id="visuals"]
-[ext_resource type="Theme" path="res://interface/lettering.tres" id="design"]
+[ext_resource type="StyleBox" path="res://interface/press/slip.tres" id="slip"]
+[ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
+[ext_resource type="Texture2D" path="res://interface/press/wing.svg" id="wing"]
 [ext_resource type="Texture2D" path="res://art/slices/stamp.tres" id="stamp"]
 [ext_resource type="Texture2D" path="res://art/shine.tres" id="gold"]
 [ext_resource type="Texture2D" path="res://art/city/post.tres" id="box"]
@@ -14,22 +16,6 @@
 [ext_resource type="Material" path="res://art/cutout.tres" id="cut"]
 
 [ext_resource type="Script" path="res://growth/salvage.gd" id="salvage"]
-
-[sub_resource type="StyleBoxFlat" id="case"]
-bg_color = Color(0.022,0.115,0.128,0.95)
-border_color = Color(0.87,0.64,0.31,1)
-border_width_left = 2
-border_width_right = 2
-border_width_top = 2
-border_width_bottom = 2
-corner_radius_top_left = 16
-corner_radius_top_right = 16
-corner_radius_bottom_right = 16
-corner_radius_bottom_left = 16
-shadow_color = Color(0.039, 0.022, 0.025, 0.33)
-shadow_size = 8
-shadow_offset = Vector2(0, 5)
-
 
 [node name="Growth" type="Node2D"]
 script = ExtResource("script")
@@ -248,48 +234,37 @@ z_index = 7
 [node name="Overlay" type="CanvasLayer" parent="." ]
 layer = 18
 
-[node name="Clock" type="Panel" parent="Overlay" ]
-offset_left = 445.0
-offset_top = 119.0
-offset_right = 1155.0
-offset_bottom = 180.0
-mouse_filter = 2
-theme_override_styles/panel = SubResource("case")
+
+[node name="Clock" type="Panel" parent="Overlay"]
 visible = false
-theme = ExtResource("design")
-
-[node name="Route" type="Label" parent="Overlay/Clock" ]
-offset_left = 15.0
-offset_top = 1.0
-offset_right = 695.0
-offset_bottom = 60.0
+offset_left = 463.0
+offset_top = 34.0
+offset_right = 1137.0
+offset_bottom = 100.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.976, 0.9, 1)
-theme_override_font_sizes/font_size = 23
-text = "특급 배달"
-horizontal_alignment = 1
-vertical_alignment = 1
+theme_override_styles/panel = ExtResource("slip")
 
 
-[node name="Tip" type="Panel" parent="Overlay" ]
-offset_left = 0.0
+[node name="Crest" type="TextureRect" parent="Overlay/Clock"]
+offset_left = 24.0
+offset_top = 11.0
+offset_right = 102.0
+offset_bottom = 55.0
+mouse_filter = 2
+texture = ExtResource("wing")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Route" type="Label" parent="Overlay/Clock"]
+offset_left = 108.0
 offset_top = 0.0
-offset_right = 500.0
-offset_bottom = 60.0
+offset_right = 640.0
+offset_bottom = 64.0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("case")
-visible = false
-theme = ExtResource("design")
-
-[node name="Words" type="Label" parent="Overlay/Tip" ]
-offset_left = 4.0
-offset_top = 0.0
-offset_right = 496.0
-offset_bottom = 60.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.831, 0.437, 1)
+theme_override_colors/font_color = Color(1,0.975,0.878,1)
+theme_override_fonts/font = ExtResource("body")
 theme_override_font_sizes/font_size = 22
-text = "작업대에서 새 기능을 복원할 수 있어!"
+text = "특급 배달"
 horizontal_alignment = 1
 vertical_alignment = 1
 

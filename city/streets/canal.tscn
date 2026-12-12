@@ -6,7 +6,9 @@
 [ext_resource type="Texture2D" path="res://art/city/view5.png" id="sky"]
 [ext_resource type="Script" path="res://scenes/sky.gd" id="sky_motion"]
 [ext_resource type="Texture2D" path="res://art/quay.png" id="deck"]
-[ext_resource type="Texture2D" path="res://art/city/lamp.tres" id="lamp"]
+[ext_resource type="PackedScene" path="res://city/streets/lantern.tscn" id="lantern"]
+[ext_resource type="PackedScene" path="res://city/streets/engraving.tscn" id="engraving"]
+[ext_resource type="PackedScene" path="res://city/streets/pier.tscn" id="pier"]
 [ext_resource type="Texture2D" path="res://art/city/shrub.tres" id="shrub"]
 [ext_resource type="Texture2D" path="res://art/slices/pipe.tres" id="pipe"]
 [ext_resource type="Texture2D" path="res://art/city/valve.tres" id="valve"]
@@ -25,6 +27,13 @@
 [ext_resource type="Texture2D" path="res://art/slices/drain.tres" id="drain"]
 [ext_resource type="Texture2D" path="res://art/slices/desk.tres" id="desk"]
 [ext_resource type="Texture2D" path="res://art/city/lift.tres" id="lift"]
+
+[ext_resource type="Shader" path="res://art/cutout.gdshader" id="cutout"]
+
+[sub_resource type="ShaderMaterial" id="Brass"]
+shader = ExtResource("cutout")
+shader_parameter/cutoff = 0.876
+shader_parameter/edge = 0.055
 
 [sub_resource type="WorldBoundaryShape2D" id="Ground"]
 normal = Vector2(0, -1)
@@ -131,71 +140,119 @@ shape = SubResource("East")
 
 [node name="Decor" type="Node2D" parent="." ]
 
-[node name="lamp1" type="Sprite2D" parent="Decor" ]
-position = Vector2(80, 541.23)
+[node name="lamp1" parent="Decor" instance=ExtResource("lantern")]
+position = Vector2(80, 526.128)
 scale = Vector2(1.132, 1.132)
-texture = ExtResource("lamp")
-material = ExtResource("ink")
 
 [node name="shrub2" type="Sprite2D" parent="Decor" ]
-position = Vector2(365, 691.17)
+position = Vector2(365, 686.2)
 scale = Vector2(0.4, 0.4)
 texture = ExtResource("shrub")
 material = ExtResource("ink")
 
-[node name="lamp3" type="Sprite2D" parent="Decor" ]
-position = Vector2(1320, 557.4)
-scale = Vector2(1.053, 1.053)
-texture = ExtResource("lamp")
-material = ExtResource("ink")
+[node name="Contact" type="Sprite2D" parent="Decor/shrub2"]
+show_behind_parent = true
+position = Vector2(0, 161)
+scale = Vector2(2.451, 0.35)
+texture = ExtResource("shadow")
 
-[node name="lamp4" type="Sprite2D" parent="Decor" ]
-position = Vector2(5130, 545.15)
-scale = Vector2(1.112, 1.112)
-texture = ExtResource("lamp")
-material = ExtResource("ink")
+[node name="lamp3" parent="Decor" instance=ExtResource("lantern")]
+position = Vector2(1320, 541.612)
+scale = Vector2(1.053, 1.053)
 
 [node name="shrub5" type="Sprite2D" parent="Decor" ]
-position = Vector2(5350, 688.72)
-scale = Vector2(0.411, 0.411)
+position = Vector2(5382, 694.138)
+scale = Vector2(0.351, 0.351)
 texture = ExtResource("shrub")
 material = ExtResource("ink")
 
-[node name="lamp6" type="Sprite2D" parent="Decor" ]
-position = Vector2(6330, 562.3)
+[node name="Contact" type="Sprite2D" parent="Decor/shrub5"]
+show_behind_parent = true
+position = Vector2(0, 161)
+scale = Vector2(2.451, 0.399)
+texture = ExtResource("shadow")
+
+[node name="lamp6" parent="Decor" instance=ExtResource("lantern")]
+position = Vector2(6330, 546.316)
 scale = Vector2(1.029, 1.029)
-texture = ExtResource("lamp")
-material = ExtResource("ink")
 
 [node name="pipe7" type="Sprite2D" parent="Decor" ]
-position = Vector2(944, 506.44)
-scale = Vector2(0.865, 0.865)
+position = Vector2(947, 465.356)
+scale = Vector2(0.899, 0.899)
 texture = ExtResource("pipe")
 material = ExtResource("cut")
 
+[node name="Contact" type="Sprite2D" parent="Decor/pipe7"]
+show_behind_parent = true
+position = Vector2(-227, 305)
+scale = Vector2(1.28, 0.145)
+texture = ExtResource("shadow")
+
+[node name="ContactEast" type="Sprite2D" parent="Decor/pipe7"]
+show_behind_parent = true
+position = Vector2(238, 305)
+scale = Vector2(1.28, 0.145)
+texture = ExtResource("shadow")
+
 [node name="valve8" type="Sprite2D" parent="Decor" ]
-position = Vector2(1330, 672.55)
-scale = Vector2(0.49, 0.49)
+position = Vector2(1455, 666.006)
+scale = Vector2(0.467, 0.467)
 texture = ExtResource("valve")
 material = ExtResource("cut")
 
+[node name="Contact" type="Sprite2D" parent="Decor/valve8"]
+show_behind_parent = true
+position = Vector2(0, 181)
+scale = Vector2(2.652, 0.3)
+texture = ExtResource("shadow")
+
 [node name="crate9" type="Sprite2D" parent="Decor" ]
-position = Vector2(2270, 698.03)
-scale = Vector2(0.446, 0.446)
+position = Vector2(2280, 684.874)
+scale = Vector2(0.412, 0.412)
 texture = ExtResource("crate")
 material = ExtResource("cut")
 
+[node name="Contact" type="Sprite2D" parent="Decor/crate9"]
+show_behind_parent = true
+position = Vector2(0, 159.5)
+scale = Vector2(2.106, 0.34)
+texture = ExtResource("shadow")
+
 [node name="pipe10" type="Sprite2D" parent="Decor" ]
-position = Vector2(3340, 483.41)
-scale = Vector2(0.94, 0.94)
+position = Vector2(3595, 571.698)
+scale = Vector2(0.911, 0.564)
 texture = ExtResource("pipe")
 material = ExtResource("cut")
 
+[node name="Contact" type="Sprite2D" parent="Decor/pipe10"]
+show_behind_parent = true
+position = Vector2(-227, 305)
+scale = Vector2(1.28, 0.145)
+texture = ExtResource("shadow")
+
+[node name="ContactEast" type="Sprite2D" parent="Decor/pipe10"]
+show_behind_parent = true
+position = Vector2(238, 305)
+scale = Vector2(1.28, 0.145)
+texture = ExtResource("shadow")
+
 [node name="pipe11" type="Sprite2D" parent="Decor" ]
-position = Vector2(4580, 505.95)
-scale = Vector2(0.866, 0.866)
+position = Vector2(4950, 571.698)
+scale = Vector2(0.934, 0.564)
 texture = ExtResource("pipe")
 material = ExtResource("cut")
+
+[node name="Contact" type="Sprite2D" parent="Decor/pipe11"]
+show_behind_parent = true
+position = Vector2(-227, 305)
+scale = Vector2(1.28, 0.145)
+texture = ExtResource("shadow")
+
+[node name="ContactEast" type="Sprite2D" parent="Decor/pipe11"]
+show_behind_parent = true
+position = Vector2(238, 305)
+scale = Vector2(1.28, 0.145)
+texture = ExtResource("shadow")
 
 [node name="Paths" type="Node2D" parent="." ]
 
@@ -214,10 +271,22 @@ scale = Vector2(1.74, 0.18)
 texture = ExtResource("shadow")
 
 [node name="Icon" type="Sprite2D" parent="Points/West" ]
-position = Vector2(0, -135)
+position = Vector2(0, -128)
 scale = Vector2(0.66, 0.66)
 texture = ExtResource("sign")
-material = ExtResource("ink")
+material = SubResource("Brass")
+
+[node name="Route" type="Node2D" parent="Points/West/Icon"]
+
+[node name="East" parent="Points/West/Icon/Route" instance=ExtResource("engraving")]
+text = "지하 수로"
+
+[node name="West" parent="Points/West/Icon/Route" instance=ExtResource("engraving")]
+offset_left = -82.0
+offset_top = -16.0
+offset_right = 86.0
+offset_bottom = 32.0
+text = "중앙역"
 
 [node name="Glint" type="Sprite2D" parent="Points/West" ]
 position = Vector2(0, -285)
@@ -269,7 +338,7 @@ scale = Vector2(0.92, 0.18)
 texture = ExtResource("shadow")
 
 [node name="Icon" type="Sprite2D" parent="Points/a" ]
-position = Vector2(0, -72)
+position = Vector2(0, -54)
 scale = Vector2(0.349, 0.349)
 texture = ExtResource("bag")
 material = ExtResource("ink")
@@ -292,7 +361,7 @@ scale = Vector2(0.94, 0.18)
 texture = ExtResource("shadow")
 
 [node name="Icon" type="Sprite2D" parent="Points/b" ]
-position = Vector2(0, -73)
+position = Vector2(0, -58)
 scale = Vector2(0.356, 0.356)
 texture = ExtResource("circuit")
 material = ExtResource("cut")
@@ -315,7 +384,7 @@ scale = Vector2(1.54, 0.18)
 texture = ExtResource("shadow")
 
 [node name="Icon" type="Sprite2D" parent="Points/switch0" ]
-position = Vector2(0, -120)
+position = Vector2(0, -113)
 scale = Vector2(0.586, 0.586)
 texture = ExtResource("terminal")
 material = ExtResource("ink")
@@ -335,6 +404,16 @@ visible = false
 position = Vector2(2720, 587)
 metadata/mode = "bridge"
 
+[node name="Structure" type="Node2D" parent="Paths/Lost1"]
+
+[node name="Pier1" parent="Paths/Lost1/Structure" instance=ExtResource("pier")]
+position = Vector2(-113, 22)
+scale = Vector2(0.388, 0.4)
+
+[node name="Pier2" parent="Paths/Lost1/Structure" instance=ExtResource("pier")]
+position = Vector2(114, 22)
+scale = Vector2(0.388, 0.4)
+
 [node name="Canopy" type="Sprite2D" parent="Paths/Lost1" ]
 position = Vector2(0, 51)
 scale = Vector2(0.877, 0.58)
@@ -350,6 +429,16 @@ one_way_collision = true
 [node name="Lost2" type="StaticBody2D" parent="Paths" ]
 position = Vector2(3020, 405)
 metadata/mode = "bridge"
+
+[node name="Structure" type="Node2D" parent="Paths/Lost2"]
+
+[node name="Pier1" parent="Paths/Lost2/Structure" instance=ExtResource("pier")]
+position = Vector2(-115, 22)
+scale = Vector2(0.522, 0.92)
+
+[node name="Pier2" parent="Paths/Lost2/Structure" instance=ExtResource("pier")]
+position = Vector2(115, 22)
+scale = Vector2(0.522, 0.92)
 
 [node name="Canopy" type="Sprite2D" parent="Paths/Lost2" ]
 position = Vector2(0, 51)
@@ -389,7 +478,7 @@ scale = Vector2(1.53, 0.18)
 texture = ExtResource("shadow")
 
 [node name="Icon" type="Sprite2D" parent="Points/switch1" ]
-position = Vector2(0, -120)
+position = Vector2(0, -113)
 scale = Vector2(0.584, 0.584)
 texture = ExtResource("terminal")
 material = ExtResource("ink")
@@ -424,8 +513,8 @@ position = Vector2(3600, 405)
 metadata/mode = "gate"
 
 [node name="Door" type="Sprite2D" parent="Paths/Gate1" ]
-position = Vector2(0, -180)
-scale = Vector2(0.37, 0.62)
+position = Vector2(0, -185)
+scale = Vector2(0.205, 0.656)
 texture = ExtResource("gate")
 material = ExtResource("cut")
 
@@ -445,7 +534,7 @@ scale = Vector2(1.53, 0.18)
 texture = ExtResource("shadow")
 
 [node name="Icon" type="Sprite2D" parent="Points/switch2" ]
-position = Vector2(0, -120)
+position = Vector2(0, -113)
 scale = Vector2(0.584, 0.584)
 texture = ExtResource("terminal")
 material = ExtResource("ink")
@@ -464,6 +553,16 @@ visible = false
 [node name="Lost3" type="StaticBody2D" parent="Paths" ]
 position = Vector2(4270, 405)
 metadata/mode = "bridge"
+
+[node name="Structure" type="Node2D" parent="Paths/Lost3"]
+
+[node name="Pier1" parent="Paths/Lost3/Structure" instance=ExtResource("pier")]
+position = Vector2(-148, 22)
+scale = Vector2(0.522, 0.92)
+
+[node name="Pier2" parent="Paths/Lost3/Structure" instance=ExtResource("pier")]
+position = Vector2(149, 22)
+scale = Vector2(0.522, 0.92)
 
 [node name="Canopy" type="Sprite2D" parent="Paths/Lost3" ]
 position = Vector2(0, 51)
@@ -503,7 +602,7 @@ scale = Vector2(1.53, 0.18)
 texture = ExtResource("shadow")
 
 [node name="Icon" type="Sprite2D" parent="Points/switch3" ]
-position = Vector2(0, -120)
+position = Vector2(0, -113)
 scale = Vector2(0.584, 0.584)
 texture = ExtResource("terminal")
 material = ExtResource("ink")
@@ -524,8 +623,8 @@ position = Vector2(4965, 405)
 metadata/mode = "gate"
 
 [node name="Door" type="Sprite2D" parent="Paths/Gate2" ]
-position = Vector2(0, -180)
-scale = Vector2(0.37, 0.62)
+position = Vector2(0, -185)
+scale = Vector2(0.205, 0.656)
 texture = ExtResource("gate")
 material = ExtResource("cut")
 
@@ -554,12 +653,12 @@ caption = "기억 보관소"
 height = 207.0
 
 [node name="Shade" type="Sprite2D" parent="Points/Archive" ]
-position = Vector2(0, 0)
+position = Vector2(42, 0)
 scale = Vector2(1.30, 0.18)
 texture = ExtResource("shadow")
 
 [node name="Icon" type="Sprite2D" parent="Points/Archive" ]
-position = Vector2(0, -101)
+position = Vector2(42, -81)
 scale = Vector2(0.495, 0.495)
 texture = ExtResource("circuit")
 material = ExtResource("cut")
@@ -578,13 +677,13 @@ height = 125.0
 destination = 0
 
 [node name="Shade" type="Sprite2D" parent="Points/Drain" ]
-position = Vector2(0, 0)
+position = Vector2(0, 9)
 scale = Vector2(0.79, 0.18)
 texture = ExtResource("shadow")
 
 [node name="Icon" type="Sprite2D" parent="Points/Drain" ]
-position = Vector2(0, -61)
-scale = Vector2(0.668, 0.668)
+position = Vector2(0, -7)
+scale = Vector2(0.64, 0.46)
 texture = ExtResource("drain")
 material = ExtResource("cut")
 
@@ -602,13 +701,13 @@ height = 125.0
 destination = 2
 
 [node name="Shade" type="Sprite2D" parent="Points/Canal" ]
-position = Vector2(0, 0)
+position = Vector2(0, 9)
 scale = Vector2(0.79, 0.18)
 texture = ExtResource("shadow")
 
 [node name="Icon" type="Sprite2D" parent="Points/Canal" ]
-position = Vector2(0, -61)
-scale = Vector2(0.668, 0.668)
+position = Vector2(0, -7)
+scale = Vector2(0.64, 0.46)
 texture = ExtResource("drain")
 material = ExtResource("cut")
 
@@ -631,10 +730,22 @@ scale = Vector2(1.74, 0.18)
 texture = ExtResource("shadow")
 
 [node name="Icon" type="Sprite2D" parent="Points/East" ]
-position = Vector2(0, -135)
+position = Vector2(0, -128)
 scale = Vector2(0.66, 0.66)
 texture = ExtResource("sign")
-material = ExtResource("ink")
+material = SubResource("Brass")
+
+[node name="Route" type="Node2D" parent="Points/East/Icon"]
+
+[node name="East" parent="Points/East/Icon/Route" instance=ExtResource("engraving")]
+text = "의회 탑"
+
+[node name="West" parent="Points/East/Icon/Route" instance=ExtResource("engraving")]
+offset_left = -82.0
+offset_top = -16.0
+offset_right = 86.0
+offset_bottom = 32.0
+text = "지하 수로"
 
 [node name="Glint" type="Sprite2D" parent="Points/East" ]
 position = Vector2(0, -285)
@@ -654,7 +765,7 @@ scale = Vector2(2.05, 0.18)
 texture = ExtResource("shadow")
 
 [node name="Icon" type="Sprite2D" parent="Points/Desk" ]
-position = Vector2(0, -160)
+position = Vector2(0, -150)
 scale = Vector2(0.534, 0.534)
 texture = ExtResource("desk")
 material = ExtResource("cut")
@@ -678,7 +789,7 @@ scale = Vector2(2.20, 0.18)
 texture = ExtResource("shadow")
 
 [node name="Icon" type="Sprite2D" parent="Points/Lift" ]
-position = Vector2(0, -191)
+position = Vector2(0, -177)
 scale = Vector2(0.933, 0.933)
 texture = ExtResource("lift")
 material = ExtResource("ink")

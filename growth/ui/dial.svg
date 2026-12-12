@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="25" height="27" viewBox="0 0 25 27">
+<defs><linearGradient id="brass" x1=".15" x2=".9" y1=".1" y2=".8"><stop stop-color="#9b582b"/><stop offset=".35" stop-color="#ffdf95"/><stop offset=".72" stop-color="#ddb26a"/><stop offset="1" stop-color="#82401f"/></linearGradient></defs>
+<circle cx="12.5" cy="14" r="11" fill="#49260f" opacity=".52"/>
+<circle cx="12.5" cy="12" r="11" fill="url(#brass)" stroke="#6d3a1b"/>
+<circle cx="12.5" cy="12" r="7.5" fill="#ad4028" stroke="#fbe499"/>
+<path d="M12.5 7L16 12L12.5 17L9 12Z" fill="#ffdf9b"/>
+</svg>

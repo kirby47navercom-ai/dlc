@@ -1,0 +1,6 @@
+[gd_resource type="SystemFont" format=3]
+
+[resource]
+font_names = PackedStringArray("Noto Serif KR", "KoPub Batang", "Batang", "AppleMyungjo", "Noto Serif CJK KR")
+font_weight = 800
+subpixel_positioning = 0

@@ -56,6 +56,17 @@ func reset_position(x: float) -> void:
 func apply_stage(animate := false) -> void:
     var stage: int = book.stage
     var normal: bool = stage == Stage.NORMAL
+    pixels.set_shader_parameter("daylight", true)
+    var lifted: bool = stage < Stage.RELEASED and (normal or book.growth.has("GFX_03"))
+    for wake: CPUParticles2D in [$Spots/Hat/Updraft, $Spots/Capsule/Updraft]:
+        wake.visible = lifted
+        wake.emitting = lifted
+    var shadows: bool = normal or book.growth.has("GFX_03")
+    $Spots/Awning/Pier.visible = shadows
+    $PneumaticTube/WestFoot.visible = shadows
+    $PneumaticTube/EastFoot.visible = shadows
+    $Spots/Gate/Left/Contact.visible = shadows
+    $Spots/Gate/Right/Contact.visible = shadows
     if normal:
         hero.configure(Book.Growth.new())
         hero._still = false

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="236" height="99" viewBox="0 0 236 99">
+<defs>
+<linearGradient id="metal" x2="0" y2="1"><stop stop-color="#f3dd97"/><stop offset=".39" stop-color="#c6924d"/><stop offset=".7" stop-color="#aa7738"/><stop offset="1" stop-color="#efcb80"/></linearGradient>
+<linearGradient id="deck" x2=".25" y2="1"><stop stop-color="#1d4a4e"/><stop offset=".55" stop-color="#12363c"/><stop offset="1" stop-color="#0a252b"/></linearGradient>
+</defs><path d="M11 2H225l9 9V88l-9 9H11l-9 -9V11Z" fill="#ad4030" stroke="#f0ce81" stroke-width="2" /><path d="M13 7H223l6 6V86l-6 6H13l-6 -6V13Z" fill="none" stroke="#e4a764" stroke-width="1" /><g transform="translate(13 49.5)"><circle r="3" fill="#CA984A" stroke="#805A30"/><path d="M-2 0H2" stroke="#6F4B2B" stroke-width="1.4" transform="rotate(-35)"/></g><g transform="translate(223 49.5)"><circle r="3" fill="#CA984A" stroke="#805A30"/><path d="M-2 0H2" stroke="#6F4B2B" stroke-width="1.4" transform="rotate(-35)"/></g>
+</svg>

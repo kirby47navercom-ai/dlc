@@ -1,62 +1,26 @@
 [gd_scene format=3]
 
-[ext_resource type="Theme" path="res://interface/lettering.tres" id="font"]
+[ext_resource type="Font" path="res://interface/press/title.tres" id="title"]
+[ext_resource type="Texture2D" path="res://interface/press/censor.svg" id="die"]
 
-[sub_resource type="StyleBoxFlat" id="outer"]
-bg_color = Color(0.99, 0.90, 0.72, 0.9)
-border_color = Color(0.734, 0.106, 0.086, 1)
-border_width_left = 11
-border_width_right = 11
-border_width_top = 11
-border_width_bottom = 11
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-shadow_color = Color(0.039, 0.022, 0.025, 0.33)
-shadow_size = 0
-shadow_offset = Vector2(0, 0)
 
-[sub_resource type="StyleBoxFlat" id="inner"]
-bg_color = Color(0,0,0,0)
-border_color = Color(0.734, 0.106, 0.086, 1)
-border_width_left = 3
-border_width_right = 3
-border_width_top = 3
-border_width_bottom = 3
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
-shadow_color = Color(0.039, 0.022, 0.025, 0.33)
-shadow_size = 0
-shadow_offset = Vector2(0, 0)
-
-[node name="Seal" type="Panel" ]
+[node name="Seal" type="TextureRect"]
 offset_right = 402.0
 offset_bottom = 188.0
-pivot_offset = Vector2(201, 94)
+pivot_offset = Vector2(201,94)
 mouse_filter = 2
-theme = ExtResource("font")
-theme_override_styles/panel = SubResource("outer")
+texture = ExtResource("die")
+expand_mode = 1
 
-[node name="Inset" type="Panel" parent="." ]
-offset_left = 17.0
-offset_top = 17.0
-offset_right = 385.0
-offset_bottom = 171.0
+[node name="Mark" type="Label" parent="."]
+offset_left = 0.0
+offset_top = -6.0
+offset_right = 402.0
+offset_bottom = 182.0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("inner")
-
-
-[node name="Mark" type="Label" parent="." ]
-offset_left = 15.0
-offset_top = 12.0
-offset_right = 387.0
-offset_bottom = 166.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.767,0.12,0.114,1)
-theme_override_font_sizes/font_size = 96
-text = "검   열"
+theme_override_colors/font_color = Color(0.6,0.206,0.14,1)
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 84
+text = "검 열"
 horizontal_alignment = 1
 vertical_alignment = 1

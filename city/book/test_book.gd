@@ -7,6 +7,7 @@ var story := preload("res://city/story/Story.tscn").instantiate()
 var record := preload("res://city/record.gd").new()
 var failures := 0
 var arrivals: Array[int] = []
+var badges_requested := 0
 
 
 func _initialize() -> void:
@@ -76,6 +77,7 @@ func run() -> void:
     root.add_child(book)
     check_story()
     book.closed.connect(func(destination: int): arrivals.append(destination))
+    book.badges_requested.connect(func(): badges_requested += 1)
     book.open(true, story, record, "")
     check(not book.visible, "Map locked at the station")
     book.open(false, story, record, "역장을 만나고 승강장에서 검열 열차의 흔적을 찾아보자.")
@@ -83,6 +85,8 @@ func run() -> void:
     press(KEY_M)
     check(book.get_node("Notes").visible, "Map shortcut locked")
     await capture("start")
+    click(book.get_node("Notes/Record/ToBadges"))
+    check(badges_requested == 1, "Open achievements by mouse")
     press(KEY_TAB)
     check(arrivals == [-1] and not book.visible, "Closing the journal")
     for i in range(1, 7):
@@ -98,8 +102,12 @@ func run() -> void:
             check(book.get_node("Route/Stops/Tower").disabled, "Tower lock")
             check("균열  1개" in book.get_node("Route/Remaining").text, "Partially cleared area")
             press(KEY_D, true)
+            check(not book.get_node("Route/Track").visible, "Hide route to current district")
+            check(not book.get_node("Route/Stops/Tower/Point").visible, "Hide locked pin")
             await capture("early_route")
             press(KEY_D)
+            check(book.get_node("Route/Track").visible, "Draw route to destination")
+            await capture("transfer")
             press(KEY_E)
             check(arrivals.back() == 2 and not book.visible, "Train to the foundry")
     book.open(false, story, record, "가방을 열어 단서를 확인하자.")
@@ -133,6 +141,9 @@ func run() -> void:
     await capture("route")
     click(book.get_node("Route/Stops/Tower"))
     check(arrivals.back() == 6 and not book.visible, "Travel by pin")
+    book.open(true, story, record, "")
+    click(book.get_node("Route/Stops/Post/Point"))
+    check(arrivals.back() == 0 and not book.visible, "Travel by stop marker")
     book.open(true, story, record, "")
     press(KEY_TAB)
     click(book.get_node("Notes/Case/First"))

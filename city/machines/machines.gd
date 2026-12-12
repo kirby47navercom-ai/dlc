@@ -9,6 +9,9 @@ const Mint := Color(0.48, 0.943, 0.828)
 const Muted := Color(0.64, 0.768, 0.755)
 const Red := Color(1, 0.586, 0.455)
 const Dim := Color(0.52, 0.63, 0.62)
+const INK := Color("163b40")
+const WARNING_INK := Color("a33829")
+const BACKUP_INK := Color("835429")
 const Icons := {
     "쇠판 붙인 모자": preload("res://art/slices/cap.tres"),
     "원본 호외": preload("res://art/city/paper.tres"),
@@ -84,8 +87,14 @@ func _load_row(id: String, initial: int) -> void:
     $Console/Section.text = _row.section
     $Console/Heading.text = _row.heading
     $Console/Question.text = _row.question
-    $Console/Keys.text = _row.controls + "        Esc   돌아가기"
-    _message(_row.clue, Mint)
+    $Console/Success.hide()
+    $Console/Instructions.show()
+    var reverse := _device == "reverse"
+    $Console/Instructions/Adjust.visible = not reverse
+    $Console/Instructions/Adjust/Action.text = _row.adjust
+    $Console/Instructions/Accept/Stroke.text = "X" if reverse else "E"
+    $Console/Instructions/Accept/Action.text = _row.accept
+    _message(_row.clue)
     _redraw(false)
 
 
@@ -100,9 +109,11 @@ func handle_key(event: InputEventKey) -> void:
         if key == KEY_X:
             if not _golden and shield:
                 shield = false
-                _message("게임 v1.0 백업이 도장을 막았어. 한 번 더!", Brass)
+                _message("백업 사용   ·   검열 도장 무효화", BACKUP_INK)
                 sound.emit(&"reveal")
                 _sweep = sweep_duration * 0.28
+                _last_gold = true
+                _process(0.0)
             else:
                 _submit(_golden)
         return
@@ -116,14 +127,14 @@ func handle_key(event: InputEventKey) -> void:
             _submit(_cursor == _row.answer)
 
 
-func _message(text: String, color: Color) -> void:
+func _message(text: String, color := INK) -> void:
     feedback.text = text
     feedback.add_theme_color_override("font_color", color)
 
 
 func _submit(correct: bool) -> void:
     if not correct:
-        _message(_row.correction, Red)
+        _message(_row.correction, WARNING_INK)
         sound.emit(&"error")
         if _device == "scale":
             _redraw(false)
@@ -148,8 +159,9 @@ func _submit(correct: bool) -> void:
         return
     _busy = true
     set_process(false)
-    _message(_row.result, Mint)
-    $Console/Keys.text = "기록 복원"
+    _message(_row.result)
+    $Console/Instructions.hide()
+    $Console/Success.show()
     if _device == "scale":
         $Console/Scale/Pan1/Value.text = "납  8 kg"
         $Console/Scale/Balance.rotation = 0.0
@@ -209,17 +221,19 @@ func _redraw(tween: bool) -> void:
             arrival.text = _row.options[_cursor]
             var delta_minutes := 20 - _cursor * 5
             $Console/Board/Elapsed.text = ("정차 시간     %d분" % delta_minutes if delta_minutes >= 0
-                    else "도착이 출발보다 늦어!")
+                    else "출발 시각 초과")
             arrival.scale.y = 1
             if tween:
                 _next_animation()
                 _animation.tween_property(arrival, "scale:y", 1.0, 0.15).from(0.15)
         "rail":
-            $Console/Rail/RailNo.text = _row.options[_cursor] + " 선로"
+            $Console/Rail.select(_cursor)
             for i in 3:
                 var selected := i == _cursor
                 get_node("Console/Rail/Track%d" % i).default_color = Mint if selected else Color(0.275, 0.38, 0.373)
-                get_node("Console/Rail/Mark%d" % i).add_theme_color_override("font_color", Mint if selected else Muted)
+                var mark: Label = get_node("Console/Rail/Mark%d" % i)
+                mark.text = _row.options[i] + " 선로"
+                mark.add_theme_color_override("font_color", Color("fff8e8") if selected else Muted)
             var stop: Panel = get_node("Console/Rail/Stop%d" % _cursor)
             var y: float = stop.get_rect().get_center().y - $Console/Rail/Train.size.y / 2.0
             var angle := (_cursor - 1) * 0.18
@@ -231,6 +245,7 @@ func _redraw(tween: bool) -> void:
                 $Console/Rail/Train.position.y = y
                 $Console/Rail/Switch.rotation = angle
         "scale":
+            $Console/Scale.select(_cursor)
             var loaded := _row.name == &"load"
             $Console/Scale/Pan0/Value.text = "추  8 kg" if loaded else "왼쪽"
             $Console/Scale/Pan1/Value.text = "오른쪽"
@@ -239,7 +254,6 @@ func _redraw(tween: bool) -> void:
             for i in 3:
                 var weight: Panel = _weights[i]
                 weight.get_node("Mass").text = _row.options[i]
-                weight.modulate = Color.WHITE if i == _cursor else Dim
                 var lift := 7.0 if i == _cursor else 0.0
                 weight.position.y = _weight_y[i] - lift
                 _loops[i].position.y = _loop_y[i] - lift
@@ -269,6 +283,8 @@ func _redraw(tween: bool) -> void:
                 socket.get_node("Name").text = evidence
                 socket.get_node("Item").texture = Icons.get(evidence)
                 socket.get_node("Item").show()
+                if _cursor == i:
+                    $Console/Lens/Pointer.position.x = socket.get_rect().get_center().x - $Console/Lens/Pointer.size.x * 0.5
                 socket.modulate = Color.WHITE if _cursor == i else Dim
                 socket.scale = Vector2.ONE * (1.1 if _cursor == i else 0.9)
             if tween:
@@ -277,6 +293,8 @@ func _redraw(tween: bool) -> void:
         "reverse":
             $Console/Reverse/Seal.rotation = -0.2
             $Console/Reverse/Seal.scale = Vector2.ONE * 0.42
+            for part in ["Window", "Tick-14", "Tick14"]:
+                $Console/Reverse/Axis.get_node(part).scale.x = 1.15 if assisted else 1.0
             _last_gold = true
             _process(0.0)
 
@@ -291,6 +309,6 @@ func _process(delta: float) -> void:
         return
     _last_gold = _golden
     $Console/Reverse/Axis/Flash.visible = _golden
-    $Console/Reverse/Window.text = "X    지금!" if _golden else "기다려…"
+    $Console/Reverse/Window.text = "X    반사" if _golden else "대기"
     $Console/Reverse/Window.add_theme_color_override("font_color", Brass if _golden else Muted)
-    $Console/Reverse/Beat.text = "검열 역전" if _golden else "바늘을 봐!"
+    $Console/Reverse/Beat.text = "금빛 구간" if _golden else ("백업  1회" if shield else "바늘이 중앙에 올 때")

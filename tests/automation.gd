@@ -178,10 +178,15 @@ func sweep() -> void:
     await tap()
     check(s.stamps == after, "no second catch")
     field.field_tick(46)
-    await go(1710,false)
+    # Measure both sides of the 500 px boundary even when the marker moves in the editor.
+    var edge: float = field.routes.get_node("Second").position.x - 500.0
+    await go(edge - 90, false)
     check(field.salvage.catch_left == 0 and s.stamps == after, "outside radius")
-    await go(1900,false)
+    await go(edge + 100, false)
     check(field.salvage.catch_left > 0, "enter radius")
+    # Leave the pocket watch first. A tap there also starts the investigation.
+    await go(edge + 250, false)
+    check(city._nearest() == null and field.salvage.catch_left > 0, "uncontested E input")
     key(KEY_E,true)
     await frames(19)
     key(KEY_E,false)

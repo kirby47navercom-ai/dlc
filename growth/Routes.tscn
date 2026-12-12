@@ -14,7 +14,7 @@ position = Vector2(2830,772)
 position = Vector2(4060,772)
 
 [node name="Archive" type="Marker2D" parent="Area0" ]
-position = Vector2(520,435)
+position = Vector2(396,435)
 
 [node name="Rescue" type="Marker2D" parent="Area0" ]
 position = Vector2(3870,772)
@@ -29,10 +29,10 @@ position = Vector2(1330,772)
 position = Vector2(2810,772)
 
 [node name="Amplifier" type="Marker2D" parent="Area1" ]
-position = Vector2(4750,772)
+position = Vector2(4792,772)
 
 [node name="Archive" type="Marker2D" parent="Area1" ]
-position = Vector2(5340,320)
+position = Vector2(5458,320)
 
 [node name="Rescue" type="Marker2D" parent="Area1" ]
 position = Vector2(3920,772)
@@ -44,13 +44,13 @@ visible = false
 position = Vector2(740,772)
 
 [node name="Second" type="Marker2D" parent="Area2" ]
-position = Vector2(2300,772)
+position = Vector2(2130,772)
 
 [node name="Amplifier" type="Marker2D" parent="Area2" ]
-position = Vector2(2160,389)
+position = Vector2(2275,389)
 
 [node name="Archive" type="Marker2D" parent="Area2" ]
-position = Vector2(5200,389)
+position = Vector2(5310,300)
 
 [node name="Rescue" type="Marker2D" parent="Area2" ]
 position = Vector2(5320,772)
@@ -59,16 +59,16 @@ position = Vector2(5320,772)
 visible = false
 
 [node name="First" type="Marker2D" parent="Area3" ]
-position = Vector2(731,772)
+position = Vector2(697,772)
 
 [node name="Second" type="Marker2D" parent="Area3" ]
-position = Vector2(2360,772)
+position = Vector2(2480,772)
 
 [node name="Amplifier" type="Marker2D" parent="Area3" ]
-position = Vector2(2790,412)
+position = Vector2(2908,412)
 
 [node name="Archive" type="Marker2D" parent="Area3" ]
-position = Vector2(5200,412)
+position = Vector2(5310,300)
 
 [node name="Rescue" type="Marker2D" parent="Area3" ]
 position = Vector2(5310,772)
@@ -80,13 +80,13 @@ visible = false
 position = Vector2(721,772)
 
 [node name="Second" type="Marker2D" parent="Area4" ]
-position = Vector2(2350,772)
+position = Vector2(2315,772)
 
 [node name="Amplifier" type="Marker2D" parent="Area4" ]
-position = Vector2(3310,400)
+position = Vector2(3210,400)
 
 [node name="Archive" type="Marker2D" parent="Area4" ]
-position = Vector2(5200,400)
+position = Vector2(5310,300)
 
 [node name="Rescue" type="Marker2D" parent="Area4" ]
 position = Vector2(5320,772)
@@ -98,13 +98,13 @@ visible = false
 position = Vector2(748,772)
 
 [node name="Second" type="Marker2D" parent="Area5" ]
-position = Vector2(2270,772)
+position = Vector2(2442,772)
 
 [node name="Amplifier" type="Marker2D" parent="Area5" ]
-position = Vector2(3650,387)
+position = Vector2(3750,387)
 
 [node name="Archive" type="Marker2D" parent="Area5" ]
-position = Vector2(4380,387)
+position = Vector2(4298,387)
 
 [node name="Rescue" type="Marker2D" parent="Area5" ]
 position = Vector2(5350,772)
@@ -122,7 +122,7 @@ position = Vector2(2940,772)
 position = Vector2(3930,405)
 
 [node name="Archive" type="Marker2D" parent="Area6" ]
-position = Vector2(5160,405)
+position = Vector2(5068,405)
 
 [node name="Rescue" type="Marker2D" parent="Area6" ]
 position = Vector2(5320,772)
@@ -134,13 +134,13 @@ visible = false
 position = Vector2(740,772)
 
 [node name="Second" type="Marker2D" parent="Area7" ]
-position = Vector2(2320,772)
+position = Vector2(2445,772)
 
 [node name="Amplifier" type="Marker2D" parent="Area7" ]
 position = Vector2(3200,772)
 
 [node name="Archive" type="Marker2D" parent="Area7" ]
-position = Vector2(4330,371)
+position = Vector2(4210,371)
 
 [node name="Rescue" type="Marker2D" parent="Area7" ]
 position = Vector2(5370,772)
@@ -149,10 +149,10 @@ position = Vector2(5370,772)
 position = Vector2(1430,772)
 
 [node name="Mail0" type="Marker2D" parent="." ]
-position = Vector2(4370,772)
+position = Vector2(4152,772)
 
 [node name="Mail1" type="Marker2D" parent="." ]
-position = Vector2(5320,320)
+position = Vector2(5226,320)
 
 [node name="Mail2" type="Marker2D" parent="." ]
-position = Vector2(5850,772)
+position = Vector2(6195,772)

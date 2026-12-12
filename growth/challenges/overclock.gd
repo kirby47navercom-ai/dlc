@@ -21,10 +21,12 @@ const CORAL := Color(1, 0.65, 0.54)
 @export var edge_grace := 0.085
 @export var jump_buffer := 0.12
 
+@export_group("반사 효과")
+@export_range(0.1, 0.6, 0.01) var pulse_duration := 0.32
+
 @onready var _pads := $Pads.get_children()
 @onready var _actor := $Player
 @onready var _bolt := $Bolt
-@onready var _instruction: String = $Modal/Book/Instructions.text
 @onready var _bonus: String = $Modal/Book/Bonus.text
 
 var _running := false
@@ -49,6 +51,7 @@ var _returning := false
 var _ricochet := Vector2.ZERO
 var _notice := 0.0
 var _last_tenth := -1
+var _pulse_age := 0.0
 
 
 func _ready() -> void:
@@ -75,18 +78,25 @@ func begin(stage: int, synergy: bool) -> void:
     _returning = false
     _bolt.hide()
     $Response.hide()
+    $Pulse.hide()
     _place_actor()
     _actor.get_node("Art").transform = Transform2D.IDENTITY
     _actor._play(_actor.get_node("Art/Idle"), &"idle")
     _set_pixel(false)
     _update_goal()
     _countdown()
-    $Status/Rank.text = "%d단계" % (_rank + 1)
+    _show_controls(false)
     $Modal/Book/Tag.text = "태양 편집실     /     오버클럭     /     %d단계" % (_rank + 1)
-    $Modal/Book/Heading.text = "%d초 동안 렌즈에 빛을 %d번 채워!" % [duration, _needed]
-    $Modal/Book/Instructions.text = _instruction
+    $Modal/Book/Heading.text = "%d초 안에 렌즈 %d회 충전" % [duration, _needed]
     $Modal/Book/Bonus.text = _bonus + ("    ·    반사 시간 +15%" if synergy else "")
     $Modal.show()
+
+
+func _show_controls(active: bool) -> void:
+    $Status.visible = active
+    $Mode.visible = active
+    $Pads/P1/Switch.visible = active
+    $Pads/P3/Switch.visible = active
 
 
 func handle_key(code: Key, pressed: bool) -> void:
@@ -99,6 +109,7 @@ func handle_key(code: Key, pressed: bool) -> void:
         if pressed and code in [KEY_E, KEY_SPACE, KEY_ENTER]:
             _running = true
             $Modal.hide()
+            _show_controls(true)
             sound.emit(&"reveal")
         return
     if not pressed:
@@ -113,21 +124,25 @@ func handle_key(code: Key, pressed: bool) -> void:
             if _travel > 0.0 and _travel <= _window:
                 _reflect()
             elif _travel > _window:
-                _flash("아직이야. 금빛으로 바뀌면 X!", CORAL, 0.42)
+                _flash("반사 대기   ·   금빛일 때 X", CORAL, 0.42)
 
 
 func _set_pixel(enabled: bool) -> void:
     _pixel = enabled
     $Sky.material = dot_sky if enabled else null
+    $Mode/Dot.visible = enabled
+    $Mode/Line.visible = not enabled
     $Mode/Phase.text = "도트" if enabled else "선화"
     $Mode/Phase.add_theme_color_override("font_color", MINT if enabled else BRASS)
     for i in _pads.size():
         var pad: Node2D = _pads[i]
         var active := _exists(i)
         pad.get_node("Plank").modulate.a = 1.0 if active else 0.23
-        pad.get_node("Edge").modulate.a = 1.0 if active else 0.28
+        pad.get_node("Edge").modulate.a = 1.0 if active else 0.24
         if pad.has_node("Switch"):
-            pad.get_node("Switch").modulate.a = 1.0 if active else 0.67
+            pad.get_node("Switch").modulate.a = 1.0 if active else 0.81
+            var phase := "도트" if pad.get_meta("surface") == "dot" else "선화"
+            pad.get_node("Switch/Name").text = phase if active else "E"
     if _floor >= 0 and not _exists(_floor):
         _floor = -1
 
@@ -186,7 +201,7 @@ func _move(delta: float) -> void:
                         _safe_pad = i
                     break
         if _actor.position.y > size.y + 100:
-            _miss("발판을 놓쳤어. E로 바꿔 봐!")
+            _miss("추락   ·   E로 발판 전환")
             _place_actor()
     _actor.get_node("Shadow").visible = _floor >= 0
     if _floor < 0:
@@ -224,15 +239,25 @@ func _fly(delta: float) -> void:
             sound.emit(&"reveal")
             $Response.show()
             _bolt.get_node("Flash").show()
-        $Response.position = Vector2(_actor.position.x, maxf(_actor.position.y - 204.0, 144.0))
+        $Response.position = Vector2(_bolt.position.x, maxf(_bolt.position.y - 95.0, 163.0))
+        $Response/Remaining.value = _travel / _window
     if _travel <= 0:
         _bolt.hide()
         $Response.hide()
         _recovery = recovery_seconds[_rank]
-        _miss("도장에 맞았어. 다음 금빛을 노려!")
+        _miss("피격   ·   금빛일 때 X로 반사")
+
+
+func _pulse(origin: Vector2, color: Color) -> void:
+    _pulse_age = 0.0
+    $Pulse.position = origin
+    $Pulse.modulate = color
+    $Pulse.scale = Vector2.ONE * 0.45
+    $Pulse.show()
 
 
 func _reflect() -> void:
+    _pulse(_bolt.position, Color.WHITE)
     _charged = true
     _travel = 0
     _recovery = recovery_seconds[_rank]
@@ -245,6 +270,8 @@ func _reflect() -> void:
 
 
 func _miss(reason: String) -> void:
+    if _actor.position.y < size.y:
+        _pulse(_actor.position - Vector2(0, 92), Color("ea7250"))
     _errors += 1
     sound.emit(&"error")
     _flash(reason, CORAL, 1.15)
@@ -253,6 +280,7 @@ func _miss(reason: String) -> void:
 
 func _flash(line: String, color: Color, seconds: float) -> void:
     _notice = seconds
+    $Target.show()
     $Target/Goal.text = line
     $Target/Goal.add_theme_color_override("font_color", color)
 
@@ -268,11 +296,11 @@ func _update_goal() -> void:
     $Status/Faults.text = "실수  %d" % _errors
     var target := "왼쪽" if _goal == 0 else "오른쪽"
     if _score >= _needed:
-        _flash("목표 달성! 끝까지 도장을 튕겨 내!", MINT, 0.0)
+        _flash("충전 완료   ·   남은 시간 버티기", MINT, 0.0)
     elif _charged:
-        _flash("빛이 모였어! %s 렌즈로 가!" % target, BRASS, 0.0)
+        _flash("%s 렌즈로 빛 운반" % target, BRASS, 0.0)
     else:
-        _flash("금빛이 번쩍일 때 X로 반사해!", Color.WHITE, 0.0)
+        $Target.hide()
 
 
 func _countdown() -> void:
@@ -280,6 +308,7 @@ func _countdown() -> void:
     if _last_tenth == tenth:
         return
     _last_tenth = tenth
+    $Status/Deadline.scale.x = clampf(_time / duration, 0.0, 1.0)
     $Status/Time.text = "%.1f초" % (tenth / 10.0)
     $Status/Time.add_theme_color_override("font_color", CORAL if _time <= 10.0 else Color.WHITE)
 
@@ -293,16 +322,24 @@ func tick(delta: float) -> void:
         completed.emit(_score >= _needed, _errors)
         return
     _countdown()
+    if $Pulse.visible:
+        _pulse_age += delta
+        var progress := minf(_pulse_age / pulse_duration, 1.0)
+        $Pulse.scale = Vector2.ONE * lerpf(0.45, 1.35, 1.0 - pow(1.0 - progress, 2))
+        $Pulse.modulate.a = 1.0 - progress
+        if progress >= 1.0:
+            $Pulse.hide()
     _move(delta)
     _fly(delta)
     if _charged and _floor == _goal and _score < _needed:
+        _pulse(_pads[_goal].position - Vector2(0, 105), MINT)
         _score += 1
         _charged = false
         _goal = _pads.size() - 1 if _goal == 0 else 0
         _update_goal()
         sound.emit(&"success")
         if _score < _needed:
-            _flash("렌즈에 불이 들어왔어!", MINT, 0.8)
+            _flash("렌즈 충전  +1", MINT, 0.8)
     if _notice > 0:
         _notice -= delta
         if _notice <= 0:

@@ -8,35 +8,10 @@
 [ext_resource type="Texture2D" path="res://art/city/solar.tres" id="lens"]
 [ext_resource type="Texture2D" path="res://art/shine.tres" id="shine"]
 
-[sub_resource type="StyleBoxFlat" id="glass"]
-bg_color = Color(0.051,0.267,0.23, 1)
-border_color = Color(0.956, 0.74, 0.386, 1)
-border_width_left = 3
-border_width_right = 3
-border_width_top = 3
-border_width_bottom = 3
-corner_radius_top_left = 128
-corner_radius_top_right = 128
-corner_radius_bottom_right = 128
-corner_radius_bottom_left = 128
-shadow_color = Color(0.004, 0.007, 0.012, 0.35)
-shadow_size = 6
-shadow_offset = Vector2(0, 3)
-
-[sub_resource type="StyleBoxFlat" id="inner"]
-bg_color = Color(0.035,0.12,0.152, 1)
-border_color = Color(0.565,0.39,0.19, 1)
-border_width_left = 1
-border_width_right = 1
-border_width_top = 1
-border_width_bottom = 1
-corner_radius_top_left = 125
-corner_radius_top_right = 125
-corner_radius_bottom_right = 125
-corner_radius_bottom_left = 125
-shadow_color = Color(0.004, 0.007, 0.012, 0.35)
-shadow_size = 0
-shadow_offset = Vector2(0, 0)
+[ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
+[ext_resource type="Texture2D" path="res://city/machines/drafting/dial.svg" id="dial"]
+[ext_resource type="Texture2D" path="res://city/machines/drafting/face.svg" id="face"]
+[ext_resource type="Texture2D" path="res://city/machines/drafting/arrow.svg" id="arrow"]
 
 [node name="Lens" type="Control"]
 offset_left = 0
@@ -45,6 +20,16 @@ offset_right = 1020
 offset_bottom = 320
 mouse_filter = 2
 theme = ExtResource("theme")
+
+[node name="Marks" type="TextureRect" parent="."]
+offset_left = 7
+offset_top = 3
+offset_right = 315
+offset_bottom = 311
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 0
+texture = ExtResource("dial")
 
 [node name="Projection" type="TextureRect" parent="."]
 offset_left = 19
@@ -74,7 +59,7 @@ offset_top = 29
 offset_right = 323
 offset_bottom = 291
 mouse_filter = 2
-color = Color(0.565,0.39,0.19, 1)
+color = Color(0.902, 0.722, 0.396, 0.48)
 
 [node name="Socket0" type="Control" parent="."]
 offset_left = 342
@@ -84,27 +69,21 @@ offset_bottom = 280
 mouse_filter = 2
 pivot_offset = Vector2(107, 117)
 
-[node name="Frame" type="Panel" parent="Socket0"]
+[node name="Frame" type="TextureRect" parent="Socket0"]
 offset_left = 17
 offset_top = 0
 offset_right = 198
 offset_bottom = 181
 mouse_filter = 2
-theme_override_styles/panel = SubResource("glass")
-
-[node name="Inner" type="Panel" parent="Socket0"]
-offset_left = 23
-offset_top = 6
-offset_right = 192
-offset_bottom = 175
-mouse_filter = 2
-theme_override_styles/panel = SubResource("inner")
+expand_mode = 1
+stretch_mode = 0
+texture = ExtResource("face")
 
 [node name="Item" type="TextureRect" parent="Socket0"]
-offset_left = 38
-offset_top = 26
-offset_right = 176
-offset_bottom = 154
+offset_left = 42
+offset_top = 31
+offset_right = 173
+offset_bottom = 175
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
@@ -117,11 +96,12 @@ offset_top = 191
 offset_right = 212
 offset_bottom = 243
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.843, 0.526, 1)
+theme_override_colors/font_color = Color(0.98, 0.925, 0.792, 1)
 theme_override_font_sizes/font_size = 24
 text = "기억 회로"
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_fonts/font = ExtResource("body")
 
 [node name="Socket1" type="Control" parent="."]
 offset_left = 561
@@ -131,27 +111,21 @@ offset_bottom = 280
 mouse_filter = 2
 pivot_offset = Vector2(107, 117)
 
-[node name="Frame" type="Panel" parent="Socket1"]
+[node name="Frame" type="TextureRect" parent="Socket1"]
 offset_left = 17
 offset_top = 0
 offset_right = 198
 offset_bottom = 181
 mouse_filter = 2
-theme_override_styles/panel = SubResource("glass")
-
-[node name="Inner" type="Panel" parent="Socket1"]
-offset_left = 23
-offset_top = 6
-offset_right = 192
-offset_bottom = 175
-mouse_filter = 2
-theme_override_styles/panel = SubResource("inner")
+expand_mode = 1
+stretch_mode = 0
+texture = ExtResource("face")
 
 [node name="Item" type="TextureRect" parent="Socket1"]
-offset_left = 38
-offset_top = 26
-offset_right = 176
-offset_bottom = 154
+offset_left = 42
+offset_top = 31
+offset_right = 173
+offset_bottom = 175
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
@@ -164,11 +138,12 @@ offset_top = 191
 offset_right = 212
 offset_bottom = 243
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.843, 0.526, 1)
+theme_override_colors/font_color = Color(0.98, 0.925, 0.792, 1)
 theme_override_font_sizes/font_size = 24
 text = "쇠판 붙인 모자"
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_fonts/font = ExtResource("body")
 
 [node name="Socket2" type="Control" parent="."]
 offset_left = 780
@@ -178,27 +153,21 @@ offset_bottom = 280
 mouse_filter = 2
 pivot_offset = Vector2(107, 117)
 
-[node name="Frame" type="Panel" parent="Socket2"]
+[node name="Frame" type="TextureRect" parent="Socket2"]
 offset_left = 17
 offset_top = 0
 offset_right = 198
 offset_bottom = 181
 mouse_filter = 2
-theme_override_styles/panel = SubResource("glass")
-
-[node name="Inner" type="Panel" parent="Socket2"]
-offset_left = 23
-offset_top = 6
-offset_right = 192
-offset_bottom = 175
-mouse_filter = 2
-theme_override_styles/panel = SubResource("inner")
+expand_mode = 1
+stretch_mode = 0
+texture = ExtResource("face")
 
 [node name="Item" type="TextureRect" parent="Socket2"]
-offset_left = 38
-offset_top = 26
-offset_right = 176
-offset_bottom = 154
+offset_left = 42
+offset_top = 31
+offset_right = 173
+offset_bottom = 175
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
@@ -211,11 +180,12 @@ offset_top = 191
 offset_right = 212
 offset_bottom = 243
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.843, 0.526, 1)
+theme_override_colors/font_color = Color(0.98, 0.925, 0.792, 1)
 theme_override_font_sizes/font_size = 24
 text = "원본 호외"
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_fonts/font = ExtResource("body")
 
 [node name="Evidence" type="TextureRect" parent="."]
 visible = false
@@ -228,3 +198,15 @@ expand_mode = 1
 stretch_mode = 5
 texture = ExtResource("hat")
 material = ExtResource("trim")
+
+[node name="Pointer" type="TextureRect" parent="."]
+offset_left = 433
+offset_top = 287
+offset_right = 452
+offset_bottom = 314
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 0
+texture = ExtResource("arrow")
+pivot_offset = Vector2(9.5,13.5)
+rotation = -1.570796

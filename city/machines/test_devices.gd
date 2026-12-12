@@ -65,6 +65,10 @@ func _exercise() -> void:
         _press(KEY_E)
         _expect(results == [id + "-"] and not machine.visible, id + " cancel")
         machine.open_device(id)
+        var reverse := id == "reverse"
+        var guide := machine.get_node("Console/Instructions")
+        _expect(guide.visible and guide.get_node("Adjust").visible != reverse, id + " controls")
+        _expect(guide.get_node("Accept/Stroke").text == ("X" if reverse else "E"), id + " confirm key")
         await _capture(id)
         _press(KEY_X if id == "reverse" else KEY_E)
         _expect(cues.back() == &"error" and machine.visible, id + " wrong answer")
@@ -74,13 +78,30 @@ func _exercise() -> void:
         for key: Key in INPUTS[id]:
             _press(key)
             if cues.back() == &"reveal":
+                _expect(guide.get_node("Accept/Action").text == machine.get_node("Programs/load").accept,
+                    "scale second step")
                 await _capture("loaded")
                 _press(KEY_E)
                 _expect(cues.back() == &"error", "second load wrong")
         _expect(cues.back() == &"success", id + " success")
+        _expect(not guide.visible and machine.get_node("Console/Success").visible, id + " result")
         _press(KEY_ESCAPE)
         await create_timer(0.59).timeout
         _expect(results == [id + "-", id + "+"] and not machine.visible, id + " complete")
+    machine.assisted = true
+    machine.shield = true
+    machine.open_device("reverse")
+    _expect(machine.get_node("Console/Reverse/Axis/Window").scale.x > 1.0, "assist expands target")
+    var indicator: Label = machine.get_node("Console/Reverse/Beat")
+    var before := indicator.text
+    _press(KEY_X)
+    _expect(indicator.text != before, "spent backup clears indicator")
+    _expect(not machine.shield and cues.back() == &"reveal", "backup intercepts early stamp")
+    _press(KEY_ESCAPE)
+    machine.assisted = false
+    machine.open_device("reverse")
+    _expect(is_equal_approx(machine.get_node("Console/Reverse/Axis/Window").scale.x, 1.0), "reset target")
+    _press(KEY_ESCAPE)
     machine.open_device("board", 2)
     _press(KEY_ENTER)
     await create_timer(0.59).timeout

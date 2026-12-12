@@ -56,13 +56,12 @@ func _start() -> void:
     growth.active = false
     growth.hide()
     growth.get_node("Visuals").bind(self,null,-1)
-    growth.get_node("Overlay/Tip").hide()
     growth.get_node("Prototype").bind(self,null,-1)
     $Epilogue.hide()
     world.reset_position(0)
     world.apply_stage()
     _say(text.opening, text.controls)
-    hud.hint("제1화     공중에 뜬 배달 모자       /       3번 운송구", 3.3)
+    hud.chapter(1, "공중에 뜬 배달 모자", "3번 운송구")
 
 
 func _set_mode(next: Mode) -> void:
@@ -72,14 +71,12 @@ func _set_mode(next: Mode) -> void:
     hero.can_move = mode == Mode.FIELD
     hero.examining = mode in [Mode.RING, Mode.BAG]
     hud.clear()
-    if is_instance_valid(growth):
-        growth.get_node("Overlay/Tip").hide()
 
 
 func _field(tip := "") -> void:
     _set_mode(Mode.FIELD)
     if not tip.is_empty():
-        hud.hint(tip, 3.8)
+        hud.hint(tip, 3.8, tip != text.hints[6])
 
 
 func _say(words: String, next_tip := "") -> void:
@@ -93,19 +90,19 @@ func _menu(which: Mode) -> void:
     if which == Mode.END:
         if FileAccess.file_exists(book.save_path + ".city") or FileAccess.file_exists(book.save_path + ".city.bak"):
             hud.panel("전차 노선도     /     이어하기", "도시 탐사 기록",
-                "마지막으로 조사한 구역에서 이어갈 수 있어.\nTab으로 수첩을 펼치면 다음 실마리가 보여.",
+                "마지막 방문 구역에서 조사를 재개합니다.\nTab   사건 수첩에서 다음 목표 확인",
                 "E   이어하기          R   처음부터", COMPANION)
             return
         hud.panel("제1화     /     사건 해결", "공중에 뜬 배달 모자",
-            "사라진 배달부의 위장 실종극을 밝혀냈어.\n그런데 열차엔 왜 같은 검열인이 찍혀 있었을까?",
+            "위장 실종 사건 종결\n다음 단서   ·   화물 열차의 검열인",
             "E   중앙역으로          R   다시 시작", KEY)
     elif which == Mode.CONFIRM:
-        hud.panel("제1화     /     다시 시작", "처음부터 조사할까?",
-            "모든 구역의 수집품과 복원 기록이 지워져.\n다시 시작하려면 R을 한 번 더 눌러 줘.",
+        hud.panel("제1화     /     다시 시작", "조사 기록 초기화",
+            "모든 구역의 수집품과 복원 기록을 삭제합니다.\n이 작업은 되돌릴 수 없습니다.",
             "R   처음부터          Esc   돌아가기", COMPANION)
     else:
         hud.panel("기송관 우체국     /     제1화", "공중에 뜬 배달 모자",
-            "마지막 조사 지점에서 이어갈 수 있어.\n증기 우표 %d장    ·    게임 경험치 %d" % [book.stamps, book.xp],
+            "게임 Lv. %d    ·    경험치 %d\n증기 우표 %d장" % [book.growth.rank(), book.xp, book.stamps],
             "E   이어하기          R   처음부터", COMPANION)
 
 
@@ -121,7 +118,7 @@ func _input(event: InputEvent) -> void:
             _holding = 0.0
             if _site == Site.TUBE:
                 world.spin()
-            hud.hint("E를 꾹 눌러 단서 고리를 열어 봐.")
+            hud.hold_progress(0)
         return
     if not event.is_pressed():
         return
@@ -184,7 +181,7 @@ func _input(event: InputEvent) -> void:
                     _bag()
                 else:
                     if book.growth.rank() >= 2:
-                        hud.hint("가방도 잠겼어. " + _hint())
+                        hud.hint("단서 가방 미복원    ·    " + _hint())
             elif e:
                 _inspect()
             elif cancel and (book.stage == Stage.NORMAL or book.growth.rank() >= 2):
@@ -195,9 +192,9 @@ func _input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
     if mode != Mode.FIELD:
         return
-    _idle += delta
+    _idle = _idle + delta if absf(hero.velocity.x) < 1 else 0.0
     if _idle >= hint_delay:
-        hud.hint(_hint(), 4)
+        hud.hint(_hint(), 4, true)
         _idle = 0
     _field_prompt(delta)
     growth.field_tick(delta)
@@ -215,35 +212,42 @@ func _field_prompt(delta: float) -> void:
                 choice = 0
                 _ring()
                 return
-    if not spot or (book.stage == Stage.CENSORED and not book.found(3)):
+    if not spot:
         hud.prompt.hide()
         return
     var anchor := spot.get_global_transform_with_canvas().origin - Vector2(0, spot.prompt_height)
     if spot == $World/Spots/Awning:
         anchor.x = hero.get_global_transform_with_canvas().origin.x + 237
-    if book.stage != Stage.NORMAL and not book.growth.has("UI_GUIDE") and spot.name != &"Bench":
-        hud.prompt.hide()
-        return
     hud.nearby(_prompt(spot.name), anchor)
+    hud.hold_progress(_holding / hold_time)
 
 
 func _prompt(id: StringName) -> String:
+    if book.stage == Stage.NORMAL:
+        if id == &"Crate":
+            return "Space   뛰어넘기"
+        return "E   우편 캡슐 조사" if id == &"Capsule" else ""
+    if id == &"Bench" and book.found(3):
+        return "E   검수 작업대"
     if book.stage == Stage.TRACE and PROOF_SITES.has(id):
-        if book.solved & PROOF_SITES[id]:
-            return "대조 완료"
-        return "E   길게 눌러 대조"
-    match id:
-        &"Crate": return "Space   뛰어넘기" if book.stage == Stage.NORMAL else "Space   상자 밟기"
-        &"Awning": return "" if book.found(Clue.INVOICE) else "E   송장 조사"
-        &"Hat": return "E   배달 모자"
-        &"Capsule": return "E   우편 캡슐"
-        &"Drain":
-            if book.stage == Stage.MOBILITY and not book.found(Clue.TRACK):
-                return "E   틈 살피기" if hero.crouched else "S   앉기"
-            return "E   배수구"
-        &"Lever": return "E   압력 레버"
-        &"Bench": return "E   검수 작업대"
-        &"Gate": return "E   열쇠 쓰기" if book.stage == Stage.RELEASED else "E   철문"
+        return "" if book.solved & PROOF_SITES[id] else "E   길게 눌러 대조"
+    if book.stage == Stage.CENSORED:
+        if id == &"Crate" and not book.found(Clue.PLATE):
+            return "E   조사"
+        if id == &"Hat" and not book.found(Clue.STRAP):
+            return "E   조사"
+    if book.stage == Stage.MOBILITY:
+        if not book.found(Clue.INVOICE):
+            if id == &"Crate":
+                return "Space   차양 오르기"
+            if id == &"Awning":
+                return "E   송장 조사"
+        if id == &"Drain" and not book.found(Clue.TRACK):
+            return "E   틈 살피기" if hero.crouched else "S   앉기"
+    if id == &"Lever" and book.stage == Stage.TRACE and book.solved == 7:
+        return "E   압력 레버"
+    if id == &"Gate" and book.stage == Stage.RELEASED:
+        return "E   열쇠 쓰기"
     return ""
 
 
@@ -320,7 +324,7 @@ func _censor() -> void:
     world.apply_stage()
     _save()
     await get_tree().create_timer(0.76).timeout
-    _say(text.censored, "A / D   걷기          E   건드리기")
+    _say(text.censored, "A / D   걷기          E   조사")
 
 
 func _gain(clue: int, line: String) -> void:
@@ -383,9 +387,9 @@ func _bag() -> void:
     var body: String = text.notes[choice]
     if choice == 2 and not book.found(Clue.READ):
         # A prepaid lens can expose the bag before the second field clue is found.
-        body = "검열 자국 아래 글씨가 보이기 시작했어.\n송장을 펴서 화물 기록을 확인해 보자." if _can_read_invoice() else _hint()
+        body = "검열인 아래에 화물 기록이 남아 있습니다." if _can_read_invoice() else _hint()
     if not book.found(1 << choice):
-        hud.panel("단서 가방", "빈 기록", "아직 발견하지 못했어.", "A / D   넘기기      B   업적      Tab   닫기", COMPANION)
+        hud.panel("단서 가방     /     %d  ·  4" % (choice + 1), "미발견", "아직 수집하지 않은 단서", "A / D   넘기기      B   업적      Tab   닫기", COMPANION)
         return
     hud.panel("단서 가방     /     %d  ·  4            우표 %d장    게임 경험치 %d" % [choice + 1, book.stamps, book.xp],
         text.names[choice], body, "A / D   넘기기         " + ("E   송장 판독         " if _can_read_invoice() else "") + "Tab   닫기",
@@ -463,15 +467,15 @@ func _ending() -> void:
 
 func _hint() -> String:
     if growth.near_offer():
-        return "여기서 E로 첫 복원   ·   우표 %d장으로 뭘 먼저 되찾을까?" % book.stamps
+        return "E   부엉이 작업대    ·    우표 %d장" % book.stamps
     var index := 0
     if book.can_repair():
         var id: String = next_feature()
         if not id:
-            return "Tab으로 단서 가방을 열어 보자."
+            return "Tab   단서 가방"
         if book.stamps < book.growth.entry(id).cost:
-            return "바닥에 떠 있는 균열을 E로 모아 봐. 검수 작업대에서 " + book.growth.entry(id).title + " 가능해."
-        return "오른쪽 작업대에서 E   ·   뭘 먼저 복원할까? 다음 조사에 필요한 기능은 「" + book.growth.entry(id).title + "」"
+            return "E   균열 수거    ·    %s까지 우표 %d장" % [book.growth.entry(id).title, book.growth.entry(id).cost - book.stamps]
+        return "오른쪽 검수 작업대    ·    다음 조사에 필요한 기능   " + book.growth.entry(id).title
     elif book.stage == Stage.CENSORED:
         index = 2 if book.found(Clue.PLATE) else 1
     elif book.stage == Stage.MOBILITY:
@@ -479,7 +483,13 @@ func _hint() -> String:
     elif book.stage == Stage.DETAIL:
         index = 6
     elif book.stage == Stage.TRACE:
-        index = 8 if book.solved == 7 else 7
+        if book.solved != 7:
+            var remaining := PackedStringArray()
+            for site in [Site.HAT, Site.TUBE, Site.DRAIN]:
+                if not (book.solved & site):
+                    remaining.append({Site.HAT:"모자", Site.TUBE:"캡슐", Site.DRAIN:"배수구"}[site])
+            return "대조  %d / 3     ·     %s     ·     E 길게" % [3 - remaining.size(), "  /  ".join(remaining)]
+        index = 8
     elif book.stage >= Stage.RELEASED:
         index = 9
     return text.hints[index]

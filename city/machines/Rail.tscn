@@ -1,39 +1,35 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://city/machines/select_plates.gd" id="plates"]
 [ext_resource type="Theme" path="res://interface/lettering.tres" id="theme"]
 [ext_resource type="Material" path="res://art/cutout.tres" id="trim"]
 [ext_resource type="Texture2D" path="res://art/slices/lever.tres" id="lever"]
 [ext_resource type="Texture2D" path="res://art/train.png" id="train"]
 
-[sub_resource type="StyleBoxFlat" id="station"]
-bg_color = Color(0.02,0.063,0.08, 1)
-border_color = Color(0.956, 0.74, 0.386, 1)
-border_width_left = 2
-border_width_right = 2
-border_width_top = 2
-border_width_bottom = 2
-corner_radius_top_left = 9
-corner_radius_top_right = 9
-corner_radius_bottom_right = 9
-corner_radius_bottom_left = 9
-shadow_color = Color(0.004, 0.007, 0.012, 0.35)
-shadow_size = 0
-shadow_offset = Vector2(0, 0)
+[ext_resource type="Font" path="res://interface/press/title.tres" id="title"]
+[ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
+[ext_resource type="Texture2D" path="res://city/machines/drafting/dial.svg" id="dial"]
+[ext_resource type="Texture2D" path="res://city/machines/drafting/rails.svg" id="rails"]
+[ext_resource type="Texture2D" path="res://city/machines/drafting/plate.svg" id="plate"]
+[ext_resource type="Texture2D" path="res://city/machines/drafting/focus.svg" id="focus"]
+
+[sub_resource type="StyleBoxTexture" id="station"]
+texture = ExtResource("plate")
+
+[sub_resource type="StyleBoxTexture" id="chosen"]
+texture = ExtResource("focus")
 
 [sub_resource type="StyleBoxFlat" id="relay"]
-bg_color = Color(1, 0.843, 0.526, 1)
-border_color = Color(0.565,0.39,0.19, 1)
+bg_color = Color(0.902, 0.722, 0.396, 1)
+border_color = Color(0.545, 0.353, 0.184, 1)
 border_width_left = 3
-border_width_right = 3
 border_width_top = 3
+border_width_right = 3
 border_width_bottom = 3
-corner_radius_top_left = 24
-corner_radius_top_right = 24
-corner_radius_bottom_right = 24
-corner_radius_bottom_left = 24
-shadow_color = Color(0.004, 0.007, 0.012, 0.35)
-shadow_size = 0
-shadow_offset = Vector2(0, 0)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_left = 20
+corner_radius_bottom_right = 20
 
 [node name="Rail" type="Control"]
 offset_left = 0
@@ -42,12 +38,36 @@ offset_right = 1020
 offset_bottom = 320
 mouse_filter = 2
 theme = ExtResource("theme")
+script = ExtResource("plates")
+idle = SubResource("station")
+current = SubResource("chosen")
+paths = Array[NodePath]([NodePath("Stop0"), NodePath("Stop1"), NodePath("Stop2")])
+
+[node name="Marks" type="TextureRect" parent="."]
+offset_left = 11
+offset_top = 3
+offset_right = 269
+offset_bottom = 261
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 0
+texture = ExtResource("dial")
+
+[node name="Sleepers" type="TextureRect" parent="."]
+offset_left = 0
+offset_top = 0
+offset_right = 1020
+offset_bottom = 320
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 0
+texture = ExtResource("rails")
 
 [node name="Switch" type="TextureRect" parent="."]
-offset_left = 47
-offset_top = 39
-offset_right = 230
-offset_bottom = 236
+offset_left = 38
+offset_top = 25
+offset_right = 235
+offset_bottom = 237
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
@@ -61,11 +81,12 @@ offset_top = 242
 offset_right = 264
 offset_bottom = 298
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.843, 0.526, 1)
-theme_override_font_sizes/font_size = 31
-text = "1번 선로"
+theme_override_colors/font_color = Color(0.98, 0.925, 0.792, 1)
+theme_override_font_sizes/font_size = 23
+text = "분기 레버"
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_fonts/font = ExtResource("title")
 
 [node name="Spine" type="ColorRect" parent="."]
 offset_left = 265
@@ -73,11 +94,11 @@ offset_top = 29
 offset_right = 267
 offset_bottom = 291
 mouse_filter = 2
-color = Color(0.565,0.39,0.19, 1)
+color = Color(0.902, 0.722, 0.396, 0.48)
 
 [node name="Source" type="Line2D" parent="."]
 points = PackedVector2Array(300, 161, 490, 161)
-width = 11
+width = 6
 default_color = Color(0.956, 0.74, 0.386, 1)
 antialiased = true
 begin_cap_mode = 2
@@ -85,7 +106,7 @@ end_cap_mode = 2
 
 [node name="Track0" type="Line2D" parent="."]
 points = PackedVector2Array(489, 161, 570, 52, 785, 52)
-width = 11
+width = 6
 default_color = Color(0.48, 0.943, 0.828, 1)
 antialiased = true
 begin_cap_mode = 2
@@ -105,15 +126,16 @@ offset_top = 18
 offset_right = 967
 offset_bottom = 86
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.48, 0.943, 0.828, 1)
+theme_override_colors/font_color = Color(0.98, 0.925, 0.792, 1)
 theme_override_font_sizes/font_size = 25
 text = "1번 선로"
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_fonts/font = ExtResource("body")
 
 [node name="Track1" type="Line2D" parent="."]
 points = PackedVector2Array(489, 161, 570, 160, 785, 160)
-width = 11
+width = 6
 default_color = Color(0.275,0.38,0.373, 1)
 antialiased = true
 begin_cap_mode = 2
@@ -133,15 +155,16 @@ offset_top = 126
 offset_right = 967
 offset_bottom = 194
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.64,0.768,0.755, 1)
+theme_override_colors/font_color = Color(0.98, 0.925, 0.792, 1)
 theme_override_font_sizes/font_size = 25
 text = "2번 선로"
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_fonts/font = ExtResource("body")
 
 [node name="Track2" type="Line2D" parent="."]
 points = PackedVector2Array(489, 161, 570, 268, 785, 268)
-width = 11
+width = 6
 default_color = Color(0.275,0.38,0.373, 1)
 antialiased = true
 begin_cap_mode = 2
@@ -161,11 +184,12 @@ offset_top = 234
 offset_right = 967
 offset_bottom = 302
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.64,0.768,0.755, 1)
+theme_override_colors/font_color = Color(0.98, 0.925, 0.792, 1)
 theme_override_font_sizes/font_size = 25
 text = "3번 선로"
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_fonts/font = ExtResource("body")
 
 [node name="Hinge" type="Panel" parent="."]
 offset_left = 469

@@ -7,35 +7,26 @@
 
 [ext_resource type="PackedScene" path="res://interface/seal.tscn" id="seal"]
 
-[sub_resource type="StyleBoxFlat" id="Hub"]
-bg_color = Color(1, 0.843, 0.526, 1)
-border_color = Color(0.43,0.218,0.094, 1)
-border_width_left = 3
-border_width_right = 3
-border_width_top = 3
-border_width_bottom = 3
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-shadow_color = Color(0.004, 0.007, 0.012, 0.35)
-shadow_size = 0
-shadow_offset = Vector2(0, 0)
+[ext_resource type="Font" path="res://interface/press/title.tres" id="title"]
+[ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
+[ext_resource type="Texture2D" path="res://city/machines/drafting/dial.svg" id="dial"]
+[ext_resource type="Texture2D" path="res://city/machines/drafting/plate.svg" id="plate"]
+[ext_resource type="Texture2D" path="res://city/machines/drafting/sweep.svg" id="sweep"]
 
-[sub_resource type="StyleBoxFlat" id="Type"]
-bg_color = Color(0.035,0.12,0.152, 1)
-border_color = Color(0.565,0.39,0.19, 1)
-border_width_left = 2
-border_width_right = 2
-border_width_top = 2
-border_width_bottom = 2
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-shadow_color = Color(0.004, 0.007, 0.012, 0.35)
-shadow_size = 0
-shadow_offset = Vector2(0, 0)
+[sub_resource type="StyleBoxFlat" id="Hub"]
+bg_color = Color(0.902, 0.722, 0.396, 1)
+border_color = Color(0.514, 0.38, 0.251, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+corner_radius_top_left = 11
+corner_radius_top_right = 11
+corner_radius_bottom_left = 11
+corner_radius_bottom_right = 11
+
+[sub_resource type="StyleBoxTexture" id="Type"]
+texture = ExtResource("plate")
 
 [node name="Reverse" type="Control"]
 offset_left = 0
@@ -44,6 +35,26 @@ offset_right = 1020
 offset_bottom = 320
 mouse_filter = 2
 theme = ExtResource("theme")
+
+[node name="Marks" type="TextureRect" parent="."]
+offset_left = 34
+offset_top = 15
+offset_right = 297
+offset_bottom = 278
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 0
+texture = ExtResource("dial")
+
+[node name="Gauge" type="TextureRect" parent="."]
+offset_left = 322
+offset_top = 0
+offset_right = 932
+offset_bottom = 300
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 0
+texture = ExtResource("sweep")
 
 [node name="Axis" type="Node2D" parent="."]
 position = Vector2(627, 277)
@@ -62,7 +73,7 @@ material = ExtResource("trim")
 [node name="Track" type="Line2D" parent="Axis"]
 points = PackedVector2Array(-231, -75, -228, -84, -225, -93, -221, -102, -217, -110, -212, -119, -207, -127, -202, -135, -197, -143, -191, -150, -185, -158, -178, -165, -172, -172, -165, -178, -158, -185, -150, -191, -143, -197, -135, -202, -127, -207, -119, -212, -110, -217, -102, -221, -93, -225, -84, -228, -75, -231, -66, -234, -57, -236, -47, -238, -38, -240, -29, -241, -19, -242, -10, -243, 0, -243, 10, -243, 19, -242, 29, -241, 38, -240, 47, -238, 57, -236, 66, -234, 75, -231, 84, -228, 93, -225, 102, -221, 110, -217, 119, -212, 127, -207, 135, -202, 143, -197, 150, -191, 158, -185, 165, -178, 172, -172, 178, -165, 185, -158, 191, -150, 197, -143, 202, -135, 207, -127, 212, -119, 217, -110, 221, -102, 225, -93, 228, -84, 231, -75)
 width = 18
-default_color = Color(0.12,0.26,0.29, 1)
+default_color = Color(0.325, 0.439, 0.455, 1)
 antialiased = true
 begin_cap_mode = 2
 end_cap_mode = 2
@@ -72,8 +83,8 @@ points = PackedVector2Array(-60, -235, -54, -237, -48, -238, -42, -239, -35, -24
 width = 22
 default_color = Color(0.956, 0.74, 0.386, 1)
 antialiased = true
-begin_cap_mode = 2
-end_cap_mode = 2
+begin_cap_mode = 0
+end_cap_mode = 0
 
 [node name="Tick-72" type="Line2D" parent="Axis"]
 points = PackedVector2Array(-218, -71, -245, -80)
@@ -169,7 +180,7 @@ rotation = -1.256637
 
 [node name="Pointer" type="Polygon2D" parent="Axis/Needle"]
 polygon = PackedVector2Array(-4, 12, -5, -205, -11, -212, 0, -247, 11, -212, 5, -205, 4, 12)
-color = Color(0.74, 0.208, 0.147, 1)
+color = Color(0.925, 0.341, 0.216, 1)
 antialiased = true
 
 [node name="Hub" type="Panel" parent="Axis"]
@@ -205,11 +216,12 @@ offset_top = 113
 offset_right = 292
 offset_bottom = 179
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.64,0.768,0.755, 1)
-theme_override_font_sizes/font_size = 34
-text = "기다려…"
+theme_override_colors/font_color = Color(0.98, 0.925, 0.792, 1)
+theme_override_font_sizes/font_size = 32
+text = "대기"
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_fonts/font = ExtResource("title")
 
 [node name="Beat" type="Label" parent="."]
 offset_left = 22
@@ -217,11 +229,12 @@ offset_top = 201
 offset_right = 310
 offset_bottom = 258
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.843, 0.526, 1)
-theme_override_font_sizes/font_size = 23
-text = "바늘을 봐!"
+theme_override_colors/font_color = Color(1, 0.831, 0.518, 1)
+theme_override_font_sizes/font_size = 21
+text = "반사 지점 통과 전"
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_fonts/font = ExtResource("body")
 
 [node name="Seal" parent="." instance=ExtResource("seal")]
 offset_left = 712.0

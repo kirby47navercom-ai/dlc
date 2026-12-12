@@ -36,6 +36,9 @@
 [ext_resource type="Texture2D" path="res://art/slices/print.tres" id="print"]
 [ext_resource type="Texture2D" path="res://art/slices/key.tres" id="key"]
 
+[ext_resource type="PackedScene" path="res://scenes/effects/updraft.tscn" id="Updraft"]
+[ext_resource type="PackedScene" path="res://city/streets/pier.tscn" id="Pier"]
+
 [sub_resource type="WorldBoundaryShape2D" id="floor"]
 
 [sub_resource type="WorldBoundaryShape2D" id="left"]
@@ -104,16 +107,28 @@ texture = ExtResource("deck")
 centered = false
 
 [node name="PostOffice" type="Sprite2D" parent="World"]
-position = Vector2(255, 285)
-scale = Vector2(1.39, 1.39)
+position = Vector2(313, 377)
+scale = Vector2(1.115, 1.115)
 material = ExtResource("Cut")
 texture = ExtResource("office")
 
 [node name="PneumaticTube" type="Sprite2D" parent="World"]
-position = Vector2(2020, 348)
-scale = Vector2(1.19, 1.18)
+position = Vector2(2020, 375)
+scale = Vector2(1.16, 1.16)
 material = ExtResource("Cut")
 texture = ExtResource("pipe")
+
+[node name="WestFoot" type="Sprite2D" parent="World/PneumaticTube"]
+show_behind_parent = true
+position = Vector2(-228, 305)
+scale = Vector2(1.32, 0.17)
+texture = ExtResource("shadow")
+
+[node name="EastFoot" type="Sprite2D" parent="World/PneumaticTube"]
+show_behind_parent = true
+position = Vector2(239, 305)
+scale = Vector2(1.32, 0.17)
+texture = ExtResource("shadow")
 
 [node name="Street" type="StaticBody2D" parent="World"]
 
@@ -137,6 +152,11 @@ position = Vector2(532, 435)
 script = ExtResource("Marker")
 reach = 166.0
 prompt_height = 137.0
+
+[node name="Pier" parent="World/Spots/Awning" instance=ExtResource("Pier")]
+z_index = 0
+position = Vector2(166, 38)
+scale = Vector2(0.505, 0.777)
 
 [node name="Canopy" type="Sprite2D" parent="World/Spots/Awning"]
 position = Vector2(0, 89)
@@ -195,6 +215,9 @@ position = Vector2(0, -21)
 scale = Vector2(0.88, 0.23)
 texture = ExtResource("shadow")
 
+[node name="Updraft" parent="World/Spots/Hat" instance=ExtResource("Updraft")]
+position = Vector2(0, -20)
+
 [node name="Floating" type="Sprite2D" parent="World/Spots/Hat"]
 position = Vector2(0, -379)
 scale = Vector2(0.44, 0.44)
@@ -228,6 +251,9 @@ position = Vector2(0, -20)
 scale = Vector2(1.21, 0.23)
 texture = ExtResource("shadow")
 
+[node name="Updraft" parent="World/Spots/Capsule" instance=ExtResource("Updraft")]
+position = Vector2(0, -20)
+
 [node name="Floating" type="Sprite2D" parent="World/Spots/Capsule"]
 position = Vector2(0, -393)
 scale = Vector2(0.61, 0.61)
@@ -249,7 +275,7 @@ reach = 166.0
 prompt_height = 332.0
 
 [node name="Cover" type="Sprite2D" parent="World/Spots/Drain"]
-position = Vector2(0, -6)
+position = Vector2(0, -12)
 scale = Vector2(0.63, 0.44)
 material = ExtResource("Cut")
 texture = ExtResource("drain")
@@ -291,7 +317,7 @@ scale = Vector2(2.68, 0.23)
 texture = ExtResource("shadow")
 
 [node name="Press" type="Sprite2D" parent="World/Spots/Bench"]
-position = Vector2(0, -199)
+position = Vector2(0, -186)
 scale = Vector2(0.66, 0.66)
 material = ExtResource("Cut")
 texture = ExtResource("desk")
@@ -303,7 +329,7 @@ reach = 213.0
 prompt_height = 362.0
 
 [node name="Left" type="Sprite2D" parent="World/Spots/Gate"]
-position = Vector2(-162, -367)
+position = Vector2(-162, -337)
 scale = Vector2(1.045, 1.045)
 material = ExtResource("Cut")
 texture = ExtResource("arch")
@@ -311,14 +337,26 @@ region_enabled = true
 region_rect = Rect2(632, 632, 310, 617)
 region_filter_clip_enabled = true
 
+[node name="Contact" type="Sprite2D" parent="World/Spots/Gate/Left"]
+show_behind_parent = true
+position = Vector2(-97, 287)
+scale = Vector2(1.29, 0.135)
+texture = ExtResource("shadow")
+
 [node name="Right" type="Sprite2D" parent="World/Spots/Gate"]
-position = Vector2(162, -367)
+position = Vector2(162, -337)
 scale = Vector2(1.045, 1.045)
 material = ExtResource("Cut")
 texture = ExtResource("arch")
 region_enabled = true
 region_rect = Rect2(942, 632, 312, 617)
 region_filter_clip_enabled = true
+
+[node name="Contact" type="Sprite2D" parent="World/Spots/Gate/Right"]
+show_behind_parent = true
+position = Vector2(97, 287)
+scale = Vector2(1.29, 0.135)
+texture = ExtResource("shadow")
 
 [node name="Pickups" type="Node2D" parent="World"]
 position = Vector2(0, 0)

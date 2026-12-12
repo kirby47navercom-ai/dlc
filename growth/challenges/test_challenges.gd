@@ -68,10 +68,13 @@ func inspect_cases() -> void:
         expect((report._excluded >= 0) == (i % 2 == 0), "wrong hint synergy")
         tap(KEY_E)
         expect(report._errors == 0, "short press ignored")
+        expect(not report.get_node("Footer/Duration").visible, "release clears hold meter")
         var wrong := 0
         while wrong == report._answer or wrong == report._excluded:
             wrong += 1
         choose(wrong)
+        expect(report.get_node("Footer/Duration").visible and report.get_node("Ring/Pointer").visible,
+            "held key activates selector")
         if i == 0:
             await capture("choose")
         key(KEY_E, false)
@@ -82,6 +85,8 @@ func inspect_cases() -> void:
         choose(report._answer)
         key(KEY_E, false)
         expect(report.get_node("Explanation/Reason").text == question[6], "explanation")
+        expect(not report.get_node("Footer/Turn").visible and not report.get_node("Ring").visible,
+            "solved reports hide selection controls")
         if i == 5:
             await capture("confirmed")
         tap(KEY_E)
@@ -97,9 +102,14 @@ func round_trip(stage: int) -> void:
     layer.start_overclock(stage, stage == 5)
     expect(clock._window > clock.gold_seconds[stage - 1] if stage == 5
             else is_equal_approx(clock._window, clock.gold_seconds[stage - 1]), "timing synergy")
+    expect(clock.get_node("Modal").visible and not clock.get_node("Status").visible
+        and not clock.get_node("Mode").visible and not clock.get_node("Target").visible,
+        "briefing has no active controls")
     if stage == 5:
         await capture("opening")
     tap(KEY_E)
+    expect(clock.get_node("Status").visible and clock.get_node("Mode").visible
+        and not clock.get_node("Modal").visible, "launch restores HUD")
     var moving: Key = KEY_NONE
     var target: int = 0
     var last_score := 0
@@ -112,7 +122,14 @@ func round_trip(stage: int) -> void:
             if f == 115:
                 await capture("parry")
         if clock._travel > 0 and clock._travel < clock._window * 0.75:
+            var time_left: float = clock.get_node("Response/Remaining").value
+            expect(clock.get_node("Response").visible and time_left > 0.0 and time_left < 0.751,
+                "parry meter follows remaining window")
             tap(KEY_X)
+            expect(not clock.get_node("Response").visible and clock.get_node("Pulse").visible,
+                "reflection replaces prompt with burst")
+            if stage == 5 and last_score == 0:
+                await capture("reflected")
         var actor: CharacterBody2D = clock.get_node("Player")
         if moving != KEY_NONE and absf(actor.position.x - clock._pads[target].position.x) < 7:
             key(moving, false)
@@ -128,6 +145,8 @@ func round_trip(stage: int) -> void:
         advance(1)
         if clock._score > last_score:
             last_score = clock._score
+            if stage == 5 and last_score == 1:
+                await capture("delivered")
         if f < 3599 and not layer.visible:
             expect(false, "finished too soon")
             return

@@ -3,9 +3,11 @@ extends CanvasLayer
 ## 삽화는 우체국부터 각 사건의 단서 A와 B 순으로 넣는다.
 
 signal closed(destination: int)
+signal badges_requested()
 signal sound(id: StringName)
 
 @export var illustrations: Array[Texture2D]
+@export var scenery: Array[Texture2D]
 @export var cutout: Material
 @export var ink: Material
 @export var terms: PackedStringArray
@@ -35,10 +37,14 @@ func _ready() -> void:
     for i in _pins.size():
         _pins[i].pressed.connect(_depart.bind(i))
         _pins[i].mouse_entered.connect(_hover.bind(i))
+        var point: TextureButton = _pins[i].get_node("Point")
+        point.pressed.connect(_depart.bind(i))
+        point.mouse_entered.connect(_hover.bind(i))
     for i in _slots.size():
         _slots[i].pressed.connect(_choose.bind(i))
     $Notes/Case/Prev.pressed.connect(_turn.bind(-1))
     $Notes/Case/Next.pressed.connect(_turn.bind(1))
+    $Notes/Record/ToBadges.pressed.connect(badges_requested.emit)
     $Notes/Fold.pressed.connect(_close)
     $Route/Fold.pressed.connect(_close)
     $Notes/ToRoute.pressed.connect(_switch.bind(true))
@@ -126,16 +132,19 @@ func _hover(index: int) -> void:
 func _route() -> void:
     for i in _pins.size():
         var pin: Button = _pins[i]
-        pin.text = _story.get_child(i).region
         pin.disabled = i > _last
+        pin.text = ("    " if pin.disabled else "") + _story.get_child(i).region
+        pin.get_node("Lock").visible = pin.disabled
+        pin.get_node("Rim").visible = not pin.disabled
         pin.mouse_default_cursor_shape = Control.CURSOR_ARROW if pin.disabled else Control.CURSOR_POINTING_HAND
         pin.set_pressed_no_signal(i == _at)
-        pin.get_node("Point").modulate = Color("98948d") if pin.disabled else Color.WHITE
+        pin.get_node("Point").visible = not pin.disabled
     var on_site: bool = _at == _record.zone
     $Route/Origin.text = "현재 위치" if on_site else "출발  ·  " + _story.get_child(_record.zone).region
     $Route/Target.text = _story.get_child(_at).region
     $Route/Depart.text = "E   지도 접기" if on_site else "E   전차 타기"
-    $Route/Limited.visible = _last < 6
+    $Route/Limited.text = "운행 중   %d / %d" % [_last + 1, _pins.size()]
+    _plot_route(on_site)
     var area: Dictionary = _state.archive.get(str(_at), {})
     var mask := int(area.get("mask", 0))
     var eligible := 3
@@ -152,7 +161,28 @@ func _route() -> void:
         if tag.begins_with("%d:" % _at) and not _record.has(tag):
             missing += 1
     $Route/Remaining.text = "미수집  %d개      남은 균열  %d개" % [missing, left]
-    $Route/Remaining.position.y = 842 if $Route/Limited.visible else 827
+
+
+func _plot_route(on_site: bool) -> void:
+    var track: Line2D = $Route/Track
+    track.visible = not on_site
+    if on_site:
+        return
+    # 출발지와 행선지 표찰을 옮겨도 두 핀의 연결이 유지된다.
+    var start: Vector2 = _pins[_record.zone].get_node("Point").get_global_rect().get_center()
+    var end: Vector2 = _pins[_at].get_node("Point").get_global_rect().get_center()
+    start = track.to_local(start)
+    end = track.to_local(end)
+    var midpoint := (start + end) / 2.0
+    var lift := minf(200.0, start.distance_to(end) * 0.28)
+    if absf(start.x - end.x) > absf(start.y - end.y):
+        midpoint.y -= lift
+    else:
+        midpoint.x += lift if start.x < $Route.size.x / 2.0 else -lift
+    track.clear_points()
+    for i in 33:
+        var t := i / 32.0
+        track.add_point(start.lerp(midpoint, t).lerp(midpoint.lerp(end, t), t))
 
 
 func _depart(index: int) -> void:
@@ -171,7 +201,8 @@ func _marked(tag: String) -> bool:
 func _case() -> void:
     var chapter := _story.get_child(_at)
     var complete := _at == 0 or _marked("won")
-    _page.get_node("Index").text = "사건 수첩    /    %02d" % (_at + 1)
+    _page.get_node("Index").text = "사건 수첩    %02d / %02d" % [_at + 1, _last + 1]
+    _page.get_node("Scenery").texture = scenery[_at]
     _page.get_node("Title").text = chapter.title
     _page.get_node("Place").text = chapter.region
     if _at > 0 and _marked("npc"):
@@ -189,11 +220,11 @@ func _case() -> void:
         icon.visible = _found[i]
         card.get_node("Unknown").visible = not _found[i]
         card.get_node("Heading").text = chapter.clue_names[i] if _found[i] else "단서  %02d" % (i+1)
-        var note: String = chapter.notes[i] if _found[i] else "아직 발견하지 못했어."
+        var note: String = chapter.notes[i] if _found[i] else "미발견"
         if _found[i] and _state.has("ACH_READ"):
             for term in terms:
                 if not term.is_empty():
-                    note = note.replace(term, "[color=#8c5004][b]" + term + "[/b][/color]")
+                    note = note.replace(term, "[color=#895300][b]" + term + "[/b][/color]")
         card.get_node("Note").text = note
     _cursor = 1 if _found[1] and not _found[0] else 0
     _focus_slots()
@@ -212,18 +243,18 @@ func _focus_slots() -> void:
             mark = "선택"
         _slots[i].get_node("Mark").text = mark
     $Notes/Help.text = "A / D   사건 넘기기"
-    if unlocked:
+    if unlocked and (_found[0] or _found[1]):
         $Notes/Help.text += "       W / S   단서 선택       E   맞춰 보기"
     $Notes/Case/Deduction.text = "추리 기록" if _pair == 3 else "단서 조합"
     if _pair != 3:
         _thread.hide()
-    var message := "작업대의 편의 계열에서 단서 조합과 탐지를 복원해 봐."
+    var message := "작업대   /   편의 계열에서 ‘단서 조합과 탐지’ 복원 필요"
     if _pair == 3:
         message = _story.get_child(_at).link
     elif unlocked and not (_found[0] and _found[1]):
-        message = "이 사건의 단서를 두 개 다 모아야 해."
+        message = "단서 수집   %d / 2" % _found.count(true)
     elif unlocked:
-        message = "남은 단서를 이어 봐." if _pair else "두 단서를 차례대로 골라 봐."
+        message = "두 번째 단서 선택" if _pair else "조합할 단서 두 개를 차례로 선택"
     $Notes/Case/Connection.text = message
 
 
@@ -254,6 +285,9 @@ func _trace(step: float) -> void:
 
 
 func _record_page() -> void:
+    var can_open_badges := not badges_requested.get_connections().is_empty()
+    $Notes/Record/ToBadges.visible = can_open_badges
+    $Notes/Record/Achievements.visible = not can_open_badges
     $Notes/Record/Stamps.text = "우표  %d" % _record.stamps()
     $Notes/Record/Xp.text = "XP  %d" % _record.xp()
     var solved := 1
@@ -276,15 +310,17 @@ func _record_page() -> void:
     var entries := PackedStringArray()
     for key: String in local:
         entries.append(("● " if _marked(key) else "○ ") + str(local[key]))
-    $Notes/Record/Current.text = "    ".join(entries) if entries else "이 구역은 별도로 수집할 기록이 없어."
+    $Notes/Record/Current.text = "   ".join(entries) if entries else "이 구역에는 수집품 없음"
     var earned := PackedStringArray()
     for badge in _state.badges:
         if _state.has(badge.id):
             earned.append(badge.title)
-    var latest := "아직 달성한 업적이 없어." if earned.is_empty() else earned[-1]
+    var latest := "미달성" if earned.is_empty() else earned[-1]
     $Notes/Record/Medals.text = "%d / %d    ·    %s" % [earned.size(), _state.badges.size(), latest]
-    $Notes/Record/Controls.text = "조작      %s   ·   Lv. %d" % [_state.version(), _state.rank()]
+    $Notes/Record/Controls.text = "%s   ·   Lv. %d" % [_state.version(), _state.rank()]
     var move := "A / D   이동     E   조사"
+    if _state.has("ACH_TRAIN"):
+        move += "     H   목표"
     var actions := PackedStringArray()
     var tools := PackedStringArray()
     if _state.has("MOV_BASE"):
@@ -296,11 +332,11 @@ func _record_page() -> void:
         actions.append("M   지도")
     if _state.has("ECO_CALL"):
         actions.append("C   작업대")
-    if _state.has("SYS_INTER"):
+    if _state.has("SYS_INTER") and _record.zone in range(1, 6):
         actions.append("V   제보")
     for item in [["SYS_THERM","Q   열감"], ["SYS_ECHO","R   잔상"], ["MOV_WIRE","F   와이어"],
             ["SYS_REVERT","X   역전"], ["ACH_DEEP","T   원격 전환"], ["ACH_FINAL","V   재도전"]]:
-        if _state.has(item[0]):
+        if _state.has(item[0]) and (item[0] != "ACH_DEEP" or _record.zone == 5):
             tools.append(item[1])
     $Notes/Record/Move.text = move
     $Notes/Record/Action.text = "    ".join(actions)

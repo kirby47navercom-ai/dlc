@@ -7,6 +7,10 @@ extends Node
 @export var graphite: Material
 @export var stencil: Material
 @export var colored: Material
+@export var draft_page: StyleBox
+@export var draft_cover: StyleBox
+
+@onready var _heading_x: float = $"../Desk/Heading".position.x
 
 var illustrated := false
 var _clear := false
@@ -25,15 +29,19 @@ func _ready() -> void:
         if control is TextureRect:
             if control.name in [&"Icon", &"Postage"]:
                 _icons[control] = control.material
+            elif control.name in [&"Draft",&"Crest",&"Mount",&"Imprint",&"Seal"]:
+                _controls.append(control)
             continue
         _controls.append(control)
         for key in [&"panel", &"normal", &"pressed", &"hover", &"hover_pressed", &"disabled", &"fill", &"background"]:
             if not control.has_theme_stylebox_override(key):
                 continue
-            var original := control.get_theme_stylebox(key) as StyleBoxFlat
-            if not original:
+            var original := control.get_theme_stylebox(key)
+            if original is StyleBoxTexture and key == &"panel":
+                plain[original] = draft_cover if control.name == &"Frame" else draft_page
+            elif not original is StyleBoxFlat:
                 continue
-            if not plain.has(original):
+            elif not plain.has(original):
                 var square := original.duplicate() as StyleBoxFlat
                 square.set_corner_radius_all(0)
                 square.shadow_size = 0
@@ -66,6 +74,10 @@ func apply(state: RefCounted) -> void:
         icon.material = art_material(_icons[icon])
         if icon.name == &"Postage":
             icon.visible = postage
+    $"../Desk/Crest".visible = framed
+    $"../Desk/Heading".position.x = _heading_x if framed else $"../Desk/Crest".position.x
+    $"../Desk/Invest/Choice/Mount".visible = framed
+    $"../Desk/Badges/Reward/Mount".visible = framed
     for i in 4:
         get_node("../Desk/Rivet%d" % i).visible = framed
     $"../Desk/Badges/Reward/Illustration".visible = map_art

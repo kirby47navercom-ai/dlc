@@ -26,6 +26,63 @@ func capture(tag: String) -> void:
         image.save_jpg("user://hud_" + tag + ".jpg", 0.95)
 
 
+func check_lines(source: Node) -> int:
+    var total := 0
+    var body: RichTextLabel = hud.talk.get_node("Body")
+    for prop in source.get_property_list():
+        if not (prop.usage & PROPERTY_USAGE_SCRIPT_VARIABLE):
+            continue
+        var value = source.get(prop.name)
+        var entries := PackedStringArray()
+        if value is String:
+            entries.append(value)
+        elif value is PackedStringArray:
+            entries = value
+        for entry in entries:
+            for line in entry.split("\n", false):
+                if "|" not in line:
+                    continue
+                hud.say(line)
+                total += 1
+                var who := line.get_slice("|", 0).trim_prefix("!")
+                check(who in ["탐정", "부엉이"] or hud.FACES.has(who), "Unknown speaker " + who)
+                check(body.get_content_height() <= body.size.y and body.get_line_count() <= 2, "Text outside letter " + line)
+                check(("[u]" in body.text) == line.begins_with("!"), "Testimony tag " + line)
+    return total
+
+
+func review() -> void:
+    hud.clear()
+    hud.chapter(7, "가짜 맑음의 끝", "중앙 의회 탑")
+    check(hud.screen.get_node("Chapter").visible, "Chapter announcement")
+    hud.clear()
+    hud.hint("다음 목적지", 4, true)
+    hud.nearby("E   길게 눌러 대조", Vector2(1588,92))
+    check(not hud.notice.visible and hud.prompt.visible, "Only one direction at the destination")
+    check(hud.prompt.get_rect().end.x <= 1580 and hud.prompt.position.y >= 110, "Right edge")
+    hud.hold_progress(.5)
+    check(hud.prompt.get_node("Hold").visible, "Hold E progress")
+    hud.hint("우표 +1")
+    hud.nearby("Space   차양 오르기", Vector2(-30,724))
+    check(hud.prompt.position.x >= 20 and hud.notice.visible, "Rewards survive focus changes")
+    hud.clear()
+    hud.duration("잔상",2,3)
+    check(hud.screen.get_node("Duration").visible, "Visible countdown")
+    hud.duration("",0,1)
+    check(not hud.screen.get_node("Duration").visible and not hud.prompt.get_node("Hold").visible, "No lingering overlays")
+    var story := preload("res://city/story/Story.tscn").instantiate()
+    var first := preload("res://case/dialogue.tscn").instantiate()
+    var campaign := preload("res://city/campaign.tscn").instantiate()
+    var total := check_lines(first) + check_lines(story) + check_lines(campaign)
+    for chapter in story.get_children():
+        total += check_lines(chapter)
+    check(total >= 270, "Incomplete dialogue coverage")
+    print("Dialogue checks ", total)
+    first.free()
+    story.free()
+    campaign.free()
+
+
 func run() -> void:
     root.add_child(hud)
     hud.apply_growth(null)
@@ -71,6 +128,7 @@ func run() -> void:
     hud.apply_growth(state)
     check("[u]" in hud.talk.get_node("Body").text, "Lie detector")
     await capture("lie")
+    review()
     if not errors:
         print("PASS growth HUD, lens, clue highlight, ring, interview, lie detector")
     quit(errors)

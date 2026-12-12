@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="56" viewBox="0 0 128 56">
+<defs>
+ <linearGradient id="brass" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f8e8be"/><stop stop-color="#b87f3a" offset=".38"/><stop stop-color="#f3ca79" offset=".68"/><stop stop-color="#8e592a" offset="1"/></linearGradient>
+ <linearGradient id="vellum" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff9e5"/><stop stop-color="#f7edd2" offset=".68"/><stop stop-color="#ead5aa" offset="1"/></linearGradient>
+ <linearGradient id="ink" x1="0" y1="0" x2=".1" y2="1"><stop stop-color="#24494b"/><stop stop-color="#0f3035" offset=".7"/><stop stop-color="#0b2229" offset="1"/></linearGradient>
+ <linearGradient id="red" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e4613e"/><stop stop-color="#932824" offset="1"/></linearGradient>
+</defs>
+<path d="M10 2H118L127 11V47L118 55H10L1 47V11Z" fill="#101a1a" opacity=".55"/>
+<path d="M10 1H118L126 9V45L118 53H10L2 45V9Z" fill="url(#ink)" stroke="#dfb772" stroke-width="1.7"/>
+<path d="M12 5H116L122 11V43L116 49H12L6 43V11Z" stroke="#dfb772" fill="none" stroke-opacity=".55"/>
+<path d="M12 27L16 23 20 27 16 31Z M108 27L112 23 116 27 112 31Z" fill="#ecc278"/>
+</svg>

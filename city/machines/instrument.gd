@@ -6,6 +6,7 @@ extends Node
 @export var clue: String
 @export var correction: String
 @export var result: String
-@export var controls: String
+@export var adjust: String
+@export var accept: String
 @export var options := PackedStringArray()
 @export var answer := 0

@@ -1,0 +1,121 @@
+extends SceneTree
+## --headless --fixed-fps 60 --script res://tests/world_art.gd
+## Inspect the shipped scenes and marker positions, with isolated test saves.
+const Stage = preload("res://case/investigation.gd").Stage
+var file := "user://world_art_%d_%d.json" % [OS.get_process_id(), Time.get_ticks_usec()]
+var failed := false
+
+
+func _initialize() -> void:
+    run.call_deferred()
+
+
+func check(valid: bool, label: String) -> void:
+    if not valid:
+        failed = true
+        push_error(label)
+
+
+func supported(street: Node2D, marker: Vector2) -> bool:
+    if is_equal_approx(marker.y, street.get_node("Street/Ground").position.y):
+        return true
+    for platform in street.get_node("Paths").get_children():
+        var shape: CollisionShape2D = platform.get_node("Surface")
+        if not shape.one_way_collision:
+            continue
+        var relative := marker - shape.global_position
+        var half: Vector2 = shape.shape.size * 0.5
+        if absf(relative.x) <= half.x and absf(relative.y + half.y) < 1.0:
+            return true
+    return false
+
+
+func layout(city) -> void:
+    var street: Node2D = city.street
+    var ring := street.get_node_or_null("Points/Hook") as Node2D
+    if ring:
+        var cable: Line2D = street.get_node("Paths/HookLanding/Structure/Suspension")
+        check(cable.to_global(cable.points[1]) == ring.get_node("Icon").global_position,
+                "wire pulley detached in " + street.name)
+    for fixture in street.get_node("Decor").get_children():
+        if fixture.has_node("Light"):
+            check(fixture.get_node("Light").is_visible_in_tree(), "unlit " + str(fixture.get_path()))
+        if fixture.has_node("Contact"):
+            var ground: float = fixture.get_node("Contact").global_position.y
+            check(ground > 716.0 and ground < 765.0, "floating prop " + str(fixture.get_path()))
+    for point in city.points.get_children():
+        var route := point.get_node_or_null("Icon/Route") as Node2D
+        if route:
+            var sign: Label = route.get_node("West" if point.name == &"West" else "East")
+            check(route.is_visible_in_tree() and sign.text == point.caption.trim_suffix(" 방면"),
+                    "incorrect route " + str(point.get_path()))
+        if point.has_node("Ray"):
+            var ray: Line2D = point.get_node("Ray")
+            check(ray.points[0].is_zero_approx() and ray.position.y < -100, "detached prism beam")
+    for marker in city.growth.routes.get_children():
+        check(supported(street, marker.position), "unreachable rift " + str(marker.get_path()))
+        if marker.position.y < 760:
+            for point in city.points.get_children():
+                if point.name != &"Hook" and point.position.y == marker.position.y:
+                    check(absf(point.position.x - marker.position.x) > 90,
+                            "rift overlaps " + str(point.get_path()))
+
+
+func run() -> void:
+    var game = preload("res://scenes/main.tscn").instantiate()
+    game.get_node("Investigation").save_path = file
+    root.add_child(game)
+    var wake: CPUParticles2D = game.world.get_node("Spots/Hat/Updraft")
+    check(wake.emitting and wake.is_visible_in_tree(), "normal opening")
+    var state = game.book.growth
+    game.book.stage = Stage.CENSORED
+    game.growth.bind(state, -1)
+    game.world.apply_stage()
+    check(not wake.emitting and not game.world.get_node("Spots/Awning/Pier").visible, "theft")
+    state.earn(215, 950)
+    for i in range(1, 4):
+        state.owned["GFX_0%d" % i] = true
+    game.world.apply_stage()
+    check(wake.emitting and game.world.get_node("Spots/Awning/Pier").visible, "paint restored")
+    game.book.stage = Stage.RELEASED
+    game.world.apply_stage()
+    check(not wake.emitting, "released objects still floating")
+    game._continue_city()
+    var city = game.city
+    city.record.level = 6
+    city.travel(1)
+    check(not city.street.get_node("Decor/lamp1/Light").visible, "premature light")
+    check(not city.points.get_node("Copper/Icon/Route").visible, "premature sign")
+    for id in ["GFX_04", "GFX_05", "GFX_06", "GFX_07", "UI_MAP", "SYS_REVERT"]:
+        city.state.owned[id] = true
+    for index in 7:
+        city.travel(index)
+        city._field()
+        await physics_frame
+        var lens: ShaderMaterial = city.get_node("PixelLayer/Resolution").material
+        check(city.zone == index and lens.get_shader_parameter("daylight"), "light filter")
+        layout(city)
+    city.state.owned["ECO_TOWN"] = true
+    var visual = city.growth.get_node("Visuals")
+    visual.refresh()
+    visual._town(0)
+    var walker := visual.get_node("Crowd/Walker1") as Node2D
+    var original_size := walker.scale
+    city.hero.global_position = walker.global_position
+    for i in 10:
+        visual._town(1.0 / 60)
+    check(walker.visible and walker.modulate.a < .1 and walker.scale == original_size, "walker crossing the detective")
+    city.music.stop_all()
+    game.queue_free()
+    # Fixed-FPS tests can finish before the audio mixer releases its clips.
+    var deadline := Time.get_ticks_msec() + 250
+    while Time.get_ticks_msec() < deadline:
+        OS.delay_msec(2)
+        await process_frame
+    print("World art: opening, theft, lift, seven districts, signs, wires and rift landings")
+    quit(1 if failed else 0)
+
+
+func _finalize() -> void:
+    for path in [file, file + ".city"]:
+        preload("res://case/save_slot.gd").clear(path)

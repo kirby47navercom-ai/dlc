@@ -32,7 +32,7 @@ var _old_wind := false
 var _shine: Tween
 var _light := Color.TRANSPARENT
 var _wire_used := false
-var _help_wait := 0.0
+var _last_goal := ""
 var _full := false
 @onready var _courier_texture: Texture2D = $Echo.texture
 @onready var _courier_scale: Vector2 = $Echo.scale
@@ -52,14 +52,13 @@ func _mode(next: Mode) -> void:
     hero.can_move = next == Mode.FIELD
     hero.examining = next in [Mode.ASK, Mode.REPAIR]
     hud.clear()
-    $Growth/Overlay/Tip.hide()
-    _help_wait = 27
 
 
 func _field(line := "") -> void:
     _mode(Mode.FIELD)
-    if not line.is_empty():
-        hud.hint(line, 4)
+    if not line.is_empty() and line != _last_goal:
+        hud.hint(line, 4, true)
+        _last_goal = line
 
 
 func _visuals() -> void:
@@ -80,6 +79,7 @@ func _visuals() -> void:
         street.get_node("Square").visible = record.has("6:won") and record.level < 7
     if zone == 3:
         points.get_node("Vault/Screen").visible = not _all("prism", 3)
+        points.get_node("Vault/Icon").visible = not points.get_node("Vault/Screen").visible
     for spot in points.get_children():
         var id := String(spot.name)
         var done := has(id.to_lower())
@@ -150,11 +150,11 @@ func _all(prefix: String, count: int) -> bool:
 
 func _needs(id: String) -> String:
     if (id == "heat" or (zone == 3 and id in ["a", "b"]) or (zone == 6 and id in ["a", "lens0"])) and not thermal:
-        return "Q   열감 투시"
+        return "Q   열감 투시" if state.has("SYS_THERM") else "열감 투시 필요"
     if ((zone in [4, 6] and id == "b") or id == "lens1") and echo_left <= 0:
-        return "R   3초 잔상"
+        return "R   3초 잔상" if state.has("SYS_ECHO") else "잔상 재생 필요"
     if id == "lens2" and not _wire_used:
-        return "F   와이어"
+        return "F   와이어" if state.has("MOV_WIRE") else "와이어 필요"
     return ""
 
 
@@ -181,7 +181,7 @@ func _hook() -> Node2D:
 func _wire() -> void:
     var ring := _hook()
     if not ring:
-        hud.hint("머리 위에 황동 고리가 보일 때 F를 눌러 봐.")
+        hud.hint("황동 고리 아래에서 F   와이어")
         return
     _mode(Mode.BUSY)
     _wire_used = true
@@ -229,11 +229,15 @@ func _replay() -> void:
     $Echo.show()
     music.cue(&"reveal")
     _visuals()
-    hud.hint("3초 전    ·    잔상이 사라지기 전에 E로 확인해 봐.", 2.2)
 
 
 func _prompt(spot: Node2D) -> String:
     var id := String(spot.name)
+    if spot.destination >= 0:
+        if (id == "Lift" or (zone == 0 and id == "Drain")) and record.level < 6:
+            return "지름길 폐쇄   ·   수로 복구 필요"
+        if spot.destination > record.level:
+            return spot.caption + "   ·   노선 폐쇄"
     if id == "reverse" and record.level == 7:
         return "E   오버클럭      V   결전 재도전"
     if id == "chest":
@@ -246,10 +250,18 @@ func _prompt(spot: Node2D) -> String:
         return ("E   심문" if has("npc") else "E   " + spot.caption) + "     V   거짓 제보"
     if id == "NPC" and has("npc") and state.has("SYS_INTER"):
         return "E   " + chapter.speaker + "에게 묻기"
+    if id in ["a", "b"] and has(id):
+        return ""
+    if id == "scale" and not thermal and state.has("SYS_THERM") and not has("won"):
+        return "Q   열감 투시"
+    if has("won") and (id in ["scale", "rail", "board", "Archive", "Vault"] or id.begins_with("prism") or id.begins_with("lens") or id.begins_with("type")):
+        return ""
     if id.begins_with("prism"):
+        if has(id):
+            return ""
         return "E   %s    ·    %d°" % [spot.caption, angles[id.right(1).to_int()] * 45]
     if id == "Lift":
-        return "E   승강기   ·   멈춤" if record.level < 6 else "E   승강기   ·   " + spot.caption
+        return "E   승강기   ·   " + spot.caption
     return "E   " + spot.caption
 
 
@@ -291,7 +303,7 @@ func _process(delta: float) -> void:
         hero.wind = -245 if gust else 0
         $Detective/Gazette.amount = 24 if gust else 6
         if gust and not _old_wind and hero.position.y < 620:
-            hud.hint("맞바람이야. 종이가 줄어들면 뛰자!", 1.65)
+            hud.hint("맞바람    ·    잦아들 때 점프", 1.65)
         _old_wind = gust
     if echo_left > 0:
         echo_left = maxf(0.0, echo_left - delta)
@@ -300,17 +312,28 @@ func _process(delta: float) -> void:
         if echo_left <= 0:
             $Echo.hide()
             _visuals()
-    _help_wait -= delta
-    if _help_wait <= 0:
-        hud.hint(goal(), 4)
-        _help_wait = 27
+    if echo_left > 0:
+        hud.duration("잔상", echo_left, replay_seconds)
+    elif thermal and not state.has("ACH_FORGE"):
+        hud.duration("열감 투시", thermal_remaining, 8.0)
+    else:
+        hud.duration("",0,1)
+    if growth._mail > 0:
+        growth.field_tick(delta)
+        return
     var spot := _nearest()
-    if spot and (state.has("UI_GUIDE") or spot.name in [&"Desk",&"NPC",&"reverse",&"Lift",&"East",&"West",&"News",&"Glass",&"Copper",&"Canal",&"Drain"]):
+    var label := _prompt(spot) if spot else ""
+    var ring := _hook() if state.has("MOV_WIRE") else null
+    if not label.is_empty():
         var anchor := spot.get_global_transform_with_canvas().origin
         anchor.y -= maxf(spot.height, 195) + 24
-        hud.nearby(_prompt(spot), anchor)
-    elif state.has("MOV_WIRE") and _hook():
-        hud.nearby("F   와이어 고리", _hook().get_global_transform_with_canvas().origin + Vector2(0, 55))
+        if not state.has("UI_GUIDE") and spot.name in [&"a", &"b"] and label.begins_with("E "):
+            label = "E   조사"
+        if ring and not label.begins_with("F "):
+            label += "     F   와이어"
+        hud.nearby(label, anchor)
+    elif ring:
+        hud.nearby("F   와이어 고리", ring.get_global_transform_with_canvas().origin + Vector2(0, 55))
     else:
         hud.prompt.hide()
     growth.field_tick(delta)

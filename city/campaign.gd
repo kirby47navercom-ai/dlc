@@ -4,7 +4,11 @@ const BENCH := preload("res://art/slices/desk.tres")
 const ORDER := [[], ["board","rail"], ["scale"], ["prism0","prism1","prism2","Vault"],
         ["type0","type1","type2"], ["switch0","switch1","switch2","switch3","Archive"],
         ["lens0","lens1","lens2","reverse"]]
-@export_multiline var complete_lines := "부엉이|구석구석 다 털었네? 내 황금 렌즈 눈부시지?\n탐정|하나도 안 놓치는 게 탐정이거든. 이제 진짜 완벽하네."
+@export_group("심문 및 수집 완료")
+@export var ask_question: String
+@export var station_question: String
+@export var repeat_question: String
+@export_multiline var complete_lines: String
 var _after: Callable
 var _choice := 0
 var _credits: Tween
@@ -12,6 +16,7 @@ var _credits: Tween
 
 func _ready() -> void:
     $Book.closed.connect(_leave_book)
+    $Book.badges_requested.connect(_open_badges)
     $Book.sound.connect(music.cue)
     $Machines.finished.connect(_finish_machine)
     $Machines.sound.connect(music.cue)
@@ -34,16 +39,18 @@ func _ready() -> void:
 
 func travel(index: int, via_lift := false) -> void:
     if index < 0 or index > mini(record.level, 6):
-        hud.hint("이쪽 노선은 아직 닫혀 있어.   " + goal(), 4.2)
+        hud.hint("노선 폐쇄    ·    " + goal(), 4.2)
         return
     if index == 6 and not state.has("SYS_REVERT"):
-        _field(_need("SYS_REVERT"))
+        _field()
+        hud.hint(_need("SYS_REVERT"))
         return
     _mode(Mode.BUSY)
     if street:
         $Block.remove_child(street)
         street.queue_free()
         music.cue(&"travel")
+    _last_goal = ""
     zone = index
     record.zone = index
     chapter = story.get_child(index)
@@ -78,7 +85,7 @@ func travel(index: int, via_lift := false) -> void:
             _say(story.square, _leave_square)
     elif mark("visited") and (record.level == index or (index == 0 and record.level == 1)):
         _say(chapter.intro)
-        hud.hint("제%d화     %s       /       %s" % [index + 1, chapter.title, chapter.region], 3.5)
+        hud.chapter(index + 1, chapter.title, chapter.region)
     else:
         _field(chapter.region + "     ·     " + goal())
     record.save_game()
@@ -143,7 +150,8 @@ func _input(event: InputEvent) -> void:
                 $Echo.hide()
                 _visuals()
                 music.cue(&"reveal")
-                hud.hint("열감 투시    ·    열이 남은 물건을 찾아 봐." if thermal else "열감 렌즈를 내렸어.")
+                if thermal and state.has("ACH_FORGE"):
+                    hud.hint("열감 투시    ·    Q   해제", 1.5)
             elif key == KEY_R and state.has("SYS_ECHO"):
                 thermal = false
                 _replay()
@@ -156,9 +164,15 @@ func _input(event: InputEvent) -> void:
                 if spot and spot.name == &"chest":
                     _rare("chest", chapter.bonus)
                 else:
-                    hud.hint("붉은 도장이 찍힌 상자 곁에서 X를 눌러 봐.")
+                    hud.hint("검열 상자 앞에서 X   봉인 해제")
             elif key == KEY_ESCAPE:
                 hud.hint(goal(), 4)
+
+
+func _open_badges() -> void:
+    if mode == Mode.BOOK and not growth.shop.visible:
+        $Book.hide()
+        growth.open(true)
 
 
 func _leave_book(destination: int) -> void:
@@ -166,7 +180,7 @@ func _leave_book(destination: int) -> void:
         if not state.has("UI_MAP"):
             _field(_need("UI_MAP"))
         elif state.rank() < 13 and state.runs.get("train_cd",0) > 0:
-            _field("다음 전차까지 %d초 남았어." % ceili(state.runs.train_cd))
+            _field("다음 전차까지 %d초" % ceili(state.runs.train_cd))
         elif destination == 6 and not state.has("SYS_REVERT"):
             _field(_need("SYS_REVERT"))
         else:
@@ -184,10 +198,10 @@ func _say(lines: String, next := Callable()) -> void:
 
 func _ask() -> void:
     _mode(Mode.ASK)
-    var question := "남은 얘기를 더 들어 볼까?"
-    if zone == 1:
-        question = "배달부가 가리키던 곳이 어디였죠?"
-    var text: String = question if _choice == 0 else "아까 얘기를 한 번 더 들려주세요."
+    var questions := [station_question if zone == 1 else ask_question, repeat_question]
+    for i in questions.size():
+        questions[i] = ("[color=#9c2e1b][b]›   " + questions[i] + "[/b][/color]") if _choice == i else ("     " + questions[i])
+    var text := "\n\n".join(questions)
     hud.panel(chapter.region + "     /     심문", chapter.speaker, text,
             "A / D   질문 바꾸기       E   묻기       Esc   닫기", hud.FACES[chapter.speaker][0])
 
@@ -200,7 +214,7 @@ func _interact() -> void:
     var id := String(spot.name)
     if spot.destination >= 0:
         if (id == "Lift" or (id == "Drain" and zone == 0)) and record.level < 6:
-            hud.hint("수로의 기억을 복구해야 이 지름길이 열려.")
+            hud.hint("지름길 폐쇄    ·    수로 복구 필요")
         else:
             travel(spot.destination, id == "Lift")
         return
@@ -241,14 +255,14 @@ func _interact() -> void:
             if record.has("1:asked"):
                 _rare(id, story.delivery)
             else:
-                hud.hint("역장한테 배달부가 남긴 걸 물어보자.")
+                hud.hint("선행 조사    ·    중앙역 역장 심문")
         "safe":
             if record.has("1:echo") and record.has("2:echo"):
                 _rare(id, story.safe)
             else:
-                hud.hint("중앙역과 주조소에서 R로 잔상을 봐야 번호를 알겠어.")
+                hud.hint("금고 번호    ·    중앙역과 주조소에서 R로 잔상 재생")
         "chest":
-            hud.hint("검열 도장으로 봉인됐어. X로 역전해 봐." if state.has("SYS_REVERT") else _need("SYS_REVERT"))
+            hud.hint("X   검열 역전" if state.has("SYS_REVERT") else _need("SYS_REVERT"))
         "Seat":
             _say(story.bench if record.level == 7 else chapter.intro)
         "Sky":
@@ -300,7 +314,7 @@ func _operate(id: String) -> void:
         hud.hint(_need(missing),4.3)
         return
     if id == "scale" and not thermal:
-        hud.hint("Q로 열감 렌즈를 켜고 뜨거운 추를 확인하자.")
+        hud.hint("Q   열감 투시로 뜨거운 추 확인")
         return
     if id.begins_with("switch"):
         var number := id.right(1).to_int()
@@ -313,7 +327,7 @@ func _operate(id: String) -> void:
         record.save_game()
         music.cue(&"reveal")
         _visuals()
-        hud.hint("도트    ·    삭제된 다리가 돌아왔어." if pixel else "선화    ·    현실 문이 열렸어.")
+        hud.hint("도트    ·    다리 복원" if pixel else "선화    ·    통로 개방")
     elif id == "Archive" and _all("switch", 4) and not pixel:
         _reward("won", chapter.solved)
     elif id.begins_with("prism"):
@@ -324,7 +338,7 @@ func _operate(id: String) -> void:
                 mark(id)
                 record.save_game()
                 music.cue(&"success")
-                hud.hint("빛이 닿았어.   " + goal())
+                hud.hint("정렬 완료    ·    " + goal())
             else:
                 music.cue(&"select")
             _visuals()
@@ -351,7 +365,7 @@ func _next_device() -> String:
 func _finish_machine(id: String, success: bool) -> void:
     if _practice:
         _practice = false
-        _field("검열 도장을 되받아쳤어!" if success else goal())
+        _field("검열 역전 성공" if success else goal())
         return
     if success:
         mark(id)
@@ -375,8 +389,8 @@ func _foot(id: String) -> void:
 func _need(id: String) -> String:
     var target: Resource = state.entry(id)
     if state.rank() < target.level:
-        return "%s   ·   게임 Lv. %d 필요    균열과 제보로 경험치를 모으자." % [target.title,target.level]
-    var help := "균열을 모으자" if state.stamps < target.cost else "검수 작업대"
+        return "%s   ·   게임 Lv. %d 필요    /    균열과 제보로 경험치 획득" % [target.title,target.level]
+    var help := "균열 수거" if state.stamps < target.cost else "검수 작업대"
     return "%s   ·   %s    우표 %d장 필요 / 보유 %d장" % [help,target.title,target.cost,state.stamps]
 
 
@@ -421,7 +435,7 @@ func _bench() -> void:
     if zone == record.level and zone < 6 and record.can_repair():
         _mode(Mode.REPAIR)
         hud.panel("사건 기록     /     제%d화" % (zone+1),chapter.title,
-            "해결 기록을 보내면 다음 구역으로 갈 수 있어.\n우표 %d장은 전부 게임 복원에 쓸 수 있어." % state.stamps,
+            "사건 보고 후 다음 노선이 열립니다.\n보고 비용 무료    ·    보유 우표 %d장" % state.stamps,
             "E   무료 보고      C   기능 복원      Esc   취소",BENCH)
     else:
         growth.open()
@@ -436,7 +450,7 @@ func _repair() -> void:
     music.cue(&"restore")
     _shine_in()
     _say(chapter.restored)
-    hud.hint("새 노선 개방    ·    %s      E   작업대에서 자유 투자" % story.get_child(record.level).region)
+    hud.hint("새 노선 개방    ·    %s" % story.get_child(record.level).region)
 
 
 func _ending() -> void:
@@ -457,9 +471,9 @@ func _roll() -> void:
     _mode(Mode.CREDITS)
     music.visit(7, true)
     $Credits.show()
-    $Credits/Roll.position.y = 485
+    $Credits/Roll.position.y = 85
     _credits = create_tween()
-    _credits.tween_property($Credits/Roll, "position:y", 0.0, 6.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+    _credits.tween_property($Credits/Roll, "position:y", 0.0, 0.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
     _credits.tween_interval(6.0)
     _credits.tween_callback(_finish_roll)
 
@@ -470,48 +484,48 @@ func _finish_roll() -> void:
     _credits.kill()
     $Credits.hide()
     music.visit(0, true)
-    _field("사건 종결    ·    아직 복원할 게 남았는지 작업대를 살펴볼까?")
+    _field("사건 종결    ·    B   남은 업적 확인")
 
 
 func goal() -> String:
     if record.level == 7:
-        return "의회 탑에서 오버클럭에 도전하자.   B   업적    Tab   수첩"
+        return "의회 탑   오버클럭 도전    ·    B   업적    Tab   수첩"
     if record.has("6:won"):
-        return _need("SYS_OWL") if zone == 0 else "우체국 검수 작업대로 돌아가자."
+        return _need("SYS_OWL") if zone == 0 else "우체국 검수 작업대로 복귀"
     if record.level == 6 and not state.has("SYS_REVERT"):
         return _need("SYS_REVERT")
     if zone != record.level:
         var dest: String = story.get_child(record.level).region
-        return ("M   노선도에서 " + dest + " 선택") if state.has("UI_MAP") else ("이정표를 따라 " + dest + " 방면으로 가자.")
+        return ("M   노선도에서 " + dest + " 선택") if state.has("UI_MAP") else ("다음 목적지    ·    " + dest)
     if has("won"):
-        return "오른쪽 검수 작업대에서 사건 기록을 보내자."
+        return "오른쪽 검수 작업대    ·    사건 보고"
     if not has("npc"):
-        return "%s에게 말을 걸자.    E   조사      Tab   수첩" % chapter.speaker
+        return "E   %s에게 말 걸기         Tab   수첩" % chapter.speaker
     if not state.has("SYS_INTER"):
         return _need("SYS_INTER")
     if zone >= 2 and not has("asked"):
-        return "%s에게 한 번 더 말을 걸어서 심문하자." % chapter.speaker
+        return "E   %s에게 다시 말 걸어 심문" % chapter.speaker
     if not has("a"):
-        return ("Q로 열기를 비추고 " if zone in [3, 6] else "") + chapter.clue_names[0] + " 조사하기"
+        return ("Q   열감 투시    ·    " if zone in [3, 6] else "") + chapter.clue_names[0] + " 조사하기"
     if not has("b"):
         if zone == 4:
-            return "첫 차양 끝에서 점프와 Shift로 옥상에 오른 뒤 R로 호외를 찾자."
+            return "첫 차양 끝에서 점프 후 Shift    ·    옥상에서 R   호외 추적"
         if zone == 6:
-            return "R로 검열 명령서의 잔상을 찾자."
-        return ("Q로 " if zone == 3 else "") + chapter.clue_names[1] + " 조사하기"
+            return "R   검열 명령서의 잔상 추적"
+        return ("Q   열감 투시    ·    " if zone == 3 else "") + chapter.clue_names[1] + " 조사하기"
     if next_feature() != "":
         return _need(next_feature())
     var id := _next_device()
     if id.is_empty():
         return "E   조사하기"
     if id.begins_with("prism"):
-        return "테라스의 거울을 왼쪽부터 45°, 90°, 135°로 돌리자."
+        return "테라스 거울 정렬    ·    왼쪽부터 45°, 90°, 135°"
     if id.begins_with("switch") or id == "Archive":
-        return "다리는 도트로, 문은 선화로!    다음은 " + points.get_node(id).caption
+        return "다리   도트    /    문   선화    ·    다음 목표   " + points.get_node(id).caption
     match id:
-        "lens0": return "Q로 첫 렌즈의 검열 흔적을 찾아보자."
-        "lens1": return "두 번째 렌즈 앞에서 R로 기록을 되돌리자."
-        "lens2": return "세 번째 렌즈 아래에서 F로 고리를 잡자."
-        "reverse": return "태양 편집기를 조사하고 금빛 순간에 X로 되받아쳐!"
-        "Vault": return "테라스 오른쪽 아래, 열린 비밀 거래실을 조사하자."
-    return points.get_node(id).caption + " 앞에서 E를 눌러 보자."
+        "lens0": return "첫 렌즈    ·    Q   검열 흔적 추적"
+        "lens1": return "두 번째 렌즈    ·    R   잔상 재생"
+        "lens2": return "세 번째 렌즈    ·    F   와이어 고리"
+        "reverse": return "태양 편집기    ·    금빛으로 변할 때 X"
+        "Vault": return "테라스 오른쪽 아래    ·    비밀 거래실 조사"
+    return points.get_node(id).caption + "    ·    E   조사"

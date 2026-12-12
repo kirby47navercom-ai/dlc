@@ -17,8 +17,6 @@ var emergency := false
 var _mail := 0.0
 var _rank_time := 15.0
 var _clock := 0.0
-var _available := 0
-var _tip := 0.0
 var _before := 0
 var _current := -1
 var _wire_collect := false
@@ -43,8 +41,6 @@ func bind(progress, index: int) -> void:
     state = progress
     zone = index
     active = true
-    _tip = 0.0
-    $Overlay/Tip.hide()
     routes = $Routes.get_child(index+1)
     var key := str(zone)
     for k in state.archive:
@@ -53,7 +49,6 @@ func bind(progress, index: int) -> void:
     if not state.archive.has(key):
         state.archive[key] = _new_area()
     area = state.archive[key]
-    _available = state.available()
     salvage.bind()
     $Visuals.bind(game,state,zone)
     $Prototype.bind(game,state,zone)
@@ -130,7 +125,6 @@ func _buy(id: String) -> void:
     elif id == "SYS_OWL":
         if game.record.repair():
             state.runs.epilogue_pending = true
-    _available = state.available()
     _update()
     $Visuals.patch(id)
     var feedback: String = "복원 완료    " + state.entry(id).title
@@ -241,7 +235,7 @@ func _report() -> void:
 func overclock() -> void:
     var wait := ceili(state.runs.get("oc_cd",0.0))
     if wait > 0:
-        game.hud.hint("편집기 냉각 중    ·    %d초 남았어." % wait)
+        game.hud.hint("편집기 냉각    ·    %d초" % wait)
         return
     game.lock_growth()
     var stage: int = state.runs.get("stage",1) if state.rank() >= 11 else 1
@@ -260,7 +254,7 @@ func _finish(kind: String, won: bool, errors: int) -> void:
         _pay(kind,errors)
     else:
         game.save_now()
-        game.hud.hint("다시 도전할 수 있어.")
+        game.hud.hint("도전 종료    ·    재도전 가능")
 
 
 func _pay(kind: String, errors := 0, special := false) -> void:
@@ -285,10 +279,6 @@ func refresh() -> void:
     $Visuals.refresh()
     $Prototype.refresh()
     _current = int(state.runs.get("question",-1))
-    var count: int = state.available()
-    if count > _available:
-        _tip = 2.0
-    _available = count
     var unlocked: bool = state.rank() >= 2 and (zone >= 0 or game.book.found(3))
     $Rifts.visible = unlocked
     var mask := _regular_mask()
@@ -360,13 +350,13 @@ func _at_box() -> bool:
 func _deliver() -> void:
     if zone == 1:
         if state.runs.get("mail_cd",0.0) > 0:
-            game.hud.hint("기송관을 식히는 중이야.   %d초 남았어." % ceili(state.runs.mail_cd))
+            game.hud.hint("기송관 냉각    ·    %d초" % ceili(state.runs.mail_cd))
             return
         _mail = 25.0
         _elapsed = 0.0
         _rank_time = 15.0 + 3*int(state.has("MOV_AGILE")) + 3*int(state.linked("MOV"))
         game.travel(0)
-        game._field("특급 배달    ·    오른쪽 빨간 우체통 앞에서 E!")
+        game._field()
         game.hero.position.x = 600
         salvage.reset_distance_origin()
         game.get_node("Detective/Follow").reset_smoothing()
@@ -387,7 +377,6 @@ func field_tick(delta: float) -> void:
     salvage.field_tick(delta)
     $Visuals.chain_tick(salvage.catch_left)
     _clock += delta
-    _tip -= delta
     if area.away and area.delay <= 0 and (int(area.mask) & _regular_mask()) == _regular_mask():
         area = _new_area()
         state.archive[str(zone)] = area
@@ -399,17 +388,14 @@ func field_tick(delta: float) -> void:
         var arrow := "왼쪽" if dx < 0 else "오른쪽"
         if $Postbox.position.y < game.hero.position.y-200:
             arrow += " 위"
-        $Overlay/Clock/Route.text = "특급 배달   %.1f초     %s  %d m      S   %d초 이내" % [_mail,arrow,absi(roundi(dx/state.CATALOG.METRE)),int(_rank_time)]
+        $Overlay/Clock.position.y = 104 if game.hud.notice.visible else 34
+        $Overlay/Clock/Route.text = "특급 배달   %.1f초     /     %s  %d m     /     S등급  %d초" % [_mail,arrow,absi(roundi(dx/state.CATALOG.METRE)),int(_rank_time)]
         if _mail == 0:
             $Overlay/Clock.hide()
             refresh()
-            game.hud.hint("시간이 다 됐어. 중앙역에서 다시 출발하자.")
+            game.hud.hint("배달 시간 초과    ·    중앙역에서 재출발 가능")
     var owl: Node2D = game.world.get_node("Owl") if zone == -1 else game.owl
     var offer := near_offer()
-    $Overlay/Tip.visible = not offer and salvage.catch_left <= 0 and _tip > 0 and $Rifts.visible and not game.hud.talk.visible
-    if $Overlay/Tip.visible:
-        var pos := owl.get_global_transform_with_canvas().origin
-        $Overlay/Tip.position = Vector2(clampf(pos.x-250,20,1080),clampf(pos.y-115,146,724))
     var nearest_x: float = $Salvage/Shard.position.x - game.hero.position.x if $Salvage/Shard.visible else INF
     for site in $Rifts.get_children():
         if site.visible:
@@ -427,7 +413,13 @@ func field_tick(delta: float) -> void:
         $Pulse.modulate.a = sin(PI * fmod(_clock,3))
     var site_id := nearest()
     var merge_pickup := false
-    if offer:
+    if _at_box():
+        game.hud.nearby("E   특급 배달 출발" if zone == 1 else "E   우편물 배달", $Postbox.get_global_transform_with_canvas().origin - Vector2(0,134))
+    elif _mail > 0:
+        game.hud.prompt.hide()
+        if site_id != -1 and not _story_priority() and (state.linked("ECO") or (state.linked("MOV") and (game.hero._dash_time > 0 or _wire_collect))):
+            collect(site_id)
+    elif offer:
         if _grace <= 0:
             game.hud.nearby("E   부엉이 작업대  ·  우표 %d장" % state.stamps, owl.get_global_transform_with_canvas().origin - Vector2(0,80))
     elif salvage.near_shard() and not _story_priority():
@@ -437,8 +429,6 @@ func field_tick(delta: float) -> void:
             merge_pickup = true
         else:
             game.hud.nearby("E   미세 파편", $Salvage/Shard.get_global_transform_with_canvas().origin - Vector2(0,146))
-    elif _at_box():
-        game.hud.nearby("E   특급 배달 출발" if zone == 1 else "E   우편물 배달", $Postbox.get_global_transform_with_canvas().origin - Vector2(0,134))
     elif site_id != -1 and not _story_priority():
         var site := $Rifts.get_child(site_id)
         if state.linked("ECO") or (state.linked("MOV") and (game.hero._dash_time > 0 or _wire_collect)):

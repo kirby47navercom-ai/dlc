@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://art/city/lamp.tres" id="lamp"]
+[ext_resource type="Texture2D" path="res://art/shadow.tres" id="shadow"]
+[ext_resource type="Texture2D" path="res://art/shine.tres" id="shine"]
+[ext_resource type="Shader" path="res://art/cutout.gdshader" id="ink"]
+
+[sub_resource type="ShaderMaterial" id="Porcelain"]
+shader = ExtResource("ink")
+shader_parameter/cutoff = 0.805
+shader_parameter/edge = 0.082
+
+[sub_resource type="CanvasItemMaterial" id="Glow"]
+blend_mode = 1
+
+[node name="Lantern" type="Sprite2D"]
+texture = ExtResource("lamp")
+material = SubResource("Porcelain")
+
+[node name="Contact" type="Sprite2D" parent="."]
+show_behind_parent = true
+position = Vector2(0, 196)
+scale = Vector2(0.71, 0.094)
+texture = ExtResource("shadow")
+
+[node name="Light" type="Node2D" parent="."]
+material = SubResource("Glow")
+
+[node name="Crown" type="Sprite2D" parent="Light"]
+use_parent_material = true
+position = Vector2(0, -156)
+scale = Vector2(1.28, 1.28)
+modulate = Color(1, 0.75, 0.41, 0.48)
+texture = ExtResource("shine")
+
+[node name="West" type="Sprite2D" parent="Light"]
+use_parent_material = true
+position = Vector2(-64, -115)
+scale = Vector2(1.05, 1.05)
+modulate = Color(1, 0.78, 0.44, 0.36)
+texture = ExtResource("shine")
+
+[node name="East" type="Sprite2D" parent="Light"]
+use_parent_material = true
+position = Vector2(64, -115)
+scale = Vector2(1.05, 1.05)
+modulate = Color(1, 0.78, 0.44, 0.36)
+texture = ExtResource("shine")
+
+[node name="Pool" type="Sprite2D" parent="Light"]
+use_parent_material = true
+position = Vector2(0, 184)
+scale = Vector2(2.34, 0.48)
+modulate = Color(1, 0.86, 0.63, 0.21)
+texture = ExtResource("shine")

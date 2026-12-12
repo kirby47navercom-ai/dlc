@@ -3,7 +3,8 @@
 [ext_resource type="Script" path="res://growth/world/feedback.gd" id="script"]
 [ext_resource type="Shader" path="res://growth/world/scan.gdshader" id="scan"]
 [ext_resource type="Shader" path="res://growth/world/escapement.gdshader" id="cog"]
-[ext_resource type="Theme" path="res://interface/lettering.tres" id="font"]
+[ext_resource type="StyleBox" path="res://interface/press/slip.tres" id="slip"]
+[ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
 [ext_resource type="Texture2D" path="res://art/slices/stamp.tres" id="stamp"]
 [ext_resource type="Material" path="res://art/cutout.tres" id="cut"]
 [ext_resource type="AudioStream" path="res://audio/feedback/windup.ogg" id="note"]
@@ -23,21 +24,6 @@ shader = ExtResource("cog")
 [sub_resource type="ShaderMaterial" id="Impression"]
 shader = ExtResource("cog")
 shader_parameter/chain = 3
-
-[sub_resource type="StyleBoxFlat" id="Letter"]
-bg_color = Color(0.099,0.157,0.2,0.97)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.915,0.735,0.387,1)
-corner_radius_top_left = 20
-corner_radius_top_right = 20
-corner_radius_bottom_left = 20
-corner_radius_bottom_right = 20
-shadow_color = Color(0.04,0.055,0.1,0.35)
-shadow_size = 3
-shadow_offset = Vector2(0,3)
 
 [sub_resource type="StyleBoxFlat" id="Track"]
 bg_color = Color(0.31,0.381,0.422,1)
@@ -87,8 +73,7 @@ offset_left = 393.0
 offset_top = 383.0
 offset_right = 627.0
 offset_bottom = 439.0
-theme = ExtResource("font")
-theme_override_styles/panel = SubResource("Letter")
+theme_override_styles/panel = ExtResource("slip")
 mouse_filter = 2
 
 [node name="Text" type="Label" parent="Catch"]
@@ -101,7 +86,8 @@ horizontal_alignment = 1
 vertical_alignment = 1
 mouse_filter = 2
 theme_override_colors/font_color = Color(1,0.929,0.776,1)
-theme_override_font_sizes/font_size = 23
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 21
 text = "E   하이파이브  ×2"
 
 [node name="Time" type="ProgressBar" parent="Catch"]

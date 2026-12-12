@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://interface/keys/Command.tscn" id="command"]
 [ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
 [ext_resource type="Font" path="res://interface/press/tag.tres" id="tag"]
 [ext_resource type="Font" path="res://interface/press/number.tres" id="num"]
@@ -606,7 +607,7 @@ offset_right = 255
 offset_bottom = 313
 focus_mode = 0
 mouse_default_cursor_shape = 2
-text = "Q   판독"
+accessibility_name = "판독"
 theme_override_fonts/font = ExtResource("body")
 theme_override_font_sizes/font_size = 25
 theme_override_styles/normal = SubResource("ink")
@@ -620,6 +621,23 @@ theme_override_colors/font_hover_color = Color(1, 0.9529, 0.8235, 1)
 theme_override_colors/font_pressed_color = Color(1, 0.9529, 0.8235, 1)
 theme_override_colors/font_hover_pressed_color = Color(1, 0.9529, 0.8235, 1)
 theme_override_colors/font_disabled_color = Color(1, 0.9529, 0.8235, 1)
+
+[node name="Guide" parent="Slip0/Scan" instance=ExtResource("command")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+keys = "Q"
+caption = "판독"
+light = true
+point_size = 22
 
 [node name="Slip1" type="Control" parent="."]
 offset_left = 895
@@ -784,7 +802,7 @@ offset_right = 255
 offset_bottom = 313
 focus_mode = 0
 mouse_default_cursor_shape = 2
-text = "R   판독"
+accessibility_name = "판독"
 theme_override_fonts/font = ExtResource("body")
 theme_override_font_sizes/font_size = 25
 theme_override_styles/normal = SubResource("ink")
@@ -798,3 +816,20 @@ theme_override_colors/font_hover_color = Color(1, 0.9529, 0.8235, 1)
 theme_override_colors/font_pressed_color = Color(1, 0.9529, 0.8235, 1)
 theme_override_colors/font_hover_pressed_color = Color(1, 0.9529, 0.8235, 1)
 theme_override_colors/font_disabled_color = Color(1, 0.9529, 0.8235, 1)
+
+[node name="Guide" parent="Slip1/Scan" instance=ExtResource("command")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+keys = "R"
+caption = "판독"
+light = true
+point_size = 22

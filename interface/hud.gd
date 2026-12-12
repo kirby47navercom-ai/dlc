@@ -16,7 +16,7 @@ const PENCIL := Color("303030")
 var _stickers: Dictionary[Texture2D, ShaderMaterial] = {}
 var _chapter_motion: Tween
 var _pick: Tween
-@onready var _ring_instructions: String = $Screen/Ring/Instruction.text
+@onready var _ring_instructions: String = $Screen/Ring/Instruction/Apply.caption
 @export var argument_center := Vector2(1180, 905)
 var _choice := -1
 var _is_direction := false
@@ -116,11 +116,14 @@ func apply_growth(state: RefCounted) -> void:
     for material in _stickers.values():
         material.set_shader_parameter("painted", _painted)
     for art in [talk, card, notice, prompt, $Screen/Talk/Badge, $Screen/Talk/Letter,
-            $Screen/Talk/Return, $Screen/Card/Mat, $Screen/Card/Seal, $Screen/Prompt/Key,
+            $Screen/Talk/Return, $Screen/Card/Mat, $Screen/Card/Seal,
             $Screen/Prompt/Pointer, $Screen/Ring/Dial, $Screen/Ring/RingKeys]:
         art.material = null if _painted else graphite
-    for action in $Screen/Card/Actions.get_children():
-        action.get_node("Key").material = null if _painted else graphite
+    for bar in [$Screen/Card/Actions,$Screen/Prompt/Input,$Screen/Notice/Input,$Screen/Ring/Instruction]:
+        for action in bar.get_children():
+            for cap in action.get_node("Caps").get_children():
+                cap.material = null if _painted else graphite
+            action.get_node("Caption").material = null if _painted else graphite
     for i in 4:
         var slot := ring.get_node("Slot%d" % i)
         slot.material = null if _painted else graphite
@@ -136,7 +139,7 @@ func apply_growth(state: RefCounted) -> void:
     $Screen/Talk/Badge.visible = _decorated
     $Screen/Talk/Wash.visible = expressive
     $Screen/Talk/Tape.visible = _decorated and (state == null or _has("GFX_02"))
-    $Screen/Talk/Return.visible = _decorated
+    $Screen/Talk/Return.position = Vector2(1137,84) if _decorated else Vector2(1124,65)
     $Screen/Talk/Arrow.visible = _decorated
     $Screen/Notice/Line.add_theme_color_override("font_color", INK if _decorated else PENCIL)
     $Screen/Prompt/Line.add_theme_color_override("font_color", INK if _decorated else PENCIL)
@@ -152,8 +155,8 @@ func apply_growth(state: RefCounted) -> void:
     $Screen/Talk/Speaker.add_theme_font_size_override("font_size",30 if _decorated else 24)
     $Screen/Talk/Body.position.y = 60 if _decorated else 44
     $Screen/Talk/Body.size.y = 99 if _decorated else 87
-    $Screen/Talk/Next.position = Vector2(1189, 77) if _decorated else Vector2(1116, 58)
-    $Screen/Talk/Next.size.x = 70 if _decorated else 151
+    $Screen/Talk/Next.position = Vector2(1189, 77) if _decorated else Vector2(1178, 58)
+    $Screen/Talk/Next.size.x = 70 if _decorated else 83
     $Screen/Talk/Next.add_theme_font_size_override("font_size", 34 if _decorated else 27)
     _prompt_value = ""
     if talk.visible:
@@ -214,7 +217,7 @@ func _speech() -> void:
     var name_ink := INK if _speaker == "탐정" else Color("fffdf2")
     $Screen/Talk/Speaker.add_theme_color_override("font_color", name_ink if _decorated else PENCIL)
     var next := "계속" if _lines.size() else "닫기"
-    $Screen/Talk/Next.text = next if _decorated else ("E   " + next)
+    $Screen/Talk/Next.text = next
     var body := $Screen/Talk/Body
     body.material = null
     var phrasing := _dialogue_lines(body, _spoken)
@@ -292,26 +295,10 @@ func _paper() -> void:
         _sweep.tween_property(lens, "shader_parameter/center", Vector2(0.63, 0.47), 0.52)
 
 
-# Card controls retain their plain-text fallback if no keys or the actions do not fit the available slots.
 func _action_keys(printed: bool) -> void:
     var row := $Screen/Card/Actions
     var raw: Label = $Screen/Card/Keys
-    var actions := raw.text.split("    ", false)
-    row.visible = printed and actions.size() <= row.get_child_count()
-    for i in row.get_child_count():
-        var entry := row.get_child(i)
-        entry.visible = i < actions.size()
-        if not entry.visible:
-            continue
-        var part := actions[i].strip_edges()
-        var split := part.find("  ")
-        if split < 1:
-            row.hide()
-            break
-        var glyph: Label = entry.get_node("Key/Glyph")
-        glyph.text = part.left(split).replace(" / ", "/")
-        entry.get_node("Key").custom_minimum_size.x = maxf(46, fit(glyph, 90, 20) + 28)
-        entry.get_node("Caption").text = part.substr(split).strip_edges()
+    row.display(raw.text, 21 if printed else 20, int(row.size.x))
     raw.visible = not row.visible
 
 
@@ -345,7 +332,7 @@ func clear() -> void:
     $Screen/Prompt/Hold.hide()
     _prompt_value = ""
     _is_direction = false
-    $Screen/Ring/Instruction.text = _ring_instructions
+    $Screen/Ring/Instruction/Apply.caption = _ring_instructions
     ring.scale = Vector2.ONE
     ring.modulate = Color.WHITE
     for layer in screen.get_children():
@@ -404,7 +391,11 @@ func hint(line: String, duration := 2.6, direction := false) -> void:
     _is_direction = direction
     var label: Label = $Screen/Notice/Line
     label.text = line.strip_edges()
-    var width := clampf(fit(label, 1420, 22) + 65, 182.0, 1510.0)
+    var row := $Screen/Notice/Input
+    var span: float = row.display(label.text,22,1420)
+    label.visible = not row.visible
+    var width := clampf((span if row.visible else fit(label, 1420, 22)) + 65, 182.0, 1510.0)
+    row.size.x = width - 54
     label.size.x = width - 52
     notice.size.x = width
     notice.position = Vector2(roundf((1600.0 - width) * .5), 37)
@@ -432,19 +423,14 @@ func nearby(line: String, anchor: Vector2) -> void:
     if _prompt_value != line:
         _prompt_value = line
         var label: Label = $Screen/Prompt/Line
-        var key := line.get_slice(" ",0)
-        var show_key := _decorated and key in ["A","D","E","Q","F","X","B","S","V","C","R","M","Tab","Space","Shift"]
-        var cap: Panel = $Screen/Prompt/Key
-        cap.visible = show_key
-        label.text = line.substr(key.length()).strip_edges() if show_key else line
-        if show_key:
-            var glyph: Label = cap.get_node("Glyph")
-            glyph.text = key
-            cap.size.x = maxf(43, fit(glyph,100,20)+23)
-            glyph.size.x = cap.size.x
-        label.position.x = cap.size.x + 22 if show_key else 23
-        label.size.x = fit(label, 800, 21) + 4
-        prompt.size.x = label.position.x + label.size.x + 23
+        var row := $Screen/Prompt/Input
+        var span: float = row.display(line,21,800)
+        label.visible = not row.visible
+        label.text = line
+        label.position.x = 23
+        label.size.x = fit(label,800,21) + 4
+        row.size.x = span
+        prompt.size.x = span + 36 if row.visible else label.size.x + 46
         $Screen/Prompt/Pointer.position.x = (prompt.size.x - 24) * .5
     prompt.position = Vector2(clampf(anchor.x - prompt.size.x / 2, 20, 1580 - prompt.size.x),
             clampf(anchor.y - 69, 114, 698)).round()
@@ -545,7 +531,7 @@ func panel(category: String, title: String, text: String, controls: String, icon
 
 func present_evidence(index: int, title: String) -> void:
     select(index, title, argument_center)
-    $Screen/Ring/Instruction.text = "A / D   선택        E   대조        Esc   취소"
+    $Screen/Ring/Instruction/Apply.caption = "대조"
     $Screen/Shade.hide()
 
 

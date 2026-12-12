@@ -504,7 +504,7 @@ func _bench() -> void:
     if zone == record.level and zone < 6 and record.can_repair():
         _mode(Mode.REPAIR)
         hud.panel("사건 기록     /     제%d화" % (zone+1),chapter.title,
-            "사건 보고 후 다음 노선이 열립니다.\n보고 비용 무료    ·    보유 우표 %d장" % state.stamps,
+            "사건을 보고하면 다음 노선이 열린다.\n보고 비용 무료    ·    보유 우표 %d장" % state.stamps,
             "E   무료 보고      C   기능 복원      Esc   취소",BENCH)
     else:
         growth.open()
@@ -586,7 +586,7 @@ func goal() -> String:
         return ("Q   열감 투시    ·    " if zone in [3, 6] else "") + chapter.clue_names[0] + " 조사하기"
     if not has("b"):
         if zone == 4:
-            return "첫 차양 끝에서 점프 후 Shift    ·    옥상에서 R   호외 추적"
+            return "첫 차양 끝에서 점프    ·    Shift   대시    ·    R   옥상에서 호외 추적"
         if zone == 6:
             return "R   검열 명령서의 잔상 추적"
         return ("Q   열감 투시    ·    " if zone == 3 else "") + chapter.clue_names[1] + " 조사하기"
@@ -603,6 +603,6 @@ func goal() -> String:
         "lens0": return "첫 렌즈    ·    Q   검열 흔적 추적"
         "lens1": return "두 번째 렌즈    ·    R   잔상 재생"
         "lens2": return "세 번째 렌즈    ·    F   와이어 고리"
-        "reverse": return "태양 편집기    ·    금빛으로 변할 때 X"
+        "reverse": return "태양 편집기    ·    X   금빛일 때 역전"
         "Vault": return "테라스 오른쪽 아래    ·    비밀 거래실 조사"
     return points.get_node(id).caption + "    ·    E   조사"

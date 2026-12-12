@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://interface/keys/line.gd" id="keyline"]
+[ext_resource type="PackedScene" path="res://interface/keys/Command.tscn" id="command"]
 [ext_resource type="PackedScene" path="res://city/book/Ledger.tscn" id="ledger_scene"]
 
 [ext_resource type="PackedScene" path="res://case/post/Exhibit.tscn" id="mail"]
@@ -25,7 +27,6 @@
 [ext_resource type="Texture2D" path="res://art/city/bag.tres" id="bag"]
 [ext_resource type="Texture2D" path="res://art/city/circuit.tres" id="circuit"]
 [ext_resource type="Texture2D" path="res://art/city/core.tres" id="core"]
-[ext_resource type="Texture2D" path="res://art/slices/owl.tres" id="owl"]
 [ext_resource type="Texture2D" path="res://art/slices/stamp.tres" id="stamp"]
 
 [ext_resource type="Font" path="res://interface/press/body.tres" id="folio_body"]
@@ -59,7 +60,6 @@
 [ext_resource type="Texture2D" path="res://city/book/scrap.svg" id="scrap"]
 [ext_resource type="Texture2D" path="res://city/book/curl.svg" id="curl"]
 [ext_resource type="Texture2D" path="res://city/book/box.svg" id="box"]
-[ext_resource type="Texture2D" path="res://city/book/check.svg" id="check"]
 [ext_resource type="Texture2D" path="res://city/book/album.png" id="album"]
 [ext_resource type="Texture2D" path="res://city/book/marginalia.png" id="marginalia"]
 
@@ -489,18 +489,17 @@ theme_override_colors/font_color = Color(1, 0.9451, 0.8118, 1)
 horizontal_alignment = 0
 vertical_alignment = 1
 
-[node name="Keys" type="Label" parent="Route"]
-mouse_filter = 2
-offset_left = 179
-offset_top = 835
-offset_right = 386
-offset_bottom = 872
-text = "A / D   행선지 선택"
-theme_override_fonts/font = ExtResource("folio_body")
-theme_override_font_sizes/font_size = 19
-theme_override_colors/font_color = Color(0.949, 0.8039, 0.5255, 1)
-horizontal_alignment = 0
-vertical_alignment = 1
+[node name="Keys" parent="Route" instance=ExtResource("command")]
+offset_left = 174
+offset_top = 826
+offset_right = 411
+offset_bottom = 873
+alignment = 0
+light = true
+keys = "A/D"
+caption = "행선지"
+clickable = true
+point_size = 19
 
 [node name="Origin" type="Label" parent="Route"]
 mouse_filter = 2
@@ -664,7 +663,24 @@ theme_override_colors/font_hover_color = Color(1, 0.9451, 0.8118, 1)
 theme_override_colors/font_pressed_color = Color(0.949, 0.8039, 0.5255, 1)
 theme_override_colors/font_disabled_color = Color(0.7961, 0.7725, 0.6863, 1)
 theme_override_colors/font_hover_pressed_color = Color(0.949, 0.8039, 0.5255, 1)
-text = "Tab   수첩"
+accessibility_name = "수첩"
+
+[node name="Guide" parent="Route/ToPages" instance=ExtResource("command")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+keys = "Tab"
+caption = "수첩"
+light = true
+point_size = 20
 
 [node name="Depart" type="Button" parent="Route"]
 offset_left = 1326
@@ -685,7 +701,24 @@ theme_override_colors/font_hover_color = Color(1, 0.9686, 0.8706, 1)
 theme_override_colors/font_pressed_color = Color(1, 0.8392, 0.6549, 1)
 theme_override_colors/font_disabled_color = Color(0.4157, 0.3333, 0.251, 1)
 theme_override_colors/font_hover_pressed_color = Color(1, 0.8392, 0.6549, 1)
-text = "E   전차 타기"
+accessibility_name = "전차 타기"
+
+[node name="Guide" parent="Route/Depart" instance=ExtResource("command")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+keys = "E"
+caption = "전차 타기"
+light = true
+point_size = 21
 
 [node name="Fold" type="Button" parent="Route"]
 offset_left = 1428
@@ -706,8 +739,24 @@ theme_override_colors/font_hover_color = Color(1, 0.9451, 0.8118, 1)
 theme_override_colors/font_pressed_color = Color(0.949, 0.8039, 0.5255, 1)
 theme_override_colors/font_disabled_color = Color(0.7961, 0.7725, 0.6863, 1)
 theme_override_colors/font_hover_pressed_color = Color(0.949, 0.8039, 0.5255, 1)
-text = "M   접기"
+accessibility_name = "접기"
 
+[node name="Guide" parent="Route/Fold" instance=ExtResource("command")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+keys = "M"
+caption = "접기"
+light = true
+point_size = 21
 
 [node name="Notes" type="Control" parent="."]
 pivot_offset = Vector2(800, 450)
@@ -767,7 +816,7 @@ visible = false
 mouse_filter = 0
 focus_mode = 0
 mouse_default_cursor_shape = 2
-text = "F   의뢰장"
+accessibility_name = "의뢰장"
 theme_override_styles/normal = ExtResource("slip")
 theme_override_styles/hover = ExtResource("label")
 theme_override_styles/pressed = ExtResource("label")
@@ -779,6 +828,22 @@ theme_override_colors/font_color = Color(1,0.965,0.89,1)
 theme_override_colors/font_hover_color = Color(1,0.965,0.89,1)
 theme_override_colors/font_pressed_color = Color(1,0.965,0.89,1)
 
+[node name="Guide" parent="Notes/Case/Archive" instance=ExtResource("command")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+keys = "F"
+caption = "의뢰장"
+light = true
+point_size = 20
 
 [node name="Prev" type="Button" parent="Notes/Case"]
 offset_left = 464.0
@@ -1297,6 +1362,7 @@ hframes = 7
 vframes = 4
 
 [node name="Goal" type="Label" parent="Notes/Record"]
+visible = false
 offset_left = 5.0
 offset_top = 69.0
 offset_right = 334.0
@@ -1311,6 +1377,40 @@ vertical_alignment = 0
 autowrap_mode = 3
 rotation = -0.029
 theme_override_constants/line_spacing = -2
+
+[node name="Plan" type="VBoxContainer" parent="Notes/Record"]
+offset_left = 5
+offset_top = 69
+offset_right = 331
+offset_bottom = 213
+mouse_filter = 2
+script = ExtResource("keyline")
+rotation = -0.029
+alignment = 0
+theme_override_constants/separation = 2
+
+[node name="First" parent="Notes/Record/Plan" instance=ExtResource("command")]
+layout_mode = 2
+alignment = 0
+keys = "M"
+caption = "노선도에서 유리 온실 선택"
+point_size = 26
+
+[node name="Second" parent="Notes/Record/Plan" instance=ExtResource("command")]
+visible = false
+layout_mode = 2
+alignment = 0
+keys = ""
+caption = ""
+point_size = 26
+
+[node name="Third" parent="Notes/Record/Plan" instance=ExtResource("command")]
+visible = false
+layout_mode = 2
+alignment = 0
+keys = ""
+caption = ""
+point_size = 26
 
 [node name="Arrow" type="TextureRect" parent="Notes/Record"]
 offset_left = 200.0
@@ -1579,7 +1679,7 @@ offset_bottom = 704.0
 mouse_filter = 0
 focus_mode = 0
 mouse_default_cursor_shape = 2
-text = "B   업적 도감"
+accessibility_name = "업적 도감"
 theme_override_styles/normal = SubResource("zero")
 theme_override_styles/hover = SubResource("hover")
 theme_override_styles/pressed = SubResource("hover")
@@ -1591,6 +1691,21 @@ theme_override_colors/font_color = Color(0.26,0.16,0.08,1)
 theme_override_colors/font_hover_color = Color(0.26,0.16,0.08,1)
 theme_override_colors/font_pressed_color = Color(0.26,0.16,0.08,1)
 
+[node name="Guide" parent="Notes/Record/ToBadges" instance=ExtResource("command")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+keys = "B"
+caption = "업적 도감"
+point_size = 21
 
 [node name="Link" type="TextureRect" parent="Notes/Record/ToBadges"]
 offset_left = 9.0
@@ -1683,7 +1798,7 @@ offset_bottom = 70
 mouse_filter = 0
 focus_mode = 0
 mouse_default_cursor_shape = 2
-text = "F2   복원 기록"
+accessibility_name = "복원 기록"
 theme_override_styles/normal = SubResource("zero")
 theme_override_styles/hover = SubResource("hover")
 theme_override_styles/pressed = SubResource("hover")
@@ -1695,6 +1810,21 @@ theme_override_colors/font_color = Color(0.26,0.16,0.08,1)
 theme_override_colors/font_hover_color = Color(0.26,0.16,0.08,1)
 theme_override_colors/font_pressed_color = Color(0.26,0.16,0.08,1)
 
+[node name="Guide" parent="Notes/Dispatch/Open" instance=ExtResource("command")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+keys = "F2"
+caption = "복원 기록"
+point_size = 20
 
 [node name="Link" type="TextureRect" parent="Notes/Dispatch/Open"]
 offset_left = 9
@@ -1709,19 +1839,40 @@ stretch_mode = 0
 [node name="Ledger" parent="Notes" instance=ExtResource("ledger_scene")]
 visible = false
 
-[node name="Help" type="Label" parent="Notes"]
-offset_left = 110.0
-offset_top = 835.0
-offset_right = 861.0
+[node name="Help" type="HBoxContainer" parent="Notes"]
+offset_left = 106.0
+offset_top = 833.0
+offset_right = 831.0
 offset_bottom = 887.0
 mouse_filter = 2
-text = "A / D   사건 넘기기"
-theme_override_fonts/font = ExtResource("folio_body")
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(1,0.964,0.884,1)
-horizontal_alignment = 0
-vertical_alignment = 1
+theme_override_constants/separation = 29
 
+[node name="Page" parent="Notes/Help" instance=ExtResource("command")]
+layout_mode = 2
+alignment = 1
+keys = "A/D"
+caption = "사건 넘기기"
+clickable = true
+light = true
+point_size = 21
+
+[node name="Pick" parent="Notes/Help" instance=ExtResource("command")]
+layout_mode = 2
+alignment = 1
+keys = "W/S"
+caption = "단서 선택"
+clickable = true
+light = true
+point_size = 21
+
+[node name="Apply" parent="Notes/Help" instance=ExtResource("command")]
+layout_mode = 2
+alignment = 1
+keys = "E"
+caption = "맞춰 보기"
+clickable = true
+light = true
+point_size = 21
 
 [node name="Details" type="Button" parent="Notes"]
 offset_left = 848.0
@@ -1731,7 +1882,7 @@ offset_bottom = 885.0
 mouse_filter = 0
 focus_mode = 0
 mouse_default_cursor_shape = 2
-text = "F1    기록과 조작"
+accessibility_name = "기록과 조작"
 theme_override_styles/normal = ExtResource("slip")
 theme_override_styles/hover = ExtResource("label")
 theme_override_styles/pressed = ExtResource("label")
@@ -1743,6 +1894,22 @@ theme_override_colors/font_color = Color(1,0.965,0.89,1)
 theme_override_colors/font_hover_color = Color(1,0.965,0.89,1)
 theme_override_colors/font_pressed_color = Color(1,0.965,0.89,1)
 
+[node name="Guide" parent="Notes/Details" instance=ExtResource("command")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+keys = "F1"
+caption = "기록과 조작"
+light = true
+point_size = 21
 
 [node name="ToRoute" type="Button" parent="Notes"]
 offset_left = 1075.0
@@ -1752,7 +1919,7 @@ offset_bottom = 885.0
 mouse_filter = 0
 focus_mode = 0
 mouse_default_cursor_shape = 2
-text = "M    노선도"
+accessibility_name = "노선도"
 theme_override_styles/normal = ExtResource("slip")
 theme_override_styles/hover = ExtResource("label")
 theme_override_styles/pressed = ExtResource("label")
@@ -1764,6 +1931,22 @@ theme_override_colors/font_color = Color(1,0.965,0.89,1)
 theme_override_colors/font_hover_color = Color(1,0.965,0.89,1)
 theme_override_colors/font_pressed_color = Color(1,0.965,0.89,1)
 
+[node name="Guide" parent="Notes/ToRoute" instance=ExtResource("command")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+keys = "M"
+caption = "노선도"
+light = true
+point_size = 21
 
 [node name="Fold" type="Button" parent="Notes"]
 offset_left = 1295.0
@@ -1773,7 +1956,7 @@ offset_bottom = 885.0
 mouse_filter = 0
 focus_mode = 0
 mouse_default_cursor_shape = 2
-text = "Tab    덮기"
+accessibility_name = "덮기"
 theme_override_styles/normal = ExtResource("label")
 theme_override_styles/hover = ExtResource("slip")
 theme_override_styles/pressed = ExtResource("slip")
@@ -1785,6 +1968,22 @@ theme_override_colors/font_color = Color(1,0.965,0.89,1)
 theme_override_colors/font_hover_color = Color(1,0.965,0.89,1)
 theme_override_colors/font_pressed_color = Color(1,0.965,0.89,1)
 
+[node name="Guide" parent="Notes/Fold" instance=ExtResource("command")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+keys = "Tab"
+caption = "덮기"
+light = true
+point_size = 21
 
 [node name="Curtain" type="ColorRect" parent="Notes"]
 visible = false
@@ -1940,47 +2139,144 @@ horizontal_alignment = 0
 vertical_alignment = 1
 
 
-[node name="Move" type="Label" parent="Notes/Insert"]
-offset_left = 77.0
-offset_top = 310.0
-offset_right = 904.0
-offset_bottom = 364.0
+[node name="Move" type="HBoxContainer" parent="Notes/Insert"]
+offset_left = 75
+offset_top = 305
+offset_right = 915
+offset_bottom = 362
 mouse_filter = 2
-text = ""
-theme_override_fonts/font = ExtResource("folio_body")
-theme_override_font_sizes/font_size = 23
-theme_override_colors/font_color = Color(0.216,0.149,0.112,1)
-horizontal_alignment = 0
-vertical_alignment = 1
+alignment = 0
+theme_override_constants/separation = 22
 
+[node name="Walk" parent="Notes/Insert/Move" instance=ExtResource("command")]
+layout_mode = 2
+alignment = 1
+keys = "A/D"
+caption = "이동"
+point_size = 20
 
-[node name="Action" type="Label" parent="Notes/Insert"]
-offset_left = 77.0
-offset_top = 369.0
-offset_right = 904.0
-offset_bottom = 423.0
+[node name="Look" parent="Notes/Insert/Move" instance=ExtResource("command")]
+layout_mode = 2
+alignment = 1
+keys = "E"
+caption = "조사"
+point_size = 20
+
+[node name="Goal" parent="Notes/Insert/Move" instance=ExtResource("command")]
+layout_mode = 2
+alignment = 1
+keys = "H"
+caption = "목표"
+point_size = 20
+
+[node name="Crouch" parent="Notes/Insert/Move" instance=ExtResource("command")]
+layout_mode = 2
+alignment = 1
+keys = "S"
+caption = "앉기"
+point_size = 20
+
+[node name="Jump" parent="Notes/Insert/Move" instance=ExtResource("command")]
+layout_mode = 2
+alignment = 1
+keys = "Space"
+caption = "점프"
+point_size = 20
+
+[node name="Action" type="HBoxContainer" parent="Notes/Insert"]
+offset_left = 75
+offset_top = 366
+offset_right = 915
+offset_bottom = 423
 mouse_filter = 2
-text = ""
-theme_override_fonts/font = ExtResource("folio_body")
-theme_override_font_sizes/font_size = 23
-theme_override_colors/font_color = Color(0.216,0.149,0.112,1)
-horizontal_alignment = 0
-vertical_alignment = 1
+alignment = 0
+theme_override_constants/separation = 22
 
+[node name="Sprint" parent="Notes/Insert/Action" instance=ExtResource("command")]
+layout_mode = 2
+alignment = 1
+keys = "Shift"
+caption = "대시"
+point_size = 20
 
-[node name="Tools" type="Label" parent="Notes/Insert"]
-offset_left = 77.0
-offset_top = 428.0
-offset_right = 904.0
-offset_bottom = 482.0
+[node name="Wall" parent="Notes/Insert/Action" instance=ExtResource("command")]
+layout_mode = 2
+alignment = 1
+keys = "Space"
+caption = "벽 도약"
+point_size = 20
+
+[node name="Map" parent="Notes/Insert/Action" instance=ExtResource("command")]
+layout_mode = 2
+alignment = 1
+keys = "M"
+caption = "지도"
+point_size = 20
+
+[node name="Desk" parent="Notes/Insert/Action" instance=ExtResource("command")]
+layout_mode = 2
+alignment = 1
+keys = "C"
+caption = "작업대"
+point_size = 20
+
+[node name="Reports" parent="Notes/Insert/Action" instance=ExtResource("command")]
+layout_mode = 2
+alignment = 1
+keys = "V"
+caption = "주민 앞에서 제보"
+point_size = 20
+
+[node name="Tools" type="HBoxContainer" parent="Notes/Insert"]
+offset_left = 75
+offset_top = 427
+offset_right = 915
+offset_bottom = 484
 mouse_filter = 2
-text = ""
-theme_override_fonts/font = ExtResource("folio_body")
-theme_override_font_sizes/font_size = 23
-theme_override_colors/font_color = Color(0.216,0.149,0.112,1)
-horizontal_alignment = 0
-vertical_alignment = 1
+alignment = 0
+theme_override_constants/separation = 10
 
+[node name="Heat" parent="Notes/Insert/Tools" instance=ExtResource("command")]
+layout_mode = 2
+alignment = 1
+keys = "Q"
+caption = "열감"
+point_size = 20
+
+[node name="Echo" parent="Notes/Insert/Tools" instance=ExtResource("command")]
+layout_mode = 2
+alignment = 1
+keys = "R"
+caption = "잔상"
+point_size = 20
+
+[node name="Wire" parent="Notes/Insert/Tools" instance=ExtResource("command")]
+layout_mode = 2
+alignment = 1
+keys = "F"
+caption = "와이어"
+point_size = 20
+
+[node name="Reverse" parent="Notes/Insert/Tools" instance=ExtResource("command")]
+layout_mode = 2
+alignment = 1
+keys = "X"
+caption = "역전"
+point_size = 20
+
+[node name="Gate" parent="Notes/Insert/Tools" instance=ExtResource("command")]
+layout_mode = 2
+alignment = 1
+keys = "T"
+caption = "원격 전환"
+point_size = 20
+
+[node name="Rematch" parent="Notes/Insert/Tools" instance=ExtResource("command")]
+layout_mode = 2
+alignment = 1
+keys = "V"
+caption = "주민과 떨어져 재도전"
+point_size = 20
 
 [node name="Back" type="Button" parent="Notes/Insert"]
 offset_left = 374.0
@@ -1990,7 +2286,7 @@ offset_bottom = 562.0
 mouse_filter = 0
 focus_mode = 0
 mouse_default_cursor_shape = 2
-text = "Esc   돌아가기"
+accessibility_name = "돌아가기"
 theme_override_styles/normal = ExtResource("slip")
 theme_override_styles/hover = ExtResource("label")
 theme_override_styles/pressed = ExtResource("label")
@@ -2001,6 +2297,23 @@ theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(1,0.965,0.89,1)
 theme_override_colors/font_hover_color = Color(1,0.965,0.89,1)
 theme_override_colors/font_pressed_color = Color(1,0.965,0.89,1)
+
+[node name="Guide" parent="Notes/Insert/Back" instance=ExtResource("command")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+keys = "Esc"
+caption = "돌아가기"
+light = true
+point_size = 21
 
 [node name="Turn" parent="." instance=ExtResource("turn")]
 visible = false

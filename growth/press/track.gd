@@ -44,7 +44,8 @@ func launch(duration: float, success: float, gap: float) -> void:
     $Fly.position = start - $Fly.size * 0.5
     $Fly.rotation = -0.13
     $Fly.show()
-    $Hit.text = "X    대기"
+    $Hit/Guide.caption = "대기"
+    $Hit.accessibility_name = $Hit/Guide.caption
     $Prompt.text = "금빛 구간에서 X로 도장을 받아친다."
 
 
@@ -70,7 +71,8 @@ func tick(delta: float) -> void:
         return
     if not _gold and left <= window and _penalty <= 0.0:
         _gold = true
-        $Hit.text = "X    반사"
+        $Hit/Guide.caption = "반사"
+        $Hit.accessibility_name = $Hit/Guide.caption
         $Hit.modulate = Color(1.35,1.22,0.70)
         $Gold.modulate.a = 1.0
         $Prompt.text = "지금 받아친다."
@@ -92,7 +94,8 @@ func strike() -> void:
 func _land(caught: bool) -> void:
     flying = false
     $Fly.hide()
-    $Hit.text = "X    대기"
+    $Hit/Guide.caption = "대기"
+    $Hit.accessibility_name = $Hit/Guide.caption
     $Hit.modulate = Color.WHITE
     $Gold.modulate.a = 0.71
     $Seal.rotation = -0.1 if caught else 0.36

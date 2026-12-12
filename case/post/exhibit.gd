@@ -87,8 +87,8 @@ func present(next: Shot, state: RefCounted) -> void:
         _focus = $Archive.transform
     $Ask.visible = shot == Shot.CHOOSE or shot in [Shot.READ, Shot.RECEIPT]
     $Ask.position = Vector2(_focus.origin.x - 0.5*$Ask.size.x, 91 if shot == Shot.CHOOSE else 766)
-    if shot in [Shot.READ, Shot.RECEIPT]:
-        $Ask/Question.text = "E   /   Esc     접기"
+    $Ask/Question.visible = shot == Shot.CHOOSE
+    $Ask/Close.visible = shot in [Shot.READ, Shot.RECEIPT]
     $Letter/Backlight.hide()
     $Letter/Pin.visible = shot == Shot.MATCH
     $Letter/Imprint.visible = shot in [Shot.DELIVER, Shot.RECEIPT]

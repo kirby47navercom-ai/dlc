@@ -1,0 +1,70 @@
+@tool
+extends HBoxContainer
+## 한 동작당 한 쌍까지 키캡을 넣는다. 그림과 눌림은 Keycap 씬에서 고친다.
+signal activated(code: int)
+@export var keys := "E":
+    set(value):
+        keys = value
+        if is_node_ready(): _update_caps()
+@export var caption := "확인":
+    set(value):
+        caption = value
+        if is_node_ready(): _update_ink()
+@export var arrows := true:
+    set(value):
+        arrows = value
+        if is_node_ready(): _update_caps()
+@export var clickable := false:
+    set(value):
+        clickable = value
+        if is_node_ready(): _update_caps()
+@export var light := false:
+    set(value):
+        light = value
+        if is_node_ready(): _update_ink()
+@export_range(16,32) var point_size := 21:
+    set(value):
+        point_size = value
+        if is_node_ready(): _update_ink()
+
+
+func _ready() -> void:
+    for cap in $Caps.get_children():
+        cap.gui_input.connect(_click.bind(cap))
+    _update_caps()
+    _update_ink()
+
+
+func _update_caps() -> void:
+    var labels := keys.replace(" ","").split("/",false,1)
+    $Caps.visible = not labels.is_empty()
+    for i in 2:
+        var cap := $Caps.get_child(i) as Control
+        cap.visible = i < labels.size()
+        if cap.visible:
+            cap.arrows = arrows
+            cap.legend = labels[i]
+            cap.mouse_filter = Control.MOUSE_FILTER_STOP if clickable else Control.MOUSE_FILTER_IGNORE
+            cap.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if clickable else Control.CURSOR_ARROW
+
+
+func _update_ink() -> void:
+    $Caption.text = caption
+    $Caption.visible = not caption.is_empty()
+    $Caption.add_theme_font_size_override("font_size",point_size)
+    $Caption.add_theme_color_override("font_color",Color("fff1ce") if light else Color("432b1b"))
+    $Caption.add_theme_constant_override("outline_size",4 if light else 0)
+    $Caption.add_theme_color_override("font_outline_color",Color("1c1816"))
+
+
+func assign(binding: String, verb: String) -> void:
+    if keys != binding: keys = binding
+    if caption != verb: caption = verb
+
+
+func _click(event: InputEvent, cap: Control) -> void:
+    if not clickable or not event is InputEventMouseButton or not event.pressed or event.button_index != MOUSE_BUTTON_LEFT:
+        return
+    cap.press()
+    cap.accept_event()
+    activated.emit(cap.keycode())

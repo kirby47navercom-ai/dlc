@@ -88,7 +88,9 @@ func _show_data(i: int) -> void:
     var sheet: Node = _sheets[i]
     sheet.get_node("ToolPic").visible = not shown[i]
     var button: Button = sheet.get_node("Scan")
-    button.text = "판독 완료" if shown[i] else ("Q   판독" if i == 0 else "R   판독")
+    button.get_node("Guide").visible = not shown[i]
+    button.text = "판독 완료" if shown[i] else ""
+    button.accessibility_name = "판독 완료" if shown[i] else "판독"
     button.disabled = shown[i]
     for j in 2:
         var note := sheet.get_node("Fact%d" % j) as Control
@@ -182,12 +184,12 @@ func tip() -> String:
     return "숫자를 적은 순서와 자물쇠 그림의 순서가 다르다."
 
 
-func keys() -> String:
-    return "Q / R   판독     A / D   자리 선택     W / S 또는 숫자 키   입력"
+func keys() -> Array:
+    return [["Q/R","판독"],["A/D","자리 선택"],["W/S","조절 · 숫자 키로 입력"]]
 
 
 func action() -> String:
-    return "E   열기" if shown[0] and shown[1] else "E   판독"
+    return "열기" if shown[0] and shown[1] else "판독"
 
 
 func aid() -> String:

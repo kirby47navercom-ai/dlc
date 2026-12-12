@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="112" height="82" viewBox="0 0 56 41">
+<defs>
+<linearGradient id="cotton" x1=".1" y1="0" x2=".1" y2="1">
+<stop stop-color="#fffcf0"/><stop offset=".45" stop-color="#fff1cd"/><stop offset=".91" stop-color="#f4d198"/><stop offset="1" stop-color="#d09c61"/></linearGradient>
+</defs>
+<path d="M10 1.8L47 1.4Q54 1.8 54.3 9L54.5 31Q54.4 38.7 47 39L9 39.2Q1.6 39 1.5 31L1.6 9Q1.7 2.4 10 1.8Z" fill="url(#cotton)" stroke="#4b2b20" stroke-width="2"/>
+<path d="M9 4.4L47 4Q52 4.2 52 9L52.1 29.8Q52 35.3 47 35.6L10 35.9Q4.2 35.7 4 30V10Q4 5 9 4.4Z" fill="none" stroke="#b27642" stroke-width=".95"/>
+<path d="M6.5 9.7Q7 6.6 11 6.4H44M47.7 33.5L49 32" fill="none" stroke="#fffdf2" stroke-width="1.8" stroke-linecap="round"/>
+</svg>

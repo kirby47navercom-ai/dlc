@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://interface/keys/Command.tscn" id="command"]
 [ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
 [ext_resource type="Font" path="res://interface/press/title.tres" id="title"]
 [ext_resource type="Font" path="res://interface/press/memo.tres" id="memo"]
@@ -947,7 +948,7 @@ offset_right = 1007
 offset_bottom = 891
 focus_mode = 0
 mouse_default_cursor_shape = 2
-text = "F2    사건 수첩으로 돌아가기"
+accessibility_name = "사건 수첩으로 돌아가기"
 theme_override_fonts/font = ExtResource("body")
 theme_override_font_sizes/font_size = 24
 theme_override_styles/normal = SubResource("ink")
@@ -961,3 +962,20 @@ theme_override_colors/font_hover_color = Color(1, 0.9412, 0.8353, 1)
 theme_override_colors/font_pressed_color = Color(1, 0.9412, 0.8353, 1)
 theme_override_colors/font_hover_pressed_color = Color(1, 0.9412, 0.8353, 1)
 theme_override_colors/font_disabled_color = Color(1, 0.9412, 0.8353, 1)
+
+[node name="Guide" parent="Back" instance=ExtResource("command")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+keys = "F2"
+caption = "사건 수첩으로 돌아가기"
+light = true
+point_size = 22

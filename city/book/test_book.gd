@@ -156,7 +156,7 @@ func run() -> void:
         press(KEY_TAB)
     press(KEY_F1)
     check(insert.scale.x < 1.0 and not book.get_node("Route/Signal").visible, "Insert and pin reset")
-    check(insert.visible and "Q" in insert.get_node("Tools").text, "Restored commands")
+    check(insert.visible and insert.get_node("Tools/Heat").visible and insert.get_node("Tools/Heat").keys == "Q", "Restored commands")
     check(book.get_node("Notes/Case/Washi").visible, "Restored binding")
     for field in ["Move", "Action", "Tools"]:
         check(insert.get_node(field).size.x <= 842, "Long command list " + field)

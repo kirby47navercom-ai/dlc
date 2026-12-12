@@ -1,0 +1,69 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://interface/keys/keycap.gd" id="keys"]
+[ext_resource type="Texture2D" path="res://interface/keys/base.svg" id="brass"]
+[ext_resource type="Texture2D" path="res://interface/keys/porcelain.svg" id="cap"]
+[ext_resource type="Texture2D" path="res://interface/keys/direction.svg" id="arrow"]
+[ext_resource type="Font" path="res://interface/press/number.tres" id="number"]
+
+[node name="Key" type="Control"]
+custom_minimum_size = Vector2(43,44)
+offset_right = 43.0
+offset_bottom = 44.0
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("keys")
+
+[node name="Base" type="NinePatchRect" parent="."]
+anchors_preset = 15
+use_parent_material = true
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 3.5
+mouse_filter = 2
+texture = ExtResource("brass")
+patch_margin_left = 19
+patch_margin_top = 19
+patch_margin_right = 19
+patch_margin_bottom = 19
+
+[node name="Top" type="NinePatchRect" parent="."]
+anchors_preset = 15
+use_parent_material = true
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -3.5
+mouse_filter = 2
+texture = ExtResource("cap")
+patch_margin_left = 19
+patch_margin_top = 19
+patch_margin_right = 19
+patch_margin_bottom = 19
+
+[node name="Glyph" type="Label" parent="Top"]
+anchors_preset = 15
+use_parent_material = true
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -2.0
+offset_bottom = -2.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.195,0.11,0.065,1)
+theme_override_fonts/font = ExtResource("number")
+theme_override_font_sizes/font_size = 21
+text = "E"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Arrow" type="TextureRect" parent="Top"]
+use_parent_material = true
+visible = false
+offset_left = 27.0
+offset_top = 8.0
+offset_right = 50.0
+offset_bottom = 31.0
+pivot_offset = Vector2(11.5, 11.5)
+mouse_filter = 2
+texture = ExtResource("arrow")
+expand_mode = 1
+stretch_mode = 5

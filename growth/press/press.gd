@@ -35,6 +35,7 @@ var _stamps: Tween
 func _ready() -> void:
     hide()
     set_process(false)
+    $Controls/Pick.activated.connect(key)
     $Controls/Go.pressed.connect(key.bind(KEY_E))
     $Exit.pressed.connect(key.bind(KEY_ESCAPE))
     for i in 2:
@@ -61,7 +62,8 @@ func _open(souvenir: bool) -> void:
     album.visible = is_album
     picks.hide()
     run.hide()
-    $Exit.text = "Esc   넘기기" if is_album else "Esc   종료"
+    $Exit/Guide.caption = "넘기기" if is_album else "종료"
+    $Exit.accessibility_name = $Exit/Guide.caption
     _move = create_tween().set_parallel().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
     _move.tween_property(book,"position",_home,enter_time).from(_home+Vector2(0,82))
     _move.tween_property(book,"rotation",0.0,enter_time).from(-0.036)
@@ -108,11 +110,15 @@ func _turn(page: Control) -> void:
     run.visible = page == run
 
 
-func _controls(line: String, button: String) -> void:
+func _controls(line: String, button: String, picking := false) -> void:
     track.hide()
     $Controls.show()
     $Controls/Text.text = line
-    $Controls/Go.text = button
+    $Controls/Pick.visible = picking
+    $Controls/Text.position.x = 291.0 if picking else 38.0
+    $Controls/Text.size.x = 484.0 if picking else 737.0
+    $Controls/Go/Guide.caption = button
+    $Controls/Go.accessibility_name = button
 
 
 func _draw() -> void:
@@ -138,7 +144,7 @@ func _draw() -> void:
         chosen.append(Data.card_names[id])
     picks.get_node("Current").text = "선택한 활자는 세 층을 다 오를 때까지 유지된다." if chosen.is_empty() else "보유 활자      " + "    +    ".join(chosen)
     _select(0)
-    _controls("A / D    활자 선택      ·      %d번 반사한다. 실수 %d회면 종료된다." % [Data.counts[_floor],Data.miss_limit], "E     이 활자로 인쇄")
+    _controls("%d번 반사한다. 실수 %d회면 종료된다." % [Data.counts[_floor],Data.miss_limit], "이 활자로 인쇄", true)
 
 
 func _select(i: int) -> void:
@@ -246,12 +252,12 @@ func _result(success: bool) -> void:
         for item in [seal,print_label]:
             ink.tween_property(item, "scale", Vector2.ONE, 0.22).from(Vector2.ONE * 1.76)
             ink.tween_property(item, "modulate:a", 1.0, 0.18).from(0.21)
-        _controls("현장에서 P를 누르는 동안 검열 첫날의 모습을 볼 수 있다.", "E    앨범 덮기")
+        _controls("현장에서 P를 누르는 동안 검열 첫날의 모습을 볼 수 있다.", "앨범 덮기")
         sound.emit(&"restore")
     elif success:
-        _controls("세 층의 인쇄를 마쳤다.", "E    결과 확인")
+        _controls("세 층의 인쇄를 마쳤다.", "결과 확인")
     else:
-        _controls("실수 %d회로 인쇄가 멎었다. 소모한 우표는 없다." % errors, "E    도전 종료")
+        _controls("실수 %d회로 인쇄가 멎었다. 소모한 우표는 없다." % errors, "도전 종료")
     settled.emit(is_album,success,errors,cards.duplicate())
 
 

@@ -40,6 +40,8 @@ var _found := [false, false]
 func _ready() -> void:
     hide()
     set_process(false)
+    for prompt in [$Notes/Help/Page, $Notes/Help/Pick, $Notes/Help/Apply, $Route/Keys]:
+        prompt.activated.connect(_command)
     $Notes/Case/Archive.pressed.connect(_read_letter)
     $Exhibit.gui_input.connect(_letter_click)
     for i in _pins.size():
@@ -85,7 +87,10 @@ func open(is_map: bool, story: Node, record: Node, goal: String) -> void:
     var lead: Label = _ledger.get_node("Goal")
     var objective := goal.trim_suffix("Tab   수첩").strip_edges().trim_suffix("·").strip_edges()
     lead.text = _lines(objective, lead.get_theme_font("font"), lead.get_theme_font_size("font_size"), lead.size.x)
-    $Notes/Record/Arrow.visible = lead.get_line_count() <= 3
+    var plan := $Notes/Record/Plan
+    plan.display(objective, 28, int(lead.size.x) - 4, lead.get_theme_font("font"))
+    lead.visible = not plan.visible
+    $Notes/Record/Arrow.visible = (not plan.visible and lead.get_line_count() <= 3) or (plan.visible and plan.get_combined_minimum_size().y <= 138)
     show()
     _switch(is_map)
 
@@ -139,7 +144,10 @@ func _letter_click(event: InputEvent) -> void:
 func handle_key(event: InputEventKey) -> void:
     if not visible or not event.pressed or event.echo:
         return
-    var key := event.physical_keycode if event.physical_keycode else event.keycode
+    _command(event.physical_keycode if event.physical_keycode else event.keycode)
+
+
+func _command(key: int) -> void:
     if $Exhibit.visible:
         if key in [KEY_E,KEY_ESCAPE,KEY_TAB,KEY_ENTER,KEY_KP_ENTER,KEY_F]:
             $Exhibit.cancel()
@@ -258,7 +266,8 @@ func _route() -> void:
     var on_site: bool = _at == _record.zone
     $Route/Origin.text = "현재 위치" if on_site else "출발  ·  " + _story.get_child(_record.zone).region
     $Route/Target.text = _story.get_child(_at).region
-    $Route/Depart.text = "E   지도 접기" if on_site else "E   전차 타기"
+    $Route/Depart/Guide.caption = "지도 접기" if on_site else "전차 타기"
+    $Route/Depart.accessibility_name = $Route/Depart/Guide.caption
     $Route/Limited.text = "운행 중   %d / %d" % [_last + 1, _pins.size()]
     _plot_route(on_site)
     var area: Dictionary = _state.archive.get(str(_at), {})
@@ -372,9 +381,9 @@ func _focus_slots() -> void:
             mark = "선택"
         _slots[i].get_node("Mark").text = mark
         _slots[i].get_node("Emphasis").visible = not mark.is_empty()
-    $Notes/Help.text = "A / D   사건 넘기기"
-    if unlocked and (_found[0] or _found[1]):
-        $Notes/Help.text += "       W / S   단서 선택       E   맞춰 보기"
+    var selectable: bool = unlocked and (_found[0] or _found[1])
+    $Notes/Help/Pick.visible = selectable
+    $Notes/Help/Apply.visible = selectable
     $Notes/Case/Deduction.text = "추리 기록" if _pair == 3 else "단서 조합"
     if _pair != 3:
         _thread.hide()
@@ -472,26 +481,20 @@ func _record_page() -> void:
     var latest := "미달성" if earned.is_empty() else earned[-1]
     $Notes/Record/Medals.text = "%d / %d    ·    %s" % [earned.size(), _state.badges.size(), latest]
     $Notes/Insert/Controls.text = "%s   ·   Lv. %d" % [_state.version(), _state.rank()]
-    var move := "A / D   이동     E   조사"
-    if _state.has("ACH_TRAIN"):
-        move += "     H   목표"
-    var actions := PackedStringArray()
-    var tools := PackedStringArray()
-    if _state.has("MOV_BASE"):
-        move += "     S   앉기     Space   점프"
-        actions.append("Shift   대시" if _state.has("MOV_DASH") else "Shift   달리기")
-    if _state.has("MOV_DASH"):
-        actions.append("Space   벽 도약")
-    if _state.has("UI_MAP"):
-        actions.append("M   지도")
-    if _state.has("ECO_CALL"):
-        actions.append("C   작업대")
-    if _state.has("SYS_INTER") and _record.zone in range(1, 6):
-        actions.append("V   주민 앞에서 제보")
-    for item in [["SYS_THERM","Q   열감"], ["SYS_ECHO","R   잔상"], ["MOV_WIRE","F   와이어"],
-            ["SYS_REVERT","X   역전"], ["ACH_DEEP","T   원격 전환"], ["ACH_FINAL","V   주민과 떨어져 재도전"]]:
-        if _state.has(item[0]) and (item[0] != "ACH_DEEP" or _record.zone == 5):
-            tools.append(item[1])
-    $Notes/Insert/Move.text = move
-    $Notes/Insert/Action.text = "    ".join(actions)
-    $Notes/Insert/Tools.text = "    ".join(tools)
+    var move := $Notes/Insert/Move
+    var action := $Notes/Insert/Action
+    var tools := $Notes/Insert/Tools
+    move.get_node("Goal").visible = _state.has("ACH_TRAIN")
+    for key in [move.get_node("Crouch"), move.get_node("Jump"), action.get_node("Sprint")]:
+        key.visible = _state.has("MOV_BASE")
+    action.get_node("Sprint").caption = "대시" if _state.has("MOV_DASH") else "달리기"
+    action.get_node("Wall").visible = _state.has("MOV_DASH")
+    action.get_node("Map").visible = _state.has("UI_MAP")
+    action.get_node("Desk").visible = _state.has("ECO_CALL")
+    action.get_node("Reports").visible = _state.has("SYS_INTER") and _record.zone in range(1,6)
+    tools.get_node("Heat").visible = _state.has("SYS_THERM")
+    tools.get_node("Echo").visible = _state.has("SYS_ECHO")
+    tools.get_node("Wire").visible = _state.has("MOV_WIRE")
+    tools.get_node("Reverse").visible = _state.has("SYS_REVERT")
+    tools.get_node("Gate").visible = _state.has("ACH_DEEP") and _record.zone == 5
+    tools.get_node("Rematch").visible = _state.has("ACH_FINAL")

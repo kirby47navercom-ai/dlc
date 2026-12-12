@@ -105,13 +105,13 @@ func tip() -> String:
     return "윗줄과 아랫줄에서 한 장씩 고른다. 같은 시각만으로는 부족하다."
 
 
-func keys() -> String:
-    return "W / S   송수신 전환       A / D   우편 선택"
+func keys() -> Array:
+    return [["W/S","송수신 전환"],["A/D","우편 선택"]]
 
 
 func action() -> String:
-    return "E   대조"
+    return "대조"
 
 
 func aid() -> String:
-    return ("Q   원본 보기" if magnify else "Q   각인 추적") if assist else ""
+    return ("원본 보기" if magnify else "각인 추적") if assist else ""

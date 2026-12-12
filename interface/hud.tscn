@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://interface/keys/line.gd" id="keyline"]
 [ext_resource type="Script" path="res://city/story/cinema.gd" id="cinema"]
 [ext_resource type="PackedScene" path="res://case/post/Exhibit.tscn" id="mail"]
 [ext_resource type="Shader" path="res://case/post/lens.gdshader" id="lens_shader"]
@@ -24,7 +25,6 @@
 [ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
 [ext_resource type="Font" path="res://interface/press/title.tres" id="title"]
 [ext_resource type="StyleBox" path="res://interface/press/paper.tres" id="paper"]
-[ext_resource type="StyleBox" path="res://interface/press/key.tres" id="key"]
 [ext_resource type="Texture2D" path="res://interface/keepsake/dialogue.svg" id="p_letter"]
 [ext_resource type="Texture2D" path="res://interface/keepsake/pins.svg" id="p_dial"]
 [ext_resource type="Texture2D" path="res://interface/keepsake/snapshot.svg" id="p_mat"]
@@ -34,9 +34,9 @@
 
 [ext_resource type="Font" path="res://interface/press/memo.tres" id="memo"]
 [ext_resource type="Font" path="res://interface/press/tag.tres" id="tag"]
-[ext_resource type="Font" path="res://interface/press/number.tres" id="number"]
 [ext_resource type="StyleBox" path="res://interface/keepsake/bubble.tres" id="bubble"]
-[ext_resource type="PackedScene" path="res://interface/keepsake/action.tscn" id="action"]
+[ext_resource type="PackedScene" path="res://interface/keys/Command.tscn" id="command"]
+[ext_resource type="PackedScene" path="res://interface/keys/Keycap.tscn" id="keycap"]
 [ext_resource type="Shader" path="res://interface/keepsake/papercut.gdshader" id="cutout"]
 [ext_resource type="Texture2D" path="res://interface/keepsake/wash.svg" id="wash"]
 [ext_resource type="Texture2D" path="res://interface/keepsake/paint.svg" id="paint"]
@@ -195,28 +195,33 @@ mouse_filter = 2
 texture = ExtResource("p_pointer")
 expand_mode = 1
 
-[node name="Key" type="Panel" parent="Screen/Prompt"]
-offset_left = 12.0
-offset_top = 9.0
-offset_right = 55.0
-offset_bottom = 49.0
+[node name="Input" type="HBoxContainer" parent="Screen/Prompt"]
+offset_left = 13
+offset_top = 6
+offset_right = 228
+offset_bottom = 52
 mouse_filter = 2
-theme_override_styles/panel = ExtResource("key")
+script = ExtResource("keyline")
+alignment = 0
+theme_override_constants/separation = 16
 
-[node name="Glyph" type="Label" parent="Screen/Prompt/Key"]
-offset_left = 0.0
-offset_top = -1.0
-offset_right = 43.0
-offset_bottom = 39.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.249,0.169,0.134,1)
-theme_override_fonts/font = ExtResource("number")
-theme_override_font_sizes/font_size = 20
-text = "E"
-horizontal_alignment = 1
-vertical_alignment = 1
+[node name="First" parent="Screen/Prompt/Input" instance=ExtResource("command")]
+layout_mode = 2
+alignment = 0
+keys = "E"
+caption = "우편 캡슐"
+point_size = 21
+
+[node name="Second" parent="Screen/Prompt/Input" instance=ExtResource("command")]
+visible = false
+layout_mode = 2
+alignment = 0
+keys = "F"
+caption = "와이어"
+point_size = 21
 
 [node name="Line" type="Label" parent="Screen/Prompt"]
+visible = false
 offset_left = 67.0
 offset_top = 0.0
 offset_right = 221.0
@@ -259,6 +264,46 @@ theme_override_font_sizes/font_size = 22
 text = ""
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Input" type="HBoxContainer" parent="Screen/Notice"]
+offset_left = 27
+offset_top = 7
+offset_right = 623
+offset_bottom = 55
+mouse_filter = 2
+script = ExtResource("keyline")
+alignment = 1
+theme_override_constants/separation = 14
+
+[node name="First" parent="Screen/Notice/Input" instance=ExtResource("command")]
+layout_mode = 2
+alignment = 0
+keys = "A/D"
+caption = "이동"
+point_size = 22
+
+[node name="Second" parent="Screen/Notice/Input" instance=ExtResource("command")]
+layout_mode = 2
+alignment = 0
+keys = "Space"
+caption = "점프"
+point_size = 22
+
+[node name="Third" parent="Screen/Notice/Input" instance=ExtResource("command")]
+visible = false
+layout_mode = 2
+alignment = 0
+keys = ""
+caption = ""
+point_size = 22
+
+[node name="Fourth" parent="Screen/Notice/Input" instance=ExtResource("command")]
+visible = false
+layout_mode = 2
+alignment = 0
+keys = ""
+caption = ""
+point_size = 22
 
 [node name="Chapter" type="Control" parent="Screen"]
 visible = false
@@ -473,26 +518,11 @@ text = "햇살은 참 좋은데, 배달부 모자만 공중에 둥둥 떠 있네
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="Return" type="Panel" parent="Screen/Talk"]
+[node name="Return" parent="Screen/Talk" instance=ExtResource("keycap")]
 offset_left = 1137.0
-offset_top = 87.0
-offset_right = 1181.0
-offset_bottom = 129.0
-mouse_filter = 2
-theme_override_styles/panel = ExtResource("key")
-
-[node name="Glyph" type="Label" parent="Screen/Talk/Return"]
-offset_left = 0.0
-offset_top = -1.0
-offset_right = 44.0
-offset_bottom = 39.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.249,0.169,0.134,1)
-theme_override_fonts/font = ExtResource("number")
-theme_override_font_sizes/font_size = 20
-text = "E"
-horizontal_alignment = 1
-vertical_alignment = 1
+offset_top = 84.0
+offset_right = 1180.0
+offset_bottom = 128.0
 
 [node name="Next" type="Label" parent="Screen/Talk"]
 offset_left = 1189.0
@@ -723,19 +753,24 @@ offset_top = 345.0
 offset_right = 990.0
 offset_bottom = 397.0
 mouse_filter = 2
-theme_override_constants/separation = 36
+theme_override_constants/separation = 26
 alignment = 1
+script = ExtResource("keyline")
 
-[node name="Action0" parent="Screen/Card/Actions" instance=ExtResource("action")]
+[node name="Action0" parent="Screen/Card/Actions" instance=ExtResource("command")]
 layout_mode = 2
 
-[node name="Action1" parent="Screen/Card/Actions" instance=ExtResource("action")]
+[node name="Action1" parent="Screen/Card/Actions" instance=ExtResource("command")]
 layout_mode = 2
 
-[node name="Action2" parent="Screen/Card/Actions" instance=ExtResource("action")]
+[node name="Action2" parent="Screen/Card/Actions" instance=ExtResource("command")]
 layout_mode = 2
 
-[node name="Action3" parent="Screen/Card/Actions" instance=ExtResource("action")]
+[node name="Action3" parent="Screen/Card/Actions" instance=ExtResource("command")]
+visible = false
+layout_mode = 2
+
+[node name="Action4" parent="Screen/Card/Actions" instance=ExtResource("command")]
 visible = false
 layout_mode = 2
 
@@ -899,18 +934,35 @@ offset_bottom = 458.0
 mouse_filter = 2
 theme_override_styles/panel = ExtResource("bubble")
 
-[node name="Instruction" type="Label" parent="Screen/Ring"]
-offset_left = -65.0
-offset_top = 394.0
-offset_right = 505.0
-offset_bottom = 454.0
+[node name="Instruction" type="HBoxContainer" parent="Screen/Ring"]
+offset_left = -67
+offset_top = 393
+offset_right = 507
+offset_bottom = 456
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.249,0.169,0.134,1)
-theme_override_fonts/font = ExtResource("body")
-theme_override_font_sizes/font_size = 21
-text = "A / D   선택        E 떼기   대조        Esc   취소"
-horizontal_alignment = 1
-vertical_alignment = 1
+alignment = 1
+theme_override_constants/separation = 26
+
+[node name="Turn" parent="Screen/Ring/Instruction" instance=ExtResource("command")]
+layout_mode = 2
+alignment = 1
+keys = "A/D"
+caption = "선택"
+point_size = 20
+
+[node name="Apply" parent="Screen/Ring/Instruction" instance=ExtResource("command")]
+layout_mode = 2
+alignment = 1
+keys = "E"
+caption = "떼어 대조"
+point_size = 20
+
+[node name="Leave" parent="Screen/Ring/Instruction" instance=ExtResource("command")]
+layout_mode = 2
+alignment = 1
+keys = "Esc"
+caption = "취소"
+point_size = 20
 
 [node name="Insight" parent="Screen" instance=ExtResource("insight")]
 visible = false

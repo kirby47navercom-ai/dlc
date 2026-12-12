@@ -28,6 +28,8 @@ func _ready() -> void:
     set_process(false)
     for board in _boards:
         board.input_key.connect(key)
+    for action in $Sheet/Input.get_children():
+        action.activated.connect(key)
     $Sheet/Action.pressed.connect(key.bind(KEY_E))
     $Sheet/Aid.pressed.connect(key.bind(KEY_Q))
     $Sheet/Close.pressed.connect(key.bind(KEY_ESCAPE))
@@ -116,11 +118,18 @@ func _process(delta: float) -> void:
 
 func _refresh() -> void:
     $Sheet/Tip.text = _board.tip()
-    $Sheet/Action.text = _board.action()
-    $Sheet/Input.text = _board.keys()
+    var prompts: Array = _board.keys()
+    for i in $Sheet/Input.get_child_count():
+        var action = $Sheet/Input.get_child(i)
+        action.visible = i < prompts.size()
+        if action.visible:
+            action.assign(prompts[i][0],prompts[i][1])
+    $Sheet/Action/Guide.caption = _board.action()
+    $Sheet/Action.accessibility_name = $Sheet/Action/Guide.caption
     var aid: String = _board.aid()
     $Sheet/Aid.visible = not aid.is_empty()
-    $Sheet/Aid.text = aid
+    $Sheet/Aid/Guide.caption = aid
+    $Sheet/Aid.accessibility_name = aid
 
 
 func key(code: int) -> void:
@@ -179,7 +188,8 @@ func _result(won: bool, message: String, note: String) -> void:
         message = message.left(amounts).strip_edges().trim_suffix("·").strip_edges() + "\n" + message.substr(amounts)
     $Result/Note/Note.text = message
     $Result/Note/Tip.text = note
-    $Result/Note/Continue.text = "E   증언 확인" if won else "E   다시 시도"
+    $Result/Note/Continue/Guide.caption = "증언 확인" if won else "다시 시도"
+    $Result/Note/Continue.accessibility_name = $Result/Note/Continue/Guide.caption
     $Result/Note/Slow.visible = not won and not timeless
     $Result/Note/Back.visible = not won
     if _seal: _seal.kill()

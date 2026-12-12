@@ -54,6 +54,9 @@ var _pending_fame := 0
 
 
 func _ready() -> void:
+    for row in [$Desk/Keys, $Desk/Invest/Keys]:
+        for prompt in row.get_children():
+            prompt.activated.connect(_command)
     hide()
     for i in _tabs.size():
         _tabs[i].pressed.connect(_pick_branch.bind(i))
@@ -148,7 +151,10 @@ func _reset_effects() -> void:
 func handle_key(event: InputEventKey) -> void:
     if not visible or not event.pressed or event.echo:
         return
-    var key := event.physical_keycode if event.physical_keycode else event.keycode
+    _command(event.physical_keycode if event.physical_keycode else event.keycode)
+
+
+func _command(key: int) -> void:
     match key:
         KEY_ESCAPE:
             _close()
@@ -251,8 +257,8 @@ func refresh(feedback: String = "") -> void:
     var level: int = _state.rank()
     $Desk/Heading.text = "업적과 설정" if _show_badges else "복원 작업대"
     $Desk/Switch.visible = not _read_only
-    $Desk/Switch.text = "B   투자" if _show_badges else "B   업적"
-    $Desk/Close.text = "B   닫기" if _read_only else "Esc   닫기"
+    $Desk/Switch/Guide.caption = "투자" if _show_badges else "업적"
+    $Desk/Close/Guide.keys = "B" if _read_only else "Esc"
     $Desk/FootCard.visible = _show_badges
     $Desk/Keys.visible = _show_badges
     $Desk/Progress.position = Vector2(1146, 798) if _show_badges else Vector2(654, 772)
@@ -386,12 +392,12 @@ func _invest(feedback := "") -> void:
     _choice.get_node("Cost").text = cost
     _write_effect(_choice.get_node("Effect"), choice.effect)
     var need := "" if choice.need.is_empty() or owned or not reason.is_empty() else "선행 복원    " + str(_titles.get(choice.need, choice.need))
-    var action := "E   복원하기"
+    var action := "복원하기"
     if tuning:
         var stage: int = _state.tune(choice.id)
         var cap: int = _state.tune_cap(choice.id)
         need = "최고 단계 도달" if stage == cap else "다음 단계    %d / %d" % [stage + 1, cap]
-        action = "E   명성 +1" if stage == cap else "E   튜닝하기"
+        action = "명성 +1" if stage == cap else "튜닝하기"
         if choice.id == "OC_AUTO":
             var tier := mini(stage + 1, cap)
             var radius: int = CATALOG.sweep_radius[tier - 1]
@@ -418,7 +424,11 @@ func _invest(feedback := "") -> void:
     _choice.get_node("Restore").disabled = owned or not reason.is_empty()
     _handle.modulate = Color("c5ad95") if _choice.get_node("Restore").disabled else Color.WHITE
     var done_label := "최고 단계" if tuning else "복원 완료"
-    _choice.get_node("Restore").text = done_label if owned else (action if reason.is_empty() else "조건 미충족")
+    var button = _choice.get_node("Restore")
+    button.text = (done_label if owned else "조건 미충족") if button.disabled else ""
+    button.get_node("Guide").visible = not button.disabled
+    button.get_node("Guide").caption = action
+    button.accessibility_name = button.text if button.disabled else action
     _preview(can_preview)
     preview.emit(choice.id if _pending.is_empty() else "")
 
@@ -554,12 +564,12 @@ func _badge_page() -> void:
     _reward.get_node("Emblem").material = _medals[_badge].get_node("Icon").material
     $Motion.select_stamp(_medals[_badge] if _option < 0 else null)
     $Desk/Progress.text = "업적   %d / %d" % [count, _medals.size()]
-    if _option < 0:
-        $Desk/Keys.text = "W A S D   업적 보기       E   설정으로 이동"
-    elif _option == 2 and _available(2):
-        $Desk/Keys.text = "W / S   항목 이동       A / D   도트 조절       E   다음 값"
-    else:
-        $Desk/Keys.text = "W / S   항목 이동       E   값 변경"
+    var grid := _option < 0
+    var choose_pixel := _option == 2 and _available(2)
+    $Desk/Keys/Rows.caption = "줄 이동" if grid else "항목 이동"
+    $Desk/Keys/Cols.visible = grid or choose_pixel
+    $Desk/Keys/Cols.caption = "도트 조절" if choose_pixel else "업적 선택"
+    $Desk/Keys/Option.caption = "설정으로 이동" if grid else ("다음 값" if choose_pixel else "값 변경")
     _settings()
 
 

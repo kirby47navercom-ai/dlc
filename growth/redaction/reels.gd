@@ -106,13 +106,13 @@ func tip() -> String:
     return "가장 자주 멈칫하는 발걸음을 찾는다."
 
 
-func keys() -> String:
-    return "A / D   필름 선택      Space   %s      W / S   한 컷씩" % ("재생" if held else "정지")
+func keys() -> Array:
+    return [["A/D","필름 선택"],["Space","재생" if held else "정지"],["W/S","한 컷씩"]]
 
 
 func action() -> String:
-    return "E   %d번 지목" % (cursor + 1)
+    return "%d번 지목" % (cursor + 1)
 
 
 func aid() -> String:
-    return "Q  필름 감식" if assist and not analyzed else ""
+    return "필름 감식" if assist and not analyzed else ""

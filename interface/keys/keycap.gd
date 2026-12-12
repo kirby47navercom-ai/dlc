@@ -1,0 +1,81 @@
+@tool
+extends Control
+## 한 키와 대응 방향을 따로 그린다. 가리거나 장면을 넘기면 눌림이 남지 않는다.
+const DIRECTIONS := { "A": KEY_LEFT, "D": KEY_RIGHT, "W": KEY_UP, "S": KEY_DOWN }
+const ANGLES := { "A": PI, "D": 0.0, "W": -PI/2, "S": PI/2 }
+@export var legend := "E":
+    set(value):
+        legend = value
+        if is_node_ready():
+            _label()
+@export var arrows := true:
+    set(value):
+        arrows = value
+        if is_node_ready():
+            _label()
+@export_range(0.04,0.4,0.01) var spring := 0.13
+var _key := 0
+var _alias := 0
+var _bounce: Tween
+
+
+func _ready() -> void:
+    visibility_changed.connect(_sync)
+    _label()
+    _sync()
+
+
+func _sync() -> void:
+    var active := is_visible_in_tree() and not Engine.is_editor_hint()
+    set_process_input(active)
+    if _bounce:
+        _bounce.kill()
+    $Top.position.y = 0
+    $Top.modulate = Color.WHITE
+
+
+func keycode() -> int:
+    return KEY_ESCAPE if legend == "Esc" else OS.find_keycode_from_string(legend)
+
+
+func _label() -> void:
+    _key = keycode()
+    _alias = DIRECTIONS.get(legend,0) if arrows else 0
+    var code := legend
+    if not Engine.is_editor_hint() and legend.length() == 1 and _key and DisplayServer.get_name() != "headless":
+        var local := DisplayServer.keyboard_get_label_from_physical(_key)
+        var label := OS.get_keycode_string(local)
+        if label.length() == 1:
+            code = label
+    $Top/Glyph.text = code
+    var glyph: Label = $Top/Glyph
+    var font_size := 21 if code.length() < 3 else 18
+    glyph.add_theme_font_size_override("font_size",font_size)
+    var width := glyph.get_theme_font("font").get_string_size(code,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x
+    var show_arrow := _alias != 0
+    $Top/Arrow.visible = show_arrow
+    custom_minimum_size.x = 59.0 if show_arrow else maxf(43.0,ceilf(width)+23.0)
+    var reverse := legend == "A"
+    glyph.offset_left = 21.0 if show_arrow and reverse else 0.0
+    glyph.offset_right = -21.0 if show_arrow and not reverse else 0.0
+    if show_arrow:
+        $Top/Arrow.position.x = 6.0 if reverse else 30.0
+        $Top/Arrow.rotation = ANGLES[legend]
+
+
+func _input(event: InputEvent) -> void:
+    if not event is InputEventKey or not event.pressed or event.echo:
+        return
+    var key: int = event.physical_keycode if event.physical_keycode else event.keycode
+    if key and (key == _key or key == _alias):
+        press()
+
+
+func press() -> void:
+    if _bounce:
+        _bounce.kill()
+    $Top.position.y = 3.3
+    $Top.modulate = Color("ffc766")
+    _bounce = create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+    _bounce.tween_property($Top,"position:y",0.0,spring).set_delay(0.06)
+    _bounce.tween_property($Top,"modulate",Color.WHITE,spring).set_delay(0.08)

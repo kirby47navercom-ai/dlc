@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://interface/keys/Command.tscn" id="command"]
 [ext_resource type="Theme" path="res://interface/lettering.tres" id="theme"]
 [ext_resource type="Texture2D" path="res://art/slices/owl.tres" id="owl"]
 [ext_resource type="Texture2D" path="res://art/slices/stamp.tres" id="stamp"]
@@ -18,8 +19,7 @@
 
 [ext_resource type="Font" path="res://interface/press/tag.tres" id="tag"]
 [ext_resource type="Font" path="res://interface/press/memo.tres" id="memo"]
-[ext_resource type="Font" path="res://interface/press/number.tres" id="number"]
-[ext_resource type="StyleBox" path="res://interface/press/key.tres" id="key"]
+[ext_resource type="PackedScene" path="res://interface/keys/Keycap.tscn" id="key"]
 [ext_resource type="Texture2D" path="res://city/machines/drafting/pin.svg" id="pin"]
 [ext_resource type="Texture2D" path="res://city/machines/drafting/tape.svg" id="tape"]
 [ext_resource type="Texture2D" path="res://city/machines/drafting/chalk.svg" id="chalk"]
@@ -520,26 +520,13 @@ offset_right = 1327
 offset_bottom = 840
 mouse_filter = 2
 
-[node name="Cap" type="Panel" parent="Footer"]
+[node name="Cap" parent="Footer" instance=ExtResource("key")]
 offset_left = 0
 offset_top = 12
 offset_right = 56
 offset_bottom = 57
 mouse_filter = 2
-theme_override_styles/panel = ExtResource("key")
-
-[node name="Stroke" type="Label" parent="Footer/Cap"]
-offset_left = 0
-offset_top = -3
-offset_right = 56
-offset_bottom = 42
-mouse_filter = 2
-theme_override_fonts/font = ExtResource("number")
-theme_override_colors/font_color = Color(0.259, 0.2, 0.18, 1)
-theme_override_font_sizes/font_size = 23
-text = "E"
-horizontal_alignment = 1
-vertical_alignment = 1
+legend = "E"
 
 [node name="Keys" type="Label" parent="Footer"]
 offset_left = 69
@@ -573,26 +560,15 @@ offset_right = 790
 offset_bottom = 70
 mouse_filter = 2
 
-[node name="Cap" type="Panel" parent="Footer/Turn"]
-offset_left = 0
-offset_top = 12
-offset_right = 95
+[node name="Cap" parent="Footer/Turn" instance=ExtResource("command")]
+offset_left = -15
+offset_top = 11
+offset_right = 105
 offset_bottom = 57
-mouse_filter = 2
-theme_override_styles/panel = ExtResource("key")
-
-[node name="Stroke" type="Label" parent="Footer/Turn/Cap"]
-offset_left = 0
-offset_top = -3
-offset_right = 95
-offset_bottom = 42
-mouse_filter = 2
-theme_override_fonts/font = ExtResource("number")
-theme_override_colors/font_color = Color(0.259, 0.2, 0.18, 1)
-theme_override_font_sizes/font_size = 21
-text = "A / D"
-horizontal_alignment = 1
-vertical_alignment = 1
+alignment = 1
+keys = "A/D"
+caption = ""
+point_size = 21
 
 [node name="Action" type="Label" parent="Footer/Turn"]
 offset_left = 109
@@ -618,26 +594,13 @@ offset_right = 1086
 offset_bottom = 72
 mouse_filter = 2
 
-[node name="Cap" type="Panel" parent="Footer/Cancel"]
+[node name="Cap" parent="Footer/Cancel" instance=ExtResource("key")]
 offset_left = 0
 offset_top = 12
 offset_right = 72
 offset_bottom = 57
 mouse_filter = 2
-theme_override_styles/panel = ExtResource("key")
-
-[node name="Stroke" type="Label" parent="Footer/Cancel/Cap"]
-offset_left = 0
-offset_top = -3
-offset_right = 72
-offset_bottom = 42
-mouse_filter = 2
-theme_override_fonts/font = ExtResource("number")
-theme_override_colors/font_color = Color(0.259, 0.2, 0.18, 1)
-theme_override_font_sizes/font_size = 21
-text = "Esc"
-horizontal_alignment = 1
-vertical_alignment = 1
+legend = "Esc"
 
 [node name="Action" type="Label" parent="Footer/Cancel"]
 offset_left = 83

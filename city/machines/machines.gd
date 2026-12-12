@@ -66,6 +66,8 @@ var _ending: Tween
 
 
 func _ready() -> void:
+    for guide in $Console/Instructions.get_children():
+        guide.activated.connect(_command)
     for i in _weights.size():
         _weight_y.append(_weights[i].position.y)
         _loop_y.append(_loops[i].position.y)
@@ -114,9 +116,9 @@ func _load_row(id: String, initial: int) -> void:
     $Console/Instructions.show()
     var reverse := _device == "reverse"
     $Console/Instructions/Adjust.visible = not reverse
-    $Console/Instructions/Adjust/Action.text = _row.adjust
-    $Console/Instructions/Accept/Stroke.text = "X" if reverse else "E"
-    $Console/Instructions/Accept/Action.text = _row.accept
+    $Console/Instructions/Adjust.caption = _row.adjust
+    $Console/Instructions/Accept.keys = "X" if reverse else "E"
+    $Console/Instructions/Accept.caption = _row.accept
     _message(_row.clue)
     _redraw(false)
 
@@ -147,7 +149,12 @@ func _finish_panel() -> void:
 func handle_key(event: InputEventKey) -> void:
     if not visible or _busy or event.is_echo() or not event.pressed:
         return
-    var key := event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode
+    _command(event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode)
+
+
+func _command(key: int) -> void:
+    if not visible or _busy:
+        return
     if key == KEY_ESCAPE:
         _close(false)
         return

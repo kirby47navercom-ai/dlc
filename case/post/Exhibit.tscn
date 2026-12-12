@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://interface/keys/Command.tscn" id="command"]
 [ext_resource type="Script" path="res://case/post/exhibit.gd" id="director"]
 [ext_resource type="Shader" path="res://case/post/paper.gdshader" id="paper"]
 [ext_resource type="Shader" path="res://case/post/strap.gdshader" id="punch"]
@@ -141,6 +142,23 @@ theme_override_colors/font_color = Color(0.21,0.14,0.11,1)
 text = "의뢰장과 같은 표식이 남은 물증은?"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Close" parent="Ask" instance=ExtResource("command")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+visible = false
+keys = "E/Esc"
+caption = "접기"
+point_size = 23
 
 [node name="Fold" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("leaf")

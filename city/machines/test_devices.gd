@@ -92,7 +92,7 @@ func _exercise() -> void:
         var reverse := id == "reverse"
         var guide := machine.get_node("Console/Instructions")
         _expect(guide.visible and guide.get_node("Adjust").visible != reverse, id + " controls")
-        _expect(guide.get_node("Accept/Stroke").text == ("X" if reverse else "E"), id + " confirm key")
+        _expect(guide.get_node("Accept/Caps/First/Top/Glyph").text == ("X" if reverse else "E"), id + " confirm key")
         await _capture(id)
         _press(KEY_X if id == "reverse" else KEY_E)
         _expect(cues.back() == &"error" and machine.visible, id + " wrong answer")
@@ -102,7 +102,7 @@ func _exercise() -> void:
         for key: Key in INPUTS[id]:
             _press(key)
             if cues.back() == &"reveal":
-                _expect(guide.get_node("Accept/Action").text == machine.get_node("Programs/load").accept,
+                _expect(guide.get_node("Accept/Caption").text == machine.get_node("Programs/load").accept,
                     "scale second step")
                 await _capture("loaded")
                 _press(KEY_E)

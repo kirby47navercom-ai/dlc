@@ -196,6 +196,8 @@ func handle(event: InputEvent) -> bool:
         return code in [KEY_B,KEY_TAB,KEY_M,KEY_C,KEY_V]
     if zone == -1 and code == KEY_B and not game.book.found(3):
         return true
+    if code == KEY_B and zone >= 0 and game.mode == game.Mode.BOOK and game.get_node("Book/Exhibit").visible:
+        return false
     if code == KEY_B and game.mode in [game.Mode.FIELD,game.Mode.BAG if zone == -1 else game.Mode.BOOK]:
         if zone >= 0:
             game.get_node("Book").hide()

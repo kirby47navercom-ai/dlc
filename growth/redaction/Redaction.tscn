@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://interface/keys/Command.tscn" id="command"]
 [ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
 [ext_resource type="Font" path="res://interface/press/title.tres" id="title"]
 [ext_resource type="Font" path="res://interface/press/memo.tres" id="memo"]
@@ -239,7 +240,7 @@ offset_right = 1251
 offset_bottom = 112
 focus_mode = 0
 mouse_default_cursor_shape = 2
-text = "Esc  덮기"
+accessibility_name = "덮기"
 theme_override_fonts/font = ExtResource("body")
 theme_override_font_sizes/font_size = 22
 theme_override_styles/normal = SubResource("edge")
@@ -253,6 +254,23 @@ theme_override_colors/font_hover_color = Color(0.2275, 0.1569, 0.102, 1)
 theme_override_colors/font_pressed_color = Color(0.2275, 0.1569, 0.102, 1)
 theme_override_colors/font_hover_pressed_color = Color(0.2275, 0.1569, 0.102, 1)
 theme_override_colors/font_disabled_color = Color(0.2275, 0.1569, 0.102, 1)
+
+[node name="Guide" parent="Sheet/Close" instance=ExtResource("command")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+keys = "Esc"
+caption = "덮기"
+light = true
+point_size = 21
 
 [node name="Ink" type="ColorRect" parent="Sheet"]
 offset_left = 65
@@ -315,18 +333,38 @@ text = "한 컷씩 넘겨 보면 같은 그림이 반복되는 필름을 찾을 
 horizontal_alignment = 0
 vertical_alignment = 1
 
-[node name="Input" type="Label" parent="Sheet"]
-offset_left = 143
-offset_top = 675
-offset_right = 999
-offset_bottom = 733
+[node name="Input" type="HBoxContainer" parent="Sheet"]
+offset_left = 145
+offset_top = 680
+offset_right = 987
+offset_bottom = 738
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.0941, 0.2196, 0.2941, 1)
-theme_override_fonts/font = ExtResource("body")
-theme_override_font_sizes/font_size = 24
-text = "A / D  필름 선택     Space  정지     W  한 컷 넘기기"
-horizontal_alignment = 0
-vertical_alignment = 1
+alignment = 0
+theme_override_constants/separation = 26
+
+[node name="First" parent="Sheet/Input" instance=ExtResource("command")]
+layout_mode = 2
+alignment = 1
+keys = "A/D"
+caption = "필름 선택"
+clickable = true
+point_size = 22
+
+[node name="Second" parent="Sheet/Input" instance=ExtResource("command")]
+layout_mode = 2
+alignment = 1
+keys = "Space"
+caption = "정지"
+clickable = true
+point_size = 22
+
+[node name="Third" parent="Sheet/Input" instance=ExtResource("command")]
+layout_mode = 2
+alignment = 1
+keys = "W/S"
+caption = "한 컷씩"
+clickable = true
+point_size = 22
 
 [node name="Action" type="Button" parent="Sheet"]
 offset_left = 1010
@@ -335,7 +373,7 @@ offset_right = 1246
 offset_bottom = 735
 focus_mode = 0
 mouse_default_cursor_shape = 2
-text = "E   대조"
+accessibility_name = "대조"
 theme_override_fonts/font = ExtResource("body")
 theme_override_font_sizes/font_size = 28
 theme_override_styles/normal = SubResource("ink")
@@ -350,6 +388,23 @@ theme_override_colors/font_pressed_color = Color(1, 0.9451, 0.8118, 1)
 theme_override_colors/font_hover_pressed_color = Color(1, 0.9451, 0.8118, 1)
 theme_override_colors/font_disabled_color = Color(1, 0.9451, 0.8118, 1)
 
+[node name="Guide" parent="Sheet/Action" instance=ExtResource("command")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+keys = "E"
+caption = "대조"
+light = true
+point_size = 26
+
 [node name="Aid" type="Button" parent="Sheet"]
 offset_left = 1068
 offset_top = 615
@@ -357,7 +412,7 @@ offset_right = 1246
 offset_bottom = 654
 focus_mode = 0
 mouse_default_cursor_shape = 2
-text = "Q   감식"
+accessibility_name = "감식"
 theme_override_fonts/font = ExtResource("body")
 theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource("hot")
@@ -371,6 +426,23 @@ theme_override_colors/font_hover_color = Color(1, 0.9608, 0.8667, 1)
 theme_override_colors/font_pressed_color = Color(1, 0.9608, 0.8667, 1)
 theme_override_colors/font_hover_pressed_color = Color(1, 0.9608, 0.8667, 1)
 theme_override_colors/font_disabled_color = Color(1, 0.9608, 0.8667, 1)
+
+[node name="Guide" parent="Sheet/Aid" instance=ExtResource("command")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+keys = "Q"
+caption = "감식"
+light = true
+point_size = 19
 
 [node name="Result" type="Control" parent="."]
 offset_left = 0
@@ -498,7 +570,7 @@ offset_right = 333
 offset_bottom = 354
 focus_mode = 0
 mouse_default_cursor_shape = 2
-text = "Space   시간 제한 해제"
+accessibility_name = "시간 제한 해제"
 theme_override_fonts/font = ExtResource("body")
 theme_override_font_sizes/font_size = 21
 theme_override_styles/normal = SubResource("edge")
@@ -513,6 +585,23 @@ theme_override_colors/font_pressed_color = Color(0.2196, 0.1608, 0.1098, 1)
 theme_override_colors/font_hover_pressed_color = Color(0.2196, 0.1608, 0.1098, 1)
 theme_override_colors/font_disabled_color = Color(0.2196, 0.1608, 0.1098, 1)
 
+[node name="Guide" parent="Result/Note/Slow" instance=ExtResource("command")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+keys = "Space"
+caption = "시간 제한 해제"
+light = true
+point_size = 20
+
 [node name="Continue" type="Button" parent="Result/Note"]
 offset_left = 602
 offset_top = 289
@@ -520,7 +609,7 @@ offset_right = 859
 offset_bottom = 354
 focus_mode = 0
 mouse_default_cursor_shape = 2
-text = "E   기록 확인"
+accessibility_name = "기록 확인"
 theme_override_fonts/font = ExtResource("body")
 theme_override_font_sizes/font_size = 25
 theme_override_styles/normal = SubResource("ink")
@@ -535,6 +624,23 @@ theme_override_colors/font_pressed_color = Color(1, 0.9529, 0.8235, 1)
 theme_override_colors/font_hover_pressed_color = Color(1, 0.9529, 0.8235, 1)
 theme_override_colors/font_disabled_color = Color(1, 0.9529, 0.8235, 1)
 
+[node name="Guide" parent="Result/Note/Continue" instance=ExtResource("command")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+keys = "E"
+caption = "기록 확인"
+light = true
+point_size = 23
+
 [node name="Back" type="Button" parent="Result/Note"]
 offset_left = 388
 offset_top = 289
@@ -542,7 +648,7 @@ offset_right = 559
 offset_bottom = 354
 focus_mode = 0
 mouse_default_cursor_shape = 2
-text = "Esc  덮기"
+accessibility_name = "덮기"
 theme_override_fonts/font = ExtResource("body")
 theme_override_font_sizes/font_size = 22
 theme_override_styles/normal = SubResource("edge")
@@ -556,3 +662,20 @@ theme_override_colors/font_hover_color = Color(0.2039, 0.1569, 0.1098, 1)
 theme_override_colors/font_pressed_color = Color(0.2039, 0.1569, 0.1098, 1)
 theme_override_colors/font_hover_pressed_color = Color(0.2039, 0.1569, 0.1098, 1)
 theme_override_colors/font_disabled_color = Color(0.2039, 0.1569, 0.1098, 1)
+
+[node name="Guide" parent="Result/Note/Back" instance=ExtResource("command")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+keys = "Esc"
+caption = "덮기"
+light = true
+point_size = 21

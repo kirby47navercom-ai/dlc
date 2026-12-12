@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://interface/keys/Command.tscn" id="command"]
 [ext_resource type="Theme" path="res://interface/lettering.tres" id="theme"]
 [ext_resource type="Texture2D" path="res://art/slices/owl.tres" id="owl"]
 
@@ -18,8 +19,6 @@
 
 [ext_resource type="Font" path="res://interface/press/memo.tres" id="memo"]
 [ext_resource type="Font" path="res://interface/press/tag.tres" id="tag"]
-[ext_resource type="Font" path="res://interface/press/number.tres" id="number"]
-[ext_resource type="StyleBox" path="res://interface/press/key.tres" id="key"]
 [ext_resource type="Texture2D" path="res://city/machines/drafting/engine.png" id="engine"]
 [ext_resource type="Texture2D" path="res://city/machines/drafting/tape.svg" id="tape"]
 [ext_resource type="Texture2D" path="res://city/machines/drafting/bubble.svg" id="bubble"]
@@ -155,7 +154,7 @@ plate = Color(0.129, 0.208, 0.298, 1)
 mirror = false
 section = "태양 편집실   /   제1축"
 heading = "실종 조작"
-question = "배달부 위장이라 덮은 현장에서 신호로 남긴 물건을 비춘다."
+question = "실종처럼 보인 현장에서 노라를 부르려 남긴 표식을 비춘다."
 clue = "10시 15분 하역장 공중에 떠 있던 표식이다."
 correction = "모자 챙에 쇠판을 붙여 자력으로 띄운 증거를 고른다."
 result = "위장이 아닌 신호. 제1축 정지."
@@ -415,126 +414,41 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="Instructions" type="Control" parent="Console"]
-offset_left = 347
-offset_top = 809
-offset_right = 1255
-offset_bottom = 857
+[node name="Instructions" type="HBoxContainer" parent="Console"]
+offset_left = 245
+offset_top = 804
+offset_right = 1355
+offset_bottom = 860
 mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 75
 
-[node name="Adjust" type="Panel" parent="Console/Instructions"]
-offset_left = 0
-offset_top = 0
-offset_right = 86
-offset_bottom = 45
-mouse_filter = 2
-theme_override_styles/panel = ExtResource("key")
+[node name="Adjust" parent="Console/Instructions" instance=ExtResource("command")]
+layout_mode = 2
+alignment = 1
+keys = "A/D"
+caption = "5분씩 돌리기"
+clickable = true
+light = true
+point_size = 24
 
-[node name="Stroke" type="Label" parent="Console/Instructions/Adjust"]
-offset_left = 0
-offset_top = -3
-offset_right = 86
-offset_bottom = 42
-mouse_filter = 2
-theme_override_fonts/font = ExtResource("number")
-theme_override_colors/font_color = Color(0.259, 0.2, 0.18, 1)
-theme_override_font_sizes/font_size = 21
-text = "A / D"
-horizontal_alignment = 1
-vertical_alignment = 1
+[node name="Accept" parent="Console/Instructions" instance=ExtResource("command")]
+layout_mode = 2
+alignment = 1
+keys = "E"
+caption = "도착 시각 기록"
+clickable = true
+light = true
+point_size = 24
 
-[node name="Action" type="Label" parent="Console/Instructions/Adjust"]
-offset_left = 97
-offset_top = -3
-offset_right = 344
-offset_bottom = 45
-mouse_filter = 2
-theme_override_fonts/font = ExtResource("body")
-theme_override_colors/font_color = Color(1, 0.976, 0.914, 1)
-theme_override_font_sizes/font_size = 24
-text = "5분씩 돌리기"
-horizontal_alignment = 0
-vertical_alignment = 1
-theme_override_colors/font_shadow_color = Color(0.09,0.056,0.022,0.89)
-theme_override_constants/shadow_offset_x = 1
-theme_override_constants/shadow_offset_y = 2
-theme_override_constants/shadow_outline_size = 4
-
-[node name="Accept" type="Panel" parent="Console/Instructions"]
-offset_left = 354
-offset_top = 0
-offset_right = 410
-offset_bottom = 45
-mouse_filter = 2
-theme_override_styles/panel = ExtResource("key")
-
-[node name="Stroke" type="Label" parent="Console/Instructions/Accept"]
-offset_left = 0
-offset_top = -3
-offset_right = 56
-offset_bottom = 42
-mouse_filter = 2
-theme_override_fonts/font = ExtResource("number")
-theme_override_colors/font_color = Color(0.259, 0.2, 0.18, 1)
-theme_override_font_sizes/font_size = 21
-text = "E"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Action" type="Label" parent="Console/Instructions/Accept"]
-offset_left = 67
-offset_top = -3
-offset_right = 314
-offset_bottom = 45
-mouse_filter = 2
-theme_override_fonts/font = ExtResource("body")
-theme_override_colors/font_color = Color(1, 0.976, 0.914, 1)
-theme_override_font_sizes/font_size = 24
-text = "도착 시각 기록"
-horizontal_alignment = 0
-vertical_alignment = 1
-theme_override_colors/font_shadow_color = Color(0.09,0.056,0.022,0.89)
-theme_override_constants/shadow_offset_x = 1
-theme_override_constants/shadow_offset_y = 2
-theme_override_constants/shadow_outline_size = 4
-
-[node name="Cancel" type="Panel" parent="Console/Instructions"]
-offset_left = 724
-offset_top = 0
-offset_right = 800
-offset_bottom = 45
-mouse_filter = 2
-theme_override_styles/panel = ExtResource("key")
-
-[node name="Stroke" type="Label" parent="Console/Instructions/Cancel"]
-offset_left = 0
-offset_top = -3
-offset_right = 76
-offset_bottom = 42
-mouse_filter = 2
-theme_override_fonts/font = ExtResource("number")
-theme_override_colors/font_color = Color(0.259, 0.2, 0.18, 1)
-theme_override_font_sizes/font_size = 21
-text = "Esc"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Action" type="Label" parent="Console/Instructions/Cancel"]
-offset_left = 87
-offset_top = -3
-offset_right = 221
-offset_bottom = 45
-mouse_filter = 2
-theme_override_fonts/font = ExtResource("body")
-theme_override_colors/font_color = Color(1, 0.976, 0.914, 1)
-theme_override_font_sizes/font_size = 24
-text = "돌아가기"
-horizontal_alignment = 0
-vertical_alignment = 1
-theme_override_colors/font_shadow_color = Color(0.09,0.056,0.022,0.89)
-theme_override_constants/shadow_offset_x = 1
-theme_override_constants/shadow_offset_y = 2
-theme_override_constants/shadow_outline_size = 4
+[node name="Cancel" parent="Console/Instructions" instance=ExtResource("command")]
+layout_mode = 2
+alignment = 1
+keys = "Esc"
+caption = "돌아가기"
+clickable = true
+light = true
+point_size = 24
 
 [node name="Success" type="Label" parent="Console"]
 offset_left = 520

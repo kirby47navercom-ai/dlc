@@ -54,6 +54,7 @@ $tests = @(
     'tests/page_turn'
     'tests/insight'
     'tests/return_mail'
+    'tests/command_keys'
 )
 $realTime = @('tests/window_close','audio/city/test_soundscape','city/book/test_book','city/machines/test_record')
 $motion = @('tests/mirrored_motion','tests/transitions','tests/turning','tests/footwork','tests/motion_feel','tests/insight')
@@ -109,6 +110,8 @@ if (@(Get-ChildItem -LiteralPath $work -Filter '*_study.png').Count -ne 14) { $f
 Invoke-GameCheck 'paper' ($gl + @('res://tests/page_turn.gd','--',$capture)) '35 rendered frames, 0 failures'
 Invoke-GameCheck 'insight' ($gl + @('res://tests/insight.gd','--',$capture)) '6 rendered frames, 0 failures'
 Invoke-GameCheck 'return-mail' ($gl + @('res://tests/return_mail.gd','--',$capture)) '16 rendered frames, 0 failures'
+Invoke-GameCheck 'commands' ($gl + @('res://tests/command_keys.gd','--',$capture)) '12 rendered frames, 0 failures'
+if (@(Get-ChildItem -LiteralPath $work -Filter 'keys_*.png').Count -ne 12) { $failed.Add('commands') }
 if (@(Get-ChildItem -LiteralPath $work -Filter 'leaf_*.png').Count -ne 35) { $failed.Add('paper') }
 
 $checker = Join-Path $HOME '.codex/skills/godot-shaders-vfx/scripts/shader_check.py'
@@ -127,5 +130,5 @@ if (Test-Path -LiteralPath $checker) {
 } else { Write-Warning '외부 셰이더 검사 도구를 찾지 못해 실제 렌더링 검사만 실행했다.' }
 
 if ($failed.Count) { throw "전체 검사 미완료  $($failed -join ', ')" }
-Write-Host "자동 검사 통과  $($tests.Count)종, 동작 추가 $($motion.Count * 2)회, 실제 렌더링 7종"
+Write-Host "자동 검사 통과  $($tests.Count)종, 동작 추가 $($motion.Count * 2)회, 실제 렌더링 8종"
 Write-Host '마지막으로 대사 제안과 캡처를 장면별로 대조한다.'

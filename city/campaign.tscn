@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://interface/keys/Command.tscn" id="command"]
 [ext_resource type="AudioStream" path="res://audio/steps.wav" id="step"]
 [ext_resource type="AudioStream" path="res://audio/jump.wav" id="jump"]
 
@@ -348,19 +349,22 @@ offset_bottom = 762.0
 mouse_filter = 2
 theme_override_styles/panel = ExtResource("slip")
 
-[node name="Action" type="Label" parent="Credits/Roll/Leaf/Hint"]
+[node name="Action" parent="Credits/Roll/Leaf/Hint" instance=ExtResource("command")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 offset_left = 0.0
 offset_top = 0.0
-offset_right = 319.0
-offset_bottom = 63.0
-mouse_filter = 2
-text = "E     마을로 돌아가기"
-theme_override_fonts/font = ExtResource("body")
-theme_override_font_sizes/font_size = 23
-theme_override_colors/font_color = Color(1,0.964,0.884,1)
-horizontal_alignment = 1
-vertical_alignment = 1
-
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+keys = "E/Esc"
+caption = "마을로 돌아가기"
+light = true
+point_size = 21
 
 [node name="Growth" parent="." instance=ExtResource("Growth")]
 

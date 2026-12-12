@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://interface/keys/Command.tscn" id="command"]
 [ext_resource type="Theme" path="res://interface/lettering.tres" id="theme"]
 [ext_resource type="Material" path="res://art/cutout.tres" id="trim"]
 [ext_resource type="Texture2D" path="res://art/city/view6.png" id="sky"]
@@ -27,7 +28,7 @@
 [ext_resource type="Texture2D" path="res://growth/challenges/thread.svg" id="thread"]
 
 [ext_resource type="StyleBox" path="res://interface/press/slip.tres" id="slip"]
-[ext_resource type="StyleBox" path="res://interface/press/key.tres" id="key"]
+[ext_resource type="PackedScene" path="res://interface/keys/Keycap.tscn" id="key"]
 [ext_resource type="Font" path="res://interface/press/number.tres" id="number"]
 [ext_resource type="Font" path="res://interface/press/tag.tres" id="tag"]
 [ext_resource type="Font" path="res://interface/press/memo.tres" id="memo"]
@@ -504,26 +505,13 @@ offset_bottom = 118
 mouse_filter = 2
 theme_override_styles/panel = ExtResource("slip")
 
-[node name="Cap" type="Panel" parent="Mode"]
+[node name="Cap" parent="Mode" instance=ExtResource("key")]
 offset_left = 16
 offset_top = 20
 offset_right = 72
 offset_bottom = 65
 mouse_filter = 2
-theme_override_styles/panel = ExtResource("key")
-
-[node name="Stroke" type="Label" parent="Mode/Cap"]
-offset_left = 0
-offset_top = -3
-offset_right = 56
-offset_bottom = 42
-mouse_filter = 2
-theme_override_fonts/font = ExtResource("number")
-theme_override_colors/font_color = Color(0.259, 0.2, 0.18, 1)
-theme_override_font_sizes/font_size = 22
-text = "E"
-horizontal_alignment = 1
-vertical_alignment = 1
+legend = "E"
 
 [node name="Dot" type="TextureRect" parent="Mode"]
 offset_left = 83
@@ -733,26 +721,13 @@ expand_mode = 1
 stretch_mode = 0
 texture = ExtResource("chalk")
 
-[node name="X" type="Panel" parent="Modal/Book"]
+[node name="X" parent="Modal/Book" instance=ExtResource("key")]
 offset_left = 72
 offset_top = 211
 offset_right = 139
 offset_bottom = 256
 mouse_filter = 2
-theme_override_styles/panel = ExtResource("key")
-
-[node name="Stroke" type="Label" parent="Modal/Book/X"]
-offset_left = 0
-offset_top = -3
-offset_right = 67
-offset_bottom = 42
-mouse_filter = 2
-theme_override_fonts/font = ExtResource("number")
-theme_override_colors/font_color = Color(0.259, 0.2, 0.18, 1)
-theme_override_font_sizes/font_size = 25
-text = "X"
-horizontal_alignment = 1
-vertical_alignment = 1
+legend = "X"
 
 [node name="Reflect" type="Label" parent="Modal/Book"]
 offset_left = 160
@@ -767,26 +742,13 @@ text = "금빛 도장을 반사해 반대편 렌즈로 운반"
 horizontal_alignment = 0
 vertical_alignment = 1
 
-[node name="E" type="Panel" parent="Modal/Book"]
+[node name="E" parent="Modal/Book" instance=ExtResource("key")]
 offset_left = 72
 offset_top = 286
 offset_right = 139
 offset_bottom = 331
 mouse_filter = 2
-theme_override_styles/panel = ExtResource("key")
-
-[node name="Stroke" type="Label" parent="Modal/Book/E"]
-offset_left = 0
-offset_top = -3
-offset_right = 67
-offset_bottom = 42
-mouse_filter = 2
-theme_override_fonts/font = ExtResource("number")
-theme_override_colors/font_color = Color(0.259, 0.2, 0.18, 1)
-theme_override_font_sizes/font_size = 25
-text = "E"
-horizontal_alignment = 1
-vertical_alignment = 1
+legend = "E"
 
 [node name="Shift" type="Label" parent="Modal/Book"]
 offset_left = 160
@@ -801,26 +763,15 @@ text = "도트와 선화를 바꿔 발판 전환"
 horizontal_alignment = 0
 vertical_alignment = 1
 
-[node name="Walk" type="Panel" parent="Modal/Book"]
-offset_left = 72
+[node name="Walk" parent="Modal/Book" instance=ExtResource("command")]
+offset_left = 61
 offset_top = 361
-offset_right = 177
+offset_right = 184
 offset_bottom = 406
-mouse_filter = 2
-theme_override_styles/panel = ExtResource("key")
-
-[node name="Stroke" type="Label" parent="Modal/Book/Walk"]
-offset_left = 0
-offset_top = -3
-offset_right = 105
-offset_bottom = 42
-mouse_filter = 2
-theme_override_fonts/font = ExtResource("number")
-theme_override_colors/font_color = Color(0.259, 0.2, 0.18, 1)
-theme_override_font_sizes/font_size = 22
-text = "A / D"
-horizontal_alignment = 1
-vertical_alignment = 1
+alignment = 1
+keys = "A/D"
+caption = ""
+point_size = 21
 
 [node name="Move" type="Label" parent="Modal/Book"]
 offset_left = 192
@@ -835,26 +786,13 @@ text = "좌우 이동"
 horizontal_alignment = 0
 vertical_alignment = 1
 
-[node name="Space" type="Panel" parent="Modal/Book"]
+[node name="Space" parent="Modal/Book" instance=ExtResource("key")]
 offset_left = 403
 offset_top = 361
 offset_right = 519
 offset_bottom = 406
 mouse_filter = 2
-theme_override_styles/panel = ExtResource("key")
-
-[node name="Stroke" type="Label" parent="Modal/Book/Space"]
-offset_left = 0
-offset_top = -3
-offset_right = 116
-offset_bottom = 42
-mouse_filter = 2
-theme_override_fonts/font = ExtResource("number")
-theme_override_colors/font_color = Color(0.259, 0.2, 0.18, 1)
-theme_override_font_sizes/font_size = 22
-text = "Space"
-horizontal_alignment = 1
-vertical_alignment = 1
+legend = "Space"
 
 [node name="Jump" type="Label" parent="Modal/Book"]
 offset_left = 537
@@ -916,26 +854,13 @@ texture = ExtResource("pin")
 rotation = -0.31416
 pivot_offset = Vector2(32.5, 32.5)
 
-[node name="Start" type="Panel" parent="Modal"]
+[node name="Start" parent="Modal" instance=ExtResource("key")]
 offset_left = 531
 offset_top = 755
 offset_right = 592
 offset_bottom = 800
 mouse_filter = 2
-theme_override_styles/panel = ExtResource("key")
-
-[node name="Stroke" type="Label" parent="Modal/Start"]
-offset_left = 0
-offset_top = -3
-offset_right = 61
-offset_bottom = 42
-mouse_filter = 2
-theme_override_fonts/font = ExtResource("number")
-theme_override_colors/font_color = Color(0.259, 0.2, 0.18, 1)
-theme_override_font_sizes/font_size = 23
-text = "E"
-horizontal_alignment = 1
-vertical_alignment = 1
+legend = "E"
 
 [node name="Play" type="Label" parent="Modal"]
 offset_left = 604
@@ -954,26 +879,13 @@ theme_override_constants/shadow_offset_x = 1
 theme_override_constants/shadow_offset_y = 2
 theme_override_constants/shadow_outline_size = 4
 
-[node name="Cancel" type="Panel" parent="Modal"]
+[node name="Cancel" parent="Modal" instance=ExtResource("key")]
 offset_left = 889
 offset_top = 755
 offset_right = 964
 offset_bottom = 800
 mouse_filter = 2
-theme_override_styles/panel = ExtResource("key")
-
-[node name="Stroke" type="Label" parent="Modal/Cancel"]
-offset_left = 0
-offset_top = -3
-offset_right = 75
-offset_bottom = 42
-mouse_filter = 2
-theme_override_fonts/font = ExtResource("number")
-theme_override_colors/font_color = Color(0.259, 0.2, 0.18, 1)
-theme_override_font_sizes/font_size = 23
-text = "Esc"
-horizontal_alignment = 1
-vertical_alignment = 1
+legend = "Esc"
 
 [node name="Retreat" type="Label" parent="Modal"]
 offset_left = 979

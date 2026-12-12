@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://interface/keys/Command.tscn" id="command"]
 [ext_resource type="PackedScene" path="res://growth/film/Graphics.tscn" id="graphics"]
 [ext_resource type="PackedScene" path="res://growth/film/Faces.tscn" id="faces"]
 
@@ -60,7 +61,6 @@
 [ext_resource type="Font" path="res://interface/press/memo.tres" id="memo"]
 [ext_resource type="Font" path="res://interface/press/number.tres" id="number"]
 [ext_resource type="Font" path="res://interface/press/tag.tres" id="tag"]
-[ext_resource type="StyleBox" path="res://interface/press/key.tres" id="folio_key"]
 [ext_resource type="Texture2D" path="res://art/slices/cap.tres" id="cap"]
 [ext_resource type="Texture2D" path="res://art/slices/capsule.tres" id="capsule"]
 [ext_resource type="Texture2D" path="res://art/slices/strap.tres" id="strap"]
@@ -430,9 +430,25 @@ theme_override_colors/font_hover_color = Color(0.6431, 0.2078, 0.1333, 1)
 theme_override_colors/font_pressed_color = Color(0.4078, 0.302, 0.2196, 1)
 theme_override_colors/font_disabled_color = Color(0.4078, 0.302, 0.2196, 1)
 theme_override_colors/font_hover_pressed_color = Color(0.4078, 0.302, 0.2196, 1)
-text = "B   업적"
+accessibility_name = "업적"
 rotation = -0.052
 pivot_offset = Vector2(80, 35)
+
+[node name="Guide" parent="Desk/Switch" instance=ExtResource("command")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+keys = "B"
+caption = "업적"
+point_size = 21
 
 [node name="Close" type="Button" parent="Desk"]
 offset_left = 1342
@@ -453,9 +469,25 @@ theme_override_colors/font_hover_color = Color(0.6431, 0.2078, 0.1333, 1)
 theme_override_colors/font_pressed_color = Color(0.4078, 0.302, 0.2196, 1)
 theme_override_colors/font_disabled_color = Color(0.4078, 0.302, 0.2196, 1)
 theme_override_colors/font_hover_pressed_color = Color(0.4078, 0.302, 0.2196, 1)
-text = "Esc   닫기"
+accessibility_name = "닫기"
 rotation = 0.035
 pivot_offset = Vector2(72, 39)
+
+[node name="Guide" parent="Desk/Close" instance=ExtResource("command")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+keys = "Esc"
+caption = "닫기"
+point_size = 20
 
 [node name="Invest" type="Control" parent="Desk"]
 mouse_filter = 2
@@ -2592,9 +2624,26 @@ theme_override_colors/font_hover_color = Color(1, 0.949, 0.7412, 1)
 theme_override_colors/font_pressed_color = Color(0.9333, 0.7882, 0.5804, 1)
 theme_override_colors/font_disabled_color = Color(0.7765, 0.7098, 0.5686, 1)
 theme_override_colors/font_hover_pressed_color = Color(0.9333, 0.7882, 0.5804, 1)
-text = "E   복원하기"
+accessibility_name = "복원하기"
 theme_override_constants/outline_size = 4
 theme_override_colors/font_outline_color = Color(0.3412, 0.2039, 0.098, 1)
+
+[node name="Guide" parent="Desk/Invest/Choice/Restore" instance=ExtResource("command")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = -55.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+keys = "E"
+caption = "복원하기"
+light = true
+point_size = 26
 
 [node name="Handle" type="TextureRect" parent="Desk/Invest/Choice/Restore"]
 mouse_filter = 2
@@ -4163,91 +4212,65 @@ expand_mode = 1
 stretch_mode = 0
 visible = false
 
-[node name="Keys" type="Label" parent="Desk"]
-mouse_filter = 2
-offset_left = 280
+[node name="Keys" type="HBoxContainer" parent="Desk"]
+offset_left = 244
 offset_top = 803
-offset_right = 1039
-offset_bottom = 858
-text = "W A S D   업적 보기       E   설정으로 이동"
-theme_override_fonts/font = ExtResource("folio_body")
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(0.2275, 0.1882, 0.1804, 1)
-horizontal_alignment = 0
-vertical_alignment = 1
-visible = false
-
-[node name="Keys0" type="Panel" parent="Desk/Invest"]
+offset_right = 1110
+offset_bottom = 857
 mouse_filter = 2
-offset_left = 69
-offset_top = 639
-offset_right = 148
-offset_bottom = 685
-theme_override_styles/panel = ExtResource("folio_key")
+alignment = 1
+theme_override_constants/separation = 23
 
-[node name="KeyName0" type="Label" parent="Desk/Invest"]
-mouse_filter = 2
-offset_left = 69
-offset_top = 637
-offset_right = 148
-offset_bottom = 683
-text = "A D"
-theme_override_fonts/font = ExtResource("number")
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(0.2275, 0.1882, 0.1804, 1)
-horizontal_alignment = 1
-vertical_alignment = 1
+[node name="Rows" parent="Desk/Keys" instance=ExtResource("command")]
+layout_mode = 2
+alignment = 1
+keys = "W/S"
+caption = "줄 이동"
+clickable = true
+point_size = 21
 
-[node name="Help0" type="Label" parent="Desk/Invest"]
-theme_override_colors/font_outline_color = Color(0.045,0.101,0.146,1)
-theme_override_constants/outline_size = 3
-mouse_filter = 2
-offset_left = 164
-offset_top = 635
-offset_right = 294
-offset_bottom = 690
-text = "계열 이동"
-theme_override_fonts/font = ExtResource("folio_body")
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(1, 0.9725, 0.902, 1)
-horizontal_alignment = 0
-vertical_alignment = 1
+[node name="Cols" parent="Desk/Keys" instance=ExtResource("command")]
+layout_mode = 2
+alignment = 1
+keys = "A/D"
+caption = "업적 선택"
+clickable = true
+point_size = 21
 
-[node name="Keys1" type="Panel" parent="Desk/Invest"]
-mouse_filter = 2
-offset_left = 311
-offset_top = 639
-offset_right = 390
-offset_bottom = 685
-theme_override_styles/panel = ExtResource("folio_key")
+[node name="Option" parent="Desk/Keys" instance=ExtResource("command")]
+layout_mode = 2
+alignment = 1
+keys = "E"
+caption = "설정으로 이동"
+clickable = true
+point_size = 21
 
-[node name="KeyName1" type="Label" parent="Desk/Invest"]
+[node name="Keys" type="HBoxContainer" parent="Desk/Invest"]
+offset_left = 51
+offset_top = 634
+offset_right = 581
+offset_bottom = 689
 mouse_filter = 2
-offset_left = 311
-offset_top = 637
-offset_right = 390
-offset_bottom = 683
-text = "W S"
-theme_override_fonts/font = ExtResource("number")
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(0.2275, 0.1882, 0.1804, 1)
-horizontal_alignment = 1
-vertical_alignment = 1
+alignment = 0
+theme_override_constants/separation = 36
 
-[node name="Help1" type="Label" parent="Desk/Invest"]
-theme_override_colors/font_outline_color = Color(0.045,0.101,0.146,1)
-theme_override_constants/outline_size = 3
-mouse_filter = 2
-offset_left = 406
-offset_top = 635
-offset_right = 536
-offset_bottom = 690
-text = "부품 선택"
-theme_override_fonts/font = ExtResource("folio_body")
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(1, 0.9725, 0.902, 1)
-horizontal_alignment = 0
-vertical_alignment = 1
+[node name="Branch" parent="Desk/Invest/Keys" instance=ExtResource("command")]
+layout_mode = 2
+alignment = 1
+keys = "A/D"
+caption = "계열 이동"
+clickable = true
+light = true
+point_size = 21
+
+[node name="Option" parent="Desk/Invest/Keys" instance=ExtResource("command")]
+layout_mode = 2
+alignment = 1
+keys = "W/S"
+caption = "부품 선택"
+clickable = true
+light = true
+point_size = 21
 
 [node name="Progress" type="Label" parent="Desk"]
 theme_override_colors/font_outline_color = Color(0.045,0.101,0.146,1)

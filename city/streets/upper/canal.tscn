@@ -37,6 +37,7 @@ layer = 1
 
 [node name="boots" parent="Records" instance=ExtResource("clue")]
 position = Vector2(3810, -420)
+waypoints = PackedStringArray("Starts/boots", "Decks/Sluice")
 id = "boots"
 title = "수문 발자국 필름"
 location = "수로 상부 수문"
@@ -50,6 +51,7 @@ texture = ExtResource("paper_boots")
 
 [node name="diary" parent="Records" instance=ExtResource("clue")]
 position = Vector2(6110, -1050)
+waypoints = PackedStringArray("Starts/diary", "Decks/Slip", "Decks/Shaft", "Decks/Log")
 id = "diary"
 title = "설계자 일지 묶음"
 location = "수로 도트 격실"

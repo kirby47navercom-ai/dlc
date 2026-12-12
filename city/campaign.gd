@@ -19,6 +19,7 @@ var _credits: Tween
 func _ready() -> void:
     hud.insight.finished.connect(_focus_line)
     $Book.closed.connect(_leave_book)
+    $Book.freight_requested.connect(_take_cart)
     $Book.badges_requested.connect(_open_badges)
     $Book.sound.connect(music.cue)
     $Machines.finished.connect(_finish_machine)
@@ -40,7 +41,7 @@ func _ready() -> void:
     hud.save_status(record)
 
 
-func travel(index: int, via_lift := false, on_foot := false) -> void:
+func travel(index: int, via_lift := false, on_foot := false, freight := false) -> void:
     if index < 0 or index > mini(record.level, 6):
         hud.hint("노선 폐쇄    ·    " + goal(), 4.2)
         return
@@ -79,7 +80,9 @@ func travel(index: int, via_lift := false, on_foot := false) -> void:
     $Echo.hide()
     hero.velocity = Vector2.ZERO
     hero.position = street.get_node("Spawn").position
-    if via_lift:
+    if freight and street.has_node("FreightArrival"):
+        hero.position = street.get_node("FreightArrival").position
+    elif via_lift:
         hero.position = points.get_node("Lift").position - Vector2(112, 0)
         if not (state.has("ACH_TRAIN") and state.settings.skip):
             points.get_node("Lift/Icon").play_once(0.7, false, true)
@@ -188,6 +191,7 @@ func _input(event: InputEvent) -> void:
         Mode.FIELD:
             if key == KEY_TAB or (key == KEY_M and state.has("UI_MAP")):
                 _mode(Mode.BOOK)
+                $Book.tracked=growth.dossier.registry.tracked_district()
                 $Book.open(key == KEY_M, story, record, goal())
             elif ok:
                 _interact()
@@ -220,6 +224,7 @@ func _input(event: InputEvent) -> void:
                 else:
                     hud.hint("검열 상자 앞에서 X   봉인 해제")
             elif key == KEY_ESCAPE:
+                growth.dossier.registry.untrack()
                 hud.hint(goal(), 4)
 
 
@@ -227,6 +232,18 @@ func _open_badges() -> void:
     if mode == Mode.BOOK and not growth.shop.visible:
         $Book.hide()
         growth.open(true)
+
+
+func _take_cart(destination: int) -> void:
+    # 화물 적재대는 승객 전차와 노선도만 공유한다. 전차를 기다릴 필요가 없다.
+    if mode!=Mode.BOOK:
+        return
+    if not record.freight(destination):
+        _field(goal())
+        return
+    travel(destination,false,false,true)
+    if mode==Mode.FIELD:
+        hud.hint(chapter.region+"    ·    화물 적재대",1.75)
 
 
 func _leave_book(destination: int) -> void:
@@ -311,6 +328,8 @@ func _interact() -> void:
     var clipping: Node2D = roofs.nearby(hero)
     if clipping:
         state.research.records[clipping.id] = true
+        if growth.dossier.registry.tracking==clipping.id:
+            growth.dossier.registry.untrack()
         music.cue(&"reveal")
         _visuals()
         record.save_game()
@@ -632,6 +651,10 @@ func _finish_roll() -> void:
 
 
 func goal() -> String:
+    var lead=growth.dossier.registry
+    if lead.tracking and lead.tracked_district()>=0:
+        var item: Resource=lead.FILES.page(lead.tracking)
+        return lead.location(item)+"    ·    "+lead.route_tip(item)
     if record.level == 7:
         if state.relay_open():
             return "의회 탑    E   오버클럭    G   연쇄 역전    ·    Tab   수첩"

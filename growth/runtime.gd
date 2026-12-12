@@ -646,7 +646,10 @@ func field_tick(delta: float) -> void:
         # 부엉이가 마지막 복원 항목이면 수리 대화와 엔딩을 모두 본 뒤에 열어 준다.
         game._say(Editions.finish, _begin_album)
         return
-    if _guide_due:
+    if zone>=0 and dossier.registry.tracking and _mail<=0:
+        _guide_due=false
+        dossier.registry.trace_field()
+    elif _guide_due:
         _entrance_guide()
     state.tick(delta)
     _grace = maxf(0.0,_grace-delta)

@@ -48,6 +48,7 @@ width = 520.0
 
 [node name="sun" parent="Records" instance=ExtResource("clue")]
 position = Vector2(5180, -1280)
+waypoints = PackedStringArray("Starts/sun", "Decks/Tint", "Decks/Beam", "Decks/Aurora", "Decks/Dome")
 id = "sun"
 title = "기상 투사 이음판"
 location = "의회 탑 돔 천장"
@@ -61,6 +62,7 @@ texture = ExtResource("paper_sun")
 
 [node name="spare" parent="Records" instance=ExtResource("clue")]
 position = Vector2(7440, -1524)
+waypoints = PackedStringArray("Starts/spare", "Decks/Winch", "Decks/Finial")
 id = "spare"
 title = "이중 백업 분배관"
 location = "편집기 외벽 첨탑"

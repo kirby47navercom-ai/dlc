@@ -36,6 +36,7 @@ width = 490.0
 
 [node name="time" parent="Records" instance=ExtResource("clue")]
 position = Vector2(4030, 20)
+waypoints = PackedStringArray("Starts/time", "Decks/ClockStep", "Decks/Clock")
 id = "time"
 title = "누락된 도착 시간표"
 location = "중앙역 고가 시계실"
@@ -49,6 +50,7 @@ texture = ExtResource("paper_time")
 
 [node name="pause" parent="Records" instance=ExtResource("clue")]
 position = Vector2(4510, -530)
+waypoints = PackedStringArray("Starts/time", "Decks/ClockStep", "Decks/Clock", "Decks/Signal")
 id = "pause"
 title = "승강장 감시 필름"
 location = "중앙역 상부 캣워크"
@@ -62,6 +64,7 @@ texture = ExtResource("paper_pause")
 
 [node name="cart" parent="Records" instance=ExtResource("clue")]
 position = Vector2(6040, -435)
+waypoints = PackedStringArray("Starts/cart", "Decks/Freight")
 id = "cart"
 title = "수레 하역 기록지"
 location = "중앙역 화물 적재대"

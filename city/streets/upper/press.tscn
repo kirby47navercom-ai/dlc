@@ -53,6 +53,7 @@ layer = 2
 
 [node name="draft" parent="Records" instance=ExtResource("clue")]
 position = Vector2(5040, -365)
+waypoints = PackedStringArray("Starts/draft", "Decks/Hanger", "Decks/Manuscript")
 id = "draft"
 title = "옥상 원본 초고"
 location = "인쇄소 옥상 기송관"
@@ -66,6 +67,7 @@ texture = ExtResource("paper_draft")
 
 [node name="edit" parent="Records" instance=ExtResource("clue")]
 position = Vector2(5520, -1190)
+waypoints = PackedStringArray("Starts/draft", "Decks/Hanger", "Decks/Manuscript", "Decks/Type")
 id = "edit"
 title = "미세 각인 활자판"
 location = "인쇄소 최상층 보"
@@ -79,6 +81,7 @@ texture = ExtResource("paper_edit")
 
 [node name="consent" parent="Records" instance=ExtResource("clue")]
 position = Vector2(8240, -1353)
+waypoints = PackedStringArray("Starts/consent", "Decks/Blank", "Decks/Press", "Decks/Attic", "Decks/Ballot")
 id = "consent"
 title = "시민 항의 원본판"
 location = "인쇄소 지워진 서고"

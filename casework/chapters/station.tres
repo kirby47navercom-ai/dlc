@@ -41,7 +41,7 @@ path = PackedInt32Array()
 readings = PackedInt32Array(2, 5, 9, 10)
 restoration = "대화 박자 넘김"
 ability = "이미 본 대사와 장치 연출을 원하는 속도로 깔끔히 넘겨 본다."
-shortcut = ""
+shortcut = "Shift   읽은 대사 · 본 장치"
 on_restore = ""
 
 [sub_resource type="Resource" id="iron"]
@@ -145,7 +145,7 @@ path = PackedInt32Array()
 readings = PackedInt32Array(4, 11, 7, 9)
 restoration = "증언 기록 되듣기"
 ability = "수첩에서 주민의 앞선 말과 잘린 안내 문구를 언제든 다시 펼친다."
-shortcut = ""
+shortcut = "N   목록에서    V   증언 다시 듣기"
 on_restore = ""
 
 [sub_resource type="Resource" id="rails"]

@@ -30,3 +30,23 @@ func hook(actor: CharacterBody2D, reach: float) -> Node2D:
 
 func route(id: String) -> Node2D:
     return $Starts.get_node_or_null(NodePath(id))
+
+
+func toward(id: String, actor: CharacterBody2D) -> Node2D:
+    var spot: Node2D=$Records.get_node_or_null(NodePath(id))
+    if not spot or not spot.visible:
+        return null
+    var steps: PackedStringArray=spot.waypoints
+    var next: Node2D=spot
+    for i in range(steps.size()-1,-1,-1):
+        var part: Node2D=get_node_or_null(NodePath(steps[i]))
+        if not part:
+            continue
+        var dx:=absf(actor.global_position.x-part.global_position.x)
+        var dy:=absf(actor.global_position.y-part.global_position.y)
+        var marker:=part is Marker2D
+        var span:=126.0 if marker else float(part.width)*.5+16.0
+        if dx<=span and dy<=(202.0 if marker else 23.0):
+            return next
+        next=part
+    return next

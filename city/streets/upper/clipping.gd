@@ -6,6 +6,8 @@ extends Node2D
 @export_multiline var description := ""
 @export_multiline var dialogue := ""
 @export var requires: PackedStringArray
+## 이 기록을 추적할 때 이동할 난간의 순서. 위치와 너비는 해당 난간을 따른다.
+@export var waypoints: PackedStringArray
 @export var reach := Vector2(173,36)
 var available := false
 var _seconds := 0.0

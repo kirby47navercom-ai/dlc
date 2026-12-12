@@ -3,6 +3,7 @@ extends CanvasLayer
 ## 삽화는 우체국부터 각 사건의 단서 A와 B 순으로 넣는다.
 
 signal closed(destination: int)
+signal freight_requested(destination: int)
 signal badges_requested()
 signal sound(id: StringName)
 
@@ -29,6 +30,7 @@ var _reading_time := 0.0
 
 var _story: Node
 var _record: Node
+var tracked := -1
 var _at := 0
 var _last := 0
 var _cursor := 0
@@ -65,6 +67,7 @@ func _ready() -> void:
     $Notes/ToRoute.pressed.connect(_switch.bind(true))
     $Route/ToPages.pressed.connect(_switch.bind(false))
     $Route/Depart.pressed.connect(func(): _depart(_at))
+    $Route/Freight.pressed.connect(_freight)
 
 
 func open(is_map: bool, story: Node, record: Node, goal: String) -> void:
@@ -152,6 +155,9 @@ func _command(key: int) -> void:
     if $Exhibit.visible:
         if key in [KEY_E,KEY_ESCAPE,KEY_TAB,KEY_ENTER,KEY_KP_ENTER,KEY_F]:
             $Exhibit.cancel()
+        return
+    if key == KEY_F and _map:
+        _freight()
         return
     if key == KEY_F and _at == 0 and not _map:
         _read_letter()
@@ -264,12 +270,21 @@ func _route() -> void:
         pin.mouse_default_cursor_shape = Control.CURSOR_ARROW if pin.disabled else Control.CURSOR_POINTING_HAND
         pin.set_pressed_no_signal(i == _at)
         pin.get_node("Point").visible = not pin.disabled
+        pin.get_node("Point").self_modulate=Color("82f1ff") if i==tracked else Color.WHITE
+        if i==tracked and not pin.disabled:
+            pin.text="● "+pin.text
+        pin.get_node("Point/Notch").visible = not pin.disabled and not _record.seal_on_map(i).is_empty()
     var on_site: bool = _at == _record.zone
     $Route/Origin.text = "현재 위치" if on_site else "출발  ·  " + _story.get_child(_record.zone).region
     $Route/Target.text = _story.get_child(_at).region
     $Route/Depart/Guide.caption = "지도 접기" if on_site else "전차 타기"
     $Route/Depart.accessibility_name = $Route/Depart/Guide.caption
-    $Route/Limited.text = "운행 중   %d / %d" % [_last + 1, _pins.size()]
+    var stamped: String=_record.seal_on_map(_at)
+    $Route/Freight.visible=_record.freight(_at)
+    $Route/Limited.visible=not $Route/Freight.visible
+    $Route/Limited.text = "운행 중   %d / %d" % [_last + 1, _pins.size()] if not stamped else "마름모   ·   "+stamped
+    if _at==tracked:
+        $Route/Limited.text="현장 물증 추적 중"
     _plot_route(on_site)
     var area: Dictionary = _state.archive.get(str(_at), {})
     var mask := int(area.get("mask", 0))
@@ -309,6 +324,16 @@ func _plot_route(on_site: bool) -> void:
     for i in 33:
         var t := i / 32.0
         track.add_point(start.lerp(midpoint, t).lerp(midpoint.lerp(end, t), t))
+
+
+func _freight() -> void:
+    if not visible or not _map or not _record.freight(_at):
+        return
+    _set_details(false)
+    $Exhibit.cancel()
+    set_process(false)
+    hide()
+    freight_requested.emit(_at)
 
 
 func _depart(index: int) -> void:

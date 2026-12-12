@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://city/book/notch.gd" id="ink"]
+
+[node name="Notch" type="Node2D"]
+visible = false
+position = Vector2(51,19)
+rotation = -0.08
+script = ExtResource("ink")
+
+[node name="Thread" type="Line2D" parent="."]
+points = PackedVector2Array(-32,-1,-28,4,-21,6,-11,3,2,2)
+default_color = Color(0.584,0.165,0.174,1)
+antialiased = true
+width = 3.2
+
+[node name="Shadow" type="Polygon2D" parent="."]
+position = Vector2(1,3)
+polygon = PackedVector2Array(-17,0,0,-17,9,-8,9,-2,16,-1,0,16)
+color = Color(0.12,0.068,0.028,0.68)
+antialiased = true
+
+[node name="Punch" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(-17,0,0,-17,9,-8,9,-2,16,-1,0,16)
+color = Color(0.99,0.91,0.68,1)
+antialiased = true
+
+[node name="Hole" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(-12,0,0,-12,6,-6,6,-1,11,0,0,11)
+color = Color(0.49,0.13,0.09,1)
+antialiased = true
+
+[node name="Inset" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(-6,0,0,-6,5,0,0,5)
+color = Color(1.0,0.74,0.28,1)
+antialiased = true

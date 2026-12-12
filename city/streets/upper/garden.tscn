@@ -31,6 +31,7 @@ width = 510.0
 
 [node name="wall" parent="Records" instance=ExtResource("clue")]
 position = Vector2(6750, -198)
+waypoints = PackedStringArray("Starts/wall", "Decks/Lantern", "Decks/Mirror")
 id = "wall"
 title = "투사기 검열 렌즈"
 location = "온실 거울 뒤 틈"
@@ -44,6 +45,7 @@ texture = ExtResource("paper_wall")
 
 [node name="cups" parent="Records" instance=ExtResource("clue")]
 position = Vector2(2440, -490)
+waypoints = PackedStringArray("Starts/cups", "Decks/Lantern", "Decks/Loft")
 id = "cups"
 title = "지워진 차 계산서"
 location = "온실 위층 다락"

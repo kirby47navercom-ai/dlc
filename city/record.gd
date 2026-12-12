@@ -62,6 +62,29 @@ func mark(tag: String) -> bool:
     return true
 
 
+func freight(destination: int) -> bool:
+    if not growth.has("UI_MAP") or not growth.research.proved("cart"):
+        return false
+    if destination>level or not has("%d:visited" % destination):
+        return false
+    return (zone==1 and destination in [2,3]) or (zone in [2,3] and destination==1)
+
+
+func seal_on_map(district: int) -> String:
+    if not growth.research.proved("punch"):
+        return ""
+    match district:
+        0:
+            return "의뢰장 · 턱끈 · 게시판 쪽지" if has("0:delivery") else "의뢰장 · 턱끈"
+        4:
+            if growth.research.proved("draft"):
+                return "윤전기 옥상의 초고"
+        5:
+            if has("5:npc"):
+                return "토비가 쥔 반송표"
+    return ""
+
+
 func count_rare() -> int:
     var count := 0
     for tag in RARE:

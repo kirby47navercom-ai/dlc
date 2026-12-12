@@ -138,6 +138,9 @@ centered = false
 material = ExtResource("cut")
 texture = ExtResource("deck")
 
+[node name="FreightArrival" type="Marker2D" parent="."]
+position = Vector2(6510, 772)
+
 [node name="Spawn" type="Marker2D" parent="." ]
 position = Vector2(560, 772)
 

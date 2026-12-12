@@ -21,6 +21,7 @@ width = 454.0
 
 [node name="punch" parent="Records" instance=ExtResource("clue")]
 position = Vector2(1430, -395)
+waypoints = PackedStringArray("Starts/punch", "Decks/PunchLoft")
 id = "punch"
 title = "부국장실 반송 펀치"
 location = "우체국 2층 펀치대"

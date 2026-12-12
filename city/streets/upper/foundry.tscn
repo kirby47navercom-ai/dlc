@@ -27,6 +27,7 @@ width = 506.0
 
 [node name="mold" parent="Records" instance=ExtResource("clue")]
 position = Vector2(3130, 38)
+waypoints = PackedStringArray("Starts/mold", "Decks/Sluice")
 id = "mold"
 title = "검열 도장 주형"
 location = "주조소 상부 배수로"
@@ -40,6 +41,7 @@ texture = ExtResource("paper_mold")
 
 [node name="ticket" parent="Records" instance=ExtResource("clue")]
 position = Vector2(4500, -782)
+waypoints = PackedStringArray("Starts/ticket", "Decks/Chimney")
 id = "ticket"
 title = "그을린 회수 전표"
 location = "용광로 배기 덕트"

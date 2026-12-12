@@ -110,7 +110,7 @@ on_restore = "탐정@5|공중에서도 원하는 쪽으로 증기를 한 번 더
 [sub_resource type="Resource" id="punch"]
 script = ExtResource("page")
 id = "punch"
-observation = "옛 부국장실 펀치와 옥상 초고의 구멍이 오른쪽 윗귀 이 빠진 자국까지 겹쳐 맞았다."
+observation = "옛 부국장실 펀치와 옥상 초고의 구멍이 오른쪽 윗귀가 빠진 자국까지 겹쳐 맞았다."
 consistent = "세 곳의 같은 펀치 자국은 탐정을 부른 신호였다."
 alternative = "모자와 턱끈 흔적은 추적을 따돌릴 도주 위장이었다."
 contradiction = "몸을 숨길 위장이라면 의뢰장과 턱끈, 초고까지 같은 사무실 펀치로 맞출 리 없다."
@@ -143,7 +143,7 @@ path = PackedInt32Array(0, 6, 12, 13, 14, 8, 2, 3, 4, 5, 11, 17, 16, 10, 9, 15, 
 readings = PackedInt32Array(10, 5, 1, 3)
 restoration = "반송 표식 역추적"
 ability = "같은 표식이 남은 이전 구역 단서가 노선 지도에 은은히 표시된다."
-shortcut = ""
+shortcut = "M   노선도에서 마름모 확인"
 on_restore = ""
 
 [sub_resource type="Resource" id="edit"]

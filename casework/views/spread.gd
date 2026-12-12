@@ -171,7 +171,7 @@ func contents(ch: int, selected: int, move := false) -> void:
             else:
                 note = registry.location(page)
                 hint = registry.route_tip(page)
-                verb = "현장 추적"
+                verb = "추적 해제" if registry.tracking==page.id else "현장 추적"
             status = _names(page)
     if ch>0 and registry.data.proved("tape"):
         extra = "    V  증언"

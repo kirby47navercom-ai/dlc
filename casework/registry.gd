@@ -15,9 +15,15 @@ var state
 var zone := -1
 var data
 var tracking := ""
+var _last_point: Node2D
+var _last_from := Vector2.INF
 
 
 func bind(host, model, district: int) -> void:
+    if model!=state:
+        tracking=""
+    _last_point=null
+    _last_from=Vector2.INF
     game = host
     state = model
     data = state.research
@@ -187,11 +193,7 @@ func target(page: Resource) -> Node2D:
     if page.rooftop>=0:
         if zone!=page.rooftop:
             return null
-        var point: Node2D = game.roofs.get_node("Records/"+page.id)
-        var start: Node2D = game.roofs.route(page.id)
-        if start and game.hero.position.y>start.position.y-160 and absf(start.position.x-game.hero.position.x)>142:
-            return start
-        return point
+        return game.roofs.toward(page.id,game.hero)
     if zone<0:
         if page.id=="ink" and game.book.found(4) and not game.book.found(8):
             return game.world.get_node("Spots/Drain")
@@ -209,7 +211,38 @@ func focus(page: Resource) -> void:
     if page.rooftop<0 and zone>=0 and FILES.district(page.id)==0:
         return
     tracking = page.id
+    _last_point=null
     point_out()
+
+
+func tracked_district() -> int:
+    if not tracking or exists(tracking):
+        return -1
+    var item:=FILES.page(tracking)
+    return item.rooftop if item.rooftop>=0 else FILES.district(item.id)
+
+
+func untrack() -> void:
+    tracking=""
+    _last_point=null
+    if zone>=0:
+        game.growth.get_node("Guide").cancel()
+
+
+func trace_field() -> void:
+    if zone<0 or not tracking or not game.hero.is_on_floor():
+        return
+    if exists(tracking):
+        untrack()
+        return
+    if not state.has("UI_GUIDE"):
+        return
+    var point:=target(FILES.page(tracking))
+    if not point:
+        return
+    # 잠깐의 제자리 대기에서는 종이가 계속 날아가지 않는다.
+    if point!=_last_point or _last_from.distance_to(game.hero.position)>=1150.0:
+        point_out()
 
 
 func point_out() -> void:
@@ -224,7 +257,11 @@ func point_out() -> void:
         if zone<0:
             game.world.point_to(node)
         else:
+            _last_from=game.hero.position
+            _last_point=node
             game.growth._guide_to(node.global_position - Vector2(0,96))
+            if node is StaticBody2D and node.get_parent()==game.roofs.get_node("Decks") and not node.available and data.proved("bridge"):
+                game.hud.hint("T   "+("도트" if node.layer==1 else "선화")+"로 바꿔 다음 발판을 연다.",2.2)
 
 
 func blocked_device(id: String) -> bool:

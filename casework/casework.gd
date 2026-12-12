@@ -86,6 +86,8 @@ func _memory() -> void:
 func _unfold(next: View, step := 1) -> void:
     var fresh := not visible
     if fresh:
+        var grade: int=state.count_branch("GFX")
+        $Spread/Album.material.set_shader_parameter("pigment",clampf(grade/7.0,0.0,1.0))
         game.lock_growth()
         show()
         set_process(true)
@@ -202,6 +204,10 @@ func _entry() -> void:
                     game.growth._guide_to(desk.position-Vector2(0,92))
         return
     if not registry.exists(page.id):
+        if registry.tracking==page.id:
+            registry.untrack()
+            _return_field()
+            return
         _return_field(registry.location(page)+"    ·    "+registry.route_tip(page))
         registry.focus(page)
         return

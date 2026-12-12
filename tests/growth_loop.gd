@@ -173,6 +173,7 @@ func repeated_reports() -> void:
             await tap(KEY_ESCAPE)
             check(city.state.stamps == prior_stamps and city.state.xp == prior_xp, "no cancellation payout")
             check(city.state.runs.mistakes == 1, "mistake saved")
+            check(not city.state.has_report(question),"no clipping for an abandoned answer")
             if i == 0:
                 city.music.stop_all()
                 city.queue_free()
@@ -187,6 +188,7 @@ func repeated_reports() -> void:
                 check(city.get_node("Growth/Challenges/Report/Letter/Shield").text != "첫 오답 무효",
                         "cannot reuse shield by cancelling")
         await argue(true)
+        check(city.state.has_report(question),"evidence filed with the right resolution")
         check(city.state.runs.mistakes == 0 and city.state.runs.reports_1 == i + 1, "report count")
         match i:
             0:

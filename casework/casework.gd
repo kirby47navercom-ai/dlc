@@ -425,6 +425,19 @@ func key(input: int) -> void:
     if code==KEY_N:
         _return_field()
         return
+    if view==View.REVIEW:
+        var insert=spread.insert
+        if code==KEY_F:
+            if insert.turn():
+                _cue(&"latch")
+            return
+        if insert.visible:
+            if code in [KEY_E,KEY_ESCAPE]:
+                insert.shut()
+                _cue()
+            elif code==KEY_V and insert.dialogue():
+                _say(insert.dialogue(),_show_review.bind(false))
+            return
     if code==KEY_ESCAPE:
         if view==View.INDEX or view==View.REVIEW:
             _return_field()

@@ -8,6 +8,13 @@
 [node name="Clipping" type="Node2D"]
 script = ExtResource("script")
 
+[node name="Echo" type="Sprite2D" parent="."]
+visible = false
+position = Vector2(139, -67)
+texture = ExtResource("glint")
+scale = Vector2(3.2, 1.5)
+modulate = Color(1, 0.41, 0.22, 0.69)
+
 [node name="Spark" type="Sprite2D" parent="."]
 position = Vector2(139, -64)
 texture = ExtResource("glint")

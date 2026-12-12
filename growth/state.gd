@@ -143,6 +143,35 @@ func resonance() -> int:
     return 3 if complete else (2 if fours >= 5 else int(threes >= 3))
 
 
+func has_report(index: int) -> bool:
+    return index>=0 and index<CATALOG.report_pages.size() and (int(runs.get("witnesses",0)) & (1<<index))!=0
+
+
+func keep_report(index: int) -> bool:
+    if index<0 or index>=CATALOG.report_pages.size() or has_report(index):
+        return false
+    runs.witnesses=int(runs.get("witnesses",0)) | (1<<index)
+    return true
+
+
+func report_pool(zone: int, limit: int) -> Array[int]:
+    # Keep three recent questions out of rotation and exhaust unseen local material first.
+    var recent:=str(runs.get("recent","")).split(",",false)
+    var pool: Array[int]=[]
+    var best:=-1
+    for i in CATALOG.report_pages.size():
+        var district:=research.chapter(CATALOG.report_pages[i])
+        if district<0 or district>limit or str(i) in recent:
+            continue
+        var priority:=2*int(not has_report(i))+int(district==zone)
+        if priority>best:
+            pool.clear()
+            best=priority
+        if priority==best:
+            pool.append(i)
+    return pool
+
+
 func pending_case() -> int:
     for index in CATALOG.breach_level.size():
         if not has("ACH_COUNTER%d" % (index + 1)):
@@ -574,6 +603,9 @@ func restore(data: Variant) -> bool:
                     return false
             "shard_site":
                 if not _integer(value) or value > 2:
+                    return false
+            "witnesses":
+                if not _integer(value) or value>=(1<<CATALOG.report_pages.size()):
                     return false
             "question":
                 if value != -1 and (not _integer(value) or value >= CATALOG.reports.size()):

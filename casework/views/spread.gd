@@ -1,5 +1,7 @@
 extends Control
 ## 지면 구성, 활자, 사진과 잉크. 입력이나 게임 규칙은 이 씬에 두지 않는다.
+const Paragraph=preload("res://interface/press/paragraph.gd")
+const Enclosure=preload("res://casework/views/enclosure.gd")
 const Manual = preload("res://casework/manual.tres")
 const CUTS := {"trail":"plunge","weight":"spring","rails":"airstep","cool":"rise","glass":"sail","roller":"rise","wing":"airstep"}
 const ANIMATE = preload("res://growth/film/frames.tres")
@@ -16,6 +18,7 @@ const BROWN := Color("765136")
 @onready var reason: Control = $Reason
 @onready var review: Control = $Review
 @onready var gauge = $Experiment/Gauge
+@onready var insert=$Review/Enclosure
 @onready var commands = $Commands
 var registry
 var _tween: Tween
@@ -28,6 +31,8 @@ var _frame := 0.0
 
 
 func show_page(node: Control) -> void:
+    if insert.visible:
+        insert.shut()
     for child in [index,lab,panel,review,reason,revision]:
         child.visible = child==node
     if node!=lab:
@@ -73,7 +78,7 @@ func commands_for(words: String) -> void:
 
 
 func _tag(node: Label, message: String, color: Color) -> void:
-    node.text = message
+    node.text = Paragraph.balance(node,message) if node.autowrap_mode!=TextServer.AUTOWRAP_OFF else message
     node.add_theme_color_override("font_color",color)
 
 
@@ -100,7 +105,11 @@ func _thumbnail(item: Control, page: Resource, which: bool) -> void:
             caption = "복원 필요"
         elif page.rooftop>=0:
             caption = "고지대"
-    if registry.data.work.has(page.id):
+    if done:
+        var notes:=Enclosure.attachments(registry.state,page.id)
+        if not notes.is_empty():
+            caption="친전 첨부" if "주홍 친전" in notes else "제보 첨부"
+    elif registry.data.work.has(page.id):
         caption = "진행 중"
     _tag(item.get_node("State"),caption,GREEN if done else RED if which or enabled else BROWN)
     item.get_node("Wash").modulate = Color("f3bf67b5") if which else Color("fff4d943")
@@ -177,7 +186,7 @@ func contents(ch: int, selected: int, move := false) -> void:
     if ch>0 and registry.data.proved("tape"):
         extra = "    V  증언"
     $Index/Note.text = note
-    $Index/Steps.text = status
+    $Index/Steps.text = Paragraph.balance($Index/Steps,status)
     var key_width: float = $Index/Hint.display(hint,19,540)
     $Index/Alternative.visible = key_width<=0
     $Index/Alternative.text = hint if hint else ("수사 규칙   %d / 42" % registry.data.facts.size())
@@ -191,7 +200,7 @@ func experiment(model, tips: int) -> void:
     lab.get_node("Title").text = page.title
     $Experiment/District.text = registry.FILES.files[registry.FILES.district(page.id)].region
     $Experiment/Serial.text = "검증    %02d  /  %02d" % [model.slot+1,page.instruments.size()]
-    $Experiment/Question.text = page.question
+    $Experiment/Question.text = Paragraph.balance($Experiment/Question,page.question)
     $Experiment/Frame/First.texture = page.art
     $Experiment/Frame/Second.texture = page.other
     $Experiment/Heading.text = Manual.names[index_kind]
@@ -303,7 +312,7 @@ func correct_memo(board, archived: bool) -> void:
 
 func theory(board, message := "", archived := false) -> void:
     var folder: Resource = board.book
-    $Board/Version.text = folder.hypotheses[board.versions[board.theory]]
+    $Board/Version.text = Paragraph.balance($Board/Version,folder.hypotheses[board.versions[board.theory]])
     $Board/Theory.text = "가설    %d / 3" % (board.theory+1)
     $Board/Linked.text = "연결    %d / 6" % board.linked()
     $Board/Name.text = folder.title
@@ -337,16 +346,16 @@ func interpret(argument, animated := false) -> void:
     var page: Resource=argument.page
     var comparing: bool=not argument.proofs.is_empty()
     $Reason/Title.text=page.title
-    $Reason/Observed.text=page.observation
+    $Reason/Observed.text = Paragraph.balance($Reason/Observed,page.observation)
     $Reason/Sample.texture=page.art
-    $Reason/Question.text=page.question
+    $Reason/Question.text = Paragraph.balance($Reason/Question,page.question)
     $Reason/Serial.visible=comparing
     $Reason/Index.text="수첩에서 찾은 근거" if comparing else "함께 확인한 물증"
     var evidence: Resource=registry.FILES.page(argument.proofs[argument.selected]) if comparing else page
     $Reason/Serial.text="%02d   /   %02d" % [argument.selected+1,argument.proofs.size()]
     $Reason/Source/Exhibit.texture=evidence.art if comparing else page.other
     $Reason/Source/Title.text=evidence.title if comparing else page.captions[3]
-    $Reason/Source/Fact.text=evidence.finding if comparing else page.exhibit if page.exhibit else "   ·   ".join(page.captions)
+    $Reason/Source/Fact.text = Paragraph.balance($Reason/Source/Fact,evidence.finding if comparing else page.exhibit if page.exhibit else "   ·   ".join(page.captions))
     var source: Control=$Reason/Source
     if animated:
         if _slide:
@@ -370,10 +379,10 @@ func reward(page: Resource, recent: bool) -> void:
     $Review/Topic.text = "실증 기록   ·   "+registry.FILES.files[registry.FILES.district(page.id)].region
     $Review/Title.text = page.title
     $Review/Card/Art.texture = page.art
-    $Review/Finding.text = page.joint if page.joint else page.finding
+    $Review/Finding.text = Paragraph.balance($Review/Finding,page.joint if page.joint else page.finding)
     $Review/Result.text = "게임 기능 복원" if recent else "되찾은 규칙"
     $Review/Name.text = page.restoration
-    $Review/Effect.text = page.ability
+    $Review/Effect.text = Paragraph.balance($Review/Effect,page.ability)
     $Review/Keys.display(page.shortcut,21,537)
     $Review/Count.text = "복원한 규칙   %d / 42" % registry.data.facts.size()
     var goal: String = registry.goal() if registry.needs_board() else "기록을 보관했다."
@@ -398,4 +407,4 @@ func reward(page: Resource, recent: bool) -> void:
     _stamp.tween_property(stamp,"scale",Vector2.ONE,.24)
     _stamp.tween_property(stamp,"rotation",-.023,.23)
     _stamp.tween_property(stamp,"modulate:a",1.0,.12)
-    commands_for("E  물증 목록    V  조사 대화    Esc  현장으로")
+    insert.arrange(registry.state,page)

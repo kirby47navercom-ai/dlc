@@ -11,3 +11,5 @@ extends Resource
 @export_multiline var timeout: String
 @export_multiline var ending: String
 @export_multiline var keepsake: String
+@export var related_page: String
+@export_multiline var margin: String

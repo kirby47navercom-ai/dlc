@@ -9,6 +9,8 @@ const METRE := 40.0
 @export var chatter: PackedStringArray
 @export var comments: PackedStringArray
 @export var reports: PackedStringArray
+## 제보와 수첩 기록은 같은 순서다. 진행 중 제보의 저장 번호도 이 순서를 따른다.
+@export var report_pages: PackedStringArray
 @export var tuning: Array[Resource]
 
 @export_group("우체국 골목 · 미세 파편")

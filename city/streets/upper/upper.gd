@@ -5,8 +5,11 @@ extends Node2D
 func refresh(state, visited: int, pixel: bool) -> void:
     for deck in $Decks.get_children():
         deck.align_layer(pixel,state.research.proved("bridge"))
+    var echoes:=0
+    for i in 3:
+        echoes+=int(state.has("ACH_COUNTER%d"%(i+1)))
     for site in $Records.get_children():
-        site.refresh(state.research,visited)
+        site.refresh(state.research,visited,echoes)
     for vent in $Steam.get_children():
         vent.enable(state.research.proved("cool"))
     for ring in $Hooks.get_children():

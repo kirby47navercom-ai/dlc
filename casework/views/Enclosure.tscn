@@ -1,0 +1,164 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://art/city/ink.tres" id="cut"]
+[ext_resource type="Script" path="res://casework/views/enclosure.gd" id="logic"]
+[ext_resource type="Texture2D" path="res://city/book/scrap.svg" id="bk_scrap"]
+[ext_resource type="Texture2D" path="res://city/book/tape.svg" id="bk_tape"]
+[ext_resource type="Texture2D" path="res://art/slices/stamp.tres" id="postmark"]
+[ext_resource type="Font" path="res://interface/press/tag.tres" id="face_tag"]
+[ext_resource type="Font" path="res://interface/press/title.tres" id="face_title"]
+[ext_resource type="Texture2D" path="res://city/book/stroke.svg" id="bk_stroke"]
+[ext_resource type="Font" path="res://interface/press/body.tres" id="face_body"]
+[ext_resource type="Font" path="res://interface/press/memo.tres" id="face_memo"]
+[ext_resource type="Texture2D" path="res://city/book/underline.svg" id="bk_underline"]
+
+[node name="Enclosure" type="Control"]
+offset_left = 835.0
+offset_top = 59.0
+offset_right = 1466.0
+offset_bottom = 776.0
+mouse_filter = 2
+script = ExtResource("logic")
+pivot_offset = Vector2(310, 41)
+
+[node name="Page" type="TextureRect" parent="."]
+offset_left = 3.0
+offset_top = 28.0
+offset_right = 628.0
+offset_bottom = 699.0
+mouse_filter = 2
+texture = ExtResource("bk_scrap")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Tape" type="TextureRect" parent="."]
+offset_left = 198.0
+offset_top = 4.0
+offset_right = 416.0
+offset_bottom = 71.0
+mouse_filter = 2
+texture = ExtResource("bk_tape")
+expand_mode = 1
+stretch_mode = 0
+rotation = -0.04
+
+[node name="Postmark" type="TextureRect" parent="."]
+offset_left = 474.0
+offset_top = 39.0
+offset_right = 600.0
+offset_bottom = 157.0
+mouse_filter = 2
+texture = ExtResource("postmark")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("cut")
+rotation = 0.08
+
+[node name="File" type="Label" parent="."]
+offset_left = 53.0
+offset_top = 77.0
+offset_right = 473.0
+offset_bottom = 130.0
+mouse_filter = 2
+text = "맞춰 본 제보"
+theme_override_fonts/font = ExtResource("face_tag")
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(0.6039, 0.2, 0.149, 1)
+vertical_alignment = 1
+horizontal_alignment = 0
+
+[node name="Title" type="Label" parent="."]
+offset_left = 50.0
+offset_top = 137.0
+offset_right = 566.0
+offset_bottom = 195.0
+mouse_filter = 2
+text = "멎은 회중시계"
+theme_override_fonts/font = ExtResource("face_title")
+theme_override_font_sizes/font_size = 33
+theme_override_colors/font_color = Color(0.1255, 0.2235, 0.2941, 1)
+vertical_alignment = 1
+horizontal_alignment = 0
+
+[node name="Rule" type="ColorRect" parent="."]
+offset_left = 54.0
+offset_top = 212.0
+offset_right = 568.0
+offset_bottom = 214.0
+mouse_filter = 2
+color = Color(0.7804, 0.5373, 0.3412, 0.6863)
+
+[node name="Wash" type="TextureRect" parent="."]
+offset_left = 31.0
+offset_top = 231.0
+offset_right = 598.0
+offset_bottom = 372.0
+mouse_filter = 2
+texture = ExtResource("bk_stroke")
+expand_mode = 1
+stretch_mode = 0
+modulate = Color(0.9569, 0.7961, 0.5059, 0.5176)
+
+[node name="Quote" type="Label" parent="."]
+offset_left = 56.0
+offset_top = 226.0
+offset_right = 569.0
+offset_bottom = 373.0
+mouse_filter = 2
+text = "“광장 시계는 한 번도 안 틀리고 정시마다 종을 쳤을걸요.”"
+theme_override_fonts/font = ExtResource("face_body")
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.2314, 0.1686, 0.1333, 1)
+vertical_alignment = 1
+horizontal_alignment = 0
+autowrap_mode = 3
+
+[node name="Source" type="Label" parent="."]
+offset_left = 58.0
+offset_top = 399.0
+offset_right = 566.0
+offset_bottom = 465.0
+mouse_filter = 2
+text = "10분 늦은 바늘"
+theme_override_fonts/font = ExtResource("face_tag")
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(0.0941, 0.3882, 0.3882, 1)
+vertical_alignment = 1
+horizontal_alignment = 0
+
+[node name="Detail" type="Label" parent="."]
+offset_left = 58.0
+offset_top = 475.0
+offset_right = 561.0
+offset_bottom = 603.0
+mouse_filter = 2
+text = "표준 시각보다 10분이나 뒤처져 있어. 안 틀렸단 말은 어긋나네."
+theme_override_fonts/font = ExtResource("face_memo")
+theme_override_font_sizes/font_size = 29
+theme_override_colors/font_color = Color(0.2314, 0.1686, 0.1333, 1)
+vertical_alignment = 1
+horizontal_alignment = 0
+autowrap_mode = 3
+
+[node name="Strike" type="TextureRect" parent="."]
+offset_left = 53.0
+offset_top = 579.0
+offset_right = 551.0
+offset_bottom = 603.0
+mouse_filter = 2
+texture = ExtResource("bk_underline")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Tag" type="Label" parent="."]
+offset_left = 56.0
+offset_top = 612.0
+offset_right = 547.0
+offset_bottom = 666.0
+mouse_filter = 2
+text = "노라 린덴"
+theme_override_fonts/font = ExtResource("face_tag")
+theme_override_font_sizes/font_size = 29
+theme_override_colors/font_color = Color(0.5176, 0.3373, 0.1608, 1)
+vertical_alignment = 1
+horizontal_alignment = 2

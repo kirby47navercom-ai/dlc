@@ -305,10 +305,9 @@ func _report_error() -> void:
 func _report() -> void:
     if _current < 0:
         var history := str(state.runs.get("recent","")).split(",",false)
-        var pool: Array[int] = []
-        for i in state.CATALOG.reports.size():
-            if str(i) not in history:
-                pool.append(i)
+        var pool: Array[int]=state.report_pool(zone,game.record.level)
+        if pool.is_empty():
+            return
         _current = pool.pick_random()
         state.runs.recent = ",".join([str(_current)] + Array(history.slice(0,2)))
         state.runs.question = _current
@@ -379,6 +378,7 @@ func _finish(kind: String, won: bool, errors: int) -> void:
     if kind == "inspect":
         errors = int(state.runs.get("mistakes",0))
         if won:
+            state.keep_report(_current)
             _current = -1
             state.runs.question = -1
             state.runs.mistakes = 0

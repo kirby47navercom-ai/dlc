@@ -16,6 +16,7 @@ var file := "user://playtest_%d.json" % OS.get_process_id()
 
 
 func _initialize() -> void:
+    node_added.connect(preload("res://tests/checkpoint_guard.gd").watch)
     for arg in OS.get_cmdline_user_args():
         if arg.begins_with("--capture-dir="):
             evidence_dir = arg.trim_prefix("--capture-dir=")

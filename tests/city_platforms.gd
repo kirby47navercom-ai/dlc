@@ -9,6 +9,7 @@ var file := "user://city_platforms_%d_%d.json" % [OS.get_process_id(), Time.get_
 
 
 func _initialize() -> void:
+    node_added.connect(preload("res://tests/checkpoint_guard.gd").watch)
     run.call_deferred()
 
 

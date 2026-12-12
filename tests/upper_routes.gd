@@ -30,10 +30,13 @@ func run() -> void:
     root.add_child(game)
     hero = game.hero
     pilot.bind(self,game)
-    game.record.level = 6
+    game.record.level = 5
     for z in 7:
         for event in ["visited","npc","a","b","asked"]:
             game.record.mark("%d:%s" % [z,event])
+    # The city decoder requires the four milestones of every prior case.
+    for district in range(1,game.record.level):
+        game.record.flags["%d:won"%district]=true
     var data = game.state
     data.earn(400,2000)
     data.unlock_old(["MOV_BASE","GFX_01","GFX_02","GFX_03","ANI_01","ANI_02","UI_GUIDE"])
@@ -108,6 +111,9 @@ func run() -> void:
     await pilot.jump("Log",true)
     await pilot.pick("diary")
 
+    # Keep the canal open while testing its first switch. File it before the tower.
+    game.record.flags["5:won"]=true
+    game.record.level=6
     data.unlock_old(["MOV_FLOW","ECO_ARCHIVE"])
     data.research.prove("wing")
     await enter(6)
@@ -131,6 +137,11 @@ func run() -> void:
     if live:
         check(rendered == 12, "screenshot count %d" % rendered)
     check(pilot.visited==15,"all sites")
+    var replay := preload("res://city/record.gd").new()
+    replay.save_path=file
+    check(replay.restore() and not replay.restored_from_backup,"latest rooftop save")
+    check(replay.growth.research.records==data.research.records and replay.growth.research.records.size()==15,"all 15 records reload")
+    replay.free()
     check(pilot.lowest_headroom>275,"upper jump clearance %.0f" % pilot.lowest_headroom)
     print("PASS 15 upper records, 7 streets, %d screenshots. Minimum height %.1f" % [rendered,pilot.lowest_headroom])
     game.music.stop_all()

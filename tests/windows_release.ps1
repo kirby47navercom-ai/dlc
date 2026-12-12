@@ -37,7 +37,9 @@ Invoke-BuildCheck 'import' @('--path',$root,'--headless','--import')
 Invoke-BuildCheck 'export' @('--path',$root,'--headless','--export-release','Windows Desktop',$pack)
 if (!(Test-Path -LiteralPath $pack -PathType Leaf)) { throw 'Windows 실행 파일을 찾을 수 없다.' }
 
-$tests = @($checks.tests) + @($checks.rendered.Keys) + @('tests/pack_notice')
+# Input drivers are dependencies of the campaign scripts, never stand-alone tests.
+$drivers = Get-ChildItem -LiteralPath $PSScriptRoot -File -Filter '*.gd' | ForEach-Object { 'tests/' + $_.BaseName }
+$tests = @($checks.tests) + @($checks.rendered.Keys) + @($drivers)
 foreach ($test in $tests | Sort-Object -Unique) {
     $dst = Join-Path $work ($test + '.gd')
     [IO.Directory]::CreateDirectory((Split-Path $dst -Parent)) | Out-Null
@@ -78,6 +80,12 @@ try {
         $name = $item.Key
         Invoke-BuildCheck ("render_" + $name) ($base + $gl + @("$work/$name.gd",'--',('--capture-dir=' + $work.Replace('\','/')))) $item.Value
     }
+
+    foreach ($set in $checks.captures.GetEnumerator()) {
+        $count = @(Get-ChildItem -LiteralPath $work -File -Filter ($set.Key + '.png')).Count
+        if ($count -ne $set.Value) { throw "캡처 수 불일치  $($set.Key)  $count / $($set.Value)" }
+    }
+    Write-Host 'PASS packaged scene captures'
 
     # Start the actual release template, independently of the editor binary.
     $log = Join-Path $work 'windows.log'

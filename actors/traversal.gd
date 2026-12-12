@@ -28,6 +28,7 @@ var proofs
 var charge := 0.0
 var reserve := 0.0
 var stepped := false
+var step_left := 0.0
 var aimed := false
 var plunging := false
 var riding := false
@@ -42,6 +43,7 @@ func unlocked(id: String) -> bool:
 
 func reset(landed := false) -> void:
     stepped = false
+    step_left = 0.0
     assisted = false
     wing_left = 0.0
     aimed = false
@@ -64,6 +66,7 @@ func release() -> void:
 
 func prime(delta: float, grounded: bool, enabled: bool, crouching: bool) -> void:
     wing_left = maxf(0.0,wing_left-delta)
+    step_left = maxf(0.0,step_left-delta)
     if grounded:
         if plunging:
             burst(Vector2.UP)
@@ -107,6 +110,7 @@ func air_step() -> bool:
     if actor.velocity.y > 0 and actor.test_move(actor.global_transform,Vector2.DOWN * buffer_height):
         return false
     stepped = true
+    step_left = 0.31
     plunging = false
     _jet_left = 0.0
     vector = Vector2.ZERO

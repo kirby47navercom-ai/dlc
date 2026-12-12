@@ -24,7 +24,7 @@ func cuts(action: StringName, stage: int, total: int) -> int:
         &"run": counts = run
         &"idle": counts = idle
         &"shift", &"ease", &"brake", &"turn", &"walk_turn", &"pivot": counts = change
-        &"crouch", &"look": counts = observe
+        &"crouch", &"look", &"spring": counts = observe
         &"flight": counts = wings
         &"answer", &"owl_turn": counts = gesture
         _: counts = airborne
@@ -39,7 +39,7 @@ func sample(action: StringName, frame: int, total: int, stage: int) -> int:
     if count <= 1:
         return 0 if action != &"run" else 2
     var offset := 2 if action == &"run" else 0
-    if action in [&"walk", &"run", &"idle", &"flight"]:
+    if action in [&"walk", &"run", &"idle", &"flight", &"sail", &"rise", &"spring"]:
         return (loop_index(posmod(frame - offset, total), total, count) + offset) % total
     return pose_index(frame, total, count)
 

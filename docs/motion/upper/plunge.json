@@ -1,0 +1,172 @@
+{
+  "6": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "9": {
+    "class_type": "BasicScheduler",
+    "inputs": {
+      "model": [
+        "121",
+        0
+      ],
+      "scheduler": "simple",
+      "steps": 8,
+      "denoise": 1
+    }
+  },
+  "10": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "vae": [
+        "11",
+        0
+      ],
+      "samples": [
+        "14",
+        0
+      ]
+    }
+  },
+  "11": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "minimax_h3_video_vae_int8_convrot.safetensors"
+    }
+  },
+  "13": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "type": "minimax",
+      "device": "default"
+    }
+  },
+  "14": {
+    "class_type": "SamplerCustomAdvanced",
+    "inputs": {
+      "noise": [
+        "15",
+        0
+      ],
+      "guider": [
+        "16",
+        0
+      ],
+      "sampler": [
+        "17",
+        0
+      ],
+      "sigmas": [
+        "9",
+        0
+      ],
+      "latent_image": [
+        "104",
+        1
+      ]
+    }
+  },
+  "15": {
+    "class_type": "RandomNoise",
+    "inputs": {
+      "noise_seed": 532717
+    }
+  },
+  "16": {
+    "class_type": "BasicGuider",
+    "inputs": {
+      "model": [
+        "121",
+        0
+      ],
+      "conditioning": [
+        "104",
+        0
+      ]
+    }
+  },
+  "17": {
+    "class_type": "KSamplerSelect",
+    "inputs": {
+      "sampler_name": "res_multistep"
+    }
+  },
+  "91": {
+    "class_type": "CreateVideo",
+    "inputs": {
+      "images": [
+        "10",
+        0
+      ],
+      "fps": 24
+    }
+  },
+  "92": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "video": [
+        "91",
+        0
+      ],
+      "filename_prefix": "dlc-sky46/plunge/take",
+      "format": "mp4",
+      "codec": "auto"
+    }
+  },
+  "93": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "10",
+        0
+      ],
+      "filename_prefix": "dlc-sky46/plunge/f"
+    }
+  },
+  "104": {
+    "class_type": "MiniMaxH3ImageToVideo",
+    "inputs": {
+      "clip": [
+        "13",
+        0
+      ],
+      "vae": [
+        "11",
+        0
+      ],
+      "prompt": "Animate the supplied single chibi anime detective facing to the right in place. One seamless FAST DROP in midair. The chibi detective kicks both feet downward together for a speedy downward dive boots first, sweeping her arms down to her sides. Her ponytail and golden coattails fly up in the wind. Her eyes narrow with determination. She holds her feet in a straight-down rigid downward stomp, then relaxes and spreads her arms again as in the first frame. Keep both legs always covered by charcoal brown opaque tights. She stays suspended in the center. Never touches the ground. Match the original thin dark lineart and hand-drawn cel shading exactly. Same golden coat, scarf, watch, two gloved hands and two boots, red ribbon holding up chestnut ponytail. Entire body including all hair, boots and arms always inside this white square, identical head size and position, no translation and no resizing. Completely locked camera, no zoom, no pan. She stays the same size. Solid pure white blank background with NO effects: no shadows, no lines in the air, no graphic symbols, no particles, no text, no props, no background objects, no ground.",
+      "width": 576,
+      "height": 576,
+      "length": 39,
+      "first_frame": [
+        "114",
+        0
+      ],
+      "last_frame": [
+        "114",
+        0
+      ]
+    }
+  },
+  "114": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "dlc-sd-fall.png"
+    }
+  },
+  "121": {
+    "class_type": "LoraLoaderModelOnly",
+    "inputs": {
+      "model": [
+        "6",
+        0
+      ],
+      "lora_name": "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors",
+      "strength_model": 1
+    }
+  }
+}

@@ -6,6 +6,11 @@ const PROFILE := preload("res://growth/state.gd")
 const STREETS := ["post", "station", "foundry", "garden", "press", "canal", "tower"]
 # 흰 배경에서 측정한 각 포즈의 전체 높이. 같은 스케일에서 몸을 접을 때의 변화도 검사한다.
 const HEIGHTS := {
+    &"sail": [516, 515, 511, 494, 469, 461, 461, 464, 464, 464, 464, 488, 520, 522, 516, 516, 516, 516],
+    &"rise": [496, 496, 496, 496, 496, 497, 497, 497, 497, 497, 497, 496, 496, 496, 496, 496, 496, 496],
+    &"spring": [397, 397, 393, 382, 373, 369, 371, 381, 387, 396, 397, 397, 397, 397, 397, 397, 397, 397],
+    &"airstep": [516, 511, 483, 491, 491, 444, 437, 441, 491, 494, 495, 496],
+    &"plunge": [516, 516, 516, 516, 515, 479, 473, 459, 453, 461, 478, 502],
     &"idle": [470, 468, 465, 463, 462, 461, 459, 458, 458, 458, 459, 459, 460, 461, 461, 463, 466, 468, 469, 470, 470, 470],
     &"walk": [471, 474, 475, 478, 480, 485, 490, 490, 490, 488, 483, 480, 472, 473, 475, 477, 479, 486, 490, 491, 490, 488, 481, 479],
     &"run": [421, 421, 476, 473, 468, 473, 481, 489, 479, 440, 437, 474, 472, 470, 479, 488, 468, 434],
@@ -26,6 +31,8 @@ const HEIGHTS := {
 }
 # 발 기준선 위로 부츠가 뜬 거리(시트 px).
 const CLEARANCE := {
+    &"airstep": [0, 2, 8, 8, 22, 42, 40, 42, 10, 2, 0, 0],
+    &"plunge": [0, 0, 0, 0, 0, 9, 18, 16, 20, 12, 8, 0],
     &"run": [65, 64, 0, 0, 0, 0, 0, 0, 14, 51, 51, 0, 0, 0, 0, 0, 22, 55],
     &"down": [42, 35, 29, 22, 14, 8, 0, 0, 0],
     &"apex": [0, 7, 15, 23, 34, 43, 50, 52, 52, 48],
@@ -178,7 +185,7 @@ func run() -> void:
                 if action == &"run" and index in [0,9]:
                     check(gap < -45 and gap > -70, "running stride " + label)
                 frames[tex] = true
-    check(frames.size() == 188 and actions.size() == 17, "missing hero drawings or clips")
+    check(frames.size() == 266 and actions.size() == 22, "missing hero drawings or clips")
     check(walk_heights.size() == 24, "walk frame count")
     for i in walk_heights.size():
         check(absf(walk_heights[i] - walk_heights[i-1]) < 3.0, "walk seam or height pop at " + str(i))
@@ -196,5 +203,5 @@ func run() -> void:
             check(is_equal_approx(art.x.length(),1) and art.y.is_equal_approx(Vector2.DOWN),"landing distortion")
             check(signf(art.x.x) == actor.facing,"landing flipped")
         check(actor.is_on_floor() and absf(actor.position.y) < 1, "never landed")
-    print("Actor scale: 188 detective frames, both landings, 7 districts, square, owl, echo, %d failures" % failures)
+    print("Actor scale: 266 detective frames, both landings, 7 districts, square, owl, echo, %d failures" % failures)
     quit(1 if failures else 0)

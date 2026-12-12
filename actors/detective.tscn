@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://actors/Traversal.tscn" id="traverse"]
 [ext_resource type="Script" path="res://actors/detective.gd" id="1_body"]
+[ext_resource type="SpriteFrames" path="res://actors/sky_frames.tres" id="wind_sheets"]
 [ext_resource type="Script" path="res://actors/footwork.gd" id="motion"]
 [ext_resource type="Material" path="res://art/field_ink.tres" id="2_clear"]
 [ext_resource type="Texture2D" path="res://art/sd/detective/motion/idle.png" id="idle"]
@@ -1935,6 +1936,16 @@ texture_filter = 4
 scale = Vector2(0.3575, 0.3575)
 sprite_frames = SubResource("pace_frames")
 animation = &"shift"
+centered = false
+offset = Vector2(-512, -720)
+
+[node name="Sky" type="AnimatedSprite2D" parent="Art"]
+visible = false
+material = ExtResource("2_clear")
+texture_filter = 4
+scale = Vector2(0.3575, 0.3575)
+sprite_frames = ExtResource("wind_sheets")
+animation = &"sail"
 centered = false
 offset = Vector2(-512, -720)
 

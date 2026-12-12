@@ -1,0 +1,178 @@
+{
+  "6": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "9": {
+    "class_type": "BasicScheduler",
+    "inputs": {
+      "model": [
+        "121",
+        0
+      ],
+      "scheduler": "simple",
+      "steps": 8,
+      "denoise": 1
+    }
+  },
+  "10": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "vae": [
+        "11",
+        0
+      ],
+      "samples": [
+        "14",
+        0
+      ]
+    }
+  },
+  "11": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "minimax_h3_video_vae_int8_convrot.safetensors"
+    }
+  },
+  "13": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "type": "minimax",
+      "device": "default"
+    }
+  },
+  "14": {
+    "class_type": "SamplerCustomAdvanced",
+    "inputs": {
+      "noise": [
+        "15",
+        0
+      ],
+      "guider": [
+        "16",
+        0
+      ],
+      "sampler": [
+        "17",
+        0
+      ],
+      "sigmas": [
+        "9",
+        0
+      ],
+      "latent_image": [
+        "104",
+        1
+      ]
+    }
+  },
+  "15": {
+    "class_type": "RandomNoise",
+    "inputs": {
+      "noise_seed": 532456
+    }
+  },
+  "16": {
+    "class_type": "BasicGuider",
+    "inputs": {
+      "model": [
+        "121",
+        0
+      ],
+      "conditioning": [
+        "104",
+        0
+      ]
+    }
+  },
+  "17": {
+    "class_type": "KSamplerSelect",
+    "inputs": {
+      "sampler_name": "res_multistep"
+    }
+  },
+  "91": {
+    "class_type": "CreateVideo",
+    "inputs": {
+      "images": [
+        "10",
+        0
+      ],
+      "fps": 24
+    }
+  },
+  "92": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "video": [
+        "91",
+        0
+      ],
+      "filename_prefix": "dlc-sky46/airstep/take",
+      "format": "mp4",
+      "codec": "auto"
+    }
+  },
+  "93": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "10",
+        0
+      ],
+      "filename_prefix": "dlc-sky46/airstep/f"
+    }
+  },
+  "104": {
+    "class_type": "MiniMaxH3ImageToVideo",
+    "inputs": {
+      "clip": [
+        "13",
+        0
+      ],
+      "vae": [
+        "11",
+        0
+      ],
+      "prompt": "Animate the supplied single chibi anime detective facing to the right in place. ONE fluid quick acrobatic double jump in midair, her falling open arms swing in, she tucks her knees lightly beneath her as she looks up, then kicks down with the right leg, kicking off an invisible step, leaping upward with one arm reaching up. A surprised open-mouthed expression quickly shifts to delight in flight. Hair, legs and coat follow the change in momentum. Do not show a step. She remains airborne throughout. Single smooth transition to the supplied final pose. Match the original thin dark lineart and hand-drawn cel shading exactly. Same golden coat, scarf, watch, two gloved hands and two boots, red ribbon holding up chestnut ponytail. Entire body including all hair, boots and arms always inside this white square, identical head size and position, no translation and no resizing. Completely locked camera, no zoom, no pan. She stays the same size. Solid pure white blank background with NO effects: no shadows, no lines in the air, no graphic symbols, no particles, no text, no props, no background objects, no ground.",
+      "width": 576,
+      "height": 576,
+      "length": 39,
+      "first_frame": [
+        "114",
+        0
+      ],
+      "last_frame": [
+        "115",
+        0
+      ]
+    }
+  },
+  "114": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "dlc-sd-fall.png"
+    }
+  },
+  "115": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "dlc-sd-lift.png"
+    }
+  },
+  "121": {
+    "class_type": "LoraLoaderModelOnly",
+    "inputs": {
+      "model": [
+        "6",
+        0
+      ],
+      "lora_name": "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors",
+      "strength_model": 1
+    }
+  }
+}

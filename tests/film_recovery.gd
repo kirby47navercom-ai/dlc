@@ -74,7 +74,7 @@ func inspect_stage(stage: int) -> void:
             check(seen.size() == Film.cuts(action, stage, n), "unique poses " + action)
             total += seen.size()
     if stage == 4:
-        check(total == 188, "all 17 detective actions")
+        check(total == 266, "all 22 detective actions")
     var count := 0
     owl._stage = stage
     for action in [&"flight",&"answer",&"turn"]:

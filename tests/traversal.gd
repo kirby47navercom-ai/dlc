@@ -44,6 +44,8 @@ func arc(charge: bool, step: bool) -> float:
     if charge:
         Input.action_press("crouch")
         await wait_frames(25)
+        if state.research.proved("weight"):
+            check(hero.clip.animation==&"spring","charged pose")
     Input.action_press("jump")
     await wait_frames(2)
     Input.action_release("jump")
@@ -56,6 +58,8 @@ func arc(charge: bool, step: bool) -> float:
         Input.action_press("jump")
         await wait_frames(2)
         Input.action_release("jump")
+        if state.research.proved("rails"):
+            check(hero.clip.animation==&"airstep","second kick pose")
         for i in 60:
             if hero.velocity.y >= -40:
                 break
@@ -97,14 +101,14 @@ func run() -> void:
     state.research.prove("trail")
     Input.action_press("crouch")
     await wait_frames(3)
-    check(hero.velocity.y>1400,"plunge")
+    check(hero.velocity.y>1400 and hero.clip.animation==&"plunge","plunge")
     await wait_frames(40)
     check(hero.is_on_floor() and not hero.traversal.stepped,"refill on landing")
     state.research.prove("cool")
     await start()
     Input.action_press("up")
     await wait_frames(54)
-    check(hero.traversal.riding and hero.position.y < -690,"riding warm steam")
+    check(hero.clip.animation==&"rise" and hero.traversal.riding and hero.position.y < -690,"riding warm steam")
     await wait_frames(35)
     check(hero.position.y < -875 and not hero.traversal.riding,"release above the stack")
     column.enable(false)
@@ -115,7 +119,7 @@ func run() -> void:
         Input.action_press("jump")
         Input.action_press(direction)
         await wait_frames(98)
-        check(hero.traversal.floating and hero.velocity.y < 125 and side*hero.position.x>670,"glide both ways")
+        check(hero.clip.animation==&"sail" and hero.traversal.floating and hero.velocity.y < 125 and side*hero.position.x>670,"glide both ways")
         Input.action_release("jump")
         await wait_frames(28)
         check(hero.is_on_floor(),"landing after glide")

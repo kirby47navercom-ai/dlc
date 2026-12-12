@@ -29,6 +29,7 @@ const Film = preload("res://growth/film/frames.tres")
 # 접지한 발을 기준으로 한 주기. 첫 번째 부츠는 0, 반대쪽은 1에서 닿는다.
 var _stage := 4
 var _idle_at := 0.0
+var _wind_time := 0.0
 var _phase := 0.0
 var _previous: StringName = &"idle"
 var _direction := 1.0
@@ -51,7 +52,7 @@ var _marks_by_action: Dictionary[StringName, PackedFloat32Array] = {}
 func _ready() -> void:
     _walk_marks = _marks($Walk.sprite_frames, &"walk", 0, 2.0)
     _run_marks = _marks($Run.sprite_frames, &"run", 2, 2.0)
-    for sprite: AnimatedSprite2D in [$Idle, $Pose, $Turn, $Air, $Landing, $Pace]:
+    for sprite: AnimatedSprite2D in [$Idle, $Pose, $Turn, $Air, $Landing, $Pace, $Sky]:
         var bank := sprite.sprite_frames
         for action in bank.get_animation_names():
             _marks_by_action[action] = _marks(bank, action, 0, 1.0)
@@ -174,7 +175,31 @@ func _stride(dt: float, dx: float, running: bool, heading: float, landed: bool) 
         _contact(heading * sole)
 
 
+func _wind_cycle(action: StringName, dt: float) -> void:
+    if _previous != action:
+        _wind_time = 0.0
+    _sample($Sky, action, _wind_time/_times[action])
+    _wind_time = fposmod(_wind_time + dt, _times[action])
+
+
 func _air(dt: float, speed: float) -> void:
+    var flight = _actor.traversal
+    if flight.plunging:
+        if not _play_once($Sky, &"plunge", dt):
+            _sample($Sky, &"plunge",1.0)
+        return
+    if flight.riding or flight.vector.y < 0.0:
+        _wind_cycle(&"rise",dt)
+        return
+    if flight.floating:
+        _wind_cycle(&"sail",dt)
+        return
+    if flight.step_left>0.0 or flight.wing_left>0.0:
+        if _play_once($Sky,&"airstep",dt):
+            return
+    if speed < -apex_speed and _previous in [&"rise",&"airstep"]:
+        _sample($Pose,&"up",1.0)
+        return
     # 발판에서 그냥 떨어질 때는 이륙과 정점을 건너뛴다.
     if speed < -apex_speed:
         if _previous != &"up" and _play_once($Air, &"launch", dt):
@@ -250,7 +275,7 @@ func _transition(action: StringName, heading: float, grounded: bool) -> void:
     _duration = turn_time if turned else (start_time if entering else stop_time)
     _bank = 0.0
     _shift = 0.0
-    if _actor.clip in [$Pose, $Air, $Landing, $Pace] or _previous in [&"roll", &"shift", &"ease", &"brake", &"look", &"crouch"]:
+    if _actor.clip in [$Pose, $Air, $Landing, $Pace, $Sky] or _previous in [&"roll", &"shift", &"ease", &"brake", &"look", &"crouch"]:
         # 그려진 체중 이동 위에 기울기와 위치 보정을 두 번 더하지 않는다.
         _blend = 0.0
         _previous = action
@@ -302,6 +327,9 @@ func present(dt: float, dx: float, grounded: bool, vertical_speed: float, runnin
         _actor._play($Run, &"run")
         $Run.pause()
         $Run.frame = 9 if _phase < 1.0 else 0
+    elif _actor.crouched and _actor.traversal.reserve > 0.0:
+        _wind_cycle(&"spring",dt)
+        _pose_progress = 1.0
     elif _actor.examining or _actor.crouched:
         _inspect(&"crouch" if _actor.crouched else &"look", dt)
     elif not _actor.can_move and not _actor.positioning():
@@ -311,6 +339,9 @@ func present(dt: float, dx: float, grounded: bool, vertical_speed: float, runnin
         var distance := requested_dx if absf(dx - requested_dx) < 0.001 else dx
         _stride(dt, distance, running, heading, landed)
         moving = true
+    elif not landed and _previous == &"spring":
+        _previous = &"crouch"
+        _inspect(_previous,dt,true)
     elif not landed and _previous in [&"crouch", &"look"] and _pose_progress > 0.0:
         _inspect(_previous, dt, true)
     else:

@@ -4,7 +4,7 @@
 
 1화의 감압 레버는 [별도 연출 30장과 장치 시트](props/README.md)를 쓴다. 손을 뻗는 자세와 손을 거두는 자세는 복원 단계에 따라 바뀌고 손잡이를 밀 때는 압력계와 맞물리는 자세를 유지한다.
 
-## 탐정의 17개 동작
+## 탐정의 기본 동작 17개
 
 | 동작 | 클립 | 셀 수 | ComfyUI 원본 |
 | --- | --- | ---: | --- |
@@ -25,6 +25,20 @@
 | 하강 | `down` | 9 | [summit](workflows/summit.json) |
 | 제자리 착지 | `land` | 10 | [impact](workflows/impact.json), [touchdown](workflows/touchdown.json) |
 | 이동 착지 | `roll` | 4 | [movingland](workflows/movingland.json) |
+
+## 지붕길에서 늘어나는 다섯 동작
+
+노라의 필드 동작은 22개, 총 266컷이다. [원화 순서와 발 기준](upper/flights.json)은 [Sky의 SpriteFrames](../../actors/sky_frames.tres)에서 조정한다. [Traversal](../../actors/Traversal.tscn)은 점프 속도와 증기, 발구름, 공중에서 가라앉는 속도를 다룬다. 물리는 필름 해상도와 독립적이다.
+
+| 동작 | ComfyUI 그래프 | 기준 포즈 | 사용 컷 |
+| --- | --- | --- | --- |
+| 급강하 | [plunge](upper/plunge.json) | 낙하 | 12 |
+| 태엽 모아뛰기 준비 | [spring](upper/spring.json) | 웅크림 | 18 |
+| 허공 디딤판과 오토의 받침 | [airstep](upper/airstep.json) | 낙하에서 도약으로 | 12 |
+| 증기 상승 | [rise](upper/rise.json) | 도약 | 18 |
+| 케이프 활공 | [sail](upper/sail.json) | 낙하 | 18 |
+
+[입력 그림](input)의 흰 배경 576×576 포즈를 첫 장과 끝 장에 지정해 각 39장을 뽑았다. 왕복 영상에서 급강하는 다리를 아래로 뻗은 지점까지 쓰고 착지 필름으로 잇는다. `node docs/motion/pack.cjs INPUT OUTPUT docs/motion/upper/flights.json`에서 INPUT은 ComfyUI의 `output/dlc-sky46` 폴더다. OUTPUT의 ink 폴더에 만든 시트 다섯 장에 밉맵을 켠다. [동작 검사](../../tests/traversal.gd)와 [실제 길 찾기](../../tests/upper_routes.gd)에서 각 입력과 착지 위치를 검사한다.
 
 ## 다시 만들기
 

@@ -98,7 +98,7 @@ func _bind_residents(npc: Node2D) -> void:
 
 
 func _residents_tick(delta: float, moving: bool, limited := false) -> void:
-    var speaker: String = hud.talk.get_node("Speaker").text if moving and mode == Mode.TALK else ""
+    var speaker: String = hud.talk.get_node("Speaker").text if moving and mode == Mode.TALK and hud.talk.visible else ""
     for i in _residents.size():
         var person := _residents[i]
         if not person.still.get_parent().visible:
@@ -153,13 +153,13 @@ func mark(id: String) -> bool:
     return record.mark("%d:%s" % [zone, id])
 
 
-func _mode(next: Mode) -> void:
+func _mode(next: Mode, film := false) -> void:
     duet.stop()
     if next != Mode.FIELD:
         $Growth/Guide.cancel()
     $Growth/Visuals/Discovery.cancel()
     mode = next
-    $Growth/Visuals.dialogue(mode == Mode.TALK,$PixelLayer/Resolution.material)
+    $Growth/Visuals.dialogue(mode == Mode.TALK and not film,$PixelLayer/Resolution.material)
     # 광장 엔딩 때만 주민을 가리는 수거·배달 표시를 가린다. 해금과 수거 기록은 유지한다.
     var gathering: bool = next == Mode.TALK and zone == 1 and record.has("6:won") and not record.has("square")
     $Growth/Rifts.modulate.a = 0.0 if gathering else 1.0

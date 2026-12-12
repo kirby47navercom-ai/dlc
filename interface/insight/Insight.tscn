@@ -4,13 +4,18 @@
 [ext_resource type="AudioStream" path="res://audio/feedback/focus.wav" id="focus"]
 [ext_resource type="Shader" path="res://interface/insight/insight.gdshader" id="shader"]
 [ext_resource type="Texture2D" path="res://art/story/gaze.webp" id="eye"]
-[ext_resource type="Texture2D" path="res://art/hero.png" id="nora"]
+[ext_resource type="Texture2D" path="res://interface/insight/verified.svg" id="verified"]
+[ext_resource type="Texture2D" path="res://interface/insight/strike.svg" id="strike"]
+[ext_resource type="Font" path="res://interface/press/tag.tres" id="tag"]
+[ext_resource type="Shader" path="res://growth/ui/graphite.gdshader" id="mono"]
+
+[sub_resource type="ShaderMaterial" id="graphite"]
+shader = ExtResource("mono")
 
 [sub_resource type="ShaderMaterial" id="ink"]
 resource_local_to_scene = true
 shader = ExtResource("shader")
 shader_parameter/eyes = ExtResource("eye")
-shader_parameter/profile = ExtResource("nora")
 shader_parameter/phase = 0.54
 shader_parameter/frame = 14
 
@@ -20,6 +25,36 @@ offset_right = 1600.0
 offset_bottom = 900.0
 mouse_filter = 2
 script = ExtResource("motion")
+graphite = SubResource("graphite")
+
+[node name="Press" type="Node2D" parent="."]
+position = Vector2(1390, 366)
+rotation = -0.1745329
+
+[node name="Strike" type="Sprite2D" parent="Press"]
+visible = false
+texture = ExtResource("strike")
+
+[node name="Seal" type="Sprite2D" parent="Press"]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("verified")
+
+[node name="Verdict" type="Label" parent="Press"]
+offset_left = -51
+offset_top = -37
+offset_right = 132
+offset_bottom = 32
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 44
+theme_override_colors/font_color = Color(1,0.974,0.828,1)
+text = "추리 적중"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_constants/outline_size = 2
+theme_override_colors/font_outline_color = Color(0.4,0.08,0.045,0.86)
+theme_override_constants/shadow_offset_y = 3
+theme_override_colors/font_shadow_color = Color(0.32,0.05,0.01,0.7)
 
 [node name="Aperture" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("focus")

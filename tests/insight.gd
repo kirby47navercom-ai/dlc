@@ -7,6 +7,7 @@ var live := DisplayServer.get_name() != "headless"
 var capture := ""
 var failures := 0
 var checked := 0
+var background: Image
 var hud
 var cut
 
@@ -36,6 +37,22 @@ func picture(label: String) -> Image:
         var small := image.duplicate() as Image
         small.resize(960,540,Image.INTERPOLATE_LANCZOS)
         check(small.save_jpg(path + ".jpg",0.96) == OK,"proof " + label)
+    # Compare complete rows outside the diagonal, including the entering and leaving frames.
+    var before := background.get_data()
+    var after := image.get_data()
+    var stride := before.size() / 900
+    var bpp := stride / 1600
+    var unchanged := true
+    for y in 900:
+        var left := clampi(floori(800.0 + (450.0 - y - 154.0) / 0.144),0,1600)
+        var right := clampi(ceili(800.0 + (450.0 - y + 154.0) / 0.144),0,1600)
+        var offset := y * stride
+        var a := offset + left * bpp
+        var b := offset + right * bpp
+        if before.slice(offset,a) != after.slice(offset,a) or before.slice(b,offset+stride) != after.slice(b,offset+stride):
+            unchanged = false
+            break
+    check(unchanged,"no darkening or overlay outside the slit " + label)
     checked += 1
     return image
 
@@ -56,6 +73,15 @@ func sample(at: float, label: String) -> Image:
 
 
 func run() -> void:
+    if live:
+        var station := TextureRect.new()
+        station.texture = preload("res://art/city/view1.png")
+        station.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+        station.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+        station.size = Vector2(1600,900)
+        root.add_child(station)
+        await RenderingServer.frame_post_draw
+        background = root.get_texture().get_image()
     hud = HUD.instantiate()
     root.add_child(hud)
     cut = hud.insight
@@ -96,16 +122,23 @@ func run() -> void:
         if tier == 4:
             await sample(0.15,"entry")
             var blink := await sample(0.285,"blink")
-            var open := await sample(0.62,"eyes")
+            check(cut.get_node("Press").modulate.a == 0.0,"impact after blink")
+            var open := await sample(0.47,"eyes")
+            check(cut.get_node("Press").modulate.a > 0.98 and cut.get_node("Press/Strike").visible,"mark in sync")
             await sample(0.90,"exit")
             if live:
                 for focus in [Vector2i(725,465),Vector2i(1075,418)]:
                     var awake := iris(open,focus)
                     var closed := iris(blink,focus)
                     check(awake > 120 and closed < awake/2.0,"iris opens at %s, %d vs %d" % [focus,awake,closed])
-                check(open.get_pixel(12,52).get_luminance() < 0.08,"ink")
-                check(open.get_pixel(817,241).get_luminance() > 0.86,"silhouette")
-                check(open.get_pixel(1500,350).b > 0.38,"speed streak")
+                check(open.get_pixel(1538,300).b > 0.38,"speed streak")
+                var red := 0
+                for y in range(334,392,2):
+                    for x in range(1350,1480,2):
+                        var color := open.get_pixel(x,y)
+                        if color.r - color.g > 0.31:
+                            red += 1
+                check(red > 480,"vermilion confirmation enters with the gaze")
         check(hud.advance(),"skip accepted")
         check(not cut.visible and hud.talk.visible and hud._spoken == first,"skip keeps first reply")
         check(hud.advance() and hud._spoken == second,"one reply per input")

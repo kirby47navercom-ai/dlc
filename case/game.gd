@@ -41,6 +41,7 @@ func _ready() -> void:
     get_tree().auto_accept_quit = false
     get_window().close_requested.connect(_close, CONNECT_ONE_SHOT)
     $Epilogue.hide()
+    hud.insight.finished.connect(_focus_line)
     book.save_failed.connect(hud.save_warning, CONNECT_DEFERRED)
     if book.restore():
         world.reset_position(book.resume_x)
@@ -64,11 +65,15 @@ func _start() -> void:
     hud.chapter(1, "공중에 뜬 배달 모자", "3번 운송구")
 
 
-func _set_mode(next: Mode) -> void:
+func _focus_line() -> void:
+    $Growth/Visuals.dialogue(true, $PixelLayer/Resolution.material)
+
+
+func _set_mode(next: Mode, film := false) -> void:
     mode = next
     if mode != Mode.TALK:
         $Growth/Visuals/Discovery.cancel()
-    $Growth/Visuals.dialogue(mode == Mode.TALK,$PixelLayer/Resolution.material)
+    $Growth/Visuals.dialogue(mode == Mode.TALK and not film,$PixelLayer/Resolution.material)
     _idle = 0
     _holding = 0
     hero.can_move = mode == Mode.FIELD
@@ -83,7 +88,7 @@ func _field(tip := "") -> void:
 
 
 func _say(words: String, next_tip := "", deduction := false) -> void:
-    _set_mode(Mode.TALK)
+    _set_mode(Mode.TALK, deduction and book.growth.has("UI_RING"))
     _tip_after = next_tip
     hud.say(words, hero.position.y < 575 or book.stage == Stage.SOLVED, deduction)
 

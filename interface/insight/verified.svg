@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="644" height="232" viewBox="0 0 322 116">
+<defs>
+ <linearGradient id="pad" x2="0" y2="1"><stop stop-color="#c8462b"/><stop offset="1" stop-color="#921f1b"/></linearGradient>
+</defs>
+<path d="M43 12L300 10Q305 20 315 21L316 93Q306 96 301 105L44 104Z" fill="#241922" stroke="#241922" stroke-width="5"/>
+<path d="M42 10L301 8Q305 18 316 19L316 92Q304 94 301 102L44 102Z" stroke="#fff0ca" stroke-width="4" fill="url(#pad)"/>
+<g stroke="#ffdb92" fill="none" stroke-width="1.7">
+<path d="M74 17L296 15Q299 23 309 25L309 86Q300 87 296 95H79"/>
+<path d="M103 21H135M269 90L291 89M105 91H149M263 20H291"/>
+</g>
+<g transform="translate(58 56)">
+<path d="M-7-50L6-50L9-44L18-41L25-44L35-37L34-29L40-21L47-20L51-8L45-3L45 6L50 12L45 24L37 24L31 32L31 40L19 46L13 42L5 45L1 51L-12 50L-15 44L-23 40L-30 42L-39 32L-37 25L-42 17L-49 15L-51 2L-45-3L-44-11L-49-17L-43-28L-35-28L-30-35L-29-43L-17-47L-12-43Z" fill="#ab3324" stroke="#281921" stroke-width="7" stroke-linejoin="round"/>
+<path d="M-7-50L6-50L9-44L18-41L25-44L35-37L34-29L40-21L47-20L51-8L45-3L45 6L50 12L45 24L37 24L31 32L31 40L19 46L13 42L5 45L1 51L-12 50L-15 44L-23 40L-30 42L-39 32L-37 25L-42 17L-49 15L-51 2L-45-3L-44-11L-49-17L-43-28L-35-28L-30-35L-29-43L-17-47L-12-43Z" fill="#ffc76b" stroke="#fff3dc" stroke-width="3" stroke-linejoin="round"/>
+<circle r="37" fill="#fff2ce" stroke="#771d1c" stroke-width="4"/><circle r="32" fill="none" stroke="#cd8b3b" stroke-width="1.7"/>
+<path d="M-24-3L-18-9L-7 3Q13-18 37-25Q15-11-5 24Z" fill="#ad2c1d"/>
+</g>
+<g fill="#f6c271"><path d="M298 51L302 56L298 61L294 56Z M117 87L122 84L127 87Z M165 17L180 17L175 21Z"/><circle cx="270" cy="25" r="1.3"/><circle cx="271" cy="28" r=".7"/><circle cx="218" cy="92" r="1.1"/><circle cx="228" cy="94" r=".8"/></g>
+</svg>

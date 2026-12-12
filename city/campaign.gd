@@ -10,11 +10,13 @@ const ORDER := [[], ["board","rail"], ["scale"], ["prism0","prism1","prism2","Va
 @export var repeat_question: String
 @export_multiline var complete_lines: String
 var _after: Callable
+var _dawn_pending := false
 var _choice := 0
 var _credits: Tween
 
 
 func _ready() -> void:
+    hud.insight.finished.connect(_focus_line)
     $Book.closed.connect(_leave_book)
     $Book.badges_requested.connect(_open_badges)
     $Book.sound.connect(music.cue)
@@ -197,8 +199,14 @@ func _leave_book(destination: int) -> void:
         _field()
 
 
+func _focus_line() -> void:
+    $Growth/Visuals.dialogue(true, $PixelLayer/Resolution.material)
+    if _dawn_pending:
+        _dawn()
+
+
 func _say(lines: String, next := Callable(), track: Node2D = null, deduction := false) -> void:
-    _mode(Mode.TALK)
+    _mode(Mode.TALK, deduction and state.has("UI_RING"))
     _after = next
     if track and state.has("SYS_OWL") and state.motion_stage() == 4 and state.owl_moving():
         duet.start(track, owl_distance)
@@ -473,11 +481,17 @@ func _repair() -> void:
 
 func _ending(deduction := false) -> void:
     music.cue(&"finale")
-    _shine_in(Color(0.086,0.13,0.19,0.95), 3.9)
+    _say(chapter.solved + "\n" + story.finale, func(): travel(1), null, deduction)
+    _dawn_pending = hud.insight.visible
+    if not _dawn_pending:
+        _dawn()
+
+
+func _dawn() -> void:
+    _dawn_pending = false
     var dawn := create_tween()
     dawn.tween_property($Effects/Rays, "modulate:a", 2.3, 2.0)
     dawn.tween_property($Effects/Rays, "modulate:a", 0.89, 3.4)
-    _say(chapter.solved + "\n" + story.finale, func(): travel(1), null, deduction)
 
 
 func _leave_square() -> void:

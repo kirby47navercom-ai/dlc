@@ -125,5 +125,5 @@ if (Test-Path -LiteralPath $checker) {
 } else { Write-Warning '외부 셰이더 검사 도구를 찾지 못해 실제 렌더링 검사만 실행했다.' }
 
 if ($failed.Count) { throw "전체 검사 미완료  $($failed -join ', ')" }
-Write-Host "자동 검사 통과  $($tests.Count)종, 동작 추가 $($motion.Count * 2)회, 실제 렌더링 5종"
+Write-Host "자동 검사 통과  $($tests.Count)종, 동작 추가 $($motion.Count * 2)회, 실제 렌더링 6종"
 Write-Host '마지막으로 대사 제안과 캡처를 장면별로 대조한다.'

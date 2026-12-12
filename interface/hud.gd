@@ -53,6 +53,7 @@ var _body := ""
 @onready var motion := $PaperMotion
 @onready var screen := $Screen
 @onready var talk := $Screen/Talk
+@onready var imprint := $Screen/Talk/Imprint
 @onready var card := $Screen/Card
 @onready var ring := $Screen/Ring
 @onready var stamp := $Screen/Stamp
@@ -226,8 +227,12 @@ func _speech() -> void:
     var body := $Screen/Talk/Body
     body.material = null
     var phrasing := _dialogue_lines(body, _spoken)
+    phrasing = imprint.read(_speaker,_spoken,phrasing,$Screen/Talk/Guest,_lie,not _lines.is_empty())
     var highlight := "#98251b" if _decorated else "#303030"
-    body.text = "[color=" + highlight + "][u]" + phrasing + "[/u][/color]" if alert else phrasing
+    if alert and imprint.active=="toby":
+        body.text="[color="+highlight+"]"+phrasing+"[/color]"
+    else:
+        body.text = "[color=" + highlight + "][u]" + phrasing + "[/u][/color]" if alert else phrasing
 
 
 # Korean autowrap may leave only a syllable or punctuation on line two.
@@ -319,6 +324,7 @@ func _input(event: InputEvent) -> void:
 
 
 func clear() -> void:
+    imprint.reset()
     _scene = &""
     _line_number = 0
     exhibit.cancel()
@@ -448,9 +454,15 @@ func hold_progress(ratio: float) -> void:
         $Screen/Prompt/Hold.size.x = (prompt.size.x - 34) * clampf(ratio,0,1)
 
 
-func duration(action: String, left: float, total: float) -> void:
+func duration(action: String, left: float, total: float, rewind := false, stopped := false) -> void:
     var dial := $Screen/Duration
-    dial.visible = left > 0.0 and not notice.visible
+    dial.visible = left > 0.0 and (not notice.visible or stopped)
+    var scrub := $Screen/Duration/Scrub
+    if scrub.visible != rewind or $Screen/Duration/Scrub/Commands/Turn.visible != stopped:
+        scrub.visible = rewind
+        $Screen/Duration/Scrub/Commands/Turn.visible = stopped
+        $Screen/Duration/Scrub/Commands/Pause.caption = "재생" if stopped else "멈추기"
+        scrub.offset_left = -390 if stopped else -190
     if dial.visible:
         $Screen/Duration/Time.text = "%s   %.1f초" % [action, left]
         $Screen/Duration/Remaining.size.x = 168 * clampf(left / total, 0, 1)
@@ -459,6 +471,7 @@ func duration(action: String, left: float, total: float) -> void:
 func say(text: String, _elevated := false, deduction := false, scene := &"") -> void:
     clear()
     _scene = scene
+    imprint.bind(_growth,text)
     _lines = text.split("\n", false)
     if deduction:
         insight.play(_growth)
@@ -503,6 +516,13 @@ func _read_after_cut() -> void:
     advance()
 
 
+func skip_read(key: int) -> bool:
+    if key!=KEY_SHIFT or not talk.visible or insight.visible or not imprint.may_skip():
+        return false
+    _lines.clear()
+    return true
+
+
 func advance() -> bool:
     if insight.visible:
         insight.finish()
@@ -510,6 +530,7 @@ func advance() -> bool:
     $ExpressionCue.stop()
     _second_pose = 0
     if _lines.is_empty():
+        imprint.finish()
         exhibit.cancel()
         cinema.cancel()
         talk.hide()

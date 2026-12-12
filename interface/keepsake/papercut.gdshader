@@ -5,6 +5,7 @@ render_mode unshaded;
 uniform vec4 crop = vec4(0.0, 0.0, 1.0, 1.0);
 uniform bool soft = false;
 uniform bool painted = true;
+uniform float interruption : hint_range(0.0, 0.04) = 0.0;
 uniform float width : hint_range(0.0, 0.05) = 0.018;
 uniform vec4 border : source_color = vec4(1.0, 0.989, 0.931, 1.0);
 varying vec4 tint;
@@ -35,6 +36,14 @@ void fragment() {
         edge = max(edge, texture(TEXTURE, inside_crop(UV + vec2(-diagonal.x, diagonal.y))).a);
     }
     vec3 paint = mix(border.rgb, ink.rgb, smoothstep(0.34, 0.59, ink.a));
+    if (interruption > 0.0) {
+        // 두 줄의 인쇄만 어긋난다. 얼굴 전체의 위치와 외곽선은 그대로 둔다.
+        float slit = smoothstep(0.0, 0.009, 0.037 - abs(p.y - 0.405))
+                   - smoothstep(0.0, 0.006, 0.013 - abs(p.y - 0.504));
+        vec2 shift = vec2(interruption * slit * crop.z, 0.0);
+        vec4 ghost = texture(TEXTURE, inside_crop(UV + shift));
+        paint = mix(paint, ghost.rgb * vec3(0.73, 0.92, 0.99), abs(slit) * ghost.a * ink.a * 0.78);
+    }
     if (!painted) {
         paint = vec3(dot(paint, vec3(0.26, 0.62, 0.12)));
     }

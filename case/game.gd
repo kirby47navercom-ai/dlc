@@ -143,7 +143,7 @@ func _input(event: InputEvent) -> void:
     var step := int(event.is_action_pressed(&"right")) - int(event.is_action_pressed(&"left"))
     match mode:
         Mode.TALK:
-            if accept:
+            if accept or (event is InputEventKey and hud.skip_read(event.physical_keycode if event.physical_keycode else event.keycode)):
                 if book.stage == Stage.NORMAL or book.growth.rank() >= 2:
                     audio.get_node("Tick").play()
                 if not hud.advance():

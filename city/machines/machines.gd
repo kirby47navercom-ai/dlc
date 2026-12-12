@@ -3,6 +3,7 @@ extends CanvasLayer
 signal finished(id: String, success: bool)
 signal sound(id: StringName)
 
+const Growth := preload("res://growth/state.gd")
 const PanelMotion := preload("res://city/machines/panel_motion.gd")
 const GOLD_FRACTION := 0.2
 const Brass := Color(1, 0.843, 0.526)
@@ -48,6 +49,9 @@ const Icons := {
 @onready var _owl_angle: float = $Console/Partner.rotation
 @onready var _minute_angle: float = $Console/Board/Watch/Long.rotation
 @onready var _arrow_y: float = $Console/Lens/Pointer.position.y
+@export_range(1.5,8.0,0.5) var replay_speed := 4.0
+var _seen_id := ""
+var _fast := false
 var _intro := PanelMotion.new()
 var _motion_enabled := false
 var _age := 0.0
@@ -95,6 +99,11 @@ func open_device(id: String, initial: int = 0) -> void:
         _ending.kill()
     _rest_motion()
     _device = id
+    _seen_id = "seen_"+display
+    var progress=get_parent().get("state")
+    $Console/Instructions/Fast.visible=progress is Growth and progress.research.proved("watch") and progress.runs.has(_seen_id)
+    _fast=$Console/Instructions/Fast.visible and Input.is_key_pressed(KEY_SHIFT)
+    $Console/Instructions/Fast.caption="보통 속도" if _fast else "빠르게"
     _busy = false
     _sweep = 0.0
     _golden = false
@@ -102,7 +111,7 @@ func open_device(id: String, initial: int = 0) -> void:
         console.get_node(section).visible = display == section
     show()
     _load_row(id, initial)
-    _intro.begin(self, entry_time if _motion_enabled else 0.0)
+    _intro.begin(self, entry_time / (replay_speed if _fast else 1.0) if _motion_enabled else 0.0)
     _intro.reveal($Scrim)
     _intro.reveal(console, Vector2.DOWN * entry_lift)
     set_process(id == "reverse" or _motion_enabled)
@@ -149,12 +158,19 @@ func _finish_panel() -> void:
 
 
 func handle_key(event: InputEventKey) -> void:
-    if not visible or _busy or event.is_echo() or not event.pressed:
+    if not visible or event.is_echo() or not event.pressed:
         return
     _command(event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode)
 
 
 func _command(key: int) -> void:
+    if visible and key==KEY_SHIFT and $Console/Instructions/Fast.visible:
+        _fast=not _fast
+        $Console/Instructions/Fast.caption="보통 속도" if _fast else "빠르게"
+        _intro.reset()
+        if _busy and _ending and _ending.is_running():
+            _ending.set_speed_scale(replay_speed if _fast else 1.0)
+        return
     if not visible or _busy:
         return
     if key == KEY_ESCAPE:
@@ -235,7 +251,7 @@ func _submit(correct: bool) -> void:
         $Console/Reverse/Window.text = "반사 성공"
         $Console/Reverse/Beat.text = "검열 해제"
     sound.emit(&"fit")
-    _ending = create_tween()
+    _ending = create_tween().set_speed_scale(replay_speed if _fast else 1.0)
     _finish_device()
 
 
@@ -296,6 +312,9 @@ func _finish_device() -> void:
 
 
 func _close(success: bool) -> void:
+    var progress=get_parent().get("state")
+    if success and progress is Growth:
+        progress.runs[_seen_id]=1
     var id := _device
     _device = ""
     _busy = false

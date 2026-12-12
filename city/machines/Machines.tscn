@@ -441,6 +441,16 @@ clickable = true
 light = true
 point_size = 24
 
+[node name="Fast" parent="Console/Instructions" instance=ExtResource("command")]
+visible = false
+layout_mode = 2
+alignment = 1
+keys = "Shift"
+caption = "빠르게"
+clickable = true
+light = true
+point_size = 22
+
 [node name="Cancel" parent="Console/Instructions" instance=ExtResource("command")]
 layout_mode = 2
 alignment = 1

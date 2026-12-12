@@ -3,7 +3,9 @@ extends Node2D
 enum Mode {FIELD, TALK, ASK, REPAIR, MACHINE, BOOK, CREDITS, BUSY, WORKSHOP, PROOF}
 @export var districts: Array[PackedScene]
 @export var wire_reach := 410.0
-@export var replay_seconds := 3.0
+@export_range(.5,10,.1,"suffix:s") var replay_seconds := 3.0
+@export_range(4,24,1) var replay_fps := 12
+var film_paused := false
 @export_group("기억 운하")
 @export_range(0.15, 0.65, 0.01, "suffix:s") var wave_time := 0.32
 @export_group("동행과 주민")
@@ -162,6 +164,7 @@ func mark(id: String) -> bool:
 func _mode(next: Mode, film := false) -> void:
     duet.stop()
     if next != Mode.FIELD:
+        film_paused=false
         $Growth/Guide.cancel()
     $Growth/Visuals/Discovery.cancel()
     mode = next
@@ -367,7 +370,34 @@ func _wire() -> void:
     growth.asides.hooked(departure)
 
 
+func _review_input(key: int) -> bool:
+    if mode!=Mode.FIELD or echo_left<=0.0 or not state.research.proved("time"):
+        return false
+    if key==KEY_R:
+        film_paused=not film_paused
+        hero.can_move=not film_paused
+        if film_paused:
+            # 첫 장과 마지막 장도 조사 가능하게 한 프레임의 잔상은 남겨둔다.
+            echo_left=clampf(roundf(echo_left*replay_fps)/replay_fps,1.0/replay_fps,replay_seconds)
+            hud.notice.hide()
+        music.cue(&"select" if film_paused else &"reveal")
+        return true
+    if not film_paused:
+        return false
+    if key in [KEY_A,KEY_D,KEY_LEFT,KEY_RIGHT]:
+        var step := -1.0 if key in [KEY_D,KEY_RIGHT] else 1.0
+        echo_left=clampf(echo_left+step/replay_fps,1.0/replay_fps,replay_seconds)
+        music.cue(&"select")
+        return true
+    if key in [KEY_ESCAPE,KEY_E,KEY_ENTER,KEY_KP_ENTER,KEY_Q,KEY_C,KEY_N,KEY_TAB,KEY_M,KEY_B]:
+        film_paused=false
+        hero.can_move=true
+        return key==KEY_ESCAPE
+    return true
+
+
 func _replay() -> void:
+    film_paused = false
     echo_left = replay_seconds
     if state.has("ACH_GLASS"):
         mark("pin")
@@ -468,14 +498,15 @@ func _process(delta: float) -> void:
             hud.hint("맞바람    ·    잦아들 때 점프", 1.65)
         _old_wind = gust
     if echo_left > 0:
-        echo_left = maxf(0.0, echo_left - delta)
+        if not film_paused:
+            echo_left = maxf(0.0, echo_left - delta)
         $Echo.position = _echo_start.lerp(_echo_end, 1.0 - echo_left / replay_seconds)
-        $Echo.modulate.a = 0.60 + 0.19 * sin(clock*12)
+        $Echo.modulate.a = .94 if film_paused else 0.60 + 0.19 * sin(clock*12)
         if echo_left <= 0:
             $Echo.hide()
             _visuals()
     if echo_left > 0:
-        hud.duration("잔상", echo_left, replay_seconds)
+        hud.duration("정지" if film_paused else "잔상",echo_left,replay_seconds,state.research.proved("time"),film_paused)
     elif thermal and not state.has("ACH_FORGE"):
         hud.duration("열감 투시", thermal_remaining, 8.0)
     else:

@@ -37,6 +37,7 @@
 [ext_resource type="Font" path="res://interface/press/memo.tres" id="memo"]
 [ext_resource type="Font" path="res://interface/press/tag.tres" id="tag"]
 [ext_resource type="StyleBox" path="res://interface/keepsake/bubble.tres" id="bubble"]
+[ext_resource type="PackedScene" path="res://interface/keepsake/Imprint.tscn" id="imprint"]
 [ext_resource type="PackedScene" path="res://interface/keys/Command.tscn" id="command"]
 [ext_resource type="PackedScene" path="res://interface/keys/Keycap.tscn" id="keycap"]
 [ext_resource type="Shader" path="res://interface/keepsake/papercut.gdshader" id="cutout"]
@@ -182,6 +183,36 @@ offset_right = 209.0
 offset_bottom = 55.0
 mouse_filter = 2
 color = Color(0.67,0.27,0.2,1)
+
+[node name="Scrub" type="Panel" parent="Screen/Duration"]
+visible = false
+offset_left = -190.0
+offset_right = -4.0
+offset_top = 3.0
+offset_bottom = 68.0
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("bubble")
+
+[node name="Commands" type="HBoxContainer" parent="Screen/Duration/Scrub"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="Turn" parent="Screen/Duration/Scrub/Commands" instance=ExtResource("command")]
+visible = false
+layout_mode = 2
+keys = "A/D"
+caption = "한 장씩"
+point_size = 20
+
+[node name="Pause" parent="Screen/Duration/Scrub/Commands" instance=ExtResource("command")]
+layout_mode = 2
+keys = "R"
+caption = "멈추기"
+point_size = 20
 
 [node name="Prompt" type="Panel" parent="Screen"]
 visible = false
@@ -555,6 +586,8 @@ theme_override_font_sizes/font_size = 34
 text = "›"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Imprint" parent="Screen/Talk" instance=ExtResource("imprint")]
 
 [node name="Shade" type="ColorRect" parent="Screen" ]
 offset_left = 0.0

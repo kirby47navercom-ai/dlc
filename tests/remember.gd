@@ -1,0 +1,150 @@
+extends "res://tests/automation.gd"
+## A completed reading stays skippable. Evidence that has not been read cannot be skipped.
+var ink
+var archive
+
+
+func cue(ch: int, part: String, line: int, mark: String, shot := "") -> void:
+    var text: String=city.story.get_child(ch).get(part)
+    city._say(text)
+    await frames(2)
+    for i in line-1:
+        await tap()
+    check(ink.active==mark,"mark "+mark+" got "+ink.active)
+    await frames(15)
+    var body=city.hud.get_node("Screen/Talk/Body")
+    check(body.get_content_height()<=body.size.y+2,"body "+mark)
+    if mark=="type":
+        check("[u]수취인" in body.text,"ink overprint")
+    if mark=="toby":
+        check("[u]신문사" in body.text,"unprompted defense")
+    if shot:
+        await snap("memory_"+shot)
+    for i in 28:
+        if city.mode!=city.Mode.TALK:
+            break
+        await tap()
+    check(city.mode==city.Mode.FIELD and not ink.active,"finished "+part)
+
+
+func test_lines() -> void:
+    var talk: String=city.story.get_child(1).talk
+    city._say(talk)
+    await tap(KEY_SHIFT)
+    check(city.mode==city.Mode.TALK and city.hud._line_number==1,"first read")
+    for i in 2:
+        await tap()
+    check(not ink.active,"no signal before proof")
+    await tap()
+    await tap()
+    check(city.mode==city.Mode.FIELD,"manual finish")
+    city._say(talk)
+    await tap(KEY_SHIFT)
+    check(city.mode==city.Mode.TALK and not ink.may_skip(),"no watch")
+    city._field()
+    archive.prove("watch")
+    archive.prove("pause")
+    await cue(1,"talk",3,"pause","pause")
+    city._say(talk)
+    check(ink.may_skip(),"reread")
+    await tap(KEY_SHIFT)
+    check(city.mode==city.Mode.FIELD,"watch clears seen sequence")
+    var extra: String=city.story.get_child(1).ask
+    city._say(talk+"\n"+extra)
+    await tap(KEY_SHIFT)
+    check(city.mode==city.Mode.TALK and not ink.may_skip(),"changed dialogue")
+    city._field()
+    await cue(3,"talk",4,"pause")
+    archive.prove("loop")
+    await cue(3,"talk",4,"loop","loop")
+    await cue(2,"talk",3,"")
+    archive.prove("type")
+    await cue(4,"talk",4,"type","type")
+    archive.prove("toby")
+    await cue(5,"talk",3,"toby","toby")
+    archive.prove("ledger")
+    await cue(6,"talk",1,"ledger","ledger")
+    archive.prove("diary")
+    await cue(6,"journal",2,"diary","copy")
+    var restored:=Growth.new()
+    check(restored.restore(JSON.parse_string(JSON.stringify(city.state.snapshot()))) and restored.runs.has("read_"+talk.md5_text()),"reread survives")
+    check(not restored.runs.has("read_"+(talk+"\n"+extra).md5_text()),"unfinished book is not read")
+
+
+func test_scrub() -> void:
+    city.record.flags["1:echo"]=true
+    await tap(KEY_R)
+    await frames(15)
+    await tap(KEY_R)
+    check(not city.film_paused and actor.can_move,"no rewind without proof")
+    archive.prove("time")
+    await frames(47)
+    await tap(KEY_R)
+    var frozen: float=city.echo_left
+    var trace: Vector2=city.get_node("Echo").position
+    var at: Vector2=actor.position
+    await frames(24)
+    check(city.film_paused and not actor.can_move and frozen==city.echo_left,"pause")
+    await tap(KEY_A)
+    check(city.get_node("Echo").position.x<trace.x and city.echo_left>frozen,"back one frame")
+    await snap("memory_scrub")
+    await tap(KEY_D)
+    check(city.get_node("Echo").position.distance_to(trace)<.1 and actor.position.distance_to(at)<1,"one step")
+    for i in 40:
+        await tap(KEY_D)
+    check(city.echo_left>0.0 and city.get_node("Echo").visible,"hold last frame")
+    await tap(KEY_ESCAPE)
+    await frames(12)
+    check(not city.film_paused and actor.can_move and not city.get_node("Echo").visible,"resume")
+    await tap(KEY_R)
+    await tap(KEY_R)
+    await tap(KEY_TAB)
+    check(city.mode==city.Mode.BOOK and not city.film_paused,"book unfreezes")
+    await tap(KEY_ESCAPE)
+    check(actor.can_move,"field again")
+    await tap(KEY_R)
+    await tap(KEY_Q)
+    check(actor.can_move and city.thermal and city.echo_left==0.0,"thermal clears paused film")
+    await tap(KEY_Q)
+
+
+func test_machine() -> void:
+    var panel=city.get_node("Machines")
+    var toggle=panel.get_node("Console/Instructions/Fast")
+    city._mode(city.Mode.MACHINE)
+    panel.open_device("type0")
+    await tap(KEY_SHIFT)
+    check(not toggle.visible and not panel._fast,"first press untouched")
+    # Keep the machine local to this test. No press devices are mounted at the station.
+    panel.finished.disconnect(city._finish_machine)
+    await tap(KEY_D)
+    await tap()
+    await frames(50)
+    check(not panel.visible and city.state.runs.has("seen_Press"),"seen press")
+    panel.open_device("type1")
+    await tap(KEY_SHIFT)
+    await frames(18)
+    check(toggle.visible and panel._fast,"shared press movement")
+    await snap("memory_fast")
+    await tap(KEY_A)
+    await tap()
+    await frames(9)
+    check(not panel.visible,"accelerated replay")
+    panel.finished.connect(city._finish_machine)
+    city._field()
+
+
+func play() -> void:
+    file="user://remember_%d_%d.json" % [OS.get_process_id(),Time.get_ticks_usec()]
+    await station()
+    city.state.unlock_old(["UI_GUIDE","GFX_01","GFX_02","GFX_03","UI_BOARD","SYS_INTER","SYS_THERM","SYS_ECHO"])
+    city.apply_growth()
+    ink=city.hud.imprint
+    archive=city.state.research
+    await test_lines()
+    await test_scrub()
+    await test_machine()
+    await unload()
+    await drain_audio()
+    print("Memory · watch, rewind, six testimony marks and press · %d failures" % failures)
+    quit(int(failures>0))

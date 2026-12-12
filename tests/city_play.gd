@@ -290,7 +290,7 @@ func play() -> void:
         await repair(district)
         print("PASS district ", district, " level ", game.record.level,
                 " XP ", game.record.xp(), " stamps ", game.record.stamps())
-    check(game.record.xp() == 850 and game.record.stamps() == 35, "story-only rewards")
+    check(game.record.xp() == 850 and game.record.stamps() == 35+6, "story and three paired deliveries")
     check(game.state.rank() == 10 and not game.record.can_repair(), "final progression")
     await snap("city_epilogue")
     game.queue_free()

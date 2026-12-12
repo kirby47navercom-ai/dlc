@@ -118,7 +118,11 @@ func travel(index: int, via_lift := false, on_foot := false) -> void:
 
 
 func _input(event: InputEvent) -> void:
-    if mode == Mode.BUSY or event.is_echo() or growth.handle(event) or not event.is_pressed():
+    if mode == Mode.BUSY or event.is_echo():
+        return
+    if event is InputEventKey and event.pressed and _review_input(event.physical_keycode if event.physical_keycode else event.keycode):
+        return
+    if growth.handle(event) or not event.is_pressed():
         return
     var click: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT
     if not event is InputEventKey and not (mode == Mode.TALK and click):
@@ -127,7 +131,7 @@ func _input(event: InputEvent) -> void:
     var ok := key in [KEY_E, KEY_ENTER, KEY_KP_ENTER]
     match mode:
         Mode.TALK:
-            if ok:
+            if ok or hud.skip_read(key):
                 if hud.insight.visible:
                     hud.insight.finish()
                     return

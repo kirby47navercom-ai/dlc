@@ -1,0 +1,83 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://growth/ui/tape.svg" id="tape"]
+[ext_resource type="Script" path="res://interface/keepsake/imprint.gd" id="script"]
+[ext_resource type="PackedScene" path="res://interface/keys/Command.tscn" id="command"]
+[ext_resource type="Font" path="res://interface/press/memo.tres" id="memo"]
+
+[node name="Imprint" type="Control"]
+offset_right = 1300.0
+offset_bottom = 178.0
+mouse_filter = 2
+script = ExtResource("script")
+
+[node name="Annotation" type="Control" parent="."]
+offset_left = 537.0
+offset_top = 16.0
+offset_right = 916.0
+offset_bottom = 60.0
+mouse_filter = 2
+
+[node name="Paper" type="Polygon2D" parent="Annotation"]
+polygon = PackedVector2Array(-11,-1, 270,-3, 269,39, -11,40)
+color = Color(0.995,0.977,0.863,1)
+
+[node name="Tape" type="TextureRect" parent="Annotation"]
+offset_left = -22.0
+offset_top = -8.0
+offset_right = 280.0
+offset_bottom = 47.0
+mouse_filter = 2
+texture = ExtResource("tape")
+expand_mode = 1
+
+[node name="Words" type="Label" parent="Annotation"]
+offset_left = 48.0
+offset_top = -3.0
+offset_right = 379.0
+offset_bottom = 41.0
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("memo")
+theme_override_font_sizes/font_size = 27
+theme_override_colors/font_color = Color(0.2,0.28,0.24,1)
+text = "도착 칸 직전 표정 끊김"
+vertical_alignment = 1
+
+[node name="Ink" type="Node2D" parent="Annotation"]
+position = Vector2(0,19)
+modulate = Color(0.2,0.28,0.24,1)
+
+[node name="Line" type="Line2D" parent="Annotation/Ink"]
+points = PackedVector2Array(0,2, 10,2, 15,-5, 18,6, 23,-2, 25,1, 36,0)
+width = 2.5
+antialiased = true
+default_color = Color(1,1,1,1)
+
+[node name="Pair" type="Line2D" parent="Annotation/Ink"]
+visible = false
+points = PackedVector2Array(0,7, 10,7, 15,0, 18,11, 23,3, 25,6, 36,5)
+width = 2.5
+antialiased = true
+default_color = Color(1,1,1,1)
+
+[node name="Notch" type="Line2D" parent="Annotation/Ink"]
+visible = false
+points = PackedVector2Array(28,-4, 18,-12, 4,0, 18,12, 32,1)
+width = 2.4
+antialiased = true
+default_color = Color(1,1,1,1)
+
+[node name="Bounds" type="Line2D" parent="Annotation/Ink"]
+points = PackedVector2Array(0,-7, 0,7)
+width = 2.4
+antialiased = true
+default_color = Color(1,1,1,1)
+
+[node name="Skip" parent="." instance=ExtResource("command")]
+offset_left = 1110.0
+offset_top = 42.0
+offset_right = 1262.0
+offset_bottom = 86.0
+keys = "Shift"
+caption = "넘김"
+point_size = 20

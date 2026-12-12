@@ -1,16 +1,18 @@
 # dlc · 증기 도시의 일곱 사건
 
-> “야, 탐정. 배달부가 사라졌대. 근데 모자는 아직도 근무 중이네?”
+> “배달부가 사라졌어. 모자만 아직 제자리에 떠 있어.”
 
 검열인이 찍히면 황금빛 증기 도시가 사라진다. 검은 실루엣이 소리 없이 미끄러진다. 뛰는 법을 되찾을까, 색부터 살릴까?
 
 **게임 자체를 키우는 PC 가로형 메타 인크리멘탈 게임**이다. 조사와 반복 활동에서 모은 우표로 어느 기능을 먼저 복구할지 정한다. 게임 버전이 오르면 소리, 동작의 부드러움과 새로운 투자 기회가 열린다. 결말을 봐도 구매하지 않은 그래픽은 그대로 남는다.
 
-| 멀쩡한 우체국 | 검열 직후 |
+![탐정과 역장 마르코의 대화](docs/station.jpg)
+
+| 검열 전 기송관 | 검열 직후 |
 | --- | --- |
-| ![캡슐을 건드리기 전 우체국](docs/before.jpg) | ![사라진 풍경과 정지 실루엣](docs/lost.jpg) |
+| ![캡슐을 건드리기 전 기송관](docs/before.jpg) | ![사라진 풍경과 정지 실루엣](docs/lost.jpg) |
 | **처음 열린 복원 작업대** | **선화와 노을이 돌아온 도시** |
-| ![첫 균열 하나를 주운 뒤 우표 8장](docs/choose.jpg) | ![유리 온실의 노을과 행인](docs/dusk.jpg) |
+| ![두 단서로 처음 작업대를 열었을 때의 우표 6장](docs/choose.jpg) | ![유리 온실의 노을과 행인](docs/dusk.jpg) |
 
 [레벨별 변화, 투자 가격과 효과, 반복 보상 계산법](docs/restoration.md) · [Godot 편집과 테스트](CODEX_HANDOFF.md)
 
@@ -48,6 +50,18 @@ Godot 4.7.2에서 [project.godot](project.godot)을 열고 F5를 누른다. 한�
 | --- | --- |
 | ![흑백에서 색으로 바뀌는 첫 복원](docs/spring_split.jpg) | ![온실을 조사하는 동안 중앙역에서 파편을 가져온 부엉이](docs/auto_field.jpg) |
 
+## 현장 조사와 수사 기록
+
+첫 사건에서는 가까이 다가간 물건을 조사한다. E를 길게 누르면 진행 표시가 차오르고 단서 링이 펼쳐진다. 대조가 끝난 곳은 안내가 사라진다. 길을 잃으면 Esc로 목표를 다시 확인할 수 있다.
+
+| 심문에서 질문 고르기 | 수첩에서 단서 조합하기 |
+| --- | --- |
+| ![역장 심문](docs/interview.jpg) | ![사건 수첩](docs/journal.jpg) |
+| **중앙역 시간표 맞추기** | **업적별 영구 효과 확인** |
+| ![운행 기록 대조](docs/board.jpg) | ![업적과 설정](docs/badges.jpg) |
+
+지도에서 역 이름이나 핀을 누르면 이동한다. 출발지와 선택한 목적지 사이에 선로가 표시된다. 이동할 수 없는 역은 잠금 표시로 구분한다. 수첩의 업적 도감 버튼을 누르면 달성 조건과 보상을 확인할 수 있다.
+
 ## 마을 사람들
 
 ![유리 온실의 탐정과 클라라, 행인](docs/greenhouse.jpg)
@@ -56,7 +70,7 @@ Godot 4.7.2에서 [project.godot](project.godot)을 열고 F5를 누른다. 한�
 
 ## 노선
 
-![전차로 오갈 수 있는 일곱 구역](docs/route.jpg)
+![일곱 구역과 열려 있는 노선](docs/route.jpg)
 
 | 사건 | 구역 | 조사할 대상 |
 | --- | --- | --- |
@@ -79,8 +93,8 @@ Godot 4.7.2에서 [project.godot](project.godot)을 열고 F5를 누른다. 한�
 - [복원 설계도](growth/catalog.tres)에서 레벨, 가격, 제보와 주민 대사를 바꾼다. [전체 복원 장면](growth/Growth.tscn), [작업대](growth/ui/Workshop.tscn), [균열·배달 위치](growth/Routes.tscn), [반복 도전](growth/challenges/Challenges.tscn), [도시 연출](growth/world/Visuals.tscn)은 개별 씬으로 편집한다.
 - [필드 연출](growth/world/Feedback.tscn)의 복원 파동, 연계 톱니, 급송 표시와 다섯 가지 효과음을 조절할 수 있다. 첫 골목의 미세 파편은 [Growth](growth/Growth.tscn)의 `Salvage/Shard`에서 확인한다.
 - [첫 사건](scenes/main.tscn)의 `World/Spots`와 [도시의 일곱 씬](city/streets)의 `Points`, `Paths`, `Decor`에서 조사 지점과 발판, 장식을 직접 옮긴다.
-- [탐정](actors/detective.tscn)의 `Art`에서 SD 캐릭터의 자세와 프레임을 바꾼다. [대화창](interface/hud.tscn)에서 초상화 위치와 글자 크기를 조절한다.
-- [1화 대사](case/dialogue.tscn)와 [도시 이야기](city/story/Story.tscn)의 인스펙터에서 대사를 수정한다. 한 줄에 `화자|내용`으로 쓴다. 검열된 말은 화자 앞에 `!`를 붙인다.
+- [탐정](actors/detective.tscn)의 `Art`에서 SD 캐릭터의 자세와 프레임을 바꾼다. [대화창](interface/hud.tscn)의 `Screen` 아래에서 대사, 심문, 단서 링과 근접 안내를 편집한다. 종이, 황동 장식, 인장, 공통 글꼴은 [우편 서식](interface/press)에 있다.
+- [1화 대사](case/dialogue.tscn)와 [도시 이야기](city/story/Story.tscn)의 인스펙터에서 대사를 수정한다. 한 줄에 `화자|내용`으로 쓴다. 거짓 증언은 화자 앞에 `!`를 붙인다. [도시 진행](city/campaign.tscn)의 심문 및 수집 완료 그룹에서 질문과 마지막 대사를 편집한다.
 - [지도와 수첩](city/book/Book.tscn), [장치](city/machines/Machines.tscn), [구역 음악](audio/city/Soundscape.tscn)은 독립된 씬이다. 편집하려는 그룹의 눈 아이콘을 켜서 확인한다.
 - [도시 진행](city/campaign.tscn)에서 구역 씬, 잔상 시간, 와이어 사정거리, 크레딧을 편집한다. 복원 판정과 저장 형식은 [개발 기록](CODEX_HANDOFF.md)에 정리했다.
 

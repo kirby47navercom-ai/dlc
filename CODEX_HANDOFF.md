@@ -19,6 +19,13 @@ Godot 4.7.2, 기본 뷰포트 1600×900, GL Compatibility. [첫 사건](scenes/m
 - [행인](growth/world/Walker.tscn)의 개별 프레임 여백은 신발과 머리에 맞춘다. [월드 연출](growth/world/Visuals.tscn)의 walker_scale이 배역별 배율, Crowd의 y가 발판 높이, dialogue_space가 대화 중 두 주인물 주변 행인의 투명도 적용 범위다.
 - [공통 외곽선 색](art/field_ink.gdshaderinc)은 기본 인물과 복원 이후의 움직이는 옷에 함께 적용한다. 텍스처를 바꿀 때 밉맵과 필터도 점검한다. [대화창](interface/hud.tscn)의 인물별 AtlasTexture로 흉상 위치를 맞춘다. 팔을 크게 편 그림은 손끝까지 넣으려고 얼굴을 줄이지 않고 가로 끝을 부드럽게 처리한다.
 
+## 화면 편집과 연출
+
+- [HUD](interface/hud.tscn)의 `Screen/Talk`, `Card`, `Ring`, `Chapter`를 하나씩 표시해 편집한다. 대화창은 말하는 사람의 이름과 삽화를 분리한다. `Draft`는 검열 직후에만 쓰는 흑백 서식이다. `Prompt`는 근접 조작을, `Duration`은 투시와 잔상 시간을 표시한다. `hint`의 세 번째 인수로 true를 주면 근접 조작이 나타날 때 길 안내만 걷힌다.
+- [복원 작업대](growth/ui/Workshop.tscn)의 `Desk/Invest`와 `Desk/Badges`, [사건 수첩](city/book/Book.tscn)의 `Notes`와 `Route`는 같은 위치에 겹쳐 있다. 편집할 쪽만 켠다. [공용 서식](interface/press)의 SVG와 StyleBoxTexture로 종이 모서리와 키 안내를 조절한다.
+- [거리](city/streets)의 지지대와 고리는 `pier.tscn`, `suspension.tscn`에서 편집한다. 발판을 옮기면 `Surface`의 상단과 [균열 마커](growth/Routes.tscn), 조사 지점의 발 높이를 함께 확인한다. 가로등은 `lantern.tscn`, 방향 표지는 `engraving.tscn`이다.
+- [월드 연출](growth/world/Visuals.tscn)의 `crossing_space`는 통행할 때 행인이 옅어지는 거리다. `sunlight`와 `shadows`는 구역 순서대로 배치한다. [후처리](scenes/effects/pixelate.gdshader)의 `daylight`는 월드에서만 켠다. 글자와 조작 버튼은 월드 필터 위의 CanvasLayer에서 그린다.
+
 ## 검증
 
 프로젝트 루트에서 Godot 실행 파일 경로를 아래 godot 자리에 쓴다. 창 닫기와 오디오 테스트는 실제 경과 시간으로 실행한다.
@@ -30,6 +37,7 @@ godot --headless --fixed-fps 60 --script res://tests/chain_fx.gd
 godot --headless --fixed-fps 60 --script res://tests/motion_feel.gd
 godot --headless --fixed-fps 60 --script res://tests/save_recovery.gd
 godot --headless --fixed-fps 60 --script res://tests/cast_scale.gd
+godot --headless --fixed-fps 60 --script res://tests/world_art.gd
 godot --headless --fixed-fps 60 --script res://tests/walkers.gd
 godot --headless --fixed-fps 60 --script res://tests/portraits.gd
 godot --headless --fixed-fps 60 --script res://tests/campaign_continuity.gd
@@ -53,6 +61,7 @@ godot --headless --fixed-fps 60 --script res://tests/city_platforms.gd
 godot --headless --fixed-fps 60 --script res://tests/city_revisit.gd
 ```
 
+- `world_art`는 검열 전후 효과, 가로등과 표지, 와이어 연결, 균열 착지 위치와 행인 겹침을 검사한다. `test_hud`는 본편과 도시 씬에서 발화를 읽어 2줄 높이와 화자, 거짓 증언 표시를 확인한다.
 - `automation`은 1화 첫 투자까지 키보드를 쓰고, 이후 테스트 전용 기록에서 이동량, 시간, 하이파이브, 특수 보상 중복을 점검한다. `chain_fx`는 복원과 연계의 음높이와 시점, `motion_feel`은 착지와 예약 입력 경계, `save_recovery`는 저장 손상·종료·마이그레이션을 점검한다.
 - `cast_scale`은 탐정 20프레임, 양쪽 방향의 고공 착지, 주민의 대기·발화, 부엉이, 광장과 잔상 크기를 잰다. `walkers`는 16프레임의 키와 발 위치를, `portraits`는 초상화와 심문 삽화를 확인한다.
 - `campaign_continuity`는 새 기록에서 출발해 좌표 이동과 진행도 주입 없이 키 입력으로 7화까지 진행한다. 확대경 선구매, 조기 판독 방지, 지도 없는 구역 이동, 수리 직후 재접속, 크레딧 중복 방지와 재방문을 확인한다. 스크립트를 외부로 옮길 때는 상속한 playthrough의 입력 도우미와 city_play의 ANSWERS를 함께 제공한다.

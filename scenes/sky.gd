@@ -4,6 +4,11 @@ extends Sprite2D
 @onready var start := position
 
 
+func _ready() -> void:
+    # 새 프레임의 카메라 이동량을 읽어 낮은 FPS에서도 하늘과 화면 사이에 틈이 남지 않게 한다.
+    process_priority = 100
+
+
 func _process(_delta: float) -> void:
     var view := get_viewport()
     var scroll := -view.canvas_transform.origin.x
@@ -15,3 +20,5 @@ func _process(_delta: float) -> void:
         var margin := maxf(0.0, start.x + texture.get_width() * scale.x - screen - 12.0)
         ratio = minf(ratio, margin / travel)
     position.x = start.x + scroll * (1.0 - ratio)
+    # 옥상에서는 가까운 건물과 발판만 카메라를 따라 흐른다.
+    position.y = start.y - view.canvas_transform.origin.y

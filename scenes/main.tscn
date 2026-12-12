@@ -82,7 +82,7 @@ script = ExtResource("Backdrop")
 
 [node name="Daylight" type="ColorRect" parent="World"]
 offset_left = -50.0
-offset_top = -50.0
+offset_top = -300.0
 offset_right = 5820.0
 offset_bottom = 920.0
 mouse_filter = 2
@@ -390,9 +390,9 @@ position = Vector2(1150, 450)
 position = Vector2(811, 772)
 
 [node name="Follow" type="Camera2D" parent="World/Detective"]
-position = Vector2(0, -322)
+position = Vector2(0, -60)
 limit_left = 0
-limit_top = 0
+limit_top = -288
 limit_right = 5760
 limit_bottom = 900
 position_smoothing_enabled = true

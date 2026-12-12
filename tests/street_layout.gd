@@ -98,6 +98,40 @@ func ends(world: Node2D, opening := false) -> void:
         rendered += 1
 
 
+func high_jump(path: String) -> void:
+    var at: Vector2 = city.street.get_node("Paths/" + path).position
+    actor.position = at - Vector2(0,2)
+    actor.velocity = Vector2.ZERO
+    var follow := actor.get_node("Follow") as Camera2D
+    follow.reset_smoothing()
+    follow.force_update_scroll()
+    await frames(42)
+    var sky := city.street.get_node("Vista") as Sprite2D
+    var before: float = actor.position.y
+    var headroom := 900.0
+    var wing := 900.0
+    var sky_top := -900.0
+    var sky_bottom := 1800.0
+    city.hud.hint("균열 회수    우표 +5    XP +15", 2)
+    await tap(KEY_SPACE)
+    for frame in 70:
+        await physics_frame
+        var feet: float = actor.get_global_transform_with_canvas().origin.y
+        var top := sky.get_global_transform_with_canvas().origin.y
+        sky_top = maxf(sky_top, top)
+        sky_bottom = minf(sky_bottom, top + sky.texture.get_height() * sky.scale.y)
+        headroom = minf(headroom, feet)
+        wing = minf(wing, city.owl.get_global_transform_with_canvas().origin.y)
+        if frame == 21:
+            check(actor.position.y < before - 200, "jump " + path)
+            if live:
+                await snap("jump_" + path)
+    check(actor.is_on_floor(), "land " + path)
+    check(headroom > 315 and wing > 147, "notice covers jump " + path)
+    check(sky_top <= 0 and sky_bottom >= 900, "jump outside sky " + path)
+    print("Jump %s, top clearance Nora %.1f, Otto %.1f" % [path,headroom - 180,wing - 42])
+
+
 func alley() -> void:
     spawn()
     await frames(6)
@@ -187,6 +221,8 @@ func play() -> void:
                 check(city.goal().begins_with(step[1] + "   검수 작업대"), "desk guidance %d %s" % [index,step[1]])
             city.record.level = 6
         await ends(city.street)
+        if index == 1 or index == 4:
+            await high_jump("HookLanding" if index == 1 else "Roof0")
     for row in [[1,"West",0,"East"],[2,"West",1,"Copper"],[3,"West",1,"Glass"],[4,"West",1,"News"],
             [5,"Drain",0,"Drain"],[0,"Drain",5,"Drain"],[2,"Canal",5,"Canal"],[5,"Canal",2,"Canal"]]:
         await backtrack(row[0],row[1],row[2],row[3])

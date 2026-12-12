@@ -60,7 +60,7 @@ foreach ($item in $checks.rendered.GetEnumerator() | Sort-Object Key) {
     $scene = $item.Key
     Invoke-GameCheck "render_$scene" ($gl + @("res://$scene.gd",'--',$capture)) $item.Value
 }
-$images = @{'fx_*'=18; '*_study'=14; 'leaf_*'=38; 'insight_*'=12; 'post_*'=16; 'keys_*'=12; 'gear_*'=18; 'street_*'=16}
+$images = @{'fx_*'=18; '*_study'=14; 'leaf_*'=38; 'insight_*'=12; 'post_*'=16; 'keys_*'=12; 'gear_*'=18; 'street_*'=16; 'jump_HookLanding'=1; 'jump_Roof0'=1}
 foreach ($set in $images.GetEnumerator()) {
     if (@(Get-ChildItem -LiteralPath $work -Filter ($set.Key + '.png')).Count -ne $set.Value) {
         $failed.Add('captures ' + $set.Key)

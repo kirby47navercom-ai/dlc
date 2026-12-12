@@ -11,6 +11,7 @@ shader = ExtResource("shader")
 resource_local_to_scene = true
 shader = ExtResource("shader")
 shader_parameter/floor_band = true
+shader_parameter/span = Vector2(6600, 155)
 
 [node name="Prototype" type="Node2D"]
 script = ExtResource("raw")
@@ -18,7 +19,7 @@ z_index = -50
 
 [node name="Backdrop" type="ColorRect" parent="."]
 offset_left = -70
-offset_top = -50
+offset_top = -306
 offset_right = 6530
 offset_bottom = 910
 material = SubResource("Sky")

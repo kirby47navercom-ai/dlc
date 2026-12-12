@@ -67,10 +67,10 @@ z_index = 4
 [node name="Duet" parent="Detective" instance=ExtResource("Duet")]
 
 [node name="Follow" type="Camera2D" parent="Detective" ]
-position = Vector2(0, -322)
+position = Vector2(0, -60)
 limit_left = 0
-limit_top = 0
-limit_right = 6400
+limit_top = -288
+limit_right = 10400
 limit_bottom = 900
 position_smoothing_enabled = true
 position_smoothing_speed = 9.0

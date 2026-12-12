@@ -73,6 +73,7 @@ script = ExtResource("sky_motion")
 depth = 0.163
 
 [node name="Daylight" type="ColorRect" parent="." ]
+offset_top = -300.0
 offset_right = 8260.0
 offset_bottom = 930.0
 mouse_filter = 2

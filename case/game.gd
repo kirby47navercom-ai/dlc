@@ -1,0 +1,436 @@
+extends Node2D
+
+const Book = preload("res://case/investigation.gd")
+const Stage = Book.Stage
+const Clue = Book.Clue
+const Site = Book.Site
+const PROOF_SITES := {&"Hat": Site.HAT, &"Capsule": Site.TUBE, &"Drain": Site.DRAIN}
+const ITEMS := [
+    preload("res://art/slices/plate.tres"), preload("res://art/slices/strap.tres"),
+    preload("res://art/slices/letter.tres"), preload("res://art/slices/print.tres")
+]
+const POSTAGE = preload("res://art/slices/stamp.tres")
+const COMPANION = preload("res://art/slices/owl.tres")
+const BENCH = preload("res://art/slices/desk.tres")
+const KEY = preload("res://art/slices/key.tres")
+
+enum Mode {FIELD, TALK, BENCH, BAG, RING, RESUME, CONFIRM, BUSY, END}
+
+@export_range(0.15, 1.0) var hold_time := 0.32
+@export_range(10, 90) var hint_delay := 40.0
+@export var ending_train_seconds := 3.6
+
+@onready var book := $Investigation
+@onready var world := $World
+@onready var hero := $World/Detective
+@onready var hud := $HUD
+@onready var text := $Dialogue
+@onready var audio := $Sound
+var mode := Mode.FIELD
+var choice := 0
+var _site := 0
+var _holding := 0.0
+var _idle := 0.0
+var _tip_after := ""
+var _retry_mode := Mode.RESUME
+
+
+func _ready() -> void:
+    get_tree().auto_accept_quit = false
+    get_window().close_requested.connect(_close, CONNECT_ONE_SHOT)
+    $Epilogue.hide()
+    if book.restore():
+        world.reset_position(book.resume_x)
+        world.apply_stage()
+        _menu(Mode.END if book.stage == Stage.SOLVED else Mode.RESUME)
+    else:
+        _start()
+
+
+func _start() -> void:
+    $Epilogue.hide()
+    world.reset_position(0)
+    world.apply_stage()
+    _say(text.opening, text.controls)
+    hud.hint("제1화     공중에 뜬 배달 모자       /       3번 운송구", 3.3)
+
+
+func _set_mode(next: Mode) -> void:
+    mode = next
+    _idle = 0
+    _holding = 0
+    hero.can_move = mode == Mode.FIELD
+    hero.examining = mode in [Mode.RING, Mode.BAG]
+    hud.clear()
+
+
+func _field(tip := "") -> void:
+    _set_mode(Mode.FIELD)
+    if not tip.is_empty():
+        hud.hint(tip, 3.8)
+
+
+func _say(words: String, next_tip := "") -> void:
+    _set_mode(Mode.TALK)
+    _tip_after = next_tip
+    hud.say(words)
+
+
+func _menu(which: Mode) -> void:
+    _set_mode(which)
+    if which == Mode.END:
+        hud.panel("제1화     /     사건 해결", "공중에 뜬 배달 모자",
+            "사라진 배달부의 위장 실종극을 밝혀냈어.\n그런데 열차엔 왜 같은 검열인이 찍혀 있었을까?",
+            "E   마지막 장면 다시 보기          R   다시 시작", KEY)
+    elif which == Mode.CONFIRM:
+        hud.panel("제1화     /     다시 시작", "처음부터 조사할까?",
+            "이번 사건의 단서와 복원 기록이 지워져.\n다시 시작하려면 R을 한 번 더 눌러 줘.",
+            "R   처음부터          Esc   돌아가기", COMPANION)
+    else:
+        hud.panel("기송관 우체국     /     제1화", "공중에 뜬 배달 모자",
+            "마지막 조사 지점에서 이어갈 수 있어.\n증기 우표 %d장    ·    추리 경험치 %d" % [book.stamps, book.xp],
+            "E   이어하기          R   처음부터", COMPANION)
+
+
+func _input(event: InputEvent) -> void:
+    if mode == Mode.BUSY or event.is_echo():
+        return
+    if event.is_action_released(&"inspect"):
+        if mode == Mode.RING:
+            _submit()
+        elif mode == Mode.FIELD and _holding > 0:
+            _holding = 0.0
+            if _site == Site.TUBE:
+                world.spin()
+            hud.hint("E를 꾹 눌러 단서 고리를 열어 봐.")
+        return
+    if not event.is_pressed():
+        return
+    var e := event.is_action_pressed(&"inspect")
+    var click: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT
+    var accept: bool = e or click or (event is InputEventKey and event.keycode == KEY_ENTER)
+    var cancel := event.is_action_pressed(&"ui_cancel")
+    var tab := event.is_action_pressed(&"satchel")
+    var restart: bool = event is InputEventKey and event.physical_keycode == KEY_R
+    var step := int(event.is_action_pressed(&"right")) - int(event.is_action_pressed(&"left"))
+    match mode:
+        Mode.TALK:
+            if accept:
+                audio.get_node("Tick").play()
+                if not hud.advance():
+                    if book.stage == Stage.SOLVED:
+                        _menu(Mode.END)
+                    else:
+                        _field(_tip_after)
+        Mode.RESUME, Mode.END:
+            if restart:
+                _retry_mode = mode
+                _menu(Mode.CONFIRM)
+            elif accept:
+                if mode == Mode.END:
+                    _ending()
+                else:
+                    _field(_hint())
+        Mode.CONFIRM:
+            if cancel:
+                _menu(_retry_mode)
+            elif restart:
+                book.reset_case()
+                _start()
+        Mode.BENCH:
+            if cancel:
+                _field()
+            elif accept:
+                _repair()
+        Mode.BAG:
+            if cancel or tab:
+                _field(_hint())
+            elif step:
+                choice = wrapi(choice + step, 0, 4)
+                _bag()
+            elif accept:
+                if choice == 2 and book.stage == Stage.DETAIL and not book.found(Clue.READ):
+                    _gain(Clue.READ, text.decoded)
+                else:
+                    _field(_hint())
+        Mode.RING:
+            if cancel:
+                _field()
+            elif step:
+                choice = wrapi(choice + step, 0, 4)
+                audio.get_node("Tick").play()
+                _ring()
+        Mode.FIELD:
+            if tab:
+                if book.stage == Stage.NORMAL or book.stage >= Stage.DETAIL:
+                    choice = 2 if book.stage == Stage.DETAIL else 0
+                    _bag()
+                else:
+                    hud.hint("가방도 잠겼어. " + _hint())
+            elif e:
+                _inspect()
+            elif cancel:
+                _holding = 0
+                hud.hint(_hint())
+
+
+func _process(delta: float) -> void:
+    if mode != Mode.FIELD:
+        return
+    _idle += delta
+    if _idle >= hint_delay:
+        hud.hint(_hint(), 4)
+        _idle = 0
+    var spot: Node2D = world.nearby()
+    if _holding > 0:
+        if not spot or PROOF_SITES.get(spot.name, 0) != _site:
+            _holding = 0
+        else:
+            _holding += delta
+            if _holding >= hold_time:
+                _set_mode(Mode.RING)
+                choice = 0
+                _ring()
+                return
+    if not spot or book.stage == Stage.CENSORED:
+        hud.prompt.hide()
+        return
+    var anchor := spot.get_global_transform_with_canvas().origin - Vector2(0, spot.prompt_height)
+    if spot == $World/Spots/Awning:
+        anchor.x = hero.get_global_transform_with_canvas().origin.x + 237
+    hud.nearby(_prompt(spot.name), anchor)
+
+
+func _prompt(id: StringName) -> String:
+    if book.stage == Stage.TRACE and PROOF_SITES.has(id):
+        if book.solved & PROOF_SITES[id]:
+            return "대조 완료"
+        return "E   길게 눌러 대조"
+    match id:
+        &"Crate": return "Space   뛰어넘기" if book.stage == Stage.NORMAL else "Space   상자 밟기"
+        &"Awning": return "" if book.found(Clue.INVOICE) else "E   송장 조사"
+        &"Hat": return "E   배달 모자"
+        &"Capsule": return "E   우편 캡슐"
+        &"Drain":
+            if book.stage == Stage.MOBILITY and not book.found(Clue.TRACK):
+                return "E   틈 살피기" if hero.crouched else "S   앉기"
+            return "E   배수구"
+        &"Lever": return "E   압력 레버"
+        &"Bench": return "E   검수 작업대"
+        &"Gate": return "E   열쇠 쓰기" if book.stage == Stage.RELEASED else "E   철문"
+    return ""
+
+
+func _inspect() -> void:
+    var spot: Node2D = world.nearby()
+    if not spot:
+        hud.hint(_hint())
+        return
+    var id := spot.name
+    if book.stage == Stage.TRACE and PROOF_SITES.has(id):
+        _site = PROOF_SITES[id]
+        if book.solved & _site:
+            hud.hint(_hint())
+        else:
+            _holding = 0.001
+        return
+    match id:
+        &"Capsule":
+            if book.stage == Stage.NORMAL:
+                _censor()
+            else:
+                world.spin()
+                hud.hint(_hint())
+        &"Crate":
+            if book.stage == Stage.CENSORED and not book.found(Clue.PLATE):
+                _gain(Clue.PLATE, text.plate)
+            else:
+                hud.hint(_hint())
+        &"Hat":
+            if book.stage == Stage.CENSORED and not book.found(Clue.STRAP):
+                _gain(Clue.STRAP, text.strap)
+            else:
+                hud.hint(_hint())
+        &"Awning":
+            if book.stage == Stage.MOBILITY and not book.found(Clue.INVOICE):
+                _gain(Clue.INVOICE, text.invoice)
+            else:
+                hud.hint(_hint())
+        &"Drain":
+            if book.stage == Stage.MOBILITY and not book.found(Clue.TRACK):
+                if Input.is_action_pressed(&"crouch"):
+                    _gain(Clue.TRACK, text.prints)
+                else:
+                    hud.hint(text.hints[5])
+            else:
+                hud.hint(_hint())
+        &"Bench":
+            _bench()
+        &"Lever":
+            if book.stage == Stage.TRACE and book.solved == 7:
+                _release()
+            else:
+                hud.hint(_hint())
+        &"Gate":
+            if book.stage == Stage.RELEASED:
+                _exit_gate()
+            else:
+                hud.hint(_hint())
+
+
+func _save() -> void:
+    book.save_at(hero.position.x)
+
+
+func _censor() -> void:
+    _set_mode(Mode.BUSY)
+    hud.stamp_in()
+    await get_tree().create_timer(0.2).timeout
+    audio.get_node("Hit").play()
+    book.stage = Stage.CENSORED
+    world.apply_stage()
+    _save()
+    await get_tree().create_timer(0.76).timeout
+    _say(text.censored, "A / D   걷기          E   건드리기")
+
+
+func _gain(clue: int, line: String) -> void:
+    if not book.collect(clue):
+        return
+    _save()
+    world.apply_stage(true)
+    world.collect_stamp()
+    var idx := [1, 2, 4, 8, 16].find(clue)
+    var prefix := ""
+    if idx % 2 == 0:
+        prefix = book.achievements[idx / 2] + "     ·     "
+    _say(line, _hint())
+    hud.hint(prefix + "증기 우표 +%d      추리 경험치 +%d" % [book.stamp_reward[idx], book.xp_reward[idx]], 2.0)
+
+
+func _bench() -> void:
+    if book.stage not in [Stage.CENSORED, Stage.MOBILITY, Stage.DETAIL]:
+        hud.hint(_hint())
+        return
+    _set_mode(Mode.BENCH)
+    var idx: int = book.stage - 1
+    var values := "증기 우표   %d / %d장          추리 경험치   %d / %d" % [
+        book.stamps, book.prices[idx], book.xp, book.thresholds[idx]]
+    var detail: String = "업적  ·  " + book.achievements[idx] if book.can_repair() else _hint()
+    hud.panel("검수 작업대      /      %d차 복원" % book.stage, book.upgrades[idx],
+        values + "\n" + detail, "E   우표를 써서 복원          Esc   돌아가기" if book.can_repair() else "E   돌아가기", BENCH)
+
+
+func _repair() -> void:
+    if not book.repair():
+        _field(_hint())
+        return
+    _save()
+    audio.get_node("Reward").play()
+    world.apply_stage(true)
+    match book.stage:
+        Stage.MOBILITY: _say(text.mobility, "Shift   달리기         Space   점프         S   앉기")
+        Stage.DETAIL: _say(text.detail, "Tab   단서 가방        /        붉은 송장을 읽어 봐.")
+        Stage.TRACE: _say(text.tracing, _hint())
+
+
+func _bag() -> void:
+    _set_mode(Mode.BAG)
+    if book.stage == Stage.NORMAL:
+        hud.panel("기송관 우체국     /     단서 가방", "공중에 뜬 배달 모자", text.hints[0], "Tab   닫기", COMPANION)
+        return
+    var unread: bool = choice == 2 and not book.found(Clue.READ)
+    var body: String = "검열 자국 아래 글씨가 보이기 시작했어.\n송장을 펴서 화물 기록을 확인해 보자." if unread else text.notes[choice]
+    hud.panel("단서 가방     /     %d  ·  4            우표 %d장    추리 경험치 %d" % [choice + 1, book.stamps, book.xp],
+        text.names[choice], body, "A / D   넘기기         " + ("E   송장 판독         " if unread else "") + "Tab   닫기",
+        ITEMS[choice])
+
+
+func _ring() -> void:
+    hud.select(choice, text.names[choice], hero.get_global_transform_with_canvas().origin)
+
+
+func _submit() -> void:
+    var clue := 1 << choice
+    if not book.present(_site, clue):
+        audio.get_node("Error").play()
+        var targets := [$World/Spots/Hat, $World/Spots/Hat, $World/Spots/Capsule, $World/Spots/Drain]
+        world.point_to(targets[choice])
+        _say("부엉이|" + text.wrong[choice], _hint())
+        return
+    _save()
+    if _site == Site.TUBE:
+        world.spin()
+    else:
+        audio.get_node("Reward").play()
+    var responses := {Site.HAT: text.hat, Site.TUBE: text.capsule, Site.DRAIN: text.drain}
+    _say(responses[_site], _hint())
+
+
+func _release() -> void:
+    _set_mode(Mode.BUSY)
+    book.stage = Stage.RELEASED
+    _save()
+    audio.get_node("Lever").play()
+    world.apply_stage(true)
+    var camera: Camera2D = world.camera
+    var pan := create_tween()
+    pan.tween_property(camera, "offset:x", world.tube.global_position.x - hero.position.x, 0.35)
+    await get_tree().create_timer(0.58).timeout
+    world.roll_key()
+    create_tween().tween_property(camera, "offset:x", 0.0, 1.13)
+    await get_tree().create_timer(1.22).timeout
+    audio.get_node("Reward").play()
+    _say(text.release, _hint())
+
+
+func _exit_gate() -> void:
+    _set_mode(Mode.BUSY)
+    book.stage = Stage.SOLVED
+    _save()
+    world.open_gate()
+    audio.get_node("Lever").play()
+    await get_tree().create_timer(0.92).timeout
+    _ending()
+
+
+func _ending() -> void:
+    _set_mode(Mode.BUSY)
+    $Epilogue.show()
+    var train := $Epilogue/Freight
+    var end_pos := 883.0
+    train.position.x = -888
+    audio.get_node("Lever").play()
+    var travel := create_tween()
+    travel.tween_property(train, "position:x", end_pos, ending_train_seconds).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+    await travel.finished
+    _say(text.ending)
+
+
+func _hint() -> String:
+    var index := 0
+    if book.can_repair():
+        index = 3
+    elif book.stage == Stage.CENSORED:
+        index = 2 if book.found(Clue.PLATE) else 1
+    elif book.stage == Stage.MOBILITY:
+        index = 5 if book.found(Clue.INVOICE) else 4
+    elif book.stage == Stage.DETAIL:
+        index = 6
+    elif book.stage == Stage.TRACE:
+        index = 8 if book.solved == 7 else 7
+    elif book.stage >= Stage.RELEASED:
+        index = 9
+    return text.hints[index]
+
+
+func _close() -> void:
+    # Release active streams while the mixer and scene tree are both alive.
+    process_mode = Node.PROCESS_MODE_DISABLED
+    for player in audio.get_children():
+        if player is AudioStreamPlayer:
+            player.stop()
+    var deadline := Time.get_ticks_msec() + 100
+    while Time.get_ticks_msec() < deadline:
+        await get_tree().process_frame
+    get_tree().quit()

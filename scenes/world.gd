@@ -1,0 +1,155 @@
+extends Node2D
+
+const Book = preload("res://case/investigation.gd")
+const Stage = Book.Stage
+const Clue = Book.Clue
+
+@export_group("연출")
+@export var pixel_steps := PackedInt32Array([1, 11, 6, 1, 1, 1, 1])
+@export var owl_distance := Vector2(133, -245)
+@export var float_amplitude := 9.0
+
+@onready var hero := $Detective
+@onready var camera := $Detective/Follow
+@onready var sound := $"../Sound"
+@onready var book := $"../Investigation"
+@onready var spots := $Spots
+@onready var hat := $Spots/Hat/Floating
+@onready var tube := $Spots/Capsule/Floating
+@onready var moving_box: Vector2 = $Spots/Crate.position
+@onready var spawn: Vector2 = hero.position
+@onready var hat_y: float = hat.position.y
+@onready var tube_y: float = tube.position.y
+@onready var pixels: ShaderMaterial = $"../PixelLayer/Resolution".material
+
+var _time := 0.0
+var _flash := 0.0
+var _glow_target: Node2D
+var _filter: Tween
+
+
+func _ready() -> void:
+    hero.jumped.connect(sound.get_node("Jump").play)
+    hero.stepped.connect(sound.get_node("Step").play)
+
+
+func reset_position(x: float) -> void:
+    hero.position = spawn
+    if x > 0:
+        hero.position.x = clampf(x, $Street/Left.position.x + 55, $Street/Right.position.x - 55)
+    hero.velocity = Vector2.ZERO
+    camera.reset_smoothing()
+    $Owl.position = hero.position + Vector2(-owl_distance.x, owl_distance.y)
+
+
+func apply_stage(animate := false) -> void:
+    var stage: int = book.stage
+    hero.mobility = stage != Stage.CENSORED
+    var restored := stage == Stage.NORMAL or stage >= Stage.DETAIL
+    var tune: AudioStreamPlayer = sound.get_node("Station" if restored else "Fault")
+    if not tune.playing:
+        sound.get_node("Station").stop()
+        sound.get_node("Fault").stop()
+        tune.play()
+    if _filter:
+        _filter.kill()
+    if animate and restored:
+        _filter = create_tween()
+        _filter.tween_property(pixels, "shader_parameter/block_size", float(pixel_steps[stage]), 0.54)
+    else:
+        pixels.set_shader_parameter("block_size", float(pixel_steps[stage]))
+    var pushed: bool = book.found(Clue.PLATE)
+    var target: Vector2 = $PushedTo.position if pushed else moving_box
+    $Spots/Crate/Box/Hull.disabled = pushed and not hero.mobility
+    if animate and $Spots/Crate.position != target:
+        create_tween().tween_property($Spots/Crate, "position", target, 0.4).set_trans(Tween.TRANS_SINE)
+    else:
+        $Spots/Crate.position = target
+    $Spots/Hat/Strap.visible = stage == Stage.CENSORED and not book.found(Clue.STRAP)
+    $Spots/Awning/Invoice.visible = not book.found(Clue.INVOICE)
+    $Spots/Drain/Tracks.visible = stage >= Stage.MOBILITY
+    $Spots/Hat/Floating/Plate.visible = stage >= Stage.DETAIL
+    $Spots/Capsule/Floating/Seal.visible = stage >= Stage.DETAIL
+    if stage >= Stage.RELEASED:
+        if animate:
+            var drop := create_tween().set_parallel()
+            drop.tween_property(hat, "position:y", -53.0, 0.53).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+            drop.tween_property(tube, "position:y", -72.0, 0.60).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+            $Spots/Lever/Handle.flip_h = true
+        else:
+            hat.position.y = -53
+            tube.position.y = -72
+            $Spots/Lever/Handle.flip_h = true
+    else:
+        $Spots/Lever/Handle.flip_h = false
+        tube.rotation = 0
+    if stage < Stage.SOLVED:
+        $Spots/Gate/Left.position.x = -162
+        $Spots/Gate/Right.position.x = 162
+
+
+func nearby() -> Node2D:
+    for spot in spots.get_children():
+        if spot.contains(hero.global_position):
+            return spot
+    return null
+
+
+func point_to(spot: Node2D) -> void:
+    _glow_target = spot
+    _flash = 2.0
+
+
+func _process(delta: float) -> void:
+    _time += delta
+    _flash -= delta
+    if book.stage < Stage.RELEASED:
+        hat.position.y = hat_y + float_amplitude * sin(_time * 2.4)
+        tube.position.y = tube_y + float_amplitude * sin(_time * 3.3) + sin(_time * 25.0) * 1.45
+    var target: Vector2 = hero.position + Vector2(-hero.facing * owl_distance.x, owl_distance.y)
+    target.y += sin(_time * 4.0) * 10.0
+    target.x = clampf(target.x, $Street/Left.position.x + 40, $Street/Right.position.x - 40)
+    $Owl.position = $Owl.position.lerp(target, 1.0 - exp(-6.2 * delta))
+    $Owl.flip_h = hero.facing < 0
+    $Owl.rotation = 0.066 * sin(_time * 4.0)
+    var focus: Node2D = _glow_target if _flash > 0 else nearby()
+    $Glint.visible = focus != null and (_flash > 0 or (book.stage >= Stage.MOBILITY and hero.can_move))
+    if $Glint.visible:
+        $Glint.position = focus.position - Vector2(0, focus.prompt_height - 36)
+        $Glint.scale = Vector2.ONE * (0.49 + 0.15 * sin(_time * 6))
+
+
+func collect_stamp() -> void:
+    var stamp := $Pickups/Reward
+    stamp.position = hero.position + Vector2(63, -100)
+    stamp.show()
+    stamp.modulate.a = 1
+    var tween := create_tween()
+    tween.tween_property(stamp, "position", hero.position + Vector2(68, -345), 0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+    tween.tween_property(stamp, "position", hero.position + Vector2(0, -164), 0.2)
+    tween.parallel().tween_property(stamp, "modulate:a", 0.0, 0.22)
+    tween.tween_callback(stamp.hide)
+    sound.get_node("Reward").play()
+
+
+func roll_key() -> void:
+    var key := $Pickups/GateKey
+    key.position = $Spots/Capsule.position - Vector2(0, 54)
+    key.rotation = 0.0
+    key.show()
+    var tween := create_tween().set_parallel()
+    tween.tween_property(key, "position:x", hero.position.x, 1.15)
+    tween.tween_property(key, "rotation", TAU * 2, 1.15)
+    tween.tween_property(key, "position:y", hero.position.y - 113, 0.2).set_delay(0.95)
+    tween.chain().tween_callback(key.hide)
+
+
+func spin() -> void:
+    sound.get_node("Metal").play()
+    create_tween().tween_property(tube, "rotation", TAU, 0.7).from(0.0).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+
+func open_gate() -> void:
+    var tween := create_tween().set_parallel()
+    tween.tween_property($Spots/Gate/Left, "position:x", -428.0, 0.81)
+    tween.tween_property($Spots/Gate/Right, "position:x", 428.0, 0.81)

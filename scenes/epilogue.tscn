@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://art/skyline.png" id="sky"]
+[ext_resource type="Texture2D" path="res://art/train.png" id="train"]
+[ext_resource type="PackedScene" path="res://interface/seal.tscn" id="seal"]
+[ext_resource type="Texture2D" path="res://art/quay.png" id="deck"]
+[ext_resource type="Material" path="res://art/cutout.tres" id="clean"]
+
+[node name="Epilogue" type="CanvasLayer" ]
+layer = 4
+
+[node name="Council" type="TextureRect" parent="." ]
+offset_left = -700.0
+offset_top = -116.0
+offset_right = 1800.0
+offset_bottom = 924.0
+mouse_filter = 2
+texture = ExtResource("sky")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Platform" type="Sprite2D" parent="." ]
+position = Vector2(800, 900)
+scale = Vector2(0.75, 0.79)
+region_enabled = true
+region_rect = Rect2(0, 575, 2172, 149)
+texture = ExtResource("deck")
+
+[node name="Freight" type="Sprite2D" parent="." ]
+position = Vector2(833, 570)
+scale = Vector2(0.79, 0.79)
+material = ExtResource("clean")
+texture = ExtResource("train")
+
+[node name="Stamp" parent="Freight" instance=ExtResource("seal")]
+offset_left = -796.0
+offset_top = -82.0
+offset_right = -394.0
+offset_bottom = 106.0
+rotation = -0.12
+scale = Vector2(0.79, 0.79)

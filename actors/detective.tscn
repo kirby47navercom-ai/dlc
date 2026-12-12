@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" path="res://actors/detective.gd" id="1_body"]
 [ext_resource type="Material" path="res://art/cutout.tres" id="2_clear"]
-[ext_resource type="Shader" path="res://art/cutout.gdshader" id="3_shader"]
 [ext_resource type="Texture2D" path="res://art/idle.png" id="idle"]
 [ext_resource type="Texture2D" path="res://art/walk.png" id="walk"]
 [ext_resource type="Texture2D" path="res://art/sprint.png" id="sprint"]
@@ -12,11 +11,6 @@
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_coat"]
 radius = 35.0
 height = 254.0
-
-[sub_resource type="ShaderMaterial" id="pose_clear"]
-shader = ExtResource("3_shader")
-shader_parameter/cutoff = 0.815
-shader_parameter/edge = 0.105
 
 [sub_resource type="AtlasTexture" id="idle_0"]
 atlas = ExtResource("idle")
@@ -149,12 +143,12 @@ filter_clip = true
 
 [sub_resource type="AtlasTexture" id="actions_1"]
 atlas = ExtResource("actions")
-region = Rect2(628, 0, 626, 603)
+region = Rect2(628, 0, 626, 607)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="actions_2"]
 atlas = ExtResource("actions")
-region = Rect2(0, 627, 625, 598)
+region = Rect2(0, 627, 625, 602)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="actions_3"]
@@ -228,7 +222,7 @@ offset = Vector2(-244, -425)
 
 [node name="Pose" type="AnimatedSprite2D" parent="Art" ]
 visible = false
-material = SubResource("pose_clear")
+material = ExtResource("2_clear")
 scale = Vector2(0.46, 0.46)
 sprite_frames = SubResource("actions_frames")
 animation = &"up"

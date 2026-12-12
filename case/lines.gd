@@ -1,0 +1,26 @@
+extends Node
+## 대사는 한 줄에 한 마디. 화자 뒤에 | 기호를 붙여요.
+@export_group("기송관 우체국")
+@export_multiline var opening: String
+@export_multiline var censored: String
+@export_multiline var plate: String
+@export_multiline var strap: String
+@export_multiline var invoice: String
+@export_multiline var prints: String
+@export_group("복원과 반박")
+@export_multiline var mobility: String
+@export_multiline var detail: String
+@export_multiline var decoded: String
+@export_multiline var tracing: String
+@export_multiline var hat: String
+@export_multiline var capsule: String
+@export_multiline var drain: String
+@export_multiline var release: String
+@export_multiline var ending: String
+@export_group("가방")
+@export var names: PackedStringArray
+@export var notes: PackedStringArray
+@export var wrong: PackedStringArray
+@export_group("안내")
+@export_multiline var controls: String
+@export var hints: PackedStringArray

@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="AudioStream" path="res://audio/station.wav" id="Station"]
+[ext_resource type="AudioStream" path="res://audio/fault.wav" id="Fault"]
+[ext_resource type="AudioStream" path="res://audio/steps.wav" id="Step"]
+[ext_resource type="AudioStream" path="res://audio/jump.wav" id="Jump"]
+[ext_resource type="AudioStream" path="res://audio/stamp.wav" id="Hit"]
+[ext_resource type="AudioStream" path="res://audio/chime.wav" id="Reward"]
+[ext_resource type="AudioStream" path="res://audio/lever.wav" id="Lever"]
+[ext_resource type="AudioStream" path="res://audio/hollow.wav" id="Metal"]
+[ext_resource type="AudioStream" path="res://audio/blip.wav" id="Error"]
+[ext_resource type="AudioStream" path="res://audio/tick.wav" id="Tick"]
+
+[node name="Sound" type="Node" ]
+
+[node name="Station" type="AudioStreamPlayer" parent="." ]
+stream = ExtResource("Station")
+volume_db = -10.0
+
+[node name="Fault" type="AudioStreamPlayer" parent="." ]
+stream = ExtResource("Fault")
+volume_db = -14.0
+
+[node name="Step" type="AudioStreamPlayer" parent="." ]
+stream = ExtResource("Step")
+volume_db = -19.0
+
+[node name="Jump" type="AudioStreamPlayer" parent="." ]
+stream = ExtResource("Jump")
+volume_db = -18.0
+
+[node name="Hit" type="AudioStreamPlayer" parent="." ]
+stream = ExtResource("Hit")
+volume_db = -5.0
+
+[node name="Reward" type="AudioStreamPlayer" parent="." ]
+stream = ExtResource("Reward")
+volume_db = -10.0
+
+[node name="Lever" type="AudioStreamPlayer" parent="." ]
+stream = ExtResource("Lever")
+volume_db = -8.0
+
+[node name="Metal" type="AudioStreamPlayer" parent="." ]
+stream = ExtResource("Metal")
+volume_db = -9.0
+
+[node name="Error" type="AudioStreamPlayer" parent="." ]
+stream = ExtResource("Error")
+volume_db = -12.0
+
+[node name="Tick" type="AudioStreamPlayer" parent="." ]
+stream = ExtResource("Tick")
+volume_db = -15.0
+
+[connection signal="finished" from="Station" to="Station" method="play"]
+[connection signal="finished" from="Fault" to="Fault" method="play"]

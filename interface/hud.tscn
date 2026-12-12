@@ -1,0 +1,454 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://interface/lettering.tres" id="skin"]
+[ext_resource type="Script" path="res://interface/hud.gd" id="script"]
+[ext_resource type="PackedScene" path="res://interface/seal.tscn" id="seal"]
+[ext_resource type="Material" path="res://art/cutout.tres" id="clear"]
+[ext_resource type="Texture2D" path="res://art/slices/portrait.tres" id="portrait"]
+[ext_resource type="Texture2D" path="res://art/slices/owl.tres" id="owl"]
+[ext_resource type="Texture2D" path="res://art/slices/stamp.tres" id="stamp"]
+[ext_resource type="Texture2D" path="res://art/slices/plate.tres" id="plate"]
+[ext_resource type="Texture2D" path="res://art/slices/strap.tres" id="strap"]
+[ext_resource type="Texture2D" path="res://art/slices/letter.tres" id="letter"]
+[ext_resource type="Texture2D" path="res://art/slices/print.tres" id="print"]
+[ext_resource type="Texture2D" path="res://art/slices/desk.tres" id="desk"]
+
+[sub_resource type="StyleBoxFlat" id="box"]
+bg_color = Color(0.03, 0.12, 0.15, 0.963)
+border_color = Color(0.87, 0.69, 0.38, 1)
+border_width_left = 2
+border_width_right = 2
+border_width_top = 2
+border_width_bottom = 2
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_color = Color(0.039, 0.022, 0.025, 0.33)
+shadow_size = 8
+shadow_offset = Vector2(0, 5)
+
+[sub_resource type="StyleBoxFlat" id="compact"]
+bg_color = Color(0.034, 0.11, 0.135, 0.94)
+border_color = Color(0.95, 0.79, 0.49, 0.98)
+border_width_left = 2
+border_width_right = 2
+border_width_top = 2
+border_width_bottom = 2
+corner_radius_top_left = 23
+corner_radius_top_right = 23
+corner_radius_bottom_right = 23
+corner_radius_bottom_left = 23
+shadow_color = Color(0.039, 0.022, 0.025, 0.33)
+shadow_size = 4
+shadow_offset = Vector2(0, 5)
+
+[sub_resource type="StyleBoxFlat" id="cell"]
+bg_color = Color(0.055,0.175,0.20,0.98)
+border_color = Color(0.824, 0.686, 0.458, 1)
+border_width_left = 3
+border_width_right = 3
+border_width_top = 3
+border_width_bottom = 3
+corner_radius_top_left = 56
+corner_radius_top_right = 56
+corner_radius_bottom_right = 56
+corner_radius_bottom_left = 56
+shadow_color = Color(0.039, 0.022, 0.025, 0.33)
+shadow_size = 8
+shadow_offset = Vector2(0, 5)
+
+[sub_resource type="StyleBoxFlat" id="trim"]
+bg_color = Color(0.87,0.66,0.323,0.8)
+border_color = Color(0,0,0,0)
+border_width_left = 0
+border_width_right = 0
+border_width_top = 0
+border_width_bottom = 0
+corner_radius_top_left = 1
+corner_radius_top_right = 1
+corner_radius_bottom_right = 1
+corner_radius_bottom_left = 1
+shadow_color = Color(0.039, 0.022, 0.025, 0.33)
+shadow_size = 0
+shadow_offset = Vector2(0, 0)
+
+[sub_resource type="StyleBoxFlat" id="paper"]
+bg_color = Color(0.982,0.944,0.80,1)
+border_color = Color(0.674,0.445,0.202,1)
+border_width_left = 3
+border_width_right = 3
+border_width_top = 3
+border_width_bottom = 3
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0.039, 0.022, 0.025, 0.33)
+shadow_size = 8
+shadow_offset = Vector2(0, 5)
+
+[node name="HUD" type="CanvasLayer" ]
+layer = 6
+script = ExtResource("script")
+
+[node name="Screen" type="Control" parent="." ]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 1600.0
+offset_bottom = 900.0
+mouse_filter = 2
+theme = ExtResource("skin")
+
+[node name="Prompt" type="Panel" parent="Screen" ]
+offset_left = 700.0
+offset_top = 478.0
+offset_right = 1000.0
+offset_bottom = 532.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("compact")
+visible = false
+
+[node name="Line" type="Label" parent="Screen/Prompt" ]
+offset_left = 6.0
+offset_top = 0.0
+offset_right = 294.0
+offset_bottom = 52.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.976, 0.9, 1)
+theme_override_font_sizes/font_size = 23
+text = "E   조사하기"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+
+[node name="Notice" type="Panel" parent="Screen" ]
+offset_left = 275.0
+offset_top = 47.0
+offset_right = 1325.0
+offset_bottom = 111.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("compact")
+visible = false
+
+[node name="Line" type="Label" parent="Screen/Notice" ]
+offset_left = 10.0
+offset_top = 2.0
+offset_right = 1040.0
+offset_bottom = 60.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.831, 0.437, 1)
+theme_override_font_sizes/font_size = 25
+text = "이동  A / D     달리기  Shift"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+
+[node name="Talk" type="Panel" parent="Screen" ]
+offset_left = 196.0
+offset_top = 669.0
+offset_right = 1404.0
+offset_bottom = 849.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("box")
+
+
+[node name="Detective" type="TextureRect" parent="Screen/Talk" ]
+offset_left = -22.0
+offset_top = -91.0
+offset_right = 281.0
+offset_bottom = 177.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("portrait")
+material = ExtResource("clear")
+
+[node name="Owl" type="TextureRect" parent="Screen/Talk" ]
+offset_left = 11.0
+offset_top = -25.0
+offset_right = 260.0
+offset_bottom = 171.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("owl")
+material = ExtResource("clear")
+visible = false
+
+[node name="Rule" type="Panel" parent="Screen/Talk" ]
+offset_left = 290.0
+offset_top = 25.0
+offset_right = 292.0
+offset_bottom = 154.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("trim")
+
+
+[node name="Speaker" type="Label" parent="Screen/Talk" ]
+offset_left = 325.0
+offset_top = 11.0
+offset_right = 925.0
+offset_bottom = 56.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.831, 0.437, 1)
+theme_override_font_sizes/font_size = 26
+text = "탐정"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+
+[node name="Body" type="Label" parent="Screen/Talk" ]
+offset_left = 325.0
+offset_top = 54.0
+offset_right = 1175.0
+offset_bottom = 146.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.976, 0.9, 1)
+theme_override_font_sizes/font_size = 29
+text = "배달부는 사라졌는데, 모자는 아직도 근무 중이네?"
+horizontal_alignment = 0
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Next" type="Label" parent="Screen/Talk" ]
+offset_left = 916.0
+offset_top = 133.0
+offset_right = 1175.0
+offset_bottom = 170.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.805, 0.876, 0.868, 1)
+theme_override_font_sizes/font_size = 20
+text = "E   계속   ›"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+
+[node name="Shade" type="ColorRect" parent="Screen" ]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 1600.0
+offset_bottom = 900.0
+mouse_filter = 2
+color = Color(0.03,0.05,0.075,0.43)
+visible = false
+
+[node name="Stamp" parent="Screen" instance=ExtResource("seal")]
+visible = false
+offset_left = 599.0
+offset_top = 330.0
+offset_right = 1001.0
+offset_bottom = 518.0
+rotation = -0.21
+
+[node name="Card" type="Panel" parent="Screen" ]
+offset_left = 330.0
+offset_top = 259.0
+offset_right = 1270.0
+offset_bottom = 641.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("box")
+visible = false
+
+[node name="Category" type="Label" parent="Screen/Card" ]
+offset_left = 38.0
+offset_top = 22.0
+offset_right = 898.0
+offset_bottom = 63.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.831, 0.437, 1)
+theme_override_font_sizes/font_size = 23
+text = "제1화     /     기송관 우체국"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+
+[node name="Rule" type="Panel" parent="Screen/Card" ]
+offset_left = 40.0
+offset_top = 77.0
+offset_right = 900.0
+offset_bottom = 79.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("trim")
+
+
+[node name="Item" type="TextureRect" parent="Screen/Card" ]
+offset_left = 44.0
+offset_top = 103.0
+offset_right = 254.0
+offset_bottom = 291.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("letter")
+material = ExtResource("clear")
+
+[node name="Title" type="Label" parent="Screen/Card" ]
+offset_left = 288.0
+offset_top = 92.0
+offset_right = 913.0
+offset_bottom = 157.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.976, 0.9, 1)
+theme_override_font_sizes/font_size = 39
+text = "공중에 뜬 배달 모자"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+
+[node name="Body" type="Label" parent="Screen/Card" ]
+offset_left = 288.0
+offset_top = 167.0
+offset_right = 912.0
+offset_bottom = 296.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.805, 0.876, 0.868, 1)
+theme_override_font_sizes/font_size = 25
+text = "단서 기록"
+horizontal_alignment = 0
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Keys" type="Label" parent="Screen/Card" ]
+offset_left = 35.0
+offset_top = 305.0
+offset_right = 901.0
+offset_bottom = 362.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.831, 0.437, 1)
+theme_override_font_sizes/font_size = 23
+text = "E   이어하기         R   처음부터"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+
+[node name="Ring" type="Control" parent="Screen" ]
+offset_left = 580.0
+offset_top = 50.0
+offset_right = 1020.0
+offset_bottom = 413.0
+mouse_filter = 2
+visible = false
+
+[node name="Center" type="Panel" parent="Screen/Ring" ]
+offset_left = 121.0
+offset_top = 137.0
+offset_right = 319.0
+offset_bottom = 211.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("compact")
+
+
+[node name="Name" type="Label" parent="Screen/Ring" ]
+offset_left = 125.0
+offset_top = 140.0
+offset_right = 315.0
+offset_bottom = 204.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.831, 0.437, 1)
+theme_override_font_sizes/font_size = 24
+text = "찢긴 송장"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+
+[node name="Slot0" type="Panel" parent="Screen/Ring" ]
+offset_left = 167.0
+offset_top = 9.0
+offset_right = 273.0
+offset_bottom = 115.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("cell")
+pivot_offset = Vector2(53, 53)
+
+[node name="Icon" type="TextureRect" parent="Screen/Ring/Slot0" ]
+offset_left = 13.0
+offset_top = 14.0
+offset_right = 93.0
+offset_bottom = 92.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("plate")
+material = ExtResource("clear")
+
+[node name="Slot1" type="Panel" parent="Screen/Ring" ]
+offset_left = 326.0
+offset_top = 121.0
+offset_right = 432.0
+offset_bottom = 227.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("cell")
+pivot_offset = Vector2(53, 53)
+
+[node name="Icon" type="TextureRect" parent="Screen/Ring/Slot1" ]
+offset_left = 13.0
+offset_top = 14.0
+offset_right = 93.0
+offset_bottom = 92.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("strap")
+material = ExtResource("clear")
+
+[node name="Slot2" type="Panel" parent="Screen/Ring" ]
+offset_left = 167.0
+offset_top = 233.0
+offset_right = 273.0
+offset_bottom = 339.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("cell")
+pivot_offset = Vector2(53, 53)
+
+[node name="Icon" type="TextureRect" parent="Screen/Ring/Slot2" ]
+offset_left = 13.0
+offset_top = 14.0
+offset_right = 93.0
+offset_bottom = 92.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("letter")
+material = ExtResource("clear")
+
+[node name="Slot3" type="Panel" parent="Screen/Ring" ]
+offset_left = 8.0
+offset_top = 121.0
+offset_right = 114.0
+offset_bottom = 227.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("cell")
+pivot_offset = Vector2(53, 53)
+
+[node name="Icon" type="TextureRect" parent="Screen/Ring/Slot3" ]
+offset_left = 13.0
+offset_top = 14.0
+offset_right = 93.0
+offset_bottom = 92.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("print")
+material = ExtResource("clear")
+
+[node name="RingKeys" type="Panel" parent="Screen/Ring" ]
+offset_left = -64.0
+offset_top = 367.0
+offset_right = 504.0
+offset_bottom = 420.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("compact")
+
+
+[node name="Instruction" type="Label" parent="Screen/Ring" ]
+offset_left = -64.0
+offset_top = 367.0
+offset_right = 504.0
+offset_bottom = 418.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.976, 0.9, 1)
+theme_override_font_sizes/font_size = 22
+text = "A / D   선택         E 떼기   대조         Esc   취소"
+horizontal_alignment = 1
+vertical_alignment = 1

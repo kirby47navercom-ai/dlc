@@ -1,0 +1,234 @@
+extends SceneTree
+## Run with --fixed-fps 60. Key events drive the scene, including its collision shapes.
+## Pass -- --capture-dir=<absolute directory> with a renderer for review images.
+const CaseScene = preload("res://scenes/main.tscn")
+const Game = preload("res://case/game.gd")
+const Stage = preload("res://case/investigation.gd").Stage
+const Mode = Game.Mode
+
+var game
+var book
+var actor
+var evidence_dir := ""
+var file := "user://playtest_%d.json" % OS.get_process_id()
+
+
+func _initialize() -> void:
+    for arg in OS.get_cmdline_user_args():
+        if arg.begins_with("--capture-dir="):
+            evidence_dir = arg.trim_prefix("--capture-dir=")
+    play.call_deferred()
+
+
+func check(ok: bool, note: String) -> void:
+    if not ok:
+        printerr("FAIL ", note, " stage=", book.stage, " mode=", game.mode, " pos=", actor.position,
+                " proofs=", book.solved, " items=", book.evidence)
+        quit(1)
+
+
+func spawn() -> void:
+    game = CaseScene.instantiate()
+    book = game.get_node("Investigation")
+    book.save_path = file
+    actor = game.get_node("World/Detective")
+    root.add_child(game)
+
+
+func frames(n: int) -> void:
+    for i in n:
+        await physics_frame
+
+
+func snap(label: String) -> void:
+    if evidence_dir.is_empty():
+        return
+    await RenderingServer.frame_post_draw
+    var image := root.get_texture().get_image()
+    image.save_png(evidence_dir.path_join(label + ".png"))
+    image.resize(960, 540, Image.INTERPOLATE_LANCZOS)
+    image.save_jpg(evidence_dir.path_join(label + ".jpg"), 0.95)
+
+
+func key(code: Key, pressed: bool) -> void:
+    var input := InputEventKey.new()
+    input.physical_keycode = code
+    input.keycode = code
+    input.pressed = pressed
+    Input.parse_input_event(input)
+
+
+func tap(code: Key = KEY_E) -> void:
+    key(code, true)
+    await frames(2)
+    key(code, false)
+    await frames(2)
+
+
+func finish_lines() -> void:
+    for i in 8:
+        if game.mode != Mode.TALK:
+            return
+        await tap()
+    check(false, "dialogue did not close")
+
+
+func go(x: float, sprint := true) -> void:
+    var dir := signf(x - actor.position.x)
+    var code := KEY_D if dir > 0 else KEY_A
+    if sprint:
+        key(KEY_SHIFT, true)
+    key(code, true)
+    for i in 850:
+        if (x - actor.position.x) * dir < 4.0:
+            break
+        await physics_frame
+    key(code, false)
+    if sprint:
+        key(KEY_SHIFT, false)
+    await frames(4)
+    check(absf(x - actor.position.x) < 28.0, "walk to %d" % x)
+
+
+func repair(expected: int) -> void:
+    await go(3564)
+    await tap()
+    check(game.mode == Mode.BENCH, "bench")
+    await snap("bench%d" % expected)
+    await tap()
+    check(book.stage == expected, "repair")
+    await finish_lines()
+
+
+func submit(index: int) -> void:
+    key(KEY_E, true)
+    await frames(27)
+    check(game.mode == Mode.RING, "hold E to open ring")
+    for i in index:
+        await tap(KEY_D)
+    await snap("ring%d" % index)
+    key(KEY_E, false)
+    await frames(6)
+    check(game.mode == Mode.TALK, "feedback")
+    await finish_lines()
+
+
+func play() -> void:
+    spawn()
+    await frames(15)
+    check(game.mode == Mode.TALK and game.hud.talk.visible, "opening")
+    await snap("opening")
+    await tap()
+    await frames(10)
+    await snap("portrait")
+    await finish_lines()
+    await tap(KEY_TAB)
+    check(game.mode == Mode.BAG, "initial bag")
+    await tap(KEY_TAB)
+    await go(930, false)
+    await tap(KEY_SPACE)
+    await go(2170)
+    await frames(36)
+    await snap("station")
+    await tap()
+    await frames(16)
+    await snap("red_seal")
+    await frames(50)
+    check(book.stage == Stage.CENSORED and not actor.mobility, "loss")
+    await finish_lines()
+    await tap(KEY_SPACE)
+    await tap(KEY_TAB)
+    check(actor.is_on_floor() and game.mode == Mode.FIELD, "locked jump and bag")
+    await go(1833)
+    await snap("censored")
+    await tap()
+    await finish_lines()
+    await go(1222)
+    await tap()
+    await finish_lines()
+    check(book.evidence == 3 and book.xp == 30, "strap and plate")
+    await repair(Stage.MOBILITY)
+    print("PASS loss, both clues, mobility")
+    await go(2653)
+    await tap()
+    check(book.evidence == 3, "drain needs crouch")
+    key(KEY_S, true)
+    await frames(12)
+    await snap("crouch")
+    await tap()
+    key(KEY_S, false)
+    await finish_lines()
+    await go(988)
+    await tap(KEY_SPACE)
+    await go(854, false)
+    await frames(36)
+    check(absf(actor.position.y - 606) < 4, "land on moved crate")
+    await tap(KEY_SPACE)
+    await frames(8)
+    await snap("jump")
+    await go(548, false)
+    await frames(24)
+    await snap("roof")
+    check(absf(actor.position.y - 435) < 4, "land on canopy")
+    await tap()
+    await finish_lines()
+    check(book.xp == 80 and book.stamps == 7, "roof and drain")
+    await repair(Stage.DETAIL)
+    await frames(40)
+    await tap(KEY_TAB)
+    await snap("invoice")
+    await tap()
+    await finish_lines()
+    check(book.xp == 100 and book.stamps == 4, "read invoice")
+    await tap()
+    await tap()
+    await finish_lines()
+    check(book.stage == Stage.TRACE and book.stamps == 0, "trace")
+    print("PASS both jumps, crouch, detail and trace")
+    await go(3050)
+    await tap()
+    check(book.stage == Stage.TRACE, "lever before proof")
+    await go(2650)
+    await submit(0)
+    check(book.solved == 0, "wrong evidence")
+    await submit(3)
+    check(book.solved == 4, "drain proof")
+    game.queue_free()
+    await frames(4)
+    spawn()
+    await frames(10)
+    check(game.mode == Mode.RESUME and book.solved == 4, "mid-case reload")
+    await snap("resume")
+    await tap(KEY_R)
+    await tap(KEY_ESCAPE)
+    await tap()
+    check(game.mode == Mode.FIELD and book.solved == 4, "resume after cancelled reset")
+    await go(2190)
+    await submit(2)
+    await go(1840)
+    await submit(0)
+    check(book.solved == 7, "all three proofs")
+    await go(3052)
+    await tap()
+    await frames(45)
+    await snap("release")
+    await frames(85)
+    check(book.stage == Stage.RELEASED, "release")
+    await finish_lines()
+    await go(4410)
+    await tap()
+    await frames(292)
+    await snap("train")
+    await finish_lines()
+    check(book.stage == Stage.SOLVED and game.mode == Mode.END, "ending")
+    await snap("resolved")
+    await tap(KEY_R)
+    await tap(KEY_R)
+    check(book.stage == Stage.NORMAL and not FileAccess.file_exists(file), "replay")
+    game.queue_free()
+    # The audio mixer runs in wall time even when fixed-fps advances faster.
+    var until := Time.get_ticks_msec() + 200
+    while Time.get_ticks_msec() < until:
+        await process_frame
+    print("PASS incorrect and correct proofs, reload, lever, gate, ending, replay")
+    quit()

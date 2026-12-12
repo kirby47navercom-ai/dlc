@@ -430,7 +430,8 @@ func _reward(kind: String, errors: int, special: bool, chapter: int, precise: bo
         experience *= 1.0 + CATALOG.report_xp_boost
     if precise and kind == "patrol" and has("ANI_03"):
         experience *= 1.0 + CATALOG.precision_gain
-    var extra := int(has("ANI_06")) + (CATALOG.red_stamps if red else 0)
+    var correction := kind=="inspect" and errors==0 and research.proved("paper")
+    var extra := int(has("ANI_06")) + (CATALOG.red_stamps if red else 0) + 2*int(correction)
     var type_bonus: Vector2i = Press.extra(cards) if printing else Vector2i.ZERO
     earn(roundi(money * multiplier) + extra + type_bonus.x, roundi(points * experience) + type_bonus.y)
     var job := _stamp_job(kind)
@@ -439,6 +440,8 @@ func _reward(kind: String, errors: int, special: bool, chapter: int, precise: bo
     if printing:
         label.overclock = "연쇄 역전" if errors else "연쇄 역전 무실수"
     var combo := "   연계 %d단 +%d%%" % [n, (n-1)*25] if n > 1 else ""
+    if correction:
+        label.inspect+="  호외 +2장"
     if red:
         label.patrol = "주홍 파편 +%d" % CATALOG.red_stamps
     if precise and kind == "patrol" and has("ANI_03"):

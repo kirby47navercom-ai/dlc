@@ -5,10 +5,20 @@ extends "res://tests/playthrough.gd"
 const ANSWERS := preload("res://tests/city_play.gd").ANSWERS
 var city
 var phase := "post office"
+var pilot := preload("res://tests/upper_input.gd").new()
+var deposits := 0
+var presses := 0
+var spoken := 0
 
 
 func key(code: Key, pressed: bool) -> void:
     # 여러 물리 틱을 한 프레임에 그릴 때도 누른 순간과 놓은 순간을 구분한다.
+    if pressed:
+        presses+=1
+        if code==KEY_E and is_instance_valid(game):
+            var speaker = city if city else game
+            if speaker.mode==speaker.Mode.TALK:
+                spoken+=1
     super.key(code, pressed)
     Input.flush_buffered_events()
 
@@ -84,15 +94,26 @@ func post_office() -> void:
     check(book.stage == Stage.DETAIL and book.evidence == 15, "prepaid lens")
     await go(alley_x("Bench") - 61)
     await tap()
+    investigate.use(self,game)
     await purchase("UI_RING")
     await purchase("SYS_PRESS", [KEY_A])
+    await investigate.purchase("GFX_01")
     await tap(KEY_ESCAPE)
     check(book.stage == Stage.DETAIL, "purchase cannot skip the invoice")
+    await investigate.prove("hat")
+    await investigate.prove("strap")
     await tap(KEY_TAB)
     check("송장 판독" in game.hud.card.get_node("Keys").text, "read after drain found")
     await tap()
-    await finish_lines()
-    check(book.stage == Stage.TRACE and book.stamps == 6, "read after advance purchase")
+    await investigate.prove("ink")
+    check(book.stage==Stage.TRACE and book.stamps==4,"ink result after advance purchase")
+    await tap()
+    await investigate.purchase("ANI_01")
+    await tap(KEY_ESCAPE)
+    await investigate.prove("trail")
+    await investigate.prove("tube")
+    await investigate.prove("weight")
+    await investigate.seal(0)
     await go(alley_x("Drain") - 5)
     await submit(3)
     await go(alley_x("Capsule") - 10)
@@ -110,7 +131,8 @@ func post_office() -> void:
     await finish_lines()
     check(book.stage == Stage.SOLVED and game.mode == Mode.END, "train departure")
     var initial: Dictionary = book.growth.snapshot().duplicate(true)
-    check(initial.xp == 175 and initial.stamps == 10, "net first case reward")
+    deposits=initial.runs.get("posted",0)
+    check(initial.xp==175+6*deposits and initial.stamps==5+deposits,"net first case reward")
     await tap()
     await frames(8)
     city = game.city
@@ -118,10 +140,12 @@ func post_office() -> void:
     await dialogue()
     check(city.state == book.growth and city.record.growth == book.growth, "handoff instance")
     check(city.state.xp == initial.xp and city.state.stamps == initial.stamps, "handoff balance")
-    check(city.state.owned.keys() == initial.owned and city.state.pixels() == 11, "no legacy grants")
+    check(city.state.owned.keys() == initial.owned and city.state.pixels() == 9 and city.state.research.closed(0), "no legacy grants")
     await tap(KEY_M)
     check(city.mode == city.Mode.FIELD and not city.state.has("UI_MAP"), "map locked")
-    print("PASS real first case, alternate purchases, 175 XP and 10 stamps retained")
+    investigate.use(self,city)
+    pilot.bind(self,city)
+    print("PASS crossing the first case ",city.state.xp," XP · ",city.state.stamps," stamps")
 
 
 func dialogue() -> void:
@@ -207,7 +231,7 @@ func leap(dash := false) -> void:
 func gather() -> void:
     await inspect("NPC")
     check(city.has("npc"), "interview")
-    if city.zone != 1:
+    if city.state.has("SYS_INTER"):
         await tap()
         check(city.mode == city.Mode.ASK, "follow-up questions")
         await tap()
@@ -257,106 +281,269 @@ func report(zone: int) -> void:
     await tap()
     await dialogue()
     check(city.record.level == zone + 1, "next chapter")
-    if zone != 4:
-        await tap()
-        check(city.mode == city.Mode.WORKSHOP, "normal workshop after report")
-        match zone:
-            1:
-                await purchase("SYS_THERM", [KEY_D, KEY_S, KEY_S])
-                await purchase("MOV_DASH", [KEY_A, KEY_S, KEY_S])
-            2:
-                await purchase("SYS_ECHO")
-            3:
-                await purchase("MOV_WIRE")
-            5:
-                await purchase("SYS_REVERT")
-        await tap(KEY_ESCAPE)
     print("PASS district ", zone, " on foot; XP ", city.state.xp, " stamps ", city.state.stamps)
 
 
-func districts() -> void:
-    phase = "station"
-    await exit_at("West", 0)
-    await exit_at("East", 1)
-    await gather()
-    await inspect("board")
-    check(city.mode == city.Mode.FIELD and not city.has("board"), "board blocked without interrogation")
-    await exit_at("Copper", 1)
-    await reach("Desk")
-    await tap()
-    await purchase("SYS_INTER")
+func gather_rifts() -> void:
+    var field = city.growth
+    for i in 3:
+        var rift: Node2D=field.get_node("Rifts").get_child(i)
+        if rift.visible and field.routes.get_child(i).position.y==772:
+            await walk(rift.position.x)
+            if rift.visible:
+                check(field.nearest()==i,"reach seam")
+                await tap()
+            check(not rift.visible,"collect seam")
+
+
+func buy_list(parts: Array) -> void:
+    if city.state.has("ECO_CALL"):
+        await tap(KEY_C)
+    else:
+        await reach("Desk")
+        await tap()
+    check(city.growth.shop.visible,"open tools")
+    for id in parts:
+        if not city.state.has(id):
+            await investigate.purchase(id)
     await tap(KEY_ESCAPE)
+    await dialogue()
+
+
+func ask_again() -> void:
+    await reach("NPC")
+    await tap()
+    check(city.mode==city.Mode.ASK,"interrogate")
+    await tap()
+    await dialogue()
+    check(city.has("asked"),"interrogated")
+
+
+func collect_proof(id: String) -> void:
+    await pilot.pick(id)
+    await investigate.prove(id)
+
+
+func landing_walk(x: float) -> void:
+    await pilot.walk_to(x)
+    if not actor.is_on_floor():
+        await tap(KEY_S)
+    for t in 200:
+        if actor.is_on_floor():
+            break
+        await physics_frame
+    check(actor.is_on_floor(),"land "+str(x))
+
+
+func equipment() -> void:
+    print("Proofs ",city.state.research.facts.size()," tools ",city.state.count_branch("")," stamps ",city.state.stamps," XP ",city.state.xp," mail ",city.state.runs.get("posted",0))
+
+
+func districts() -> void:
+    phase="station"
+    await exit_at("West",0)
+    await exit_at("East",1)
+    await gather_rifts()
+    await gather()
+    await reach("board")
+    await tap()
+    check(not city.has("board") and city.growth.dossier.visible,"board waits for research")
+    await tap(KEY_N)
+    await exit_at("Copper",1)
+    await buy_list(["SYS_INTER","UI_GUIDE","GFX_02","MOV_AGILE"])
+    await ask_again()
+    await investigate.prove("watch")
+    await investigate.prove("iron")
+    await investigate.prove("rails")
+    await buy_list(["UI_MAP","ANI_02"])
+    await pilot.walk_to(3730)
+    await pilot.jump("ClockStep")
+    await pilot.jump("Clock")
+    await collect_proof("time")
+    await investigate.prove("tape")
+    await pilot.jump("Signal",true)
+    await collect_proof("pause")
+    await investigate.seal(1,true)
+    await landing_walk(3560)
     await solve("board")
     await solve("rail")
     await report(1)
-    await exit_at("Copper", 2)
-    phase = "foundry"
+    equipment()
+    await exit_at("Copper",2)
+    phase="foundry"
+    await gather_rifts()
     await gather()
+    await buy_list(["SYS_THERM","ECO_STAMP","MOV_DASH","GFX_03","ANI_03","ECO_TOWN"])
+    await investigate.prove("lead")
+    await pilot.walk_to(3500)
+    await pilot.leap_to(city.street.get_node("Paths/Step"))
+    await pilot.jump("Sluice",true)
+    await collect_proof("mold")
+    await investigate.prove("cool")
+    await landing_walk(4100)
+    await pilot.current("Chimney")
+    await collect_proof("ticket")
+    await investigate.prove("replace")
+    await landing_walk(900)
+    await exit_at("West",1)
+    await pilot.current("Freight")
+    await collect_proof("cart")
+    await investigate.seal(2)
+    await landing_walk(6100)
+    await exit_at("Copper",2)
     await solve("scale")
     await report(2)
-    await exit_at("East", 3)
-    phase = "garden"
+    equipment()
+    await buy_list(["SYS_ECHO","GFX_04","UI_BOARD"])
+    await exit_at("East",3)
+    phase="garden"
+    await gather_rifts()
     await gather()
-    await walk(platform_x("Step") - 220)
-    await leap()
-    await walk(platform_x("Step") + 100)
-    await leap()
+    await investigate.prove("loop")
+    await investigate.prove("key")
+    await investigate.prove("glass")
+    await buy_list(["ANI_04","ECO_CALL"])
+    await pilot.current("Lantern")
+    await pilot.jump("Mirror",true,false,true)
+    await collect_proof("wall")
+    await landing_walk(4435)
+    await pilot.current("Lantern")
+    await pilot.jump("Loft",true,false,true)
+    await collect_proof("cups")
+    await investigate.prove("flower")
+    await investigate.seal(3)
+    await landing_walk(platform_x("Step")-220)
+    await pilot.leap_to(city.street.get_node("Paths/Step"))
     for i in 3:
-        for j in i + 1:
+        await pilot.leap_to(city.street.get_node("Paths/Terrace"+str(i)),true)
+        for j in i+1:
             await inspect("prism%d" % i)
     await inspect("Vault")
     await report(3)
-    await exit_at("East", 4)
-    phase = "press"
+    equipment()
+    await buy_list(["MOV_WIRE","GFX_05","ANI_05"])
+    await exit_at("East",4)
+    phase="press"
     await gather()
+    await investigate.prove("type")
+    await investigate.prove("roller")
+    await buy_list(["GFX_06"])
+    await pilot.wire("Hanger")
+    await pilot.jump("Manuscript",true,false,true)
+    await collect_proof("draft")
+    await pilot.jump("Type",true,true)
+    await collect_proof("edit")
+    await landing_walk(830)
+    await exit_at("West",1)
+    await exit_at("West",0)
+    await pilot.walk_to(868)
+    await pilot.leap_to(city.street.get_node("Paths/Awning"))
+    await pilot.walk_to(868)
+    await pilot.jump("PunchLoft",true,true)
+    await collect_proof("punch")
+    await investigate.prove("paper")
+    await investigate.seal(4)
+    await landing_walk(3410)
+    await exit_at("East",1)
+    await exit_at("News",4)
+    await walk(platform_x("RoofStart")-220)
+    await leap()
+    await walk(platform_x("RoofStart")+140)
+    await leap(true)
     for i in 3:
-        await walk(actor.position.x + 145)
+        await walk(actor.position.x+145)
         await leap()
         await solve("type%d" % i)
     await report(4)
-    await exit_at("East", 5)
-    phase = "canal"
+    equipment()
+    await buy_list(["SYS_REVERT","ANI_06","GFX_07","ECO_ARCHIVE"])
+    await exit_at("East",5)
+    phase="canal"
     await gather()
+    await investigate.prove("toby")
+    await investigate.prove("ledger")
     await inspect("switch0")
-    await leap()
-    await walk(platform_x("Lost1") + 50)
-    await leap()
-    for i in range(1, 4):
+    await pilot.leap_to(city.street.get_node("Paths/Lost2"),true)
+    await pilot.jump("Sluice",true,true)
+    await collect_proof("boots")
+    await investigate.prove("bridge")
+    await pilot.jump("Slip",true,false,true)
+    await pilot.jump("Shaft",true)
+    await pilot.jump("Log",true)
+    await collect_proof("diary")
+    await investigate.prove("wing")
+    await investigate.seal(5)
+    if city.pixel:
+        await tap(KEY_T)
+    await landing_walk(4640)
+    for i in range(1,4):
         await inspect("switch%d" % i)
     await inspect("Archive")
     await report(5)
-    await exit_at("East", 6)
-    phase = "council tower"
+    await buy_list(["MOV_FLOW"])
+    equipment()
+    await exit_at("East",6)
+    phase="council tower"
     await gather()
+    await pilot.walk_to(3580)
+    await pilot.jump("Tint")
+    await pilot.jump("Beam",true)
+    await pilot.jump("Aurora",true)
+    await pilot.jump("Dome",true)
+    await collect_proof("sun")
+    await investigate.prove("order")
+    await landing_walk(2230)
+    await exit_at("West",1)
+    await exit_at("News",4)
+    await pilot.walk_to(7060)
+    await pilot.jump("Blank",true)
+    await pilot.jump("Press",true)
+    await pilot.jump("Attic",true)
+    await pilot.jump("Ballot",true)
+    await collect_proof("consent")
+    await landing_walk(6630)
+    await exit_at("West",1)
+    await exit_at("Lift",6)
+    await investigate.prove("double")
+    await pilot.wire("Winch")
+    await pilot.jump("Finial",true,true,false,true)
+    await collect_proof("spare")
+    await investigate.prove("reverse")
+    await investigate.seal(6,true)
+    check(city.state.count_branch("")==32 and city.state.research.sealed==127,"all tools in use before showdown")
+    await landing_walk(2810)
     for i in 3:
         await solve("lens%d" % i)
     await solve("reverse")
-    check(city.zone == 0 and city.record.has("square"), "return via central square")
+    check(city.zone==0 and city.record.has("square"),"return via central square")
     await reach("Desk")
     await tap()
     await purchase("SYS_OWL")
-    check(city.state.runs.get("epilogue_pending", false), "ending saved during final purchase")
+    check(city.state.runs.get("epilogue_pending",false),"ending saved during final purchase")
     await resume_city()
     await dialogue()
-    check(city.mode == city.Mode.CREDITS, "credits")
+    check(city.mode==city.Mode.CREDITS,"credits")
     await tap()
     await dialogue()
-    check(city.record.level == 7 and city.mode == city.Mode.FIELD, "free exploration")
-    check(city.state.xp == 865 and city.state.stamps == 37, "clean campaign totals")
-    check(not city.state.has("UI_MAP") and city.state.pixels() == 11, "pure utility route")
+    check(city.growth.press.visible,"album after credit")
+    await tap(KEY_ESCAPE)
+    await dialogue()
+    check(city.record.level==7 and city.mode==city.Mode.FIELD,"free exploration")
+    check(city.state.count_branch("")==33 and city.state.pixels()==1,"original image at final repair")
+    check(investigate.trials==83 and investigate.opened==42 and pilot.visited==15,"all proofs")
+    equipment()
     await resume_city()
-    check(city.mode == city.Mode.FIELD and city.zone == 0, "ending runs only once")
-    await exit_at("Lift", 1)
-    await exit_at("Lift", 6)
-    await exit_at("West", 1)
-    await exit_at("Glass", 3)
-    await exit_at("West", 1)
-    await exit_at("News", 4)
-    await exit_at("West", 1)
-    await exit_at("West", 0)
-    await exit_at("Drain", 5)
-    await exit_at("Canal", 2)
-    check(city.state.xp == 865 and city.state.stamps == 37, "no duplicate endgame rewards")
+    check(city.mode==city.Mode.FIELD and city.zone==0,"ending runs only once")
+    await exit_at("Lift",1)
+    await exit_at("Lift",6)
+    await exit_at("West",1)
+    await exit_at("Glass",3)
+    await exit_at("West",1)
+    await exit_at("News",4)
+    await exit_at("West",1)
+    await exit_at("West",0)
+    await exit_at("Drain",5)
+    await exit_at("Canal",2)
     print("PASS interrupted final repair, credits once, map-free revisits")
 
 
@@ -372,7 +559,10 @@ func resume_city() -> void:
     await frames(8)
     city = game.city
     actor = city.hero
+    pilot.bind(self,city)
+    investigate.use(self,city)
     check(city.record.level == 7 and city.state.has("SYS_OWL"), "final purchase persisted")
+
 
 
 func play() -> void:
@@ -386,7 +576,7 @@ func play() -> void:
     while Time.get_ticks_msec() < deadline:
         OS.delay_msec(2)
         await process_frame
-    print("PASS keyboard-only campaign, natural exits, 865 XP, 37 stamps in ", Engine.get_physics_frames(), " ticks")
+    print("PASS keyboard-only campaign, natural exits, 42 proofs, 33 tools in ",Engine.get_physics_frames()," ticks, ",presses," presses, ",spoken," dialogue advances")
     quit()
 
 

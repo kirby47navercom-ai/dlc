@@ -3,6 +3,13 @@ extends Node2D
 const Rules = preload("res://growth/catalog.tres")
 @export_range(0.05, 0.3) var tap_limit := 0.25
 @export var pickup_radius := 86.0
+@export_group("기송관 배달")
+@export_range(500,6000,50) var route_length := 1550.0
+@export var dispatch_reward := Vector2i(1,6)
+@export_range(10,140,1) var magnet_reach := 58.0
+@export_range(0.2,1.2,0.01) var flight_time := .49
+var _transit: Tween
+var _origin := Vector2.ZERO
 
 @onready var field := get_parent()
 var game
@@ -17,6 +24,9 @@ func bind() -> void:
     if state != field.state:
         catch_left = 0
         _held = -1
+    if _transit:
+        _transit.kill()
+    $Transit.hide()
     game = field.game
     state = field.state
     reset_distance_origin()
@@ -45,12 +55,13 @@ func refresh() -> void:
 
 
 func near_shard() -> bool:
-    return $Shard.visible and $Shard.position.distance_to(game.hero.position - Vector2(0,84)) < pickup_radius
+    return $Shard.visible and $Shard.position.distance_to(game.hero.position - Vector2(0,84)) < pickup_radius+extra_reach()
 
 
 func collect() -> void:
     if not near_shard():
         return
+    lift($Shard.global_position)
     var runs: Dictionary = state.runs
     runs.erase("shard_site")
     runs.shards = int(runs.get("shards",0)) + 1
@@ -88,6 +99,64 @@ func _shard_tick(distance: float) -> void:
     game.save_now()
 
 
+func extra_reach() -> float:
+    var amount := magnet_reach if state.research.proved("hat") else 0.0
+    if state.research.proved("consent"):
+        amount+=float(24+state.rare*3+state.research.count(6)*6)
+    return amount
+
+
+func lift(at: Vector2) -> void:
+    if not state.research.proved("hat"):
+        return
+    if _transit:
+        _transit.kill()
+    _origin=at
+    $Transit.show()
+    _transit=create_tween()
+    _transit.tween_method(_draw_mail,0.0,1.0,flight_time)
+    _transit.tween_callback($Transit.hide)
+
+
+func _draw_mail(t: float) -> void:
+    var owl: Node2D = game.world.owl if field.zone<0 else game.owl
+    var end := owl.global_position
+    var middle := (_origin+end)*.5-Vector2(0,96)
+    var arc := _origin.bezier_interpolate(middle,middle,end,t)
+    $Transit.global_position=arc
+    $Transit/Stamp.rotation=sin(t*TAU)*.5
+    var trail := PackedVector2Array()
+    for i in 6:
+        var here := maxf(0.0,t-(5-i)*.035)
+        trail.append(_origin.bezier_interpolate(middle,middle,end,here)-arc)
+    $Transit/Trail.points=trail
+    $Transit.modulate.a=minf(1,6.0*(1.0-t))
+
+
+func _feed_tube(moved: float) -> void:
+    if moved<=0 or not state.research.proved("tube"):
+        return
+    state.research.distance+=moved
+    if state.research.distance<route_length:
+        return
+    state.research.distance=fmod(state.research.distance,route_length)
+    var prior: int=state.rank()
+    state.earn(dispatch_reward.x,dispatch_reward.y)
+    state.runs.posted=int(state.runs.get("posted",0))+1
+    # 재화가 들어올 때마다 화면을 가리지 않는다. 첫 배달과 레벨 변화만 알린다.
+    if state.runs.posted==1 or prior!=state.rank():
+        var message := "기송관 첫 배달    ·    우표 %d장    +%d XP" % [dispatch_reward.x,dispatch_reward.y]
+        if prior!=state.rank():
+            message = "게임 Lv. %d    ·    기송관 배달 완료" % state.rank()
+        if not game.hud.notice.visible and field._mail<=0:
+            game.hud.hint(message,1.9)
+    lift(game.hero.global_position-Vector2(57*game.hero.facing,43))
+    if prior!=state.rank() or (field.emergency and not field._rescue_needed()):
+        field._update()
+    else:
+        game.save_now()
+
+
 func field_tick(delta: float) -> void:
     var dx: float = game.hero.position.x - _last_x
     _last_x = game.hero.position.x
@@ -97,6 +166,8 @@ func field_tick(delta: float) -> void:
     var moved := absf(dx) if axis * dx > 0 and not field._wire_collect else 0.0
     if field.zone == -1:
         _shard_tick(moved)
+    if moved < maxf(78,delta*2200) and field._mail<=0:
+        _feed_tube(moved)
     var tier: int = state.tune("OC_AUTO")
     if tier == 0:
         return

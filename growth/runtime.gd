@@ -54,6 +54,7 @@ func bind(progress, index: int) -> void:
     if _mail > 0 and index != 0:
         _mail = 0
         $Overlay/Clock.hide()
+    var previous := zone
     state = progress
     zone = index
     active = true
@@ -71,6 +72,15 @@ func bind(progress, index: int) -> void:
     if not state.archive.has(key):
         state.archive[key] = _new_area()
     area = state.archive[key]
+    if zone>=0 and previous>=0 and previous!=zone and state.research.proved("flower"):
+        var used := int(area.mask)&_regular_mask()
+        for i in 4:
+            if used & (1<<i):
+                area.mask=int(area.mask)&~(1<<i)
+                area.gold=int(area.gold)|(1<<i)
+                area.delay=0.0
+                area.away=false
+                break
     salvage.bind()
     $Visuals.bind(game,state,zone)
     var painting: Sprite2D = game.world.get_node("City") if zone < 0 else game.street.get_node("Vista")
@@ -530,6 +540,7 @@ func nearest() -> int:
     var radius := 107.0 if state.rank() >= 5 else 82.0
     if state.has("ANI_01"):
         radius *= state.CATALOG.motion_reach
+    radius+=salvage.extra_reach()
     for i in 5:
         var site := $Rifts.get_child(i)
         if site.visible and site.position.distance_to(game.hero.position - Vector2(0,84)) < radius:
@@ -540,6 +551,7 @@ func nearest() -> int:
 func collect(i: int) -> void:
     if not $Rifts.visible or not $Rifts.get_child(i).visible:
         return
+    salvage.lift($Rifts.get_child(i).global_position)
     if i == 4:
         # 양쪽 모두 실제 거리 씬에서 비워 둔 자리다. 회수 반경을 키워도 한 자리에서 두 번 닿지 않는다.
         var rescue := routes.get_node("Rescue") as Marker2D
@@ -552,7 +564,12 @@ func collect(i: int) -> void:
         if (int(area.mask) & _regular_mask()) == _regular_mask():
             area.delay = 45.0
             area.away = false
-    _pay("patrol", 0, (int(area.gold) & (1 << i)) != 0 and state.linked("GFX"), i == 4)
+    var bonus := false
+    if state.research.proved("ticket") and i!=4:
+        var linked: int = int(state.runs.get("freight",0)) if state.current_chain()>0 else 0
+        state.runs.freight=(linked+1)%3
+        bonus=state.runs.freight==0
+    _pay("patrol", 0, bonus or ((int(area.gold) & (1 << i)) != 0 and state.linked("GFX")), i == 4)
 
 
 func _at_box() -> bool:

@@ -174,7 +174,7 @@ columns = 5
 path = PackedInt32Array(0, 1, 2, 3, 8, 7, 6, 11, 10, 15, 16, 17, 18, 13, 14, 19)
 readings = PackedInt32Array(1, 10, 8, 2)
 restoration = "기송관 빠른 송달"
-ability = "이동할 때 기송관에 쌓인 압력을 우표와 경험치로 바꾼다."
+ability = "직접 움직여 기송관의 압력을 채울 때마다 우표 1장과 경험치 6을 받는다."
 shortcut = ""
 on_restore = ""
 

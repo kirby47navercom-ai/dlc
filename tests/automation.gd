@@ -181,12 +181,14 @@ func sweep() -> void:
     check(field.area.mask == 1 and s.stamps == before.x + manual + 2 and s.xp == before.y+35,
             "catch and manual on same E (manual %d)" % manual)
     var after: int = s.stamps
+    var tube: int = s.runs.get("posted",0)
     await tap()
     check(s.stamps == after, "no second catch")
     field.field_tick(46)
     # Measure both sides of the 500 px boundary even when the marker moves in the editor.
     var edge: float = field.routes.get_node("Second").position.x - 500.0
     await go(edge - 90, false)
+    after+=int(s.runs.get("posted",0))-tube
     check(field.salvage.catch_left == 0 and s.stamps == after, "outside radius")
     await go(edge + 100, false)
     check(field.salvage.catch_left > 0, "enter radius")
@@ -208,7 +210,11 @@ func sweep() -> void:
     city._field()
     field.field_tick(26)
     var prior := Vector2i(s.stamps,s.xp)
+    tube=int(s.runs.get("posted",0))
     await go(2480,false)
+    var automatic: int=int(s.runs.get("posted",0))-tube
+    check(automatic>0 and automatic<=2,"walking powers the restored tube")
+    prior+=field.salvage.dispatch_reward*automatic
     check(field.salvage.catch_left > 0 and s.runs.get("dispatch",0) == 1, "visited street only")
     check(Vector2i(s.stamps,s.xp) == prior + Vector2i(2,18), "remote basic income")
     field.field_tick(2.6)

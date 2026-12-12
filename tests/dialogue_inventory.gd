@@ -1,0 +1,171 @@
+extends SceneTree
+## 게임 안에서 실제로 읽는 장면과 리소스로 대사 검수용 목록을 만든다.
+## -- --json 을 주면 한 줄 JSON으로도 내보낸다. 저장 파일에는 접근하지 않는다.
+const CATALOG = preload("res://growth/catalog.tres")
+const LETTERS = preload("res://growth/redaction/archive.tres")
+const PRESS = preload("res://growth/press/editions.tres")
+const NAMES := ["탐정","부엉이","토비","마르코","그레타","클라라","레오","베르너"]
+const MACHINE := ["question","clue","correction","result"]
+const REPLIES := ["ask_question","station_question","repeat_question"]
+var records: Array[Dictionary] = []
+var ids := {}
+var actors := {}
+var beats := 0
+var errors := 0
+var tag := RegEx.new()
+
+
+func _error(label: String) -> void:
+    push_error(label)
+    errors += 1
+
+
+func _add(key: String, actor: String, line: String) -> void:
+    if ids.has(key) or line.strip_edges().is_empty() or "|" in line or "\n" in line:
+        _error("Invalid line at " + key)
+        return
+    ids[key] = true
+    records.append({"id":key,"speaker":actor,"line":line})
+
+
+func _dialogue(key: String, words: String) -> void:
+    var lines := words.split("\n")
+    for i in lines.size():
+        var token := lines[i].split("|",true,1)
+        var at := key + "." + str(i)
+        if token.size() != 2:
+            _error("Missing speaker at " + at)
+            continue
+        var who := token[0].trim_prefix("!")
+        var name := who.get_slice("@",0)
+        if name not in NAMES or ("@" in who and not tag.search(who)):
+            _error("Unknown speaker or expression at " + at)
+        if ">" in who:
+            beats += 1
+        actors[name] = actors.get(name,0) + 1
+        _add(at,token[0],token[1])
+
+
+func _read(key: String, value: Variant, label := "") -> void:
+    if value is PackedStringArray:
+        for i in value.size():
+            _read(key + "." + str(i),value[i],label)
+    elif value is String and not value.is_empty():
+        if not label.is_empty():
+            _add(key,label,value)
+        elif "|" in value:
+            _dialogue(key,value)
+
+
+func _scene(scene: PackedScene, group: String) -> void:
+    var s := scene.get_state()
+    for i in s.get_node_count():
+        var node := String(s.get_node_name(i))
+        for j in s.get_node_property_count(i):
+            var prop := String(s.get_node_property_name(i,j))
+            var value: Variant = s.get_node_property_value(i,j)
+            var key := (node if group == "Story" else group) + "." + prop
+            if group == "Machine":
+                if prop in MACHINE:
+                    _read("Machine." + node + "." + prop,value,"장치")
+            elif group == "City":
+                if prop in REPLIES:
+                    _read(key,value,"탐정 질문")
+                elif prop == "complete_lines":
+                    _read(key,value)
+            elif group == "First" and prop in ["wrong","hints"]:
+                _read(key,value,"부엉이" if prop == "wrong" else "조작 안내")
+            else:
+                _read(key,value)
+
+
+func _resource(prefix: String, source: Resource) -> void:
+    for field in source.get_property_list():
+        if field.usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
+            _read(prefix + "." + field.name,source.get(field.name))
+
+
+func _initialize() -> void:
+    tag.compile("^탐정@[1-9](>[1-9]/[1-9][0-9]{1,3})?$")
+    _scene(preload("res://case/dialogue.tscn"),"First")
+    _scene(preload("res://city/story/Story.tscn"),"Story")
+    _scene(preload("res://city/campaign.tscn"),"City")
+    _scene(preload("res://city/machines/Machines.tscn"),"Machine")
+    for i in LETTERS.files.size():
+        _resource("Letter" + str(i+1),LETTERS.files[i])
+    _resource("Print",PRESS)
+    _read("Street",CATALOG.chatter,"행인")
+    for entry in CATALOG.upgrades:
+        if not entry.response.is_empty():
+            _read(entry.id,entry.response,"부엉이")
+    for i in CATALOG.reports.size():
+        var parts: PackedStringArray = CATALOG.reports[i].split("|")
+        if parts.size() != 7:
+            _error("Invalid report " + str(i))
+            continue
+        var prefix := "Report" + str(i+1) + "."
+        _add(prefix+"quote","제보자",parts[0])
+        _add(prefix+"hint","힌트",parts[5])
+        _add(prefix+"reason","추리",parts[6])
+    if records.is_empty() or actors.get("탐정",0) <= actors.get("부엉이",0):
+        _error("Check the detective role")
+    if "--json" in OS.get_cmdline_user_args():
+        print("DIALOGUE_JSON=",JSON.stringify(records))
+        _done()
+    else:
+        _layout.call_deferred()
+
+
+func _label(node: Label, row: Dictionary, text: String) -> void:
+    var area := node.size
+    node.text = text
+    var font := node.get_theme_font("font")
+    var size := node.get_theme_font_size("font_size")
+    if node.autowrap_mode == TextServer.AUTOWRAP_OFF and font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x > area.x:
+        _error(row.id+" label width")
+    var count := node.get_line_count()
+    var h := node.get_line_height()*count + (count-1)*node.get_theme_constant("line_spacing")
+    if h > area.y+1:
+        _error(row.id+" label height "+str(h)+" > "+str(area.y))
+
+
+func _layout() -> void:
+    var hud = preload("res://interface/hud.tscn").instantiate()
+    var machines = preload("res://city/machines/Machines.tscn").instantiate()
+    var report = preload("res://growth/challenges/Report.tscn").instantiate()
+    for test in [hud,machines,report]:
+        root.add_child(test)
+    var body: RichTextLabel = hud.get_node("Screen/Talk/Body")
+    var displays := 0
+    for state in [null,preload("res://growth/state.gd").new()]:
+        hud.apply_growth(state)
+        for row in records:
+            var actor: String = row.speaker.trim_prefix("!").get_slice("@",0)
+            if actor in NAMES:
+                hud.say(row.speaker+"|"+row.line)
+                if body.get_content_height()>body.size.y or body.get_line_count()>2:
+                    _error(row.id+" dialogue overflow")
+                if body.get_parsed_text().replace("\n"," ") != row.line:
+                    _error(row.id+" printed text differs")
+                displays += 1
+            elif state == null and row.id.begins_with("Machine."):
+                var tag := "Question" if row.id.ends_with(".question") else "Feedback"
+                _label(machines.get_node("Console/"+tag),row,row.line)
+            elif state == null and row.id.begins_with("Report"):
+                match row.speaker:
+                    "제보자": _label(report.get_node("Letter/Quote"),row,report._transcribe(row.line))
+                    "힌트": _label(report.get_node("Hint"),row,row.line)
+                    "추리": _label(report.get_node("Explanation/Reason"),row,row.line)
+    hud.clear()
+    for test in [hud,machines,report]:
+        test.queue_free()
+    await process_frame
+    await process_frame
+    print("Layout: ",displays," speech renderings, 11 machines and 18 reports")
+    _done()
+
+
+func _done() -> void:
+    print("Dialogue: %d lines, %d detective, %d owl, %d reactions, %d failures" % [
+        records.size(),actors.get("탐정",0),actors.get("부엉이",0),beats,errors])
+    quit(1 if errors else 0)

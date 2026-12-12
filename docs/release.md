@@ -1,0 +1,38 @@
+# Windows 배포 준비
+
+현재 배포 단위는 Windows x86-64용 `dlc-windows-x64.zip`이다. 정식 게임명이 정해질 때까지 실행 파일, 창 제목과 기존 저장 경로에는 `dlc`를 유지한다. [내보내기 설정](../export_presets.cfg)에서 PCK를 실행 파일에 넣고 코드 서명은 꺼 두었다. 스토어 업로드, 심사와 클라이언트 검증은 별도 단계다.
+
+## 로컬 검증
+
+Godot 4.7.2와 해당 버전의 Windows 내보내기 템플릿, PowerShell 7.2 이상이 필요하다. 아래 예시는 Godot 실행 파일이 PATH에 있을 때 사용한다. 다른 위치에서는 `-Godot`에 실행 파일의 경로를 전달한다.
+
+```powershell
+./tests/full_check.ps1 -Godot godot
+./tests/windows_release.ps1 -Godot godot
+```
+
+- [전체 검사](../tests/full_check.ps1)는 [검사 목록](../tests/checks.psd1)의 진행·저장·표현 테스트, 동작 속도별 재검사와 GL 렌더링을 수행한다. [프로젝트 검수 절차](../AGENTS.md)의 대화 설정은 원래 작업 환경에만 있다. 대사 검수에 실패하면 전체 검사는 미완료로 표시된다.
+- [Windows 빌드](../tests/windows_release.ps1)는 임시 폴더에 내보낸 뒤 원본 프로젝트 밖에서 실행 파일에 포함된 자료로 같은 기본 테스트와 GL 검사를 돌린다. 테스트용 사용자 프로필을 따로 쓴다. 실행 파일 자체를 열어 첫 화면까지 실행하고 종료 로그를 확인한다.
+- ZIP에는 `dlc.exe`, `Godot-LICENSE.txt`, `Font-LICENSES.txt`가 들어간다. 압축 안의 각 파일과 복사한 ZIP의 SHA-256이 원본과 일치해야 로컬 `exports/`에 결과가 남는다. 배포 후보에는 [글꼴 다섯 종의 고지](../interface/type/README.md)를 유지한다. 개발 문서, 영상 원본, 테스트 코드는 게임에 넣지 않는다.
+- [도보 완주](../tests/campaign_continuity.gd)와 [전차 완주](../tests/campaign_tram.gd)는 첫 의뢰부터 마지막 수리까지 진행한다. 재시작할 때 크레딧이 중복되거나 결말이 사라지지 않는지 확인한다. [고층 이동](../tests/upper_routes.gd)은 15개의 기록을 수집한 다음 최신 저장본에서 같은 자료가 돌아오는지 점검한다.
+- 로컬의 `exports/dlc-comfyui-motion.zip`과 `exports/dlc-aerial-motion.zip`은 편집용 원본이다. 설치 빌드와 함께 배포하지 않는다.
+
+## 저장과 업데이트
+
+포맷 2의 `user://postal_case_01.json`과 `user://postal_case_01.json.city`를 한 진행 기록으로 취급한다. 각 파일의 마지막 정상본은 `.bak`에 남는다. 이전 골목의 X 좌표를 읽으면 원래 두 지점 사이의 위치를 새 거리에 대응시킨다. 도시는 마지막 구역 입구에서 재개한다. 수사 수첩이 없던 저장에서는 이미 보고한 사건까지 입증한 것으로 이어 받는다. 보상을 다시 지급하지 않는다. 진행 중인 실험과 가설, 정정 메모도 새 저장본으로 확인한다.
+
+깨끗한 사용자 계정으로 처음 실행하고 이전 빌드의 테스트용 기록으로 업데이트한다. 작업대에서 구매 직후 종료, 사건 보고 전후, 수리 직후와 크레딧 이후를 비교한다. 같은 PC에서 계정을 바꾸는 경우와 서로 다른 PC에서 진행이 엇갈리는 경우를 함께 확인한다. 실제 사용자 저장은 검증에 쓰지 않는다.
+
+## Steam
+
+1. 테스트용 브랜치에 올릴 때 실제 배포 파일 세 개와 Windows 시작 파일 `dlc.exe`의 상대 경로를 확인한다. [SteamPipe 빌드 및 실행 설정](https://partner.steamgames.com/doc/sdk/uploading)을 따라 설치한 뒤 새 설치와 패치 경로 각각에서 실행한다.
+2. [콘텐츠 설문](https://partner.steamgames.com/doc/gettingstarted/contentsurvey)에는 플레이어에게 보이는 사전 제작 원화와 애니메이션, 대사 제작 과정에 사용한 AI 도구를 실제 사용 내용에 맞춰 기재한다. 이 빌드는 플레이 중 생성 서비스에 접속하지 않는다. [인물](motion/README.md), [장치](motion/props/README.md), [이야기 연출](art/story.md) 제작 기록과 원화·모델·음원·폰트의 사용 조건을 출시 전에 대조한다.
+3. [Steam Cloud](https://partner.steamgames.com/doc/features/cloud)를 쓰기로 하면 저장 위치와 계정별 경로를 먼저 검증한다. 현재의 두 진행 파일과 복구용 백업을 명시적으로 구분하고, 임시 쓰기 파일은 동기화하지 않는다.
+4. [스토어 페이지 및 빌드 검토 안내](https://partner.steamgames.com/doc/store/review_process)에 맞춰 실제 지원 언어, 실행 방법과 소개 화면의 일치를 확인한다.
+
+## STOVE
+
+1. [빌드 등록 안내](https://developers.onstove.com/docs/stove-studio/release/build)에 따라 테스트 환경의 게임 빌드를 준비한다. [실행 설정](https://developers.onstove.com/docs/stove-studio/release/build/run-options)에서 `dlc.exe`와 가로 화면을 설정하고 런처로 설치·실행·종료·업데이트를 확인한다.
+2. 계정·인증·플랫폼 기능의 적용 범위는 대상 상품에 맞춰 [PCSDK 연동 안내](https://developers.onstove.com/docs/stove-studio/integration/pcsdk-docs)와 대조한다. 등록한 상품 정보와 실제 빌드의 기능이 일치하는지 점검한다.
+
+이 문서에서 스토어별 절차는 출시에 앞서 확인할 작업이다. 현재 빌드에는 스토어별 인증, 클라우드 저장과 플랫폼 업적 연동이 들어 있지 않다.

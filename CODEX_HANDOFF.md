@@ -8,13 +8,21 @@ Godot 4.7.2, 기본 뷰포트 1600×900, GL Compatibility. [첫 사건](scenes/m
 - `growth/state.gd`의 인스턴스가 1화에서 도시까지 XP, 우표, 업적, 투자, 연계, 냉각과 기록을 유지한다. [복원 설계](docs/restoration.md)의 표를 카탈로그와 함께 갱신한다. 게임 레벨은 누적 XP로만 정한다.
 - `growth/Growth.tscn`은 양쪽 필드에서 공유한다. `Prototype`은 해상도와 동작 갱신을 맡고 `Visuals`는 광원, 행인, 구름, 기차와 효과를 맡는다. `Routes`의 Area0은 1화, Area1~7은 우체국부터 의회 탑까지다. `Visuals/Anchors`의 구역별 마커에서 메모와 증기, 선로를 배치한다.
 - `city/campaign.gd`가 대사, 장치, 이동, 복구와 엔딩을 진행한다. `city/field.gd`는 현장 조사 범위, 잔상, 와이어, 광원, 다리와 문의 충돌을 처리한다. 구역 번호는 우체국 0부터 의회 탑 6까지다.
-- `city/record.gd`의 level은 사건의 노선 진도다. 각 구역의 증언, 단서 두 개와 사건 해결을 마치면 무료 보고로 다음 구역이 열린다. 부엉이는 의회 탑을 마치고 광장에 들른 뒤 우체국 검수 작업대에서 수리한다.
-- 원화와 아틀라스는 `art/`, `art/city/`, 필드 탐정은 `art/sd/detective/`에 있다. 캐릭터 장면에 17개 시트, 원화 188장, 17개 동작 클립이 있다. 이전 비율의 탐정 동작 시트는 원본 보관용으로 남기고 내보내기에서 제외했다.
+- `city/record.gd`의 level은 사건의 노선 진도다. 각 구역의 증언과 단서, 여섯 기록의 입증, 가설 검증과 메모 정정, 실제 현장 장치를 마치면 무료 보고로 다음 구역이 열린다. 부엉이는 의회 탑을 마치고 광장에 들른 뒤 우체국 검수 작업대에서 수리한다.
+- 원화와 아틀라스는 `art/`, `art/city/`, 필드 탐정은 `art/sd/detective/`에 있다. 기존 17개 동작 188장에 공중 동작 다섯 개 78장을 더해 필드 노라는 총 22개 동작, 266장이다. 이전 비율의 탐정 동작 시트는 원본 보관용으로 남기고 내보내기에서 제외했다.
 - 1화는 `user://postal_case_01.json`, 도시 진행은 같은 이름 뒤에 `.city`를 붙인 파일에 저장한다. 저장 포맷은 양쪽 모두 2다. 포맷 1을 읽을 때 기존 진행도와 수집품에 맞춰 사용 가능했던 기능과 보상을 계산한다. [저장 처리](case/save_slot.gd)는 검증한 임시 파일과 직전 정상본(.bak)을 사용한다. 손상 기록은 별도 보관하고 .bak에서 복구한다. 아직 지원하지 않는 상위 버전 파일은 덮어쓰지 않는다. 재시작을 확인하면 본편과 도시의 현재본·임시본·백업이 함께 지워진다. 도시에서는 방문 구역과 해결 기록, 복구한 기능과 수집품을 복원한다. 이동 중의 좌표, 아직 정답에 닿지 않은 거울 각도, 사용 중인 잔상과 수첩의 임시 선택은 저장하지 않는다.
+
+## 수사와 복원의 연결
+
+- [수사 수첩과 조사표](docs/casework.md)는 플레이 순서와 실험 조작을 설명한다. [일곱 사건](casework/files.tres)은 입증할 사실과 필요한 도구를 갖는다. [작업대](growth/ui/workshop.gd)는 `first_use`로 조사 시점을 표시한다. 여섯 조사의 배치나 도구를 바꿀 때 [우표 검산](tests/growth_economy.gd)과 [도구 표](docs/restoration.md)를 함께 확인한다.
+- [진행 기록](casework/progress.gd)의 `records`는 높은 곳에서 획득한 자료, `facts`는 영구 복원, `work`와 `boards`는 진행 중인 실험과 가설, `sealed`는 메모까지 바로잡은 사건이다. 수사 기록이 없던 구버전에서 이미 보고한 사건을 이전할 때 보상을 지급하지 않는다. 32개 도구와 일곱 사건의 검증을 마치고 의회와 광장을 거쳐야 마지막 오토 수리가 열린다.
+- [아홉 종류의 실험](casework/models/bench.gd)과 [관과 거울](casework/models/flow.gd), [결과 해석](casework/models/argument.gd), [가설](casework/models/board.gd), [메모 수정](casework/models/revision.gd)은 화면과 분리돼 있다. 연출은 [수첩 장면](casework/Casework.tscn)과 [각 페이지](casework/views)에서, 편집기 결전은 [조립 장면](city/machines/Assembly.tscn)에서 조정한다.
+- [지붕과 발판](docs/streets.md)은 각 구역의 `Upper`에서, 이동 물리는 [Traversal](actors/Traversal.tscn)에서, 공중 프레임은 [Sky](actors/sky_frames.tres)에서 바꾼다. [현장 흔적](city/traces)과 [증언 표시](interface/keepsake/Imprint.tscn)는 입증 상태를 읽는다.
+- [거리 대화](growth/asides/Aside.tscn)는 상자, 시계실 도약, 전차, 꽃밭 착지, 와이어 다섯 행동에 반응한다. 기본 간격은 조작 가능한 필드 시간 45초다. 본 대화는 `growth.runs`에 남는다. 초상화·색·화면 전환은 본편 대화의 복원 조건을 따른다. 위치와 간격, 대사 원문은 씬에서 바꾼다.
 
 ## 캐릭터 작화와 기준점
 
-- [탐정 씬](actors/detective.tscn)의 188장 모두 AtlasTexture의 region과 margin을 합친 캔버스가 1024×768이다. 발 기준점은 (512, 720), AnimatedSprite2D의 offset은 (−512, −720)이다. 동작이 커지면 그만큼 여백을 사용한다. 1600×900 화면에서 대기 키는 약 168px이다.
+- [탐정 씬](actors/detective.tscn)의 266장 모두 AtlasTexture의 region과 margin을 합친 캔버스가 1024×768이다. 발 기준점은 (512, 720), AnimatedSprite2D의 offset은 (−512, −720)이다. 동작이 커지면 그만큼 여백을 사용한다. 1600×900 화면에서 대기 키는 약 168px이다.
 - 원화 교체 시 정수리와 턱, 부츠 위치를 확인한다. 모든 자세의 배율은 0.3575다. [프레임 목록](docs/motion/clips.json)의 x는 각 셀에서 몸의 기준점, lift는 발이 들린 거리를 뜻한다. [크기 검사](tests/cast_scale.gd)는 원화별 실루엣 높이와 발 위치를 확인한다. 기동 복원 후 발판 이탈 허용 시간은 0.10초, 점프 입력 예약은 0.12초다. 착지할 때도 가로세로 배율을 유지한다. 무릎과 허리가 접히는 깊이는 원화로 표현한다.
 - [탐정의 Art](actors/detective.tscn)에서 한 걸음 길이, 프레임별 발 위치, 시작·정지·회전 시간과 점프 정점 구간의 수직 속도 범위를 조절한다. Walk와 Run의 SpriteFrames에 지정한 각 프레임 길이의 비율을 [실제 수평 이동량](actors/footwork.gd)에 대응한다. 기본 보폭은 걷기 64px, 달리기 96px다. 양방향 모두 같은 첫발로 출발하고 두 걸음의 프레임 길이를 대칭으로 맞춘다. 월드 좌표를 빼며 생기는 0.001px 미만의 오차는 속도와 시간으로 보정하고 벽에 막히면 실제 이동 거리를 쓴다. [걷기](docs/walk-cycle.jpg)는 24장, 달리기는 18장이다. Godot에서 0부터 세면 걷기 0·12, 달리기 2·11에서 발소리와 먼지가 난다. 달리기 0·9은 양발이 뜨는 자세로 대시 때도 쓴다. 오버클럭에도 같은 연출을 쓰되 발판 판정은 도전 씬이 맡는다.
 - [점프와 착지](docs/jump.jpg)는 `Art/Air`의 이륙과 정점, `Art/Pose`의 상승과 하강, `Art/Landing`의 두 가지 착지로 나뉜다. `launch`는 0.05초다. 정점의 `apex`는 수직 속도가 −280에서 +280px/s로 바뀌는 동안 재생한다. `Art.apex_speed`와 프레임별 상대 길이로 조절한다. 제자리의 `land`는 10장이다. 방향키를 누르고 착지하면 `roll` 4장으로 다음 보폭에 진입한다. 땅을 밟을 때 소리와 먼지가 한 번 나고, 다음 발부터 이동 거리로 계산한다.
@@ -23,7 +31,7 @@ Godot 4.7.2, 기본 뷰포트 1600×900, GL Compatibility. [첫 사건](scenes/m
 - [필드 인물](docs/cast.jpg)의 신발 중심은 각 인물 아틀라스의 가로 여백으로 고정한다. 각 거리의 Points/NPC 아래 Icon과 Gesture의 offset이 발바닥의 세로 위치, scale이 키를 결정한다. 광장과 잔상도 같은 기준을 쓴다. [부엉이](actors/companion.tscn)는 양쪽 필드에서 한 씬을 공유한다. 루트에서 추종 지연과 기울기, 부유 및 고개 움직임을 조절한다. [도시](city/campaign.tscn)에서 주민의 호흡, 발화, 시선 전환을 바꿀 수 있다. 중앙역 광장에 모이는 대화 중에는 주민을 가릴 수 있는 상호작용 표시를 걷어 낸다.
 - [주민 원화](city/streets/residents)는 6명에게 각각 24장이 있다. 각 거리의 Icon에서 poses를 펼치면 대기와 대화 순서를 편집할 수 있다. [부엉이 원화](art/sd/owl/flight_book.tres)는 비행 32장, 대화 32장, 선회 16장이다.
 - [행인](growth/world/Walker.tscn)의 `Contacts`에서 걸음별 그림자를, [도시 연출](growth/world/Visuals.tscn)의 `walker_foot_span`에서 인물별 발 간격을 맞춘다. 개별 프레임 여백은 신발과 머리에 맞춘다. [월드 연출](growth/world/Visuals.tscn)의 walker_scale이 배역별 배율, Crowd의 y가 발판 높이, dialogue_space가 대화 중 두 주인물 주변 행인의 투명도 적용 범위다.
-- [흰 배경 영상과 17개 클립](docs/motion/README.md)에서 시작과 끝에 쓰는 참조 그림 및 ComfyUI 워크플로를 찾을 수 있다. 앉기와 조사를 끝내면 거꾸로 재생한다. 이동을 누르면 바로 보행으로 넘어간다.
+- [흰 배경 영상과 22개 클립](docs/motion/README.md)에서 시작과 끝에 쓰는 참조 그림 및 ComfyUI 워크플로를 찾을 수 있다. 앉기와 조사를 끝내면 거꾸로 재생한다. 이동을 누르면 바로 보행으로 넘어간다.
 - [걷기 워크플로](docs/walk/README.md)로 흰 배경의 원화 한 장에서 두 걸음 영상을 만든다. `Art/Walk`에서 머리와 부츠 크기를 유지하도록 24장의 배율을 0.3575로 고정한다. 보폭의 경계를 지나친 틱에도 접지 컷을 먼저 보여 준 뒤 누적 거리로 복귀한다.
 - [외곽선 두께](art/field_ink.gdshaderinc)의 기본값은 0.95px다. [가장자리 처리](art/field_edge.gdshaderinc)는 기본 인물과 복원 이후의 움직이는 옷에 함께 적용한다. 탐정, 부엉이, 주민, 행인 및 인물 잔상에 적용하며 캡슐과 UI는 제외한다. 텍스처를 바꿀 때 밉맵과 필터도 점검한다. [대화창](interface/hud.tscn)의 인물별 AtlasTexture로 흉상 위치를 맞춘다. 팔을 크게 편 그림은 손끝까지 넣으려고 얼굴을 줄이지 않고 가로 끝을 부드럽게 처리한다.
 
@@ -40,7 +48,7 @@ Godot 4.7.2, 기본 뷰포트 1600×900, GL Compatibility. [첫 사건](scenes/m
 
 ## 검증
 
-프로젝트 루트에서 Godot 실행 파일 경로를 아래 godot 자리에 쓴다. 창 닫기와 오디오 테스트는 실제 경과 시간으로 실행한다.
+전체 검사는 [PowerShell 절차](docs/release.md)를 따른다. [검사 목록](tests/checks.psd1)에 기본 60종과 30·144fps 재검사 20회, 실제 렌더링 20종과 캡처 244장의 기대 수량을 둔다. 개별 실행은 프로젝트 루트에서 Godot 실행 파일 경로를 아래 godot 자리에 쓴다. 창 닫기와 오디오 테스트는 실제 경과 시간으로 실행한다.
 
 ```sh
 godot --headless --import
@@ -75,6 +83,8 @@ godot --headless --fixed-fps 60 --script res://city/machines/test_devices.gd
 godot --headless --script res://audio/city/test_soundscape.gd
 godot --audio-driver Dummy --script res://tests/pixel_layer_test.gd
 godot --audio-driver Dummy --rendering-method gl_compatibility --script res://tests/field_outline.gd
+godot --headless --fixed-fps 60 --script res://tests/upper_routes.gd
+godot --headless --fixed-fps 60 --script res://tests/campaign_tram.gd
 godot --headless --fixed-fps 60 --script res://tests/playthrough.gd
 godot --headless --fixed-fps 60 --script res://tests/city_play.gd
 godot --headless --fixed-fps 60 --script res://tests/city_platforms.gd
@@ -87,8 +97,8 @@ godot --headless --fixed-fps 60 --script res://tests/city_revisit.gd
 - `transitions`는 가속·감속·멈춤, 점프 궤적, 정점과 착지 순서, 재점프, 착지 후 첫걸음의 거리와 입력 우선순위를 검사한다.
 - `mirrored_motion`은 같은 월드 좌표에서 걷기와 달리기를 양방향으로 실행한다. 첫 출발과 정지 후 재출발, 짧은 회전, 이동 중 반전에서 원화 번호와 접지 횟수를 물리 틱마다 대조한다.
 - `turning`은 양방향 회전 3종, 짧은 입력, 첫 틱의 실제 이동량, 9가지 중단 조건을 확인한다. `footwork`는 양방향 보폭과 기동 기관 최대 강화, 접지 시점과 발소리, 벽에 막혔을 때의 정지, 점프 정점의 눈높이, 기능 박탈과 대시를 확인한다. `--fixed-fps`에 30, 60, 144를 각각 넣어 확인한다. `companion_motion`은 세 가지 갱신 간격의 부엉이 추종, 일곱 구역 인물의 방향과 자세, 광장 대화 및 재방문을 확인한다.
-- `cast_scale`은 탐정 188컷, 양쪽 방향의 고공 착지, 주민의 대기·발화, 부엉이, 광장과 잔상 크기를 잰다. `walkers`는 행인 4명의 96프레임과 접지를, `portraits`는 초상화와 심문 삽화를 확인한다.
-- `campaign_continuity`는 새 기록에서 출발해 좌표 이동과 진행도 주입 없이 키 입력으로 7화까지 진행한다. 확대경 선구매, 조기 판독 방지, 지도 없는 구역 이동, 수리 직후 재접속, 크레딧 중복 방지와 재방문을 확인한다. 스크립트를 외부로 옮길 때는 상속한 playthrough의 입력 도우미와 city_play의 ANSWERS를 함께 제공한다.
+- `cast_scale`은 탐정 266컷, 양쪽 방향의 고공 착지, 주민의 대기·발화, 부엉이, 광장과 잔상 크기를 잰다. `walkers`는 행인 4명의 96프레임과 접지를, `portraits`는 초상화와 심문 삽화를 확인한다.
+- `campaign_continuity`는 새 기록에서 출발해 좌표 이동과 진행도 주입 없이 키 입력으로 7화까지 진행한다. 확대경 선구매, 조기 판독 방지, 지도를 복원하고도 전차를 타지 않는 경로, 수리 직후 재접속, 크레딧 중복 방지와 재방문을 확인한다. `campaign_tram`은 전차를 타며 동일한 목표를 검증한다. `evidence_input`과 `upper_input`은 실제 조작을 전달한다. `checkpoint_guard`는 입력 검사 도중 저장할 수 없는 순간을 오류로 잡는다. 내장 팩을 확인할 때 이 보조 스크립트는 외부 검사 폴더에 복사한다.
 - `growth_economy`는 가격, 모든 레벨 경계, 보상과 명성을 검산한다. `growth_loop`는 첫 6장을 모두 쓰고 재접속한 뒤 긴급 균열까지 이용해 점프를 회복한다. 심문과 오답 보호를 지급한 별도 중앙역 상태에서 제보 취소 및 저장을 검사한다.
 - `growth_routes`는 각 균열로 이동해 수거 입력을 검사한다. 배달 세 노선과 오버클럭은 키로 직접 플레이하며 냉각과 등급 경계 시점은 시간을 진행해 확인한다.
 - `playthrough`는 1화 전 구간을 직접 이동한다. `city_play`는 도시의 조사 지점 사이를 좌표로 이동하고 필요한 기능을 구매한다. 대사, 장치, 사건 보고와 엔딩은 키로 진행한다.
@@ -100,7 +110,7 @@ godot --headless --fixed-fps 60 --script res://tests/city_revisit.gd
 
 `Windows Desktop`은 실행 파일에 리소스를 포함한다. 씬 필터로 첫 장면만 지정하면 스크립트에서 불러오는 도시가 빠지므로 전체 게임 리소스에서 테스트와 옛 동작 시트를 제외한다. 결과는 로컬 `exports/dlc.exe`다. 글꼴 고지는 `include_filter`에서 포함한다. ZIP을 만들 때 [글꼴별 고지](interface/type) 다섯 개의 본문을 합친 `Font-LICENSES.txt`와 `Godot-LICENSE.txt`를 실행 파일 옆에 넣는다.
 
-내장 팩은 프로젝트 밖의 빈 작업 폴더에 검사할 테스트 스크립트만 복사한 뒤 확인한다. Godot에 `--main-pack <실행 파일 절대경로> --headless --fixed-fps 60 --script <테스트 절대경로>`를 준다. 원본 프로젝트의 `--path`를 함께 지정하면 누락된 파일까지 원본에서 읽을 수 있다. 창 닫기 테스트에서는 `--fixed-fps`를 뺀다. [오디오 점검](DEBUG_HANDOFF.md)도 참고한다.
+[빌드 스크립트](tests/windows_release.ps1)는 검사 코드와 입력 도우미를 프로젝트 밖에 복사하고 그 아래 빈 배포 폴더에서 내장 팩을 확인한다. Godot에 `--main-pack <실행 파일 절대경로> --headless --fixed-fps 60 --script <테스트 절대경로>`를 준다. 원본 프로젝트의 `--path`를 함께 지정하면 누락된 파일까지 원본에서 읽을 수 있다. 창 닫기 테스트에서는 `--fixed-fps`를 뺀다. [오디오 점검](DEBUG_HANDOFF.md)도 참고한다.
 
 ## 기획 이어가기
 

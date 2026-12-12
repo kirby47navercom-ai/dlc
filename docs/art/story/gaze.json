@@ -1,0 +1,172 @@
+{
+  "6": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "9": {
+    "class_type": "BasicScheduler",
+    "inputs": {
+      "model": [
+        "121",
+        0
+      ],
+      "scheduler": "simple",
+      "steps": 8,
+      "denoise": 1
+    }
+  },
+  "10": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "vae": [
+        "11",
+        0
+      ],
+      "samples": [
+        "14",
+        0
+      ]
+    }
+  },
+  "11": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "minimax_h3_video_vae_int8_convrot.safetensors"
+    }
+  },
+  "13": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "type": "minimax",
+      "device": "default"
+    }
+  },
+  "14": {
+    "class_type": "SamplerCustomAdvanced",
+    "inputs": {
+      "noise": [
+        "15",
+        0
+      ],
+      "guider": [
+        "16",
+        0
+      ],
+      "sampler": [
+        "17",
+        0
+      ],
+      "sigmas": [
+        "9",
+        0
+      ],
+      "latent_image": [
+        "104",
+        1
+      ]
+    }
+  },
+  "15": {
+    "class_type": "RandomNoise",
+    "inputs": {
+      "noise_seed": 3819231
+    }
+  },
+  "16": {
+    "class_type": "BasicGuider",
+    "inputs": {
+      "model": [
+        "121",
+        0
+      ],
+      "conditioning": [
+        "104",
+        0
+      ]
+    }
+  },
+  "17": {
+    "class_type": "KSamplerSelect",
+    "inputs": {
+      "sampler_name": "res_multistep"
+    }
+  },
+  "91": {
+    "class_type": "CreateVideo",
+    "inputs": {
+      "images": [
+        "10",
+        0
+      ],
+      "fps": 24
+    }
+  },
+  "92": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "video": [
+        "91",
+        0
+      ],
+      "filename_prefix": "gaze/take",
+      "format": "mp4",
+      "codec": "auto"
+    }
+  },
+  "93": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "10",
+        0
+      ],
+      "filename_prefix": "gaze/f"
+    }
+  },
+  "104": {
+    "class_type": "MiniMaxH3ImageToVideo",
+    "inputs": {
+      "clip": [
+        "13",
+        0
+      ],
+      "vae": [
+        "11",
+        0
+      ],
+      "prompt": "Animate this exact exquisite anime detective close-up with thin detailed hand-drawn Japanese-style ink and consistent ruby red eyes in a SINGLE smooth restrained movement. A swift determined blink of BOTH eyes. For the first brief moment she lowers her eyelids and closes them completely. Immediately her eyes snap wide open with a piercing look of discovery as her gaze focuses sharply to our right, eyebrows setting with resolve, the tiny knowing smile extending. The gentle wind softly lifts the long flowing chestnut hair locks towards the LEFT behind her, wispy bangs and red ribbon flutter slightly, then settle. Keep the eyes in the same place, preserve both eyes, the exact intricate eyebrow and eyelash silhouette, red irises and highlights. No mouth movements. Fixed close-up portrait composition identical to the reference, a held head pose, slight natural movement only. EXACT SAME CAMERA AND HEAD SIZE for the full shot. No pan or zoom, no new effects, glow, flashes, particles, VFX, writing, cuts, movements across frame, background elements or text. Clean flat solid WHITE studio background where visible on left and right. One crisp anime cel shot.",
+      "width": 1152,
+      "height": 512,
+      "length": 39,
+      "first_frame": [
+        "114",
+        0
+      ],
+      "last_frame": [
+        "114",
+        0
+      ]
+    }
+  },
+  "114": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "gaze.png"
+    }
+  },
+  "121": {
+    "class_type": "LoraLoaderModelOnly",
+    "inputs": {
+      "model": [
+        "6",
+        0
+      ],
+      "lora_name": "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors",
+      "strength_model": 1
+    }
+  }
+}

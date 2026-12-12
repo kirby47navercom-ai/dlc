@@ -1,0 +1,172 @@
+{
+  "6": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "9": {
+    "class_type": "BasicScheduler",
+    "inputs": {
+      "model": [
+        "121",
+        0
+      ],
+      "scheduler": "simple",
+      "steps": 8,
+      "denoise": 1
+    }
+  },
+  "10": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "vae": [
+        "11",
+        0
+      ],
+      "samples": [
+        "14",
+        0
+      ]
+    }
+  },
+  "11": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "minimax_h3_video_vae_int8_convrot.safetensors"
+    }
+  },
+  "13": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "type": "minimax",
+      "device": "default"
+    }
+  },
+  "14": {
+    "class_type": "SamplerCustomAdvanced",
+    "inputs": {
+      "noise": [
+        "15",
+        0
+      ],
+      "guider": [
+        "16",
+        0
+      ],
+      "sampler": [
+        "17",
+        0
+      ],
+      "sigmas": [
+        "9",
+        0
+      ],
+      "latent_image": [
+        "104",
+        1
+      ]
+    }
+  },
+  "15": {
+    "class_type": "RandomNoise",
+    "inputs": {
+      "noise_seed": 26121253
+    }
+  },
+  "16": {
+    "class_type": "BasicGuider",
+    "inputs": {
+      "model": [
+        "121",
+        0
+      ],
+      "conditioning": [
+        "104",
+        0
+      ]
+    }
+  },
+  "17": {
+    "class_type": "KSamplerSelect",
+    "inputs": {
+      "sampler_name": "res_multistep"
+    }
+  },
+  "91": {
+    "class_type": "CreateVideo",
+    "inputs": {
+      "images": [
+        "10",
+        0
+      ],
+      "fps": 24
+    }
+  },
+  "92": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "video": [
+        "91",
+        0
+      ],
+      "filename_prefix": "notes/take",
+      "format": "mp4",
+      "codec": "auto"
+    }
+  },
+  "93": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "10",
+        0
+      ],
+      "filename_prefix": "notes/f"
+    }
+  },
+  "104": {
+    "class_type": "MiniMaxH3ImageToVideo",
+    "inputs": {
+      "clip": [
+        "13",
+        0
+      ],
+      "vae": [
+        "11",
+        0
+      ],
+      "prompt": "A single seamless, beautifully drawn original anime chibi watercolor moving bookplate, a brown ponytail detective on screen right and the much smaller mechanical owl companion at her left read one small red detective notebook together. Exactly the input illustration, full length in a seated pose on pure white paper. Completely locked-off camera and scale. She looks from the book to the owl with her two red eyes, smiles and blinks once as the owl tips its head curiously toward her and gently lifts its tiny wing in response. She taps her pencil once against her chin, remaining seated holding the book open and close at her lap, then returns to quietly read. Soft lag on the ponytail. The owl gives one delighted nod. The owl must stay a small tawny brass mechanical owl with big teal eyes. Preserve all hand inked lines, both poses and all limbs and accessories and their exact sizes. Same two characters, same red ribbon on the brown ponytail, mustard yellow detective cape, gloves, red book, single yellow pen. Everything stays contained inside the frame. No added elements or new effects. Absolutely stable, blank, pure white background. No travel, no camera change, no zoom, no cuts, no text, no speech, no VFX or symbols. End exactly as the first frame.",
+      "width": 576,
+      "height": 576,
+      "length": 56,
+      "first_frame": [
+        "114",
+        0
+      ],
+      "last_frame": [
+        "114",
+        0
+      ]
+    }
+  },
+  "114": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "notes.png"
+    }
+  },
+  "121": {
+    "class_type": "LoraLoaderModelOnly",
+    "inputs": {
+      "model": [
+        "6",
+        0
+      ],
+      "lora_name": "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors",
+      "strength_model": 1
+    }
+  }
+}

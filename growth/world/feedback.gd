@@ -163,7 +163,7 @@ func follow() -> void:
         $Aura.modulate.a = .69 + .31 * cos(time * TAU) if time <= warning_seconds else 1.
     if not $Catch.visible:
         return
-    var duration: float = maxf(.001, _state.CATALOG.high_five_seconds)
+    var duration: float = maxf(.001, _state.catch_seconds())
     $Catch/Time.value = _catch / duration
     var margin := Vector2(20, 22)
     var limit: Vector2 = get_viewport().get_visible_rect().size - $Catch.size - margin

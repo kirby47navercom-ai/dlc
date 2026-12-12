@@ -136,6 +136,10 @@ func _dress_walkers(index: int) -> void:
         person.get_node("Contacts").scale.x = 1.0 if rightward else -1.0
 
 
+const Film = preload("res://growth/film/frames.tres")
+var _limited_crowd := false
+
+
 func _walk_pose(person: Node2D, travelled: float, show_contacts: bool) -> void:
     var gait := person.get_node("Walker") as AnimatedSprite2D
     var span: Vector2 = walker_foot_span[gait.animation] * absf(gait.scale.x)
@@ -144,7 +148,10 @@ func _walk_pose(person: Node2D, travelled: float, show_contacts: bool) -> void:
     var phase := fposmod(travelled / step, 2.0)
     var count := gait.sprite_frames.get_frame_count(gait.animation)
     var cursor := fposmod(phase * count * 0.5 + 0.5, count)
-    gait.set_frame_and_progress(floori(cursor), fmod(cursor, 1.0))
+    var frame := floori(cursor)
+    if _limited_crowd:
+        frame = Film.loop_index(frame, count, Film.crowd_steps)
+    gait.set_frame_and_progress(frame, fmod(cursor, 1.0))
     var contacts := person.get_node("Contacts") as Node2D
     contacts.visible = show_contacts
     if not show_contacts:
@@ -215,6 +222,7 @@ func refresh() -> void:
     $Light.visible = film or dusk
     _grade.set_shader_parameter("strength", .29 if film else 0.0)
     _grade.set_shader_parameter("dusk", dusk)
+    _limited_crowd = not _state.people_restored()
     $Crowd.visible = level > 1 and _state.has("ECO_TOWN")
     $Wake.visible = level >= 13
     $Lectern.visible = level >= 14

@@ -4,6 +4,7 @@ extends Node2D
 
 # SpriteFrames에서 읽어 온 32비트 경계값과 보폭 누적값을 비교할 때 쓴다.
 const PHASE_EPSILON := 0.0000001
+const Film = preload("res://growth/film/frames.tres")
 
 @export_group("발 디딤")
 @export_range(24, 140, 0.5, "suffix:px") var walk_step := 64.0
@@ -26,6 +27,8 @@ const PHASE_EPSILON := 0.0000001
 @onready var _dust: CPUParticles2D = $"../Dust"
 
 # 접지한 발을 기준으로 한 주기. 첫 번째 부츠는 0, 반대쪽은 1에서 닿는다.
+var _stage := 4
+var _idle_at := 0.0
 var _phase := 0.0
 var _previous: StringName = &"idle"
 var _direction := 1.0
@@ -48,7 +51,7 @@ var _marks_by_action: Dictionary[StringName, PackedFloat32Array] = {}
 func _ready() -> void:
     _walk_marks = _marks($Walk.sprite_frames, &"walk", 0, 2.0)
     _run_marks = _marks($Run.sprite_frames, &"run", 2, 2.0)
-    for sprite: AnimatedSprite2D in [$Pose, $Turn, $Air, $Landing, $Pace]:
+    for sprite: AnimatedSprite2D in [$Idle, $Pose, $Turn, $Air, $Landing, $Pace]:
         var bank := sprite.sprite_frames
         for action in bank.get_animation_names():
             _marks_by_action[action] = _marks(bank, action, 0, 1.0)
@@ -76,6 +79,7 @@ func _frame_at(marks: PackedFloat32Array, progress: float) -> int:
 
 
 func reset_motion() -> void:
+    _idle_at = 0.0
     _turn_elapsed = -1.0
     if _actor.clip != $Idle:
         _actor._play($Idle, &"idle")
@@ -108,7 +112,8 @@ func _contact(x: float) -> void:
 func _sample(sprite: AnimatedSprite2D, action: StringName, progress: float) -> void:
     _actor._play(sprite, action)
     sprite.pause()
-    sprite.frame = _frame_at(_marks_by_action[action], progress)
+    var marks: PackedFloat32Array = _marks_by_action[action]
+    sprite.frame = Film.sample(action, _frame_at(marks, progress), marks.size(), _stage)
 
 
 # 에디터의 SpriteFrames 속도가 전체 시간을, 각 프레임 길이가 표시 비율을 정한다.
@@ -157,7 +162,7 @@ func _stride(dt: float, dx: float, running: bool, heading: float, landed: bool) 
         var gait: AnimatedSprite2D = $Run if running else $Walk
         _actor._play(gait, &"run" if running else &"walk")
         gait.pause()
-        gait.frame = frame
+        gait.frame = Film.sample(gait.animation, frame, marks.size(), _stage)
     if planted:
         var sole := _sole(frame, running)
         if landed:
@@ -231,7 +236,8 @@ func _turn(dt: float, heading: float) -> bool:
         _turn_elapsed = -1.0
         return false
     var progress := (_turn_elapsed + dt * 0.5) / turn_time
-    $Turn.frame = _frame_at(_marks_by_action[_previous], progress)
+    var marks: PackedFloat32Array = _marks_by_action[_previous]
+    $Turn.frame = Film.sample(_previous, _frame_at(marks, progress), marks.size(), _stage)
     _turn_elapsed += dt
     return true
 
@@ -278,6 +284,7 @@ func present(dt: float, dx: float, grounded: bool, vertical_speed: float, runnin
         $Idle.pause()
         $Idle.frame = 0
         return
+    _stage = _actor.film_stage()
     var heading := signf(transform.x.x)
     var moving := false
     var landed := grounded and _air_speed > 250.0
@@ -311,6 +318,11 @@ func present(dt: float, dx: float, grounded: bool, vertical_speed: float, runnin
 
     var sprite: AnimatedSprite2D = _actor.clip
     var action := sprite.animation
+    if action == &"idle" and _stage < 4:
+        if _previous != action:
+            _idle_at = 0.0
+        _idle_at = fposmod(_idle_at + dt, _times[&"idle"])
+        _sample($Idle, &"idle", _idle_at / _times[&"idle"])
     if action != _previous or heading != _direction:
         _transition(action, heading, grounded)
     _moving = moving

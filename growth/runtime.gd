@@ -257,11 +257,38 @@ func _finish(kind: String, won: bool, errors: int) -> void:
         game.hud.hint("도전 종료    ·    재도전 가능")
 
 
-func _pay(kind: String, errors := 0, special := false) -> void:
-    var message: String = state.reward(kind,errors,special,1 if zone == -1 else game.record.level)
+func _pay(kind: String, errors := 0, special := false, rescue := false) -> void:
+    var previous: int = state.current_chain()
+    var precise: bool = kind == "patrol" and game.hero.precision_pickup()
+    var chapter: int = 1 if zone == -1 else game.record.level
+    var message: String = state.reward(kind, errors, special, chapter, precise, rescue)
+    if previous < 3 and state.current_chain() == 3 and state.resonance() >= 2:
+        if _reopen_rift():
+            message += "   ·   균열 재생"
     $Visuals.reward()
     game.hud.hint(message,2.4)
     _update()
+
+
+# 3단에 처음 닿은 순간만 가장 먼 소진 지점을 되살린다.
+# 발밑 자동 흡입, 비상 균열, 이동하지 않는 반복 수입은 제외한다.
+func _reopen_rift() -> bool:
+    var used := int(area.mask) & _regular_mask()
+    var best := -1
+    var distance := 170.0
+    for i in 4:
+        if not used & (1 << i):
+            continue
+        var gap: float = game.hero.position.distance_to(routes.get_child(i).position)
+        if gap > distance:
+            best = i
+            distance = gap
+    if best < 0:
+        return false
+    area.mask = int(area.mask) & ~(1 << best)
+    area.delay = 0.0
+    area.away = false
+    return true
 
 
 func _regular_mask() -> int:
@@ -317,7 +344,9 @@ func _story_priority() -> bool:
 func nearest() -> int:
     if not $Rifts.visible:
         return -1
-    var radius := 107 if state.rank() >= 5 else 82
+    var radius := 107.0 if state.rank() >= 5 else 82.0
+    if state.has("ANI_01"):
+        radius *= state.CATALOG.motion_reach
     for i in 5:
         var site := $Rifts.get_child(i)
         if site.visible and site.position.distance_to(game.hero.position - Vector2(0,84)) < radius:
@@ -340,7 +369,7 @@ func collect(i: int) -> void:
         if (int(area.mask) & _regular_mask()) == _regular_mask():
             area.delay = 45.0
             area.away = false
-    _pay("patrol",0,(int(area.gold) & (1 << i)) != 0 and state.linked("GFX"))
+    _pay("patrol", 0, (int(area.gold) & (1 << i)) != 0 and state.linked("GFX"), i == 4)
 
 
 func _at_box() -> bool:
@@ -355,6 +384,8 @@ func _deliver() -> void:
         _mail = 25.0
         _elapsed = 0.0
         _rank_time = 15.0 + 3*int(state.has("MOV_AGILE")) + 3*int(state.linked("MOV"))
+        if state.has("ANI_02"):
+            _rank_time += state.CATALOG.motion_mail_seconds
         game.travel(0)
         game._field()
         game.hero.position.x = 600

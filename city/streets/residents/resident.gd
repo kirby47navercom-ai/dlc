@@ -6,6 +6,7 @@ extends Sprite2D
 @export_range(0, 3, 0.05, "suffix:s") var idle_delay := 0.0
 @export_range(1, 6, 0.1) var release_speed := 3.0
 
+const Film = preload("res://growth/film/frames.tres")
 var _action := &"idle"
 var _frame := 0
 var _elapsed := 0.0
@@ -22,7 +23,7 @@ func freeze_pose() -> void:
     texture = poses.get_frame_texture(_action, 0)
 
 
-func play_resident(delta: float, speaking: bool, new_line: bool) -> void:
+func play_resident(delta: float, speaking: bool, new_line: bool, limited := false) -> void:
     if speaking and new_line and _action != &"talk":
         _action = &"talk"
         _frame = 0
@@ -38,4 +39,8 @@ func play_resident(delta: float, speaking: bool, new_line: bool) -> void:
         if _frame == poses.get_frame_count(_action):
             _frame = 0
             _action = &"idle"
-    texture = poses.get_frame_texture(_action, _frame)
+    var cell := _frame
+    if limited:
+        var size := poses.get_frame_count(_action)
+        cell = Film.pose_index(_frame, size, Film.expressions) if _action == &"talk" else Film.loop_index(_frame, size, Film.expressions)
+    texture = poses.get_frame_texture(_action, cell)

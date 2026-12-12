@@ -60,15 +60,17 @@ func _check_drawing(item: Resource) -> void:
         _check(node.get_node("Pointer").visible, "Marked part " + item.id)
         _click("Invest/List/" + node.name)
         _check(focus == item.id, "Mouse selects " + item.id)
-        var connected := false
+        var expected := []
+        for prerequisite in [item.need, item.also_need]:
+            if prerequisite.begins_with(branch + "_"):
+                expected.append(state.entry(prerequisite).title)
         for wire in sheet.get_children():
             if wire is Line2D and wire.get_meta("destination") == node.get_index():
                 var source: Button = stations[wire.get_meta("source")]
-                _check(not item.need.is_empty(), "Unexpected wire " + item.id)
-                if not item.need.is_empty():
-                    _check(source.get_node("Name").text == state.entry(item.need).title, "Prerequisite " + item.id)
-                connected = true
-        _check(connected == item.need.begins_with(branch + "_"), "Connection " + item.id)
+                var parent: String = source.get_node("Name").text
+                _check(parent in expected, "Unexpected wire " + item.id + " from " + parent)
+                expected.erase(parent)
+        _check(expected.is_empty(), "Missing connection " + item.id)
     _check(selected, "Missing part " + item.id)
 
 
@@ -201,6 +203,11 @@ func _exercise() -> void:
     await create_timer(0.55).timeout
     _check(shop.get_node("Desk").modulate.a >= 0.98, "Desk restored")
     await _capture("patched")
+    _press(KEY_A)
+    _check(focus == "ANI_01" and shop.get_node("Desk/Invest/Choice/Film").visible, "Film tab before tuning")
+    await _capture("film_early")
+    _press(KEY_D)
+    _check(focus == "MOV_BASE" and not shop.get_node("Desk/Invest/Choice/Film").visible, "Wrap to controls")
     await create_timer(1.42).timeout
     _check(not shop.get_node("Banner").visible, "Banner closed")
     _press(KEY_E)
@@ -229,11 +236,11 @@ func _exercise() -> void:
                 shop.open(state, item.id)
                 _check(focus == item.id, "Selection " + item.id)
                 _check_drawing(item)
-                if item.id in ["MOV_FLOW", "SYS_INTER", "ECO_CALL"]:
+                if item.id in ["MOV_FLOW", "SYS_INTER", "ECO_CALL", "ANI_02", "ANI_04", "ANI_06"]:
                     await _capture(item.id.to_lower())
                 _check(shop.get_node("Desk/Invest/Choice/Effect").get_line_count() <= 3, "Long preview " + item.id)
                 _press(KEY_E)
-    _check(state.count_branch("") == 27, "All 27 options")
+    _check(state.count_branch("") == 33, "All 33 options")
     shop.open(state, "OC_WORLD")
     _check(focus == "OC_WORLD", "Tuning")
     shop.open(state, "OC_AUTO")
@@ -273,7 +280,7 @@ func _exercise() -> void:
     shop.open(state, "ACH_100", true)
     await _capture("badge")
     _press(KEY_UP)
-    _check(shop.get_node("Desk/Badges/List/Medal7").button_pressed, "Move by four columns")
+    _check(shop.get_node("Desk/Badges/List/Medal6").button_pressed, "Move by five columns")
     _press(KEY_DOWN)
     _press(KEY_DOWN)
     _check(shop.get_node("Desk/Badges/Options/Skip").button_pressed, "Move to settings")
@@ -282,5 +289,5 @@ func _exercise() -> void:
     _press(KEY_B)
     _check(not shop.visible and closing == 3, "Read-only badges")
     if not errors:
-        print("PASS Workshop: motion gates, instant input, rapid switches, 27 upgrades, 12 rewards, tuning, settings")
+        print("PASS Workshop: motion gates, instant input, rapid switches, 33 upgrades, 15 rewards, tuning, settings")
     quit(errors)

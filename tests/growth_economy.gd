@@ -6,8 +6,8 @@ const Growth := preload("res://growth/state.gd")
 const City := preload("res://city/record.gd")
 const XP := [0, 30, 80, 130, 220, 330, 450, 570, 700, 840, 1020, 1240, 1500, 1800, 2150]
 const PIXELS := [11, 9, 7, 5, 4, 3, 2, 1]
-const TOTALS := {"MOV": 27, "SYS": 36, "UI": 17, "GFX": 33, "ECO": 21}
-const SYNERGIES := {"MOV": 3, "SYS": 3, "UI": 3, "GFX": 4, "ECO": 2}
+const TOTALS := {"MOV": 27, "SYS": 36, "UI": 17, "GFX": 33, "ECO": 21, "ANI": 28}
+const SYNERGIES := {"MOV": 3, "SYS": 3, "UI": 3, "GFX": 4, "ECO": 2, "ANI": 3}
 var failures := 0
 
 
@@ -19,7 +19,7 @@ func check(ok: bool, description: String) -> void:
 
 func catalog() -> void:
     var state := Growth.new()
-    check(state.upgrades.size() == 27 and state.badges.size() == 12, "27 upgrades and 12 badges")
+    check(state.upgrades.size() == 33 and state.badges.size() == 15, "33 upgrades and 15 badges")
     var totals := {}
     var seen := {}
     var cost := 0
@@ -35,13 +35,13 @@ func catalog() -> void:
         if entry.mandatory:
             mandatory += 1
             price += entry.cost
-    check(totals == TOTALS and cost == 134, "branch totals")
+    check(totals == TOTALS and cost == 162, "branch totals")
     check(mandatory == 11 and price == 57, "mandatory path")
     for item in state.badges:
         state.badge(item.id)
         state.badge(item.id)
         check(state.has(item.id) and not item.effect.is_empty(), "permanent benefit " + item.id)
-    check(state.stamps == 24 and state.xp == 180, "each achievement pays once")
+    check(state.stamps == 30 and state.xp == 225, "each achievement pays once")
     check(Array(state.levels) == XP and state.CATALOG.level_effects.size() == XP.size(), "XP table and previews")
     for i in XP.size():
         state.xp = XP[i] - 1
@@ -71,7 +71,7 @@ func choices() -> void:
     state.reward("patrol")
     check(state.purchase("MOV_BASE") and state.stamps == 1, "recover mobility through patrol")
     state = Growth.new()
-    state.earn(134, 1020)
+    state.earn(162, 1020)
     check(state.pixels() == 11, "initial pixels")
     for i in range(1, 8):
         check(state.purchase("GFX_%02d" % i) and state.pixels() == PIXELS[i], "graphics step %d" % i)
@@ -110,15 +110,19 @@ func direct_path() -> void:
     check(state.stamps == 52 and state.xp == 1010 and city.count_rare() == 15, "17 stamps and 160 XP from collectibles")
     state.badge("ACH_ZERO")
     check(state.rank() == 11 and not state.has("ACH_100"), "late upgrades unlocked")
-    for i in 6:
+    for i in 3:
+        check(state.pending_case() == i and state.case_ready(i), "optional investigation %d" % i)
+        check(not state.claim_case(i).is_empty() and state.claim_case(i).is_empty(), "unique case prize %d" % i)
+    check(state.stamps == 84 and state.xp == 1280 and state.pending_case() == -1, "three cases with badges")
+    for i in 5:
         state.reward("patrol")
     for entry in state.upgrades:
         if not state.has(entry.id):
             check(state.purchase(entry.id), "full restoration " + entry.id)
         var branch: String = entry.id.get_slice("_", 0)
         check(state.linked(branch) == (state.count_branch(branch) >= SYNERGIES[branch]), "synergy " + branch)
-    check(state.has("ACH_100") and state.stamps == 113 + 24 - 134, "all fixed stamps and 6 patrols")
-    check(state.xp == 1040 + 90, "all fixed XP and 6 patrols")
+    check(state.has("ACH_100") and state.stamps == 143 + 20 + 4 - 162, "all fixed stamps and 5 patrols")
+    check(state.xp == 1295 + 90, "all fixed XP and 5 patrols")
     state.settings.pixel = 9
     check(state.pixels() == 9, "postgame pixel override")
     city.free()
@@ -217,5 +221,5 @@ func _initialize() -> void:
     direct_path()
     activities()
     persistence()
-    print("Growth economy: 27 upgrades, 12 badges, 15 levels, %d failures" % failures)
+    print("Growth economy: 33 upgrades, 15 badges, 15 levels, %d failures" % failures)
     quit(1 if failures else 0)

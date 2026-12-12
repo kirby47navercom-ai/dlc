@@ -56,7 +56,13 @@ func collect() -> void:
     runs.shards = int(runs.get("shards",0)) + 1
     runs.shard_walk = 0.0
     runs.shard_cd = Rules.shard_seconds if runs.shards < Rules.shard_limit else Rules.shard_late_seconds
-    _grant("미세 파편", Rules.shard_reward)
+    var amount: Vector2i = Rules.shard_reward
+    if state.has("ANI_01"):
+        amount.y += Rules.motion_shard_xp
+    var precise: bool = game.hero.precision_pickup()
+    if precise:
+        amount.y = roundi(amount.y * (1.0 + Rules.precision_gain))
+    _grant("정밀 회수  ·  미세 파편" if precise else "미세 파편", amount)
 
 
 func _shard_tick(distance: float) -> void:
@@ -98,15 +104,16 @@ func field_tick(delta: float) -> void:
     if moved == 0:
         return
     var runs: Dictionary = state.runs
-    runs.sweep_walk = minf(Rules.sweep_walk, runs.get("sweep_walk",0.0) + moved)
-    if runs.sweep_walk < Rules.sweep_walk or runs.get("sweep_cd",0.0) > 0 or catch_left > 0:
+    var distance: float = state.sweep_distance()
+    runs.sweep_walk = minf(distance, runs.get("sweep_walk",0.0) + moved)
+    if runs.sweep_walk < distance or runs.get("sweep_cd",0.0) > 0 or catch_left > 0:
         return
     var origin := _source(Rules.sweep_radius[tier-1])
     if origin.is_empty():
         return
-    runs.sweep_cd = float(Rules.sweep_seconds[tier-1])
+    runs.sweep_cd = state.sweep_time(tier)
     runs.sweep_walk = 0.0
-    catch_left = Rules.high_five_seconds
+    catch_left = state.catch_seconds()
     _bonus = state.sweep_yield(tier)
     _grant(origin + "   ·   부엉이 급송", _bonus)
 

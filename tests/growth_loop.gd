@@ -152,6 +152,7 @@ func repeated_reports() -> void:
     await go(city.growth.routes.get_child(0).position.x, false)
     await tap()
     check(city.state.current_chain() == 1, "patrol starts chain")
+    check(city.state.runs.seals == 1, "first commission stamp")
     await go(city.points.get_node("NPC").position.x - 75, false)
     var recent: Array[int] = []
     var before: int = city.state.stamps
@@ -189,8 +190,9 @@ func repeated_reports() -> void:
         check(city.state.runs.mistakes == 0 and city.state.runs.reports_1 == i + 1, "report count")
         match i:
             0:
-                check(city.state.stamps == before + 4 and city.state.xp == prior_xp + 38,
-                        "protected report, 25 percent chain")
+                check(city.state.stamps == before + 4 + 2 and city.state.xp == prior_xp + 38 + 25,
+                        "protected report, 25 percent chain and commission")
+                check(city.state.runs.seals == 0 and city.state.runs.commission == 1 and city.state.runs.commission_cd > 0, "commission once after reload")
             1:
                 check(city.state.stamps == prior_stamps + 2 and city.state.current_chain() == 1,
                         "second error penalty, same-kind reset")

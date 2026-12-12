@@ -2,13 +2,15 @@ extends RefCounted
 ## 사건 진행과 독립된 게임 복원 기록. XP는 소모되지 않고 우표만 소비한다.
 const CATALOG = preload("res://growth/catalog.tres")
 const STORY_BADGES = ["ACH_CASE1","ACH_TRAIN","ACH_FORGE","ACH_GLASS","ACH_PRESS","ACH_DEEP","ACH_FINAL"]
-const SYNERGY = {"MOV":3, "SYS":3, "UI":3, "GFX":4, "ECO":2}
+const SYNERGY = {"MOV":3, "SYS":3, "UI":3, "GFX":4, "ECO":2, "ANI":3}
+const JOBS := {"patrol":"균열", "mail":"배달", "inspect":"제보", "overclock":"역전"}
 const TIPS = {
     "MOV":"대시·와이어로 균열 수거, 특급 배달 S 기준 +3초",
     "SYS":"제보 오답 한 개 제거, 역전 판정 폭 +15%",
     "UI":"부엉이가 가장 가까운 현장 활동 방향을 알려줘요.",
     "GFX":"황금 균열 확률 25% · 우표 두 배",
     "ECO":"주변 균열 자동 흡입 · 연계 90초에서 130초로 연장",
+    "ANI":"주홍 균열에서 필름 분석과 검열 지연 해금",
 }
 var upgrades: Array[Resource] = CATALOG.upgrades
 var badges: Array[Resource] = CATALOG.badges
@@ -25,6 +27,7 @@ var tuning_levels := {}
 var runs := {}
 var archive := {}
 var can_fix_owl := false
+var prior_film := false
 var rare := 0
 var last_badge := ""
 var _data := {}
@@ -72,6 +75,136 @@ func linked(branch: String) -> bool:
     return count_branch(branch) >= SYNERGY[branch]
 
 
+# -1은 압수 직후의 정지 그림. 원본을 갖고 있던 구버전 저장에는 그 그림을 다시 팔지 않는다.
+func motion_stage() -> int:
+    if not has("MOV_BASE"):
+        return -1
+    if prior_film or has("ANI_05"):
+        return 4
+    if has("ANI_03"):
+        return 3
+    if has("ANI_02"):
+        return 2
+    return int(has("ANI_01"))
+
+
+func people_restored() -> bool:
+    return prior_film or has("ANI_04")
+
+
+func owl_moving() -> bool:
+    return has("ANI_01") or (prior_film and has("GFX_03"))
+
+
+func sweep_distance() -> float:
+    return CATALOG.motion_sweep_walk if has("ANI_05") else CATALOG.sweep_walk
+
+
+func catch_seconds() -> float:
+    return CATALOG.motion_catch_seconds if has("ANI_05") else CATALOG.high_five_seconds
+
+
+func sweep_time(tier: int) -> float:
+    var base := float(CATALOG.sweep_seconds[tier - 1])
+    return base * CATALOG.linked_cooldown if resonance() >= 2 else base
+
+
+func invested() -> Dictionary:
+    var result := {}
+    for code in SYNERGY:
+        result[code] = 0
+    for item in upgrades:
+        if has(item.id):
+            result[item.id.get_slice("_", 0)] += item.cost
+    return result
+
+
+func resonance() -> int:
+    var threes := 0
+    var fours := 0
+    var complete := true
+    var counts := {}
+    for item in upgrades:
+        if not has(item.id):
+            complete = false
+            continue
+        var branch: String = item.id.get_slice("_", 0)
+        counts[branch] = counts.get(branch, 0) + 1
+        threes += int(counts[branch] == 3)
+        fours += int(counts[branch] == 4)
+    return 3 if complete else (2 if fours >= 5 else int(threes >= 3))
+
+
+func pending_case() -> int:
+    for index in CATALOG.breach_level.size():
+        if not has("ACH_COUNTER%d" % (index + 1)):
+            return index
+    return -1
+
+
+func case_ready(index: int) -> bool:
+    if index < 0 or index != pending_case() or not has("ACH_CASE1"):
+        return false
+    if has("ACH_FINAL") and not has("SYS_OWL"):
+        return false
+    return rank() >= CATALOG.breach_level[index] or count_branch("") >= CATALOG.breach_count[index]
+
+
+func claim_case(index: int) -> String:
+    if not case_ready(index):
+        return ""
+    var before := [stamps, xp, rank()]
+    var prize: Vector2i = CATALOG.breach_reward[index]
+    earn(prize.x + int(has("ANI_06")), prize.y)
+    badge("ACH_COUNTER%d" % (index + 1))
+    return bonus_notice(before[0], before[1], before[2])
+
+
+# 한 장의 의뢰에 서로 다른 도장 두 개. 냉각은 필드에서만 흐른다.
+func commission() -> PackedStringArray:
+    if not has("ACH_CASE1") or not has("SYS_INTER"):
+        return PackedStringArray()
+    var pairs := CATALOG.commission_pairs
+    var turn := int(runs.get("commission", 0)) % pairs.size()
+    return pairs[turn].split("|")
+
+
+func commission_line() -> String:
+    var pair := commission()
+    if pair.is_empty():
+        return ""
+    var wait := ceili(runs.get("commission_cd", 0))
+    if wait > 0:
+        return "다음 의뢰까지 %d초" % wait
+    var tasks := PackedStringArray()
+    for i in pair.size():
+        tasks.append(("완료 " if int(runs.get("seals", 0)) & (1 << i) else "") + JOBS[pair[i]])
+    var bonus: Vector2i = CATALOG.commission_reward
+    return "%s    ·    우표 %d장과 %d XP" % [" + ".join(tasks), bonus.x, bonus.y]
+
+
+func _stamp_job(kind: String) -> String:
+    if runs.get("commission_cd", 0) > 0:
+        return ""
+    var pair := commission()
+    var index := pair.find(kind)
+    if index == -1:
+        return ""
+    var prior := int(runs.get("seals", 0))
+    runs.seals = prior | (1 << index)
+    if prior == runs.seals:
+        return ""
+    if runs.seals != 3:
+        return "의뢰 1/2  다음은 " + JOBS[pair[1-index]]
+    runs.seals = 0
+    var limit := CATALOG.commission_pairs.size() if has("SYS_OWL") else 3
+    runs.commission = (int(runs.get("commission", 0)) + 1) % limit
+    runs.commission_cd = CATALOG.commission_seconds
+    var bonus: Vector2i = CATALOG.commission_reward
+    earn(bonus.x, bonus.y)
+    return "의뢰 완료"
+
+
 func pixels() -> int:
     if has("ACH_100") and settings.pixel > 0:
         return settings.pixel
@@ -112,6 +245,8 @@ func reason(id: String) -> String:
         return "레벨 %d까지 경험치 %d 필요" % [item.level, levels[item.level-1] - xp]
     if item.need and not has(item.need):
         return "먼저 복원할 기능   " + entry(item.need).title
+    if item.also_need and not has(item.also_need):
+        return "먼저 복원할 기능   " + entry(item.also_need).title
     if id == "SYS_OWL" and not can_fix_owl:
         return "의회 사건을 해결하고 우체국 검수 작업대에서 수리해요."
     if stamps < item.cost:
@@ -131,10 +266,12 @@ func purchase(id: String) -> bool:
             tuning_levels[id] = tune(id) + 1
             item.cost = 5 + 3 * tune(id)
             if id == "OC_AUTO":
-                var delay: int = CATALOG.sweep_seconds[tune(id)-1]
+                var delay := sweep_time(tune(id))
                 runs.sweep_cd = minf(runs.get("sweep_cd", delay), delay)
     else:
         owned[id] = true
+        if tune("OC_AUTO") and runs.has("sweep_cd"):
+            runs.sweep_cd = minf(runs.sweep_cd, sweep_time(tune("OC_AUTO")))
         completion()
     return true
 
@@ -194,7 +331,7 @@ func current_chain() -> int:
     return int(runs.get("chain",0)) if runs.get("chain_time",0) > 0 else 0
 
 
-func reward(kind: String, errors := 0, special := false, chapter := 1) -> String:
+func reward(kind: String, errors := 0, special := false, chapter := 1, precise := false, emergency := false) -> String:
     var before := [stamps, xp, rank()]
     var n := current_chain()
     if runs.get("last_kind") == kind:
@@ -205,12 +342,16 @@ func reward(kind: String, errors := 0, special := false, chapter := 1) -> String
     runs.last_kind = kind
     var money := int(rank() >= 7) + int(rank() >= 11)
     var points := 0
+    var red := false
     match kind:
         "patrol":
             money += 2
             if special:
                 money *= 2
             points = 15
+            if not emergency and has("ACH_COUNTER1"):
+                runs.red = (int(runs.get("red", 0)) + 1) % CATALOG.red_interval
+                red = runs.red == 0
         "mail":
             money += 3 + int(special) + int(has("ECO_CALL"))
             points = 35 if special else 25
@@ -220,7 +361,7 @@ func reward(kind: String, errors := 0, special := false, chapter := 1) -> String
             var key := "reports_" + str(chapter)
             var done := int(runs.get(key, 0))
             var penalty := int(errors > int(has("ACH_PRESS")))
-            money += (3 if done < 5 else 1) + int(has("ECO_TOWN")) + int(has("ACH_ZERO")) - penalty
+            money += (3 if done < 5 else 1) + int(has("ECO_TOWN")) + int(has("ACH_ZERO")) + int(has("ANI_04")) - penalty
             points = 30 if done < 5 else 15
             runs[key] = done + 1
             if errors == 0:
@@ -233,15 +374,29 @@ func reward(kind: String, errors := 0, special := false, chapter := 1) -> String
             runs.oc_cd = 90.0
             runs.stage = mini(5, int(runs.get("stage", 1)) + 1)
     var multiplier := (1 + (n-1) * 0.25) * (1 + tune("OC_YIELD") * 0.1)
-    earn(roundi(money * multiplier), roundi(points * multiplier))
+    var experience := multiplier
+    if has("ACH_COUNTER2"):
+        experience *= 1.0 + CATALOG.report_xp_boost
+    if precise and kind == "patrol" and has("ANI_03"):
+        experience *= 1.0 + CATALOG.precision_gain
+    var extra := int(has("ANI_06")) + (CATALOG.red_stamps if red else 0)
+    earn(roundi(money * multiplier) + extra, roundi(points * experience))
+    var job := _stamp_job(kind)
     var label := {"patrol":"황금 균열" if special else "균열 회수", "mail":"배달 S" if special else "배달 완료",
         "inspect":"제보 반박", "overclock":"역전 성공"}
     var combo := "   연계 %d단 +%d%%" % [n, (n-1)*25] if n > 1 else ""
-    return label[kind] + combo + "     " + bonus_notice(before[0],before[1],before[2])
+    if red:
+        label.patrol = "주홍 파편 +%d" % CATALOG.red_stamps
+    if precise and kind == "patrol" and has("ANI_03"):
+        label.patrol += "  정밀 회수"
+    var first: String = label[kind] + combo
+    if not job.is_empty():
+        first += "   ·   " + job
+    return first + "     " + bonus_notice(before[0],before[1],before[2])
 
 
 func tick(delta: float) -> void:
-    for timer in ["mail_cd","oc_cd","chain_time","train_cd","shard_cd","sweep_cd"]:
+    for timer in ["mail_cd","oc_cd","chain_time","train_cd","shard_cd","sweep_cd","commission_cd"]:
         if runs.get(timer,0) > 0:
             runs[timer] = maxf(0.0, runs[timer] - delta)
     for area: Dictionary in archive.values():
@@ -250,6 +405,8 @@ func tick(delta: float) -> void:
 
 
 func unlock_old(ids: Array) -> void:
+    if "MOV_BASE" in ids:
+        prior_film = true
     for id in ids:
         owned[id] = true
 
@@ -293,7 +450,7 @@ func _migrate_balance(total: int, spent: int) -> void:
 
 func snapshot() -> Dictionary:
     return {"xp":xp,"stamps":stamps,"owned":owned.keys(),"runs":runs,"archive":archive,
-        "settings":settings,"tuning":tuning_levels,"fame":fame}
+        "settings":settings,"tuning":tuning_levels,"fame":fame,"prior_film":prior_film}
 
 
 func restore(data: Variant) -> bool:
@@ -305,6 +462,8 @@ func restore(data: Variant) -> bool:
     for key in ["settings","tuning","archive","runs"]:
         if not data.get(key) is Dictionary:
             return false
+    if data.has("prior_film") and not data.prior_film is bool:
+        return false
     if not data.get("owned") is Array:
         return false
     for id in data.owned:
@@ -326,8 +485,17 @@ func restore(data: Variant) -> bool:
     for key in data.runs:
         var value = data.runs[key]
         match key:
-            "mail_cd", "train_cd", "oc_cd", "chain_time", "sweep_cd", "shard_cd", "shard_walk", "sweep_walk", "offer_x":
+            "mail_cd", "train_cd", "oc_cd", "chain_time", "sweep_cd", "shard_cd", "shard_walk", "sweep_walk", "offer_x", "commission_cd":
                 if typeof(value) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(value) or value < 0:
+                    return false
+            "commission":
+                if not _integer(value) or value >= CATALOG.commission_pairs.size():
+                    return false
+            "seals":
+                if not _integer(value) or value > 2:
+                    return false
+            "red":
+                if not _integer(value) or value >= CATALOG.red_interval:
                     return false
             "shard_site":
                 if not _integer(value) or value > 2:
@@ -358,7 +526,9 @@ func restore(data: Variant) -> bool:
     stamps = int(data.stamps)
     fame = int(data.fame)
     owned.clear()
-    unlock_old(data.owned)
+    for id in data.owned:
+        owned[id] = true
+    prior_film = data.get("prior_film", has("MOV_BASE"))
     runs = data.runs.duplicate(true)
     archive = data.archive.duplicate(true)
     settings = data.settings.duplicate(true)

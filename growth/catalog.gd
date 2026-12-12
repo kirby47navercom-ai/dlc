@@ -27,3 +27,27 @@ const METRE := 40.0
 @export var sweep_walk := 600.0
 @export var high_five_seconds := 2.5
 @export var chain_extension := 20.0
+
+@export_group("동작과 연계")
+@export var motion_reach := 1.3
+@export var motion_shard_xp := 2
+@export var motion_mail_seconds := 2.0
+@export var motion_sweep_walk := 480.0
+@export var motion_catch_seconds := 3.5
+@export var landing_window := 0.32
+@export var apex_window_speed := 210.0
+@export var precision_gain := 0.25
+@export var linked_cooldown := 0.7
+
+@export_group("검열 역습 · 복원 수 또는 레벨")
+@export var breach_count: PackedInt32Array
+@export var breach_level: PackedInt32Array
+@export var breach_reward: Array[Vector2i]
+@export_range(1, 12) var red_interval := 5
+@export_range(1, 10) var red_stamps := 4
+@export var report_xp_boost := 0.2
+
+@export_group("현장 의뢰")
+@export var commission_reward := Vector2i(2, 25)
+@export var commission_seconds := 60.0
+@export var commission_pairs: PackedStringArray

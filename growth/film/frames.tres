@@ -1,0 +1,16 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://growth/film/frame_table.gd" id="1_frames"]
+
+[resource]
+script = ExtResource("1_frames")
+walk = PackedInt32Array(2, 8, 16, 16, 0)
+run = PackedInt32Array(2, 2, 10, 10, 0)
+idle = PackedInt32Array(1, 6, 12, 12, 0)
+change = PackedInt32Array(2, 2, 0, 0, 0)
+airborne = PackedInt32Array(2, 2, 2, 0, 0)
+observe = PackedInt32Array(2, 2, 2, 0, 0)
+wings = PackedInt32Array(1, 12, 16, 20, 0)
+gesture = PackedInt32Array(1, 4, 8, 10, 0)
+crowd_steps = 4
+expressions = 4

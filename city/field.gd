@@ -96,7 +96,7 @@ func _bind_residents(npc: Node2D) -> void:
     owl.reset_flight()
 
 
-func _residents_tick(delta: float, moving: bool) -> void:
+func _residents_tick(delta: float, moving: bool, limited := false) -> void:
     var speaker: String = hud.talk.get_node("Speaker").text if moving and mode == Mode.TALK else ""
     for i in _residents.size():
         var person := _residents[i]
@@ -117,7 +117,7 @@ func _residents_tick(delta: float, moving: bool) -> void:
         var turn := 1.0 - person.direction * person.direction
         var speaking := speaker == person.speaker
         var line: String = hud.talk.get_node("Body").text if speaking else ""
-        person.still.play_resident(delta, speaking, line != person.line)
+        person.still.play_resident(delta, speaking, line != person.line, limited)
         # 정지한 기본 그림에만 미세한 호흡과 첫 음절의 무게를 준다.
         # 고개를 끄덕이는 원화에는 별도로 키를 늘리거나 줄이지 않는다.
         var lift := 0.0
@@ -386,14 +386,15 @@ func _process(delta: float) -> void:
     var resting: bool = record.has("6:won") and record.level < 7
     var limits := Vector2(street.get_node("Street/West").position.x + 40,
             street.get_node("Street/East").position.x - 40)
-    var expressive: bool = state.has("GFX_03")
+    var expressive: bool = state.owl_moving()
     owl.follow(delta, hero, owl_distance, limits, expressive, hud.talk, resting)
     if $Cable.visible:
         var end: Vector2 = hero.position + Vector2(0,-103)
         var start: Vector2 = $Cable.get_point_position(0)
         var arc := (end-start).length()*0.12
         $Cable.points = PackedVector2Array([start, start.lerp(end,0.5)+Vector2(arc*sin(clock*19),arc),end])
-    _residents_tick(delta, expressive and hero.mobility)
+    var actors_moving: bool = state.has("GFX_03") or state.has("ANI_04")
+    _residents_tick(delta, actors_moving and hero.mobility, not state.people_restored())
     if mode != Mode.FIELD:
         return
     if thermal and not state.has("ACH_FORGE"):

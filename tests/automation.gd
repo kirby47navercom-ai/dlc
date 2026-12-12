@@ -144,11 +144,12 @@ func sweep() -> void:
     s.unlock_old(["ECO_CALL","GFX_03","GFX_04"])
     city.apply_growth()
     await tap(KEY_C)
-    for i in 6:
-        if field.shop._branch == 5:
+    var tuning_tab: int = field.shop.get_node("Desk/Invest/Branches/OC").get_index()
+    for i in field.shop.get_node("Desk/Invest/Branches").get_child_count():
+        if field.shop._branch == tuning_tab:
             break
         await tap(KEY_A)
-    check(field.shop._branch == 5, "tuning tab")
+    check(field.shop._branch == tuning_tab, "tuning tab")
     await frames(10)
     await snap("spring")
     check(field.shop.get_node("Desk/Invest/Choice/Effect").get_line_count() <= 3, "preview height")

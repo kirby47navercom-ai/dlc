@@ -17,6 +17,8 @@ extends Sprite2D
 @export_range(0.1, 0.5, 0.01, "suffix:s") var nod_time := 0.24
 @export_range(0, 7, 0.5, "suffix:°") var nod_degrees := 4.0
 
+const Film = preload("res://growth/film/frames.tres")
+var _stage := 4
 var _answer_pending := false
 var _motion := &"flight"
 var _cell := 0
@@ -41,13 +43,15 @@ func _start(action: StringName) -> void:
 
 
 func _present() -> void:
-    texture = drawings.get_frame_texture(_motion, _cell)
+    var action := &"owl_turn" if _motion == &"turn" else _motion
+    var frame: int = Film.sample(action, _cell, drawings.get_frame_count(_motion), _stage)
+    texture = drawings.get_frame_texture(_motion, frame)
     if not _lens:
         return
     # 정면을 지나거나 눈을 감는 동안 광점이 눈 밖으로 튀지 않게 한다.
     if _motion in [&"turn", &"answer"]:
         var end := drawings.get_frame_count(_motion) - 1
-        _lens.modulate.a = 1.0 - smoothstep(0.0, end * 0.2, mini(_cell, end - _cell))
+        _lens.modulate.a = 1.0 - smoothstep(0.0, end * 0.2, mini(frame, end - frame))
     else:
         _lens.modulate.a = 0.0 if _motion == &"rest" else 1.0
 
@@ -114,6 +118,10 @@ func _pursue(target: Vector2, delta: float) -> void:
 
 func follow(delta: float, hero, distance: Vector2, limits: Vector2, expressive: bool,
         talk: Control, sleeping := false) -> void:
+    var stage: int = hero.film_stage()
+    if _stage != stage:
+        _stage = stage
+        _present()
     var offset := Vector2(-distance.x, distance.y)
     if hero.mobility:
         offset.x *= hero.facing
@@ -149,7 +157,7 @@ func follow(delta: float, hero, distance: Vector2, limits: Vector2, expressive: 
         _answer_pending = speaking
     if sleeping or not expressive:
         _face(left)
-        _start(&"rest" if sleeping and expressive else &"flight")
+        _start(&"rest" if sleeping else &"flight")
     else:
         if _motion == &"rest":
             _start(&"flight")

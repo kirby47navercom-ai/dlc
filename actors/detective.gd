@@ -51,6 +51,7 @@ var _agile := false
 var _combo := false
 var _landing := 0.0
 var _still := false
+var _precision_left := 0.0
 
 
 func configure(model) -> void:
@@ -65,6 +66,21 @@ func configure(model) -> void:
     $DashSteam.visible = boost
 
 
+func film_stage() -> int:
+    return 4 if _model == null else _model.motion_stage()
+
+
+# 실제로 바닥을 떠났을 때만 정점 보너스가 열린다. 평지에 서 있거나 문을 통과할 때는 제외한다.
+func precision_pickup() -> bool:
+    if not _model or not _model.has("ANI_03"):
+        return false
+    var high: bool = not is_on_floor() and clip.animation == &"apex" and absf(velocity.y) <= _model.CATALOG.apex_window_speed
+    if _precision_left <= 0.0 and not high:
+        return false
+    _dash_wait = 0.0
+    return true
+
+
 func _clear_jump() -> void:
     _grace = 0.0
     _jump_buffer = 0.0
@@ -74,6 +90,7 @@ func _clear_jump() -> void:
 func arrive() -> void:
     _clear_jump()
     art.reset_motion()
+    _precision_left = 0.0
     _landing = 0.0
     _boost_time = 3.0 if _model and _model.has("ACH_CASE1") else 0.0
     _combo = false
@@ -88,6 +105,7 @@ func wire_release() -> void:
 func _physics_process(delta: float) -> void:
     if can_move:
         _boost_time = maxf(0.0, _boost_time - delta)
+    _precision_left = maxf(0.0, _precision_left - delta)
     _landing = maxf(0.0, _landing - delta)
     var can_step := can_move and _landing <= 0.0
     var direction := Input.get_axis(left_action, right_action) if can_step else 0.0
@@ -161,6 +179,8 @@ func _physics_process(delta: float) -> void:
     var landing_speed := velocity.y
     move_and_slide()
     $Wake.emitting = boost and _dash_time > 0
+    if not grounded and landing_speed > 250 and is_on_floor() and _model and _model.has("ANI_03"):
+        _precision_left = _model.CATALOG.landing_window
     if landing_speed > 1130 and is_on_floor() and _model and mobility and not _model.has("ACH_ROOF"):
         _landing = 0.10
     # 착지 때 무릎이 접히는 깊이는 원화에서 표현한다. 발을 중심으로 방향만 바꾼다.
@@ -174,7 +194,7 @@ func _physics_process(delta: float) -> void:
 
 func _play(next: AnimatedSprite2D, animation: StringName) -> void:
     if next == clip and clip.animation == animation:
-        if animation == &"idle" and not _still and not clip.is_playing():
+        if animation == &"idle" and not _still and not clip.is_playing() and film_stage() == 4:
             clip.play(animation)
         return
     clip.stop()

@@ -8,7 +8,7 @@ signal sound(id: StringName)
 signal settings_changed()
 signal preview(id: String)
 
-@export_group("조작, 시스템, 편의, 그래픽, 성장, 튜닝 순서")
+@export_group("조작, 시스템, 편의, 그래픽, 성장, 동작, 튜닝 순서")
 @export var places: Array[Texture2D]
 
 const CATALOG := preload("res://growth/catalog.tres")
@@ -18,7 +18,9 @@ const MINT := Color("c3d8e2")
 const GOLD := Color("ffe478")
 const CREAM := Color("fff5db")
 const VERMILION := Color("a4382c")
-const BADGE_COLUMNS := 4
+const BADGE_COLUMNS := 5
+const FILM_TAB := 5
+const TUNING_TAB := 6
 
 @onready var _tabs := $Desk/Invest/Branches.get_children()
 @onready var _layouts := $Desk/Invest/Layouts.get_children()
@@ -158,7 +160,7 @@ func handle_key(event: InputEventKey) -> void:
 func _move(dx: int, dy: int) -> void:
     if not _show_badges:
         if dx:
-            _pick_branch(posmod(_branch + dx, 6 if _tabs[5].visible else 5))
+            _pick_branch(posmod(_branch + dx, _tabs.size() if _tabs[TUNING_TAB].visible else TUNING_TAB))
         else:
             _pick_row(posmod(_row + dy, _groups[_branch].size()))
     elif _option >= 0:
@@ -210,7 +212,7 @@ func _buy() -> void:
         return
     $Motion.finish_entry()
     var id: String = _groups[_branch][_row].id
-    if (_branch != 5 and _state.has(id)) or not _state.reason(id).is_empty():
+    if (_branch != TUNING_TAB and _state.has(id)) or not _state.reason(id).is_empty():
         sound.emit(&"error")
         _invest()
         return
@@ -220,7 +222,7 @@ func _buy() -> void:
     _lever.tween_property(_handle, "rotation", 1.06, 0.085).from(0.0)
     _lever.tween_property(_handle, "rotation", 0.0, 0.35).set_ease(Tween.EASE_OUT)
     _pending = id
-    _pending_tune = _state.tune(id) if _branch == 5 else 0
+    _pending_tune = _state.tune(id) if _branch == TUNING_TAB else 0
     _pending_fame = _state.fame
     request_buy.emit(id)
 
@@ -277,14 +279,14 @@ func _select_tab(i: int) -> void:
 
 func _invest(feedback := "") -> void:
     var done := 0
-    var tuning := _branch == 5
-    var reached: bool = _state.tuning_open() and not _groups[5].is_empty()
-    _tabs[5].visible = reached
+    var tuning := _branch == TUNING_TAB
+    var reached: bool = _state.tuning_open() and not _groups[TUNING_TAB].is_empty()
+    _tabs[TUNING_TAB].visible = reached
     $Desk/Invest/TuningHint.visible = not reached
     if not reached:
         $Desk/Invest/TuningHint.text = "튜닝 개방\nLv. %d" % _state.entry("OC_AUTO").level
     $Desk/Invest/TuningTab.visible = not reached
-    for i in 5:
+    for i in TUNING_TAB:
         var count: int = _state.count_branch(str(_tabs[i].name))
         _select_tab(i)
         _tabs[i].get_node("Count").text = "%d / %d" % [count, _groups[i].size()]
@@ -294,8 +296,8 @@ func _invest(feedback := "") -> void:
     for part in _state.tuning:
         stages += _state.tune(part.id)
         capacity += _state.tune_cap(part.id)
-    _select_tab(5)
-    _tabs[5].get_node("Count").text = "%d / %d" % [stages,capacity]
+    _select_tab(TUNING_TAB)
+    _tabs[TUNING_TAB].get_node("Count").text = "%d / %d" % [stages,capacity]
     $Desk/Progress.text = "명성   %d" % _state.fame if tuning else "복원   %d / %d" % [done, _state.upgrades.size()]
     if tuning:
         $Desk/Invest/Synergy.text = "자율 회수 5단   ·   그 외 부품 Lv. 11 개방, 10단 이후 명성 획득"
@@ -374,15 +376,22 @@ func _invest(feedback := "") -> void:
             var radius: int = CATALOG.sweep_radius[tier - 1]
             var reach := "반경 %.1fm" % (radius / CATALOG.METRE) if radius > 0 else ("현재 구역" if radius == 0 else "방문한 모든 구역")
             var yield_amount: Vector2i = _state.sweep_yield(tier)
-            _choice.get_node("Effect").text = "%d단   %s   ·   %d초 · %dm 이동\n잔류 파편 회수   우표 +%d장   XP +%d\n%.1f초 안에 E   보상 두 배 · 연계 +%d초" % [
-                    tier, reach, CATALOG.sweep_seconds[tier-1], CATALOG.sweep_walk / CATALOG.METRE,
-                    yield_amount.x, yield_amount.y, CATALOG.high_five_seconds, CATALOG.chain_extension]
+            _choice.get_node("Effect").text = "%d단   %s   ·   %.1f초 · %dm 이동\n잔류 파편 회수   우표 +%d장   XP +%d\n%.1f초 안에 E   보상 두 배 · 연계 +%d초" % [
+                    tier, reach, _state.sweep_time(tier), _state.sweep_distance() / CATALOG.METRE,
+                    yield_amount.x, yield_amount.y, _state.catch_seconds(), CATALOG.chain_extension]
             if stage > 0:
                 var left := ceili(_state.runs.get("sweep_cd", 0))
-                var distance := ceili((CATALOG.sweep_walk - _state.runs.get("sweep_walk", 0)) / CATALOG.METRE)
+                var distance := ceili((_state.sweep_distance() - _state.runs.get("sweep_walk", 0)) / CATALOG.METRE)
                 need = "다음 회수까지   %d초   ·   %dm   ·   이동 중 회수" % [left, maxi(distance,0)]
             else:
                 need = "부엉이 자동 회수   ·   일반 균열 유지"
+    if _branch == FILM_TAB:
+        if owned:
+            need = choice.memo
+        elif choice.also_need and reason.is_empty():
+            need = "선행    거리의 몸짓과 탐정·부엉이 원화"
+        if _state.prior_film and not owned:
+            need = "이전 기록의 원화는 유지돼요. 기능 보너스를 복원해요."
     _choice.get_node("Need").text = need
     _choice.get_node("Status").text = feedback if not feedback.is_empty() else reason
     _choice.get_node("Restore").disabled = owned or not reason.is_empty()
@@ -416,18 +425,25 @@ func _complete(id: String) -> bool:
 
 
 func _preview(enabled: bool) -> void:
+    var animated := _branch == FILM_TAB
+    var strip := _choice.get_node("Film")
+    if animated:
+        strip.show_pair(_row, _state)
+    else:
+        strip.hide()
+        strip.set_process(false)
     var visual := _branch == 3
     var split := enabled and visual
     _choice.get_node("Scene").texture = places[_branch]
     var part: TextureRect = _rows[_row].get_node("Part")
     _choice.get_node("Portrait").texture = part.texture
-    var cover: bool = $Print.illustrated or split or (_branch == 2 and _state.has("UI_MAP"))
+    var cover: bool = animated or $Print.illustrated or split or (_branch == 2 and _state.has("UI_MAP"))
     _choice.get_node("Scene").visible = cover
     _choice.get_node("Draft").visible = not cover
     _choice.get_node("Branch").visible = not cover
     _choice.get_node("Branch").text = "%s    %02d / %02d" % [_tabs[_branch].get_node("Branch").text, _row + 1, _groups[_branch].size()]
     _choice.get_node("Portrait").material = part.material
-    _choice.get_node("Portrait").visible = not visual or not cover
+    _choice.get_node("Portrait").visible = not animated and (not visual or not cover)
     _choice.get_node("Divider").visible = split
     var current: int = _state.pixels() if visual else 1
     var target: int = CATALOG.pixels[_row + 1] if split else current
@@ -467,7 +483,9 @@ func _reset_world() -> void:
 
 func _show_world(title: String) -> void:
     _reset_world()
-    $Banner/Patch.text = ("튜닝 완료    " if _branch == 5 else "복원 완료    ") + title
+    $Banner/Patch.text = ("튜닝 완료    " if _branch == TUNING_TAB else "복원 완료    ") + title
+    if _branch == FILM_TAB:
+        $Banner/Patch.text = _state.entry(_pending).response
     $Banner.modulate.a = 1.0
     $Banner.show()
     _world = create_tween().set_trans(Tween.TRANS_SINE)

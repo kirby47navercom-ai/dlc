@@ -8,7 +8,7 @@ script = ExtResource("Entry")
 resource_name = "기본 기동 복원"
 id = "MOV_BASE"
 title = "기본 기동 복원"
-effect = "Shift로 달리고 Space로 점프해요. S로 몸을 낮춰 틈도 살펴볼 수 있어요."
+effect = "Shift 달리기, Space 점프, S 앉기. 두 장씩 움직여요. 중간 그림은 동작에서 복원해요."
 need = ""
 level = 2
 cost = 3
@@ -300,6 +300,79 @@ level = 11
 cost = 7
 mandatory = false
 
+[sub_resource type="Resource" id="ANI_01"]
+script = ExtResource("Entry")
+resource_name = "부드러운 걸음"
+id = "ANI_01"
+title = "부드러운 걸음"
+effect = "걷기 2→8장과 날갯짓 복원. 균열 수거 범위 +30%, 미세 파편 XP +2."
+need = "MOV_BASE"
+memo = "보폭 사이가 메워지니 발소리가 비로소 맞는다."
+response = "이제 네 발걸음이 뚝뚝 안 끊겨."
+level = 2
+cost = 3
+
+[sub_resource type="Resource" id="ANI_02"]
+script = ExtResource("Entry")
+resource_name = "질주와 방향 전환"
+id = "ANI_02"
+title = "질주와 방향 전환"
+effect = "걷기 16장, 질주 10장과 회전·가감속 복원. 특급 배달 S 기준이 2초 늘어요."
+need = "ANI_01"
+memo = "돌아서는 순간에도 시선이 흔들리지 않는다."
+response = "코트 자락이 바람에 따라 도네."
+level = 3
+cost = 4
+
+[sub_resource type="Resource" id="ANI_03"]
+script = ExtResource("Entry")
+resource_name = "도약과 착지 자세"
+id = "ANI_03"
+title = "도약과 착지 자세"
+effect = "점프와 착지, 조사와 앉기 복원. 정점이나 착지 직후 수거하면 XP +25%와 대시 재충전."
+need = "ANI_02"
+memo = "발끝이 땅에 닿는 짧은 틈까지 선명해졌다."
+response = "착지할 때 무릎 굽히는 게 보여."
+level = 4
+cost = 5
+
+[sub_resource type="Resource" id="ANI_04"]
+script = ExtResource("Entry")
+resource_name = "거리에 깃든 몸짓"
+id = "ANI_04"
+title = "거리에 깃든 몸짓"
+effect = "주민의 눈짓과 손짓, 행인의 24장 걸음 복원. 거짓 제보를 반박할 때마다 우표 +1."
+need = "ANI_01"
+memo = "사람들의 손끝과 시선에 숨은 망설임이 보인다."
+response = "저 사람들, 이제 눈치도 살피네."
+level = 5
+cost = 5
+
+[sub_resource type="Resource" id="ANI_05"]
+script = ExtResource("Entry")
+resource_name = "탐정과 부엉이 원화"
+id = "ANI_05"
+title = "탐정과 부엉이 원화"
+effect = "탐정 188장과 부엉이 80장 복원. 급송 충전 15→12m, 하이파이브 2.5→3.5초."
+need = "ANI_03"
+memo = "어깨 위 날갯짓이 예전 온기 그대로 돌아왔다."
+response = "내 깃털까지 낱낱이 살아났어."
+level = 7
+cost = 5
+
+[sub_resource type="Resource" id="ANI_06"]
+script = ExtResource("Entry")
+resource_name = "완전한 필름 보간"
+id = "ANI_06"
+title = "완전한 필름 보간"
+effect = "반복 활동과 주홍 균열 보상에 우표 +1. 조사 도구가 놓친 암호 조각을 필름에서 찾아요."
+need = "ANI_05"
+also_need = "ANI_04"
+memo = "잘려 있던 시간의 틈이 모두 하나로 이어졌다."
+response = "필름 틈새까지 한눈에 다 보여."
+level = 9
+cost = 6
+
 [sub_resource type="Resource" id="ACH_PUSH"]
 script = ExtResource("Entry")
 resource_name = "힘이 답이다"
@@ -394,7 +467,31 @@ resource_name = "완전한 해상도"
 id = "ACH_100"
 title = "완전한 해상도"
 effect = "황금 태엽 이동 궤적 + 부엉이 황금 렌즈 + 11~1px 자유 슬라이더"
-need = "수집품 15개 + 27노드 100%"
+need = "수집품 15개 + 기능 33개 복원"
+
+[sub_resource type="Resource" id="ACH_COUNTER1"]
+script = ExtResource("Entry")
+resource_name = "역습 간파"
+id = "ACH_COUNTER1"
+title = "역습 간파"
+effect = "주홍 균열을 해결한 뒤 일반·황금 균열을 다섯 번 수거할 때마다 우표 +4."
+need = "잘린 30초 해결"
+
+[sub_resource type="Resource" id="ACH_COUNTER2"]
+script = ExtResource("Entry")
+resource_name = "기록 수호"
+id = "ACH_COUNTER2"
+title = "기록 수호"
+effect = "균열 수거, 배달, 제보, 역전에서 얻는 경험치 +20%."
+need = "번지는 수첩 해결"
+
+[sub_resource type="Resource" id="ACH_COUNTER3"]
+script = ExtResource("Entry")
+resource_name = "봉인 파쇄"
+id = "ACH_COUNTER3"
+title = "봉인 파쇄"
+effect = "결전의 첫 실수를 한 번 더 막아요. 결말 뒤 의회 탑에서 연쇄 역전에 도전해요."
+need = "편집기의 리허설 해결"
 
 [sub_resource type="Resource" id="OC_SPEED"]
 script = ExtResource("Entry")
@@ -449,10 +546,14 @@ sweep_stamps = PackedInt32Array(1, 1, 1, 2, 2)
 sweep_xp = PackedInt32Array(10, 12, 14, 16, 18)
 tuning = Array[Resource]([SubResource("OC_AUTO"), SubResource("OC_SPEED"), SubResource("OC_YIELD"), SubResource("OC_GOLD"), SubResource("OC_WORLD")])
 level_effects = PackedStringArray("6fps · 무음", "12fps와 효과음", "카메라와 발소리", "대시 설계도", "24fps와 환경음", "말풍선 표정", "30fps와 우표 +1", "구름과 자율 회수", "60fps와 주제곡", "결전 보호막", "반복 우표 +1", "노을 조명", "전차 대기 해제", "설계자 메모", "명성 보상")
+breach_count = PackedInt32Array(8, 16, 24)
+breach_level = PackedInt32Array(4, 7, 9)
+breach_reward = Array[Vector2i]([Vector2i(6, 50), Vector2i(8, 70), Vector2i(10, 90)])
+commission_pairs = PackedStringArray("patrol|inspect", "mail|patrol", "inspect|mail", "patrol|overclock", "mail|inspect", "overclock|mail")
 levels = PackedInt32Array(0, 30, 80, 130, 220, 330, 450, 570, 700, 840, 1020, 1240, 1500, 1800, 2150)
 pixels = PackedInt32Array(11, 9, 7, 5, 4, 3, 2, 1)
-upgrades = Array[Resource]([SubResource("MOV_BASE"), SubResource("MOV_AGILE"), SubResource("MOV_DASH"), SubResource("MOV_WIRE"), SubResource("MOV_FLOW"), SubResource("SYS_PRESS"), SubResource("SYS_INTER"), SubResource("SYS_THERM"), SubResource("SYS_ECHO"), SubResource("SYS_REVERT"), SubResource("SYS_OWL"), SubResource("UI_GUIDE"), SubResource("UI_LENS"), SubResource("UI_RING"), SubResource("UI_MAP"), SubResource("UI_BOARD"), SubResource("GFX_01"), SubResource("GFX_02"), SubResource("GFX_03"), SubResource("GFX_04"), SubResource("GFX_05"), SubResource("GFX_06"), SubResource("GFX_07"), SubResource("ECO_STAMP"), SubResource("ECO_TOWN"), SubResource("ECO_CALL"), SubResource("ECO_ARCHIVE")])
-badges = Array[Resource]([SubResource("ACH_PUSH"), SubResource("ACH_ROOF"), SubResource("ACH_READ"), SubResource("ACH_CASE1"), SubResource("ACH_TRAIN"), SubResource("ACH_FORGE"), SubResource("ACH_GLASS"), SubResource("ACH_PRESS"), SubResource("ACH_DEEP"), SubResource("ACH_ZERO"), SubResource("ACH_FINAL"), SubResource("ACH_100")])
+upgrades = Array[Resource]([SubResource("MOV_BASE"), SubResource("MOV_AGILE"), SubResource("MOV_DASH"), SubResource("MOV_WIRE"), SubResource("MOV_FLOW"), SubResource("SYS_PRESS"), SubResource("SYS_INTER"), SubResource("SYS_THERM"), SubResource("SYS_ECHO"), SubResource("SYS_REVERT"), SubResource("SYS_OWL"), SubResource("UI_GUIDE"), SubResource("UI_LENS"), SubResource("UI_RING"), SubResource("UI_MAP"), SubResource("UI_BOARD"), SubResource("GFX_01"), SubResource("GFX_02"), SubResource("GFX_03"), SubResource("GFX_04"), SubResource("GFX_05"), SubResource("GFX_06"), SubResource("GFX_07"), SubResource("ECO_STAMP"), SubResource("ECO_TOWN"), SubResource("ECO_CALL"), SubResource("ECO_ARCHIVE"), SubResource("ANI_01"), SubResource("ANI_02"), SubResource("ANI_03"), SubResource("ANI_04"), SubResource("ANI_05"), SubResource("ANI_06")])
+badges = Array[Resource]([SubResource("ACH_PUSH"), SubResource("ACH_ROOF"), SubResource("ACH_READ"), SubResource("ACH_CASE1"), SubResource("ACH_TRAIN"), SubResource("ACH_FORGE"), SubResource("ACH_GLASS"), SubResource("ACH_PRESS"), SubResource("ACH_DEEP"), SubResource("ACH_ZERO"), SubResource("ACH_FINAL"), SubResource("ACH_100"), SubResource("ACH_COUNTER1"), SubResource("ACH_COUNTER2"), SubResource("ACH_COUNTER3")])
 chatter = PackedStringArray("오늘도 하늘이 참 맑네. 그런데 아까 하역장 캡슐은 왜 공중에 떴을까.", "전차가 늘 제시간에 오긴 하는데, 가끔 시계가 잠시 멈추는 기분이 들어.", "용광로가 저렇게 돌아가는데 매연 한 점 보이지 않는 게 묘하지 않아?", "여기 꽃들은 계절이 지나도 시들지 않아. 어제 누구와 왔는진 흐릿하지만.", "아침 호외 읽어 봤어? 어제 보았던 기사와 문장이 조금 달라진 듯해.", "운하 아래에서 가끔 톱니 소리가 울려. 오래전 지워진 구시가지가 있대.", "구름 위 의회 탑이 오늘따라 유난히 눈부셔. 이제야 살아 있는 바람이 부네.")
 comments = PackedStringArray("[설계자 메모 #1] 부엉이 백업 코어를 내려놓은 첫 자리다. 깨진 렌즈도 일부러 남겼다.", "[설계자 메모 #2] 중앙역은 도시의 맥박이다. 10분의 빈틈을 두어야 누군가 알아챈다.", "[설계자 메모 #3] 매연과 땀을 지우면 도시는 고와지지만, 일하던 이들의 흔적도 사라진다.", "[설계자 메모 #4] 프리즘에 예외 회로를 심었다. 가짜 벽을 뚫는 것은 결국 바깥 빛이다.", "[설계자 메모 #5] 활자가 도장에 덮였을 때 알았다. 편집기는 이제 시민을 지키지 않는다.", "[설계자 메모 #6] 지워진 기억은 아래로 가라앉는다. 도트와 선화가 겹치는 곳이 바닥이다.", "[설계자 메모 #7] 여기까지 와 주어 고맙다. 완벽한 거짓보다 스스로 보는 하늘을 택하길.")
 reports = PackedStringArray("하역장 공중 캡슐이 8kg이라 꽤 묵직해 보였다고 들었어요.|빈 깡통 울림음|젖은 신발 자국|부러진 시계 바늘|찢긴 깃발 천|겉모습 말고 살짝 건드렸을 때 난 소리를 떠올려 봐.|가볍게 돌며 텅 빈 소리가 났으니 8kg 화물은 비어 있었어.", "배달부 모자가 강풍에 벗겨져 공중에 걸렸다는 이야기가 있네요.|칼로 자른 턱끈|젖은 우편 봉투|녹슨 열쇠 고리|깨진 유리병|바람에 뜯긴 흔적인지, 도구를 쓴 흔적인지 살펴봐.|턱끈이 칼로 깔끔하게 잘려 있으니 바람이 아니라 연출이야.", "아침부터 소나기가 쏟아져 다들 우산을 쓰고 뛰었다던데요.|바싹 마른 보도|낡은 황동 손잡이|구겨진 전차표|빈 기름통|비가 내렸다면 길바닥 상태가 어때야 자연스러울까.|햇볕이 맑고 보도블록이 바싹 말랐으니 소나기라는 말은 어긋나.", "방금 지나간 특급 전차는 제동도 걸지 않고 통과했다고 해요.|선로 급제동 가루|빈 커피잔|접힌 신문지|새 페인트 자국|열차가 급히 멈추면 레일 위에 어떤 흔적이 남을까.|레일에 신선한 급제동 쇳가루가 쌓여 있으니 멈춘 게 분명해.", "광장 시계가 한 번도 어긋남 없이 정시마다 종을 쳤다고 해요.|10분 늦은 시계|젖은 구두끈|빈 공구함|꺾인 꽃줄기|다른 정확한 시계와 시각이 맞는지 대조해 봐.|표준 시각보다 10분이나 늦었으니 정시에 울렸을 리 없어.", "골목 황동 파이프는 일주일째 증기를 끊어 두었다고 합니다.|뜨거운 밸브 손잡이|마른 낙엽 더미|낡은 빗자루|찢긴 포스터|증기가 흐르지 않는 관이라면 만졌을 때 온도가 어떨까.|밸브가 손을 댈 수 없을 만큼 뜨거우니 방금까지 증기가 흘렀어.", "그 낡은 창고 문은 한 달 동안 아무도 열지 않았다고 해요.|기름칠한 경첩|먼지 낀 창틀|녹슨 자물쇠|빈 나무 상자|오래 닫아 둔 문이라면 소리가 안 나게 손봤을까.|경첩에 새로 바른 윤활유가 남아 있으니 최근에 누군가 열었어.", "어젯밤 수위가 낮아 운하에 배가 한 척도 못 떴다고 합니다.|물에 젖은 밧줄|마른 닻 사슬|깨진 등불 유리|구겨진 지도|배를 매어 두는 부두 쪽 물건의 상태를 확인해 봐.|부두 밧줄이 물에 흠뻑 젖어 있으니 밤사이 배가 드나든 거야.", "차양 지붕은 너무 높아 사람 발길이 닿을 수 없다고 해요.|지붕 위 흙 발자국|떨어진 기왓장|새 깃털 한 점|녹슨 빗물받이|새가 아니라 사람이 올라갔다면 무엇이 남았을까.|지붕 위에 선명한 신발 흙 자국이 남았으니 사람이 오른 거야.", "나무 상자 두 개 모두 가벼운 깃털 짐이라고 설명하던데요.|깊은 바퀴 자국|뜯긴 포장 끈|낡은 우표 딱지|깨진 나무 뚜껑|무거운 짐을 수레로 옮기면 바닥에 어떤 흔적이 남을까.|한쪽 수레만 바닥이 깊게 패였으니 무거운 짐을 숨겨 옮겼어.", "광장 빵집 화덕은 어제 저녁부터 불을 꺼 두었다고 들었어요.|굴뚝의 하얀 연기|닫힌 나무 셔터|빈 밀가루 포대|세워둔 빗자루|불을 껐다면 가게 위쪽에서 피어오를 것이 없지 않을까.|굴뚝에서 따뜻한 연기가 오르고 있으니 화덕이 켜져 있었어.", "특급 우편함 자물쇠는 아무도 건드린 적 없는 새것이라네요.|긁힌 열쇠 구멍|반짝이는 황동판|젖은 편지 봉투|접힌 영수증|자물쇠를 억지로 열려 했다면 어디에 흠집이 남을까.|열쇠 구멍 주변에 쇠붙이로 긁힌 자국이 남았으니 손댄 거야.", "어젯밤 골목 가로등이 통째로 꺼져 앞이 안 보였다고 해요.|식지 않은 전구|금 간 유리창|낡은 스위치 덮개|끊긴 깃발 줄|밤새 꺼져 있던 전구라면 만졌을 때 어때야 할까.|전구 갓이 아직 따뜻하니 밤새 불이 켜져 있던 게 분명해.", "무거운 쇠기둥을 인부 혼자서 들어 옮겼다고 말하던데요.|다른 두 발자국|떨어진 면장갑|낡은 줄자|빈 물병|혼자 작업했다면 현장에 남은 신발 자국은 몇 종류일까.|크기가 다른 구두 자국이 나란히 찍혔으니 최소 둘이 옮겼어.", "출하 장부가 바람에 통째로 날아가 사라졌다고 주장하네요.|화로의 종이 재|부러진 만년필|빈 잉크병|열린 창문 걸쇠|날아간 게 아니라 일부러 없앴다면 흔적이 어디 남을까.|화로에 장부 표지 조각이 탄 채 남았으니 직접 태운 거야.", "기송관 펌프가 녹슬어 굳어서 어제부터 멈춰 있다고 합니다.|새 기름 튄 톱니|먼지 쌓인 계기판|낡은 공구 가방|구겨진 작업복|굳어 멈춘 톱니바퀴라면 주변에 새로 튈 것이 없겠지.|톱니 주변에 맑은 윤활유가 새로 튀어 있으니 방금 돌아간 거야.", "배달부가 하역장에서 흔적도 없이 사라져 버렸다고 합니다.|배수구 부츠 자국|하늘의 흰 구름|깨진 찻잔 조각|낡은 우편 깃발|공중이 아니라 바닥 아래로 이어진 길을 살펴봐.|배수구 안쪽으로 향한 부츠 자국이 남았으니 걸어서 내려간 거야.", "호외 인쇄소는 어제 잉크가 떨어져 한 장도 못 찍었다고 해요.|검게 물든 손끝|빈 종이 상자|마른 풀 솔|낡은 안경테|잉크를 쓰지 않았다면 작업자의 손이 어떤 상태일까.|손끝에 채 마르지 않은 검은 잉크가 묻었으니 방금 찍은 거야.")

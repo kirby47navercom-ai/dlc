@@ -140,7 +140,7 @@ func _process(delta: float) -> void:
         hat.position.y = hat_y + float_amplitude * sin(_time * 2.4)
         tube.position.y = tube_y + float_amplitude * sin(_time * 3.3) + sin(_time * 25.0) * 1.45
     var limits := Vector2($Street/Left.position.x + 40, $Street/Right.position.x - 40)
-    var expressive: bool = book.stage == Stage.NORMAL or book.growth.has("GFX_03")
+    var expressive: bool = book.stage == Stage.NORMAL or book.growth.owl_moving()
     owl.follow(delta, hero, owl_distance, limits, expressive, $"../HUD".talk)
     var focus: Node2D = _glow_target if _flash > 0 else nearby()
     $Glint.visible = focus != null and (_flash > 0 or (book.stage >= Stage.MOBILITY and hero.can_move))

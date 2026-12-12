@@ -212,10 +212,11 @@ func refresh(feedback: String = "") -> void:
         var low: int = _state.levels[level - 1]
         var high: int = _state.levels[level]
         $Desk/Bar.value = 100.0 * (_state.xp - low) / maxi(high - low, 1)
-        $Desk/Next.text = "%d  /  %d XP" % [_state.xp, high]
+        $Desk/Next.text = "%d / %d XP    →    %s" % [_state.xp, high, CATALOG.level_effects[level]]
     else:
-        $Desk/Bar.value = 100.0
-        $Desk/Next.text = "%d XP    ·    최고 레벨" % _state.xp
+        var progress: int = (_state.xp - _state.levels[-1]) % 400
+        $Desk/Bar.value = progress / 4.0
+        $Desk/Next.text = "%d XP    ·    명성까지 %d XP" % [_state.xp,400-progress]
     if _show_badges:
         _badge_page()
     else:

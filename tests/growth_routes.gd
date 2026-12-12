@@ -1,0 +1,216 @@
+extends SceneTree
+## godot --headless --fixed-fps 60 --script res://tests/growth_routes.gd
+## Warp to each pickup and dispatch desk. Cover the actual mail runs with movement keys.
+const Campaign := preload("res://city/campaign.tscn")
+var game
+var runtime
+var state
+var path := "user://routes_%d_%d.json" % [OS.get_process_id(), Time.get_ticks_usec()]
+var failures := 0
+
+
+func _initialize() -> void:
+    run.call_deferred()
+
+
+func check(ok: bool, label: String) -> void:
+    if not ok:
+        failures += 1
+        printerr("FAIL ", label, " zone ", game.zone, " at ", game.hero.position,
+                " mode ", game.mode, " clock ", runtime._mail)
+
+
+func frames(n: int) -> void:
+    for i in n:
+        await physics_frame
+
+
+func key(code: Key, down: bool) -> void:
+    var event := InputEventKey.new()
+    event.physical_keycode = code
+    event.keycode = code
+    event.pressed = down
+    Input.parse_input_event(event)
+    Input.flush_buffered_events()
+
+
+func tap(code: Key = KEY_E) -> void:
+    key(code, true)
+    await frames(2)
+    key(code, false)
+    await frames(2)
+
+
+func at(x: float) -> void:
+    game.hero.position = Vector2(x, 772)
+    game.hero.velocity = Vector2.ZERO
+    await frames(4)
+
+
+func travel(index: int) -> void:
+    game.travel(index)
+    await frames(4)
+    check(game.zone == index and game.mode == game.Mode.FIELD, "arrive")
+
+
+func dispatch() -> void:
+    await travel(1)
+    await at(runtime.get_node("Routes/Dispatch").position.x)
+    await tap()
+
+
+func mail() -> void:
+    for i in 3:
+        if i == 1:
+            check(state.purchase("MOV_DASH") and state.purchase("MOV_WIRE"), "wire for upper box")
+        if i == 2:
+            check(state.purchase("MOV_AGILE"), "agility for S rank")
+        game.apply_growth()
+        await dispatch()
+        var cutoff := 15 + i * 3
+        check(game.zone == 0 and runtime._mail > 24.0 and runtime._rank_time == cutoff, "mail rank window")
+        var target: Vector2 = runtime.get_node("Routes/Mail%d" % i).position
+        check(runtime.get_node("Postbox").position == target - Vector2(0, 103), "rotated mailbox")
+        key(KEY_D, true)
+        key(KEY_SHIFT, true)
+        for f in 1200:
+            if game.hero.position.x >= target.x - 12:
+                break
+            await physics_frame
+        key(KEY_D, false)
+        key(KEY_SHIFT, false)
+        await frames(3)
+        if i == 1:
+            await tap(KEY_F)
+            await frames(40)
+        check(game.hero.position.distance_to(target) < 106, "reach mail target %d" % i)
+        # Advance the actual field timer close to either side of the rank boundary.
+        var fast := i != 2
+        runtime.field_tick(cutoff + (-0.4 if fast else 0.4) - runtime._elapsed)
+        var prior: int = state.xp
+        await tap()
+        check(state.xp == prior + (35 if fast else 25), "S versus standard XP")
+        check(state.runs.get("route") == (i + 1) % 3 and runtime._mail == 0, "complete delivery")
+        check(state.runs.get("mail_cd", 0) > 59, "mail cooldown starts")
+        await dispatch()
+        check(game.zone == 1 and runtime._mail == 0, "cooldown blocks immediate repeat")
+        state.tick(60)
+    await dispatch()
+    runtime.field_tick(25.1)
+    check(runtime._mail == 0 and state.runs.route == 0 and state.runs.mail_cd == 0, "expired mail")
+
+
+func pickups() -> void:
+    state.tick(130)
+    state.unlock_old(["SYS_REVERT"])
+    check(state.purchase("ECO_STAMP"), "third rift")
+    for district in range(7):
+        await travel(district)
+        for i in 3:
+            var marker: Vector2 = runtime.routes.get_child(i).position
+            if marker.y != 772:
+                continue
+            await at(marker.x)
+            var label := "rift %d:%d" % [district, i]
+            check(runtime.nearest() == i and not runtime._story_priority(), label + " priority")
+            var before: int = state.xp
+            await tap()
+            check(state.xp == before + 15 and (int(runtime.area.mask) & (1 << i)) != 0, label + " collection")
+            if game.mode != game.Mode.FIELD:
+                game._field()
+        # Model an unfunded final repair while both ordinary rifts are gone.
+        game.record.level = 6
+        state.stamps = 0
+        runtime.refresh()
+        var rescue: float = runtime.routes.get_child(4).position.x
+        for x in [rescue, rescue + (230 if district == 0 else -230)]:
+            await at(x)
+            check(runtime.nearest() == 4 and not runtime._story_priority(), "rescue point blocked")
+            var prior: int = state.xp
+            await tap()
+            check(state.xp == prior + 15, "rescue pickup")
+        check(not runtime.emergency, "rescue ends when funded")
+        game.record.level = 7
+
+
+func overclock() -> void:
+    state.tick(150)
+    state.can_fix_owl = true
+    state.unlock_old(["SYS_OWL"])
+    await travel(6)
+    await at(game.points.get_node("reverse").position.x)
+    await tap()
+    var layer: CanvasLayer = game.get_node("Growth/Challenges")
+    check(layer.visible and state.rank() == 10, "tower overclock at level 10")
+    if not layer.visible:
+        return
+    await tap(KEY_ESCAPE)
+    check(not layer.visible and state.runs.get("oc_cd", 0) == 0, "cancel is free")
+    await tap()
+    await tap()
+    var clock := layer.get_node("Overclock")
+    var target := 0
+    var moving: Key = KEY_NONE
+    var before: int = state.xp
+    for f in 3650:
+        if not layer.visible:
+            break
+        if clock._travel > 0.0 and clock._travel < clock._window * 0.75:
+            key(KEY_X, true)
+            key(KEY_X, false)
+        if moving != KEY_NONE and absf(clock._actor.position.x - clock._pads[target].position.x) < 7:
+            key(moving, false)
+            moving = KEY_NONE
+        if moving == KEY_NONE and clock._floor == target and target != clock._goal and clock._score < clock._needed:
+            var direction := 1 if clock._goal > target else -1
+            target += direction
+            if not clock._exists(target):
+                key(KEY_E, true)
+                key(KEY_E, false)
+            moving = KEY_D if direction == 1 else KEY_A
+            key(moving, true)
+            key(KEY_SPACE, true)
+            key(KEY_SPACE, false)
+        await physics_frame
+    check(not layer.visible and state.xp == before + 80, "tower perfect payout")
+    check(state.runs.get("oc_cd", 0) > 89, "tower cooldown")
+    await tap()
+    check(not layer.visible, "cannot replay immediately")
+    state.tick(90)
+    check(state.rank() >= 11, "overclock reaches the next rank")
+    await tap()
+    check(layer.visible and clock._rank == 1, "level 11 unlocks the next pattern after cooldown")
+    await tap(KEY_ESCAPE)
+
+
+func run() -> void:
+    game = Campaign.instantiate()
+    game.save_path = path
+    root.add_child(game)
+    await frames(8)
+    game.record.level = 7
+    game.record.flags.square = true
+    for district in range(1, 7):
+        game.record.flags["%d:won" % district] = true
+        game.record.flags["%d:visited" % district] = true
+    runtime = game.growth
+    state = game.state
+    state.earn(35, 300)
+    game._field()
+    await mail()
+    await pickups()
+    await overclock()
+    game.music.stop_all()
+    game.queue_free()
+    await frames(5)
+    var deadline := Time.get_ticks_msec() + 250
+    while Time.get_ticks_msec() < deadline:
+        OS.delay_msec(2)
+        await process_frame
+    print("Growth routes: three deliveries, seven districts, overclock, %d failures" % failures)
+    quit(1 if failures else 0)
+
+
+func _finalize() -> void:
+    if FileAccess.file_exists(path):
+        DirAccess.remove_absolute(path)

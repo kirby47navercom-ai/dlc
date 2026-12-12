@@ -42,7 +42,7 @@ func catalog() -> void:
         state.badge(item.id)
         check(state.has(item.id) and not item.effect.is_empty(), "permanent benefit " + item.id)
     check(state.stamps == 24 and state.xp == 180, "each achievement pays once")
-    check(Array(state.levels) == XP, "XP table")
+    check(Array(state.levels) == XP and state.CATALOG.level_effects.size() == XP.size(), "XP table and previews")
     for i in XP.size():
         state.xp = XP[i] - 1
         check(state.rank() == maxi(1, i), "rank immediately below threshold %d" % i)

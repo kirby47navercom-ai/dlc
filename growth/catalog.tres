@@ -435,6 +435,7 @@ cost = 5
 [resource]
 script = ExtResource("Curve")
 tuning = Array[Resource]([SubResource("OC_SPEED"), SubResource("OC_YIELD"), SubResource("OC_GOLD"), SubResource("OC_WORLD")])
+level_effects = PackedStringArray("6fps · 무음", "12fps와 효과음", "카메라와 발소리", "대시 설계도", "24fps와 환경음", "말풍선 표정", "30fps와 우표 +1", "원경 구름", "60fps와 주제곡", "결전 보호막", "반복 우표 +1", "노을 조명", "전차 대기 해제", "설계자 메모", "명성 보상")
 levels = PackedInt32Array(0, 30, 80, 130, 220, 330, 450, 570, 700, 840, 1020, 1240, 1500, 1800, 2150)
 pixels = PackedInt32Array(11, 9, 7, 5, 4, 3, 2, 1)
 upgrades = Array[Resource]([SubResource("MOV_BASE"), SubResource("MOV_AGILE"), SubResource("MOV_DASH"), SubResource("MOV_WIRE"), SubResource("MOV_FLOW"), SubResource("SYS_PRESS"), SubResource("SYS_INTER"), SubResource("SYS_THERM"), SubResource("SYS_ECHO"), SubResource("SYS_REVERT"), SubResource("SYS_OWL"), SubResource("UI_GUIDE"), SubResource("UI_LENS"), SubResource("UI_RING"), SubResource("UI_MAP"), SubResource("UI_BOARD"), SubResource("GFX_01"), SubResource("GFX_02"), SubResource("GFX_03"), SubResource("GFX_04"), SubResource("GFX_05"), SubResource("GFX_06"), SubResource("GFX_07"), SubResource("ECO_STAMP"), SubResource("ECO_TOWN"), SubResource("ECO_CALL"), SubResource("ECO_ARCHIVE")])

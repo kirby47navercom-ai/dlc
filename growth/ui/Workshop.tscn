@@ -329,21 +329,21 @@ vertical_alignment = 1
 
 [node name="Next" type="Label" parent="Desk"]
 mouse_filter = 2
-offset_left = 429
+offset_left = 412
 offset_top = 25
-offset_right = 754
+offset_right = 827
 offset_bottom = 65
-text = "45 / 80 XP"
-theme_override_font_sizes/font_size = 22
+text = "45 / 80 XP    →    카메라와 발소리"
+theme_override_font_sizes/font_size = 20
 theme_override_colors/font_color = Color(0.9059, 0.9529, 0.9059, 1)
 horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="Bar" type="ProgressBar" parent="Desk"]
 mouse_filter = 2
-offset_left = 430
+offset_left = 413
 offset_top = 72
-offset_right = 768
+offset_right = 809
 offset_bottom = 85
 theme_override_styles/background = SubResource("track")
 theme_override_styles/fill = SubResource("xp")

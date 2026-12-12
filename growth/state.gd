@@ -160,7 +160,7 @@ func bonus_notice(old_stamps: int, old_xp: int, old_rank: int) -> String:
         labels.append("업적  " + last_badge)
         last_badge = ""
     if rank() != old_rank:
-        labels.append("게임 " + version())
+        labels.append("게임 " + version() + "   " + CATALOG.level_effects[rank()-1])
     labels.append("우표 +%d     XP +%d" % [stamps-old_stamps, xp-old_xp])
     return "     ·     ".join(labels)
 

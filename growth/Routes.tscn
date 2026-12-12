@@ -107,7 +107,7 @@ position = Vector2(3650,387)
 position = Vector2(4380,387)
 
 [node name="Rescue" type="Marker2D" parent="Area5" ]
-position = Vector2(5310,772)
+position = Vector2(5350,772)
 
 [node name="Area6" type="Node2D" parent="." ]
 visible = false

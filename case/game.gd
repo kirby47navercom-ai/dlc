@@ -431,7 +431,9 @@ func _release() -> void:
 func _exit_gate() -> void:
     _set_mode(Mode.BUSY)
     book.stage = Stage.SOLVED
+    var before := [book.stamps,book.xp,book.growth.rank()]
     book.growth.badge("ACH_CASE1")
+    hud.hint(book.growth.bonus_notice(before[0],before[1],before[2]))
     _save()
     world.open_gate()
     audio.get_node("Lever").play()

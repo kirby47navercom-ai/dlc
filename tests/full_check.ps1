@@ -55,6 +55,7 @@ $tests = @(
     'tests/insight'
     'tests/return_mail'
     'tests/command_keys'
+    'tests/scene_soak'
 )
 $realTime = @('tests/window_close','audio/city/test_soundscape','city/book/test_book','city/machines/test_record')
 $motion = @('tests/mirrored_motion','tests/transitions','tests/turning','tests/footwork','tests/motion_feel','tests/insight')
@@ -107,12 +108,14 @@ if (@(Get-ChildItem -LiteralPath $work -Filter 'fx_*.png').Count -ne 18) { $fail
 Invoke-GameCheck 'previews' ($gl + @('res://tests/graphic_previews.gd','--',$capture)) '14 rendered frames, 0 failures'
 if (@(Get-ChildItem -LiteralPath $work -Filter '*_study.png').Count -ne 14) { $failed.Add('previews') }
 
-Invoke-GameCheck 'paper' ($gl + @('res://tests/page_turn.gd','--',$capture)) '35 rendered frames, 0 failures'
-Invoke-GameCheck 'insight' ($gl + @('res://tests/insight.gd','--',$capture)) '6 rendered frames, 0 failures'
+Invoke-GameCheck 'paper' ($gl + @('res://tests/page_turn.gd','--',$capture)) '38 rendered frames, 0 failures'
+Invoke-GameCheck 'insight' ($gl + @('res://tests/insight.gd','--',$capture)) '12 rendered frames, 0 failures'
 Invoke-GameCheck 'return-mail' ($gl + @('res://tests/return_mail.gd','--',$capture)) '16 rendered frames, 0 failures'
 Invoke-GameCheck 'commands' ($gl + @('res://tests/command_keys.gd','--',$capture)) '12 rendered frames, 0 failures'
+if (@(Get-ChildItem -LiteralPath $work -Filter 'insight_*.png').Count -ne 12) { $failed.Add('insight') }
+if (@(Get-ChildItem -LiteralPath $work -Filter 'post_*.png').Count -ne 16) { $failed.Add('return-mail') }
 if (@(Get-ChildItem -LiteralPath $work -Filter 'keys_*.png').Count -ne 12) { $failed.Add('commands') }
-if (@(Get-ChildItem -LiteralPath $work -Filter 'leaf_*.png').Count -ne 35) { $failed.Add('paper') }
+if (@(Get-ChildItem -LiteralPath $work -Filter 'leaf_*.png').Count -ne 38) { $failed.Add('paper') }
 
 $checker = Join-Path $HOME '.codex/skills/godot-shaders-vfx/scripts/shader_check.py'
 if (Test-Path -LiteralPath $checker) {

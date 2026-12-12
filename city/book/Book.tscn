@@ -1986,6 +1986,7 @@ light = true
 point_size = 21
 
 [node name="Curtain" type="ColorRect" parent="Notes"]
+visibility_layer = 2
 visible = false
 offset_left = 0.0
 offset_top = 0.0
@@ -1995,6 +1996,7 @@ mouse_filter = 0
 color = Color(0.08,0.05,0.04,0.60)
 
 [node name="Insert" type="Control" parent="Notes"]
+visibility_layer = 2
 visible = false
 offset_left = 312.0
 offset_top = 140.0
@@ -2319,6 +2321,7 @@ point_size = 21
 visible = false
 
 [node name="Exhibit" parent="." instance=ExtResource("mail")]
+visibility_layer = 2
 visible = false
 mouse_filter = 0
 

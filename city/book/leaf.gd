@@ -1,5 +1,5 @@
 extends Node2D
-## 제본선을 중심으로 휘는 한 장. 다음 장은 실제 수첩을, 앞장은 직전 상태만 한 번 인쇄해 쓴다.
+## 책등을 따라 휘는 한 장. 앞면은 마지막으로 그린 지면, 뒷면은 실제 다음 지면이다.
 @export_group("종이")
 @export var extent := Vector2(679,760)
 @export_range(0,16,.5) var gutter := 6.0
@@ -10,15 +10,70 @@ extends Node2D
 @export_range(.12,.65,.01,"suffix:s") var normal := .32
 @export_range(.14,.72,.01,"suffix:s") var index_time := .38
 @export_range(.09,.25,.01,"suffix:s") var quick := .17
+# Each surface renders only its owner's CanvasLayer. The curled page on layer 2
+# never samples its own render target. Neither surface receives input.
 @onready var cache: SubViewport = $LastSpread
+@onready var _writer: SubViewport = $NextPrint
 var _animation: Tween
-var _print: Control
 var _last := -1
 var _phase := 0.0
+var _opening := -1
+var _changed := -1
 
 
 func _ready() -> void:
     hide()
+    for surface in [cache,_writer]:
+        RenderingServer.viewport_attach_canvas(surface.get_viewport_rid(),get_canvas())
+
+
+func _exit_tree() -> void:
+    for surface in [cache,_writer]:
+        RenderingServer.viewport_remove_canvas(surface.get_viewport_rid(),get_canvas())
+
+
+func prime() -> void:
+    # Enable only with an open, restored book. Keep the latest visible illustration.
+    _opening = Engine.get_frames_drawn()
+    _changed = -1
+    refresh()
+
+
+func refresh() -> void:
+    # Only ink changes need another draw, even with a 144 Hz display.
+    if _opening < 0 or _writer.render_target_update_mode == SubViewport.UPDATE_ONCE:
+        return
+    _writer.render_target_update_mode = SubViewport.UPDATE_ONCE
+    if not RenderingServer.frame_post_draw.is_connected(_dry):
+        RenderingServer.frame_post_draw.connect(_dry, CONNECT_ONE_SHOT)
+
+
+func _dry() -> void:
+    # The server consumes UPDATE_ONCE. Keep the scene node's mode in sync.
+    _writer.render_target_update_mode = SubViewport.UPDATE_DISABLED
+
+
+func release() -> void:
+    cancel()
+    _writer.render_target_update_mode = SubViewport.UPDATE_DISABLED
+    _opening = -1
+
+
+func _freeze() -> Texture2D:
+    var frame := Engine.get_frames_drawn()
+    if frame == _opening:
+        # A command on the same frame as opening has no prior page to show yet.
+        refresh()
+        return _writer.get_texture()
+    if frame != _changed:
+        # Several keys in one frame must keep the same last *drawn* spread.
+        _changed = frame
+        var previous := cache
+        cache = _writer
+        _writer = previous
+        cache.render_target_update_mode = SubViewport.UPDATE_DISABLED
+        refresh()
+    return cache.get_texture()
 
 
 func cancel() -> void:
@@ -30,10 +85,6 @@ func cancel() -> void:
 
 func _finish() -> void:
     hide()
-    cache.render_target_update_mode = SubViewport.UPDATE_DISABLED
-    if _print:
-        _print.free()
-        _print = null
     for face in [$Leaf,$Reverse,$Under]:
         face.material.set_shader_parameter("previous", null)
 
@@ -44,18 +95,13 @@ func _bend(value: float) -> void:
         face.material.set_shader_parameter("phase",value)
 
 
-func begin(notes: Control, direction: int, index: bool) -> void:
+func begin(direction: int, index: bool) -> void:
     var rapid := visible
     var frame := Engine.get_process_frames()
     if _animation:
         _animation.kill()
     _finish()
-    # A scriptless copy cannot accept input or execute the investigation twice.
-    # Only the paper is cloned. No GPU readback, saved screenshot or whole game copy.
-    _print = notes.duplicate(0) as Control
-    _print.process_mode = Node.PROCESS_MODE_DISABLED
-    cache.add_child(_print)
-    cache.render_target_update_mode = SubViewport.UPDATE_ONCE
+    var spread := _freeze()
     var seconds := quick if rapid else (index_time if index else normal)
     for surface in [$Leaf,$Reverse,$Under]:
         var ink: ShaderMaterial = surface.material
@@ -65,7 +111,7 @@ func begin(notes: Control, direction: int, index: bool) -> void:
         ink.set_shader_parameter("curl",curl * (.8 if index else 1.0))
         ink.set_shader_parameter("twist",twist)
         ink.set_shader_parameter("direction",float(signi(direction)))
-        ink.set_shader_parameter("previous",cache.get_texture())
+        ink.set_shader_parameter("previous",spread)
     $Under.material.set_shader_parameter("opacity",opacity)
     _bend(0)
     show()

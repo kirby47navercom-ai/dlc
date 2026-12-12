@@ -234,8 +234,15 @@ func run() -> void:
     await capture("ledger_final")
     press(KEY_TAB)
     check(book.visible and not ledger.visible, "Tab returns to cases")
+    press(KEY_ESCAPE)
+    book.queue_free()
     record.free()
     story.free()
+    # Audio playback references are released by the mixer on its own clock.
+    var deadline := Time.get_ticks_msec() + 250
+    while Time.get_ticks_msec() < deadline:
+        OS.delay_msec(2)
+        await process_frame
     if not failures:
         print("PASS 7 districts, locked pins, map and journal, keyboard and button events")
     quit(failures)

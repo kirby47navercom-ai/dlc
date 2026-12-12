@@ -41,7 +41,7 @@ func _visibility() -> void:
 
 
 func reset() -> void:
-    turn_leaf.cancel()
+    turn_leaf.release()
     for tween in [_entry, _leaf, _slip, _pulse]:
         if tween:
             tween.kill()
@@ -76,6 +76,8 @@ func open_page(on_map: bool, active: bool, pin: Control) -> void:
         _pulse = create_tween().set_loops()
         _pulse.tween_method(_ring, 0.0, 1.0, pulse_time)
     else:
+        turn_leaf.prime()
+        _entry.finished.connect(turn_leaf.refresh)
         illustration.scale = Vector2.ONE * 0.91
         _entry.tween_property(illustration, "scale", Vector2.ONE, open_time).set_delay(0.035)
         _ink()
@@ -90,6 +92,9 @@ func turn(direction: int, ledger := false) -> bool:
     if not _enabled or direction == 0 or not notes.visible:
         return false
     # The old and new spreads share a stationary desk and spine, even on the first keystroke.
+    if _entry and _entry.is_running():
+        # An unfinished entrance is shifted and translucent. Never print that pose.
+        turn_leaf.prime()
     for tween in [_entry,_leaf]:
         if tween:
             tween.kill()
@@ -101,7 +106,7 @@ func turn(direction: int, ledger := false) -> bool:
     stamp.modulate.a = 1.0
     illustration.scale = Vector2.ONE
     snapshot.rotation = _photo_angle
-    turn_leaf.begin(notes,direction,ledger)
+    turn_leaf.begin(direction,ledger)
     return true
 
 

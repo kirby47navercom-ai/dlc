@@ -40,6 +40,7 @@ var _found := [false, false]
 func _ready() -> void:
     hide()
     set_process(false)
+    _reader.frame_changed.connect($Turn.refresh)
     for prompt in [$Notes/Help/Page, $Notes/Help/Pick, $Notes/Help/Apply, $Route/Keys]:
         prompt.activated.connect(_command)
     $Notes/Case/Archive.pressed.connect(_read_letter)
@@ -370,6 +371,7 @@ func _case() -> void:
 
 
 func _focus_slots() -> void:
+    $Turn.refresh()
     var unlocked: bool = _state.has("UI_BOARD")
     for i in 2:
         var picked := (_pair & (1 << i)) != 0
@@ -438,6 +440,7 @@ func _trace(step: float) -> void:
     var partial := _path.slice(0, index + 1)
     partial.append(_path[index].lerp(_path[index + 1], step - index))
     _thread.points = partial
+    $Turn.refresh()
     _thread.get_node("SecondPin").visible = step >= _path.size() - 1
 
 

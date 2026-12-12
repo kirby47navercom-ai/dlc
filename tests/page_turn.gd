@@ -43,10 +43,57 @@ func rested(leaf: Node, tag: String) -> void:
 
 
 func moving(leaf: Node, dir: int, tag: String) -> void:
-    check(leaf.visible and leaf.cache.get_child_count() == 1,tag + " single print")
-    check(leaf.cache.gui_disable_input and not leaf._print.can_process(),tag + " inert paper")
+    check(leaf.visible and leaf.cache.get_child_count() == 0 and leaf._writer.get_child_count() == 0,tag + " no controls copied")
+    check(leaf.cache.gui_disable_input and leaf._writer.gui_disable_input,tag + " inert paper")
+    check(leaf.cache.render_target_update_mode == SubViewport.UPDATE_DISABLED,tag + " front is frozen")
+    check(leaf._writer.render_target_update_mode != SubViewport.UPDATE_DISABLED,tag + " new page drawn")
+    check((leaf.cache.canvas_cull_mask & leaf.visibility_layer) == 0,tag + " no feedback")
     check(leaf.get_node("Leaf").material.get_shader_parameter("direction") == dir,tag + " direction")
     check(leaf.get_node("Reverse").material.get_shader_parameter("verso") == true,tag + " back face")
+
+
+func inspect_reversal(leaf: Node) -> void:
+    var first: int = book._at
+    var live := DisplayServer.get_name() != "headless"
+    var actual: Image
+    if live:
+        # Record the *flat* second page independently of the two offscreen targets.
+        press(KEY_RIGHT)
+        leaf.cancel()
+        actual = await sample("rapid_plain")
+        press(KEY_LEFT)
+        leaf.cancel()
+        await frames(3)
+    press(KEY_RIGHT)
+    moving(leaf,1,"Forward")
+    var frozen: Texture2D = leaf.get_node("Leaf").material.get_shader_parameter("previous")
+    press(KEY_LEFT)
+    press(KEY_RIGHT)
+    check(frozen == leaf.get_node("Leaf").material.get_shader_parameter("previous"),"repeat within one frame retains the printed page")
+    if live:
+        leaf._animation.pause()
+        leaf._bend(.36)
+        var mid := await sample("rapid_curl")
+        var ready: Image = leaf._writer.get_texture().get_image()
+        check(difference(ready,actual,LEFT) < .009,"next case cached with no curl")
+        check(difference(mid,ready,LEFT) > .02,"visible page and print are separate")
+        check(leaf._writer.render_target_update_mode == SubViewport.UPDATE_DISABLED,"no recurring cache draw")
+    press(KEY_LEFT)
+    moving(leaf,-1,"Reverse before landing")
+    check(first == book._at, "no skipped entry")
+    if live:
+        leaf._animation.pause()
+        var start := await sample("rapid_reverse")
+        check(frozen != leaf.get_node("Leaf").material.get_shader_parameter("previous"),"surfaces exchange once")
+        for box in [LEFT,RIGHT]:
+            check(difference(start,actual,box) < .009,"reverse starts on a clean spread")
+    leaf.cancel()
+    await frames(2)
+
+
+func released(leaf: Node, tag: String) -> void:
+    rested(leaf,tag)
+    check(leaf._writer.render_target_update_mode == SubViewport.UPDATE_DISABLED,tag + " stops drawing")
 
 
 func inspect_turn(tag: String, code: Key, dir: int, tower := false) -> void:
@@ -103,9 +150,9 @@ func run() -> void:
     var first: int = book._at
     press(KEY_D)
     check(first != book._at,"Navigation available before restoration")
-    rested(leaf,"Locked")
+    released(leaf,"Locked")
     press(KEY_F2)
-    rested(leaf,"Locked ledger")
+    released(leaf,"Locked ledger")
     press(KEY_F2)
     press(KEY_ESCAPE)
     for i in range(1,7):
@@ -128,6 +175,7 @@ func run() -> void:
     check(book.get_node("Notes/Ledger").visible,"Open index")
     await inspect_turn("return",KEY_ESCAPE,-1)
     check(page.visible,"Dismiss index")
+    await inspect_reversal(leaf)
     click(page.get_node("Next"))
     moving(leaf,1,"Click")
     click(page.get_node("Prev"))
@@ -150,16 +198,16 @@ func run() -> void:
     rested(leaf,"Clue selection")
     press(KEY_RIGHT)
     press(KEY_M)
-    rested(leaf,"Map")
+    released(leaf,"Map")
     press(KEY_TAB)
     press(KEY_D)
     press(KEY_ESCAPE)
-    rested(leaf,"Close")
+    released(leaf,"Close")
     check(not leaf.get_node("Rustle").playing,"No sound after dismissal")
     root.add_child(machine)
     machine.open_relay(false,false)
     machine.key(KEY_E)
-    rested(machine.get_node("Turn"),"Tower before restoration")
+    released(machine.get_node("Turn"),"Tower before restoration")
     machine.key(KEY_ESCAPE)
     machine.open_relay(true,true)
     await frames(68)
@@ -169,7 +217,7 @@ func run() -> void:
     machine.key(KEY_E)
     moving(machine.get_node("Turn"),1,"Pick early")
     machine.key(KEY_ESCAPE)
-    rested(machine.get_node("Turn"),"Tower close")
+    released(machine.get_node("Turn"),"Tower close")
     machine.queue_free()
     book.queue_free()
     record.free()

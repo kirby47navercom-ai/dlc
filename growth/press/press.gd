@@ -92,7 +92,11 @@ func open_album() -> void:
 func open_relay(synergy: bool, paper := false) -> void:
     if phase != Phase.CLOSED: return
     _paper = paper
+    if _paper:
+        $Turn.prime()
     _open(false)
+    if _paper:
+        _move.finished.connect($Turn.refresh)
     _synergy = synergy
     _draw()
 
@@ -101,11 +105,12 @@ func _turn(page: Control) -> void:
     if _paper and (picks.visible or run.visible):
         if _move and _move.is_running():
             _move.kill()
+            $Turn.prime()
             book.position = _home
             book.rotation = 0.0
             book.modulate.a = 1.0
             $Dusk.modulate.a = 1.0
-        $Turn.begin(book,1,false)
+        $Turn.begin(1,false)
     picks.visible = page == picks
     run.visible = page == run
 
@@ -148,6 +153,7 @@ func _draw() -> void:
 
 
 func _select(i: int) -> void:
+    $Turn.refresh()
     side = i
     for j in 2:
         var card := picks.get_node("Side%d" % j)
@@ -185,6 +191,7 @@ func _choose(i: int) -> void:
 
 
 func _scoreboard() -> void:
+    $Turn.refresh()
     run.get_node("Errors").text = "실수    %d / %d       교정지    %d장" % [errors, Data.miss_limit, spares]
     run.get_node("Sequence").text = "도장   %d / %d     ·     %d층 중 %d층" % [_index, Data.counts[_floor], Data.counts.size(), _floor+1]
 
@@ -291,7 +298,7 @@ func key(code: int) -> void:
 
 
 func _close(skipped: bool) -> void:
-    $Turn.cancel()
+    $Turn.release()
     for tween in [_move,_stamps]:
         if tween: tween.kill()
     track.clear()

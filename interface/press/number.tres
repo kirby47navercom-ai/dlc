@@ -1,0 +1,9 @@
+[gd_resource type="FontVariation" format=3]
+
+[ext_resource type="FontFile" path="res://interface/type/jetbrainsmono.ttf" id="face"]
+[ext_resource type="Font" path="res://interface/press/body.tres" id="base"]
+
+[resource]
+base_font = ExtResource("face")
+variation_opentype = {2003265652: 650.0}
+fallbacks = Array[Font]([ExtResource("base")])

@@ -65,6 +65,9 @@ func inspect_cases() -> void:
     for i in QUESTIONS.reports.size():
         var question: PackedStringArray = QUESTIONS.reports[i].split("|")
         layer.start_report(question, true, i % 2 == 0)
+        var quote: Label = report.get_node("Letter/Quote")
+        expect(quote.text.replace("\n", " ") == "“" + question[0] + "”", "verbatim quote")
+        expect(quote.get_line_count() <= 4, "quote fits witness letter " + str(i))
         expect((report._excluded >= 0) == (i % 2 == 0), "wrong hint synergy")
         tap(KEY_E)
         expect(report._errors == 0, "short press ignored")
@@ -79,6 +82,7 @@ func inspect_cases() -> void:
             await capture("choose")
         key(KEY_E, false)
         expect(report.get_node("Hint").text == question[5], "retry hint")
+        expect(report.get_node("Hint").get_line_count() <= 2, "hint fits postscript " + str(i))
         expect(report.get_node("Letter/Shield").text == "첫 오답 무효", "shield")
         if i == 0:
             await capture("retry")

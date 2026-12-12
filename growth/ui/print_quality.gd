@@ -29,7 +29,7 @@ func _ready() -> void:
         if control is TextureRect:
             if control.name in [&"Icon", &"Postage"]:
                 _icons[control] = control.material
-            elif control.name in [&"Draft",&"Crest",&"Mount",&"Imprint",&"Seal"]:
+            elif not control.material:
                 _controls.append(control)
             continue
         _controls.append(control)
@@ -75,11 +75,13 @@ func apply(state: RefCounted) -> void:
         if icon.name == &"Postage":
             icon.visible = postage
     $"../Desk/Crest".visible = framed
-    $"../Desk/Heading".position.x = _heading_x if framed else $"../Desk/Crest".position.x
+    $"../Desk/Heading".position.x = _heading_x if framed else $"../Desk/Crest".position.x + 18
+    $"../Desk/Invest/Tape".visible = framed
+    $"../Desk/Invest/Tape2".visible = framed
+    $"../Desk/Invest/Choice/Tape".visible = framed
     $"../Desk/Invest/Choice/Mount".visible = framed
     $"../Desk/Badges/Reward/Mount".visible = framed
-    for i in 4:
-        get_node("../Desk/Rivet%d" % i).visible = framed
+    $"../Desk/Rivet0".visible = framed
     $"../Desk/Badges/Reward/Illustration".visible = map_art
     $"../Desk/Badges/Reward/Draft".visible = not map_art
 

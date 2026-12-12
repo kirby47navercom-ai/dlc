@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="74" height="44" viewBox="0 0 74 44">
-<defs>
-<linearGradient id="metal" x2="0" y2="1"><stop stop-color="#f3dd97"/><stop offset=".39" stop-color="#c6924d"/><stop offset=".7" stop-color="#aa7738"/><stop offset="1" stop-color="#efcb80"/></linearGradient>
-<linearGradient id="deck" x2=".25" y2="1"><stop stop-color="#1d4a4e"/><stop offset=".55" stop-color="#12363c"/><stop offset="1" stop-color="#0a252b"/></linearGradient>
-</defs><path d="M7 1H67l6 6V37l-6 6H7l-6 -6V7Z" fill="url(#metal)" stroke="#674d2e" stroke-width="1.7" /><path d="M8 4H66l4 4V36l-4 4H8l-4 -4V8Z" fill="url(#deck)" stroke="#856132" stroke-width="1" />
-</svg>

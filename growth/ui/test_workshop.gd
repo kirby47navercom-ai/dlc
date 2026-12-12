@@ -40,6 +40,38 @@ func _click(path: String, fraction := 0.5) -> void:
         root.push_input(event, true)
 
 
+func _check_drawing(item: Resource) -> void:
+    var branch: String = item.id.get_slice("_", 0)
+    var sheet: Control = shop.get_node("Desk/Invest/Layouts/" + branch)
+    var stations := shop.get_node("Desk/Invest/List").get_children()
+    _check(sheet.visible, "Active drawing for " + branch)
+    var selected := false
+    for node: Button in stations:
+        if not node.visible:
+            continue
+        var title: Label = node.get_node("Name")
+        _check(title.get_minimum_size().x <= node.size.x, "Part name clips " + title.text)
+        if title.text != item.title:
+            continue
+        selected = true
+        var part: TextureRect = node.get_node("Part")
+        var original: TextureRect = sheet.get_node("Part%d" % node.get_index())
+        _check(original.texture == part.texture and part.texture != null, "Part artwork " + item.id)
+        _check(node.get_node("Pointer").visible, "Marked part " + item.id)
+        _click("Invest/List/" + node.name)
+        _check(focus == item.id, "Mouse selects " + item.id)
+        var connected := false
+        for wire in sheet.get_children():
+            if wire is Line2D and wire.get_meta("destination") == node.get_index():
+                var source: Button = stations[wire.get_meta("source")]
+                _check(not item.need.is_empty(), "Unexpected wire " + item.id)
+                if not item.need.is_empty():
+                    _check(source.get_node("Name").text == state.entry(item.need).title, "Prerequisite " + item.id)
+                connected = true
+        _check(connected == item.need.begins_with(branch + "_"), "Connection " + item.id)
+    _check(selected, "Missing part " + item.id)
+
+
 func _capture(tag: String) -> void:
     if "capture" in OS.get_cmdline_user_args() and DisplayServer.get_name() != "headless":
         await RenderingServer.frame_post_draw
@@ -108,6 +140,7 @@ func _exercise() -> void:
     _press(KEY_E)
     _check(bought == 1, "Repeat a bought item")
     _press(KEY_B)
+    await _capture("album_start")
     _press(KEY_E)
     _press(KEY_E)
     _check(not changes, "Locked setting")
@@ -118,6 +151,7 @@ func _exercise() -> void:
     await _capture("graphics")
     _click("Invest/Branches/UI")
     _click("Invest/List/Entry1")
+    await _capture("tools")
     _click("Invest/Choice/Restore")
     _check(state.has("UI_LENS"), "Mouse click")
     _press(KEY_ESCAPE)
@@ -128,6 +162,9 @@ func _exercise() -> void:
             if state.reason(item.id).is_empty():
                 shop.open(state, item.id)
                 _check(focus == item.id, "Selection " + item.id)
+                _check_drawing(item)
+                if item.id in ["MOV_FLOW", "SYS_INTER", "ECO_CALL"]:
+                    await _capture(item.id.to_lower())
                 _check(shop.get_node("Desk/Invest/Choice/Effect").get_line_count() <= 3, "Long preview " + item.id)
                 _press(KEY_E)
     _check(state.count_branch("") == 27, "All 27 options")
@@ -142,6 +179,7 @@ func _exercise() -> void:
     for part in state.tuning:
         shop.open(state, part.id)
         _check(focus == part.id, "Tuning selection " + part.id)
+        _check_drawing(part)
         _press(KEY_E)
         _check(state.tune(part.id) > 0, "Tuning purchase " + part.id)
     for item in state.badges:

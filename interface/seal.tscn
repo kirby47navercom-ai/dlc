@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
-[ext_resource type="Font" path="res://interface/press/title.tres" id="title"]
-[ext_resource type="Texture2D" path="res://interface/press/censor.svg" id="die"]
+[ext_resource type="Font" path="res://interface/press/tag.tres" id="title"]
+[ext_resource type="Texture2D" path="res://interface/keepsake/seal.svg" id="die"]
 
 
 [node name="Seal" type="TextureRect"]
@@ -20,7 +20,7 @@ offset_bottom = 182.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.6,0.206,0.14,1)
 theme_override_fonts/font = ExtResource("title")
-theme_override_font_sizes/font_size = 84
+theme_override_font_sizes/font_size = 99
 text = "검 열"
 horizontal_alignment = 1
 vertical_alignment = 1

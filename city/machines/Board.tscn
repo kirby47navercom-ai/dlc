@@ -1,17 +1,19 @@
 [gd_scene format=3]
 
 [ext_resource type="Theme" path="res://interface/lettering.tres" id="theme"]
-[ext_resource type="Material" path="res://art/cutout.tres" id="trim"]
 [ext_resource type="Texture2D" path="res://art/train.png" id="train"]
 [ext_resource type="Texture2D" path="res://art/city/watch.tres" id="watch"]
 
-[ext_resource type="Font" path="res://interface/press/title.tres" id="title"]
 [ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
 [ext_resource type="Texture2D" path="res://city/machines/drafting/dial.svg" id="dial"]
 [ext_resource type="Texture2D" path="res://city/machines/drafting/minutes.svg" id="minutes"]
 [ext_resource type="Texture2D" path="res://city/machines/drafting/plate.svg" id="plate"]
 [ext_resource type="Texture2D" path="res://city/machines/drafting/focus.svg" id="focus"]
 [ext_resource type="Texture2D" path="res://city/machines/drafting/arrow.svg" id="arrow"]
+
+[ext_resource type="Font" path="res://interface/press/tag.tres" id="tag"]
+[ext_resource type="Font" path="res://interface/press/number.tres" id="number"]
+[ext_resource type="Material" path="res://city/machines/drafting/wash.tres" id="wash"]
 
 [sub_resource type="StyleBoxFlat" id="edge"]
 bg_color = Color(0.855, 0.698, 0.392, 1)
@@ -73,7 +75,7 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 texture = ExtResource("watch")
-material = ExtResource("trim")
+material = ExtResource("wash")
 
 [node name="Watch" type="Node2D" parent="."]
 position = Vector2(159, 154)
@@ -120,12 +122,12 @@ offset_top = -98
 offset_right = 17
 offset_bottom = -60
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.10, 0.116, 0.112, 1)
-theme_override_font_sizes/font_size = 23
+theme_override_colors/font_color = Color(0.259, 0.2, 0.18, 1)
+theme_override_font_sizes/font_size = 22
 text = "12"
 horizontal_alignment = 1
 vertical_alignment = 1
-theme_override_fonts/font = ExtResource("body")
+theme_override_fonts/font = ExtResource("number")
 
 [node name="Mark1" type="ColorRect" parent="Watch"]
 offset_left = 45
@@ -163,12 +165,12 @@ offset_top = -19
 offset_right = 96
 offset_bottom = 19
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.10, 0.116, 0.112, 1)
-theme_override_font_sizes/font_size = 23
+theme_override_colors/font_color = Color(0.259, 0.2, 0.18, 1)
+theme_override_font_sizes/font_size = 22
 text = "3"
 horizontal_alignment = 1
 vertical_alignment = 1
-theme_override_fonts/font = ExtResource("body")
+theme_override_fonts/font = ExtResource("number")
 
 [node name="Mark4" type="ColorRect" parent="Watch"]
 offset_left = 80
@@ -186,12 +188,12 @@ offset_top = 20
 offset_right = 85
 offset_bottom = 58
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.10, 0.116, 0.112, 1)
-theme_override_font_sizes/font_size = 23
+theme_override_colors/font_color = Color(0.259, 0.2, 0.18, 1)
+theme_override_font_sizes/font_size = 22
 text = "4"
 horizontal_alignment = 1
 vertical_alignment = 1
-theme_override_fonts/font = ExtResource("body")
+theme_override_fonts/font = ExtResource("number")
 
 [node name="Mark5" type="ColorRect" parent="Watch"]
 offset_left = 45
@@ -219,12 +221,12 @@ offset_top = 60
 offset_right = 17
 offset_bottom = 98
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.10, 0.116, 0.112, 1)
-theme_override_font_sizes/font_size = 23
+theme_override_colors/font_color = Color(0.259, 0.2, 0.18, 1)
+theme_override_font_sizes/font_size = 22
 text = "6"
 horizontal_alignment = 1
 vertical_alignment = 1
-theme_override_fonts/font = ExtResource("body")
+theme_override_fonts/font = ExtResource("number")
 
 [node name="Mark7" type="ColorRect" parent="Watch"]
 offset_left = -49
@@ -262,12 +264,12 @@ offset_top = -19
 offset_right = -62
 offset_bottom = 19
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.10, 0.116, 0.112, 1)
-theme_override_font_sizes/font_size = 23
+theme_override_colors/font_color = Color(0.259, 0.2, 0.18, 1)
+theme_override_font_sizes/font_size = 22
 text = "9"
 horizontal_alignment = 1
 vertical_alignment = 1
-theme_override_fonts/font = ExtResource("body")
+theme_override_fonts/font = ExtResource("number")
 
 [node name="Mark10" type="ColorRect" parent="Watch"]
 offset_left = -84
@@ -285,12 +287,12 @@ offset_top = -59
 offset_right = -51
 offset_bottom = -21
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.10, 0.116, 0.112, 1)
-theme_override_font_sizes/font_size = 23
+theme_override_colors/font_color = Color(0.259, 0.2, 0.18, 1)
+theme_override_font_sizes/font_size = 22
 text = "10"
 horizontal_alignment = 1
 vertical_alignment = 1
-theme_override_fonts/font = ExtResource("body")
+theme_override_fonts/font = ExtResource("number")
 
 [node name="Mark11" type="ColorRect" parent="Watch"]
 offset_left = -50
@@ -328,12 +330,12 @@ offset_top = 270
 offset_right = 306
 offset_bottom = 314
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.843, 0.526, 1)
-theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(1, 0.929, 0.824, 1)
+theme_override_font_sizes/font_size = 29
 text = "급제동에 멎은 시계"
 horizontal_alignment = 1
 vertical_alignment = 1
-theme_override_fonts/font = ExtResource("body")
+theme_override_fonts/font = ExtResource("tag")
 
 [node name="Spine" type="ColorRect" parent="."]
 offset_left = 313
@@ -352,7 +354,7 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 texture = ExtResource("train")
-material = ExtResource("trim")
+material = ExtResource("wash")
 
 [node name="Service" type="Label" parent="."]
 offset_left = 572
@@ -360,12 +362,12 @@ offset_top = 10
 offset_right = 957
 offset_bottom = 75
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.98, 0.925, 0.792, 1)
-theme_override_font_sizes/font_size = 27
+theme_override_colors/font_color = Color(1, 0.886, 0.635, 1)
+theme_override_font_sizes/font_size = 35
 text = "기밀 화물 전용 열차"
 horizontal_alignment = 1
 vertical_alignment = 1
-theme_override_fonts/font = ExtResource("title")
+theme_override_fonts/font = ExtResource("tag")
 
 [node name="ArrivalLabel" type="Label" parent="."]
 offset_left = 375
@@ -373,8 +375,8 @@ offset_top = 77
 offset_right = 611
 offset_bottom = 129
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.98, 0.925, 0.792, 1)
-theme_override_font_sizes/font_size = 23
+theme_override_colors/font_color = Color(1, 0.976, 0.914, 1)
+theme_override_font_sizes/font_size = 25
 text = "도착"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -394,13 +396,13 @@ offset_top = 0
 offset_right = 236
 offset_bottom = 99
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.973, 0.91, 1)
-theme_override_font_sizes/font_size = 56
+theme_override_colors/font_color = Color(1, 0.976, 0.914, 1)
+theme_override_font_sizes/font_size = 58
 text = "10:10"
 horizontal_alignment = 1
 vertical_alignment = 1
 pivot_offset = Vector2(118, 49)
-theme_override_fonts/font = ExtResource("title")
+theme_override_fonts/font = ExtResource("number")
 
 [node name="DepartureLabel" type="Label" parent="."]
 offset_left = 705
@@ -408,8 +410,8 @@ offset_top = 77
 offset_right = 941
 offset_bottom = 129
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.729, 0.827, 0.8, 1)
-theme_override_font_sizes/font_size = 23
+theme_override_colors/font_color = Color(1, 0.976, 0.914, 1)
+theme_override_font_sizes/font_size = 25
 text = "출발"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -429,13 +431,13 @@ offset_top = 0
 offset_right = 236
 offset_bottom = 99
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.729, 0.827, 0.8, 1)
-theme_override_font_sizes/font_size = 56
+theme_override_colors/font_color = Color(0.925, 0.847, 0.686, 1)
+theme_override_font_sizes/font_size = 58
 text = "10:30"
 horizontal_alignment = 1
 vertical_alignment = 1
 pivot_offset = Vector2(118, 49)
-theme_override_fonts/font = ExtResource("title")
+theme_override_fonts/font = ExtResource("number")
 
 [node name="Earlier" type="TextureRect" parent="."]
 offset_left = 331
@@ -464,9 +466,9 @@ offset_top = 247
 offset_right = 905
 offset_bottom = 307
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.98, 0.925, 0.792, 1)
-theme_override_font_sizes/font_size = 25
+theme_override_colors/font_color = Color(1, 0.886, 0.635, 1)
+theme_override_font_sizes/font_size = 32
 text = "정차 시간     20분"
 horizontal_alignment = 1
 vertical_alignment = 1
-theme_override_fonts/font = ExtResource("body")
+theme_override_fonts/font = ExtResource("tag")

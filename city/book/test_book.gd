@@ -85,6 +85,15 @@ func run() -> void:
     press(KEY_M)
     check(book.get_node("Notes").visible, "Map shortcut locked")
     await capture("start")
+    var insert := book.get_node("Notes/Insert")
+    check(not insert.visible and not book.get_node("Notes/Case/Washi").visible, "Initial stationery")
+    click(book.get_node("Notes/Details"))
+    check(insert.visible, "Mouse opens the insert")
+    press(KEY_D)
+    click(book.get_node("Notes/Record/ToBadges"))
+    check(badges_requested == 0 and book.get_node("Notes/Case/Title").text == story.get_child(1).title, "Modal input")
+    press(KEY_ESCAPE)
+    check(book.visible and not insert.visible, "Escape dismisses only the insert")
     click(book.get_node("Notes/Record/ToBadges"))
     check(badges_requested == 1, "Open achievements by mouse")
     press(KEY_TAB)
@@ -121,6 +130,21 @@ func run() -> void:
     record.growth.completion()
     record.repair()
     book.open(false, story, record, "숨겨진 기록을 모두 찾았어. 우체국 벤치에서 부엉이와 잠깐 쉬어 가자.")
+    press(KEY_F1)
+    check(insert.visible and "Q" in insert.get_node("Tools").text, "Restored commands")
+    check(book.get_node("Notes/Case/Washi").visible, "Restored binding")
+    for field in ["Move", "Action", "Tools"]:
+        check(insert.get_node(field).size.x <= 842, "Long command list " + field)
+    await capture("details")
+    click(insert.get_node("Back"))
+    check(not insert.visible, "Back to journal")
+    for goal in ["단서 조합과 탐지   ·   게임 Lv. 12 필요    /    균열과 제보로 경험치 획득",
+            "첫 차양 끝에서 점프 후 Shift    ·    옥상에서 R   호외 추적",
+            "검수 작업대   ·   공중 연계 부스트    우표 12장 필요 / 보유 100장"]:
+        book.open(false, story, record, goal)
+        await process_frame
+        check(book.get_node("Notes/Record/Goal").size.y <= 201, "Goal size " + goal)
+    book.open(false, story, record, "숨겨진 기록을 모두 찾았어. 우체국 벤치에서 부엉이와 잠깐 쉬어 가자.")
     var medals := book.get_node("Notes/Record/Medals") as Label
     check("완전한 해상도" in medals.text and medals.get_line_count() <= 2, "Full set achievement")
     for i in range(7):
@@ -133,6 +157,16 @@ func run() -> void:
         check(book.get_node("Notes/Case/Thread").visible, "Connection " + str(index))
         if "capture" in OS.get_cmdline_user_args():
             await create_timer(0.4).timeout
+        await process_frame
+        for slot in ["First","Second"]:
+            var note: RichTextLabel = book.get_node("Notes/Case/" + slot + "/Note")
+            var original: String = story.get_child(index).notes[0 if slot == "First" else 1]
+            check(note.get_parsed_text().replace("\n", " ") == original, "All evidence readable")
+            if index == 1 and slot == "First":
+                check("[b]10시 30분[/b]" in note.text, "Highlight keeps the complete time")
+            check(note.get_content_height() <= note.size.y, "Evidence overflow %d %s" % [index, slot])
+        check(link.size.y <= 111, "Deduction overflow %d" % index)
+        check(book.get_node("Notes/Record/Goal").size.y <= 177, "Goal overflow")
         await capture("page_%d" % index)
         press(KEY_D)
     press(KEY_M)

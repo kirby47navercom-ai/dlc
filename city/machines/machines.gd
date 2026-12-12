@@ -9,7 +9,7 @@ const Mint := Color(0.48, 0.943, 0.828)
 const Muted := Color(0.64, 0.768, 0.755)
 const Red := Color(1, 0.586, 0.455)
 const Dim := Color(0.52, 0.63, 0.62)
-const INK := Color("163b40")
+const INK := Color("473226")
 const WARNING_INK := Color("a33829")
 const BACKUP_INK := Color("835429")
 const Icons := {
@@ -87,6 +87,7 @@ func _load_row(id: String, initial: int) -> void:
     $Console/Section.text = _row.section
     $Console/Heading.text = _row.heading
     $Console/Question.text = _row.question
+    _finish_panel()
     $Console/Success.hide()
     $Console/Instructions.show()
     var reverse := _device == "reverse"
@@ -96,6 +97,28 @@ func _load_row(id: String, initial: int) -> void:
     $Console/Instructions/Accept/Action.text = _row.accept
     _message(_row.clue)
     _redraw(false)
+
+
+func _finish_panel() -> void:
+    # 개별 장치 검수 씬에는 캠페인 진행도가 없다.
+    var state = get_parent().get("state")
+    var light := 1.0
+    if state:
+        light = 0.15
+        if state.has("GFX_03"):
+            light += 0.25
+        if state.has("GFX_04"):
+            light += 0.35
+        if state.has("GFX_06"):
+            light += 0.25
+    var frame: TextureRect = $Console/Engine
+    frame.flip_h = _row.mirror
+    $Console/Shadow.flip_h = _row.mirror
+    frame.material.set_shader_parameter("metal", _row.metal)
+    frame.material.set_shader_parameter("plate", _row.plate)
+    frame.material.set_shader_parameter("patina", 0.27 * (1.0 - light))
+    frame.material.set_shader_parameter("polish", light)
+    $Console/RightTape.visible = not state or state.has("UI_GUIDE")
 
 
 func handle_key(event: InputEventKey) -> void:

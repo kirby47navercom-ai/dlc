@@ -2,17 +2,19 @@
 
 [ext_resource type="Script" path="res://city/machines/select_plates.gd" id="plates"]
 [ext_resource type="Theme" path="res://interface/lettering.tres" id="theme"]
-[ext_resource type="Material" path="res://art/cutout.tres" id="trim"]
 [ext_resource type="Texture2D" path="res://art/city/balance.tres" id="scale"]
 
-[ext_resource type="Font" path="res://interface/press/title.tres" id="title"]
 [ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
 [ext_resource type="Texture2D" path="res://city/machines/drafting/dial.svg" id="dial"]
 [ext_resource type="Texture2D" path="res://city/machines/drafting/plate.svg" id="plate"]
 [ext_resource type="Texture2D" path="res://city/machines/drafting/focus.svg" id="focus"]
 
+[ext_resource type="Font" path="res://interface/press/tag.tres" id="tag"]
+[ext_resource type="Font" path="res://interface/press/number.tres" id="number"]
+[ext_resource type="Material" path="res://city/machines/drafting/wash.tres" id="wash"]
+
 [sub_resource type="StyleBoxFlat" id="mass"]
-bg_color = Color(0.063, 0.18, 0.204, 1)
+bg_color = Color(0.19,0.17,0.15,1)
 border_color = Color(0.675, 0.533, 0.31, 1)
 border_width_left = 1
 border_width_top = 1
@@ -72,7 +74,7 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 texture = ExtResource("scale")
-material = ExtResource("trim")
+material = ExtResource("wash")
 pivot_offset = Vector2(167, 210)
 
 [node name="Spine" type="ColorRect" parent="."]
@@ -97,8 +99,8 @@ offset_top = 0
 offset_right = 157
 offset_bottom = 48
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.98, 0.925, 0.792, 1)
-theme_override_font_sizes/font_size = 23
+theme_override_colors/font_color = Color(1, 0.976, 0.914, 1)
+theme_override_font_sizes/font_size = 25
 text = "왼쪽"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -118,8 +120,8 @@ offset_top = 0
 offset_right = 157
 offset_bottom = 48
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.98, 0.925, 0.792, 1)
-theme_override_font_sizes/font_size = 23
+theme_override_colors/font_color = Color(1, 0.976, 0.914, 1)
+theme_override_font_sizes/font_size = 25
 text = "오른쪽"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -198,12 +200,12 @@ offset_top = 0
 offset_right = 152
 offset_bottom = 88
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.973, 0.91, 1)
-theme_override_font_sizes/font_size = 27
+theme_override_colors/font_color = Color(1, 0.976, 0.914, 1)
+theme_override_font_sizes/font_size = 26
 text = "4 kg"
 horizontal_alignment = 1
 vertical_alignment = 1
-theme_override_fonts/font = ExtResource("title")
+theme_override_fonts/font = ExtResource("number")
 
 [node name="Loop1" type="Panel" parent="."]
 offset_left = 686
@@ -227,12 +229,12 @@ offset_top = 0
 offset_right = 152
 offset_bottom = 88
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.973, 0.91, 1)
-theme_override_font_sizes/font_size = 27
+theme_override_colors/font_color = Color(1, 0.976, 0.914, 1)
+theme_override_font_sizes/font_size = 26
 text = "8 kg"
 horizontal_alignment = 1
 vertical_alignment = 1
-theme_override_fonts/font = ExtResource("title")
+theme_override_fonts/font = ExtResource("number")
 
 [node name="Loop2" type="Panel" parent="."]
 offset_left = 865
@@ -256,12 +258,12 @@ offset_top = 0
 offset_right = 152
 offset_bottom = 88
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.973, 0.91, 1)
-theme_override_font_sizes/font_size = 27
+theme_override_colors/font_color = Color(1, 0.976, 0.914, 1)
+theme_override_font_sizes/font_size = 26
 text = "12 kg"
 horizontal_alignment = 1
 vertical_alignment = 1
-theme_override_fonts/font = ExtResource("title")
+theme_override_fonts/font = ExtResource("number")
 
 [node name="Log" type="Label" parent="."]
 offset_left = 392
@@ -269,9 +271,9 @@ offset_top = 242
 offset_right = 1001
 offset_bottom = 298
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.98, 0.925, 0.792, 1)
-theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(1, 0.886, 0.635, 1)
+theme_override_font_sizes/font_size = 33
 text = "왼쪽에 올릴 표준추"
 horizontal_alignment = 1
 vertical_alignment = 1
-theme_override_fonts/font = ExtResource("body")
+theme_override_fonts/font = ExtResource("tag")

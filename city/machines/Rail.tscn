@@ -2,16 +2,17 @@
 
 [ext_resource type="Script" path="res://city/machines/select_plates.gd" id="plates"]
 [ext_resource type="Theme" path="res://interface/lettering.tres" id="theme"]
-[ext_resource type="Material" path="res://art/cutout.tres" id="trim"]
 [ext_resource type="Texture2D" path="res://art/slices/lever.tres" id="lever"]
 [ext_resource type="Texture2D" path="res://art/train.png" id="train"]
 
-[ext_resource type="Font" path="res://interface/press/title.tres" id="title"]
 [ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
 [ext_resource type="Texture2D" path="res://city/machines/drafting/dial.svg" id="dial"]
 [ext_resource type="Texture2D" path="res://city/machines/drafting/rails.svg" id="rails"]
 [ext_resource type="Texture2D" path="res://city/machines/drafting/plate.svg" id="plate"]
 [ext_resource type="Texture2D" path="res://city/machines/drafting/focus.svg" id="focus"]
+
+[ext_resource type="Font" path="res://interface/press/tag.tres" id="tag"]
+[ext_resource type="Material" path="res://city/machines/drafting/wash.tres" id="wash"]
 
 [sub_resource type="StyleBoxTexture" id="station"]
 texture = ExtResource("plate")
@@ -72,7 +73,7 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 texture = ExtResource("lever")
-material = ExtResource("trim")
+material = ExtResource("wash")
 pivot_offset = Vector2(91, 98)
 
 [node name="RailNo" type="Label" parent="."]
@@ -81,12 +82,12 @@ offset_top = 242
 offset_right = 264
 offset_bottom = 298
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.98, 0.925, 0.792, 1)
-theme_override_font_sizes/font_size = 23
+theme_override_colors/font_color = Color(1, 0.886, 0.635, 1)
+theme_override_font_sizes/font_size = 31
 text = "분기 레버"
 horizontal_alignment = 1
 vertical_alignment = 1
-theme_override_fonts/font = ExtResource("title")
+theme_override_fonts/font = ExtResource("tag")
 
 [node name="Spine" type="ColorRect" parent="."]
 offset_left = 265
@@ -126,8 +127,8 @@ offset_top = 18
 offset_right = 967
 offset_bottom = 86
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.98, 0.925, 0.792, 1)
-theme_override_font_sizes/font_size = 25
+theme_override_colors/font_color = Color(1, 0.976, 0.914, 1)
+theme_override_font_sizes/font_size = 27
 text = "1번 선로"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -155,8 +156,8 @@ offset_top = 126
 offset_right = 967
 offset_bottom = 194
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.98, 0.925, 0.792, 1)
-theme_override_font_sizes/font_size = 25
+theme_override_colors/font_color = Color(1, 0.976, 0.914, 1)
+theme_override_font_sizes/font_size = 27
 text = "2번 선로"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -184,8 +185,8 @@ offset_top = 234
 offset_right = 967
 offset_bottom = 302
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.98, 0.925, 0.792, 1)
-theme_override_font_sizes/font_size = 25
+theme_override_colors/font_color = Color(1, 0.976, 0.914, 1)
+theme_override_font_sizes/font_size = 27
 text = "3번 선로"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -208,4 +209,4 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 texture = ExtResource("train")
-material = ExtResource("trim")
+material = ExtResource("wash")

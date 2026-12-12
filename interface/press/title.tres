@@ -1,6 +1,9 @@
-[gd_resource type="SystemFont" format=3]
+[gd_resource type="FontVariation" format=3]
+
+[ext_resource type="FontFile" path="res://interface/type/gowunbatang.ttf" id="face"]
+[ext_resource type="Font" path="res://interface/press/body.tres" id="base"]
 
 [resource]
-font_names = PackedStringArray("Noto Serif KR", "KoPub Batang", "Batang", "AppleMyungjo", "Noto Serif CJK KR")
-font_weight = 800
-subpixel_positioning = 0
+base_font = ExtResource("face")
+variation_embolden = 0.27
+fallbacks = Array[Font]([ExtResource("base")])

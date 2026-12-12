@@ -1,17 +1,18 @@
 [gd_scene format=3]
 
 [ext_resource type="Theme" path="res://interface/lettering.tres" id="theme"]
-[ext_resource type="Material" path="res://art/cutout.tres" id="trim"]
 [ext_resource type="Texture2D" path="res://art/slices/cap.tres" id="hat"]
 [ext_resource type="Texture2D" path="res://art/city/paper.tres" id="paper"]
 [ext_resource type="Texture2D" path="res://art/city/circuit.tres" id="circuit"]
 [ext_resource type="Texture2D" path="res://art/city/solar.tres" id="lens"]
 [ext_resource type="Texture2D" path="res://art/shine.tres" id="shine"]
 
-[ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
 [ext_resource type="Texture2D" path="res://city/machines/drafting/dial.svg" id="dial"]
 [ext_resource type="Texture2D" path="res://city/machines/drafting/face.svg" id="face"]
 [ext_resource type="Texture2D" path="res://city/machines/drafting/arrow.svg" id="arrow"]
+
+[ext_resource type="Font" path="res://interface/press/tag.tres" id="tag"]
+[ext_resource type="Material" path="res://city/machines/drafting/wash.tres" id="wash"]
 
 [node name="Lens" type="Control"]
 offset_left = 0
@@ -40,7 +41,7 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 texture = ExtResource("lens")
-material = ExtResource("trim")
+material = ExtResource("wash")
 
 [node name="Light" type="TextureRect" parent="."]
 offset_left = 62
@@ -88,7 +89,7 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 texture = ExtResource("circuit")
-material = ExtResource("trim")
+material = ExtResource("wash")
 
 [node name="Name" type="Label" parent="Socket0"]
 offset_left = 3
@@ -96,12 +97,12 @@ offset_top = 191
 offset_right = 212
 offset_bottom = 243
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.98, 0.925, 0.792, 1)
-theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(1, 0.976, 0.914, 1)
+theme_override_font_sizes/font_size = 29
 text = "기억 회로"
 horizontal_alignment = 1
 vertical_alignment = 1
-theme_override_fonts/font = ExtResource("body")
+theme_override_fonts/font = ExtResource("tag")
 
 [node name="Socket1" type="Control" parent="."]
 offset_left = 561
@@ -130,7 +131,7 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 texture = ExtResource("hat")
-material = ExtResource("trim")
+material = ExtResource("wash")
 
 [node name="Name" type="Label" parent="Socket1"]
 offset_left = 3
@@ -138,12 +139,12 @@ offset_top = 191
 offset_right = 212
 offset_bottom = 243
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.98, 0.925, 0.792, 1)
-theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(1, 0.976, 0.914, 1)
+theme_override_font_sizes/font_size = 29
 text = "쇠판 붙인 모자"
 horizontal_alignment = 1
 vertical_alignment = 1
-theme_override_fonts/font = ExtResource("body")
+theme_override_fonts/font = ExtResource("tag")
 
 [node name="Socket2" type="Control" parent="."]
 offset_left = 780
@@ -172,7 +173,7 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 texture = ExtResource("paper")
-material = ExtResource("trim")
+material = ExtResource("wash")
 
 [node name="Name" type="Label" parent="Socket2"]
 offset_left = 3
@@ -180,12 +181,12 @@ offset_top = 191
 offset_right = 212
 offset_bottom = 243
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.98, 0.925, 0.792, 1)
-theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(1, 0.976, 0.914, 1)
+theme_override_font_sizes/font_size = 29
 text = "원본 호외"
 horizontal_alignment = 1
 vertical_alignment = 1
-theme_override_fonts/font = ExtResource("body")
+theme_override_fonts/font = ExtResource("tag")
 
 [node name="Evidence" type="TextureRect" parent="."]
 visible = false
@@ -197,7 +198,7 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 texture = ExtResource("hat")
-material = ExtResource("trim")
+material = ExtResource("wash")
 
 [node name="Pointer" type="TextureRect" parent="."]
 offset_left = 433

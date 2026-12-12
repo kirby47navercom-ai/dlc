@@ -1,7 +1,6 @@
 [gd_scene format=3]
 
 [ext_resource type="Theme" path="res://interface/lettering.tres" id="theme"]
-[ext_resource type="Material" path="res://art/cutout.tres" id="trim"]
 [ext_resource type="Texture2D" path="res://art/city/type.tres" id="type"]
 [ext_resource type="Texture2D" path="res://art/city/press.tres" id="press"]
 
@@ -11,32 +10,11 @@
 [ext_resource type="Texture2D" path="res://city/machines/drafting/focus.svg" id="focus"]
 [ext_resource type="Texture2D" path="res://city/machines/drafting/arrow.svg" id="arrow"]
 
-[sub_resource type="StyleBoxFlat" id="paper"]
-bg_color = Color(0.98, 0.925, 0.792, 1)
-border_color = Color(0.765, 0.565, 0.282, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-corner_radius_top_left = 1
-corner_radius_top_right = 1
-corner_radius_bottom_left = 1
-corner_radius_bottom_right = 1
-shadow_color = Color(0.03, 0.06, 0.07, 0.29)
-shadow_size = 7
-shadow_offset = Vector2(0, 4)
+[ext_resource type="Material" path="res://city/machines/drafting/wash.tres" id="wash"]
+[ext_resource type="Texture2D" path="res://city/machines/drafting/tape.svg" id="tape"]
+[ext_resource type="StyleBox" path="res://interface/press/paper.tres" id="paper"]
 
-[sub_resource type="StyleBoxFlat" id="socket"]
-bg_color = Color(0.031, 0.145, 0.176, 1)
-border_color = Color(0.596, 0.447, 0.243, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-corner_radius_top_left = 1
-corner_radius_top_right = 1
-corner_radius_bottom_left = 1
-corner_radius_bottom_right = 1
+[ext_resource type="StyleBox" path="res://interface/press/slip.tres" id="slip"]
 
 [sub_resource type="StyleBoxTexture" id="slug"]
 texture = ExtResource("focus")
@@ -68,7 +46,7 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 texture = ExtResource("press")
-material = ExtResource("trim")
+material = ExtResource("wash")
 
 [node name="Sheet" type="Panel" parent="."]
 offset_left = 299
@@ -76,7 +54,9 @@ offset_top = 26
 offset_right = 985
 offset_bottom = 140
 mouse_filter = 2
-theme_override_styles/panel = SubResource("paper")
+theme_override_styles/panel = ExtResource("paper")
+rotation = -0.021
+pivot_offset = Vector2(343, 57)
 
 [node name="RuleA" type="ColorRect" parent="Sheet"]
 offset_left = 20
@@ -100,8 +80,8 @@ offset_top = 23
 offset_right = 130
 offset_bottom = 90
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.682, 0.231, 0.18, 1)
-theme_override_font_sizes/font_size = 37
+theme_override_colors/font_color = Color(0.631, 0.216, 0.149, 1)
+theme_override_font_sizes/font_size = 35
 text = "호외"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -115,14 +95,27 @@ offset_bottom = 92
 mouse_filter = 2
 color = Color(0.10, 0.116, 0.112, 1)
 
+[node name="Tape" type="TextureRect" parent="Sheet"]
+offset_left = 520
+offset_top = -12
+offset_right = 648
+offset_bottom = 19
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 0
+texture = ExtResource("tape")
+rotation = 0.10472
+pivot_offset = Vector2(64, 15.36)
+modulate = Color(0.996, 0.859, 0.784, 1)
+
 [node name="Facsimile" type="Label" parent="Sheet"]
 offset_left = 138
 offset_top = 21
 offset_right = 674
 offset_bottom = 90
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.086, 0.231, 0.251, 1)
-theme_override_font_sizes/font_size = 32
+theme_override_colors/font_color = Color(0.259, 0.2, 0.18, 1)
+theme_override_font_sizes/font_size = 30
 text = "배달부 사고사"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -134,7 +127,7 @@ offset_top = 180
 offset_right = 985
 offset_bottom = 294
 mouse_filter = 2
-theme_override_styles/panel = SubResource("socket")
+theme_override_styles/panel = ExtResource("slip")
 
 [node name="Seal" type="TextureRect" parent="."]
 offset_left = 298
@@ -145,7 +138,7 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 texture = ExtResource("type")
-material = ExtResource("trim")
+material = ExtResource("wash")
 rotation = -0.18
 
 [node name="Wrong" type="Label" parent="Chute"]
@@ -154,8 +147,8 @@ offset_top = 25
 offset_right = 237
 offset_bottom = 89
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.586, 0.455, 1)
-theme_override_font_sizes/font_size = 27
+theme_override_colors/font_color = Color(1, 0.749, 0.588, 1)
+theme_override_font_sizes/font_size = 26
 text = "사고사"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -175,8 +168,8 @@ offset_top = 15
 offset_right = 290
 offset_bottom = 99
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.64,0.768,0.755, 1)
-theme_override_font_sizes/font_size = 33
+theme_override_colors/font_color = Color(1, 0.886, 0.635, 1)
+theme_override_font_sizes/font_size = 29
 text = "→"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -197,7 +190,7 @@ offset_top = 0
 offset_right = 241
 offset_bottom = 86
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.973, 0.91, 1)
+theme_override_colors/font_color = Color(1, 0.976, 0.914, 1)
 theme_override_font_sizes/font_size = 30
 text = "생존"
 horizontal_alignment = 1

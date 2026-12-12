@@ -3,10 +3,16 @@ extends CanvasLayer
 @export var draft: StyleBoxFlat
 @export var selected_slot: StyleBoxFlat
 @export_range(0.08, 0.6) var unfold_seconds := 0.22
-const INK := Color("142f34")
-const COPPER := Color("783c21")
-const CREAM := Color("fff8e4")
-const BRASS := Color("ffd684")
+const INK := Color("422f26")
+const COPPER := Color("843e29")
+const PENCIL := Color("303030")
+@export var sticker: ShaderMaterial
+@export var name_paints := {
+    "탐정": Color("f2ba54"), "부엉이": Color("c96141"), "마르코": Color("47767c"),
+    "그레타": Color("905365"), "클라라": Color("507962"), "레오": Color("856044"),
+    "토비": Color("48697c"), "베르너": Color("605884")
+}
+var _stickers: Dictionary[Texture2D, ShaderMaterial] = {}
 var _chapter_motion: Tween
 var _arrival: Tween
 var _is_direction := false
@@ -17,6 +23,7 @@ var _prompt_value := ""
 @export var terms: PackedStringArray
 var _growth: RefCounted
 var _decorated := true
+var _painted := true
 var _styles := {}
 var _original := {}
 var _portraits: Material
@@ -64,7 +71,24 @@ func _ready() -> void:
             var edge := soft_edges.duplicate() as ShaderMaterial
             edge.set_shader_parameter("span", span)
             _soft_frames[pose] = edge
+    $Screen/Talk/Detective.material = _cutout($Screen/Talk/Detective.texture)
+    $Screen/Talk/Owl.material = _cutout($Screen/Talk/Owl.texture)
     clear()
+
+
+func _cutout(pose: Texture2D) -> Material:
+    if not _stickers.has(pose):
+        var paper := sticker.duplicate() as ShaderMaterial
+        if pose is AtlasTexture:
+            var atlas := pose as AtlasTexture
+            var rect := atlas.region
+            var size := atlas.atlas.get_size()
+            paper.set_shader_parameter("crop", Vector4(rect.position.x / size.x, rect.position.y / size.y,
+                    rect.size.x / size.x, rect.size.y / size.y))
+        paper.set_shader_parameter("soft", pose in wide_poses)
+        paper.set_shader_parameter("painted", _painted)
+        _stickers[pose] = paper
+    return _stickers[pose]
 
 
 func _has(id: String) -> bool:
@@ -74,6 +98,20 @@ func _has(id: String) -> bool:
 func apply_growth(state: RefCounted) -> void:
     _growth = state
     _decorated = state == null or _has("UI_GUIDE") or _has("GFX_03") or _has("SYS_INTER")
+    # UI restores the function. Paint, edging and taped portraits return with the art.
+    _painted = state == null or _has("GFX_01")
+    for material in _stickers.values():
+        material.set_shader_parameter("painted", _painted)
+    for art in [talk, card, notice, prompt, $Screen/Talk/Badge, $Screen/Talk/Letter,
+            $Screen/Talk/Return, $Screen/Card/Mat, $Screen/Card/Seal, $Screen/Prompt/Key,
+            $Screen/Prompt/Pointer, $Screen/Ring/Dial, $Screen/Ring/RingKeys]:
+        art.material = null if _painted else graphite
+    for action in $Screen/Card/Actions.get_children():
+        action.get_node("Key").material = null if _painted else graphite
+    for i in 4:
+        var slot := ring.get_node("Slot%d" % i)
+        slot.material = null if _painted else graphite
+        slot.get_node("Tack").material = null if _painted else graphite
     detect_lies = _has("UI_BOARD")
     expressive = state == null or _has("GFX_03")
     for box in _styles:
@@ -81,20 +119,27 @@ func apply_growth(state: RefCounted) -> void:
     $Screen/Talk/Letter.visible = _decorated
     $Screen/Talk/Veil.visible = _decorated
     $Screen/Talk/Draft.visible = not _decorated
-    $Screen/Talk/Rule.visible = _decorated
-    $Screen/Talk/Next.add_theme_color_override("font_color", COPPER if _decorated else CREAM)
-    $Screen/Talk/Body.add_theme_color_override("default_color", INK if _decorated else CREAM)
+    $Screen/Talk/Badge.visible = _decorated
+    $Screen/Talk/Wash.visible = expressive
+    $Screen/Talk/Tape.visible = _decorated and (state == null or _has("GFX_02"))
+    $Screen/Talk/Return.visible = _decorated
+    $Screen/Notice/Line.add_theme_color_override("font_color", INK if _decorated else PENCIL)
+    $Screen/Prompt/Line.add_theme_color_override("font_color", INK if _decorated else PENCIL)
+    $Screen/Talk/Next.add_theme_color_override("font_color", COPPER if _decorated else PENCIL)
+    $Screen/Talk/Body.add_theme_color_override("default_color", INK if _decorated else PENCIL)
     $Screen/Prompt/Pointer.visible = _decorated
     _room($Screen/Talk/Speaker, _decorated)
     _room($Screen/Talk/Body, _decorated)
     $Screen/Talk/Speaker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if _decorated else HORIZONTAL_ALIGNMENT_LEFT
     talk.size.y = 178 if _decorated else 138
-    $Screen/Talk/Speaker.position.y = 7 if _decorated else 2
+    $Screen/Talk/Speaker.position.y = 10 if _decorated else 2
     $Screen/Talk/Speaker.size.y = 52 if _decorated else 42
-    $Screen/Talk/Speaker.add_theme_font_size_override("font_size",27 if _decorated else 23)
-    $Screen/Talk/Body.position.y = 68 if _decorated else 44
+    $Screen/Talk/Speaker.add_theme_font_size_override("font_size",30 if _decorated else 24)
+    $Screen/Talk/Body.position.y = 60 if _decorated else 44
     $Screen/Talk/Body.size.y = 99 if _decorated else 87
-    $Screen/Talk/Next.position.y = 91 if _decorated else 63
+    $Screen/Talk/Next.position = Vector2(1189, 77) if _decorated else Vector2(1116, 58)
+    $Screen/Talk/Next.size.x = 89 if _decorated else 151
+    $Screen/Talk/Next.add_theme_font_size_override("font_size", 34 if _decorated else 27)
     _prompt_value = ""
     if talk.visible:
         _speech()
@@ -116,13 +161,18 @@ func _speech() -> void:
     $Screen/Talk/Guest.visible = _decorated and guest
     if guest:
         $Screen/Talk/Guest.texture = FACES[_speaker][int(expressive)]
-        $Screen/Talk/Guest.material = _soft_frames.get($Screen/Talk/Guest.texture, _portraits)
+        $Screen/Talk/Guest.material = _cutout($Screen/Talk/Guest.texture)
     $Screen/Talk/Detective.visible = _decorated and not (owl or guest)
     $Screen/Talk/Speaker.text = "태엽 부엉이" if owl else _speaker
+    $Screen/Talk/Badge.modulate = name_paints.get(_speaker, name_paints["탐정"])
+    var name_ink := INK if _speaker == "탐정" else Color("fffdf2")
+    $Screen/Talk/Speaker.add_theme_color_override("font_color", name_ink if _decorated else PENCIL)
+    var next := "계속" if _lines.size() else "닫기"
+    $Screen/Talk/Next.text = (next + " ›") if _decorated else ("E   " + next)
     var body := $Screen/Talk/Body
     body.material = null
     var phrasing := _dialogue_lines(body, _spoken)
-    var highlight := "#98251b" if _decorated else "#ffb29d"
+    var highlight := "#98251b" if _decorated else "#303030"
     body.text = "[color=" + highlight + "][u]" + phrasing + "[/u][/color]" if alert else phrasing
 
 
@@ -159,10 +209,11 @@ func _paper() -> void:
     card.add_theme_stylebox_override("panel", _styles[card] if printed else draft)
     for item in [$Screen/Card/Seal, $Screen/Card/Foot, $Screen/Card/Rule]:
         item.visible = printed
-    $Screen/Card/Body.add_theme_color_override("default_color", INK if printed else CREAM)
-    $Screen/Card/Title.add_theme_color_override("font_color", INK if printed else CREAM)
-    $Screen/Card/Category.add_theme_color_override("font_color", COPPER if printed else CREAM)
-    $Screen/Card/Keys.add_theme_color_override("font_color", INK if printed else CREAM)
+    $Screen/Card/Body.add_theme_color_override("default_color", INK if printed else PENCIL)
+    $Screen/Card/Title.add_theme_color_override("font_color", INK if printed else PENCIL)
+    $Screen/Card/Category.add_theme_color_override("font_color", COPPER if printed else PENCIL)
+    $Screen/Card/Keys.add_theme_color_override("font_color", INK if printed else PENCIL)
+    _action_keys(printed)
     var image := $Screen/Card/Item
     image.visible = printed and image.texture != null
     $Screen/Card/Mat.visible = image.visible
@@ -186,12 +237,35 @@ func _paper() -> void:
             var size := atlas.atlas.get_size()
             region = Rect2(atlas.region.position / size, atlas.region.size / size)
         lens.set_shader_parameter("region", Vector4(region.position.x, region.position.y, region.size.x, region.size.y))
-        lens.set_shader_parameter("brass", _decorated)
+        lens.set_shader_parameter("brass", _painted)
         lens.set_shader_parameter("center", Vector2(0.32, 0.52))
         if _sweep:
             _sweep.kill()
         _sweep = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
         _sweep.tween_property(lens, "shader_parameter/center", Vector2(0.63, 0.47), 0.52)
+
+
+# Card controls retain their plain-text fallback if no keys or the actions do not fit the available slots.
+func _action_keys(printed: bool) -> void:
+    var row := $Screen/Card/Actions
+    var raw: Label = $Screen/Card/Keys
+    var actions := raw.text.split("    ", false)
+    row.visible = printed and actions.size() <= row.get_child_count()
+    for i in row.get_child_count():
+        var entry := row.get_child(i)
+        entry.visible = i < actions.size()
+        if not entry.visible:
+            continue
+        var part := actions[i].strip_edges()
+        var split := part.find("  ")
+        if split < 1:
+            row.hide()
+            break
+        var glyph: Label = entry.get_node("Key/Glyph")
+        glyph.text = part.left(split).replace(" / ", "/")
+        entry.get_node("Key").custom_minimum_size.x = maxf(46, fit(glyph, 90, 20) + 28)
+        entry.get_node("Caption").text = part.substr(split).strip_edges()
+    raw.visible = not row.visible
 
 
 func _input(event: InputEvent) -> void:
@@ -253,7 +327,7 @@ func chapter(number: int, title: String, region: String) -> void:
     sheet.get_node("Index").text = "제%d화    /    %s" % [number,region]
     var heading: Label = sheet.get_node("Title")
     heading.text = title
-    fit(heading, 325, 28)
+    fit(heading, 327, 37)
     sheet.show()
     sheet.modulate.a = 1
     sheet.position.x = -128
@@ -282,8 +356,8 @@ func hint(line: String, duration := 2.6, direction := false) -> void:
     _is_direction = direction
     var label: Label = $Screen/Notice/Line
     label.text = line.strip_edges()
-    var width := clampf(fit(label, 1420, 22) + 85, 182.0, 1510.0)
-    label.size.x = width - 56
+    var width := clampf(fit(label, 1420, 22) + 65, 182.0, 1510.0)
+    label.size.x = width - 52
     notice.size.x = width
     notice.position = Vector2(roundf((1600.0 - width) * .5), 23)
     notice.show()
@@ -315,18 +389,18 @@ func nearby(line: String, anchor: Vector2) -> void:
             glyph.text = key
             cap.size.x = maxf(43, fit(glyph,100,20)+23)
             glyph.size.x = cap.size.x
-        label.position.x = cap.size.x + 22 if show_key else 27
+        label.position.x = cap.size.x + 22 if show_key else 23
         label.size.x = fit(label, 800, 21) + 4
-        prompt.size.x = label.position.x + label.size.x + (30 if _decorated else 24)
+        prompt.size.x = label.position.x + label.size.x + 23
         $Screen/Prompt/Pointer.position.x = (prompt.size.x - 24) * .5
     prompt.position = Vector2(clampf(anchor.x - prompt.size.x / 2, 20, 1580 - prompt.size.x),
-            clampf(anchor.y - 63, 114, 698)).round()
+            clampf(anchor.y - 69, 114, 698)).round()
 
 
 func hold_progress(ratio: float) -> void:
     $Screen/Prompt/Hold.visible = ratio > 0 and prompt.visible
     if ratio > 0:
-        $Screen/Prompt/Hold.size.x = (prompt.size.x - 8) * clampf(ratio,0,1)
+        $Screen/Prompt/Hold.size.x = (prompt.size.x - 34) * clampf(ratio,0,1)
 
 
 func duration(action: String, left: float, total: float) -> void:
@@ -358,7 +432,6 @@ func advance() -> bool:
     $Screen/Talk/Guest.position = _original[$Screen/Talk/Guest].position
     if FACES.has(_speaker) and _decorated and _has("SYS_INTER"):
         _slide_in($Screen/Talk/Guest)
-    talk.get_node("Next").text = "E   계속   ›" if _lines.size() else "E   닫기   ›"
     if not talk.visible:
         var baseline := 696.0 if _decorated else 752.0
         talk.position.y = baseline + 19
@@ -376,7 +449,7 @@ func advance() -> bool:
 func panel(category: String, title: String, text: String, controls: String, icon: Texture2D) -> void:
     clear()
     $Screen/Shade.show()
-    card.get_node("Category").text = category
+    card.get_node("Category").text = category.replace("            ", "    ")
     card.get_node("Title").text = title
     _bag = "단서 가방" in category and icon != OWL
     _body = text
@@ -385,7 +458,7 @@ func panel(category: String, title: String, text: String, controls: String, icon
     $Screen/Card/Keys.text = controls
     fit($Screen/Card/Keys, 922, 21)
     fit($Screen/Card/Title, 656, 38)
-    fit($Screen/Card/Category, 633, 20)
+    fit($Screen/Card/Category, 521, 35)
     card.get_node("Item").texture = icon
     _paper()
     if "심문" in category and _has("SYS_INTER"):

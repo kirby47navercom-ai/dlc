@@ -5,7 +5,7 @@ signal completed(success: bool, errors: int)
 signal sound(id: StringName)
 
 enum State {READ, HOLD, CHOOSE, SOLVED}
-const INK := Color("163b40")
+const INK := Color("285467")
 const WAX := Color("ae3b2e")
 
 @export_range(0.1, 1.0, 0.01) var hold_time := 0.32
@@ -43,7 +43,7 @@ func begin(question: PackedStringArray, protect: bool, synergy: bool) -> void:
         _cursor = 1
     for i in 4:
         _plates[i].get_node("Name").text = "자동 제외" if i == _excluded else _copy[order[i]]
-    $Letter/Quote.text = "“" + _copy[0] + "”"
+    $Letter/Quote.text = _transcribe(_copy[0])
     $Letter/Shield.text = "첫 오답 보호" if protect else ""
     $Letter/Task.text = "대조 사항"
     $Hint.text = "제보와 모순되는 증거를 찾으세요."
@@ -51,6 +51,25 @@ func begin(question: PackedStringArray, protect: bool, synergy: bool) -> void:
     $Ring.show()
     $Explanation.hide()
     _refresh()
+
+
+func _transcribe(words: String) -> String:
+    # 좁은 제보지에서도 조사와 어미가 다음 줄로 떨어지지 않도록 어절 단위로 옮긴다.
+    var quote: Label = $Letter/Quote
+    var font := quote.get_theme_font("font")
+    var size_px := quote.get_theme_font_size("font_size")
+    var lines := PackedStringArray()
+    var line := ""
+    for word in ("“" + words + "”").split(" "):
+        var next := word if line.is_empty() else line + " " + word
+        var width := font.get_string_size(next, HORIZONTAL_ALIGNMENT_LEFT, -1, size_px).x
+        if not line.is_empty() and width > quote.size.x:
+            lines.append(line)
+            line = word
+        else:
+            line = next
+    lines.append(line)
+    return "\n".join(lines)
 
 
 func handle_key(code: Key, pressed: bool) -> void:
@@ -102,9 +121,9 @@ func _refresh() -> void:
         slot.add_theme_stylebox_override("panel", selected_style if selected else idle_style)
         slot.modulate = Color.WHITE if selected else Color(0.93, 0.96, 0.94)
         if i == _excluded:
-            slot.modulate = Color(0.65, 0.73, 0.71, 0.9)
+            slot.modulate = Color(0.75, 0.79, 0.84, 0.75)
         slot.scale = Vector2.ONE * (1.055 if selected else 1.0)
-        slot.get_node("Name").add_theme_color_override("font_color", Color("fff6dc") if selected else Color("faecca"))
+        slot.get_node("Name").add_theme_color_override("font_color", Color("A13726") if selected else Color("42332E"))
     $Footer/Turn.visible = _state != State.SOLVED
     $Footer/Duration.visible = _state == State.HOLD or active
     $Footer/Duration.scale.x = 1.0 if active else 0.0

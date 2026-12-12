@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="169" viewBox="0 0 640 169">
-<defs><linearGradient id="veil"><stop stop-color="#0c2d32"/><stop offset=".34" stop-color="#092629" stop-opacity=".88"/><stop offset=".76" stop-color="#092629" stop-opacity=".15"/><stop offset="1" stop-color="#161614" stop-opacity=".07"/></linearGradient></defs>
-<path d="M0 0H640V169H0Z" fill="url(#veil)"/>
-<g fill="none" stroke="#ebcc86" stroke-width="1.5"><path d="M6 6H634V163H6Z"/><path d="M25 11H11V25M25 158H11V144M615 158H629V144M615 11H629V25"/></g>
-<path d="M6 1L11 6L6 11L1 6ZM6 158L11 163L6 168L1 163ZM634 1L639 6L634 11L629 6ZM634 158L639 163L634 168L629 163Z" fill="#efcf87"/>
-</svg>

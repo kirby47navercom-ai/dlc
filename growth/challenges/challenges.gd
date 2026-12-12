@@ -31,9 +31,26 @@ func _start(activity: String, panel: Control) -> void:
         _current.hide()
     _current = panel
     _activity = activity
+    _restore_artwork()
     _current.show()
     process_mode = Node.PROCESS_MODE_ALWAYS
     show()
+
+
+func _restore_artwork() -> void:
+    # 단서와 조작법은 복구 단계와 무관하게 읽을 수 있게 둔다.
+    var state = get_parent().get("state")
+    var reflection: bool = not state or state.has("GFX_03")
+    var color: bool = not state or state.has("GFX_06")
+    var dye := Color.WHITE if color else Color("e5dfd7")
+    if _current == $Report:
+        $Report/Ring/Partner.self_modulate = dye
+        $Report/Letter/Stamp.self_modulate = dye
+        $Report/Letter/Tape.visible = reflection
+    else:
+        $Overclock/Modal/Card/Lens.self_modulate = dye
+        $Overclock/Modal/Card/Sky.modulate.a = 1.0 if color else 0.65
+        $Overclock/Pulse/Glare.modulate.a = 0.64 if reflection else 0.38
 
 
 func handle_key(event: InputEventKey) -> void:

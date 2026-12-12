@@ -11,7 +11,7 @@
 [ext_resource type="Texture2D" path="res://art/train.png" id="train"]
 [ext_resource type="Texture2D" path="res://art/shine.tres" id="glow"]
 
-[ext_resource type="Texture2D" path="res://interface/press/slip.svg" id="speech"]
+[ext_resource type="Texture2D" path="res://interface/keepsake/bubble.svg" id="speech"]
 [ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
 [ext_resource type="Material" path="res://art/cutout.tres" id="ink"]
 
@@ -100,8 +100,8 @@ colors = PackedColorArray(1,1,1,0, 1,1,1,0.96, 1,0.87,0.89,0.69, 0.91,0.81,0.8,0
 texture = ExtResource("speech")
 texture_margin_left = 24.0
 texture_margin_right = 24.0
-texture_margin_top = 12.0
-texture_margin_bottom = 14.0
+texture_margin_top = 19.0
+texture_margin_bottom = 24.0
 content_margin_left = 28.0
 content_margin_right = 28.0
 content_margin_top = 15.0
@@ -536,7 +536,7 @@ custom_minimum_size = Vector2(460,0)
 layout_mode = 2
 mouse_filter = 2
 theme_override_fonts/font = ExtResource("body")
-theme_override_colors/font_color = Color(1,0.976,0.888,1)
+theme_override_colors/font_color = Color(0.249,0.169,0.134,1)
 theme_override_font_sizes/font_size = 21
 autowrap_mode = 3
 horizontal_alignment = 1
@@ -544,10 +544,10 @@ vertical_alignment = 1
 
 [node name="Tail" type="Polygon2D" parent="Voices"]
 position = Vector2(562,438)
-polygon = PackedVector2Array(-10,0,10,0,0,10)
-color = Color(0.915,0.735,0.387,1)
+polygon = PackedVector2Array(-12,-7,11,-7,0,8)
+color = Color(0.41,0.255,0.184,1)
 
 [node name="Emotion" type="Polygon2D" parent="Voices"]
 position = Vector2(562,330)
 polygon = PackedVector2Array(0,-13,4,-5,12,-2,5,3,3,10,-1,6,-8,11,-8,4,-13,0,-5,-4)
-color = Color(1,0.83,0.47,1)
+color = Color(0.92,0.54,0.19,1)

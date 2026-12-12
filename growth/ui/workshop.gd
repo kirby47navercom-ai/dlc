@@ -10,15 +10,12 @@ signal preview(id: String)
 
 @export_group("조작, 시스템, 편의, 그래픽, 성장, 튜닝 순서")
 @export var places: Array[Texture2D]
-@export var pictures: Array[Texture2D]
-@export var cutout: Material
-@export var ink: Material
 
 const CATALOG := preload("res://growth/catalog.tres")
-const INK := Color("163b40")
-const MUTED := Color("61665c")
-const MINT := Color("1f6757")
-const GOLD := Color("f6d897")
+const INK := Color("3c3029")
+const MUTED := Color("73533d")
+const MINT := Color("c3d8e2")
+const GOLD := Color("ffe478")
 const CREAM := Color("fff5db")
 const VERMILION := Color("a4382c")
 const BADGE_COLUMNS := 4
@@ -26,6 +23,8 @@ const BADGE_COLUMNS := 4
 @onready var _invest_y: float = $Desk/Invest.position.y
 @onready var _badges_y: float = $Desk/Badges.position.y
 @onready var _tabs := $Desk/Invest/Branches.get_children()
+@onready var _layouts := $Desk/Invest/Layouts.get_children()
+@onready var _handle: TextureRect = $Desk/Invest/Choice/Restore/Handle
 @onready var _rows := $Desk/Invest/List.get_children()
 @onready var _choice := $Desk/Invest/Choice
 @onready var _photo := $Desk/Invest/Choice/Scene.material as ShaderMaterial
@@ -45,6 +44,7 @@ var _row := 0
 var _badge := 0
 var _option := -1
 var _pending := ""
+var _lever: Tween
 var _leaf: Tween
 var _pulse: Tween
 var _world: Tween
@@ -94,6 +94,9 @@ func open(state: RefCounted, recommended: String = "", badges: bool = false) -> 
     for i in state.badges.size():
         if state.badges[i].id == recommended:
             _badge = i
+    if _lever:
+        _lever.kill()
+    _handle.rotation = 0.0
     _reset_pulse()
     _reset_world()
     show()
@@ -216,6 +219,11 @@ func _buy() -> void:
         sound.emit(&"error")
         _invest()
         return
+    if _lever:
+        _lever.kill()
+    _lever = create_tween().set_trans(Tween.TRANS_CUBIC)
+    _lever.tween_property(_handle, "rotation", 1.06, 0.085).from(0.0)
+    _lever.tween_property(_handle, "rotation", 0.0, 0.35).set_ease(Tween.EASE_OUT)
     _pending = id
     _pending_tune = _state.tune(id) if _branch == 5 else 0
     _pending_fame = _state.fame
@@ -231,11 +239,15 @@ func refresh(feedback: String = "") -> void:
     $Desk/Switch.visible = not _read_only
     $Desk/Switch.text = "B   투자" if _show_badges else "B   업적"
     $Desk/Close.text = "B   닫기" if _read_only else "Esc   닫기"
+    $Desk/FootCard.visible = _show_badges
+    $Desk/Keys.visible = _show_badges
+    $Desk/Progress.position = Vector2(1146, 798) if _show_badges else Vector2(654, 772)
+    $Desk/Progress.add_theme_color_override("font_color", VERMILION if _show_badges else GOLD)
     $Desk/Invest.visible = not _show_badges
     $Desk/Badges.visible = _show_badges
     $Desk/Version.text = _state.version()
     $Desk/Rank.text = "Lv. %d" % level
-    $Desk/Balance.text = "우표  %d" % _state.stamps
+    $Desk/Balance.text = "우표 %d" % _state.stamps
     if level < _state.levels.size():
         var low: int = _state.levels[level - 1]
         var high: int = _state.levels[level]
@@ -261,9 +273,10 @@ func refresh(feedback: String = "") -> void:
 
 func _select_tab(i: int) -> void:
     var chosen := i == _branch
+    _layouts[i].visible = chosen
     _tabs[i].set_pressed_no_signal(chosen)
-    _tabs[i].get_node("Branch").add_theme_color_override("font_color", CREAM if chosen else INK)
-    _tabs[i].get_node("Count").add_theme_color_override("font_color", GOLD if chosen else MUTED)
+    _tabs[i].get_node("Branch").add_theme_color_override("font_color", VERMILION if chosen else INK)
+    _tabs[i].get_node("Count").add_theme_color_override("font_color", VERMILION if chosen else MUTED)
 
 
 func _invest(feedback := "") -> void:
@@ -274,7 +287,7 @@ func _invest(feedback := "") -> void:
     $Desk/Invest/TuningHint.visible = not reached
     if not reached:
         $Desk/Invest/TuningHint.text = "튜닝 개방\nLv. %d" % _state.entry("OC_AUTO").level
-    $Desk/Invest/Level.text = "현재 단계" if tuning else "필요 레벨"
+    $Desk/Invest/TuningTab.visible = not reached
     for i in 5:
         var count: int = _state.count_branch(str(_tabs[i].name))
         _select_tab(i)
@@ -288,7 +301,6 @@ func _invest(feedback := "") -> void:
     _select_tab(5)
     _tabs[5].get_node("Count").text = "%d / %d" % [stages,capacity]
     $Desk/Progress.text = "명성   %d" % _state.fame if tuning else "복원   %d / %d" % [done, _state.upgrades.size()]
-    $Desk/Keys.text = "A / D   계열 이동       W / S   항목 선택       E   " + ("튜닝" if tuning else "복원")
     if tuning:
         $Desk/Invest/Synergy.text = "자율 회수 5단   ·   그 외 부품 Lv. 11 개방, 10단 이후 명성 획득"
     else:
@@ -307,15 +319,34 @@ func _invest(feedback := "") -> void:
         var has_item := _complete(item.id)
         var locked: bool = not has_item and not _state.reason(item.id).is_empty()
         line.set_pressed_no_signal(i == _row)
-        line.get_node("Level").text = "%d단" % _state.tune(item.id) if tuning else "Lv. %d" % item.level
+        var sample: TextureRect = _layouts[_branch].get_node("Part%d" % i)
+        var icon: TextureRect = line.get_node("Part")
+        line.position = sample.position - icon.position
+        icon.texture = sample.texture
+        icon.material = $Print.art_material(sample.material)
+        icon.modulate = Color("b8bfd2") if locked and i != _row else Color.WHITE
+        line.get_node("Socket").modulate = Color("aac7dd") if locked and i != _row else Color.WHITE
         line.get_node("Name").text = item.title
         line.get_node("Pointer").visible = i == _row
-        line.get_node("Name").add_theme_color_override("font_color", CREAM if i == _row else (MUTED if locked else INK))
-        line.get_node("Level").add_theme_color_override("font_color", CREAM if i == _row else MUTED)
-        var done_label := "최고 단계" if tuning else "복원 완료"
-        line.get_node("Cost").text = done_label if has_item else "%d장" % item.cost
-        var price_ink := MINT if has_item else (MUTED if locked else VERMILION)
-        line.get_node("Cost").add_theme_color_override("font_color", CREAM if i == _row else price_ink)
+        line.get_node("Name").add_theme_color_override("font_color", GOLD if i == _row else (MINT if locked else CREAM))
+        line.get_node("Done").visible = has_item
+        line.get_node("PriceTag").visible = not has_item
+        line.get_node("Cost").visible = not has_item
+        var price_tag := "%d장" % item.cost
+        if tuning:
+            price_tag = "%d단" % _state.tune(item.id)
+        elif _state.rank() < item.level:
+            price_tag = "Lv.%d" % item.level
+        line.get_node("Cost").text = price_tag
+        line.get_node("Cost").add_theme_color_override("font_color", MUTED if locked else VERMILION)
+    # 선행 부품을 복원하면 도면의 다음 연결선에도 잉크가 채워진다.
+    for link in _layouts[_branch].get_children():
+        if link is Line2D:
+            var source: int = link.get_meta("source")
+            var target: int = link.get_meta("destination")
+            var supplied := _complete(entries[source].id)
+            link.default_color = GOLD if supplied else Color("d7e6dbb0")
+            link.width = 4.0 if target == _row or source == _row else 2.5
     var choice: Resource = entries[_row]
     var owned := _complete(choice.id)
     var reason: String = "" if owned else _state.reason(choice.id)
@@ -326,15 +357,15 @@ func _invest(feedback := "") -> void:
     _choice.get_node("Tag").text = "엔진 튜닝" if tuning else tag
     _choice.get_node("Name").text = choice.title
     var price: int = choice.cost
-    var cost := "Lv. %d    /    우표 %d장" % [choice.level, price]
+    var cost := "Lv. %d  /  우표 %d장" % [choice.level, price]
     if tuning:
-        cost = "현재 %d단    /    우표 %d장" % [_state.tune(choice.id), price]
+        cost = "현재 %d단  /  우표 %d장" % [_state.tune(choice.id), price]
         if owned:
-            cost = "현재 %d단    /    최고 단계" % _state.tune(choice.id)
+            cost = "현재 %d단  /  최고 단계" % _state.tune(choice.id)
     if can_preview and _state.stamps >= price:
-        cost += "    /    잔여 %d장" % (_state.stamps - price)
+        cost += "  /  잔여 %d장" % (_state.stamps - price)
     _choice.get_node("Cost").text = cost
-    _choice.get_node("Effect").text = choice.effect
+    _write_effect(_choice.get_node("Effect"), choice.effect)
     var need := "" if choice.need.is_empty() or owned or not reason.is_empty() else "선행 복원    " + str(_titles.get(choice.need, choice.need))
     var action := "E   복원하기"
     if tuning:
@@ -359,10 +390,27 @@ func _invest(feedback := "") -> void:
     _choice.get_node("Need").text = need
     _choice.get_node("Status").text = feedback if not feedback.is_empty() else reason
     _choice.get_node("Restore").disabled = owned or not reason.is_empty()
+    _handle.modulate = Color("c5ad95") if _choice.get_node("Restore").disabled else Color.WHITE
     var done_label := "최고 단계" if tuning else "복원 완료"
     _choice.get_node("Restore").text = done_label if owned else (action if reason.is_empty() else "조건 미충족")
     _preview(can_preview)
     preview.emit(choice.id if _pending.is_empty() else "")
+
+
+func _write_effect(caption: Label, copy: String) -> void:
+    caption.text = copy
+    if caption.get_line_count() != 2:
+        return
+    # 한국어 음절 중간에 한 글자만 넘어가면 설명의 문장이나 조건 단위로 줄을 바꾼다.
+    for separator in [". ", " + ", "("]:
+        var index := copy.find(separator)
+        if index <= 0:
+            continue
+        var next := index + 1 if separator == ". " else index
+        caption.text = copy.left(next).strip_edges() + "\n" + copy.substr(next).strip_edges()
+        if caption.get_line_count() == 2:
+            return
+    caption.text = copy
 
 
 func _complete(id: String) -> bool:
@@ -375,13 +423,14 @@ func _preview(enabled: bool) -> void:
     var visual := _branch == 3
     var split := enabled and visual
     _choice.get_node("Scene").texture = places[_branch]
-    _choice.get_node("Portrait").texture = pictures[_branch]
+    var part: TextureRect = _rows[_row].get_node("Part")
+    _choice.get_node("Portrait").texture = part.texture
     var cover: bool = $Print.illustrated or split or (_branch == 2 and _state.has("UI_MAP"))
     _choice.get_node("Scene").visible = cover
     _choice.get_node("Draft").visible = not cover
     _choice.get_node("Branch").visible = not cover
     _choice.get_node("Branch").text = "%s    %02d / %02d" % [_tabs[_branch].get_node("Branch").text, _row + 1, _groups[_branch].size()]
-    _choice.get_node("Portrait").material = $Print.art_material(ink if _branch in [1, 3, 5] else cutout)
+    _choice.get_node("Portrait").material = part.material
     _choice.get_node("Portrait").visible = not visual or not cover
     _choice.get_node("Divider").visible = split
     var current: int = _state.pixels() if visual else 1
@@ -446,8 +495,9 @@ func _badge_page() -> void:
         line.set_pressed_no_signal(_option < 0 and i == _badge)
         line.get_node("Name").text = item.title
         var active := _option < 0 and i == _badge
-        line.get_node("Number").add_theme_color_override("font_color", GOLD if active else MUTED)
-        line.get_node("Name").add_theme_color_override("font_color", CREAM if active else INK)
+        line.get_node("Number").add_theme_color_override("font_color", VERMILION if active else MUTED)
+        line.get_node("Pin").visible = active
+        line.get_node("Name").add_theme_color_override("font_color", VERMILION if active else INK)
         line.get_node("Seal").visible = done
         line.get_node("Icon").modulate = Color.WHITE if done else Color("aca89a")
     var selected: Resource = _state.badges[_badge]
@@ -456,7 +506,7 @@ func _badge_page() -> void:
     _reward.get_node("Number").text = "업적    %02d / %02d" % [_badge + 1, _medals.size()]
     _reward.get_node("State").text = "달성" if _state.has(selected.id) else "미달성"
     _reward.get_node("Goal").text = selected.need
-    _reward.get_node("Effect").text = selected.effect
+    _write_effect(_reward.get_node("Effect"), selected.effect)
     _reward.get_node("Emblem").texture = _medals[_badge].get_node("Icon").texture
     _reward.get_node("Emblem").material = _medals[_badge].get_node("Icon").material
     $Desk/Progress.text = "업적   %d / %d" % [count, _medals.size()]
@@ -465,7 +515,7 @@ func _badge_page() -> void:
     elif _option == 2 and _available(2):
         $Desk/Keys.text = "W / S   항목 이동       A / D   도트 조절       E   다음 값"
     else:
-        $Desk/Keys.text = "W / S   항목 이동       E   값 변경       목록 끝에서 업적으로"
+        $Desk/Keys.text = "W / S   항목 이동       E   값 변경"
     _settings()
 
 
@@ -487,8 +537,8 @@ func _settings() -> void:
         var enabled := _available(i)
         _options[i].set_pressed_no_signal(_option == i)
         _options[i].get_node("Value").text = values[i] if enabled else locks[i]
-        _options[i].get_node("Name").add_theme_color_override("font_color", CREAM if _option == i else INK)
-        _options[i].get_node("Value").add_theme_color_override("font_color", GOLD if _option == i else (VERMILION if enabled else MUTED))
+        _options[i].get_node("Name").add_theme_color_override("font_color", VERMILION if _option == i else INK)
+        _options[i].get_node("Value").add_theme_color_override("font_color", VERMILION if enabled else MUTED)
     _slider.visible = _available(2)
     _slider.set_value_no_signal(pixel)
 

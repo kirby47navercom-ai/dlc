@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://growth/world/feedback.gd" id="script"]
 [ext_resource type="Shader" path="res://growth/world/scan.gdshader" id="scan"]
 [ext_resource type="Shader" path="res://growth/world/escapement.gdshader" id="cog"]
-[ext_resource type="StyleBox" path="res://interface/press/slip.tres" id="slip"]
+[ext_resource type="StyleBox" path="res://interface/keepsake/bubble.tres" id="slip"]
 [ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
 [ext_resource type="Texture2D" path="res://art/slices/stamp.tres" id="stamp"]
 [ext_resource type="Material" path="res://art/cutout.tres" id="cut"]
@@ -26,10 +26,10 @@ shader = ExtResource("cog")
 shader_parameter/chain = 3
 
 [sub_resource type="StyleBoxFlat" id="Track"]
-bg_color = Color(0.31,0.381,0.422,1)
+bg_color = Color(0.807,0.717,0.61,1)
 
 [sub_resource type="StyleBoxFlat" id="Gold"]
-bg_color = Color(1,0.809,0.423,1)
+bg_color = Color(0.745,0.302,0.18,1)
 
 [node name="Patch" type="CanvasLayer"]
 layer = 4
@@ -72,7 +72,7 @@ mouse_filter = 2
 offset_left = 393.0
 offset_top = 383.0
 offset_right = 627.0
-offset_bottom = 439.0
+offset_bottom = 451.0
 theme_override_styles/panel = ExtResource("slip")
 mouse_filter = 2
 
@@ -81,11 +81,11 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_bottom = -8.0
+offset_bottom = -11.0
 horizontal_alignment = 1
 vertical_alignment = 1
 mouse_filter = 2
-theme_override_colors/font_color = Color(1,0.929,0.776,1)
+theme_override_colors/font_color = Color(0.249,0.169,0.134,1)
 theme_override_fonts/font = ExtResource("body")
 theme_override_font_sizes/font_size = 21
 text = "E   하이파이브  ×2"
@@ -97,9 +97,9 @@ anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 25.0
-offset_top = -13.0
+offset_top = -19.0
 offset_right = -25.0
-offset_bottom = -9.0
+offset_bottom = -15.0
 theme_override_styles/background = SubResource("Track")
 theme_override_styles/fill = SubResource("Gold")
 min_value = 0.0

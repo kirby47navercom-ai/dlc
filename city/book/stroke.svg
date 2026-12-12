@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="50" viewBox="0 0 300 50">
+<g fill="#ffffff">
+<path opacity=".42" d="M1 15L180 3L283 5L247 10L293 10L298 27L291 33L297 40L143 47L20 46L23 41L5 40Z"/>
+<path opacity=".3" d="M6 13L279 3L268 10L295 12L290 37L68 45L12 44L15 39L2 37L10 34L3 26Z"/>
+<path opacity=".58" d="M6 18L294 8L292 14L285 21L292 22L285 39L121 42L10 40L14 34L6 33Z"/>
+<path opacity=".82" d="M9 16L272 10L288 18L281 37L55 43L13 41Z"/>
+</g><path stroke="white" opacity=".7" stroke-width="1.4" d="M7 12L207 4M15 45L247 42M33 9L180 5"/>
+</svg>

@@ -10,3 +10,8 @@ extends Node
 @export var accept: String
 @export var options := PackedStringArray()
 @export var answer := 0
+
+@export_group("계측기 마감")
+@export var metal := Color("ffd88c")
+@export var plate := Color("343738")
+@export var mirror := false

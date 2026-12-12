@@ -21,6 +21,7 @@ var _state: RefCounted
 @onready var _slots := [$Notes/Case/First, $Notes/Case/Second]
 @onready var _page := $Notes/Case
 @onready var _ledger := $Notes/Record
+@onready var _link_width: float = $Notes/Case/Connection.size.x
 
 var _story: Node
 var _record: Node
@@ -45,6 +46,8 @@ func _ready() -> void:
     $Notes/Case/Prev.pressed.connect(_turn.bind(-1))
     $Notes/Case/Next.pressed.connect(_turn.bind(1))
     $Notes/Record/ToBadges.pressed.connect(badges_requested.emit)
+    $Notes/Details.pressed.connect(_toggle_details)
+    $Notes/Insert/Back.pressed.connect(_toggle_details)
     $Notes/Fold.pressed.connect(_close)
     $Route/Fold.pressed.connect(_close)
     $Notes/ToRoute.pressed.connect(_switch.bind(true))
@@ -60,14 +63,37 @@ func open(is_map: bool, story: Node, record: Node, goal: String) -> void:
     _state = record.growth
     _last = mini(record.level, _pins.size() - 1)
     _at = record.zone
-    _ledger.get_node("Goal").text = goal
+    var grade: int = _state.count_branch("GFX")
+    $Notes/Album.material.set_shader_parameter("pigment", clampf(grade / 7.0, 0.0, 1.0))
+    $Notes/Case/Snapshot/Tape.visible = _state.has("UI_GUIDE")
+    $Notes/Case/Washi.visible = _state.has("UI_BOARD")
+    var lead: Label = _ledger.get_node("Goal")
+    var objective := goal.trim_suffix("Tab   수첩").strip_edges()
+    lead.text = _lines(objective, lead.get_theme_font("font"), lead.get_theme_font_size("font_size"), lead.size.x)
+    $Notes/Record/Arrow.visible = lead.get_line_count() <= 3
     show()
     _switch(is_map)
+
+
+# 한글 음절 단위의 자동 줄바꿈을 피하고 어절 사이에서 줄을 바꾼다.
+func _lines(value: String, font: Font, size: int, width: float) -> String:
+    var rows := PackedStringArray()
+    var line := ""
+    for part in value.split(" ", false):
+        var next := part if line.is_empty() else line + " " + part
+        if not line.is_empty() and font.get_string_size(next, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > width:
+            rows.append(line)
+            line = part
+        else:
+            line = next
+    rows.append(line)
+    return "\n".join(rows)
 
 
 func _close(destination := -1) -> void:
     if not visible:
         return
+    _set_details(false)
     hide()
     closed.emit(destination)
 
@@ -76,6 +102,13 @@ func handle_key(event: InputEventKey) -> void:
     if not visible or not event.pressed or event.echo:
         return
     var key := event.physical_keycode if event.physical_keycode else event.keycode
+    if key == KEY_F1 and not _map:
+        _toggle_details()
+        return
+    if $Notes/Insert.visible:
+        if key in [KEY_TAB, KEY_ESCAPE]:
+            _toggle_details()
+        return
     match key:
         KEY_ESCAPE:
             _close()
@@ -105,7 +138,18 @@ func handle_key(event: InputEventKey) -> void:
                 _choose(_cursor)
 
 
+func _toggle_details() -> void:
+    sound.emit(&"select")
+    _set_details(not $Notes/Insert.visible)
+
+
+func _set_details(active: bool) -> void:
+    $Notes/Curtain.visible = active
+    $Notes/Insert.visible = active
+
+
 func _switch(to_map: bool) -> void:
+    _set_details(false)
     _map = to_map
     $Route.visible = _map
     $Notes.visible = not _map
@@ -135,7 +179,6 @@ func _route() -> void:
         pin.disabled = i > _last
         pin.text = ("    " if pin.disabled else "") + _story.get_child(i).region
         pin.get_node("Lock").visible = pin.disabled
-        pin.get_node("Rim").visible = not pin.disabled
         pin.mouse_default_cursor_shape = Control.CURSOR_ARROW if pin.disabled else Control.CURSOR_POINTING_HAND
         pin.set_pressed_no_signal(i == _at)
         pin.get_node("Point").visible = not pin.disabled
@@ -202,12 +245,12 @@ func _case() -> void:
     var chapter := _story.get_child(_at)
     var complete := _at == 0 or _marked("won")
     _page.get_node("Index").text = "사건 수첩    %02d / %02d" % [_at + 1, _last + 1]
-    _page.get_node("Scenery").texture = scenery[_at]
+    _page.get_node("Snapshot/Scenery").texture = scenery[_at]
     _page.get_node("Title").text = chapter.title
-    _page.get_node("Place").text = chapter.region
+    _page.get_node("Snapshot/Place").text = chapter.region
     if _at > 0 and _marked("npc"):
-        _page.get_node("Place").text += "   /   " + chapter.speaker
-    _page.get_node("Status").text = "해결" if complete else "조사 중"
+        _page.get_node("Snapshot/Place").text += "   /   " + chapter.speaker
+    _page.get_node("Stamp/Status").text = "해결" if complete else "조사 중"
     _pair = 0
     for i in 2:
         _found[i] = _at == 0 or _marked("a" if i == 0 else "b")
@@ -221,11 +264,18 @@ func _case() -> void:
         card.get_node("Unknown").visible = not _found[i]
         card.get_node("Heading").text = chapter.clue_names[i] if _found[i] else "단서  %02d" % (i+1)
         var note: String = chapter.notes[i] if _found[i] else "미발견"
+        var text: RichTextLabel = card.get_node("Note")
+        # 시각과 사물 이름처럼 함께 강조될 어절은 한 줄에 붙인다.
+        for term in terms:
+            if " " in term:
+                note = note.replace(term, term.replace(" ", "\u00a0"))
+        note = _lines(note, text.get_theme_font("normal_font"), text.get_theme_font_size("normal_font_size"), text.size.x - 16.0).replace("\u00a0", " ")
         if _found[i] and _state.has("ACH_READ"):
             for term in terms:
                 if not term.is_empty():
                     note = note.replace(term, "[color=#895300][b]" + term + "[/b][/color]")
-        card.get_node("Note").text = note
+        text.text = note
+        card.get_node("Tape").visible = _found[i]
     _cursor = 1 if _found[1] and not _found[0] else 0
     _focus_slots()
     _record_page()
@@ -242,20 +292,34 @@ func _focus_slots() -> void:
         elif unlocked and _cursor == i and _found[i]:
             mark = "선택"
         _slots[i].get_node("Mark").text = mark
+        _slots[i].get_node("Emphasis").visible = not mark.is_empty()
     $Notes/Help.text = "A / D   사건 넘기기"
     if unlocked and (_found[0] or _found[1]):
         $Notes/Help.text += "       W / S   단서 선택       E   맞춰 보기"
     $Notes/Case/Deduction.text = "추리 기록" if _pair == 3 else "단서 조합"
     if _pair != 3:
         _thread.hide()
-    var message := "작업대   /   편의 계열에서 ‘단서 조합과 탐지’ 복원 필요"
+    var message := "작업대에서 ‘단서 조합과 탐지’ 복원 필요"
     if _pair == 3:
         message = _story.get_child(_at).link
     elif unlocked and not (_found[0] and _found[1]):
         message = "단서 수집   %d / 2" % _found.count(true)
     elif unlocked:
         message = "두 번째 단서 선택" if _pair else "조합할 단서 두 개를 차례로 선택"
-    $Notes/Case/Connection.text = message
+    var link: Label = $Notes/Case/Connection
+    link.text = message
+    var face := link.get_theme_font("font")
+    var size := link.get_theme_font_size("font_size")
+    var width := face.get_string_size(message, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+    link.size.x = _link_width
+    if width > _link_width:
+        # 원문은 그대로 두고 두 행의 길이가 비슷하도록 쪽지 폭을 맞춘다.
+        var rows := _lines(message, face, size, minf(_link_width, width * 0.58))
+        if rows.count("\n") == 1:
+            var longest := 0.0
+            for row in rows.split("\n"):
+                longest = maxf(longest, face.get_string_size(row, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x)
+            link.size.x = minf(_link_width, longest + 10.0)
 
 
 func _choose(i: int) -> void:
@@ -288,12 +352,12 @@ func _record_page() -> void:
     var can_open_badges := not badges_requested.get_connections().is_empty()
     $Notes/Record/ToBadges.visible = can_open_badges
     $Notes/Record/Achievements.visible = not can_open_badges
-    $Notes/Record/Stamps.text = "우표  %d" % _record.stamps()
-    $Notes/Record/Xp.text = "XP  %d" % _record.xp()
+    $Notes/Insert/Stamps.text = "우표  %d" % _record.stamps()
+    $Notes/Insert/Xp.text = "XP  %d" % _record.xp()
     var solved := 1
     for i in range(1, 7):
         solved += int(_record.has("%d:won" % i))
-    $Notes/Record/Total.text = "수집  %d / 15    ·    해결  %d / 7" % [_record.count_rare(), solved]
+    $Notes/Insert/Total.text = "수집  %d / 15    ·    해결  %d / 7" % [_record.count_rare(), solved]
     var local := {}
     if _at <= 3:
         local["diary"] = "설계자 일지"
@@ -307,17 +371,22 @@ func _record_page() -> void:
         local["echo"] = "금고 번호"
         if _marked("echo"):
             local["echo"] = "왼쪽 2" if _at == 1 else "오른쪽 8"
-    var entries := PackedStringArray()
-    for key: String in local:
-        entries.append(("● " if _marked(key) else "○ ") + str(local[key]))
-    $Notes/Record/Current.text = "   ".join(entries) if entries else "이 구역에는 수집품 없음"
+    $Notes/Record/Current.visible = local.is_empty()
+    for i in 4:
+        var item := _ledger.get_node("Found%d" % i)
+        item.visible = i < local.size()
+        if item.visible:
+            var key: String = local.keys()[i]
+            item.get_node("Box").texture = preload("res://city/book/check.svg") if _marked(key) else preload("res://city/book/box.svg")
+            item.get_node("Text").text = local[key]
+    $Notes/Record/Wash.visible = local.size() > 1
     var earned := PackedStringArray()
     for badge in _state.badges:
         if _state.has(badge.id):
             earned.append(badge.title)
     var latest := "미달성" if earned.is_empty() else earned[-1]
     $Notes/Record/Medals.text = "%d / %d    ·    %s" % [earned.size(), _state.badges.size(), latest]
-    $Notes/Record/Controls.text = "%s   ·   Lv. %d" % [_state.version(), _state.rank()]
+    $Notes/Insert/Controls.text = "%s   ·   Lv. %d" % [_state.version(), _state.rank()]
     var move := "A / D   이동     E   조사"
     if _state.has("ACH_TRAIN"):
         move += "     H   목표"
@@ -333,11 +402,11 @@ func _record_page() -> void:
     if _state.has("ECO_CALL"):
         actions.append("C   작업대")
     if _state.has("SYS_INTER") and _record.zone in range(1, 6):
-        actions.append("V   제보")
+        actions.append("V   주민 앞에서 제보")
     for item in [["SYS_THERM","Q   열감"], ["SYS_ECHO","R   잔상"], ["MOV_WIRE","F   와이어"],
-            ["SYS_REVERT","X   역전"], ["ACH_DEEP","T   원격 전환"], ["ACH_FINAL","V   재도전"]]:
+            ["SYS_REVERT","X   역전"], ["ACH_DEEP","T   원격 전환"], ["ACH_FINAL","V   주민과 떨어져 재도전"]]:
         if _state.has(item[0]) and (item[0] != "ACH_DEEP" or _record.zone == 5):
             tools.append(item[1])
-    $Notes/Record/Move.text = move
-    $Notes/Record/Action.text = "    ".join(actions)
-    $Notes/Record/Tools.text = "    ".join(tools)
+    $Notes/Insert/Move.text = move
+    $Notes/Insert/Action.text = "    ".join(actions)
+    $Notes/Insert/Tools.text = "    ".join(tools)

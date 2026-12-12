@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="86" height="95" viewBox="0 0 86 95">
+<defs>
+<linearGradient id="gold" x1=".5" y1="0" x2=".49" y2="1"><stop stop-color="#96612e"/><stop offset=".1" stop-color="#ffe790"/><stop offset=".22" stop-color="#dfae63"/><stop offset=".6" stop-color="#C98442"/><stop offset=".84" stop-color="#996034"/><stop offset=".94" stop-color="#f0bb69"/><stop offset="1" stop-color="#72441f"/></linearGradient>
+<linearGradient id="light"><stop stop-color="#995126"/><stop offset=".14" stop-color="#f8bc73"/><stop offset=".4" stop-color="#ffefa7"/><stop offset=".82" stop-color="#bd7842"/><stop offset="1" stop-color="#6f3e1c"/></linearGradient>
+<linearGradient id="enamel" x1=".5" y1="0" x2=".5" y2="1"><stop stop-color="#873821"/><stop offset=".16" stop-color="#cf5933"/><stop offset=".49" stop-color="#b64328"/><stop offset=".95" stop-color="#853120"/><stop offset="1" stop-color="#5c2019"/></linearGradient>
+<radialGradient id="knob" cx=".28" cy=".21" r=".75"><stop stop-color="#ffd791"/><stop offset=".3" stop-color="#f46b3a"/><stop offset=".74" stop-color="#bf3724"/><stop offset="1" stop-color="#631e17"/></radialGradient>
+</defs>
+<g stroke="#452713" stroke-width="2">
+<path d="M12 73L49 22L64 35L22 82Z" fill="url(#light)"/>
+<circle cx="17" cy="77" r="11" fill="url(#gold)"/><path d="M13 82L21 72" fill="none" stroke="#70411e"/>
+<path d="M34 40L41 32L58 47L51 54Z" fill="url(#gold)"/>
+<circle cx="58" cy="28" r="24" fill="url(#knob)"/>
+</g>
+<path d="M43 22Q46 12 54 12" fill="none" stroke="#ffe4ae" stroke-width="4.5" stroke-linecap="round"/>
+</svg>

@@ -2,7 +2,8 @@
 
 [ext_resource type="Theme" path="res://interface/lettering.tres" id="theme"]
 [ext_resource type="Texture2D" path="res://art/city/type.tres" id="type"]
-[ext_resource type="Texture2D" path="res://art/city/press.tres" id="press"]
+[ext_resource type="Texture2D" path="res://art/mechanisms/press.webp" id="press"]
+[ext_resource type="Script" path="res://scenes/mechanisms/reel.gd" id="reel"]
 
 [ext_resource type="Font" path="res://interface/press/title.tres" id="title"]
 [ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
@@ -15,6 +16,12 @@
 [ext_resource type="StyleBox" path="res://interface/press/paper.tres" id="paper"]
 
 [ext_resource type="StyleBox" path="res://interface/press/slip.tres" id="slip"]
+
+[sub_resource type="AtlasTexture" id="film"]
+resource_local_to_scene = true
+atlas = ExtResource("press")
+region = Rect2(0, 0, 320, 320)
+filter_clip = true
 
 [sub_resource type="StyleBoxTexture" id="slug"]
 texture = ExtResource("focus")
@@ -38,14 +45,15 @@ stretch_mode = 0
 texture = ExtResource("dial")
 
 [node name="Roller" type="TextureRect" parent="."]
-offset_left = 22
-offset_top = 43
-offset_right = 284
-offset_bottom = 268
+offset_left = 27.728
+offset_top = 30.228
+offset_right = 278.272
+offset_bottom = 280.772
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
-texture = ExtResource("press")
+texture = SubResource("film")
+script = ExtResource("reel")
 material = ExtResource("wash")
 
 [node name="Sheet" type="Panel" parent="."]

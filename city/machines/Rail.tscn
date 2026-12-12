@@ -2,8 +2,9 @@
 
 [ext_resource type="Script" path="res://city/machines/select_plates.gd" id="plates"]
 [ext_resource type="Theme" path="res://interface/lettering.tres" id="theme"]
-[ext_resource type="Texture2D" path="res://art/slices/lever.tres" id="lever"]
+[ext_resource type="PackedScene" path="res://scenes/mechanisms/Diverter.tscn" id="diverter"]
 [ext_resource type="Texture2D" path="res://art/train.png" id="train"]
+[ext_resource type="Material" path="res://scenes/mechanisms/ModelTrain.tres" id="wheels"]
 
 [ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
 [ext_resource type="Texture2D" path="res://city/machines/drafting/dial.svg" id="dial"]
@@ -64,17 +65,10 @@ expand_mode = 1
 stretch_mode = 0
 texture = ExtResource("rails")
 
-[node name="Switch" type="TextureRect" parent="."]
-offset_left = 38
-offset_top = 25
-offset_right = 235
-offset_bottom = 237
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-texture = ExtResource("lever")
+[node name="Switch" parent="." instance=ExtResource("diverter")]
+position = Vector2(132, 135)
+scale = Vector2(0.52, 0.52)
 material = ExtResource("wash")
-pivot_offset = Vector2(91, 98)
 
 [node name="RailNo" type="Label" parent="."]
 offset_left = 18
@@ -209,4 +203,4 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 texture = ExtResource("train")
-material = ExtResource("wash")
+material = ExtResource("wheels")

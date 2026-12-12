@@ -37,6 +37,7 @@ func _ready() -> void:
     redaction.resolved.connect(_file_case)
     redaction.closed.connect(_resume_case)
     shop.request_buy.connect(_buy)
+    shop.part_seated.connect($Visuals.patch)
     shop.closed.connect(_close)
     shop.sound.connect(_cue)
     shop.settings_changed.connect(_update)
@@ -85,7 +86,10 @@ func _new_area() -> Dictionary:
 
 
 func _cue(id: StringName) -> void:
-    if zone == -1:
+    if id == &"latch":
+        if state.rank() >= 2:
+            $Visuals/Patch/Sound/Latch.play()
+    elif zone == -1:
         if state.rank() >= 2:
             game.audio.get_node("Reward" if id in [&"success",&"restore"] else "Tick").play()
     else:
@@ -150,10 +154,7 @@ func _buy(id: String) -> void:
         if game.record.repair():
             state.runs.epilogue_pending = true
     _update()
-    $Visuals.patch(id)
-    var feedback: String = "복원 완료    " + state.entry(id).title
-    if id.begins_with("OC_"):
-        feedback = "튜닝 완료    " + state.entry(id).title
+    var feedback := ""
     if state.last_badge:
         feedback = "업적 달성   " + state.last_badge
         state.last_badge = ""
@@ -244,7 +245,7 @@ func handle(event: InputEvent) -> bool:
         return true
     if code == KEY_T and zone == 5 and state.has("ACH_DEEP"):
         game.pixel = not game.pixel
-        game._visuals()
+        game._visuals(game.hero)
         _cue(&"reveal")
         return true
     if code == KEY_H and state.has("ACH_TRAIN"):

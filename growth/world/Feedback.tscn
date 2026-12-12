@@ -12,6 +12,7 @@
 [ext_resource type="AudioStream" path="res://audio/feedback/pickup.ogg" id="chime"]
 [ext_resource type="AudioStream" path="res://audio/feedback/ticktock.ogg" id="tock"]
 [ext_resource type="AudioStream" path="res://audio/feedback/steam.ogg" id="steam"]
+[ext_resource type="AudioStream" path="res://audio/mechanisms/clutch.wav" id="click"]
 
 [sub_resource type="ShaderMaterial" id="Scan"]
 resource_local_to_scene = true
@@ -136,6 +137,11 @@ volume_db = -10.0
 [node name="Tick" type="AudioStreamPlayer" parent="Sound"]
 stream = ExtResource("tock")
 volume_db = -14.0
+
+[node name="Latch" type="AudioStreamPlayer" parent="Sound"]
+stream = ExtResource("click")
+volume_db = -6.0
+pitch_scale = 1.18
 
 [node name="Steam" type="AudioStreamPlayer" parent="Sound"]
 stream = ExtResource("steam")

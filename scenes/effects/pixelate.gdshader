@@ -6,6 +6,11 @@ render_mode unshaded, blend_disabled;
 uniform sampler2D world : hint_screen_texture, repeat_disable, filter_nearest;
 uniform float block_size : hint_range(1.0, 32.0, 1.0) = 1.0;
 
+// Only the memory canal drives this ring. Leave other fields at their native grid.
+uniform float memory_radius = -1.0;
+uniform vec2 memory_origin = vec2(0.5);
+uniform float previous_grid = 1.0;
+
 uniform int grade : hint_range(0,7) = 7;
 // Keep the filter opt-in: the raw pixel grid and UI must stay untouched.
 uniform bool daylight = false;
@@ -43,12 +48,22 @@ vec3 lens(vec3 ink, vec2 uv, vec2 cell) {
 }
 
 void fragment() {
-    vec2 cell = SCREEN_PIXEL_SIZE * max(1.0, round(block_size));
+    float grid = block_size;
+    float rim = 0.0;
+    if (memory_radius >= 0.0) {
+        vec2 offset = SCREEN_UV - memory_origin;
+        offset.x *= SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x;
+        float edge = length(offset) - memory_radius;
+        grid = edge < 0.0 ? block_size : previous_grid;
+        rim = (1.0 - smoothstep(0.0, 0.016, abs(edge))) * smoothstep(0.0, 0.05, memory_radius);
+    }
+    vec2 cell = SCREEN_PIXEL_SIZE * max(1.0, round(grid));
     vec2 sample_at = (floor(SCREEN_UV / cell) + 0.5) * cell;
     vec3 ink = textureLod(world, sample_at, 0.0).rgb;
     ink = print_palette(ink,grade);
     if (daylight && grade >= 3) {
         ink = lens(ink, sample_at, cell);
     }
-    COLOR = vec4(ink,1.0);
+    vec3 light = block_size > previous_grid ? vec3(0.28, 0.91, 1.0) : sky_tint.rgb;
+    COLOR = vec4(ink + (1.0 - ink) * light * rim * 0.4, 1.0);
 }

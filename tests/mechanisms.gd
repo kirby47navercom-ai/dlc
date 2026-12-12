@@ -1,0 +1,260 @@
+extends "res://tests/automation.gd"
+## 레버와 장갑, 인쇄물, 구역별 장치를 같은 입력으로 검사한다.
+var rendered := 0
+var contact_frames := 0
+var events: Array[String] = []
+
+
+func picture(label: String) -> void:
+    if DisplayServer.get_name() == "headless":
+        return
+    await snap("gear_" + label)
+    rendered += 1
+
+
+func contact() -> void:
+    var grip = game.world.grip
+    var valve: Sprite2D = game.world.pressure.valve
+    if valve.frame > 0 and grip.visible:
+        check(not actor.art.visible and actor.is_on_floor() and actor.global_position.distance_to(grip.global_position) < 1.0, "single grounded actor at handle")
+        check(grip.frame == grip.contact_poses[valve.frame], "glove follows knob at %d" % valve.frame)
+        contact_frames += 1
+
+
+func pressure() -> void:
+    spawn()
+    await frames(18)
+    await finish_lines()
+    book.save_failed.connect(func(): check(false, "case checkpoint"))
+    book.growth.earn(580, 3000)
+    for id in ["MOV_BASE", "UI_LENS", "UI_RING"]:
+        check(book.growth.purchase(id), "case prerequisite " + id)
+    for item in book.growth.upgrades:
+        if not book.growth.has(item.id) and item.id != "SYS_OWL":
+            check(book.growth.purchase(item.id), "case setup " + item.id)
+    book.evidence = 31
+    book.solved = 7
+    book.stage = Stage.TRACE
+    book.growth.last_badge = ""
+    game.growth.bind(book.growth, -1)
+    game.world.reset_position(3050)
+    game.world.apply_stage()
+    game._field()
+    var press = game.world.pressure
+    var grip = game.world.grip
+    var key_film = game.world.get_node("Pickups/GateKey")
+    press.valve.frame_changed.connect(contact)
+    press.latched.connect(func(): events.append("latch"))
+    press.vented.connect(func(): events.append("vent"))
+    await frames(45)
+    check(press.valve.frame == 0 and press.needle.frame == 0, "unreleased")
+    await picture("station")
+    await tap()
+    check(game.mode == Mode.BUSY and book.stage == Stage.RELEASED, "immediate receipt")
+    var checkpoint = preload("res://case/investigation.gd").new()
+    checkpoint.save_path = file
+    check(checkpoint.restore() and checkpoint.stage == Stage.RELEASED, "save during approach")
+    checkpoint.free()
+    for i in 68:
+        if press.valve.frame > 0:
+            break
+        await physics_frame
+    check(grip.visible and press.valve.frame in range(1,14), "partial pull")
+    await frames(3)
+    await picture("contact")
+    for i in 28:
+        if not events.is_empty():
+            break
+        await physics_frame
+    check(events == ["latch"] and press.valve.frame == 14 and press.needle.frame == 0, "dial trails the latch")
+    check(contact_frames >= 4, "contact poses")
+    await picture("latched")
+    for i in 25:
+        if press.needle.frame >= 6:
+            break
+        await physics_frame
+    check(events == ["latch","vent"] and press.needle.frame in range(1,23), "moving needle")
+    await picture("dial")
+    for i in 65:
+        if key_film.visible and key_film.frame > 0:
+            break
+        await physics_frame
+    check(not grip.visible and actor.art.visible and key_film.visible, "release to key")
+    await frames(12)
+    await picture("key")
+    await frames(62)
+    check(game.mode == Mode.TALK and not key_film.visible and press.needle.frame == 23, "latch settles")
+    game.world.apply_stage()
+    check(not grip.visible and press.valve.frame == 14 and not press.get_node("Puff").emitting, "restore is silent")
+    await finish_lines()
+    # 빠른 감압을 복원하고 손잡이 바로 앞에서 살짝 떠 있는 상태로 누른다.
+    book.stage = Stage.TRACE
+    book.growth.badge("ACH_PUSH")
+    game.world.apply_stage()
+    game._field()
+    actor.position = grip.global_position - Vector2(9, 13)
+    actor.velocity = Vector2(0, -260)
+    await frames(1)
+    check(not actor.is_on_floor(), "airborne approach")
+    events.clear()
+    await tap()
+    check(game.mode == Mode.BUSY and not grip.visible, "wait for feet before grasp")
+    for i in 52:
+        if grip.visible:
+            break
+        await physics_frame
+    check(grip.visible and actor.is_on_floor(), "grip after landing")
+    await frames(15)
+    check(not events.is_empty() and events[0] == "latch", "short stroke on push badge")
+    await frames(103)
+    check(events == ["latch","vent"] and not grip.visible and actor.art.visible, "accelerated release once")
+    await finish_lines()
+    await go(4410)
+    var gate = game.world.get_node("Spots/Gate/Gateway")
+    var origin: Vector2 = gate.position
+    await tap()
+    await frames(20)
+    check(gate.position == origin and gate.get_node("Doors").frame in range(1,24), "fixed arch and moving doors")
+    await picture("gates")
+    await frames(32)
+    check(gate.get_node("Doors").frame == 24, "doors remain open")
+    await frames(125)
+    await picture("wheels")
+    game.queue_free()
+    await frames(7)
+
+
+func workshop() -> void:
+    await station()
+    city.record.save_failed.connect(func(): check(false, "city checkpoint"))
+    city.state.earn(620, 3020)
+    city.state.prior_film = false
+    for item in city.state.upgrades:
+        if item.id != "SYS_OWL" and not item.id.begins_with("ANI_") and not city.state.has(item.id):
+            check(city.state.purchase(item.id), "setup " + item.id)
+    city.state.last_badge = ""
+    city.apply_growth()
+    city.growth.open()
+    var shop = city.growth.shop
+    var handle = shop.get_node("Desk/Invest/Choice/Restore/Handle")
+    var desk = shop.get_node("Desk")
+    var printed: Array[String] = []
+    shop.part_seated.connect(func(id: String):
+        check(handle.progress == 1.0 and desk.modulate.a == 1.0, "latch precedes reveal")
+        printed.append(id))
+    shop.open(city.state, "ANI_01")
+    await frames(30)
+    await picture("desk")
+    await tap()
+    await frames(4)
+    check(city.state.has("ANI_01") and printed.is_empty(), "unlocked before the click")
+    check(handle.progress > 0.0 and handle.progress < 1.0 and desk.modulate.a == 1.0, "handle still visible in flight")
+    await picture("handle")
+    # 30 Hz에서는 물리 두 칸마다 필름을 한 번 그린다.
+    for i in 12:
+        if handle.progress == 1.0:
+            break
+        await physics_frame
+    check(handle.progress == 1.0 and printed.is_empty(), "handle reaches its stop before ink")
+    await picture("down")
+    await frames(14)
+    check(printed == ["ANI_01"] and desk.modulate.a < 0.01, "only one restoration")
+    await frames(23)
+    await picture("return")
+    await frames(24)
+    check(handle.progress == 0.0 and desk.modulate.a == 1.0, "handle returns")
+    shop.open(city.state, "ANI_02")
+    await tap()
+    await tap(KEY_ESCAPE)
+    await frames(22)
+    check(city.state.has("ANI_02") and printed.size() == 1 and not shop.visible and handle.progress == 0.0, "cancel visual only")
+    check(city.record.save_game(), "canceled purchase saves")
+
+
+func arrive(index: int, id: String) -> void:
+    city.record.level = index
+    for district in range(1,index):
+        for event in city.record.REWARDS:
+            city.record.mark("%d:%s" % [district,event])
+    for tag in ["npc","a","b","asked"]:
+        city.record.mark("%d:%s" % [index,tag])
+    city.state.last_badge = ""
+    city.travel(index)
+    city._field()
+    actor.position = city.points.get_node(id).position - Vector2(95,0)
+    actor.velocity = Vector2.ZERO
+    actor.get_node("Follow").reset_smoothing()
+    actor.get_node("Follow").force_update_scroll()
+    await frames(42)
+
+
+func district() -> void:
+    city.record.mark("1:board")
+    await arrive(1,"rail")
+    await tap()
+    await frames(25)
+    var mechanism = city.get_node("Machines")
+    var switch = mechanism.get_node("Console/Rail/Switch")
+    await tap(KEY_RIGHT)
+    check(switch.lever.frame in range(1,11), "rail shifts")
+    await picture("rail")
+    await tap(KEY_LEFT)
+    await tap(KEY_RIGHT)
+    await frames(15)
+    check(switch.lever.frame == switch.notches.y, "rapid reversal")
+    await tap(KEY_ESCAPE)
+    await arrive(3,"prism2")
+    await tap()
+    await frames(2)
+    var glass = city.points.get_node("prism2/Icon")
+    check(glass.frame in range(1,16) and glass.ray.rotation_degrees < -45.0, "turning prism")
+    await picture("glass")
+    await tap()
+    await tap()
+    await frames(26)
+    check(glass.frame == 48 and is_equal_approx(glass.ray.rotation_degrees,45.0), "three rapid turns settle")
+    await arrive(4,"type0")
+    var roller = city.street.get_node("Decor/press11")
+    check(roller.frame == 0, "street motion not yet restored")
+    check(city.state.purchase("ANI_04"), "restore street")
+    city.apply_growth()
+    await frames(27)
+    check(roller.frame != 0, "working press after investment")
+    await picture("street")
+    await arrive(5,"switch0")
+    var terminal = city.points.get_node("switch0/Icon")
+    await tap()
+    await frames(3)
+    check(terminal.frame in range(1,19) and city.pixel, "canal handle moves")
+    await picture("toggle")
+    await frames(11)
+    var effect: ShaderMaterial = city.get_node("PixelLayer/Resolution").material
+    check(effect.get_shader_parameter("memory_radius") > 0.0, "wave follows handle")
+    await picture("wave")
+    await tap()
+    await tap()
+    await tap()
+    await frames(38)
+    check(terminal.frame == 0 and not city.pixel and effect.get_shader_parameter("memory_radius") < 0, "reverse without stale filter")
+    await arrive(6,"Lift")
+    await tap()
+    await frames(12)
+    check(city.zone == 6 and city.mode == city.Mode.BUSY, "unfold before departure")
+    await picture("lift")
+    await frames(24)
+    check(city.zone == 1 and city.points.get_node("Lift/Icon").frame > 0, "gate closes at destination")
+    await picture("arrival")
+    await frames(46)
+    check(city.points.get_node("Lift/Icon").frame == 0, "automatic closure")
+    await unload()
+
+
+func play() -> void:
+    file = "user://mechanisms_%d_%d.json" % [OS.get_process_id(), Time.get_ticks_usec()]
+    await pressure()
+    await workshop()
+    await district()
+    await drain_audio()
+    check(Slot.clear(file, true), "test slot cleanup")
+    print("Mechanisms: ", contact_frames, " contacts, ", rendered, " rendered frames, ", failures, " failures")
+    quit(1 if failures else 0)

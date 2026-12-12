@@ -144,7 +144,7 @@ func _motion_cases() -> void:
     shop.request_buy.connect(buy)
     shop.open(restored, "MOV_BASE")
     _click("Invest/Choice/Restore")
-    _check(restored.has("MOV_BASE") and shop.get_node("Banner").visible, "Lever on first frame")
+    _check(restored.has("MOV_BASE") and not shop.get_node("Banner").visible, "Lever before the reveal")
     _press(KEY_B)
     _check(not shop.get_node("Banner").visible and shop.get_node("Desk").modulate.a == 1.0, "Old patch reveal")
     _press(KEY_ESCAPE)
@@ -197,10 +197,15 @@ func _exercise() -> void:
     _check(bought == 0, "Repeat purchase")
     _press(KEY_E)
     _check(bought == 1 and state.stamps == 3 and state.has("MOV_BASE"), "First movement")
-    _check(shop.get_node("Banner").visible and focus.is_empty(), "Purchase reveal")
-    await create_timer(0.2).timeout
+    var handle: AtlasTexture = shop.get_node("Desk/Invest/Choice/Restore/Handle").texture
+    _check(not shop.get_node("Banner").visible and focus.is_empty(), "No ink above the handle")
+    await create_timer(0.12).timeout
+    _check(handle.region.position != Vector2.ZERO and shop.get_node("Desk").modulate.a == 1.0, "Film moves before the paper lifts")
+    await create_timer(0.33).timeout
+    _check(shop.get_node("Banner").visible, "Purchase reveal")
     _check(shop.get_node("Desk").modulate.a < 0.2, "World visibility after purchase")
-    await create_timer(0.55).timeout
+    await create_timer(0.6).timeout
+    _check(handle.region.position == Vector2.ZERO, "Handle springs back")
     _check(shop.get_node("Desk").modulate.a >= 0.98, "Desk restored")
     await _capture("patched")
     _press(KEY_A)

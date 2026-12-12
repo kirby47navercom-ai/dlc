@@ -2,7 +2,8 @@
 
 [ext_resource type="Script" path="res://city/machines/select_plates.gd" id="plates"]
 [ext_resource type="Theme" path="res://interface/lettering.tres" id="theme"]
-[ext_resource type="Texture2D" path="res://art/city/balance.tres" id="scale"]
+[ext_resource type="Texture2D" path="res://art/mechanisms/balance.webp" id="scale"]
+[ext_resource type="Script" path="res://scenes/mechanisms/reel.gd" id="reel"]
 
 [ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
 [ext_resource type="Texture2D" path="res://city/machines/drafting/dial.svg" id="dial"]
@@ -12,6 +13,12 @@
 [ext_resource type="Font" path="res://interface/press/tag.tres" id="tag"]
 [ext_resource type="Font" path="res://interface/press/number.tres" id="number"]
 [ext_resource type="Material" path="res://city/machines/drafting/wash.tres" id="wash"]
+
+[sub_resource type="AtlasTexture" id="film"]
+resource_local_to_scene = true
+atlas = ExtResource("scale")
+region = Rect2(0, 0, 336, 336)
+filter_clip = true
 
 [sub_resource type="StyleBoxFlat" id="mass"]
 bg_color = Color(0.19,0.17,0.15,1)
@@ -66,16 +73,17 @@ stretch_mode = 0
 texture = ExtResource("dial")
 
 [node name="Balance" type="TextureRect" parent="."]
-offset_left = 32
-offset_top = 8
-offset_right = 367
-offset_bottom = 243
+offset_left = 68.661
+offset_top = -5.339
+offset_right = 330.339
+offset_bottom = 256.339
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
-texture = ExtResource("scale")
+texture = SubResource("film")
+script = ExtResource("reel")
+progress = 0.5
 material = ExtResource("wash")
-pivot_offset = Vector2(167, 210)
 
 [node name="Spine" type="ColorRect" parent="."]
 offset_left = 388

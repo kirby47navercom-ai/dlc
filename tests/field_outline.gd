@@ -2,6 +2,7 @@ extends SceneTree
 ## godot --rendering-method gl_compatibility --position -3000,-3000 --script res://tests/field_outline.gd
 ## 실제 GPU에서 투명한 화면에 같은 셀을 세 번 그린다. 그림자와 발광은 제외한다.
 
+const OPENING := preload("res://scenes/main.tscn")
 const HERO := preload("res://actors/detective.tscn")
 const OWL := preload("res://actors/companion.tscn")
 const STATION := preload("res://city/streets/station.tscn")
@@ -100,6 +101,7 @@ func run() -> void:
     view.size = Vector2i(320, 256)
     view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
     root.add_child(view)
+    var opening := OPENING.instantiate()
     var hero := HERO.instantiate()
     var owl := OWL.instantiate()
     var station := STATION.instantiate()
@@ -112,10 +114,15 @@ func run() -> void:
             hero.get_node("Art/Run"), hero.get_node("Art/Turn"), owl]:
         await check(sprite)
         await check(sprite, visuals.cloth)
+    var grip := opening.get_node("World/Spots/Lever/Grip") as Sprite2D
+    for pose in [0, 7, 15, 23, 29]:
+        grip.frame = pose
+        await check(grip)
+        await check(grip, visuals.cloth)
     for sprite in [station.get_node("Points/NPC/Icon"), station.get_node("Points/NPC/Gesture"),
             station.get_node("Square/Guest2"), walker]:
         await check(sprite)
-    for node in [hero, owl, station, visuals]:
+    for node in [opening, hero, owl, station, visuals]:
         node.free()
     print("Field outline failures: ", failures)
     quit(1 if failures else 0)

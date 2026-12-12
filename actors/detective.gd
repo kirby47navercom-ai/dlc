@@ -21,6 +21,7 @@ var can_move := true:
     set(value):
         if can_move != value:
             can_move = value
+            _stand_x = NAN
             _clear_jump()
 var mobility := true:
     set(value):
@@ -30,6 +31,7 @@ var mobility := true:
 var crouched := false
 var examining := false
 var facing := 1.0
+var _stand_x := NAN
 var _grace := 0.0
 var _jump_buffer := 0.0
 var _ignore_jump := false
@@ -87,7 +89,27 @@ func _clear_jump() -> void:
     _ignore_jump = Input.is_action_pressed(&"jump") or Input.is_action_just_pressed(&"jump")
 
 
+## 조작 중 장치를 가리지 않도록 물리 이동과 기존 보행 원화를 그대로 사용한다.
+func stand_at(marker: Node2D) -> void:
+    _stand_x = marker.global_position.x
+    # 입력 직전 떠올랐다면 착지까지 기다린다. 복귀 전에 원래 발판에 서 있어야 한다.
+    var wait := absf(global_position.x - _stand_x) / run_speed + 2.0 * jump_speed / gravity
+    while (absf(global_position.x - _stand_x) > 0.3 or not is_on_floor()) and wait > 0.0:
+        await get_tree().physics_frame
+        wait -= get_physics_process_delta_time()
+    if facing < 0.0:
+        facing = 1.0
+        if film_stage() >= 2:
+            await get_tree().create_timer(art.turn_time, true, true).timeout
+    _stand_x = NAN
+
+
+func positioning() -> bool:
+    return is_finite(_stand_x)
+
+
 func arrive() -> void:
+    _stand_x = NAN
     _clear_jump()
     art.reset_motion()
     _precision_left = 0.0
@@ -175,6 +197,12 @@ func _physics_process(delta: float) -> void:
             dashed.emit()
     elif can_move and not is_on_floor():
         velocity.x += wind
+    if not can_move and is_finite(_stand_x):
+        var dx := _stand_x - global_position.x
+        velocity.x = clampf(dx/delta, -run_speed, run_speed)
+        if absf(dx) > 0.01:
+            facing = signf(dx)
+        running = true
     var requested_dx := velocity.x * delta
     var landing_speed := velocity.y
     move_and_slide()

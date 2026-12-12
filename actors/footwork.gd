@@ -289,7 +289,7 @@ func present(dt: float, dx: float, grounded: bool, vertical_speed: float, runnin
     var moving := false
     var landed := grounded and _air_speed > 250.0
     _air_speed = 0.0 if grounded else vertical_speed
-    var can_turn: bool = _actor.can_move and not (dash or _actor.examining or _actor.crouched)
+    var can_turn: bool = (_actor.can_move or _actor.positioning()) and not (dash or _actor.examining or _actor.crouched)
     if grounded and can_turn and not landed and _previous != &"still":
         if _turn(dt, heading):
             return
@@ -304,7 +304,7 @@ func present(dt: float, dx: float, grounded: bool, vertical_speed: float, runnin
         $Run.frame = 9 if _phase < 1.0 else 0
     elif _actor.examining or _actor.crouched:
         _inspect(&"crouch" if _actor.crouched else &"look", dt)
-    elif not _actor.can_move:
+    elif not _actor.can_move and not _actor.positioning():
         _actor._play($Idle, &"idle")
     elif absf(dx) > 0.05:
         # float32 월드 좌표를 뺄 때 생기는 좌우 오차만 없앤다. 벽에 막히면 실측 거리를 쓴다.

@@ -114,7 +114,7 @@ func street() -> void:
     city.growth.shop.open(city.state,"GFX_07")
     await frames(25)
     await tap()
-    await frames(9)
+    await frames(26)
     check(patch.get_node("Scan").visible and patch.get_node("Copy").visible,"field ink under restored desk")
     await picture("wash")
     await tap(KEY_ESCAPE)

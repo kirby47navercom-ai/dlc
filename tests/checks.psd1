@@ -42,12 +42,13 @@
         'tests/graphic_previews'
         'tests/page_turn'
         'tests/insight'
+        'tests/mechanisms'
         'tests/return_mail'
         'tests/command_keys'
         'tests/scene_soak'
     )
     realTime = @('tests/window_close','audio/city/test_soundscape','city/book/test_book','city/machines/test_record')
-    motion = @('tests/mirrored_motion','tests/transitions','tests/turning','tests/footwork','tests/motion_feel','tests/insight')
+    motion = @('tests/mirrored_motion','tests/transitions','tests/turning','tests/footwork','tests/motion_feel','tests/insight','tests/mechanisms')
     rendered = @{
         'tests/pixel_layer_test' = 'PASS pixel layer'
         'tests/field_outline' = 'Field outline failures: 0'
@@ -55,6 +56,7 @@
         'tests/graphic_previews' = '14 rendered frames, 0 failures'
         'tests/page_turn' = '38 rendered frames, 0 failures'
         'tests/insight' = '12 rendered frames, 0 failures'
+        'tests/mechanisms' = '18 rendered frames, 0 failures'
         'tests/return_mail' = '16 rendered frames, 0 failures'
         'tests/command_keys' = '12 rendered frames, 0 failures'
     }

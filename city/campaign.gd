@@ -60,6 +60,10 @@ func travel(index: int, via_lift := false) -> void:
     street = districts[index].instantiate()
     $Block.add_child(street)
     points = street.get_node("Points")
+    _clockwork.clear()
+    for device in get_tree().get_nodes_in_group(&"street_clockwork"):
+        if street.is_ancestor_of(device):
+            _clockwork.append(device)
     thermal = false
     echo_left = 0
     pixel = false
@@ -71,6 +75,8 @@ func travel(index: int, via_lift := false) -> void:
     hero.position = street.get_node("Spawn").position
     if via_lift:
         hero.position = points.get_node("Lift").position - Vector2(112, 0)
+        if not (state.has("ACH_TRAIN") and state.settings.skip):
+            points.get_node("Lift/Icon").play_once(0.7, false, true)
     $Detective/Follow.reset_smoothing()
     $Detective/Follow.force_update_scroll()
     owl.position = hero.position + Vector2(-126, -182)
@@ -265,6 +271,16 @@ func _ask() -> void:
             "A / D   질문 바꾸기       E   묻기       Esc   닫기", hud.FACES[chapter.speaker][0])
 
 
+func _ride_lift(spot: Node2D) -> void:
+    _mode(Mode.BUSY)
+    var gate := spot.get_node("Icon")
+    var opening: float = gate.reopen()
+    music.cue(&"fit")
+    await get_tree().create_timer(opening + 0.045).timeout
+    if is_instance_valid(spot) and points == spot.get_parent() and mode == Mode.BUSY:
+        travel(spot.destination, true)
+
+
 func _interact() -> void:
     var spot := _nearest()
     if not spot:
@@ -274,6 +290,8 @@ func _interact() -> void:
     if spot.destination >= 0:
         if (id == "Lift" or (id == "Drain" and zone == 0)) and record.level < 6:
             hud.hint("지름길 폐쇄    ·    수로 복구 필요")
+        elif id == "Lift" and not (state.has("ACH_TRAIN") and state.settings.skip):
+            _ride_lift(spot)
         else:
             travel(spot.destination, id == "Lift")
         return
@@ -395,7 +413,8 @@ func _operate(id: String) -> void:
             mark(id)
         record.save_game()
         music.cue(&"reveal")
-        _visuals()
+        points.get_node("Archive/Icon").play_once(1.24)
+        _visuals(points.get_node(id + "/Light"))
         hud.hint("도트    ·    다리 복원" if pixel else "선화    ·    통로 개방")
     elif id == "Archive" and _all("switch", 4) and not pixel:
         _reward("won", chapter.solved)
@@ -411,6 +430,8 @@ func _operate(id: String) -> void:
             else:
                 music.cue(&"select")
             _visuals()
+            if _all("prism", 3):
+                points.get_node("Vault/Icon").play_once(1.0, true)
         else:
             hud.hint(goal())
     elif id == "Vault" and _all("prism", 3):
@@ -438,6 +459,10 @@ func _finish_machine(id: String, success: bool) -> void:
         return
     if success:
         mark(id)
+        if id.begins_with("type"):
+            street.get_node("Decor/press%d" % (11 + id.right(1).to_int())).play_once()
+        elif id.begins_with("lens") or id == "reverse":
+            points.get_node(id + "/Icon").play_once(1.4)
         if _next_device().is_empty():
             _reward("won", chapter.solved)
             return

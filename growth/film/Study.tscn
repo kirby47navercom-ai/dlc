@@ -7,6 +7,7 @@
 [ext_resource type="Shader" path="res://growth/world/light.gdshader" id="light"]
 [ext_resource type="Texture2D" path="res://art/skyline.png" id="city"]
 [ext_resource type="Texture2D" path="res://art/train.png" id="train"]
+[ext_resource type="Material" path="res://scenes/mechanisms/Freight.tres" id="wheels"]
 [ext_resource type="AtlasTexture" path="res://art/slices/pipe.tres" id="pipe"]
 [ext_resource type="Texture2D" path="res://art/sd/detective/motion/idle.png" id="idle"]
 [ext_resource type="Texture2D" path="res://art/sd/owl/flight.png" id="owl"]
@@ -131,7 +132,7 @@ width = 2.0
 default_color = Color(0.94,0.7,0.35,1)
 
 [node name="Train" type="Sprite2D" parent="Towpath"]
-material = ExtResource("ink")
+material = ExtResource("wheels")
 position = Vector2(242, 85)
 texture = ExtResource("train")
 scale = Vector2(0.122,0.122)

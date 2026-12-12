@@ -69,7 +69,7 @@ func alley() -> void:
     for i in 3:
         await tap(KEY_D)
     await tap()
-    await frames(17)
+    await frames(33)
     await snap("reveal")
     await frames(38)
     await tap(KEY_ESCAPE)

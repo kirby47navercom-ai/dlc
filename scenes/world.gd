@@ -18,6 +18,8 @@ const Clue = Book.Clue
 @onready var spots := $Spots
 @onready var hat := $Spots/Hat/Floating
 @onready var tube := $Spots/Capsule/Floating
+@onready var pressure := $Spots/Lever/Handle
+@onready var grip := $Spots/Lever/Grip
 @onready var moving_box: Vector2 = $Spots/Crate.position
 @onready var spawn: Vector2 = hero.position
 @onready var hat_y: float = hat.position.y
@@ -33,6 +35,9 @@ var _filter: Tween
 func _ready() -> void:
     hero.jumped.connect(_step.bind("Jump"))
     hero.stepped.connect(_step.bind("Step"))
+    pressure.valve.frame_changed.connect(grip.follow_valve.bind(pressure.valve))
+    pressure.latched.connect(grip.let_go.bind(hero))
+    pressure.latched.connect(_step.bind("Lever"))
 
 
 func _step(id: String) -> void:
@@ -74,8 +79,8 @@ func apply_stage(animate := false) -> void:
     $Spots/Awning/Pier.visible = shadows
     $PneumaticTube/WestFoot.visible = shadows
     $PneumaticTube/EastFoot.visible = shadows
-    $Spots/Gate/Left/Contact.visible = shadows
-    $Spots/Gate/Right/Contact.visible = shadows
+    $Spots/Gate/Gateway/WestFoot.visible = shadows
+    $Spots/Gate/Gateway/EastFoot.visible = shadows
     if normal:
         hero.configure(Book.Growth.new())
         hero._still = false
@@ -99,7 +104,9 @@ func apply_stage(animate := false) -> void:
     var target: Vector2 = $PushedTo.position if pushed else moving_box
     $Spots/Crate/Box/Hull.disabled = pushed and not hero.mobility
     if animate and $Spots/Crate.position != target:
-        create_tween().tween_property($Spots/Crate, "position", target, 0.2 if book.growth.has("ACH_PUSH") else 0.4).set_trans(Tween.TRANS_SINE)
+        var speed := 2.0 if book.growth.has("ACH_PUSH") else 1.0
+        $Spots/Crate/Wood.play_once(speed)
+        create_tween().tween_property($Spots/Crate, "position", target, 0.4/speed).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
     else:
         $Spots/Crate.position = target
     $Spots/Hat/Strap.visible = stage == Stage.CENSORED and not book.found(Clue.STRAP)
@@ -107,22 +114,25 @@ func apply_stage(animate := false) -> void:
     $Spots/Drain/Tracks.visible = stage >= Stage.MOBILITY
     $Spots/Hat/Floating/Plate.visible = stage >= Stage.DETAIL
     $Spots/Capsule/Floating/Seal.visible = stage >= Stage.DETAIL
+    if not animate:
+        grip.clear(hero)
+        pressure.set_released(stage >= Stage.RELEASED)
     if stage >= Stage.RELEASED:
         if animate:
-            var drop := create_tween().set_parallel()
-            drop.tween_property(hat, "position:y", -53.0, 0.53).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
-            drop.tween_property(tube, "position:y", -72.0, 0.60).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
-            $Spots/Lever/Handle.flip_h = true
+            var drop := create_tween().set_parallel().set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+            drop.tween_property(hat,"position:y",-53.0,0.43).set_delay(0.10)
+            drop.tween_property(tube,"position:y",-72.0,0.45).set_delay(0.08)
         else:
             hat.position.y = -53
             tube.position.y = -72
-            $Spots/Lever/Handle.flip_h = true
     else:
-        $Spots/Lever/Handle.flip_h = false
-        tube.rotation = 0
-    if stage < Stage.SOLVED:
-        $Spots/Gate/Left.position.x = -162
-        $Spots/Gate/Right.position.x = 162
+        if stage == Stage.NORMAL or stage == Stage.CENSORED:
+            tube.reset()
+            hat.reset()
+    if not animate:
+        $Spots/Gate/Gateway/Doors.reset(stage == Stage.SOLVED)
+        $Spots/Crate/Wood.reset()
+        $Pickups/GateKey.hide()
 
 
 func nearby() -> Node2D:
@@ -168,30 +178,49 @@ func collect_stamp(clue: int) -> void:
         Clue.INVOICE:$Spots/Awning/Invoice, Clue.TRACK:$Spots/Drain/Tracks,
         Clue.READ:hero,
     }
+    if clue == Clue.STRAP and book.growth.has("GFX_01"):
+        hat.play_once()
     if book.growth.rank() >= 2:
         $"../Growth/Visuals".discovery(origins[clue])
         sound.get_node("Reward").play()
 
 
+func pull_pressure() -> void:
+    await hero.stand_at(grip)
+    var restored: bool = book.growth.has("GFX_02") or book.growth.has("ANI_01")
+    grip.begin(hero, pressure, book.growth.has("ACH_PUSH"), restored)
+    await pressure.vented
+    if restored:
+        _step("Vent")
+    apply_stage(true)
+
+
 func roll_key() -> void:
     var key := $Pickups/GateKey
     key.position = $Spots/Capsule.position - Vector2(0, 54)
-    key.rotation = 0.0
+    key.play_once()
     key.show()
-    var tween := create_tween().set_parallel()
-    tween.tween_property(key, "position:x", hero.position.x, 1.15)
-    tween.tween_property(key, "rotation", TAU * 2, 1.15)
-    tween.tween_property(key, "position:y", hero.position.y - 113, 0.2).set_delay(0.95)
-    tween.chain().tween_callback(key.hide)
+    # 캡슐에서 튀어나와 두 번 바닥에 닿은 뒤 노라의 손으로 올라온다.
+    var time := 0.90
+    var floor_y: float = $Spots/Capsule.position.y - 41.0
+    var arc := create_tween().set_parallel()
+    arc.tween_property(key,"position:x",hero.position.x,time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+    var bounce := create_tween().set_trans(Tween.TRANS_QUAD)
+    bounce.tween_property(key,"position:y",floor_y-86.0,0.13).set_ease(Tween.EASE_OUT)
+    bounce.tween_property(key,"position:y",floor_y,0.19).set_ease(Tween.EASE_IN)
+    bounce.tween_callback(_step.bind("Key"))
+    bounce.tween_property(key,"position:y",floor_y-33.0,0.11).set_ease(Tween.EASE_OUT)
+    bounce.tween_property(key,"position:y",floor_y,0.13).set_ease(Tween.EASE_IN)
+    bounce.tween_property(key,"position:y",floor_y,0.12)
+    bounce.tween_property(key,"position:y",hero.position.y-113,0.22).set_ease(Tween.EASE_OUT)
+    bounce.tween_callback(key.hide)
 
 
 func spin() -> void:
     if book.stage == Stage.NORMAL or book.growth.rank() >= 2:
         sound.get_node("Metal").play()
-    create_tween().tween_property(tube, "rotation", TAU, 0.7).from(0.0).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+    tube.play_once()
 
 
 func open_gate() -> void:
-    var tween := create_tween().set_parallel()
-    tween.tween_property($Spots/Gate/Left, "position:x", -428.0, 0.81)
-    tween.tween_property($Spots/Gate/Right, "position:x", 428.0, 0.81)
+    $Spots/Gate/Gateway/Doors.play_once(1.0,true)

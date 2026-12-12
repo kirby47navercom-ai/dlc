@@ -6,10 +6,15 @@
 [ext_resource type="AudioStream" path="res://audio/jump.wav" id="Jump"]
 [ext_resource type="AudioStream" path="res://audio/stamp.wav" id="Hit"]
 [ext_resource type="AudioStream" path="res://audio/chime.wav" id="Reward"]
-[ext_resource type="AudioStream" path="res://audio/lever.wav" id="Lever"]
+[ext_resource type="AudioStream" path="res://audio/lever.wav" id="Whistle"]
 [ext_resource type="AudioStream" path="res://audio/hollow.wav" id="Metal"]
 [ext_resource type="AudioStream" path="res://audio/blip.wav" id="Error"]
 [ext_resource type="AudioStream" path="res://audio/tick.wav" id="Tick"]
+
+[ext_resource type="AudioStream" path="res://audio/mechanisms/clutch.wav" id="Lever"]
+[ext_resource type="AudioStream" path="res://audio/mechanisms/gate.wav" id="Gate"]
+[ext_resource type="AudioStream" path="res://audio/mechanisms/vent.wav" id="Vent"]
+[ext_resource type="AudioStream" path="res://audio/mechanisms/key.wav" id="Key"]
 
 [node name="Sound" type="Node" ]
 
@@ -37,8 +42,24 @@ volume_db = -5.0
 stream = ExtResource("Reward")
 volume_db = -10.0
 
+[node name="Whistle" type="AudioStreamPlayer" parent="." ]
+stream = ExtResource("Whistle")
+volume_db = -8.0
+
 [node name="Lever" type="AudioStreamPlayer" parent="." ]
 stream = ExtResource("Lever")
+volume_db = -2.5
+
+[node name="Gate" type="AudioStreamPlayer" parent="." ]
+stream = ExtResource("Gate")
+volume_db = -3.5
+
+[node name="Vent" type="AudioStreamPlayer" parent="." ]
+stream = ExtResource("Vent")
+volume_db = -9.0
+
+[node name="Key" type="AudioStreamPlayer" parent="." ]
+stream = ExtResource("Key")
 volume_db = -8.0
 
 [node name="Metal" type="AudioStreamPlayer" parent="." ]

@@ -116,10 +116,16 @@ func _exercise() -> void:
         match id:
             "rail": _expect(train.position.x > start_x+20, "rail rolls to stop")
             "board": _expect(machine.get_node("Console/Board/Arrival/Value").scale.y < 0.95, "flip time")
-            "scale": _expect(machine.get_node("Console/Scale/Balance").rotation > 0.0, "right pan settles")
+            "scale":
+                var pans = machine.get_node("Console/Scale/Balance")
+                _expect(pans.progress > 0.5 and pans.rotation == 0.0, "right pan settles on a fixed base")
             "reverse": _expect(machine.get_node("Console/Reverse/Seal").scale.x < 0.4,"stamp falls off")
-            "type0","type1","type2": _expect(machine.get_node("Console/Press/Selected").position.y < machine._press_rest, "type strikes paper")
-            _: _expect(machine.get_node("Console/Lens/Evidence").visible, "evidence enters lens")
+            "type0","type1","type2":
+                _expect(machine.get_node("Console/Press/Selected").position.y < machine._press_rest, "type strikes paper")
+                _expect(machine.get_node("Console/Press/Roller").progress > 0.0, "press advances the paper")
+            _:
+                _expect(machine.get_node("Console/Lens/Evidence").visible, "evidence enters lens")
+                _expect(machine.get_node("Console/Lens/Projection").progress > 0.0, "brass rings turn")
         _press(KEY_ESCAPE)
         await create_timer(machine.success_duration*0.79).timeout
         _expect(is_equal_approx(start_x,train.position.x) and machine.get_node("Console/Board/Arrival/Value").scale.y == 1.0, "restored after " + id)

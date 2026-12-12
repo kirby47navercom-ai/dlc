@@ -2,7 +2,8 @@
 
 [ext_resource type="Theme" path="res://interface/lettering.tres" id="theme"]
 [ext_resource type="Texture2D" path="res://art/shine.tres" id="glow"]
-[ext_resource type="Texture2D" path="res://art/city/solar.tres" id="solar"]
+[ext_resource type="Texture2D" path="res://art/mechanisms/solar.webp" id="solar"]
+[ext_resource type="Script" path="res://scenes/mechanisms/reel.gd" id="reel"]
 
 [ext_resource type="PackedScene" path="res://interface/seal.tscn" id="seal"]
 
@@ -13,6 +14,12 @@
 
 [ext_resource type="Font" path="res://interface/press/tag.tres" id="tag"]
 [ext_resource type="Material" path="res://city/machines/drafting/wash.tres" id="wash"]
+
+[sub_resource type="AtlasTexture" id="film"]
+resource_local_to_scene = true
+atlas = ExtResource("solar")
+region = Rect2(0, 0, 352, 352)
+filter_clip = true
 
 [sub_resource type="StyleBoxFlat" id="Hub"]
 bg_color = Color(0.902, 0.722, 0.396, 1)
@@ -61,14 +68,15 @@ texture = ExtResource("sweep")
 position = Vector2(627, 277)
 
 [node name="Mechanism" type="TextureRect" parent="Axis"]
-offset_left = -140
-offset_top = -198
-offset_right = 140
-offset_bottom = 33
+offset_left = -128.612
+offset_top = -211.112
+offset_right = 128.612
+offset_bottom = 46.112
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
-texture = ExtResource("solar")
+texture = SubResource("film")
+script = ExtResource("reel")
 material = ExtResource("wash")
 
 [node name="Track" type="Line2D" parent="Axis"]

@@ -2,9 +2,10 @@
 
 [ext_resource type="Texture2D" path="res://art/skyline.png" id="sky"]
 [ext_resource type="Texture2D" path="res://art/train.png" id="train"]
+[ext_resource type="Material" path="res://scenes/mechanisms/Freight.tres" id="wheels"]
 [ext_resource type="PackedScene" path="res://interface/seal.tscn" id="seal"]
 [ext_resource type="Texture2D" path="res://art/quay.png" id="deck"]
-[ext_resource type="Material" path="res://art/cutout.tres" id="clean"]
+[ext_resource type="Texture2D" path="res://art/shadow.tres" id="contact"]
 
 [node name="Epilogue" type="CanvasLayer" ]
 layer = 4
@@ -27,10 +28,22 @@ region_rect = Rect2(0, 575, 2172, 149)
 texture = ExtResource("deck")
 
 [node name="Freight" type="Sprite2D" parent="." ]
-position = Vector2(833, 570)
+position = Vector2(833, 594)
 scale = Vector2(0.79, 0.79)
-material = ExtResource("clean")
+material = ExtResource("wheels")
 texture = ExtResource("train")
+
+[node name="CarShadow" type="Sprite2D" parent="Freight"]
+show_behind_parent = true
+position = Vector2(-600, 316)
+scale = Vector2(5.15, 0.09)
+texture = ExtResource("contact")
+
+[node name="EngineShadow" type="Sprite2D" parent="Freight"]
+show_behind_parent = true
+position = Vector2(530, 316)
+scale = Vector2(5.9, 0.09)
+texture = ExtResource("contact")
 
 [node name="Stamp" parent="Freight" instance=ExtResource("seal")]
 offset_left = -796.0

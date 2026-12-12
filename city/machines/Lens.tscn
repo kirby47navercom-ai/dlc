@@ -4,7 +4,8 @@
 [ext_resource type="Texture2D" path="res://art/slices/cap.tres" id="hat"]
 [ext_resource type="Texture2D" path="res://art/city/paper.tres" id="paper"]
 [ext_resource type="Texture2D" path="res://art/city/circuit.tres" id="circuit"]
-[ext_resource type="Texture2D" path="res://art/city/solar.tres" id="lens"]
+[ext_resource type="Texture2D" path="res://art/mechanisms/solar.webp" id="lens"]
+[ext_resource type="Script" path="res://scenes/mechanisms/reel.gd" id="reel"]
 [ext_resource type="Texture2D" path="res://art/shine.tres" id="shine"]
 
 [ext_resource type="Texture2D" path="res://city/machines/drafting/dial.svg" id="dial"]
@@ -13,6 +14,12 @@
 
 [ext_resource type="Font" path="res://interface/press/tag.tres" id="tag"]
 [ext_resource type="Material" path="res://city/machines/drafting/wash.tres" id="wash"]
+
+[sub_resource type="AtlasTexture" id="film"]
+resource_local_to_scene = true
+atlas = ExtResource("lens")
+region = Rect2(0, 0, 352, 352)
+filter_clip = true
 
 [node name="Lens" type="Control"]
 offset_left = 0
@@ -33,14 +40,15 @@ stretch_mode = 0
 texture = ExtResource("dial")
 
 [node name="Projection" type="TextureRect" parent="."]
-offset_left = 19
-offset_top = 16
-offset_right = 302
-offset_bottom = 299
+offset_left = 2.936
+offset_top = -0.064
+offset_right = 318.064
+offset_bottom = 315.064
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
-texture = ExtResource("lens")
+texture = SubResource("film")
+script = ExtResource("reel")
 material = ExtResource("wash")
 
 [node name="Light" type="TextureRect" parent="."]

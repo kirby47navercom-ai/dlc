@@ -1,4 +1,5 @@
 [gd_scene format=3]
+[ext_resource type="Script" path="res://scenes/mechanisms/film.gd" id="device_film"]
 [ext_resource type="PackedScene" path="res://growth/redaction/RedLetter.tscn" id="red_letter"]
 [ext_resource type="PackedScene" path="res://city/streets/Exhaust.tscn" id="exhaust"]
 
@@ -21,7 +22,7 @@
 [ext_resource type="Texture2D" path="res://art/city/station.tres" id="station"]
 [ext_resource type="Texture2D" path="res://art/city/luggage.tres" id="luggage"]
 [ext_resource type="Texture2D" path="res://art/slices/pipe.tres" id="pipe"]
-[ext_resource type="Texture2D" path="res://art/city/press.tres" id="press"]
+[ext_resource type="Texture2D" path="res://art/mechanisms/press.webp" id="press"]
 [ext_resource type="Script" path="res://city/spot.gd" id="spot"]
 [ext_resource type="Texture2D" path="res://art/shadow.tres" id="shadow"]
 [ext_resource type="Texture2D" path="res://art/city/sign.tres" id="sign"]
@@ -30,16 +31,11 @@
 [ext_resource type="Texture2D" path="res://art/slices/ledge.tres" id="ledge"]
 [ext_resource type="Texture2D" path="res://art/city/paper.tres" id="paper"]
 [ext_resource type="Texture2D" path="res://art/slices/desk.tres" id="desk"]
-[ext_resource type="Texture2D" path="res://art/city/lift.tres" id="lift"]
+[ext_resource type="Texture2D" path="res://art/mechanisms/lift.webp" id="lift"]
 [ext_resource type="Texture2D" path="res://art/city/safe.tres" id="safe"]
 [ext_resource type="Texture2D" path="res://art/slices/stamp.tres" id="stamp"]
 
-[ext_resource type="Shader" path="res://city/flywheel.gdshader" id="rotor"]
-
 [ext_resource type="Shader" path="res://art/cutout.gdshader" id="cutout"]
-
-[sub_resource type="ShaderMaterial" id="Wheel"]
-shader = ExtResource("rotor")
 
 [sub_resource type="ShaderMaterial" id="Brass"]
 shader = ExtResource("cutout")
@@ -231,40 +227,55 @@ position = Vector2(238, 305)
 scale = Vector2(1.28, 0.145)
 texture = ExtResource("shadow")
 
-[node name="press11" type="Sprite2D" parent="Decor" ]
+[node name="press11" type="Sprite2D" parent="Decor" groups=["street_clockwork"]]
 position = Vector2(3610, 563.744)
-scale = Vector2(1.052, 1.052)
+scale = Vector2(1.530182, 1.530182)
 texture = ExtResource("press")
-material = SubResource("Wheel")
+hframes = 6
+vframes = 4
+script = ExtResource("device_film")
+duration = 1.15
+rest_time = 0.8
+phase = 0.00
 
 [node name="Contact" type="Sprite2D" parent="Decor/press11"]
 show_behind_parent = true
-position = Vector2(0, 177)
-scale = Vector2(2.587, 0.133)
+position = Vector2(0, 121.6875)
+scale = Vector2(1.7786, 0.09144)
 texture = ExtResource("shadow")
 
-[node name="press12" type="Sprite2D" parent="Decor" ]
+[node name="press12" type="Sprite2D" parent="Decor" groups=["street_clockwork"]]
 position = Vector2(4160, 563.744)
-scale = Vector2(1.052, 1.052)
+scale = Vector2(1.530182, 1.530182)
 texture = ExtResource("press")
-material = SubResource("Wheel")
+hframes = 6
+vframes = 4
+script = ExtResource("device_film")
+duration = 1.15
+rest_time = 0.8
+phase = 0.27
 
 [node name="Contact" type="Sprite2D" parent="Decor/press12"]
 show_behind_parent = true
-position = Vector2(0, 177)
-scale = Vector2(2.587, 0.133)
+position = Vector2(0, 121.6875)
+scale = Vector2(1.7786, 0.09144)
 texture = ExtResource("shadow")
 
-[node name="press13" type="Sprite2D" parent="Decor" ]
+[node name="press13" type="Sprite2D" parent="Decor" groups=["street_clockwork"]]
 position = Vector2(4710, 563.744)
-scale = Vector2(1.052, 1.052)
+scale = Vector2(1.530182, 1.530182)
 texture = ExtResource("press")
-material = SubResource("Wheel")
+hframes = 6
+vframes = 4
+script = ExtResource("device_film")
+duration = 1.15
+rest_time = 0.8
+phase = 0.54
 
 [node name="Contact" type="Sprite2D" parent="Decor/press13"]
 show_behind_parent = true
-position = Vector2(0, 177)
-scale = Vector2(2.587, 0.133)
+position = Vector2(0, 121.6875)
+scale = Vector2(1.7786, 0.09144)
 texture = ExtResource("shadow")
 
 [node name="Paths" type="Node2D" parent="." ]
@@ -619,9 +630,12 @@ texture = ExtResource("shadow")
 
 [node name="Icon" type="Sprite2D" parent="Points/Lift" ]
 position = Vector2(0, -177)
-scale = Vector2(0.933, 0.933)
+scale = Vector2(1.130909, 1.130909)
 texture = ExtResource("lift")
-material = ExtResource("ink")
+hframes = 6
+vframes = 4
+script = ExtResource("device_film")
+duration = 0.44
 
 [node name="Glint" type="Sprite2D" parent="Points/Lift" ]
 position = Vector2(0, -399)

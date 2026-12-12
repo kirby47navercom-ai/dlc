@@ -3,6 +3,7 @@ extends CanvasLayer
 ## 투자와 업적 문구는 growth/catalog.tres를 참조한다. 결제와 저장은 호출 쪽에서 한다.
 
 signal request_buy(id: String)
+signal part_seated(id: String)
 signal closed()
 signal sound(id: StringName)
 signal settings_changed()
@@ -10,6 +11,10 @@ signal preview(id: String)
 
 @export_group("복원 미리보기")
 @export var route_map: Texture2D
+
+@export_group("복원 레버")
+@export_range(0.14, 0.38, 0.005, "suffix:s") var handle_time := 0.22
+@export_range(0.02, 0.12, 0.005, "suffix:s") var catch_time := 0.055
 
 const CATALOG := preload("res://growth/catalog.tres")
 const INK := Color("3c3029")
@@ -24,7 +29,7 @@ const TUNING_TAB := 6
 
 @onready var _tabs := $Desk/Invest/Branches.get_children()
 @onready var _layouts := $Desk/Invest/Layouts.get_children()
-@onready var _handle: TextureRect = $Desk/Invest/Choice/Restore/Handle
+@onready var _handle = $Desk/Invest/Choice/Restore/Handle
 @onready var _rows := $Desk/Invest/List.get_children()
 @onready var _choice := $Desk/Invest/Choice
 @onready var _graphics := $Desk/Invest/Choice/Graphics
@@ -46,7 +51,6 @@ var _row := 0
 var _badge := 0
 var _option := -1
 var _pending := ""
-var _lever: Tween
 var _pulse: Tween
 var _world: Tween
 var _pending_tune := 0
@@ -141,9 +145,6 @@ func _reset_effects() -> void:
     _choice.get_node("Film").hide()
     _choice.get_node("Film").set_process(false)
     $Motion.reset()
-    if _lever:
-        _lever.kill()
-    _handle.rotation = 0.0
     _reset_pulse()
     _reset_world()
 
@@ -234,15 +235,13 @@ func _buy() -> void:
         return
     $Motion.finish_entry()
     var id: String = _groups[_branch][_row].id
+    if _branch != TUNING_TAB and _state.has(id) and _world and _world.is_running():
+        return
     if (_branch != TUNING_TAB and _state.has(id)) or not _state.reason(id).is_empty():
         sound.emit(&"error")
         _invest()
         return
-    if _lever:
-        _lever.kill()
-    _lever = create_tween().set_trans(Tween.TRANS_CUBIC)
-    _lever.tween_property(_handle, "rotation", 1.06, 0.085).from(0.0)
-    _lever.tween_property(_handle, "rotation", 0.0, 0.35).set_ease(Tween.EASE_OUT)
+    _choice.get_node("Restore/Guide/Caps/First").press()
     _pending = id
     _pending_tune = _state.tune(id) if _branch == TUNING_TAB else 0
     _pending_fame = _state.fame
@@ -280,14 +279,14 @@ func refresh(feedback: String = "") -> void:
     if _show_badges:
         _badge_page()
     else:
-        _invest(feedback)
-        if not _pending.is_empty():
-            var success: bool = _state.has(_pending)
-            if _pending.begins_with("OC_"):
-                success = _state.tune(_pending) > _pending_tune or _state.fame > _pending_fame
-            if success:
-                _react()
-                _show_world(_titles[_pending])
+        var purchased: bool = not _pending.is_empty() and _state.has(_pending)
+        if _pending.begins_with("OC_"):
+            purchased = _state.tune(_pending) > _pending_tune or _state.fame > _pending_fame
+        if purchased:
+            preview.emit("")
+            _show_world(_titles[_pending], feedback)
+        else:
+            _invest(feedback)
     _pending = ""
 
 
@@ -300,7 +299,7 @@ func _select_tab(i: int) -> void:
     _tabs[i].get_node("Count").add_theme_color_override("font_color", VERMILION if chosen else MUTED)
 
 
-func _invest(feedback := "") -> void:
+func _invest(feedback := "", just_bought := false) -> void:
     var done := 0
     var tuning := _branch == TUNING_TAB
     var reached: bool = _state.tuning_open() and not _groups[TUNING_TAB].is_empty()
@@ -430,7 +429,8 @@ func _invest(feedback := "") -> void:
     button.get_node("Guide").caption = action
     button.accessibility_name = button.text if button.disabled else action
     _preview(can_preview)
-    preview.emit(choice.id if _pending.is_empty() else "")
+    if not just_bought:
+        preview.emit(choice.id if _pending.is_empty() else "")
 
 
 func _write_effect(caption: Label, copy: String) -> void:
@@ -503,38 +503,51 @@ func _reset_pulse() -> void:
     _choice.modulate = Color.WHITE
 
 
-func _react() -> void:
+func _react(feedback: String) -> void:
+    _invest(feedback, true)
+    sound.emit(&"latch")
     _reset_pulse()
     _choice.pivot_offset = _choice.size * 0.5
     _pulse = create_tween().set_trans(Tween.TRANS_SINE)
-    _pulse.tween_property(_choice, "scale", Vector2.ONE * 1.028, 0.12)
+    _pulse.tween_property(_choice, "scale", Vector2.ONE * 1.008, 0.12)
     _pulse.parallel().tween_property(_choice, "modulate", Color(1.22, 1.16, 1.02), 0.12)
     _pulse.tween_property(_choice, "scale", Vector2.ONE, 0.28)
     _pulse.parallel().tween_property(_choice, "modulate", Color.WHITE, 0.28)
 
 
-func _reset_world() -> void:
+func _reset_world(rewind := true) -> void:
     if _world:
         _world.kill()
+    if rewind:
+        _handle.progress = 0.0
     $Desk.modulate.a = 1.0
     $Shade.modulate.a = 1.0
     $Banner.hide()
 
 
-func _show_world(title: String) -> void:
-    _reset_world()
+func _show_world(title: String, feedback: String) -> void:
+    # 연속 튜닝 시 새 입력을 받되 손잡이를 첫 칸으로 순간이동시키지 않는다.
+    _reset_world(false)
     $Banner/Patch.text = ("튜닝 완료    " if _branch == TUNING_TAB else "복원 완료    ") + title
     if _branch == FILM_TAB:
         $Banner/Patch.text = _state.entry(_pending).response
-    $Banner.modulate.a = 1.0
-    $Banner.show()
-    _world = create_tween().set_trans(Tween.TRANS_SINE)
+    # 결제는 이미 저장됐다. 손잡이가 멎은 뒤에만 현장과 인쇄 효과를 보인다.
+    $Banner.modulate.a = 0.0
+    _world = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+    var remaining := maxf(0.06, handle_time * (1.0 - _handle.progress))
+    _world.tween_property(_handle, "progress", 1.0, remaining)
+    _world.tween_callback(_react.bind(feedback))
+    _world.tween_interval(catch_time)
+    _world.tween_callback(part_seated.emit.bind(_pending))
+    _world.tween_callback($Banner.show)
     _world.tween_property($Desk, "modulate:a", 0.0, 0.12)
     _world.parallel().tween_property($Shade, "modulate:a", 0.0, 0.12)
+    _world.parallel().tween_property($Banner, "modulate:a", 1.0, 0.12)
     _world.tween_interval(0.51 if _branch == 3 else 0.28)
     _world.tween_property($Desk, "modulate:a", 1.0, 0.2)
     _world.parallel().tween_property($Shade, "modulate:a", 1.0, 0.2)
-    _world.tween_interval(0.18)
+    _world.parallel().tween_property(_handle, "progress", 0.0, handle_time).set_delay(0.07)
+    _world.tween_interval(0.09)
     _world.tween_property($Banner, "modulate:a", 0.0, 0.18)
     _world.tween_callback($Banner.hide)
 

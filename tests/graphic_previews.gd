@@ -135,7 +135,7 @@ func run() -> void:
         if i == 3: check(b.get_node("Towpath/Train").position.x > start.x,"moving train")
         if i == 4: check(not is_zero_approx(b.coat.get_shader_parameter("swing")),"sway")
         press(KEY_E)
-        await frames(78)
+        await frames(96)
         check(state.has(key) and first.render_target_update_mode == SubViewport.UPDATE_DISABLED,key+" purchase")
         check(not desk.get_node("Divider").visible and not desk.get_node("Comparison").visible,key+" one print")
         if i == 2: check(faces.get_node("Single").is_visible_in_tree(),"Portrait stays after purchase")

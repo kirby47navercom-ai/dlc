@@ -194,10 +194,10 @@ func _submit(correct: bool) -> void:
         if _device == "scale":
             _redraw(false)
             _next_animation()
-            var lean := 0.105 if _row.name == &"load" else -0.105
-            _animation.tween_property($Console/Scale/Balance, "rotation", lean, 0.1)
-            var rest := -0.065 if _row.name == &"load" else 0.0
-            _animation.tween_property($Console/Scale/Balance, "rotation", rest, 0.32)
+            var lean := 1.0 if _row.name == &"load" else 0.0
+            _animation.tween_property($Console/Scale/Balance, "progress", lean, 0.15)
+            var rest := 0.0 if _row.name == &"load" else 0.5
+            _animation.tween_property($Console/Scale/Balance, "progress", rest, 0.32).set_trans(Tween.TRANS_SINE)
             var tap: Vector2 = $Console/Scale.position + $Console/Scale/Hook.position - Vector2(80, 6)
             _animation.parallel().tween_property($Console/Partner, "position", tap, 0.3).set_trans(Tween.TRANS_QUAD)
             _animation.tween_property($Console/Partner, "position", _partner_rest, 0.35)
@@ -210,6 +210,9 @@ func _submit(correct: bool) -> void:
         return
     if _device == "scale" and _row.name == &"scale":
         _load_row("load", 0)
+        if _motion_enabled:
+            _next_animation()
+            _animation.tween_property($Console/Scale/Balance, "progress", 0.0, 0.22).from(0.5).set_trans(Tween.TRANS_SINE)
         sound.emit(&"reveal")
         return
     _busy = true
@@ -222,7 +225,7 @@ func _submit(correct: bool) -> void:
     if _device == "scale":
         $Console/Scale/Pan1/Value.text = "납  8 kg"
         if not _motion_enabled:
-            $Console/Scale/Balance.rotation = 0.0
+            $Console/Scale/Balance.progress = 0.5
         $Console/Scale/Log.text = "균형 확인"
     elif _device.begins_with("type"):
         var headlines := ["배달부  사고사", "배달부  생존", "배달부 생존,  수로로 탈출"]
@@ -240,7 +243,7 @@ func _finish_device() -> void:
     # 타이밍은 종이에 핀이 닿는 효과음에 맞춘다. 성공 표시 대신 장치의 답이 남는다.
     var travel := success_duration * 0.35
     var settle := success_duration - travel
-    if not _motion_enabled:
+    if not _motion_enabled and _device != "rail":
         _ending.tween_interval(success_duration)
     elif _device == "board":
         var arrival := $Console/Board/Arrival/Value
@@ -249,6 +252,11 @@ func _finish_device() -> void:
         _ending.parallel().tween_property(arrival,"modulate",Mint,settle*0.52)
         _ending.tween_interval(settle*0.48)
     elif _device == "rail":
+        $Console/Rail/Switch.lock_track()
+        var delay := minf($Console/Rail/Switch.lock_time, success_duration*0.25)
+        _ending.tween_interval(delay)
+        travel = success_duration * 0.28
+        settle = success_duration - travel - delay
         var train: TextureRect = $Console/Rail/Train
         var stop: Control = get_node("Console/Rail/Stop%d" % _cursor)
         var to_x := stop.position.x - train.size.x - 2.0
@@ -258,14 +266,16 @@ func _finish_device() -> void:
         _ending.tween_interval(settle*0.58)
     elif _device == "scale":
         var beam := $Console/Scale/Balance
-        _ending.tween_property(beam,"rotation",0.016,travel)
-        _ending.tween_property(beam,"rotation",0.0,settle).set_trans(Tween.TRANS_SINE)
+        _ending.tween_property(beam,"progress",0.65,travel).set_trans(Tween.TRANS_SINE)
+        _ending.tween_property(beam,"progress",0.5,settle).set_trans(Tween.TRANS_SINE)
     elif _device.begins_with("type"):
         var slug := $Console/Press/Selected
         var title := $Console/Press/Sheet/Facsimile
         title.modulate.a = 0.0
         _ending.tween_property(slug,"position:y",_press_rest - stamp_lift,travel).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+        _ending.parallel().tween_property($Console/Press/Roller, "progress", 0.38, travel)
         _ending.tween_property(title,"modulate:a",1.0,settle*0.35)
+        _ending.parallel().tween_property($Console/Press/Roller, "progress", 1.0, settle)
         _ending.parallel().tween_property(slug,"position:y",_press_rest,settle).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
     elif _device == "reverse":
         _ending.tween_property($Console/Reverse/Seal, "rotation", TAU, success_duration)
@@ -281,6 +291,7 @@ func _finish_device() -> void:
         var center: Vector2 = $Console/Lens/Light.get_rect().get_center()
         _ending.tween_property(image_copy, "position", center, success_duration).set_trans(Tween.TRANS_QUAD)
         _ending.parallel().tween_property(image_copy, "scale", Vector2.ZERO, success_duration)
+        _ending.parallel().tween_property($Console/Lens/Projection, "progress", 1.0, success_duration)
     _ending.tween_callback(_close.bind(true))
 
 
@@ -328,21 +339,21 @@ func _redraw(tween: bool) -> void:
                 mark.add_theme_color_override("font_color", Color("fff8e8") if selected else Muted)
             var stop: Panel = get_node("Console/Rail/Stop%d" % _cursor)
             var y: float = stop.get_rect().get_center().y - $Console/Rail/Train.size.y / 2.0
-            var angle := (_cursor - 1) * 0.18
+            # 확정 입력이 손잡이보다 빨라도 같은 홈에 걸릴 때까지 남은 동작을 이어 간다.
+            if not _busy:
+                $Console/Rail/Switch.set_track(_cursor, tween, _motion_enabled)
             if tween:
                 _next_animation()
                 _animation.tween_property($Console/Rail/Train, "position:y", y, 0.18).set_trans(Tween.TRANS_SINE)
-                _animation.parallel().tween_property($Console/Rail/Switch, "rotation", angle, 0.1)
             else:
                 $Console/Rail/Train.position.y = y
-                $Console/Rail/Switch.rotation = angle
         "scale":
             $Console/Scale.select(_cursor)
             var loaded := _row.name == &"load"
             $Console/Scale/Pan0/Value.text = "추  8 kg" if loaded else "왼쪽"
             $Console/Scale/Pan1/Value.text = "오른쪽"
             $Console/Scale/Log.text = "오른쪽에 올릴 물건" if loaded else "왼쪽에 올릴 표준추"
-            $Console/Scale/Balance.rotation = -0.065 if loaded else 0.0
+            $Console/Scale/Balance.progress = 0.0 if loaded else 0.5
             for i in 3:
                 var weight: Panel = _weights[i]
                 weight.get_node("Mass").text = _row.options[i]
@@ -398,6 +409,10 @@ func _rest_motion() -> void:
     $Console/Rail/Train.position.x = _train_rest
     for i in 3:
         get_node("Console/Rail/Stop%d" % i).modulate = Color.WHITE
+    $Console/Scale/Balance.progress = 0.5
+    $Console/Press/Roller.progress = 0.0
+    $Console/Lens/Projection.progress = 0.0
+    $Console/Reverse/Axis/Mechanism.progress = 0.0
     $Console/Press/Sheet/Facsimile.modulate.a = 1.0
     $Console/Press/Selected.position.y = _press_rest
     _age = 0.0
@@ -424,6 +439,8 @@ func _process(delta: float) -> void:
         return
     _sweep = fmod(_sweep + delta, sweep_duration * 2)
     var progress := pingpong(_sweep, sweep_duration) / sweep_duration
+    if _motion_enabled:
+        $Console/Reverse/Axis/Mechanism.progress = progress
     var angle := (progress - 0.5) * deg_to_rad(144)
     _golden = absf(progress - 0.5) <= GOLD_FRACTION * 0.5 * (1.15 if assisted else 1.0)
     $Console/Reverse/Axis/Needle.rotation = angle

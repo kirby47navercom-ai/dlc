@@ -66,7 +66,6 @@ var _train_time := 2.6
 var _distance := 0.0
 var _last_line := ""
 var _wing_phase := 0.0
-var _release := false
 var _wakes := 0.0
 var _moving_cloth := false
 var _dust := {}
@@ -234,7 +233,6 @@ func refresh() -> void:
     $Viaduct.visible = _state.has("GFX_04") or archive
     $Viaduct/Returning.visible = archive and _state.has("GFX_04")
     var pressure: bool = _state.has("SYS_PRESS")
-    _release = _release or (pressure and not $Vent.visible)
     $Vent.visible = pressure
     $Vent.emitting = pressure
     $Vent.amount = roundi(20 * _strength)
@@ -311,8 +309,7 @@ func chain_tick(catch_left := 0.0) -> void:
 
 
 func patch(id := "") -> void:
-    if _release:
-        _release = false
+    if id == "SYS_PRESS":
         $Release.global_position = _hero.global_position - Vector2(0, 10)
         $Release.restart()
         if _zone < 0:

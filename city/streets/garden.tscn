@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scenes/mechanisms/film.gd" id="device_film"]
 [ext_resource type="PackedScene" path="res://growth/redaction/RedLetter.tscn" id="red_letter"]
 [ext_resource type="Material" path="res://city/streets/foliage.tres" id="leaves"]
 
@@ -25,21 +26,17 @@
 [ext_resource type="Texture2D" path="res://art/shine.tres" id="shine"]
 [ext_resource type="Texture2D" path="res://art/slices/key.tres" id="key"]
 [ext_resource type="Texture2D" path="res://art/slices/ledge.tres" id="ledge"]
-[ext_resource type="Texture2D" path="res://art/city/lift.tres" id="lift"]
+[ext_resource type="Texture2D" path="res://art/mechanisms/lift.webp" id="lift"]
 [ext_resource type="Texture2D" path="res://art/slices/desk.tres" id="desk"]
-[ext_resource type="Texture2D" path="res://art/city/valve.tres" id="valve"]
+[ext_resource type="Texture2D" path="res://art/mechanisms/valve.webp" id="valve"]
 [ext_resource type="Texture2D" path="res://art/city/diary.tres" id="diary"]
 [ext_resource type="Texture2D" path="res://art/city/safe.tres" id="safe"]
 [ext_resource type="Texture2D" path="res://art/slices/stamp.tres" id="stamp"]
 
 [ext_resource type="Shader" path="res://art/cutout.gdshader" id="cutout"]
 
-[ext_resource type="Texture2D" path="res://art/city/works.png" id="works"]
-
-[sub_resource type="AtlasTexture" id="Prism"]
-atlas = ExtResource("works")
-region = Rect2(888, 0, 314, 418)
-filter_clip = true
+[ext_resource type="Texture2D" path="res://art/mechanisms/glass.webp" id="prism"]
+[ext_resource type="Script" path="res://scenes/mechanisms/glass.gd" id="prism_motion"]
 
 [sub_resource type="ShaderMaterial" id="Brass"]
 shader = ExtResource("cutout")
@@ -452,12 +449,14 @@ texture = ExtResource("shadow")
 
 [node name="Icon" type="Sprite2D" parent="Points/prism0" ]
 position = Vector2(0, -96)
-scale = Vector2(0.536, 0.536)
-texture = SubResource("Prism")
-material = ExtResource("cut")
+scale = Vector2(0.754487, 0.755273)
+texture = ExtResource("prism")
+hframes = 7
+vframes = 7
+script = ExtResource("prism_motion")
 
 [node name="Ray" type="Line2D" parent="Points/prism0" ]
-position = Vector2(0, -126)
+position = Vector2(0, -132)
 points = PackedVector2Array(0, 0, 0, -605)
 width = 7.0
 default_color = Color(1, 0.87, 0.38, 0.82)
@@ -502,12 +501,14 @@ texture = ExtResource("shadow")
 
 [node name="Icon" type="Sprite2D" parent="Points/prism1" ]
 position = Vector2(0, -96)
-scale = Vector2(0.536, 0.536)
-texture = SubResource("Prism")
-material = ExtResource("cut")
+scale = Vector2(0.754487, 0.755273)
+texture = ExtResource("prism")
+hframes = 7
+vframes = 7
+script = ExtResource("prism_motion")
 
 [node name="Ray" type="Line2D" parent="Points/prism1" ]
-position = Vector2(0, -126)
+position = Vector2(0, -132)
 points = PackedVector2Array(0, 0, 0, -605)
 width = 7.0
 default_color = Color(1, 0.87, 0.38, 0.82)
@@ -552,12 +553,14 @@ texture = ExtResource("shadow")
 
 [node name="Icon" type="Sprite2D" parent="Points/prism2" ]
 position = Vector2(0, -96)
-scale = Vector2(0.536, 0.536)
-texture = SubResource("Prism")
-material = ExtResource("cut")
+scale = Vector2(0.754487, 0.755273)
+texture = ExtResource("prism")
+hframes = 7
+vframes = 7
+script = ExtResource("prism_motion")
 
 [node name="Ray" type="Line2D" parent="Points/prism2" ]
-position = Vector2(0, -126)
+position = Vector2(0, -132)
 points = PackedVector2Array(0, 0, 0, -605)
 width = 7.0
 default_color = Color(1, 0.87, 0.38, 0.82)
@@ -582,9 +585,12 @@ texture = ExtResource("shadow")
 
 [node name="Icon" type="Sprite2D" parent="Points/Vault" ]
 position = Vector2(0, -197)
-scale = Vector2(1.036, 1.036)
+scale = Vector2(1.255758, 1.255758)
 texture = ExtResource("lift")
-material = ExtResource("ink")
+hframes = 6
+vframes = 4
+script = ExtResource("device_film")
+duration = 0.44
 
 [node name="Glint" type="Sprite2D" parent="Points/Vault" ]
 position = Vector2(0, -442)
@@ -671,9 +677,12 @@ texture = ExtResource("shadow")
 
 [node name="Icon" type="Sprite2D" parent="Points/Lift" ]
 position = Vector2(0, -177)
-scale = Vector2(0.933, 0.933)
+scale = Vector2(1.130909, 1.130909)
 texture = ExtResource("lift")
-material = ExtResource("ink")
+hframes = 6
+vframes = 4
+script = ExtResource("device_film")
+duration = 0.44
 
 [node name="Glint" type="Sprite2D" parent="Points/Lift" ]
 position = Vector2(0, -399)
@@ -713,9 +722,12 @@ modulate = Color(1, 1, 1, 0)
 
 [node name="Icon" type="Sprite2D" parent="Points/Hook" ]
 position = Vector2(0, -223)
-scale = Vector2(0.208, 0.208)
+scale = Vector2(0.474581, 0.474581)
 texture = ExtResource("valve")
-material = ExtResource("cut")
+hframes = 5
+vframes = 4
+script = ExtResource("device_film")
+duration = 0.47
 
 [node name="Glint" type="Sprite2D" parent="Points/Hook" ]
 position = Vector2(0, -276)

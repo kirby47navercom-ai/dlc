@@ -4,6 +4,8 @@ enum Mode {FIELD, TALK, ASK, REPAIR, MACHINE, BOOK, CREDITS, BUSY, WORKSHOP, PRO
 @export var districts: Array[PackedScene]
 @export var wire_reach := 410.0
 @export var replay_seconds := 3.0
+@export_group("기억 운하")
+@export_range(0.15, 0.65, 0.01, "suffix:s") var wave_time := 0.32
 @export_group("동행과 주민")
 @export var owl_distance := Vector2(127, -191)
 @export_range(1.5, 5, 0.1, "suffix:s") var breath_time := 2.8
@@ -39,6 +41,9 @@ var _echo_start: Vector2
 var _echo_end: Vector2
 var _old_wind := false
 var _shine: Tween
+var _wave: Tween
+var _clockwork: Array[Node] = []
+var _street_motion := false
 var _light := Color.TRANSPARENT
 var _wire_used := false
 var _last_goal := ""
@@ -178,10 +183,35 @@ func _field(line := "") -> void:
         _last_goal = line
 
 
-func _visuals() -> void:
+func _resolution(source: Node2D) -> void:
+    var filter: ShaderMaterial = $PixelLayer/Resolution.material
+    var previous: float = filter.get_shader_parameter("block_size")
+    var target: float = maxi(13, state.pixels() + 2) if pixel else state.pixels()
+    if _wave:
+        _wave.kill()
+    filter.set_shader_parameter("block_size", target)
+    filter.set_shader_parameter("memory_radius", -1.0)
+    if zone != 5 or not source or is_equal_approx(previous, target):
+        return
+    # 충돌과 이동은 즉시 갱신한다. 단말기의 램프에서 화면 해상도만 퍼진다.
+    var origin := source.get_global_transform_with_canvas().origin / get_viewport_rect().size
+    var extent := origin.max(Vector2.ONE - origin)
+    extent.x *= get_viewport_rect().size.aspect()
+    filter.set_shader_parameter("memory_origin", origin)
+    filter.set_shader_parameter("previous_grid", previous)
+    filter.set_shader_parameter("memory_radius", 0.0)
+    _wave = create_tween()
+    if source != hero:
+        _wave.tween_interval(source.get_node("../Icon").shift_time * 0.72)
+    _wave.tween_property(filter, "shader_parameter/memory_radius", extent.length() + 0.05, wave_time)
+    _wave.tween_callback(filter.set_shader_parameter.bind("memory_radius", -1.0))
+
+
+func _visuals(switch_light: Node2D = null) -> void:
     hero.configure(state)
     hud.apply_growth(state)
     _full = state.has("ACH_100")
+    _street_motion = state.people_restored()
     $Detective/Trail.emitting = _full or state.rank() >= 13
     $Owl/Gold.visible = _full or record.level == 7
     $Effects/Rays.visible = state.has("GFX_04") and zone != 5
@@ -198,7 +228,10 @@ func _visuals() -> void:
         street.get_node("Square").visible = record.has("6:won") and record.level < 7
     if zone == 3:
         points.get_node("Vault/Screen").visible = not _all("prism", 3)
-        points.get_node("Vault/Icon").visible = not points.get_node("Vault/Screen").visible
+        var vault := points.get_node("Vault/Icon")
+        vault.visible = not points.get_node("Vault/Screen").visible
+        if vault.visible and not vault.frame:
+            vault.reset(true)
     for spot in points.get_children():
         var id := String(spot.name)
         var done := has(id.to_lower())
@@ -216,6 +249,10 @@ func _visuals() -> void:
         icon.modulate = Color(1,1,1,0.12) if hidden else Color.WHITE
         if thermal and marked and not hidden:
             icon.modulate = Color(1.8, 0.59, 0.42)
+        if id == "rail":
+            icon.set_track(1 if done else 0, false)
+        if id == "scale":
+            icon.frame = floori(icon.hframes * icon.vframes * 0.5) if done else 0
         if id == "heat":
             spot.visible = state.has("SYS_THERM")
         if done and id in ["diary", "heat", "chest", "delivery", "safe"]:
@@ -226,12 +263,9 @@ func _visuals() -> void:
             var index := id.right(1).to_int()
             if done:
                 angles[index] = index + 1
-            var ray := spot.get_node("Ray")
-            ray.rotation_degrees = angles[index] * 45 - 90
-            ray.default_color = Color(1, 0.93, 0.46, 0.94) if done else Color(1, 1, 1, 0.49)
-            glow.visible = done
+            icon.align_to(angles[index], done)
         if id.begins_with("switch"):
-            spot.get_node("Light").modulate = Color(0.18, 1, 1) if pixel else Color(1, 0.58, 0.29)
+            icon.switch_to(pixel)
         if done and (id.begins_with("switch") or id.begins_with("lens") or id.begins_with("type")):
             icon.modulate = Color(0.52, 1.24, 0.86)
     if zone == 5:
@@ -243,7 +277,7 @@ func _visuals() -> void:
                 active = pixel or (has("won") and not state.has("ACH_DEEP"))
             path.modulate.a = 1.0 if active else 0.14
             path.get_node("Surface").set_deferred("disabled", not active)
-    $PixelLayer/Resolution.material.set_shader_parameter("block_size", maxi(13,state.pixels()+2) if pixel else state.pixels())
+    _resolution(switch_light)
     _light = Color(0.014,0.2,0.38,0.43) if thermal else Color.TRANSPARENT
     if echo_left > 0:
         _light = Color(0.09,0.48,0.60,0.28)
@@ -313,6 +347,7 @@ func _wire() -> void:
     music.cue(&"travel")
     hero.velocity = Vector2.ZERO
     hero.set_physics_process(false)
+    ring.get_node("Icon").play_once()
     $Cable.show()
     $Cable.set_point_position(0, ring.get_node("Icon").global_position)
     $Cable.set_point_position(1, hero.position + Vector2(0, -100))
@@ -393,6 +428,10 @@ func _process(delta: float) -> void:
     if not street:
         return
     clock += delta
+    if _street_motion:
+        for device in _clockwork:
+            if absf(device.global_position.x - hero.global_position.x) < 1380.0:
+                device.wind_clock(delta)
     var resting: bool = record.has("6:won") and record.level < 7
     var limits := Vector2(street.get_node("Street/West").position.x + 40,
             street.get_node("Street/East").position.x - 40)

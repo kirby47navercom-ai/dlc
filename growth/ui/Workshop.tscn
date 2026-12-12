@@ -48,7 +48,7 @@
 [ext_resource type="Texture2D" path="res://growth/ui/tab.svg" id="tab"]
 [ext_resource type="Texture2D" path="res://growth/ui/peg.svg" id="peg"]
 [ext_resource type="Texture2D" path="res://growth/ui/lever_base.svg" id="lever_base"]
-[ext_resource type="Texture2D" path="res://growth/ui/handle.svg" id="handle"]
+[ext_resource type="Texture2D" path="res://art/mechanisms/shop.webp" id="handle"]
 [ext_resource type="Texture2D" path="res://growth/ui/label_sheet.svg" id="label_sheet"]
 [ext_resource type="Texture2D" path="res://growth/ui/sketch.svg" id="sketch"]
 [ext_resource type="Texture2D" path="res://growth/ui/line.svg" id="line"]
@@ -74,6 +74,14 @@
 [ext_resource type="Texture2D" path="res://art/city/station.tres" id="station"]
 [ext_resource type="Texture2D" path="res://art/city/seat.tres" id="seat"]
 [ext_resource type="Texture2D" path="res://art/city/press.tres" id="steam_press"]
+
+[ext_resource type="Script" path="res://scenes/mechanisms/reel.gd" id="reel"]
+
+[sub_resource type="AtlasTexture" id="press_frames"]
+resource_local_to_scene = true
+atlas = ExtResource("handle")
+region = Rect2(0, 0, 192, 192)
+filter_clip = true
 
 [sub_resource type="StyleBoxTexture" id="caption_band"]
 texture = ExtResource("caption_ink")
@@ -2647,15 +2655,13 @@ point_size = 26
 
 [node name="Handle" type="TextureRect" parent="Desk/Invest/Choice/Restore"]
 mouse_filter = 2
-offset_left = 333
-offset_top = -19
-offset_right = 419
-offset_bottom = 76
-texture = ExtResource("handle")
+offset_left = 311.64
+offset_top = -35.43
+offset_right = 451.91
+offset_bottom = 104.84
+texture = SubResource("press_frames")
 expand_mode = 1
-stretch_mode = 5
-rotation = 0
-pivot_offset = Vector2(17, 77)
+script = ExtResource("reel")
 
 [node name="Badges" type="Control" parent="Desk"]
 mouse_filter = 2

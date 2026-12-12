@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://art/mechanisms/rail.webp" id="rail"]
+[ext_resource type="Script" path="res://scenes/mechanisms/diverter.gd" id="motion"]
+
+[node name="Diverter" type="Node2D"]
+script = ExtResource("motion")
+
+[node name="Lever" type="Sprite2D" parent="."]
+use_parent_material = true
+scale = Vector2(1.509434, 1.509434)
+texture = ExtResource("rail")
+centered = false
+offset = Vector2(-138.125, -164.375)
+hframes = 7
+vframes = 3

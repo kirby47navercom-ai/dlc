@@ -11,6 +11,7 @@
 [ext_resource type="Texture2D" path="res://growth/world/lectern.png" id="sign"]
 [ext_resource type="Texture2D" path="res://art/shadow.tres" id="shade"]
 [ext_resource type="Texture2D" path="res://art/train.png" id="train"]
+[ext_resource type="Material" path="res://scenes/mechanisms/Freight.tres" id="wheels"]
 [ext_resource type="Texture2D" path="res://art/shine.tres" id="glow"]
 
 [ext_resource type="Texture2D" path="res://interface/keepsake/bubble.svg" id="speech"]
@@ -253,8 +254,8 @@ width = 1.5
 default_color = Color(0.95,0.79,0.51,1)
 
 [node name="Engine" type="Sprite2D" parent="Viaduct"]
-position = Vector2(682, -39)
-material = ExtResource("ink")
+position = Vector2(682, -38)
+material = ExtResource("wheels")
 scale = Vector2(0.115, 0.115)
 texture = ExtResource("train")
 
@@ -339,7 +340,7 @@ scale = Vector2(-1,1)
 modulate = Color(0.89,0.9,1,0.73)
 
 [node name="Cab" type="Sprite2D" parent="Viaduct/Returning"]
-material = ExtResource("ink")
+material = ExtResource("wheels")
 texture = ExtResource("train")
 scale = Vector2(0.083,0.083)
 

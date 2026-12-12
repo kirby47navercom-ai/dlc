@@ -19,7 +19,8 @@
 [ext_resource type="Texture2D" path="res://art/shadow.tres" id="shadow"]
 [ext_resource type="Texture2D" path="res://art/skyline.png" id="sky"]
 [ext_resource type="Texture2D" path="res://art/quay.png" id="deck"]
-[ext_resource type="Texture2D" path="res://art/architecture.png" id="arch"]
+[ext_resource type="PackedScene" path="res://scenes/mechanisms/Gateway.tscn" id="arch"]
+[ext_resource type="Script" path="res://scenes/mechanisms/film.gd" id="prop"]
 [ext_resource type="Texture2D" path="res://art/shine.tres" id="shine"]
 [ext_resource type="Texture2D" path="res://art/slices/office.tres" id="office"]
 [ext_resource type="Texture2D" path="res://art/slices/pipe.tres" id="pipe"]
@@ -27,15 +28,18 @@
 [ext_resource type="PackedScene" path="res://actors/companion.tscn" id="companion"]
 [ext_resource type="Texture2D" path="res://art/slices/letter.tres" id="letter"]
 [ext_resource type="Texture2D" path="res://art/slices/ledge.tres" id="ledge"]
-[ext_resource type="Texture2D" path="res://art/slices/cap.tres" id="cap"]
-[ext_resource type="Texture2D" path="res://art/slices/lever.tres" id="lever"]
-[ext_resource type="Texture2D" path="res://art/slices/capsule.tres" id="capsule"]
-[ext_resource type="Texture2D" path="res://art/slices/crate.tres" id="crate"]
+[ext_resource type="Texture2D" path="res://art/mechanisms/hat.webp" id="cap"]
+[ext_resource type="PackedScene" path="res://scenes/mechanisms/Pressure.tscn" id="pressure"]
+[ext_resource type="Texture2D" path="res://art/sd/detective/motion/pull.png" id="pull"]
+[ext_resource type="Material" path="res://art/field_ink.tres" id="ink"]
+[ext_resource type="Script" path="res://scenes/mechanisms/grip.gd" id="grip"]
+[ext_resource type="Texture2D" path="res://art/mechanisms/tube.webp" id="capsule"]
+[ext_resource type="Texture2D" path="res://art/mechanisms/box.webp" id="crate"]
 [ext_resource type="Texture2D" path="res://art/slices/drain.tres" id="drain"]
 [ext_resource type="Texture2D" path="res://art/slices/strap.tres" id="strap"]
 [ext_resource type="Texture2D" path="res://art/slices/plate.tres" id="plate"]
 [ext_resource type="Texture2D" path="res://art/slices/print.tres" id="print"]
-[ext_resource type="Texture2D" path="res://art/slices/key.tres" id="key"]
+[ext_resource type="Texture2D" path="res://art/mechanisms/key.webp" id="key"]
 
 [ext_resource type="PackedScene" path="res://scenes/effects/updraft.tscn" id="Updraft"]
 [ext_resource type="PackedScene" path="res://city/streets/pier.tscn" id="Pier"]
@@ -200,9 +204,12 @@ shape = SubResource("wood")
 
 [node name="Wood" type="Sprite2D" parent="World/Spots/Crate"]
 position = Vector2(0, -84)
-scale = Vector2(0.505, 0.505)
-material = ExtResource("Cut")
+scale = Vector2(1.030612, 1.030612)
 texture = ExtResource("crate")
+hframes = 5
+vframes = 4
+script = ExtResource("prop")
+duration = 0.57
 
 [node name="PushedTo" type="Marker2D" parent="World"]
 position = Vector2(849, 772)
@@ -223,9 +230,12 @@ position = Vector2(0, -20)
 
 [node name="Floating" type="Sprite2D" parent="World/Spots/Hat"]
 position = Vector2(0, -379)
-scale = Vector2(0.44, 0.44)
-material = ExtResource("Cut")
+scale = Vector2(0.698413, 0.698413)
 texture = ExtResource("cap")
+hframes = 5
+vframes = 4
+script = ExtResource("prop")
+duration = 1.1
 rotation = -0.13
 
 [node name="Strap" type="Sprite2D" parent="World/Spots/Hat"]
@@ -236,8 +246,8 @@ texture = ExtResource("strap")
 visible = false
 
 [node name="Plate" type="Sprite2D" parent="World/Spots/Hat/Floating"]
-position = Vector2(0, 85)
-scale = Vector2(0.27, 0.179)
+position = Vector2(0, 53.55)
+scale = Vector2(0.1701, 0.11277)
 material = ExtResource("Cut")
 texture = ExtResource("plate")
 visible = false
@@ -259,13 +269,16 @@ position = Vector2(0, -20)
 
 [node name="Floating" type="Sprite2D" parent="World/Spots/Capsule"]
 position = Vector2(0, -393)
-scale = Vector2(0.61, 0.61)
-material = ExtResource("Cut")
+scale = Vector2(0.907738, 0.907738)
 texture = ExtResource("capsule")
+hframes = 6
+vframes = 4
+script = ExtResource("prop")
+duration = 0.72
 
 [node name="Seal" type="Sprite2D" parent="World/Spots/Capsule/Floating"]
-position = Vector2(91, -35)
-scale = Vector2(0.17, 0.17)
+position = Vector2(61.152, -23.52)
+scale = Vector2(0.11424, 0.11424)
 material = ExtResource("Cut")
 texture = ExtResource("letter")
 visible = false
@@ -302,11 +315,24 @@ position = Vector2(0, -5)
 scale = Vector2(1.13, 0.23)
 texture = ExtResource("shadow")
 
-[node name="Handle" type="Sprite2D" parent="World/Spots/Lever"]
+[node name="Handle" parent="World/Spots/Lever" instance=ExtResource("pressure")]
 position = Vector2(0, -84)
 scale = Vector2(0.47, 0.47)
-material = ExtResource("Cut")
-texture = ExtResource("lever")
+
+[node name="Grip" type="Sprite2D" parent="World/Spots/Lever"]
+visible = false
+z_index = 1
+material = ExtResource("ink")
+texture_filter = 4
+position = Vector2(-115, 0)
+scale = Vector2(0.3575, 0.3575)
+texture = ExtResource("pull")
+centered = false
+offset = Vector2(-354, -532)
+hframes = 6
+vframes = 5
+script = ExtResource("grip")
+frame = 7
 
 [node name="Bench" type="Node2D" parent="World/Spots"]
 position = Vector2(3625, 772)
@@ -331,44 +357,21 @@ script = ExtResource("Marker")
 reach = 213.0
 prompt_height = 362.0
 
-[node name="Left" type="Sprite2D" parent="World/Spots/Gate"]
-position = Vector2(-162, -337)
+[node name="Gateway" parent="World/Spots/Gate" instance=ExtResource("arch")]
+position = Vector2(0, -337)
 scale = Vector2(1.045, 1.045)
-material = ExtResource("Cut")
-texture = ExtResource("arch")
-region_enabled = true
-region_rect = Rect2(632, 632, 310, 617)
-region_filter_clip_enabled = true
-
-[node name="Contact" type="Sprite2D" parent="World/Spots/Gate/Left"]
-show_behind_parent = true
-position = Vector2(-97, 287)
-scale = Vector2(1.29, 0.135)
-texture = ExtResource("shadow")
-
-[node name="Right" type="Sprite2D" parent="World/Spots/Gate"]
-position = Vector2(162, -337)
-scale = Vector2(1.045, 1.045)
-material = ExtResource("Cut")
-texture = ExtResource("arch")
-region_enabled = true
-region_rect = Rect2(942, 632, 312, 617)
-region_filter_clip_enabled = true
-
-[node name="Contact" type="Sprite2D" parent="World/Spots/Gate/Right"]
-show_behind_parent = true
-position = Vector2(97, 287)
-scale = Vector2(1.29, 0.135)
-texture = ExtResource("shadow")
 
 [node name="Pickups" type="Node2D" parent="World"]
 position = Vector2(0, 0)
 
 [node name="GateKey" type="Sprite2D" parent="World/Pickups"]
 position = Vector2(2180, 733)
-scale = Vector2(0.244, 0.244)
-material = ExtResource("Cut")
+scale = Vector2(0.676017, 0.676017)
 texture = ExtResource("key")
+hframes = 6
+vframes = 4
+script = ExtResource("prop")
+duration = 0.9
 visible = false
 
 [node name="OpeningAim" type="Marker2D" parent="World"]

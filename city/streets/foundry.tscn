@@ -1,4 +1,5 @@
 [gd_scene format=3]
+[ext_resource type="Script" path="res://scenes/mechanisms/film.gd" id="device_film"]
 [ext_resource type="PackedScene" path="res://growth/redaction/RedLetter.tscn" id="red_letter"]
 [ext_resource type="PackedScene" path="res://city/streets/Exhaust.tscn" id="exhaust"]
 
@@ -20,7 +21,7 @@
 [ext_resource type="Texture2D" path="res://art/city/shrub.tres" id="shrub"]
 [ext_resource type="Texture2D" path="res://art/slices/pipe.tres" id="pipe"]
 [ext_resource type="Texture2D" path="res://art/slices/crate.tres" id="crate"]
-[ext_resource type="Texture2D" path="res://art/city/valve.tres" id="valve"]
+[ext_resource type="Texture2D" path="res://art/mechanisms/valve.webp" id="valve"]
 [ext_resource type="Texture2D" path="res://art/city/luggage.tres" id="luggage"]
 [ext_resource type="Script" path="res://city/spot.gd" id="spot"]
 [ext_resource type="Texture2D" path="res://art/shadow.tres" id="shadow"]
@@ -30,10 +31,10 @@
 [ext_resource type="Texture2D" path="res://art/city/mould.tres" id="mould"]
 [ext_resource type="Texture2D" path="res://art/slices/ledge.tres" id="ledge"]
 [ext_resource type="Texture2D" path="res://art/slices/letter.tres" id="letter"]
-[ext_resource type="Texture2D" path="res://art/city/balance.tres" id="balance"]
+[ext_resource type="Texture2D" path="res://art/mechanisms/balance.webp" id="balance"]
 [ext_resource type="Texture2D" path="res://art/slices/drain.tres" id="drain"]
 [ext_resource type="Texture2D" path="res://art/slices/desk.tres" id="desk"]
-[ext_resource type="Texture2D" path="res://art/city/lift.tres" id="lift"]
+[ext_resource type="Texture2D" path="res://art/mechanisms/lift.webp" id="lift"]
 [ext_resource type="Texture2D" path="res://art/city/diary.tres" id="diary"]
 [ext_resource type="Texture2D" path="res://art/city/safe.tres" id="safe"]
 [ext_resource type="Texture2D" path="res://art/slices/stamp.tres" id="stamp"]
@@ -200,16 +201,21 @@ position = Vector2(0, 159.5)
 scale = Vector2(2.106, 0.333)
 texture = ExtResource("shadow")
 
-[node name="valve9" type="Sprite2D" parent="Decor" ]
+[node name="valve9" type="Sprite2D" parent="Decor" groups=["street_clockwork"]]
 position = Vector2(2284, 680.93)
-scale = Vector2(0.385, 0.385)
+scale = Vector2(0.878431, 0.878431)
 texture = ExtResource("valve")
-material = ExtResource("cut")
+hframes = 5
+vframes = 4
+script = ExtResource("device_film")
+duration = 1.2
+rest_time = 6.5
+phase = 0.27
 
 [node name="Contact" type="Sprite2D" parent="Decor/valve9"]
 show_behind_parent = true
-position = Vector2(0, 181)
-scale = Vector2(2.652, 0.364)
+position = Vector2(0.00000, 79.32891)
+scale = Vector2(1.16232, 0.15953)
 texture = ExtResource("shadow")
 
 [node name="pipe10" type="Sprite2D" parent="Decor" ]
@@ -448,9 +454,12 @@ texture = ExtResource("shadow")
 
 [node name="Icon" type="Sprite2D" parent="Points/scale" ]
 position = Vector2(0, -204)
-scale = Vector2(1.16, 1.16)
+scale = Vector2(1.606926, 1.606926)
 texture = ExtResource("balance")
-material = ExtResource("cut")
+hframes = 5
+vframes = 5
+script = ExtResource("device_film")
+duration = 0.46
 
 [node name="Glint" type="Sprite2D" parent="Points/scale" ]
 position = Vector2(0, -494)
@@ -555,9 +564,12 @@ texture = ExtResource("shadow")
 
 [node name="Icon" type="Sprite2D" parent="Points/Lift" ]
 position = Vector2(0, -177)
-scale = Vector2(0.933, 0.933)
+scale = Vector2(1.130909, 1.130909)
 texture = ExtResource("lift")
-material = ExtResource("ink")
+hframes = 6
+vframes = 4
+script = ExtResource("device_film")
+duration = 0.44
 
 [node name="Glint" type="Sprite2D" parent="Points/Lift" ]
 position = Vector2(0, -399)
@@ -597,9 +609,12 @@ modulate = Color(1, 1, 1, 0)
 
 [node name="Icon" type="Sprite2D" parent="Points/Hook" ]
 position = Vector2(0, -223)
-scale = Vector2(0.208, 0.208)
+scale = Vector2(0.474581, 0.474581)
 texture = ExtResource("valve")
-material = ExtResource("cut")
+hframes = 5
+vframes = 4
+script = ExtResource("device_film")
+duration = 0.47
 
 [node name="Glint" type="Sprite2D" parent="Points/Hook" ]
 position = Vector2(0, -276)

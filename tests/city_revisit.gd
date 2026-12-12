@@ -102,6 +102,20 @@ func get_bonus(id: String, key := KEY_E) -> void:
     await clear_lines()
 
 
+func ride_lift(destination: int) -> void:
+    var gate: Sprite2D = game.points.get_node("Lift/Icon")
+    var before: int = gate.frame
+    await tap()
+    expect(game.mode == game.Mode.BUSY and gate.frame >= before, "lift opens from its present pose")
+    for i in 42:
+        if game.zone == destination:
+            break
+        await physics_frame
+    expect(game.zone == destination and game.hero.position.x > 5800, "lift to zone %d" % destination)
+    await wait_frames(5)
+    expect(game.points.get_node("Lift/Icon").frame > 0, "arrival gate still closing")
+
+
 func run() -> void:
     var book := FileAccess.open(save, FileAccess.WRITE)
     book.store_string('{"version":1,"stage":6,"evidence":31,"solved":7,"x":4400}')
@@ -155,12 +169,8 @@ func run() -> void:
             await get_bonus("diary")
         await get_bonus("chest",KEY_X)
     await approach("Lift")
-    await tap()
-    await wait_frames(5)
-    expect(game.zone == 1 and game.hero.position.x > 5800, "lift from post to east station")
-    await tap()
-    await wait_frames(5)
-    expect(game.zone == 6 and game.hero.position.x > 5800, "lift to council tower")
+    await ride_lift(1)
+    await ride_lift(6)
     game.travel(0)
     await wait_frames(5)
     await get_bonus("safe")

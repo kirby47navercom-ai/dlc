@@ -431,6 +431,8 @@ func _submit() -> void:
     _save()
     if _site == Site.TUBE:
         world.spin()
+    elif _site == Site.HAT:
+        world.hat.play_once()
     var responses := {Site.HAT: text.hat, Site.TUBE: text.capsule, Site.DRAIN: text.drain}
     _say(responses[_site], _hint(), book.solved == 7)
     if book.solved != 7:
@@ -443,15 +445,17 @@ func _release() -> void:
     _set_mode(Mode.BUSY)
     book.stage = Stage.RELEASED
     _save()
-    audio.get_node("Lever").play()
-    world.apply_stage(true)
+    await world.pull_pressure()
+    # 손잡이와 바늘의 동작을 보여 준 뒤 캡슐을 따라간다.
     var camera: Camera2D = world.camera
-    var pan := create_tween()
-    pan.tween_property(camera, "offset:x", world.tube.global_position.x - hero.position.x, 0.35)
-    await get_tree().create_timer(0.29 if book.growth.has("ACH_PUSH") else 0.58).timeout
-    world.roll_key()
-    create_tween().tween_property(camera, "offset:x", 0.0, 1.13)
-    await get_tree().create_timer(1.22).timeout
+    var pan := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+    pan.tween_interval(0.08)
+    pan.tween_property(camera,"offset:x",world.tube.global_position.x-hero.position.x,0.28)
+    pan.tween_interval(0.17)
+    pan.tween_callback(world.roll_key)
+    pan.tween_property(camera,"offset:x",0.0,0.89).set_ease(Tween.EASE_OUT)
+    pan.tween_interval(0.04)
+    await pan.finished
     audio.get_node("Reward").play()
     _say(text.release, _hint(), false, &"blank")
 
@@ -464,7 +468,7 @@ func _exit_gate() -> void:
     hud.hint(book.growth.bonus_notice(before[0],before[1],before[2]))
     _save()
     world.open_gate()
-    audio.get_node("Lever").play()
+    audio.get_node("Gate").play()
     await get_tree().create_timer(0.92).timeout
     _ending()
 
@@ -475,7 +479,7 @@ func _ending() -> void:
     var train := $Epilogue/Freight
     var end_pos := 883.0
     train.position.x = -888
-    audio.get_node("Lever").play()
+    audio.get_node("Whistle").play()
     var travel := create_tween()
     travel.tween_property(train, "position:x", end_pos, ending_train_seconds).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
     await travel.finished

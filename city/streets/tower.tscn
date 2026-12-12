@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scenes/mechanisms/film.gd" id="device_film"]
 [ext_resource type="PackedScene" path="res://growth/redaction/RedLetter.tscn" id="red_letter"]
 [ext_resource type="Material" path="res://city/streets/foliage.tres" id="leaves"]
 
@@ -21,13 +22,13 @@
 [ext_resource type="Texture2D" path="res://art/shadow.tres" id="shadow"]
 [ext_resource type="Texture2D" path="res://art/city/sign.tres" id="sign"]
 [ext_resource type="Texture2D" path="res://art/shine.tres" id="shine"]
-[ext_resource type="Texture2D" path="res://art/city/core.tres" id="core"]
+[ext_resource type="Texture2D" path="res://art/mechanisms/core.webp" id="core"]
 [ext_resource type="Texture2D" path="res://art/slices/letter.tres" id="letter"]
-[ext_resource type="Texture2D" path="res://art/city/solar.tres" id="solar"]
+[ext_resource type="Texture2D" path="res://art/mechanisms/solar.webp" id="solar"]
 [ext_resource type="Texture2D" path="res://art/slices/ledge.tres" id="ledge"]
-[ext_resource type="Texture2D" path="res://art/city/valve.tres" id="valve"]
+[ext_resource type="Texture2D" path="res://art/mechanisms/valve.webp" id="valve"]
 [ext_resource type="Texture2D" path="res://art/city/seat.tres" id="seat"]
-[ext_resource type="Texture2D" path="res://art/city/lift.tres" id="lift"]
+[ext_resource type="Texture2D" path="res://art/mechanisms/lift.webp" id="lift"]
 
 [ext_resource type="Shader" path="res://art/cutout.gdshader" id="cutout"]
 
@@ -290,11 +291,16 @@ position = Vector2(0, 0)
 scale = Vector2(0.92, 0.18)
 texture = ExtResource("shadow")
 
-[node name="Icon" type="Sprite2D" parent="Points/a" ]
+[node name="Icon" type="Sprite2D" parent="Points/a" groups=["street_clockwork"]]
 position = Vector2(0, -60)
-scale = Vector2(0.349, 0.349)
+scale = Vector2(0.812218, 0.812218)
 texture = ExtResource("core")
-material = ExtResource("cut")
+hframes = 4
+vframes = 4
+script = ExtResource("device_film")
+duration = 1.6
+rest_time = 0.6
+phase = 0.32
 
 [node name="Glint" type="Sprite2D" parent="Points/a" ]
 position = Vector2(0, -155)
@@ -336,11 +342,16 @@ position = Vector2(0, 0)
 scale = Vector2(2.05, 0.18)
 texture = ExtResource("shadow")
 
-[node name="Icon" type="Sprite2D" parent="Points/lens0" ]
+[node name="Icon" type="Sprite2D" parent="Points/lens0" groups=["street_clockwork"]]
 position = Vector2(0, -137)
-scale = Vector2(0.78, 0.78)
+scale = Vector2(1.031405, 1.031405)
 texture = ExtResource("solar")
-material = ExtResource("cut")
+hframes = 6
+vframes = 5
+script = ExtResource("device_film")
+duration = 1.6
+rest_time = 4.35
+phase = 0.21
 
 [node name="Glint" type="Sprite2D" parent="Points/lens0" ]
 position = Vector2(0, -335)
@@ -359,11 +370,16 @@ position = Vector2(0, 0)
 scale = Vector2(2.05, 0.18)
 texture = ExtResource("shadow")
 
-[node name="Icon" type="Sprite2D" parent="Points/lens1" ]
+[node name="Icon" type="Sprite2D" parent="Points/lens1" groups=["street_clockwork"]]
 position = Vector2(0, -137)
-scale = Vector2(0.78, 0.78)
+scale = Vector2(1.031405, 1.031405)
 texture = ExtResource("solar")
-material = ExtResource("cut")
+hframes = 6
+vframes = 5
+script = ExtResource("device_film")
+duration = 1.6
+rest_time = 4.35
+phase = 0.42
 
 [node name="Glint" type="Sprite2D" parent="Points/lens1" ]
 position = Vector2(0, -335)
@@ -403,9 +419,12 @@ modulate = Color(1, 1, 1, 0)
 
 [node name="Icon" type="Sprite2D" parent="Points/Hook" ]
 position = Vector2(0, -223)
-scale = Vector2(0.208, 0.208)
+scale = Vector2(0.474581, 0.474581)
 texture = ExtResource("valve")
-material = ExtResource("cut")
+hframes = 5
+vframes = 4
+script = ExtResource("device_film")
+duration = 0.47
 
 [node name="Glint" type="Sprite2D" parent="Points/Hook" ]
 position = Vector2(0, -276)
@@ -424,11 +443,16 @@ position = Vector2(0, 0)
 scale = Vector2(1.47, 0.18)
 texture = ExtResource("shadow")
 
-[node name="Icon" type="Sprite2D" parent="Points/lens2" ]
+[node name="Icon" type="Sprite2D" parent="Points/lens2" groups=["street_clockwork"]]
 position = Vector2(0, -98)
-scale = Vector2(0.56, 0.56)
+scale = Vector2(0.740496, 0.740496)
 texture = ExtResource("solar")
-material = ExtResource("cut")
+hframes = 6
+vframes = 5
+script = ExtResource("device_film")
+duration = 1.6
+rest_time = 4.35
+phase = 0.63
 
 [node name="Glint" type="Sprite2D" parent="Points/lens2" ]
 position = Vector2(0, -243)
@@ -447,11 +471,16 @@ position = Vector2(0, 0)
 scale = Vector2(2.20, 0.18)
 texture = ExtResource("shadow")
 
-[node name="Icon" type="Sprite2D" parent="Points/reverse" ]
+[node name="Icon" type="Sprite2D" parent="Points/reverse" groups=["street_clockwork"]]
 position = Vector2(0, -231)
-scale = Vector2(1.309, 1.309)
+scale = Vector2(1.730909, 1.730909)
 texture = ExtResource("solar")
-material = ExtResource("cut")
+hframes = 6
+vframes = 5
+script = ExtResource("device_film")
+duration = 1.6
+rest_time = 4.35
+phase = 0.84
 
 [node name="Glint" type="Sprite2D" parent="Points/reverse" ]
 position = Vector2(0, -556)
@@ -496,9 +525,12 @@ texture = ExtResource("shadow")
 
 [node name="Icon" type="Sprite2D" parent="Points/Lift" ]
 position = Vector2(0, -177)
-scale = Vector2(0.933, 0.933)
+scale = Vector2(1.130909, 1.130909)
 texture = ExtResource("lift")
-material = ExtResource("ink")
+hframes = 6
+vframes = 4
+script = ExtResource("device_film")
+duration = 0.44
 
 [node name="Glint" type="Sprite2D" parent="Points/Lift" ]
 position = Vector2(0, -399)

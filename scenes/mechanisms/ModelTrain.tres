@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://scenes/mechanisms/running_gear.gdshader" id="gear"]
+[ext_resource type="Texture2D" path="res://art/mechanisms/freight.webp" id="strip"]
+
+[resource]
+shader = ExtResource("gear")
+shader_parameter/running_gear = ExtResource("strip")
+shader_parameter/artwork_width = 205.0
+shader_parameter/wash = 0.64

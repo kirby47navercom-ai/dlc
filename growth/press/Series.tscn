@@ -1,0 +1,424 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://city/book/scrap.svg" id="scrap"]
+
+[ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
+[ext_resource type="Font" path="res://interface/press/title.tres" id="title"]
+[ext_resource type="Font" path="res://interface/press/tag.tres" id="tag"]
+[ext_resource type="Font" path="res://interface/press/number.tres" id="num"]
+[ext_resource type="Texture2D" path="res://city/book/underline.svg" id="underline"]
+[ext_resource type="Texture2D" path="res://growth/ui/press.svg" id="mark"]
+[ext_resource type="Texture2D" path="res://growth/ui/stamp_stock.svg" id="stock"]
+[ext_resource type="Texture2D" path="res://city/book/tape.svg" id="tape"]
+[ext_resource type="Material" path="res://art/cutout.tres" id="cut"]
+[ext_resource type="Texture2D" path="res://art/city/view6.png" id="sky"]
+[ext_resource type="Texture2D" path="res://art/city/press.tres" id="type"]
+
+[sub_resource type="StyleBoxFlat" id="edge"]
+bg_color = Color(0.9882, 0.9137, 0.7569, 1)
+border_color = Color(0.7373, 0.5608, 0.3451, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_left = 9
+corner_radius_bottom_right = 9
+
+[node name="Series" type="Control"]
+offset_left = 0
+offset_top = 0
+offset_right = 1230
+offset_bottom = 678
+mouse_filter = 2
+
+[node name="Stage" type="Label" parent="."]
+offset_left = 82
+offset_top = 68
+offset_right = 556
+offset_bottom = 129
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.0941, 0.2157, 0.2784, 1)
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 40
+text = "연쇄 역전  ·  1층"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Border" type="TextureRect" parent="."]
+offset_left = 97
+offset_top = 142
+offset_right = 533
+offset_bottom = 161
+mouse_filter = 2
+texture = ExtResource("underline")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Image" type="TextureRect" parent="."]
+offset_left = 98
+offset_top = 177
+offset_right = 534
+offset_bottom = 413
+mouse_filter = 2
+texture = ExtResource("sky")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Tape" type="TextureRect" parent="."]
+offset_left = 133
+offset_top = 156
+offset_right = 290
+offset_bottom = 205
+mouse_filter = 2
+texture = ExtResource("tape")
+expand_mode = 1
+stretch_mode = 0
+rotation = -0.2
+pivot_offset = Vector2(78, 24)
+
+[node name="Press" type="TextureRect" parent="."]
+offset_left = 347
+offset_top = 312
+offset_right = 539
+offset_bottom = 482
+mouse_filter = 2
+texture = ExtResource("type")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("cut")
+texture_filter = 4
+rotation = 0.03
+pivot_offset = Vector2(94, 160)
+
+[node name="Picked" type="Label" parent="."]
+offset_left = 118
+offset_top = 477
+offset_right = 522
+offset_bottom = 542
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.5843, 0.1843, 0.1137, 1)
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 39
+text = "굵은 먹선"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PerkNote" type="TextureRect" parent="."]
+offset_left = 69
+offset_top = 535
+offset_right = 571
+offset_bottom = 628
+mouse_filter = 2
+texture = ExtResource("scrap")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Perk" type="Label" parent="."]
+offset_left = 80
+offset_top = 541
+offset_right = 555
+offset_bottom = 614
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.2627, 0.149, 0.102, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 23
+text = "금빛 판정 시간이 0.07초 늘어난다."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="Record" type="Label" parent="."]
+offset_left = 661
+offset_top = 68
+offset_right = 1172
+offset_bottom = 130
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.0941, 0.2157, 0.2784, 1)
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 39
+text = "반사 기록"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Line" type="TextureRect" parent="."]
+offset_left = 701
+offset_top = 142
+offset_right = 1106
+offset_bottom = 161
+mouse_filter = 2
+texture = ExtResource("underline")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Sequence" type="Label" parent="."]
+offset_left = 659
+offset_top = 177
+offset_right = 1167
+offset_bottom = 229
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.2627, 0.149, 0.102, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 24
+text = "첫째 칸부터 차례로 도장을 받는다."
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Cell0" type="Control" parent="."]
+offset_left = 661
+offset_top = 259
+offset_right = 775
+offset_bottom = 372
+mouse_filter = 2
+rotation = -0.046
+pivot_offset = Vector2(57, 57)
+
+[node name="Stamp" type="TextureRect" parent="Cell0"]
+offset_left = 0
+offset_top = 0
+offset_right = 114
+offset_bottom = 113
+mouse_filter = 2
+texture = ExtResource("stock")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Index" type="Label" parent="Cell0"]
+offset_left = 0
+offset_top = 5
+offset_right = 114
+offset_bottom = 72
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.2627, 0.149, 0.102, 1)
+theme_override_fonts/font = ExtResource("num")
+theme_override_font_sizes/font_size = 32
+text = "1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Ink" type="TextureRect" parent="Cell0"]
+offset_left = 9
+offset_top = 7
+offset_right = 105
+offset_bottom = 72
+mouse_filter = 2
+texture = ExtResource("mark")
+expand_mode = 1
+stretch_mode = 0
+visible = false
+
+[node name="State" type="Label" parent="Cell0"]
+offset_left = 7
+offset_top = 76
+offset_right = 107
+offset_bottom = 102
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.2627, 0.149, 0.102, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 18
+text = "대기"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Cell1" type="Control" parent="."]
+offset_left = 789
+offset_top = 259
+offset_right = 903
+offset_bottom = 372
+mouse_filter = 2
+rotation = 0.068
+pivot_offset = Vector2(57, 57)
+
+[node name="Stamp" type="TextureRect" parent="Cell1"]
+offset_left = 0
+offset_top = 0
+offset_right = 114
+offset_bottom = 113
+mouse_filter = 2
+texture = ExtResource("stock")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Index" type="Label" parent="Cell1"]
+offset_left = 0
+offset_top = 5
+offset_right = 114
+offset_bottom = 72
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.2627, 0.149, 0.102, 1)
+theme_override_fonts/font = ExtResource("num")
+theme_override_font_sizes/font_size = 32
+text = "2"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Ink" type="TextureRect" parent="Cell1"]
+offset_left = 9
+offset_top = 7
+offset_right = 105
+offset_bottom = 72
+mouse_filter = 2
+texture = ExtResource("mark")
+expand_mode = 1
+stretch_mode = 0
+visible = false
+
+[node name="State" type="Label" parent="Cell1"]
+offset_left = 7
+offset_top = 76
+offset_right = 107
+offset_bottom = 102
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.2627, 0.149, 0.102, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 18
+text = "대기"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Cell2" type="Control" parent="."]
+offset_left = 917
+offset_top = 259
+offset_right = 1031
+offset_bottom = 372
+mouse_filter = 2
+rotation = -0.046
+pivot_offset = Vector2(57, 57)
+
+[node name="Stamp" type="TextureRect" parent="Cell2"]
+offset_left = 0
+offset_top = 0
+offset_right = 114
+offset_bottom = 113
+mouse_filter = 2
+texture = ExtResource("stock")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Index" type="Label" parent="Cell2"]
+offset_left = 0
+offset_top = 5
+offset_right = 114
+offset_bottom = 72
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.2627, 0.149, 0.102, 1)
+theme_override_fonts/font = ExtResource("num")
+theme_override_font_sizes/font_size = 32
+text = "3"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Ink" type="TextureRect" parent="Cell2"]
+offset_left = 9
+offset_top = 7
+offset_right = 105
+offset_bottom = 72
+mouse_filter = 2
+texture = ExtResource("mark")
+expand_mode = 1
+stretch_mode = 0
+visible = false
+
+[node name="State" type="Label" parent="Cell2"]
+offset_left = 7
+offset_top = 76
+offset_right = 107
+offset_bottom = 102
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.2627, 0.149, 0.102, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 18
+text = "대기"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Cell3" type="Control" parent="."]
+offset_left = 1045
+offset_top = 259
+offset_right = 1159
+offset_bottom = 372
+mouse_filter = 2
+rotation = 0.068
+pivot_offset = Vector2(57, 57)
+
+[node name="Stamp" type="TextureRect" parent="Cell3"]
+offset_left = 0
+offset_top = 0
+offset_right = 114
+offset_bottom = 113
+mouse_filter = 2
+texture = ExtResource("stock")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Index" type="Label" parent="Cell3"]
+offset_left = 0
+offset_top = 5
+offset_right = 114
+offset_bottom = 72
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.2627, 0.149, 0.102, 1)
+theme_override_fonts/font = ExtResource("num")
+theme_override_font_sizes/font_size = 32
+text = "4"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Ink" type="TextureRect" parent="Cell3"]
+offset_left = 9
+offset_top = 7
+offset_right = 105
+offset_bottom = 72
+mouse_filter = 2
+texture = ExtResource("mark")
+expand_mode = 1
+stretch_mode = 0
+visible = false
+
+[node name="State" type="Label" parent="Cell3"]
+offset_left = 7
+offset_top = 76
+offset_right = 107
+offset_bottom = 102
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.2627, 0.149, 0.102, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 18
+text = "대기"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Errors" type="Label" parent="."]
+offset_left = 653
+offset_top = 400
+offset_right = 1173
+offset_bottom = 456
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.5843, 0.1843, 0.1137, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 27
+text = "실수   0 / 3        교정지   1장"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BonusBack" type="Panel" parent="."]
+offset_left = 677
+offset_top = 489
+offset_right = 1149
+offset_bottom = 585
+mouse_filter = 2
+theme_override_styles/panel = SubResource("edge")
+
+[node name="Bonus" type="Label" parent="./BonusBack"]
+offset_left = 16
+offset_top = 5
+offset_right = 456
+offset_bottom = 88
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.0941, 0.2157, 0.2784, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 23
+text = "추가 우표  2장     ·     20 XP"
+horizontal_alignment = 1
+vertical_alignment = 1

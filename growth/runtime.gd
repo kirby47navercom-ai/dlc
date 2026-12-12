@@ -5,6 +5,8 @@ extends Node2D
 @export var offer_delay := 0.4
 var _grace := 0.0
 
+const Editions = preload("res://growth/press/editions.tres")
+@onready var press := $Press
 const Archive = preload("res://growth/redaction/archive.tres")
 @onready var redaction := $Redaction
 var _letter: Node2D
@@ -20,6 +22,7 @@ var routes: Node
 var emergency := false
 var _mail := 0.0
 var _rank_time := 15.0
+var _guide_due := false
 var _clock := 0.0
 var _before := 0
 var _current := -1
@@ -27,6 +30,9 @@ var _wire_collect := false
 
 
 func _ready() -> void:
+    press.sound.connect(_cue)
+    press.settled.connect(_pressed)
+    press.closed.connect(_after_press)
     redaction.sound.connect(_cue)
     redaction.resolved.connect(_file_case)
     redaction.closed.connect(_resume_case)
@@ -48,6 +54,9 @@ func bind(progress, index: int) -> void:
     state = progress
     zone = index
     active = true
+    $Guide.cancel()
+    $Overlay/Receipt.close()
+    _guide_due = zone >= 0 and state.resonance() > 0
     _letter = game.street.get_node_or_null("RedLetter") if zone >= 0 else null
     routes = $Routes.get_child(index+1)
     var key := str(zone)
@@ -125,9 +134,12 @@ func open(badges := false) -> void:
 
 
 func _buy(id: String) -> void:
+    var former: int = state.resonance()
     if not state.purchase(id):
         shop.refresh(state.reason(id))
         return
+    if zone >= 0 and state.resonance() > former:
+        _guide_due = true
     if zone == -1:
         game.book.sync()
     elif id == "SYS_OWL":
@@ -152,9 +164,10 @@ func _close() -> void:
 func handle(event: InputEvent) -> bool:
     if not active:
         return false
-    if redaction.visible:
+    if redaction.visible or press.visible:
         if event is InputEventKey and event.pressed and not event.echo:
-            redaction.key(event.physical_keycode if event.physical_keycode else event.keycode)
+            var panel: Node = press if press.visible else redaction
+            panel.key(event.physical_keycode if event.physical_keycode else event.keycode)
         return true
     if event is InputEventKey and not event.is_echo():
         var button: int = event.physical_keycode if event.physical_keycode else event.keycode
@@ -171,6 +184,9 @@ func handle(event: InputEvent) -> bool:
     if not event is InputEventKey or not event.pressed or event.echo:
         return false
     var code: int = event.physical_keycode if event.physical_keycode else event.keycode
+    if zone >= 0 and code == KEY_P and state.resonance() == 3 and game.mode == game.Mode.FIELD:
+        $Proof.begin(game)
+        return true
     if _mail > 0 and code != KEY_E:
         return code in [KEY_B,KEY_TAB,KEY_M,KEY_C,KEY_V]
     if zone == -1 and code == KEY_B and not game.book.found(3):
@@ -210,6 +226,9 @@ func handle(event: InputEvent) -> bool:
     if zone < 0:
         return false
     var spot: Node2D = game._nearest()
+    if code == KEY_G and spot and spot.name == &"reverse" and state.relay_open() and game.record.level == 7:
+        _relay()
+        return true
     if code == KEY_V and spot and spot.name == &"NPC" and zone in range(1,6) and state.has("SYS_INTER"):
         _report()
         return true
@@ -247,6 +266,53 @@ func _report() -> void:
     games.start_report(state.CATALOG.reports[_current].split("|"),state.has("ACH_PRESS") and state.runs.get("mistakes",0) == 0,state.linked("SYS"))
 
 
+func _relay() -> void:
+    var wait := ceili(state.runs.get("oc_cd", 0))
+    if wait > 0:
+        game.hud.hint("편집기 냉각    ·    %d초" % wait)
+    elif not state.runs.get("relay_seen", false):
+        game._say(Editions.relay, _begin_relay)
+    else:
+        _begin_relay()
+
+
+func _begin_relay() -> void:
+    state.runs.relay_seen = true
+    game.save_now()
+    game.lock_growth()
+    press.open_relay(state.linked("SYS"))
+
+
+func _begin_album() -> void:
+    game.lock_growth()
+    press.open_album()
+
+
+func _pressed(album: bool, success: bool, errors: int, cards: PackedInt32Array) -> void:
+    if album:
+        state.runs.album = state.Album.CENTER if success else state.Album.ANGLED
+        game.save_now()
+    elif success:
+        var previous: int = state.current_chain()
+        var summary: String = state.relay_reward(cards,errors)
+        if summary.is_empty():
+            return
+        summary += _resonance_bonus(previous)
+        press.receipt(summary)
+        _update()
+
+
+func _after_press(album: bool, success: bool, skipped: bool) -> void:
+    if skipped:
+        game._field("P   누르는 동안 검열 첫날과 비교" if album else "")
+    elif album:
+        game._say(Editions.caught if success else Editions.miss)
+    elif success:
+        game._say(Editions.win)
+    else:
+        game._field("연쇄 역전    ·    G   다시 도전")
+
+
 func overclock() -> void:
     var wait := ceili(state.runs.get("oc_cd",0.0))
     if wait > 0:
@@ -277,12 +343,20 @@ func _pay(kind: String, errors := 0, special := false, rescue := false) -> void:
     var precise: bool = kind == "patrol" and game.hero.precision_pickup()
     var chapter: int = 1 if zone == -1 else game.record.level
     var message: String = state.reward(kind, errors, special, chapter, precise, rescue)
-    if previous < 3 and state.current_chain() == 3 and state.resonance() >= 2:
-        if _reopen_rift():
-            message += "   ·   균열 재생"
+    message += _resonance_bonus(previous)
     $Visuals.reward()
-    game.hud.hint(message,2.4)
+    if kind == "mail":
+        game.hud.notice.hide()
+        $Overlay/Receipt.open(game,special,_elapsed,message)
+    else:
+        game.hud.hint(message,2.4)
     _update()
+
+
+func _resonance_bonus(previous: int) -> String:
+    if previous < 3 and state.current_chain() == 3 and state.resonance() >= 2 and _reopen_rift():
+        return "   ·   균열 재생"
+    return ""
 
 
 # 3단에 처음 닿은 순간만 가장 먼 소진 지점을 되살린다.
@@ -300,6 +374,7 @@ func _reopen_rift() -> bool:
             distance = gap
     if best < 0:
         return false
+    _guide_to(routes.get_child(best).position - Vector2(0,84))
     area.mask = int(area.mask) & ~(1 << best)
     area.delay = 0.0
     area.away = false
@@ -464,9 +539,43 @@ func _deliver() -> void:
 
 var _elapsed := 0.0
 
+func _guide_to(target: Vector2) -> void:
+    if zone >= 0:
+        $Guide.fly(game.hero.position - Vector2(0,194),target)
+
+
+func _entrance_guide() -> void:
+    _guide_due = false
+    if _mail > 0: return
+    var targets: Array[Vector2] = []
+    for id in ["a","b"]:
+        if not game.has(id):
+            targets.append(game.points.get_node(id).global_position - Vector2(0,78))
+    if is_instance_valid(_letter) and _letter.visible:
+        targets.append(_letter.position - Vector2(0,86))
+    if targets.is_empty():
+        for site in $Rifts.get_children():
+            if site.visible: targets.append(site.position)
+    var best := INF
+    var dest := Vector2.ZERO
+    for point in targets:
+        var distance: float = point.distance_to(game.hero.position)
+        if distance < best and distance > 100.0:
+            best = distance
+            dest = point
+    if is_finite(best):
+        _guide_to(dest)
+
+
 func field_tick(delta: float) -> void:
     if not active:
         return
+    if zone >= 0 and game.record.level == 7 and game.mode == game.Mode.FIELD and _mail <= 0 and state.runs.get("album", 0) == state.Album.WAITING:
+        # 부엉이가 마지막 복원 항목이면 수리 대화와 엔딩을 모두 본 뒤에 열어 준다.
+        game._say(Editions.finish, _begin_album)
+        return
+    if _guide_due:
+        _entrance_guide()
     state.tick(delta)
     _grace = maxf(0.0,_grace-delta)
     salvage.field_tick(delta)
@@ -484,7 +593,7 @@ func field_tick(delta: float) -> void:
         if $Postbox.position.y < game.hero.position.y-200:
             arrow += " 위"
         $Overlay/Clock.position.y = 104 if game.hud.notice.visible else 34
-        $Overlay/Clock/Route.text = "특급 배달   %.1f초     /     %s  %d m     /     S등급  %d초" % [_mail,arrow,absi(roundi(dx/state.CATALOG.METRE)),int(_rank_time)]
+        $Overlay/Clock/Route.text = "유리 도장함   %.1f초     /     %s  %d m     /     S등급  %d초" % [_mail,arrow,absi(roundi(dx/state.CATALOG.METRE)),int(_rank_time)]
         if _mail == 0:
             $Overlay/Clock.hide()
             refresh()
@@ -511,7 +620,7 @@ func field_tick(delta: float) -> void:
     var site_id := nearest()
     var merge_pickup := false
     if _at_box():
-        game.hud.nearby("E   특급 배달 출발" if zone == 1 else "E   우편물 배달", $Postbox.get_global_transform_with_canvas().origin - Vector2(0,134))
+        game.hud.nearby("E   특급 배달 출발" if zone == 1 else "E   유리 도장함 배달", $Postbox.get_global_transform_with_canvas().origin - Vector2(0,134))
     elif _mail > 0:
         game.hud.prompt.hide()
         if site_id != -1 and not _story_priority() and (state.linked("ECO") or (state.linked("MOV") and (game.hero._dash_time > 0 or _wire_collect))):

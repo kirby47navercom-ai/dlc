@@ -174,6 +174,9 @@ func _result(won: bool, message: String, note: String) -> void:
     $Result.show()
     $Result/Note/Heading.text = _file.title if won else ("검열 시간이 지났다" if remaining <= 0 and not timeless else "다시 살펴볼 기록")
     $Result/Note/Seal.text = "복원" if won else "재검"
+    var amounts := message.rfind("우표 +")
+    if won and amounts > 0:
+        message = message.left(amounts).strip_edges().trim_suffix("·").strip_edges() + "\n" + message.substr(amounts)
     $Result/Note/Note.text = message
     $Result/Note/Tip.text = note
     $Result/Note/Continue.text = "E   증언 확인" if won else "E   다시 시도"

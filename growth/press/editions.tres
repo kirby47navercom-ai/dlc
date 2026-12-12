@@ -1,0 +1,39 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://growth/press/editions.gd" id="script"]
+[ext_resource type="Texture2D" path="res://art/slices/letter.tres" id="spare"]
+[ext_resource type="Texture2D" path="res://art/city/press.tres" id="ink"]
+[ext_resource type="Texture2D" path="res://art/city/solar.tres" id="fast"]
+[ext_resource type="Texture2D" path="res://art/city/type.tres" id="type"]
+
+[resource]
+script = ExtResource("script")
+finish = "탐정@4|서른세 번째 도장이 날아오고 있어. 앨범 표지를 겨냥했네.\n부엉이|자, 지금이야. X로 받아치면 아주 근사하게 찍힐걸."
+caught = "부엉이|완벽한 박자야. 도장이 정중앙에 깔끔하게 눌렸어.\n탐정@5|서른세 칸이 전부 채워졌네. 다음 탐정들은 편하겠어.\n탐정@6|덕분에 앨범 한 권이 꽤 그럴듯한 책이 됐네."
+miss = "부엉이|아차, 조금 빗나갔네. 그래도 표지엔 알아서 잘 찍혔어.\n탐정@7|박자가 살짝 빨랐을 뿐이야. 서른세 칸 보상은 그대로지?\n탐정@1|살짝 삐뚤게 찍힌 도장이 오히려 우리답고 좋네."
+relay = "탐정@2|의회 탑 편집기에 인쇄 층이 셋 남아 있어. 아직 박자가 살아 있네.\n부엉이|층마다 활자 둘 중 하나를 고른 뒤, 날아오는 도장을 X로 쳐내.\n탐정@1|필요한 활자부터 골라 보자. 세 층 끝까지 헛스윙 없이 넘겨 볼게."
+win = "탐정@5|세 층 도장을 전부 되받아쳤어. 편집기가 이제야 조용해졌네.\n부엉이|활자 고르는 눈썰미도 제법인데. 보람찬 마무리야."
+combo = "탐정@2|구역에 들어서면 종이 조각이 남은 단서 쪽으로 날아.\n부엉이|바람이 길을 짚어 주니 놓친 균열 찾기가 쉽네."
+chain = "탐정@5|연속 수집 세 단이면 멀리 균열이 하나 더 열려.\n부엉이|흐름 안 끊기고 다음 자리로 이어 가기 좋네."
+first_order = "탐정@1|다른 일 두 가지를 하나씩 끝내면 추가 보상이 와.\n부엉이|한 가지에만 매달리지 말고 번갈아 챙겨 봐."
+perfect = "부엉이|흠집 하나 없네. 우표 보너스야.\n탐정@6|들고 뛴 건 나인데 뿌듯해하네."
+normal = "부엉이|상자가 흔들려 내 체면만 깎였어.\n탐정@5|우표 값은 그대로니 괜찮아."
+album_flight = 1.45
+album_window = 0.36
+card_names = PackedStringArray("여분 교정지", "굵은 먹선", "급행 윤전판", "특호 활자")
+remarks = PackedStringArray("부엉이|한 번 삐끗해도 교정지로 덮어 줄게.", "탐정@6|선이 굵어지니 맞힐 틈이 훨씬 넓네.", "부엉이|빨라져도 우표를 더 주니 해 볼 만해.", "탐정@2|큰 활자 덕에 남는 경험치도 굵어지네.")
+icons = Array[Texture2D]([ExtResource("spare"), ExtResource("ink"), ExtResource("fast"), ExtResource("type")])
+flights = PackedFloat32Array(1.25, 1.05, 0.88)
+gaps = PackedFloat32Array(0.7, 0.58, 0.48)
+windows = PackedFloat32Array(0.28, 0.24, 0.21)
+counts = PackedInt32Array(2, 3, 4)
+miss_limit = 3
+early_lock = 0.35
+spare = 1
+widen = 0.07
+express = 0.85
+express_stamps = 2
+type_xp = 20
+base = Vector2i(4, 40)
+flawless = Vector2i(1, 15)
+cooldown = 90.0

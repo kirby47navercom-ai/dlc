@@ -1,0 +1,152 @@
+[gd_scene format=3]
+
+[ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
+[ext_resource type="Font" path="res://interface/press/title.tres" id="title"]
+[ext_resource type="StyleBox" path="res://interface/press/paper.tres" id="paper"]
+[ext_resource type="Texture2D" path="res://city/book/album.png" id="album"]
+[ext_resource type="PackedScene" path="res://growth/press/Series.tscn" id="series"]
+[ext_resource type="Script" path="res://growth/press/press.gd" id="press"]
+[ext_resource type="PackedScene" path="res://growth/press/Choice.tscn" id="choice"]
+[ext_resource type="PackedScene" path="res://growth/press/Edition.tscn" id="edition"]
+[ext_resource type="PackedScene" path="res://growth/press/Track.tscn" id="track"]
+
+[sub_resource type="StyleBoxFlat" id="ink"]
+bg_color = Color(0.0706, 0.2039, 0.2745, 1)
+border_color = Color(0.9137, 0.749, 0.4549, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+
+[sub_resource type="StyleBoxFlat" id="hot"]
+bg_color = Color(0.5686, 0.1961, 0.1333, 1)
+border_color = Color(0.9333, 0.7804, 0.5059, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+
+[sub_resource type="StyleBoxFlat" id="edge"]
+bg_color = Color(0.9882, 0.9137, 0.7569, 1)
+border_color = Color(0.7373, 0.5608, 0.3451, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_left = 9
+corner_radius_bottom_right = 9
+
+[node name="Press" type="CanvasLayer"]
+layer = 29
+script = ExtResource("press")
+
+[node name="Dusk" type="ColorRect" parent="."]
+offset_left = 0
+offset_top = 0
+offset_right = 1600
+offset_bottom = 900
+mouse_filter = 2
+color = Color(0.035, 0.08, 0.11, 0.75)
+
+[node name="Book" type="TextureRect" parent="."]
+offset_left = 185
+offset_top = 23
+offset_right = 1415
+offset_bottom = 701
+mouse_filter = 2
+texture = ExtResource("album")
+expand_mode = 1
+stretch_mode = 0
+rotation = 0
+pivot_offset = Vector2(615, 339)
+
+[node name="Edition" parent="Book" instance=ExtResource("edition")]
+
+[node name="Choice" parent="Book" instance=ExtResource("choice")]
+visible = false
+
+[node name="Series" parent="Book" instance=ExtResource("series")]
+visible = false
+
+[node name="Track" parent="." instance=ExtResource("track")]
+offset_left = 210
+offset_top = 709
+offset_right = 1390
+offset_bottom = 866
+
+[node name="Controls" type="Panel" parent="."]
+offset_left = 210
+offset_top = 722
+offset_right = 1390
+offset_bottom = 846
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("paper")
+visible = false
+
+[node name="Text" type="Label" parent="Controls"]
+offset_left = 38
+offset_top = 21
+offset_right = 775
+offset_bottom = 102
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.0941, 0.2157, 0.2784, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 25
+text = "A / D    활자 선택     ·     Esc    도전 종료"
+horizontal_alignment = 0
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="Go" type="Button" parent="Controls"]
+offset_left = 809
+offset_top = 26
+offset_right = 1140
+offset_bottom = 98
+focus_mode = 0
+mouse_default_cursor_shape = 2
+text = "E    인쇄 시작"
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 29
+theme_override_styles/normal = SubResource("hot")
+theme_override_styles/hover = SubResource("ink")
+theme_override_styles/pressed = SubResource("ink")
+theme_override_styles/hover_pressed = SubResource("ink")
+theme_override_styles/disabled = SubResource("hot")
+theme_override_styles/focus = SubResource("hot")
+theme_override_colors/font_color = Color(1, 0.9451, 0.8549, 1)
+theme_override_colors/font_hover_color = Color(1, 0.9451, 0.8549, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.9451, 0.8549, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 0.9451, 0.8549, 1)
+theme_override_colors/font_disabled_color = Color(1, 0.9451, 0.8549, 1)
+
+[node name="Exit" type="Button" parent="."]
+offset_left = 1419
+offset_top = 48
+offset_right = 1573
+offset_bottom = 104
+focus_mode = 0
+mouse_default_cursor_shape = 2
+text = "Esc   닫기"
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 21
+theme_override_styles/normal = SubResource("edge")
+theme_override_styles/hover = SubResource("edge")
+theme_override_styles/pressed = SubResource("edge")
+theme_override_styles/hover_pressed = SubResource("edge")
+theme_override_styles/disabled = SubResource("edge")
+theme_override_styles/focus = SubResource("edge")
+theme_override_colors/font_color = Color(0.2863, 0.1725, 0.1059, 1)
+theme_override_colors/font_hover_color = Color(0.2863, 0.1725, 0.1059, 1)
+theme_override_colors/font_pressed_color = Color(0.2863, 0.1725, 0.1059, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.2863, 0.1725, 0.1059, 1)
+theme_override_colors/font_disabled_color = Color(0.2863, 0.1725, 0.1059, 1)

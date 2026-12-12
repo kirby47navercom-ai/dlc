@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://art/cutout.tres" id="cut"]
+[ext_resource type="Script" path="res://growth/press/guide.gd" id="guide"]
+[ext_resource type="Texture2D" path="res://art/slices/letter.tres" id="letter"]
+
+[node name="Guide" type="Node2D"]
+z_index = 6
+script = ExtResource("guide")
+
+[node name="Slip0" type="Sprite2D" parent="."]
+position = Vector2(0, 0)
+scale = Vector2(0.058, 0.058)
+texture_filter = 4
+texture = ExtResource("letter")
+material = ExtResource("cut")
+
+rotation = 0.15
+
+[node name="Slip1" type="Sprite2D" parent="."]
+position = Vector2(-39, 8)
+scale = Vector2(0.049, 0.049)
+texture_filter = 4
+texture = ExtResource("letter")
+material = ExtResource("cut")
+
+rotation = 0.35
+
+[node name="Slip2" type="Sprite2D" parent="."]
+position = Vector2(-78, 16)
+scale = Vector2(0.04, 0.04)
+texture_filter = 4
+texture = ExtResource("letter")
+material = ExtResource("cut")
+
+rotation = 0.55

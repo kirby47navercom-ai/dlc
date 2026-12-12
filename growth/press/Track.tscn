@@ -1,0 +1,132 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://growth/press/track.gd" id="flight"]
+
+[ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
+[ext_resource type="Font" path="res://interface/press/title.tres" id="title"]
+[ext_resource type="StyleBox" path="res://interface/press/paper.tres" id="paper"]
+[ext_resource type="Texture2D" path="res://art/slices/stamp.tres" id="stamp"]
+[ext_resource type="Texture2D" path="res://growth/ui/press.svg" id="mark"]
+[ext_resource type="Material" path="res://art/cutout.tres" id="cut"]
+
+[sub_resource type="StyleBoxFlat" id="ink"]
+bg_color = Color(0.0706, 0.2039, 0.2745, 1)
+border_color = Color(0.9137, 0.749, 0.4549, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+
+[sub_resource type="StyleBoxFlat" id="hot"]
+bg_color = Color(0.5686, 0.1961, 0.1333, 1)
+border_color = Color(0.9333, 0.7804, 0.5059, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+
+[node name="Track" type="Control"]
+script = ExtResource("flight")
+offset_left = 0
+offset_top = 0
+offset_right = 1180
+offset_bottom = 157
+mouse_filter = 2
+
+[node name="Ticket" type="Panel" parent="."]
+offset_left = 0
+offset_top = 0
+offset_right = 1180
+offset_bottom = 157
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("paper")
+
+[node name="Prompt" type="Label" parent="."]
+offset_left = 40
+offset_top = 21
+offset_right = 840
+offset_bottom = 73
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.0941, 0.2157, 0.2784, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 26
+text = "금빛 구간에서 X로 도장을 받아친다."
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Rail" type="Line2D" parent="."]
+points = PackedVector2Array(76, 105, 807, 105)
+width = 5
+default_color = Color(0.5255, 0.3922, 0.2824, 1)
+antialiased = true
+
+[node name="Gold" type="ColorRect" parent="."]
+offset_left = 626
+offset_top = 88
+offset_right = 807
+offset_bottom = 122
+mouse_filter = 2
+color = Color(1,0.717,0.178,1)
+
+[node name="Notch" type="Line2D" parent="."]
+points = PackedVector2Array(807, 79, 807, 132)
+width = 5
+default_color = Color(0.5451, 0.1569, 0.0863, 1)
+antialiased = true
+
+[node name="Fly" type="TextureRect" parent="."]
+offset_left = 41
+offset_top = 72
+offset_right = 111
+offset_bottom = 142
+mouse_filter = 2
+texture = ExtResource("stamp")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("cut")
+texture_filter = 4
+rotation = 0.12
+pivot_offset = Vector2(35, 35)
+
+[node name="Seal" type="TextureRect" parent="."]
+offset_left = 754
+offset_top = 61
+offset_right = 852
+offset_bottom = 152
+mouse_filter = 2
+texture = ExtResource("mark")
+expand_mode = 1
+stretch_mode = 5
+rotation = -0.14
+pivot_offset = Vector2(49, 45)
+visible = false
+
+[node name="Hit" type="Button" parent="."]
+offset_left = 870
+offset_top = 39
+offset_right = 1136
+offset_bottom = 119
+focus_mode = 0
+mouse_default_cursor_shape = 2
+text = "X    대기"
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 32
+theme_override_styles/normal = SubResource("ink")
+theme_override_styles/hover = SubResource("hot")
+theme_override_styles/pressed = SubResource("hot")
+theme_override_styles/hover_pressed = SubResource("hot")
+theme_override_styles/disabled = SubResource("ink")
+theme_override_styles/focus = SubResource("ink")
+theme_override_colors/font_color = Color(1, 0.9451, 0.7882, 1)
+theme_override_colors/font_hover_color = Color(1, 0.9451, 0.7882, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.9451, 0.7882, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 0.9451, 0.7882, 1)
+theme_override_colors/font_disabled_color = Color(1, 0.9451, 0.7882, 1)

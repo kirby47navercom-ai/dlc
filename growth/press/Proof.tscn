@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
+[ext_resource type="Font" path="res://interface/press/title.tres" id="title"]
+[ext_resource type="StyleBox" path="res://interface/press/paper.tres" id="paper"]
+[ext_resource type="Texture2D" path="res://growth/ui/press.svg" id="mark"]
+[ext_resource type="Script" path="res://growth/press/proof.gd" id="proof"]
+
+[node name="Proof" type="CanvasLayer"]
+process_mode = 3
+layer = 31
+script = ExtResource("proof")
+
+[node name="Clipping" type="Panel" parent="."]
+offset_left = 444
+offset_top = 44
+offset_right = 1156
+offset_bottom = 124
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("paper")
+
+[node name="Seal" type="TextureRect" parent="Clipping"]
+offset_left = 20
+offset_top = 14
+offset_right = 83
+offset_bottom = 63
+mouse_filter = 2
+texture = ExtResource("mark")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Tag" type="Label" parent="Clipping"]
+offset_left = 91
+offset_top = 11
+offset_right = 276
+offset_bottom = 67
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.0941, 0.2157, 0.2784, 1)
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 30
+text = "검열 첫날"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Sub" type="Label" parent="Clipping"]
+offset_left = 294
+offset_top = 11
+offset_right = 681
+offset_bottom = 67
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.2627, 0.149, 0.102, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 24
+text = "P를 놓으면 현재로 돌아간다."
+horizontal_alignment = 0
+vertical_alignment = 1

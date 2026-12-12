@@ -491,6 +491,8 @@ func _finish_roll() -> void:
 
 func goal() -> String:
     if record.level == 7:
+        if state.relay_open():
+            return "의회 탑    E   오버클럭    G   연쇄 역전    ·    Tab   수첩"
         return "의회 탑   오버클럭 도전    ·    B   업적    Tab   수첩"
     if record.has("6:won"):
         return _need("SYS_OWL") if zone == 0 else "우체국 검수 작업대로 복귀"

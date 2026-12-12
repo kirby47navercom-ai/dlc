@@ -1,5 +1,7 @@
 extends RefCounted
 ## 사건 진행과 독립된 게임 복원 기록. XP는 소모되지 않고 우표만 소비한다.
+const Press = preload("res://growth/press/editions.tres")
+enum Album { NONE, WAITING, CENTER, ANGLED }
 const CATALOG = preload("res://growth/catalog.tres")
 const STORY_BADGES = ["ACH_CASE1","ACH_TRAIN","ACH_FORGE","ACH_GLASS","ACH_PRESS","ACH_DEEP","ACH_FINAL"]
 const SYNERGY = {"MOV":3, "SYS":3, "UI":3, "GFX":4, "ECO":2, "ANI":3}
@@ -274,6 +276,8 @@ func purchase(id: String) -> bool:
                 runs.sweep_cd = minf(runs.get("sweep_cd", delay), delay)
     else:
         owned[id] = true
+        if resonance() == 3 and not runs.has("album"):
+            runs.album = Album.WAITING
         if tune("OC_AUTO") and runs.has("sweep_cd"):
             runs.sweep_cd = minf(runs.sweep_cd, sweep_time(tune("OC_AUTO")))
         completion()
@@ -335,7 +339,27 @@ func current_chain() -> int:
     return int(runs.get("chain",0)) if runs.get("chain_time",0) > 0 else 0
 
 
+func relay_open() -> bool:
+    return has("SYS_OWL") and has("ACH_COUNTER3")
+
+
+func relay_reward(cards: PackedInt32Array, errors: int) -> String:
+    if not relay_open() or runs.get("oc_cd",0) > 0 or errors < 0 or errors >= Press.miss_limit:
+        return ""
+    if cards.size() != Press.counts.size():
+        return ""
+    for id in cards:
+        if id < 0 or id >= Press.card_names.size():
+            return ""
+    return _reward("overclock",errors,false,7,false,false,cards)
+
+
 func reward(kind: String, errors := 0, special := false, chapter := 1, precise := false, emergency := false) -> String:
+    return _reward(kind, errors, special, chapter, precise, emergency, PackedInt32Array())
+
+
+func _reward(kind: String, errors: int, special: bool, chapter: int, precise: bool,
+        emergency: bool, cards: PackedInt32Array) -> String:
     var before := [stamps, xp, rank()]
     var n := current_chain()
     if runs.get("last_kind") == kind:
@@ -347,6 +371,7 @@ func reward(kind: String, errors := 0, special := false, chapter := 1, precise :
     var money := int(rank() >= 7) + int(rank() >= 11)
     var points := 0
     var red := false
+    var printing := not cards.is_empty()
     match kind:
         "patrol":
             money += 2
@@ -371,12 +396,19 @@ func reward(kind: String, errors := 0, special := false, chapter := 1, precise :
             if errors == 0:
                 badge("ACH_ZERO")
         "overclock":
-            money += 6 + 2 * int(errors == 0) + 2 * int(has("ECO_ARCHIVE"))
-            points = 80 if errors == 0 else 60
-            if has("ECO_ARCHIVE"):
-                points = roundi(points * 1.2)
-            runs.oc_cd = 90.0
-            runs.stage = mini(5, int(runs.get("stage", 1)) + 1)
+            runs.oc_cd = Press.cooldown
+            if printing:
+                var pay: Vector2i = Press.base + (Press.flawless if errors == 0 else Vector2i.ZERO)
+                money += pay.x
+                points = pay.y
+                runs.relay_wins = int(runs.get("relay_wins", 0)) + 1
+                runs.relay_best = mini(errors, int(runs.get("relay_best", Press.miss_limit)))
+            else:
+                money += 6 + 2 * int(errors == 0) + 2 * int(has("ECO_ARCHIVE"))
+                points = 80 if errors == 0 else 60
+                if has("ECO_ARCHIVE"):
+                    points = roundi(points * 1.2)
+                runs.stage = mini(5, int(runs.get("stage", 1)) + 1)
     var multiplier := (1 + (n-1) * 0.25) * (1 + tune("OC_YIELD") * 0.1)
     var experience := multiplier
     if has("ACH_COUNTER2"):
@@ -384,10 +416,13 @@ func reward(kind: String, errors := 0, special := false, chapter := 1, precise :
     if precise and kind == "patrol" and has("ANI_03"):
         experience *= 1.0 + CATALOG.precision_gain
     var extra := int(has("ANI_06")) + (CATALOG.red_stamps if red else 0)
-    earn(roundi(money * multiplier) + extra, roundi(points * experience))
+    var type_bonus: Vector2i = Press.extra(cards) if printing else Vector2i.ZERO
+    earn(roundi(money * multiplier) + extra + type_bonus.x, roundi(points * experience) + type_bonus.y)
     var job := _stamp_job(kind)
     var label := {"patrol":"황금 균열" if special else "균열 회수", "mail":"배달 S" if special else "배달 완료",
         "inspect":"제보 반박", "overclock":"역전 성공"}
+    if printing:
+        label.overclock = "연쇄 역전" if errors else "연쇄 역전 무실수"
     var combo := "   연계 %d단 +%d%%" % [n, (n-1)*25] if n > 1 else ""
     if red:
         label.patrol = "주홍 파편 +%d" % CATALOG.red_stamps
@@ -492,6 +527,18 @@ func restore(data: Variant) -> bool:
             "mail_cd", "train_cd", "oc_cd", "chain_time", "sweep_cd", "shard_cd", "shard_walk", "sweep_walk", "offer_x", "commission_cd":
                 if typeof(value) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(value) or value < 0:
                     return false
+            "album":
+                if not _integer(value) or int(value) not in [Album.WAITING,Album.CENTER,Album.ANGLED]:
+                    return false
+                for item in upgrades:
+                    if not item.id in data.owned:
+                        return false
+            "relay_best":
+                if not _integer(value) or value >= Press.miss_limit:
+                    return false
+            "relay_seen":
+                if not value is bool:
+                    return false
             "unread_case":
                 if not _integer(value) or value < 1 or value > 3 or "ACH_COUNTER%d" % int(value) not in data.owned:
                     return false
@@ -522,7 +569,7 @@ func restore(data: Variant) -> bool:
             _:
                 if not _integer(value):
                     return false
-    if data.runs.get("route",0) > 2 or data.runs.get("chain",0) > 3 or data.runs.get("stage",1) not in [1,2,3,4,5]:
+    if data.runs.get("route",0) > 2 or data.runs.get("chain",0) > 3 or int(data.runs.get("stage",1)) not in [1,2,3,4,5]:
         return false
     for key in ["dusk","skip"]:
         if not data.settings.get(key) is bool:

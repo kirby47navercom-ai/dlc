@@ -411,7 +411,8 @@ func _town(delta: float) -> void:
     if $Lectern.visible and point.distance_to($Lectern.global_position) < 181:
         speaker = $Lectern
     if (not speaker or _game.mode != _game.Mode.FIELD or $Patch/Catch.visible
-            or _game.hud.prompt.is_visible_in_tree() or _game.growth.get_node("Overlay/Clock").visible):
+            or _game.hud.prompt.is_visible_in_tree() or _game.growth.get_node("Overlay/Clock").visible
+            or _game.growth.get_node("Overlay/Receipt").visible):
         $Voices.hide()
         return
     var memo: bool = speaker == $Lectern

@@ -1,8 +1,13 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://growth/press/Proof.tscn" id="proof"]
+[ext_resource type="PackedScene" path="res://growth/press/Guide.tscn" id="guide"]
+[ext_resource type="PackedScene" path="res://growth/press/Receipt.tscn" id="receipt"]
+
 [ext_resource type="PackedScene" path="res://growth/Routes.tscn" id="routes"]
 [ext_resource type="PackedScene" path="res://growth/raw/Prototype.tscn" id="prototype"]
 [ext_resource type="Script" path="res://growth/runtime.gd" id="script"]
+[ext_resource type="PackedScene" path="res://growth/press/Press.tscn" id="press"]
 [ext_resource type="PackedScene" path="res://growth/redaction/Redaction.tscn" id="counter"]
 [ext_resource type="PackedScene" path="res://growth/ui/Workshop.tscn" id="shop"]
 [ext_resource type="PackedScene" path="res://growth/challenges/Challenges.tscn" id="games"]
@@ -30,7 +35,15 @@ visible = false
 visible = false
 
 [node name="Redaction" parent="." instance=ExtResource("counter")]
+
+[node name="Press" parent="." instance=ExtResource("press")]
 visible = false
+
+[node name="Proof" parent="." instance=ExtResource("proof")]
+
+
+[node name="Guide" parent="." instance=ExtResource("guide")]
+
 
 [node name="Rifts" type="Node2D" parent="."]
 z_index = 2
@@ -271,6 +284,9 @@ theme_override_font_sizes/font_size = 22
 text = "특급 배달"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+
+[node name="Receipt" parent="Overlay" instance=ExtResource("receipt")]
 
 
 [node name="Routes" parent="." instance=ExtResource("routes")]

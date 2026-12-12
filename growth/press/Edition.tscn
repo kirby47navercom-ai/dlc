@@ -1,0 +1,378 @@
+[gd_scene format=3]
+
+[ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
+[ext_resource type="Font" path="res://interface/press/title.tres" id="title"]
+[ext_resource type="Font" path="res://interface/press/tag.tres" id="tag"]
+[ext_resource type="Texture2D" path="res://city/book/underline.svg" id="underline"]
+[ext_resource type="Texture2D" path="res://growth/ui/press.svg" id="mark"]
+[ext_resource type="Texture2D" path="res://growth/ui/stamp_stock.svg" id="stock"]
+[ext_resource type="Texture2D" path="res://city/book/marginalia.png" id="figure"]
+[ext_resource type="Material" path="res://art/cutout.tres" id="cut"]
+[ext_resource type="Texture2D" path="res://art/slices/print.tres" id="mov"]
+[ext_resource type="Texture2D" path="res://art/city/core.tres" id="sys"]
+[ext_resource type="Texture2D" path="res://art/city/diary.tres" id="ui"]
+[ext_resource type="Texture2D" path="res://art/city/prism.tres" id="gfx"]
+[ext_resource type="Texture2D" path="res://art/city/bag.tres" id="eco"]
+[ext_resource type="Texture2D" path="res://art/city/watch.tres" id="ani"]
+
+[node name="Edition" type="Control"]
+offset_left = 0
+offset_top = 0
+offset_right = 1230
+offset_bottom = 678
+mouse_filter = 2
+
+[node name="Volume" type="Label" parent="."]
+offset_left = 65
+offset_top = 66
+offset_right = 565
+offset_bottom = 122
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.5843, 0.1843, 0.1137, 1)
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 39
+text = "기송관 우체국   ·   초판"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Title" type="Label" parent="."]
+offset_left = 53
+offset_top = 126
+offset_right = 567
+offset_bottom = 209
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.0941, 0.2157, 0.2784, 1)
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 52
+text = "탐정의 복원 앨범"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Line" type="TextureRect" parent="."]
+offset_left = 108
+offset_top = 209
+offset_right = 523
+offset_bottom = 225
+mouse_filter = 2
+texture = ExtResource("underline")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Art" type="TextureRect" parent="."]
+offset_left = 99
+offset_top = 237
+offset_right = 522
+offset_bottom = 602
+mouse_filter = 2
+texture = ExtResource("figure")
+expand_mode = 1
+stretch_mode = 5
+texture_filter = 4
+rotation = -0.03
+pivot_offset = Vector2(221, 338)
+
+[node name="Folio" type="Label" parent="."]
+offset_left = 645
+offset_top = 63
+offset_right = 1176
+offset_bottom = 123
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.0941, 0.2157, 0.2784, 1)
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 38
+text = "복원 기록     33 / 33"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Stamp0" type="Control" parent="."]
+offset_left = 660
+offset_top = 147
+offset_right = 818
+offset_bottom = 303
+mouse_filter = 2
+rotation = -0.044
+pivot_offset = Vector2(80, 80)
+
+[node name="Sheet" type="TextureRect" parent="Stamp0"]
+offset_left = 0
+offset_top = 0
+offset_right = 158
+offset_bottom = 156
+mouse_filter = 2
+texture = ExtResource("stock")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Icon" type="TextureRect" parent="Stamp0"]
+offset_left = 33
+offset_top = 17
+offset_right = 127
+offset_bottom = 99
+mouse_filter = 2
+texture = ExtResource("mov")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("cut")
+texture_filter = 4
+
+[node name="Branch" type="Label" parent="Stamp0"]
+offset_left = 5
+offset_top = 102
+offset_right = 152
+offset_bottom = 145
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.2627, 0.149, 0.102, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 22
+text = "조작  5"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Stamp1" type="Control" parent="."]
+offset_left = 830
+offset_top = 147
+offset_right = 988
+offset_bottom = 303
+mouse_filter = 2
+rotation = 0.07
+pivot_offset = Vector2(80, 80)
+
+[node name="Sheet" type="TextureRect" parent="Stamp1"]
+offset_left = 0
+offset_top = 0
+offset_right = 158
+offset_bottom = 156
+mouse_filter = 2
+texture = ExtResource("stock")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Icon" type="TextureRect" parent="Stamp1"]
+offset_left = 33
+offset_top = 17
+offset_right = 127
+offset_bottom = 99
+mouse_filter = 2
+texture = ExtResource("sys")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("cut")
+texture_filter = 4
+
+[node name="Branch" type="Label" parent="Stamp1"]
+offset_left = 5
+offset_top = 102
+offset_right = 152
+offset_bottom = 145
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.2627, 0.149, 0.102, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 22
+text = "시스템  6"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Stamp2" type="Control" parent="."]
+offset_left = 1000
+offset_top = 147
+offset_right = 1158
+offset_bottom = 303
+mouse_filter = 2
+rotation = -0.015
+pivot_offset = Vector2(80, 80)
+
+[node name="Sheet" type="TextureRect" parent="Stamp2"]
+offset_left = 0
+offset_top = 0
+offset_right = 158
+offset_bottom = 156
+mouse_filter = 2
+texture = ExtResource("stock")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Icon" type="TextureRect" parent="Stamp2"]
+offset_left = 33
+offset_top = 17
+offset_right = 127
+offset_bottom = 99
+mouse_filter = 2
+texture = ExtResource("ui")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("cut")
+texture_filter = 4
+
+[node name="Branch" type="Label" parent="Stamp2"]
+offset_left = 5
+offset_top = 102
+offset_right = 152
+offset_bottom = 145
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.2627, 0.149, 0.102, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 22
+text = "편의  5"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Stamp3" type="Control" parent="."]
+offset_left = 660
+offset_top = 331
+offset_right = 818
+offset_bottom = 487
+mouse_filter = 2
+rotation = 0.03
+pivot_offset = Vector2(80, 80)
+
+[node name="Sheet" type="TextureRect" parent="Stamp3"]
+offset_left = 0
+offset_top = 0
+offset_right = 158
+offset_bottom = 156
+mouse_filter = 2
+texture = ExtResource("stock")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Icon" type="TextureRect" parent="Stamp3"]
+offset_left = 33
+offset_top = 17
+offset_right = 127
+offset_bottom = 99
+mouse_filter = 2
+texture = ExtResource("gfx")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("cut")
+texture_filter = 4
+
+[node name="Branch" type="Label" parent="Stamp3"]
+offset_left = 5
+offset_top = 102
+offset_right = 152
+offset_bottom = 145
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.2627, 0.149, 0.102, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 22
+text = "그래픽  7"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Stamp4" type="Control" parent="."]
+offset_left = 830
+offset_top = 331
+offset_right = 988
+offset_bottom = 487
+mouse_filter = 2
+rotation = -0.093
+pivot_offset = Vector2(80, 80)
+
+[node name="Sheet" type="TextureRect" parent="Stamp4"]
+offset_left = 0
+offset_top = 0
+offset_right = 158
+offset_bottom = 156
+mouse_filter = 2
+texture = ExtResource("stock")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Icon" type="TextureRect" parent="Stamp4"]
+offset_left = 33
+offset_top = 17
+offset_right = 127
+offset_bottom = 99
+mouse_filter = 2
+texture = ExtResource("eco")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("cut")
+texture_filter = 4
+
+[node name="Branch" type="Label" parent="Stamp4"]
+offset_left = 5
+offset_top = 102
+offset_right = 152
+offset_bottom = 145
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.2627, 0.149, 0.102, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 22
+text = "성장  4"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Stamp5" type="Control" parent="."]
+offset_left = 1000
+offset_top = 331
+offset_right = 1158
+offset_bottom = 487
+mouse_filter = 2
+rotation = 0.05
+pivot_offset = Vector2(80, 80)
+
+[node name="Sheet" type="TextureRect" parent="Stamp5"]
+offset_left = 0
+offset_top = 0
+offset_right = 158
+offset_bottom = 156
+mouse_filter = 2
+texture = ExtResource("stock")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Icon" type="TextureRect" parent="Stamp5"]
+offset_left = 33
+offset_top = 17
+offset_right = 127
+offset_bottom = 99
+mouse_filter = 2
+texture = ExtResource("ani")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("cut")
+texture_filter = 4
+
+[node name="Branch" type="Label" parent="Stamp5"]
+offset_left = 5
+offset_top = 102
+offset_right = 152
+offset_bottom = 145
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.2627, 0.149, 0.102, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 22
+text = "동작  6"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Press" type="TextureRect" parent="."]
+offset_left = 802
+offset_top = 455
+offset_right = 1081
+offset_bottom = 611
+mouse_filter = 2
+texture = ExtResource("mark")
+expand_mode = 1
+stretch_mode = 0
+visible = false
+rotation = -0.05
+pivot_offset = Vector2(140, 78)
+
+[node name="Claim" type="Label" parent="."]
+offset_left = 674
+offset_top = 531
+offset_right = 1121
+offset_bottom = 588
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.5843, 0.1843, 0.1137, 1)
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 43
+text = "원본 복원"
+horizontal_alignment = 1
+vertical_alignment = 1
+visible = false
+rotation = -0.08
+pivot_offset = Vector2(220, 28)

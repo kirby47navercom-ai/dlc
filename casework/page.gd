@@ -1,0 +1,38 @@
+extends Resource
+## 한 사건 안의 실제 물증 한 점. 도구 요구와 조작은 다른 사건으로 옮겨도 함께 다닌다.
+@export var id: String
+@export var title: String
+@export var art: Texture2D
+@export var other: Texture2D
+@export var reel: Texture2D
+@export var cells := Vector2i.ONE
+@export var question: String
+@export_multiline var opening: String
+@export_multiline var result: String
+@export var captions: PackedStringArray
+@export_multiline var relationship: String
+@export var finding: String
+@export var disputed: String
+@export_group("현장")
+## 다룰 수 있는 도구와 직접 확인해야 하는 앞선 사실.
+@export var tools: PackedStringArray
+@export var prior: PackedStringArray
+## 현장 플래그(원본 소지), 고지대 자료라면 해당 거리 번호.
+@export var source: String
+@export_range(-1,6) var rooftop := -1
+@export var approach: String
+@export var exhibit: String
+## 각 단계는 직전 실험 결과에 이어진다. 종류별로 다른 수사 도구를 쓴다.
+@export var instruments: PackedStringArray
+@export_range(1,4) var difficulty := 1
+@export var variation := 0
+## 간선은 인접한 칸 번호를 왼쪽부터 읽는다. 첫 칸은 맨 왼쪽, 마지막 칸은 맨 오른쪽이다.
+@export var columns := 5
+@export var path: PackedInt32Array
+## 시계, 기록계, 저울에서 유일해를 만드는 기준 눈금.
+@export var readings: PackedInt32Array
+## 되찾은 기능의 이름은 수사 수첩에도 남는다.
+@export var restoration: String
+@export_multiline var ability: String
+@export var shortcut: String
+@export_multiline var on_restore: String

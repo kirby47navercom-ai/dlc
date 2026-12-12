@@ -1,0 +1,215 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://casework/file.gd" id="chapter"]
+[ext_resource type="Script" path="res://casework/page.gd" id="page"]
+[ext_resource type="Texture2D" path="res://art/city/flowers.tres" id="city_flowers"]
+[ext_resource type="Texture2D" path="res://art/city/watch.tres" id="city_watch"]
+[ext_resource type="Texture2D" path="res://art/mechanisms/glass.webp" id="reel_glass"]
+[ext_resource type="Texture2D" path="res://art/slices/key.tres" id="slices_key"]
+[ext_resource type="Texture2D" path="res://art/city/prism.tres" id="city_prism"]
+[ext_resource type="Texture2D" path="res://art/mechanisms/key.webp" id="reel_key"]
+[ext_resource type="Texture2D" path="res://art/city/safe.tres" id="city_safe"]
+[ext_resource type="Texture2D" path="res://art/mechanisms/doors.webp" id="reel_doors"]
+[ext_resource type="Texture2D" path="res://art/city/paper.tres" id="city_paper"]
+
+[sub_resource type="Resource" id="loop"]
+script = ExtResource("page")
+id = "loop"
+title = "세 번의 첫인사"
+art = ExtResource("city_flowers")
+other = ExtResource("city_watch")
+reel = ExtResource("reel_glass")
+cells = Vector2i(7, 7)
+question = "클라라는 왜 같은 인사와 물주기를 반복하나?"
+opening = "탐정@6|방금 흠뻑 적신 화분에 클라라 씨가 벌써 세 번째 물을 붓고 있어.\n부엉이|벽 뒤 얘기만 나오면 눈빛이 멍해지면서 처음 본 손님처럼 인사하네.\n탐정@3|일부러 딴청 피우는 걸까, 진짜 그 순간만 잊은 걸까.\n탐정@2|연기라면 흙이 질척일 때까지 물뿌리개를 들진 않을 텐데. 시선을 보자."
+result = "탐정@8|연기가 아니야. 벽 뒤로 안내했다는 말이 나오는 찰나에 기억이 뚝 끊겨.\n부엉이|중앙역 마르코 역장님 때랑 똑같네. 딱 한 장면만 깔끔히 비웠어.\n탐정@9|클라라 씨가 숨겨 준 게 아니야. 누군가 거래를 덮으려 기억을 지웠어.\n부엉이|입으로는 잊었어도 손끝이 기억하는 거울 각도는 남았나 봐."
+captions = PackedStringArray("젖은 화분", "세 번 인사", "멈칫한 시선", "잘린 기억")
+relationship = ""
+finding = "클라라는 거짓말이 아니라 벽 뒤 안내 기억만 잘려 있었다."
+disputed = "클라라가 손님을 숨기려 일부러 건망증인 척 연기했다."
+tools = PackedStringArray("SYS_ECHO")
+prior = PackedStringArray("time")
+source = "asked"
+rooftop = -1
+approach = ""
+exhibit = ""
+instruments = PackedStringArray("film", "clock")
+difficulty = 2
+variation = 19
+columns = 5
+path = PackedInt32Array()
+readings = PackedInt32Array(7, 8, 10, 0)
+restoration = "기억 단절 표시"
+ability = "지워진 구간을 다시 물을 때 수첩에 공백 시점이 자동으로 찍힌다."
+shortcut = ""
+on_restore = ""
+
+[sub_resource type="Resource" id="key"]
+script = ExtResource("page")
+id = "key"
+title = "흙 속에 남은 빛"
+art = ExtResource("slices_key")
+other = ExtResource("city_prism")
+reel = ExtResource("reel_key")
+cells = Vector2i(6, 4)
+question = "화분 흙 속에 숨긴 열쇠와 경계는 무엇을 가리키나?"
+opening = "탐정@2|젖은 화분 흙을 파내니 열쇠 하나가 나와. 손잡이에 작은 숫자가 긁혔네.\n부엉이|평범한 창고 열쇠에 굳이 숫자를 새겨 둘 리 없지.\n탐정@3|화분 옆 바닥도 이상해. 지붕은 뚫렸는데 저쪽 벽 아래만 빛이 뚝 끊겨.\n탐정@2|열쇠 눈금이랑 어긋난 빛 경계를 같이 맞춰 보자."
+result = "탐정@4|왼쪽부터 45도, 90도, 135도. 테라스 거울 각도가 그대로 새겨졌어.\n부엉이|잊을까 봐 클라라 씨가 흙 속에 묻어 둔 걸까. 손끝 기억이랑 똑같네.\n탐정@5|게다가 저쪽 벽 아래만 햇빛 경계가 어긋나 있어.\n탐정@2|창고 열쇠가 아니야. 거울로 숨은 틈을 비추라는 표시였어."
+captions = PackedStringArray("화분 흙", "숨긴 열쇠", "각도 표기", "어긋난 경계")
+relationship = ""
+finding = "화분 열쇠에 거울 각도가 새겨졌고 햇빛 경계가 어긋나 있었다."
+disputed = "화분 흙 속 열쇠는 각도 표시 없는 평범한 창고 열쇠였다."
+tools = PackedStringArray("GFX_04")
+prior = PackedStringArray("mold")
+source = "a"
+rooftop = -1
+approach = ""
+exhibit = ""
+instruments = PackedStringArray("spectrum", "stamp")
+difficulty = 2
+variation = 20
+columns = 5
+path = PackedInt32Array()
+readings = PackedInt32Array(10, 1, 5, 11)
+restoration = "빛 경계 탐지"
+ability = "창문 빛과 어긋나게 잘린 가짜 조명이나 숨은 틈새가 은은히 빛난다."
+shortcut = ""
+on_restore = ""
+
+[sub_resource type="Resource" id="glass"]
+script = ExtResource("page")
+id = "glass"
+title = "거울 세 개"
+art = ExtResource("city_prism")
+other = ExtResource("city_flowers")
+reel = ExtResource("reel_glass")
+cells = Vector2i(7, 7)
+question = "거울 세 개를 45·90·135도로 모으면 무엇이 비치나?"
+opening = "탐정@2|테라스에 큰 거울 셋이 나란히 섰어. 축마다 각도를 돌리게 돼 있네.\n부엉이|화단에 햇빛 모아 주는 채광판 치고는 거울 각도가 너무 정교해.\n탐정@3|45도, 90도, 135도로 두면 빛이 화단을 비껴가서 안쪽 벽을 겨냥해.\n탐정@2|셋을 차례로 돌려 빛을 모아 보자. 벽에 뭐가 비칠지."
+result = "탐정@4|빛이 한 점에 모이자 벽 한가운데 네모난 문 윤곽이 떠올랐어.\n부엉이|꽃 키우는 채광판이 아니었구나. 숨겨진 문을 여는 거울이었네.\n탐정@5|진짜 석벽이면 햇빛을 모았을 때 저런 문틀 틈새가 드러날 리 없어.\n부엉이|화분 반짝이는 걸 보여 달라던 클라라 씨 말이 이제야 들려."
+captions = PackedStringArray("45도 거울", "90도 거울", "135도 거울", "문의 윤곽")
+relationship = ""
+finding = "45·90·135도로 거울을 모으니 벽에 문 윤곽이 비쳤다."
+disputed = "테라스 거울 셋은 화단에만 빛을 모으는 일반 채광 장치다."
+tools = PackedStringArray("UI_BOARD")
+prior = PackedStringArray("key", "loop")
+source = "b"
+rooftop = -1
+approach = ""
+exhibit = ""
+instruments = PackedStringArray("mirror", "spectrum")
+difficulty = 3
+variation = 21
+columns = 6
+path = PackedInt32Array(0, 1, 7, 13, 12, 18, 24, 25, 26, 20, 21, 27, 28, 29, 23)
+readings = PackedInt32Array(1, 6, 0, 10)
+restoration = "케이프 활공"
+ability = "떨어지는 동안 케이프를 펼쳐 넓은 틈을 천천히 멀리 건넌다."
+shortcut = "Space   낙하 중 길게"
+on_restore = "탐정@1|내려올 때 케이프에 바람을 받으면 멀리 있는 건너편 난간까지 닿아.\n부엉이|내가 옆에서 기류를 잡아 줄게. 이제 넓은 틈도 걱정 없겠네."
+
+[sub_resource type="Resource" id="wall"]
+script = ExtResource("page")
+id = "wall"
+title = "그림자가 없는 문"
+art = ExtResource("city_prism")
+other = ExtResource("city_safe")
+reel = ExtResource("reel_doors")
+cells = Vector2i(5, 5)
+question = "햇살 비치는 저 화단 벽은 진짜 석벽인가?"
+opening = "탐정@3|저 벽면을 봐. 햇살은 환한데 그림자 방향이 실내 화분이랑 정반대야.\n부엉이|화분 그림자는 오른쪽으로 기우는데, 벽 무늬엔 그림자가 아예 없네.\n탐정@2|문틀 테두리에 손을 대니 안쪽에서 따뜻한 공기가 살짝 새어 나와.\n탐정@2|가장자리 검열 도장 자국이랑 투사 빛을 겹쳐 보자. 뒤에 뭐가 있나."
+result = "탐정@5|막힌 석벽이 아니야. 햇살을 덧씌워 가짜 벽처럼 보이게 쏜 투사였어.\n부엉이|그림자 모순을 짚어 내니 투사가 걷히고 뒤편 작은 방이 열리네.\n탐정@4|온실 안 빛과 그림자 방향도 이제야 제자리를 찾았어.\n부엉이|벽 뒤 탁자에 찻잔이랑 서류가 그대로야. 방금 전까지 누가 있었네."
+captions = PackedStringArray("투사 햇살", "어긋난 그림자", "문틀 잔열", "검열인 흔적")
+relationship = ""
+finding = "화단 벽은 그림자가 어긋난 광학 투사였고 뒤에 방이 있었다."
+disputed = "온실 뒤편은 막힌 실제 벽이라 건너갈 공간이 전혀 없다."
+tools = PackedStringArray("ANI_04")
+prior = PackedStringArray("glass")
+source = ""
+rooftop = 3
+approach = "온실 거울 뒤 틈"
+exhibit = "테라스 거울 뒤편 좁은 난간에 가짜 햇살을 쏘아 대던 투사 장치가 숨어 있다."
+instruments = PackedStringArray("overlay", "mirror")
+difficulty = 2
+variation = 22
+columns = 5
+path = PackedInt32Array(15, 10, 11, 6, 5, 0, 1, 2, 7, 12, 17, 18, 19, 14)
+readings = PackedInt32Array(4, 11, 7, 9)
+restoration = "배면 공간 투시"
+ability = "가짜 벽이나 덮인 장막 너머의 숨은 방과 통로 윤곽이 비쳐 보인다."
+shortcut = ""
+on_restore = ""
+
+[sub_resource type="Resource" id="cups"]
+script = ExtResource("page")
+id = "cups"
+title = "한 사람 몫"
+art = ExtResource("city_paper")
+other = ExtResource("city_flowers")
+reel = ExtResource("reel_glass")
+cells = Vector2i(7, 7)
+question = "계산서는 한 명인데 왜 두 잔 자리가 동시에 따뜻한가?"
+opening = "탐정@2|탁자 맞은편 양쪽에 찻잔 자국이 둘이야. 손등에 온기가 아직 남아.\n부엉이|목마른 손님 혼자서 차 두 잔을 연달아 시켜 마신 건 아닐까?\n탐정@3|연달아 마셨다면 먼저 비운 자리는 벌써 식었을 텐데.\n탐정@2|두 자리에 남은 온기를 시간축으로 대어 보자. 정말 혼자였는지."
+result = "탐정@5|양쪽 온기가 똑같아. 시간차로 혼자 마신 게 아니라 마주 앉아 마셨어.\n부엉이|맞은편에 한 사람 더 있었는데 계산서에서만 그 몫을 싹 지웠구나.\n탐정@3|주조소에서 온 회수원이 여기서 의회 쪽 인물을 만나 상자를 넘겼어.\n부엉이|클라라 씨 기억까지 잘라 놓고 계산서 한 줄 지우는 건 일도 아니었겠네."
+captions = PackedStringArray("계산서 한 명", "찻잔 자국 둘", "비슷한 온기", "두 번째 손님")
+relationship = ""
+finding = "두 찻잔 자국이 똑같이 따뜻해 두 사람이 마주 앉아 있었다."
+disputed = "손님 한 명이 혼자 차 두 잔을 연달아 마신 흔적이다."
+tools = PackedStringArray()
+prior = PackedStringArray("glass", "cool")
+source = ""
+rooftop = 3
+approach = "온실 위층 다락"
+exhibit = "다방 주전자 증기가 오르는 위층 다락 선반에 찢긴 계산서 원본이 밀려 있다."
+instruments = PackedStringArray("clock", "balance")
+difficulty = 3
+variation = 23
+columns = 5
+path = PackedInt32Array()
+readings = PackedInt32Array(7, 7, 9, 2)
+restoration = "동시 온기 대조"
+ability = "두 흔적의 남은 온기와 시간을 나란히 재어 동시 발생을 가려낸다."
+shortcut = ""
+on_restore = ""
+
+[sub_resource type="Resource" id="flower"]
+script = ExtResource("page")
+id = "flower"
+title = "두고 간 꽃"
+art = ExtResource("city_flowers")
+other = ExtResource("city_flowers")
+reel = ExtResource("reel_glass")
+cells = Vector2i(7, 7)
+question = "회수원은 꽃다발을 두고 어떤 순서로 거래를 마쳤나?"
+opening = "탐정@2|탁자 구석에 포장도 안 푼 꽃다발이야. 회수원이 사 갔다던 그 꽃.\n부엉이|쇳내를 가린다고 온실까지 와서 사 놓고, 정작 나갈 땐 두고 갔네.\n탐정@3|옆엔 의회 보도 차단 지시서, 바닥엔 덜 마른 신문 잉크 냄새가 짙어.\n탐정@2|꽃과 상자, 지시서, 접힌 호외가 어느 차례로 오갔는지 맞춰 보자."
+result = "탐정@5|꽃은 미끼로 두고 벽 뒤에서 의회 관리에게 상자를 넘겼어.\n부엉이|그러고는 곧장 보도 차단 지시서를 확인하고 덜 마른 호외를 챙겼네.\n탐정@9|잉크도 마르지 않은 호외야. 공중 인쇄소에서 방금 찍어 낸 기사겠지.\n부엉이|상자 넘기자마자 신문부터 틀어막으려 했다니, 기사 내용이 수상해."
+captions = PackedStringArray("꽃다발 방치", "상자 인계", "차단 지시", "신문 회수")
+relationship = "다방 탁자 위에 회수원이 사 온 꽃다발이 포장째 그대로 놓여 있고 그 옆에 의회 보도 차단 지시서가 펼쳐져 있어, 회수원이 꽃을 미끼로 벽 뒤에 들어와 의회 관리에게 상자를 넘긴 뒤에야 보도 차단 절차가 이어졌음을 알 수 있다. 방을 나서는 손에 덜 마른 접힌 호외가 들려 있었으므로, 지시서를 확인한 직후 신문 기사 쪽을 막으려 서둘러 신문을 챙겨 떠났다."
+finding = "회수원은 꽃을 둔 채 상자를 넘기고 보도 차단 호외를 챙겼다."
+disputed = "회수원은 꽃만 사 갔고 상자 인계나 신문 챙김은 없었다."
+tools = PackedStringArray("ECO_CALL")
+prior = PackedStringArray("cups", "wall")
+source = "asked"
+rooftop = -1
+approach = ""
+exhibit = ""
+instruments = PackedStringArray("order", "film")
+difficulty = 2
+variation = 24
+columns = 5
+path = PackedInt32Array()
+readings = PackedInt32Array(10, 9, 9, 7)
+restoration = "다방 소식 순환"
+ability = "구역을 옮길 때 거리와 다방에 새 제보와 잔류 우표가 피어난다."
+shortcut = ""
+on_restore = ""
+
+[resource]
+script = ExtResource("chapter")
+title = "햇빛으로 칠한 벽"
+region = "유리 온실"
+pages = Array[Resource]([SubResource("loop"), SubResource("key"), SubResource("glass"), SubResource("wall"), SubResource("cups"), SubResource("flower")])
+hypotheses = PackedStringArray("회수원은 쇳내를 지우려 꽃을 사고 혼자 차만 마신 뒤 돌아갔다.", "클라라가 회수원과 짜고 건망증인 척하며 온실 손님을 숨겨 주었다.", "가짜 벽 뒤에서 의회 관리에게 상자를 넘긴 뒤 보도를 막으려 했다.")
+supported = 2
+conclusion = "탐정@5|꽃만 사 갔다는 얘기도, 클라라 씨가 속였다는 의심도 전부 아니었어.\n부엉이|햇살 투사로 벽 뒤에 방을 숨기고, 클라라 씨 기억까지 잘라 냈네.\n탐정@2|회수원은 그 안에서 의회 관리에게 8kg 알맹이를 넘기고 차를 나눴어.\n탐정@9|그리고 차가 식기도 전에 보도 차단 지시서와 덜 마른 호외를 챙겼어."
+restored = "반사와 투과"

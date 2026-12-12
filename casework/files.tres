@@ -1,0 +1,14 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://casework/collection.gd" id="1"]
+[ext_resource type="Resource" path="res://casework/chapters/post.tres" id="post"]
+[ext_resource type="Resource" path="res://casework/chapters/station.tres" id="station"]
+[ext_resource type="Resource" path="res://casework/chapters/foundry.tres" id="foundry"]
+[ext_resource type="Resource" path="res://casework/chapters/garden.tres" id="garden"]
+[ext_resource type="Resource" path="res://casework/chapters/press.tres" id="press"]
+[ext_resource type="Resource" path="res://casework/chapters/canal.tres" id="canal"]
+[ext_resource type="Resource" path="res://casework/chapters/tower.tres" id="tower"]
+
+[resource]
+script = ExtResource("1")
+files = Array[Resource]([ExtResource("post"), ExtResource("station"), ExtResource("foundry"), ExtResource("garden"), ExtResource("press"), ExtResource("canal"), ExtResource("tower")])

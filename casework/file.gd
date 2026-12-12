@@ -1,0 +1,9 @@
+extends Resource
+## 여섯 기록과 세 설명을 비교한다. 정답 위치는 원본 순서와 다르게 배치한다.
+@export var title: String
+@export var region: String
+@export var pages: Array[Resource]
+@export var hypotheses: PackedStringArray
+@export_range(0,2) var supported := 2
+@export_multiline var conclusion: String
+@export var restored: String

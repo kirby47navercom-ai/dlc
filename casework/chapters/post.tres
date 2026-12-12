@@ -1,0 +1,220 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://casework/file.gd" id="chapter"]
+[ext_resource type="Script" path="res://casework/page.gd" id="page"]
+[ext_resource type="Texture2D" path="res://art/slices/cap.tres" id="slices_cap"]
+[ext_resource type="Texture2D" path="res://art/slices/plate.tres" id="slices_plate"]
+[ext_resource type="Texture2D" path="res://art/mechanisms/hat.webp" id="reel_hat"]
+[ext_resource type="Texture2D" path="res://art/slices/strap.tres" id="slices_strap"]
+[ext_resource type="Texture2D" path="res://art/slices/letter.tres" id="slices_letter"]
+[ext_resource type="Texture2D" path="res://art/slices/stamp.tres" id="slices_stamp"]
+[ext_resource type="Texture2D" path="res://art/mechanisms/tube.webp" id="reel_tube"]
+[ext_resource type="Texture2D" path="res://art/slices/print.tres" id="slices_print"]
+[ext_resource type="Texture2D" path="res://art/city/bag.tres" id="city_bag"]
+[ext_resource type="Texture2D" path="res://art/mechanisms/box.webp" id="reel_box"]
+[ext_resource type="Texture2D" path="res://art/slices/capsule.tres" id="slices_capsule"]
+[ext_resource type="Texture2D" path="res://art/slices/pipe.tres" id="slices_pipe"]
+[ext_resource type="Texture2D" path="res://art/slices/lever.tres" id="slices_lever"]
+[ext_resource type="Texture2D" path="res://art/mechanisms/relief.webp" id="reel_relief"]
+
+[sub_resource type="Resource" id="hat"]
+script = ExtResource("page")
+id = "hat"
+title = "자석이 잡은 물건"
+art = ExtResource("slices_cap")
+other = ExtResource("slices_plate")
+reel = ExtResource("reel_hat")
+cells = Vector2i(5, 4)
+question = "천장 자석은 무엇을 붙들고 있나?"
+opening = "탐정@3|바람이 부는데 모자 챙이 꼼짝도 안 해.\n탐정@2|보이지 않는 줄인가 했는데, 위쪽 기송관 자석이 잡아당기고 있어.\n부엉이|천 모자가 자석에 붙을 리 없지. 배달부 코트 단추라도 걸렸나?\n탐정@2|손대면 알겠지. 자력이 어디에 물렸는지 보자."
+result = "탐정@4|챙 안쪽에 얇은 쇠판을 본드로 덧대 뒀네. 손끝에 아직 딱딱해.\n부엉이|코트 단추가 아니었구나. 처음부터 모자만 공중에 걸 셈이었어.\n탐정@5|사람은 없고 모자 하나만 매달린 거야.\n탐정@3|멀리서 보면 감쪽같이 사라진 것처럼 보이겠지. 왜 굳이 띄웠을까."
+captions = PackedStringArray("모자 챙", "안쪽 쇠판", "본드 자국", "천장 자석")
+relationship = ""
+finding = "자석은 배달부가 아닌 모자 안쪽 쇠판만 붙들었다."
+disputed = "자석에 붙은 쇠붙이는 모자 쇠판이 아니라 코트 단추였다."
+tools = PackedStringArray()
+prior = PackedStringArray()
+source = "PLATE"
+rooftop = -1
+approach = ""
+exhibit = ""
+instruments = PackedStringArray("stamp")
+difficulty = 1
+variation = 1
+columns = 5
+path = PackedInt32Array()
+readings = PackedInt32Array(1, 3, 5, 2)
+restoration = "자력 파편 끌어당김"
+ability = "거리의 균열에서 금속 파편을 더 멀리서 끌어당긴다."
+shortcut = ""
+on_restore = ""
+
+[sub_resource type="Resource" id="strap"]
+script = ExtResource("page")
+id = "strap"
+title = "의뢰장과 턱끈"
+art = ExtResource("slices_strap")
+other = ExtResource("slices_letter")
+reel = ExtResource("reel_hat")
+cells = Vector2i(5, 4)
+question = "턱끈과 의뢰장의 구멍은 같은 펀치인가?"
+opening = "탐정@2|끊어진 턱끈 끝이 뜯긴 게 아니야. 칼날로 한 번에 스윽 베었어.\n부엉이|바람에 날아간 척하려면 좀 거칠게 찢지, 손놀림이 너무 차분하네.\n탐정@3|잠깐. 끝자락에 찍힌 작은 마름모 구멍 둘… 어젯밤 의뢰장에도 있었어.\n부엉이|우연히 비슷한 건지 같은 펀치인지, 둘이 딱 포개 봐."
+result = "탐정@4|오른쪽 윗귀가 살짝 이가 나간 자국까지 똑같아.\n부엉이|그럼 의뢰장 보낸 쪽이랑 이 모자 주인이 한패라는 얘기네.\n탐정@3|글쎄, 같은 사무실 펀치를 다른 사람이 썼을 수도 있어.\n탐정@2|아직 누가 찍었는지는 몰라.\n부엉이|그래도 의뢰장이랑 현장 모자가 같은 펀치라니, 그냥 넘길 흔적은 아니지."
+captions = PackedStringArray("의뢰장 귀퉁이", "잘린 턱끈", "마름모 둘", "잘린 윗귀")
+relationship = ""
+finding = "의뢰장과 턱끈에 같은 펀치의 윗귀 잘린 구멍이 남았다."
+disputed = "턱끈의 구멍은 닳아서 찢긴 별개 흔적일 뿐이다."
+tools = PackedStringArray()
+prior = PackedStringArray()
+source = "STRAP"
+rooftop = -1
+approach = ""
+exhibit = ""
+instruments = PackedStringArray("overlay")
+difficulty = 1
+variation = 2
+columns = 5
+path = PackedInt32Array()
+readings = PackedInt32Array(4, 7, 11, 5)
+restoration = "문서 겹쳐 대조"
+ability = "수첩에 원본을 덧대고 돌려 증거의 구멍을 맞춘다."
+shortcut = ""
+on_restore = ""
+
+[sub_resource type="Resource" id="ink"]
+script = ExtResource("page")
+id = "ink"
+title = "접힌 붉은 송장"
+art = ExtResource("slices_letter")
+other = ExtResource("slices_stamp")
+reel = ExtResource("reel_tube")
+cells = Vector2i(6, 4)
+question = "도장 밑에 가려진 원래 행선지는 어디인가?"
+opening = "탐정@2|접힌 주름을 펴 봐도 도장 인주가 너무 진해. 밑글씨가 뭉개졌어.\n부엉이|의뢰장엔 주인 없는 8kg 반송 화물이라 적혀 있었지.\n탐정@3|인주랑 인쇄 잉크는 빛을 먹는 결이 달라. 비스듬히 비추면 갈릴 거야.\n탐정@2|정말 반송 화물인지 행선지부터 읽어 보자."
+result = "탐정@4|‘중앙 의회 지구, 기밀 화물, 8kg.’ 반송물이 아니었어.\n부엉이|무게는 딱 맞는데 행선지가 딴판이네. 누군가 의뢰장을 속여 썼나.\n탐정@3|반송이라 부른 쪽이 거짓인지, 의회행 송장이 거짓인지.\n탐정@9|어느 쪽이든 단순 분실은 아니야. 의회 이름이 박혀 있어."
+captions = PackedStringArray("접힌 송장", "겹친 인주", "의회행 글씨", "8kg 표기")
+relationship = ""
+finding = "송장은 반송물이 아닌 의회행 8kg 기밀 화물이었다."
+disputed = "송장에도 의뢰장과 똑같이 일반 반송 화물로 적혀 있었다."
+tools = PackedStringArray("UI_LENS", "GFX_01")
+prior = PackedStringArray("strap")
+source = "INVOICE"
+rooftop = -1
+approach = "하역 골목 차양"
+exhibit = "기송관 바람에 찢겨 날아온 송장이 높은 차양 천막 모서리에 걸려 있었다."
+instruments = PackedStringArray("spectrum", "stamp")
+difficulty = 1
+variation = 3
+columns = 5
+path = PackedInt32Array()
+readings = PackedInt32Array(7, 0, 6, 4)
+restoration = "인주 투과 시야"
+ability = "도장이나 어두운 얼룩 아래 가려진 밑글씨와 번호를 비춰 읽는다."
+shortcut = ""
+on_restore = ""
+
+[sub_resource type="Resource" id="trail"]
+script = ExtResource("page")
+id = "trail"
+title = "빗물과 발자국"
+art = ExtResource("slices_print")
+other = ExtResource("city_bag")
+reel = ExtResource("reel_box")
+cells = Vector2i(5, 4)
+question = "배수구 앞 발자국은 어느 순서로 찍혔나?"
+opening = "탐정@2|배수구 앞에 젖은 부츠 자국이야. 철망엔 가방 천도 걸렸네.\n부엉이|천에 배달부 사번이 찍혔어. 여기서 누군가랑 몸싸움이라도 했나?\n탐정@3|싸웠다면 구두가 미끄러지거나 발자국이 둘 이상 엉켰을 텐데.\n탐정@2|웅덩이 진흙이랑 찢긴 천, 발끝 방향을 차례대로 짚어 봐야겠어."
+result = "탐정@5|빗물을 밟고 걸어와 철망에 가방이 스쳤고, 그대로 안으로 내려갔어.\n부엉이|끌려간 자국도, 밖으로 되돌아 나온 발자국도 하나 없네.\n탐정@2|보폭도 차분해. 쫓겨 도망쳤다기보다 길을 알고 내려간 걸음이야.\n부엉이|적어도 살아서 제 발로 들어갔다는 건 확실하네."
+captions = PackedStringArray("빗물 밟음", "안쪽 발자국", "가방 찢김", "철망 하강")
+relationship = "철망 가장자리에 걸린 가방 천에 아직 젖은 진흙이 묻어 있어, 배달부가 빗물을 밟고 배수구 쪽으로 걸어온 뒤에야 천이 찢겼음을 알 수 있다. 발자국 끝이 모두 철망 안쪽을 향해 끊겼고 밖으로 되돌아 나온 자국이 없으므로, 가방이 걸린 직후 그대로 아래로 내려갔다."
+finding = "배달부는 끌려가지 않고 혼자 배수구 안으로 내려갔다."
+disputed = "배달부는 누군가에게 끌려 골목 바깥으로 실려 갔다."
+tools = PackedStringArray("MOV_BASE", "ANI_01")
+prior = PackedStringArray("hat")
+source = "TRACK"
+rooftop = -1
+approach = ""
+exhibit = ""
+instruments = PackedStringArray("order")
+difficulty = 1
+variation = 4
+columns = 5
+path = PackedInt32Array()
+readings = PackedInt32Array(10, 5, 1, 3)
+restoration = "급강하 발구름"
+ability = "공중에서 아래로 힘껏 내려찍어 빠르게 착지하고 틈을 밟는다."
+shortcut = "S   공중에서"
+on_restore = "탐정@5|발끝 무게가 돌아오니 공중에서도 아래로 딱 내려꽂을 수 있네.\n부엉이|진흙 웅덩이 앞에서 너무 세게 찍진 마. 내 깃털에 튀어."
+
+[sub_resource type="Resource" id="tube"]
+script = ExtResource("page")
+id = "tube"
+title = "비어 있는 기송관"
+art = ExtResource("slices_capsule")
+other = ExtResource("slices_pipe")
+reel = ExtResource("reel_tube")
+cells = Vector2i(6, 4)
+question = "빈 캡슐이 천장 자석과 어떻게 이어져 있나?"
+opening = "탐정@3|아까 손대자마자 함정이 터진 빈 캡슐이야. 톡 치면 깡통처럼 울려.\n부엉이|8kg짜리 짐 나르던 통 치고는 속이 너무 허전한데.\n탐정@2|기송관 밸브 옆을 봐. 얇은 구리 배선이 천장 자석까지 이어져 있어.\n탐정@3|우편 보내는 관이 왜 자석이랑 물려 있을까. 압력 흐름을 따져 보자."
+result = "탐정@5|빈 캡슐이 화물 통이 아니라 압력 스위치였어. 자석 회로랑 맞물려 있어.\n부엉이|모자 붙드는 자력이랑 아까 우리 괴롭힌 함정이 같은 관에 걸렸네.\n탐정@2|누군가 8kg 짐을 빼낸 뒤 빈 통을 걸어 자석을 켠 거야.\n부엉이|그 함정에 걸린 우리만 애먼 날벼락을 맞았구나. 억울해지는데.\n탐정@6|근데 이상해. 자석을 켠 사람과 함정을 심은 쪽이 같을까."
+captions = PackedStringArray("빈 캡슐", "압력 밸브", "자석 배선", "검열 함정")
+relationship = ""
+finding = "빈 캡슐의 압력 신호가 천장 자석과 함정을 함께 묶었다."
+disputed = "기송관 캡슐은 천장 자석 장치와 따로 도는 일반 통이다."
+tools = PackedStringArray("UI_RING", "SYS_PRESS")
+prior = PackedStringArray("ink")
+source = "READ"
+rooftop = -1
+approach = ""
+exhibit = ""
+instruments = PackedStringArray("pipe", "stamp")
+difficulty = 2
+variation = 5
+columns = 5
+path = PackedInt32Array(0, 1, 2, 3, 8, 7, 6, 11, 10, 15, 16, 17, 18, 13, 14, 19)
+readings = PackedInt32Array(1, 10, 8, 2)
+restoration = "기송관 빠른 송달"
+ability = "이동할 때 기송관에 쌓인 압력을 우표와 경험치로 바꾼다."
+shortcut = ""
+on_restore = ""
+
+[sub_resource type="Resource" id="weight"]
+script = ExtResource("page")
+id = "weight"
+title = "남지 않은 무게"
+art = ExtResource("slices_plate")
+other = ExtResource("slices_lever")
+reel = ExtResource("reel_relief")
+cells = Vector2i(5, 3)
+question = "관과 자석이 버틴 무게로 사람을 들어 올릴 수 있나?"
+opening = "탐정@3|골목에선 기송관이 사람을 통째로 빨아올렸다는 얘기도 돌 법해.\n부엉이|모자만 천장에 매달려 있으니까. 그럴싸한 괴담이지.\n탐정@2|말로만 넘기지 말고, 모자랑 쇠판이랑 빈 통 무게를 직접 달아 보자.\n부엉이|자석이 버틴 힘의 한계가 숫자로 딱 나오겠네."
+result = "탐정@5|자석과 관이 버틴 건 모자랑 얇은 쇠판 무게뿐이야.\n부엉이|사람은커녕 8kg 화물 한 통도 못 들 힘이었네. 괴담은 여기서 끝이야.\n탐정@2|빨려 올라간 게 아니라면, 배달부가 스스로 내려간 쪽만 남아.\n탐정@6|대체 무슨 사정으로 모자까지 띄워 두고 사라졌을까."
+captions = PackedStringArray("모자 무게", "얇은 쇠판", "빈 캡슐", "자석 하중")
+relationship = ""
+finding = "자석과 관의 하중은 모자와 쇠판뿐이라 사람 무게에 못 미쳤다."
+disputed = "자석과 기송관 압력은 성인을 끌어올릴 만큼 충분했다."
+tools = PackedStringArray()
+prior = PackedStringArray("tube", "trail")
+source = ""
+rooftop = -1
+approach = ""
+exhibit = ""
+instruments = PackedStringArray("balance", "pipe")
+difficulty = 2
+variation = 6
+columns = 5
+path = PackedInt32Array(15, 10, 11, 6, 5, 0, 1, 2, 7, 12, 13, 8, 9, 4)
+readings = PackedInt32Array(3, 5, 0, 1)
+restoration = "태엽 모아뛰기"
+ability = "자리에서 무릎을 모았다가 평소보다 훨씬 높이 솟아오른다."
+shortcut = "S   모아    Space"
+on_restore = "탐정@5|땅을 딛는 힘이 뚜렷해졌어. 숨을 모으면 저 높은 난간도 닿겠어.\n부엉이|무릎에 태엽이라도 감았나 봐. 이제 내 높이까지 넘보겠는데."
+
+[resource]
+script = ExtResource("chapter")
+title = "공중에 뜬 배달 모자"
+region = "우체국 하역 골목"
+pages = Array[Resource]([SubResource("hat"), SubResource("strap"), SubResource("ink"), SubResource("trail"), SubResource("tube"), SubResource("weight")])
+hypotheses = PackedStringArray("기송관 압력과 자석이 배달부를 빨아들여 모자만 남은 사고였다.", "외부 강도가 반송 화물을 빼앗고 배달부를 골목 밖으로 끌고 갔다.", "배달부가 모자를 남기고 스스로 배수구를 택했으나 동기는 불명이다.")
+supported = 2
+conclusion = "탐정@3|기계 사고도, 밖으로 끌려간 흔적도 현장엔 아무것도 없었어.\n부엉이|배달부가 모자만 공중에 걸어 두고 제 발로 배수구에 내려간 거네.\n탐정@2|근데 의회행 8kg 송장이랑 의뢰장과 같은 펀치 자국이 걸려.\n탐정@5|그냥 숨으려는 도주라면 설명이 안 돼. 이유는 직접 만나 물어야겠어."
+restored = "무게와 압력"

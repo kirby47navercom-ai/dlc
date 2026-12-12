@@ -1,0 +1,214 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://casework/file.gd" id="chapter"]
+[ext_resource type="Script" path="res://casework/page.gd" id="page"]
+[ext_resource type="Texture2D" path="res://art/city/type.tres" id="city_type"]
+[ext_resource type="Texture2D" path="res://art/city/paper.tres" id="city_paper"]
+[ext_resource type="Texture2D" path="res://art/mechanisms/press.webp" id="reel_press"]
+[ext_resource type="Texture2D" path="res://art/slices/letter.tres" id="slices_letter"]
+[ext_resource type="Texture2D" path="res://art/mechanisms/tube.webp" id="reel_tube"]
+[ext_resource type="Texture2D" path="res://art/city/press.tres" id="city_press"]
+[ext_resource type="Texture2D" path="res://art/slices/stamp.tres" id="slices_stamp"]
+[ext_resource type="Texture2D" path="res://art/slices/strap.tres" id="slices_strap"]
+
+[sub_resource type="Resource" id="type"]
+script = ExtResource("page")
+id = "type"
+title = "붉은 세 활자"
+art = ExtResource("city_type")
+other = ExtResource("city_paper")
+reel = ExtResource("reel_press")
+cells = Vector2i(6, 4)
+question = "기사 판면에서 어느 활자만 덧찍혀 바뀌었나?"
+opening = "탐정@3|방금 나온 호외야. 레오 씨 이름으로 배달부 사망 기사가 찍혔어.\n부엉이|현장 조사도 안 끝났는데 부고부터 냈다니, 기자가 너무 성급하네.\n탐정@2|레오 씨는 자기가 쓴 글이 아니래. 윤전기 판면을 만져 보자.\n탐정@3|매끈한 활자 사이에 유독 몇 칸만 인주가 거칠게 눌려 있어."
+result = "탐정@4|전부 바꾼 게 아니었어. 본문 한가운데 딱 세 활자만 도장이 덮였어.\n부엉이|윤전기가 돌 때마다 그 세 칸만 슬쩍 다른 단어로 바뀌고 있었네.\n탐정@5|레오 씨 말이 맞아. 자기 이름으로 거짓 부고가 찍혀 나간 거야.\n부엉이|딱 세 단어만 갈아 끼워서 멀쩡한 기사를 부고로 뒤집다니, 고약해."
+captions = PackedStringArray("배달부 부고", "레오 서명", "검열 세 자리", "인주 자국")
+relationship = ""
+finding = "레오 명의 부고는 본문 중 딱 세 활자만 검열인이 덮었다."
+disputed = "윤전기 판면에는 검열 도장이 찍힌 활자가 하나도 없었다."
+tools = PackedStringArray("GFX_05")
+prior = PackedStringArray("ink")
+source = "a"
+rooftop = -1
+approach = ""
+exhibit = ""
+instruments = PackedStringArray("stamp", "spectrum")
+difficulty = 2
+variation = 25
+columns = 5
+path = PackedInt32Array()
+readings = PackedInt32Array(1, 2, 4, 6)
+restoration = "변조 어구 강조"
+ability = "문서나 대사에서 검열로 덧씌워진 핵심 어구만 또렷이 부각된다."
+shortcut = ""
+on_restore = ""
+
+[sub_resource type="Resource" id="draft"]
+script = ExtResource("page")
+id = "draft"
+title = "통을 떠난 초고"
+art = ExtResource("city_paper")
+other = ExtResource("slices_letter")
+reel = ExtResource("reel_tube")
+cells = Vector2i(6, 4)
+question = "옥상 초고와 윤전기 호외 중 어느 쪽이 먼저인가?"
+opening = "탐정@2|구겨진 초고를 펴 보니 윤전기 호외랑 내용이 완전히 달라.\n부엉이|호외가 이미 나간 뒤에 기자가 변명하려고 새로 써 둔 건 아냐?\n탐정@3|잉크 마른 결이 달라. 어느 쪽이 먼저 쓰였는지 따져 보면 돼.\n탐정@2|초고가 기송관을 떠난 시각이랑 윤전기 기록을 나란히 짚어 보자."
+result = "탐정@5|윤전기 활자가 바뀌기 직전에 올려 보낸 진짜 원본이야.\n부엉이|뒤늦게 꾸민 변명이 아니었구나. 원본을 살리려고 옥상으로 날렸네.\n탐정@2|그럼 시내에 퍼진 배달부 부고는 처음부터 뒤집힌 거짓말이야.\n부엉이|바람 센 지붕에 원고를 쏘아 올릴 정도면 레오 씨도 참 절박했어."
+captions = PackedStringArray("옥상 기송관", "원본 초고", "변조 호외", "발송 시각")
+relationship = ""
+finding = "옥상 초고는 윤전기 활자가 바뀌기 직전에 보낸 원본이었다."
+disputed = "옥상 초고는 호외 인쇄 뒤에 기자가 따로 고쳐 쓴 글이다."
+tools = PackedStringArray("MOV_WIRE")
+prior = PackedStringArray("type", "wall")
+source = ""
+rooftop = 4
+approach = "인쇄소 옥상 기송관"
+exhibit = "윤전기가 돌기 직전 옥상으로 쏘아 올린 초고가 바람 부는 지붕 통에 걸렸다."
+instruments = PackedStringArray("film", "overlay")
+difficulty = 3
+variation = 26
+columns = 5
+path = PackedInt32Array()
+readings = PackedInt32Array(4, 7, 11, 5)
+restoration = "원본·사본 선후"
+ability = "비슷한 두 기록의 잉크 건조와 소인으로 어느 쪽이 원본인지 가린다."
+shortcut = ""
+on_restore = ""
+
+[sub_resource type="Resource" id="roller"]
+script = ExtResource("page")
+id = "roller"
+title = "윤전기가 삼킨 말"
+art = ExtResource("city_press")
+other = ExtResource("city_type")
+reel = ExtResource("reel_press")
+cells = Vector2i(6, 4)
+question = "윤전기가 바꾼 세 자리에 원래 무슨 말이 들었나?"
+opening = "탐정@2|롤러가 한 바퀴 돌 때마다 본문 세 자리가 눈 깜짝할 새에 바뀌어.\n부엉이|방금 전엔 배달부였는데, 눈 한 번 깜빡이니 수취인이 돼 버렸네.\n탐정@3|글자가 덮이기 직전에 짧은 틈이 있어. 중앙역에서 되찾은 박자를 쓰자.\n탐정@2|돌아가는 롤러를 그 찰나에 세워 보자. 원래 세 단어가 보일 거야."
+result = "탐정@4|붙잡았어. 원래 세 자리는 ‘배달부’, ‘생존’, ‘수로로 탈출’이야.\n부엉이|사고로 숨졌다던 부고가 정반대였네. 살아서 지하 수로로 내려갔어.\n탐정@5|하역 골목 배수구 앞 그 부츠 자국이랑 맞아떨어져. 혼자 내려갔지.\n부엉이|일부러 사망 기사로 덮은 건, 아무도 수로 쪽을 찾지 말라는 뜻이네."
+captions = PackedStringArray("배달부", "생존", "수로로 탈출", "원본 활자")
+relationship = ""
+finding = "원본 세 자리는 배달부, 생존, 수로로 탈출이었다."
+disputed = "원래 기사에도 배달부가 사고로 숨졌다고 적혀 있었다."
+tools = PackedStringArray("ANI_05")
+prior = PackedStringArray("type")
+source = "b"
+rooftop = -1
+approach = ""
+exhibit = ""
+instruments = PackedStringArray("clock", "film")
+difficulty = 3
+variation = 27
+columns = 5
+path = PackedInt32Array()
+readings = PackedInt32Array(3, 6, 9, 12)
+restoration = "방향 증기 도약"
+ability = "공중에서 위아래와 대각선으로 증기를 뿜어 짧게 치고 나간다."
+shortcut = "W / S   공중에서    Shift"
+on_restore = "탐정@5|공중에서도 원하는 쪽으로 증기를 한 번 더 터뜨려 방향을 틀 수 있어.\n부엉이|옥상 꼭대기나 비스듬한 수문도 이제 한 호흡에 파고들겠는걸."
+
+[sub_resource type="Resource" id="punch"]
+script = ExtResource("page")
+id = "punch"
+title = "세 장의 마름모"
+art = ExtResource("slices_stamp")
+other = ExtResource("slices_strap")
+reel = ExtResource("reel_press")
+cells = Vector2i(6, 4)
+question = "의뢰장·턱끈·초고에 같은 펀치가 찍힌 까닭은?"
+opening = "탐정@2|의뢰장, 잘린 턱끈, 옥상 초고 끝에 전부 마름모 구멍 둘이야.\n부엉이|셋 다 오른쪽 윗귀가 살짝 이가 나갔어. 옛 부국장실 펀치 모양이네.\n탐정@3|도망친 도둑이면 왜 자기 흔적을 세 군데에 보란 듯 찍어 뒀을까.\n탐정@2|세 장을 수첩 위에서 한꺼번에 겹쳐 보자. 진짜 뜻이 거기 있어."
+result = "탐정@4|티끌 하나 안 어긋나고 세 구멍이 하나로 겹쳤어.\n탐정@7|숨으려는 사람이 제일 먼저 지웠을 표식이야. 내가 완전히 헛짚었어.\n부엉이|하역 골목에 둥둥 뜬 그 모자, 추적을 따돌리려 꾸민 위장이 아니었네.\n탐정@6|도망친 게 아니라, 누군가 나를 부르려고 일부러 남긴 신호였어.\n부엉이|틀린 걸 알자마자 바로 고치는 쪽이 훨씬 낫지. 의외로 솔직하네, 노라.\n탐정@9|의뢰인이 누구인지는 짐작으로 넘기지 않을래. 직접 만나 확인해야지."
+captions = PackedStringArray("익명 의뢰장", "잘린 턱끈", "옥상 초고", "옛 펀치 자국")
+relationship = ""
+finding = "세 곳에 같은 구 부국장실 펀치가 남아 의도적 신호였다."
+disputed = "모자와 턱끈의 흔적은 추적을 따돌리려 꾸민 도주 위장이다."
+tools = PackedStringArray()
+prior = PackedStringArray("roller", "draft", "strap")
+source = ""
+rooftop = 0
+approach = "우체국 2층 펀치대"
+exhibit = "하역 골목 위층 옛 부국장실 창턱에 쓰다 만 반송 펀치와 시타지가 남아 있다."
+instruments = PackedStringArray("overlay", "stamp", "mirror")
+difficulty = 3
+variation = 28
+columns = 6
+path = PackedInt32Array(0, 6, 12, 13, 14, 8, 2, 3, 4, 5, 11, 17, 16, 10, 9, 15, 21, 22, 23)
+readings = PackedInt32Array(10, 5, 1, 3)
+restoration = "반송 표식 역추적"
+ability = "같은 표식이 남은 이전 구역 단서가 노선 지도에 은은히 표시된다."
+shortcut = ""
+on_restore = ""
+
+[sub_resource type="Resource" id="edit"]
+script = ExtResource("page")
+id = "edit"
+title = "끝줄의 각인"
+art = ExtResource("city_type")
+other = ExtResource("slices_stamp")
+reel = ExtResource("reel_press")
+cells = Vector2i(6, 4)
+question = "기사 끝에 작게 찍힌 ‘태양 편집기’는 무엇인가?"
+opening = "탐정@2|동판 표면이 인주에 절어서 맨눈으론 글자가 뭉개져 보여.\n부엉이|신문사 마크라면 레오 씨가 모를 리 없지. 아까 판면에도 없었어.\n탐정@3|하역 골목 송장에 찍힌 그 검열 도장이랑 잉크 결이 묘하게 비슷해.\n탐정@2|빛 각도를 비틀어 깨알 같은 각인을 띄워 보자. 무슨 이름인가."
+result = "탐정@4|‘태양 편집기.’ 신문사도 윤전기 회사 이름도 아니었어.\n부엉이|태양 편집기? 날씨 장치 같은 이름이 왜 기사 끝줄에 박혀 있을까.\n탐정@3|송장을 가리고, 역장님 열 분을 지우고, 활자까지 바꾼 기계 이름이야.\n부엉이|사람 손이 아니라 도시 어딘가의 기계가 기록을 덮어쓰고 있었구나."
+captions = PackedStringArray("기사 끝줄", "미세 각인", "송장 문양", "태양 편집기")
+relationship = ""
+finding = "신문사명이 아닌 ‘태양 편집기’가 송장과 기사를 함께 고쳤다."
+disputed = "기사 끝 표시는 인쇄소 윤전기 회사 이름일 뿐이다."
+tools = PackedStringArray("GFX_06")
+prior = PackedStringArray("roller")
+source = ""
+rooftop = 4
+approach = "인쇄소 최상층 보"
+exhibit = "윤전기 맨 위 천장 보의 비상 함에 기사 끝줄을 덧찍던 작은 동판이 숨겨졌다."
+instruments = PackedStringArray("spectrum", "overlay")
+difficulty = 3
+variation = 29
+columns = 5
+path = PackedInt32Array()
+readings = PackedInt32Array(1, 10, 8, 2)
+restoration = "편집 흔적 감지"
+ability = "태양 편집기가 손댄 기계와 문서에 미세한 각인 반응이 떠오른다."
+shortcut = ""
+on_restore = ""
+
+[sub_resource type="Resource" id="paper"]
+script = ExtResource("page")
+id = "paper"
+title = "먼저 찍힌 부고"
+art = ExtResource("city_paper")
+other = ExtResource("city_type")
+reel = ExtResource("reel_press")
+cells = Vector2i(6, 4)
+question = "거짓 부고가 세상에 퍼진 정확한 순서는 무엇인가?"
+opening = "탐정@2|책상 옆에 종이 뭉치가 수북해. 한 장도 못 나간 정정 기사들이래.\n부엉이|단순한 오보였다면 정정 기사 한 장만 내도 금방 풀렸을 텐데.\n탐정@3|부고만 시내에 퍼지고 정정 원고는 인쇄소 문턱도 못 넘었어.\n탐정@2|온실 뒷방의 덜 마른 호외까지 떠올리며, 어느 차례였는지 맞춰 보자."
+result = "탐정@5|초고가 올라간 직후 활자를 바꿔 부고를 먼저 찍어 냈어.\n부엉이|그러고는 정정 기사까지 모조리 막아 배달부를 죽은 사람으로 묶었네.\n탐정@9|실수가 아니야. 배달부가 살아 있다는 말이 새어 나가면 곤란한 거지.\n부엉이|8kg 화물이 사라진 뒤로 온 도시가 한쪽만 보게 판을 짰구나."
+captions = PackedStringArray("초고 발송", "활자 교체", "부고 인쇄", "정정 차단")
+relationship = "레오가 변조 직전 원본 초고를 옥상 기송관으로 올려 보냈기에 그 초고에는 바뀐 활자 흔적이 전혀 없다. 뒤이어 윤전기 세 자리가 검열 활자로 바뀌며 거짓 부고가 먼저 찍혀 나왔고, 레오가 곧바로 써 내려간 정정 기사 뭉치가 한 장도 나가지 못한 채 쌓여 배달부를 숨진 사람으로 덮으려 했음이 드러난다."
+finding = "초고 발송 뒤 활자를 바꿔 부고를 찍고 정정 기사를 막았다."
+disputed = "인쇄소는 오보 뒤에 정정 기사를 내보내 실수를 바로잡았다."
+tools = PackedStringArray()
+prior = PackedStringArray("edit", "punch")
+source = "asked"
+rooftop = -1
+approach = ""
+exhibit = ""
+instruments = PackedStringArray("order", "clock")
+difficulty = 3
+variation = 30
+columns = 5
+path = PackedInt32Array()
+readings = PackedInt32Array(10, 1, 7, 2)
+restoration = "호외 배포 보너스"
+ability = "거짓 기록을 바로잡을 때마다 호외 반응으로 추가 우표가 들어온다."
+shortcut = ""
+on_restore = ""
+
+[resource]
+script = ExtResource("chapter")
+title = "먼저 인쇄된 부고"
+region = "공중 인쇄소"
+pages = Array[Resource]([SubResource("type"), SubResource("draft"), SubResource("roller"), SubResource("punch"), SubResource("edit"), SubResource("paper")])
+hypotheses = PackedStringArray("배달부가 도주 중 사고로 숨져 레오가 사실대로 부고를 냈다.", "윤전기 오작동으로 오보가 났을 뿐 정정 기사로 곧 바로잡혔다.", "살아 수로로 간 배달부가 신호를 남겼으나 편집기가 부고로 덮었다.")
+supported = 2
+conclusion = "탐정@5|사고사도, 단순 오보도 아니었어. ‘태양 편집기’가 세 활자만 바꿨어.\n부엉이|원본 기사는 배달부가 살아서 지하 수로로 빠졌다는 내용이었네.\n탐정@7|의뢰장, 턱끈, 초고의 마름모가 하나로 겹쳤어. 내가 처음에 틀렸어.\n탐정@9|골목에 뜬 모자는 도주 위장이 아니라 나를 부른 신호였어."
+restored = "원본과 검열"

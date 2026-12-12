@@ -14,6 +14,7 @@
         'tests/traversal'
         'tests/upper_routes'
         'tests/case_test'
+        'tests/casework_models'
         'tests/window_close'
         'city/book/test_book'
         'city/machines/test_record'

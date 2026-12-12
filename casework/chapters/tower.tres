@@ -1,0 +1,220 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://casework/file.gd" id="chapter"]
+[ext_resource type="Script" path="res://casework/page.gd" id="page"]
+[ext_resource type="Texture2D" path="res://art/city/solar.tres" id="city_solar"]
+[ext_resource type="Texture2D" path="res://art/city/prism.tres" id="city_prism"]
+[ext_resource type="Texture2D" path="res://art/mechanisms/solar.webp" id="reel_solar"]
+[ext_resource type="Texture2D" path="res://art/city/terminal.tres" id="city_terminal"]
+[ext_resource type="Texture2D" path="res://art/slices/stamp.tres" id="slices_stamp"]
+[ext_resource type="Texture2D" path="res://art/mechanisms/toggle.webp" id="reel_toggle"]
+[ext_resource type="Texture2D" path="res://art/city/paper.tres" id="city_paper"]
+[ext_resource type="Texture2D" path="res://art/slices/letter.tres" id="slices_letter"]
+[ext_resource type="Texture2D" path="res://art/mechanisms/press.webp" id="reel_press"]
+[ext_resource type="Texture2D" path="res://art/city/core.tres" id="city_core"]
+[ext_resource type="Texture2D" path="res://art/city/balance.tres" id="city_balance"]
+[ext_resource type="Texture2D" path="res://art/mechanisms/core.webp" id="reel_core"]
+[ext_resource type="Texture2D" path="res://art/city/circuit.tres" id="city_circuit"]
+[ext_resource type="Texture2D" path="res://art/mechanisms/circuit.webp" id="reel_circuit"]
+
+[sub_resource type="Resource" id="sun"]
+script = ExtResource("page")
+id = "sun"
+title = "움직이지 않는 구름"
+art = ExtResource("city_solar")
+other = ExtResource("city_prism")
+reel = ExtResource("reel_solar")
+cells = Vector2i(6, 5)
+question = "솔브릿지 위 맑은 하늘은 진짜 날씨인가?"
+opening = "탐정@3|바람이 돔 밖을 스치는데 저 구름은 한 뼘도 안 움직여.\n부엉이|유리 온실 가짜 벽 때처럼 하늘 전체에 빛을 씌웠나?\n탐정@2|빛의 결이 달라. 돔 밖에서 들어오는 진짜 햇살이랑 각도가 어긋나.\n탐정@2|거울로 실제 햇빛 각도를 돔 천장에 대 보자."
+result = "탐정@4|완전히 어긋나. 돔 밖 진짜 햇살은 비스듬히 구름에 가려 있어.\n부엉이|일 년 내내 같은 맑은 그림을 천장에 쏜 거네.\n탐정@9|아래에서 보던 화창한 날씨는 전부 태양 편집기의 기상 영상이었어.\n부엉이|비 올 틈까지 막아 뒀구나."
+captions = PackedStringArray("구름 이음새", "실제 햇빛", "돔 투사기", "고정 하늘")
+relationship = ""
+finding = "도시 하늘은 실제 햇빛과 어긋난 돔의 가짜 기상 영상이었다."
+disputed = "솔브릿지 위의 맑은 구름은 자연 기후 그대로의 하늘이다."
+tools = PackedStringArray()
+prior = PackedStringArray("bridge")
+source = ""
+rooftop = 6
+approach = "의회 탑 돔 천장"
+exhibit = "돔 꼭대기 가짜 구름 뒤에 도트 발판으로만 밟히는 투사기 점검판이 숨어 있다."
+instruments = PackedStringArray("mirror", "spectrum")
+difficulty = 3
+variation = 37
+columns = 6
+path = PackedInt32Array(12, 18, 19, 13, 7, 1, 2, 8, 9, 3, 4, 5, 11, 10, 16, 22, 23, 29)
+readings = PackedInt32Array(1, 2, 4, 6)
+restoration = "진짜 하늘 투과"
+ability = "가짜 태양 투사막 너머의 실제 구름과 바람 결이 화면에 비쳐 든다."
+shortcut = ""
+on_restore = ""
+
+[sub_resource type="Resource" id="order"]
+script = ExtResource("page")
+id = "order"
+title = "세 가지 명령"
+art = ExtResource("city_terminal")
+other = ExtResource("slices_stamp")
+reel = ExtResource("reel_toggle")
+cells = Vector2i(5, 4)
+question = "검열 명령서 세 단계는 어떤 순서로 서로를 덮었나?"
+opening = "탐정@2|명령서에 세 칸이 적혀 있어. 현장 위장, 보도 교정, 기억 말소.\n부엉이|하역 골목부터 인쇄소까지, 우리가 다 겪은 일들이네.\n탐정@3|구역마다 따로 벌어진 실수가 아니야. 앞의 빈틈을 뒤가 덮고 있어.\n탐정@2|어느 차례로 물고 물려 사건을 지웠는지 네 단계를 맞춰 보자."
+result = "탐정@5|현장을 위장하고, 바깥 소문은 보도 교정으로 막았어.\n부엉이|남은 목격자는 기억 말소로 지워 종결했네.\n탐정@9|마르코 역장님의 열 분도, 클라라 씨의 뒷문도 전부 한 장 아래였어.\n부엉이|각자 흩어진 실수가 아니었어."
+captions = PackedStringArray("현장 위장", "보도 교정", "기억 말소", "기록 종결")
+relationship = "검열국 명령서는 먼저 하역 골목과 주조소의 물증을 바꿔 현장 위장을 끝낸 뒤에야, 인쇄소 윤전기로 부고 기사를 덮어 외부 확인을 막는 보도 교정으로 이어진다. 그럼에도 현장을 기억하는 역장 마르코와 클라라 같은 목격자가 남으면 마지막 기억 말소로 그 시점 자체를 지워, 결국 사건이 없던 일로 기록이 종결되는 구조다."
+finding = "현장 위장, 보도 교정, 기억 말소가 차례로 맞물려 덮었다."
+disputed = "각 구역의 기록 오류는 서로 무관한 개별 현장 실수였다."
+tools = PackedStringArray()
+prior = PackedStringArray("sun", "paper")
+source = "a"
+rooftop = -1
+approach = ""
+exhibit = ""
+instruments = PackedStringArray("order", "pipe")
+difficulty = 3
+variation = 38
+columns = 6
+path = PackedInt32Array(18, 12, 13, 19, 20, 26, 27, 28, 22, 21, 15, 9, 8, 7, 1, 2, 3, 4, 10, 11)
+readings = PackedInt32Array(4, 7, 11, 5)
+restoration = "삼축 연쇄 고정"
+ability = "세 사건의 증거를 한 번에 묶어 편집기의 세 축을 차례로 잠근다."
+shortcut = ""
+on_restore = ""
+
+[sub_resource type="Resource" id="consent"]
+script = ExtResource("page")
+id = "consent"
+title = "모두의 동의"
+art = ExtResource("city_paper")
+other = ExtResource("slices_letter")
+reel = ExtResource("reel_press")
+cells = Vector2i(6, 4)
+question = "정말 주민 모두가 기억 삭제에 동의했나?"
+opening = "탐정@3|베르너 검열관은 주민 모두가 원했다고 했어. 단 한 사람도 빠짐없이.\n부엉이|비 오는 날 아이들 놀게 해 줬다는 말만 들으면 그럴싸하지.\n탐정@2|맑은 날을 바란 거랑, 자기 기억을 지워 달라는 건 전혀 다른 얘기야.\n탐정@2|수로의 항의 목록이랑 청원 활자판을 겹쳐 보자. 정말 모두가 동의했나."
+result = "탐정@9|시민들이 적은 건 매연 대책과 안전한 철로야. 기억 삭제 청원은 없어.\n부엉이|반대 목소리만 골라 지우고 침묵을 동의라 불렀네.\n탐정@8|토비 씨 가족 이름도, 주조소 아이들의 수리 요청서도 거기 묻혔어.\n탐정@9|아픔을 지워 놓고 다들 웃는다는 건 보호가 아니야.\n부엉이|‘모두의 동의’라는 말, 여기서 깨졌어."
+captions = PackedStringArray("항의 편지", "지운 이름", "맑은 날 요청", "동의 왜곡")
+relationship = ""
+finding = "시민은 안전을 바랐을 뿐 기억 삭제엔 수많은 항의가 남았다."
+disputed = "반대 한 명 없이 솔브릿지 주민 모두가 삭제에 동의했다."
+tools = PackedStringArray()
+prior = PackedStringArray("order", "punch")
+source = ""
+rooftop = 4
+approach = "인쇄소 지워진 서고"
+exhibit = "인쇄소 공중 허공에 도트로 전환해야 드러나는 지워진 서고와 청원 활자가 있다."
+instruments = PackedStringArray("overlay", "stamp", "spectrum")
+difficulty = 4
+variation = 39
+columns = 5
+path = PackedInt32Array()
+readings = PackedInt32Array(7, 0, 6, 4)
+restoration = "시민 기록 공명"
+ability = "되찾은 시민 기록이 모일수록 오토의 잔류 파편 회수 폭이 넓어진다."
+shortcut = ""
+on_restore = ""
+
+[sub_resource type="Resource" id="double"]
+script = ExtResource("page")
+id = "double"
+title = "진짜 8kg"
+art = ExtResource("city_core")
+other = ExtResource("city_balance")
+reel = ExtResource("reel_core")
+cells = Vector2i(4, 4)
+question = "거꾸로 꽂힌 이 8kg 태엽심이 의뢰장의 화물인가?"
+opening = "탐정@2|편집기 정중앙에서 묵직한 황동 부품이 윙윙 돌아가. 원본 태엽심이야.\n부엉이|주조소 저울에 올라 있던 8kg 납덩이랑 무게가 똑같겠는데.\n탐정@3|이상해. 기억을 새기는 톱니가 원래 도면과 거꾸로 물려 있어.\n탐정@2|납덩이 무게랑 장착 방향을 저울에 대 보자."
+result = "탐정@5|정확히 8kg이야. 의뢰장과 송장의 그 화물이 바로 이 태엽심이야.\n부엉이|기억을 지키는 부품을 베르너가 거꾸로 꽂아 지우개로 썼네.\n탐정@8|토비 씨가 ‘원래 주인에게 돌려 달라’고 반송 의뢰를 적은 까닭이야.\n탐정@9|이 8kg은 솔브릿지 시민 모두의 기억이야. 그래서 반송 우편이었어.\n부엉이|긴 배달의 끝이 여기였네."
+captions = PackedStringArray("8kg 납덩이", "원본 태엽심", "거꾸로 장착", "시민 기록")
+relationship = ""
+finding = "거꾸로 꽂힌 8kg 원본 태엽심이 의뢰장의 시민 기록이었다."
+disputed = "편집기 속 태엽심은 기억을 보존하는 정상 방향 부품이다."
+tools = PackedStringArray()
+prior = PackedStringArray("wing")
+source = "b"
+rooftop = -1
+approach = ""
+exhibit = ""
+instruments = PackedStringArray("balance", "clock")
+difficulty = 4
+variation = 40
+columns = 5
+path = PackedInt32Array()
+readings = PackedInt32Array(8, 0, 8, 0)
+restoration = "태엽 정방향 회전"
+ability = "거꾸로 도는 회전축을 멈춰 반사할 방향을 고정한다."
+shortcut = ""
+on_restore = ""
+
+[sub_resource type="Resource" id="spare"]
+script = ExtResource("page")
+id = "spare"
+title = "오토가 남긴 몫"
+art = ExtResource("city_circuit")
+other = ExtResource("city_core")
+reel = ExtResource("reel_circuit")
+cells = Vector2i(6, 4)
+question = "마지막 반격에 앞서 기록 회로를 어떻게 지켜 둘까?"
+opening = "탐정@2|메모에 ‘복원 기록은 이중으로’라 적혀 있어. 하인리히 필체야.\n부엉이|편집기가 반격할 때 기록이 날아가지 않게 나누란 뜻이네.\n탐정@6|맞아. 정면으로 부딪힐 때 편집기가 네 눈의 기록부터 노릴 수 있어.\n탐정@2|분배관에 이중 백업 일부를 미리 빼 두자. 어떻게 나누면 안전할까."
+result = "탐정@5|나눠 담았어. 이제 편집기가 도장을 쳐도 되찾은 기록은 못 건드려.\n부엉이|내 눈이랑 분배관 양쪽에 다 남았어. 이번엔 안 뺏겨.\n탐정@1|첫날처럼 아무것도 안 남은 빈 골목으로 돌아갈 일은 없겠네.\n부엉이|네모 세 칸 깃털은 한 번으로 족해."
+captions = PackedStringArray("이중 백업", "분리 회로", "오토의 기록", "안전 보관")
+relationship = ""
+finding = "반격 전 이중 백업 일부를 분리해 기록 소거를 막아 두었다."
+disputed = "편집기가 반격하면 오토의 기록도 막을 방법 없이 지워진다."
+tools = PackedStringArray("MOV_FLOW")
+prior = PackedStringArray("double", "wing")
+source = ""
+rooftop = 6
+approach = "편집기 외벽 첨탑"
+exhibit = "편집기 외벽 첨탑 끝에 설계자가 숨긴 이중 기록 분배관이 매달려 있다."
+instruments = PackedStringArray("pipe", "balance", "mirror")
+difficulty = 4
+variation = 41
+columns = 7
+path = PackedInt32Array(28, 35, 36, 37, 30, 23, 22, 15, 14, 7, 8, 1, 2, 9, 10, 11, 12, 13, 20, 19, 26, 27)
+readings = PackedInt32Array(7, 1, 6, 2)
+restoration = "이중 백업 안전망"
+ability = "검열 반격 때도 편집기에서 마지막으로 맞춘 축을 지킨다."
+shortcut = ""
+on_restore = ""
+
+[sub_resource type="Resource" id="reverse"]
+script = ExtResource("page")
+id = "reverse"
+title = "금빛의 한 순간"
+art = ExtResource("city_solar")
+other = ExtResource("slices_stamp")
+reel = ExtResource("reel_solar")
+cells = Vector2i(6, 5)
+question = "내려치는 검열 도장을 어느 순간에 되돌려 보낼 수 있나?"
+opening = "탐정@2|중앙에서 커다란 검열 도장이 진동하고 있어. 정면으로 맞으면 위험해.\n부엉이|내려오면 끝장인 일방 장치 같은데, 받아칠 틈이 있을까.\n탐정@3|필름을 봐. 도장이 떨어지기 직전 아주 짧은 찰나에 빛이 달라져.\n탐정@2|중앙역 박자로 그 찰나를 한 장씩 되감아 보자. 반사할 틈이 어디 있나."
+result = "탐정@4|도장이 내리꽂히기 직전, 렌즈가 금빛으로 빛나는 찰나에 압력판이 열려.\n부엉이|그 순간에 받아치면 도장이 편집기 정중앙으로 되돌아가네.\n탐정@5|부수는 게 아니야. 억지로 덮은 막만 걷어 내고 원본을 돌려놓는 거지.\n부엉이|금빛 켜지는 순간, 내가 놓치지 않고 신호할게."
+captions = PackedStringArray("금빛 렌즈", "도장 낙하", "반사 박자", "원본 복귀")
+relationship = ""
+finding = "렌즈가 금빛으로 빛나는 찰나에 맞받아치면 도장이 반사되었다."
+disputed = "검열 도장은 일단 내려오면 되돌릴 수 없는 일방 장치다."
+tools = PackedStringArray()
+prior = PackedStringArray("spare", "consent")
+source = "asked"
+rooftop = -1
+approach = ""
+exhibit = ""
+instruments = PackedStringArray("film", "mirror", "clock")
+difficulty = 4
+variation = 42
+columns = 7
+path = PackedInt32Array(28, 35, 36, 37, 38, 31, 30, 23, 24, 17, 10, 3, 4, 11, 12, 5, 6, 13)
+readings = PackedInt32Array(3, 6, 9, 10)
+restoration = "금빛 찰나 반사"
+ability = "금빛 렌즈 순간이 선명해져 날아오는 도장을 정면으로 받아친다."
+shortcut = ""
+on_restore = ""
+
+[resource]
+script = ExtResource("chapter")
+title = "가짜 맑음의 끝"
+region = "중앙 의회 탑"
+pages = Array[Resource]([SubResource("sun"), SubResource("order"), SubResource("consent"), SubResource("double"), SubResource("spare"), SubResource("reverse")])
+hypotheses = PackedStringArray("태양 편집기는 주민 모두가 원해 만든 단순한 맑은 날씨 보호 장치다.", "구역별 오류는 우연한 사고였고 편집기 도장은 되돌릴 방법이 없다.", "거꾸로 꽂은 태엽심으로 기억을 지웠고 금빛 찰나에 되돌릴 수 있다.")
+supported = 2
+conclusion = "탐정@5|맑은 하늘도, 모두의 동의도, 우연한 오류도 전부 가짜였어.\n부엉이|거꾸로 꽂힌 8kg 태엽심이 세 명령으로 도시 기억을 지웠네.\n탐정@2|하역 골목의 모자부터 인쇄소 호외와 수로 회로까지 전부 여기로 모였어.\n부엉이|백업도 챙겼고 금빛 찰나에 되돌리는 원리도 잡았어."
+restored = "솔브릿지의 하늘"

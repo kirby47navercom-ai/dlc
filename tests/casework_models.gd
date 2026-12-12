@@ -1,0 +1,181 @@
+extends SceneTree
+## 모든 수사 자료를 버튼 조작으로 풀고, 흔들어 본 뒤 중간 데이터를 불러와 이어 푼다.
+const FILES = preload("res://casework/files.tres")
+const State = preload("res://growth/state.gd")
+const Lab = preload("res://casework/models/bench.gd")
+const Board = preload("res://casework/models/board.gd")
+var errors := 0
+var count := 0
+var kinds := {}
+var state := State.new()
+var samples := 0
+var prefix := ""
+
+
+func check(ok: bool, label: String) -> void:
+    if not ok:
+        errors+=1
+        printerr("FAIL ",prefix," ",label)
+
+
+func replay(model) -> void:
+    var data: Dictionary = model.snapshot()
+    var from_disk = JSON.parse_string(JSON.stringify(data))
+    var fresh := Lab.new()
+    fresh.configure(model.page,model.slot)
+    check(fresh.resume(from_disk),"resume")
+    check(JSON.stringify(fresh.snapshot())==JSON.stringify(data),"exact restoration")
+    var bad := data.duplicate(true)
+    bad.values[0] = "3"
+    check(not fresh.resume(bad),"malformed saved dial")
+    check(JSON.stringify(fresh.snapshot())==JSON.stringify(data),"bad input erased a measurement")
+    samples+=1
+
+
+func solve(lab) -> void:
+    if lab.network:
+        var board = lab.network
+        for i in board.path.size():
+            var cell: int = board.path[i]
+            var into: int = board._side(board.path[i-1],cell) if i>0 else 0
+            var out: int = board._side(cell,board.path[i+1]) if i+1<board.path.size() else 0
+            check(into>=0 and out>=0,"pipe gap")
+            for step in 9:
+                var from: Vector2i = board.cell(lab.focus)
+                var aim: Vector2i = board.cell(cell)
+                if from==aim:
+                    break
+                lab.adjust(signi(aim.x-from.x),signi(aim.y-from.y))
+            for attempt in 4:
+                if board.turn(cell,into)==out:
+                    break
+                lab.action()
+            if i==4:
+                replay(lab)
+        check(board.lit==3 and board.exit_side==0,"three registers and the correct outlet")
+    elif lab.kind=="overlay":
+        for layer in range(lab.values.size()/3):
+            for axis in 2:
+                var start: int = lab.values[3*layer+axis]
+                for tick in absi(4-start):
+                    var step := signi(4-start)
+                    lab.adjust(step if axis==0 else 0,step if axis==1 else 0)
+            for turn in 4:
+                if lab.layer_ready():
+                    break
+                lab.action()
+            check(lab.layer_ready(),"alignment")
+            if lab.next_layer():
+                check(not lab.solved(),"one layer left")
+                replay(lab)
+    elif lab.kind=="order":
+        for i in 4:
+            while lab.focus!=lab.values.find(i):
+                lab.adjust(0,1)
+            for step in lab.focus-i:
+                lab.adjust(-1,0)
+            if i==1:
+                replay(lab)
+    else:
+        if lab.kind=="film":
+            lab.action()
+            check(lab.paused,"pause reel")
+            lab.cursor = 8
+        var masses := PackedInt32Array()
+        if lab.kind=="balance" and lab.page.difficulty>2:
+            masses.append(lab.reading(0,true)-lab.reading(2,true))
+            for j in range(1,4):
+                masses.append(lab.reading(j,true)-masses[j-1])
+        for i in 4:
+            for step in lab.period:
+                if masses.size() and lab.values[i]==masses[i]:
+                    break
+                if not masses.size() and lab.reading(i)==lab.reading(i,true):
+                    break
+                lab.adjust(1,0)
+            if lab.kind=="stamp":
+                var signatures := {}
+                for n in lab.period:
+                    signatures[lab.impression(i,n)] = true
+                check(signatures.size()==lab.period,"distinct stamps")
+            lab.adjust(0,1)
+            if i==2:
+                replay(lab)
+    check(lab.solved(),"did not reach solution")
+    if not lab.history.is_empty():
+        lab.undo()
+    replay(lab)
+
+
+func link_case(book: Resource, chapter: int) -> void:
+    var b := Board.new()
+    b.configure(book)
+    check(not b.solved(),"empty board")
+    for i in 6:
+        b.anchor(i)
+        b.connect_to(b.findings.find((b.claims[i]+1)%6))
+    check(b.linked()==6 and b.matches()==0,"six wrong pins")
+    b.undo()
+    check(b.linked()==5,"undo")
+    state.research.boards[str(chapter)] = b.snapshot()
+    var copy := State.new()
+    check(copy.restore(JSON.parse_string(JSON.stringify(state.snapshot()))),"save incomplete board")
+    b.configure(book,copy.research.boards[str(chapter)])
+    check(b.linked()==5,"keep incomplete board")
+    for i in 6:
+        b.anchor(i)
+        b.connect_to(b.findings.find(b.claims[i]))
+    b.select_theory(b.versions.find((book.supported+1)%3))
+    check(b.linked()==6 and not b.solved(),"a plausible theory still needs checking")
+    b.select_theory(b.versions.find(book.supported))
+    check(b.solved(),"correct connections")
+    check(state.research.close(chapter) and not state.research.close(chapter),"seal once")
+    print("Proved ",book.title," · ",b.versions)
+
+
+func _initialize() -> void:
+    var seen := {}
+    var tools := {}
+    var restorations := {}
+    check(FILES.files.size()==7,"district count")
+    for c in FILES.files.size():
+        var file: Resource = FILES.files[c]
+        check(file.pages.size()==6 and file.hypotheses.size()==3,"case size")
+        check(not state.research.close(c),"no early closure")
+        for page in file.pages:
+            prefix = page.id
+            check(page.captions.size()==4 and page.readings.size()==4 and page.instruments.size()>0,"instrument content")
+            check(not page.question.is_empty() and not page.opening.is_empty() and not page.result.is_empty(),"story")
+            check(page.art!=null and page.other!=null and page.reel!=null,"art")
+            check(not seen.has(page.id) and FILES.page(page.id)==page,"unique")
+            check(FILES.district(page.id)==state.research.chapter(page.id),"same journal order")
+            check(page.rooftop<=c,"future location")
+            for prior in page.prior:
+                check(seen.has(prior),"prior "+prior)
+            for id in page.tools:
+                check(state.entry(id)!=null,"unknown workshop tool")
+                tools[id]=true
+            seen[page.id]=true
+            restorations[page.restoration]=true
+            var lab := Lab.new()
+            for s in page.instruments.size():
+                prefix = page.id + " " + page.instruments[s]
+                lab.configure(page,s)
+                count+=1
+                kinds[lab.kind]=true
+                check(not lab.solved(),"starts finished")
+                if lab.kind=="order":
+                    check(page.relationship.length()>25,"chronology evidence")
+                replay(lab)
+                solve(lab)
+            check(state.research.prove(page.id) and not state.research.prove(page.id),"commit once")
+        link_case(file,c)
+    check(kinds.size()==9 and count==83 and seen.size()==42,"activity count")
+    check(restorations.size()==42,"unique rules")
+    check(tools.size()==32 and not tools.has("SYS_OWL"),"all tools except final repair")
+    for gear in state.upgrades:
+        check(tools.has(gear.id) or gear.id=="SYS_OWL","unused "+gear.id)
+    var final := State.new()
+    check(final.restore(JSON.parse_string(JSON.stringify(state.snapshot()))) and final.research.sealed==127,"completed journal persistence")
+    print("Casework models · %d experiments · %d interactions restored · %d failures" % [count,samples,errors])
+    quit(int(errors>0))

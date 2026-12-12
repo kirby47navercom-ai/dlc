@@ -1,0 +1,218 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://casework/file.gd" id="chapter"]
+[ext_resource type="Script" path="res://casework/page.gd" id="page"]
+[ext_resource type="Texture2D" path="res://art/city/bag.tres" id="city_bag"]
+[ext_resource type="Texture2D" path="res://art/slices/letter.tres" id="slices_letter"]
+[ext_resource type="Texture2D" path="res://art/mechanisms/toggle.webp" id="reel_toggle"]
+[ext_resource type="Texture2D" path="res://art/slices/print.tres" id="slices_print"]
+[ext_resource type="Texture2D" path="res://art/mechanisms/doors.webp" id="reel_doors"]
+[ext_resource type="Texture2D" path="res://art/city/diary.tres" id="city_diary"]
+[ext_resource type="Texture2D" path="res://art/city/paper.tres" id="city_paper"]
+[ext_resource type="Texture2D" path="res://art/city/terminal.tres" id="city_terminal"]
+[ext_resource type="Texture2D" path="res://art/city/circuit.tres" id="city_circuit"]
+[ext_resource type="Texture2D" path="res://art/mechanisms/circuit.webp" id="reel_circuit"]
+[ext_resource type="Texture2D" path="res://art/slices/owl.tres" id="slices_owl"]
+[ext_resource type="Texture2D" path="res://art/city/core.tres" id="city_core"]
+
+[sub_resource type="Resource" id="toby"]
+script = ExtResource("page")
+id = "toby"
+title = "반송표의 주인"
+art = ExtResource("city_bag")
+other = ExtResource("slices_letter")
+reel = ExtResource("reel_toggle")
+cells = Vector2i(5, 4)
+question = "토비는 왜 훔쳤다는 거짓말까지 하며 신문사를 숨겼나?"
+opening = "탐정@3|혼자 팔아넘기려 훔쳤다던 토비 씨, 손에 쥔 반송표가 딱 걸렸어.\n부엉이|도둑이라면 묻지도 않은 신문사 얘긴 왜 먼저 꺼냈대.\n탐정@2|물에서 건진 가방 안주머니엔 레오 씨 신문사 주소가 젖어 남아 있어.\n탐정@2|반송표 구멍이랑 의뢰장, 모자 턱끈을 한 번에 겹쳐 보자."
+result = "탐정@8|어젯밤 문틈으로 나를 부른 익명 의뢰인, 바로 토비 씨였어.\n부엉이|골목에 띄워 둔 모자도 끝까지 찾아 주는 탐정을 부르려던 신호였네.\n탐정@2|가족 기록을 되찾으려 원본 태엽심을 레오 씨께 전하려 한 거야.\n부엉이|레오 기자까지 다칠까 봐 혼자 훔쳤다고 죄를 뒤집어썼구나.\n탐정@9|시민의 기억이니까 ‘반송’이라 적었어. 주인은 솔브릿지 시민 모두야."
+captions = PackedStringArray("토비 반송표", "잘린 마름모", "안주머니 주소", "레오 보호")
+relationship = ""
+finding = "의뢰인 토비는 레오를 지키려 훔쳤다고 거짓 자백했다."
+disputed = "토비는 돈벌이 욕심에 화물을 훔쳤고 신문사와 무관했다."
+tools = PackedStringArray("SYS_REVERT")
+prior = PackedStringArray("punch")
+source = "asked"
+rooftop = -1
+approach = ""
+exhibit = ""
+instruments = PackedStringArray("overlay", "stamp")
+difficulty = 3
+variation = 31
+columns = 5
+path = PackedInt32Array()
+readings = PackedInt32Array(7, 8, 10, 0)
+restoration = "거짓 의도 간파"
+ability = "누군가 타인을 감싸려 거짓 자백할 때 숨긴 대상이 힌트로 비친다."
+shortcut = ""
+on_restore = ""
+
+[sub_resource type="Resource" id="boots"]
+script = ExtResource("page")
+id = "boots"
+title = "물가에서 바뀐 보폭"
+art = ExtResource("slices_print")
+other = ExtResource("city_bag")
+reel = ExtResource("reel_doors")
+cells = Vector2i(5, 5)
+question = "수로 물가에서 토비의 발자국은 왜 갑자기 뒤로 물러났나?"
+opening = "탐정@2|배수구에서 내려온 그 부츠야. 근데 물가 앞에서 갑자기 뒷걸음쳐.\n부엉이|몰래 거래 상대를 만나 넘긴 건가, 아니면 막다른 길에 몰렸나?\n탐정@3|진흙 가장자리에 보폭이 훨씬 큰 신발 자국이 하나 더 겹쳐 있어.\n탐정@2|필름을 되감아 보자. 가방 속 8kg 짐이 어떻게 빠져나갔는지."
+result = "탐정@4|판 게 아니야. 뒤쫓아온 회수원 앞에서 토비 씨가 뒷걸음치며 버텼어.\n부엉이|결국 수로 한복판에서 붙잡혀 8kg 원본 태엽심을 그대로 빼앗겼네.\n탐정@9|중앙역 수레부터 주조소와 온실까지, 전부 그 회수원이 옮긴 거야.\n탐정@8|토비 씨가 빈손으로 수로 밖을 못 나선 까닭이 이제야 짚여."
+captions = PackedStringArray("단독 진입", "갑작스런 뒷걸음", "뒤쫓은 발자국", "가방 탈취")
+relationship = ""
+finding = "수로로 뒤쫓아온 회수원이 토비 가방에서 화물을 빼앗았다."
+disputed = "토비가 수로 안에서 화물을 제 발로 몰래 팔아넘겼다."
+tools = PackedStringArray("ANI_06")
+prior = PackedStringArray("roller")
+source = ""
+rooftop = 5
+approach = "수로 상부 수문"
+exhibit = "상부 수문 난간에 물가 발자국을 찍어 둔 기록 필름 통이 걸려 있었다."
+instruments = PackedStringArray("film", "stamp")
+difficulty = 3
+variation = 32
+columns = 5
+path = PackedInt32Array()
+readings = PackedInt32Array(10, 1, 5, 11)
+restoration = "추적 동선 재생"
+ability = "두 사람의 보폭이 교차한 자리에서 습격과 이동 방향을 한눈에 본다."
+shortcut = ""
+on_restore = ""
+
+[sub_resource type="Resource" id="ledger"]
+script = ExtResource("page")
+id = "ledger"
+title = "모두 맑음"
+art = ExtResource("city_diary")
+other = ExtResource("city_paper")
+reel = ExtResource("reel_toggle")
+cells = Vector2i(5, 4)
+question = "수로에 버린 장부에서 무엇을 전부 ‘맑음’으로 바꿨나?"
+opening = "탐정@2|물에 불은 장부야. 항목 끝마다 똑같이 ‘맑음’ 도장이 찍혔네.\n부엉이|기상청에서 비 오는 날만 예쁘게 고쳐 적은 날씨 기록 아냐?\n탐정@3|날씨 장부를 물 밑에 버릴 리 없어. 인주 아래로 사람 이름 획이 비쳐.\n탐정@2|덧씌운 도장이랑 원래 글씨를 갈라 보자. 날씨 대신 뭘 지웠을까."
+result = "탐정@9|날씨가 아니야. 사고, 매연, 항의 편지까지 전부 ‘맑음’으로 덮었어.\n부엉이|도시에 남은 아픈 일만 골라 지우고 겉으로만 맑은 척 칠했네.\n탐정@8|토비 씨 가족의 사고 기록도 이 줄에 묶여 하루아침에 사라진 거야.\n부엉이|햇살이 유난히 눈부시다 했더니, 물 밑에 이런 목록이 잠겨 있었구나."
+captions = PackedStringArray("사고 기록", "매연 보고", "항의 편지", "맑음 치환")
+relationship = ""
+finding = "사고와 매연, 항의 편지까지 전부 ‘맑음’으로 고쳐 지웠다."
+disputed = "수로 목록은 흐린 날씨만 고쳐 적은 단순 기상 장부였다."
+tools = PackedStringArray("GFX_07")
+prior = PackedStringArray("toby")
+source = "a"
+rooftop = -1
+approach = ""
+exhibit = ""
+instruments = PackedStringArray("stamp", "spectrum")
+difficulty = 3
+variation = 33
+columns = 5
+path = PackedInt32Array()
+readings = PackedInt32Array(1, 6, 0, 10)
+restoration = "맑음 치환 해제"
+ability = "‘맑음’으로 덮인 장부와 간판의 가짜 문구를 걷어 원문을 읽는다."
+shortcut = ""
+on_restore = ""
+
+[sub_resource type="Resource" id="bridge"]
+script = ExtResource("page")
+id = "bridge"
+title = "사라진 길"
+art = ExtResource("city_terminal")
+other = ExtResource("city_circuit")
+reel = ExtResource("reel_toggle")
+cells = Vector2i(5, 4)
+question = "끊긴 기억 회로 네 곳은 어떤 전환 규칙으로 이어지나?"
+opening = "탐정@2|수로 안쪽 기억 회로가 네 군데나 끊겨 있어. 건널 다리도 보이지 않네.\n부엉이|옆 단말기를 건드리니 풍경이 첫날처럼 네모난 도트와 선화를 오가.\n탐정@3|둘이 달라. 한쪽엔 다리가 서고, 다른 쪽엔 잠긴 문이 드러나.\n탐정@2|어느 겹에서 딛고 어느 겹에서 열어야 네 구간이 이어질지 맞춰 보자."
+result = "탐정@5|도트에서 다리를 건너고 선화에서 문을 열어 네 회로를 다 이었어.\n부엉이|지워진 기억이랑 원래 세상이 종이 한 장 차이로 붙어 있었구나.\n탐정@4|기록판에 토비 씨 가족의 이름과 그날 날짜가 또렷하게 떠올랐어.\n부엉이|잠깐, 노라. 내 테이프 붙은 눈이 방금 혼자서 작게 윙윙 돌아갔어.\n탐정@6|오토, 괜찮아? 렌즈 안쪽에서 오래된 기록이 깨어나는 소리 같아."
+captions = PackedStringArray("도트 다리", "선화 문", "전환 단말기", "기억 네 구간")
+relationship = ""
+finding = "도트에서 다리를 건너고 선화에서 문을 열어 네 회로를 이었다."
+disputed = "수로의 기억 회로는 한 가지 화면 상태만으로 전부 열린다."
+tools = PackedStringArray()
+prior = PackedStringArray("ledger", "boots")
+source = "b"
+rooftop = -1
+approach = ""
+exhibit = ""
+instruments = PackedStringArray("pipe", "mirror")
+difficulty = 3
+variation = 34
+columns = 6
+path = PackedInt32Array(18, 24, 25, 19, 13, 12, 6, 0, 1, 7, 8, 14, 15, 9, 3, 4, 10, 11, 17, 23)
+readings = PackedInt32Array(4, 11, 7, 9)
+restoration = "두 겹 발판 전환"
+ability = "도트와 선화를 바꿔 숨은 다리와 문을 번갈아 딛고 연다."
+shortcut = "T   발판 전환"
+on_restore = "탐정@4|지워진 세계랑 원래 세상의 발판이 겹쳐 있어. 전환하면 없던 길도 밟혀.\n부엉이|이전 구역의 빈 허공에도 숨겨진 다리가 있었을지 몰라. 다시 돌아보자."
+
+[sub_resource type="Resource" id="diary"]
+script = ExtResource("page")
+id = "diary"
+title = "설계자의 네 장"
+art = ExtResource("city_diary")
+other = ExtResource("city_circuit")
+reel = ExtResource("reel_circuit")
+cells = Vector2i(6, 4)
+question = "설계자 하인리히의 일지 네 장은 어떤 순서로 쓰였나?"
+opening = "탐정@2|하인리히의 일지 네 장인데, 날짜가 빠져 순서가 뒤섞여 있어.\n부엉이|작은 날개 둘, 지워지지 않는 눈, 반송 우편 탐정, 가고 싶은 곳으로…\n탐정@6|석 달 전 발신인 없이 내 사무실에 왔던 게 그냥 우연한 고장품이었을까.\n탐정@8|천천히 보자. 네 장이 쓰인 차례부터 같이 바로 세워 볼게."
+result = "탐정@4|날개를 달고 기록 회로를 심은 뒤, 일부러 내 사무실로 반송했어.\n부엉이|주소 잘못 적힌 고장품이 아니었네. 끝까지 챙기는 너한테 날 맡긴 거야.\n탐정@8|마지막엔 ‘날 잊어도 괜찮아, 가고 싶은 곳으로 날아가렴’이라 적었어.\n부엉이|편집기를 막으려고 날 만들었으면서, 끝에는 명령 대신 자유를 남겼구나."
+captions = PackedStringArray("작은 두 날개", "눈의 기록 회로", "탐정에게 반송", "자유로운 비행")
+relationship = "하인리히는 먼저 작은 날개 둘을 달아 새 몸체를 만든 뒤에야 한쪽 눈에 지워지지 않는 기록 회로를 심어 기억을 지키려 했다. 그 복원 회로를 편집기 밖으로 빼내기 위해 석 달 전 반송 우편 전문 탐정 노라의 사무실로 발신인 없이 반송했고, 마지막 장에는 날 잊어도 좋으니 가고 싶은 곳으로 날아가라는 작별을 남겼다."
+finding = "하인리히는 기록 회로를 담은 오토를 노라에게 반송해 보냈다."
+disputed = "오토는 주인이 실수로 주소를 잘못 적어 흘러온 고장품이다."
+tools = PackedStringArray("ECO_ARCHIVE")
+prior = PackedStringArray("bridge")
+source = ""
+rooftop = 5
+approach = "수로 도트 격실"
+exhibit = "지워진 도트 다리 끝의 숨은 격실에 설계자가 남긴 일지 네 장이 묶여 있다."
+instruments = PackedStringArray("order", "overlay")
+difficulty = 3
+variation = 35
+columns = 5
+path = PackedInt32Array()
+readings = PackedInt32Array(7, 4, 2, 8)
+restoration = "설계자 도면 해독"
+ability = "도시 곳곳에 숨은 하인리히의 톱니 각인과 이중 백업 표시가 읽힌다."
+shortcut = ""
+on_restore = ""
+
+[sub_resource type="Resource" id="wing"]
+script = ExtResource("page")
+id = "wing"
+title = "두 눈의 시간차"
+art = ExtResource("slices_owl")
+other = ExtResource("city_core")
+reel = ExtResource("reel_circuit")
+cells = Vector2i(6, 4)
+question = "테이프 붙은 오토의 눈이 지닌 진짜 역할은 무엇인가?"
+opening = "부엉이|노라, 내 테이프 붙은 눈이 자꾸 반대쪽 눈이랑 박자가 어긋나.\n탐정@2|금이 간 줄 알았는데, 안쪽 렌즈가 지워진 기록을 비추고 있어.\n부엉이|내 눈도, 지금까지 널 도운 것도 다 설계자가 시킨 명령이면 어쩌지.\n탐정@8|그걸 걱정하는 순간 이미 명령은 아니야. 두 눈의 시간차를 비춰 보자."
+result = "탐정@5|고장이 아니었어. 편집기가 못 지우는 이중 백업 회로가 숨어 있었어.\n부엉이|하인리히가 숨겨 둔 안전장치네. 그래서 첫날에도 내 회로가 버텼구나.\n탐정@1|근데 백업 기록엔 네가 어깨에서 투덜대던 말은 한 줄도 없네.\n부엉이|하긴, 설계자가 길을 반대로 알려 주라고까지 톱니를 깎진 않았겠지.\n탐정@8|설계자가 보낸 건 백업 눈이고, 내 곁에 남은 건 오토, 네 선택이야."
+captions = PackedStringArray("테이프 붙은 눈", "지워지지 않는 눈", "이중 백업", "오토의 선택")
+relationship = ""
+finding = "테이프 눈은 백업 회로였고 곁에 남은 건 오토의 선택이었다."
+disputed = "테이프 눈은 고장이고 오토의 행동도 전부 설계 명령이다."
+tools = PackedStringArray()
+prior = PackedStringArray("diary")
+source = "asked"
+rooftop = -1
+approach = ""
+exhibit = ""
+instruments = PackedStringArray("mirror", "film")
+difficulty = 4
+variation = 36
+columns = 7
+path = PackedInt32Array(35, 36, 29, 30, 37, 38, 31, 24, 25, 18, 11, 10, 3, 4, 5, 6, 13, 12, 19, 20, 27)
+readings = PackedInt32Array(10, 9, 9, 7)
+restoration = "황동 날개 받침"
+ability = "공중 한계에서 오토가 발밑을 받쳐 마지막으로 한 번 더 띄운다."
+shortcut = "W   공중에서    F"
+on_restore = "탐정@8|방금 공중에서 네가 내 구두 밑을 받쳐 줬어. 이젠 어떤 틈도 안 무서워.\n부엉이|설계자 명령 아니야. 네가 떨어지면 내 어깨 자리도 없어지니까 돕는 거야."
+
+[resource]
+script = ExtResource("chapter")
+title = "반송된 기억"
+region = "지하 수로"
+pages = Array[Resource]([SubResource("toby"), SubResource("boots"), SubResource("ledger"), SubResource("bridge"), SubResource("diary"), SubResource("wing")])
+hypotheses = PackedStringArray("토비가 이익을 노려 화물을 빼돌렸고 수로에서 직접 팔아넘겼다.", "수로 장부는 단순 기상 기록이며 오토도 우연히 반송된 고장품이다.", "회수원이 태엽심을 빼앗았고 오토는 편집기를 막으려 보낸 백업이었다.")
+supported = 2
+conclusion = "탐정@5|토비 씨가 욕심으로 훔친 것도, 오토가 우연히 흘러온 것도 아니었어.\n부엉이|토비가 8kg 태엽심을 지키려다 수로에서 회수원에게 빼앗겼네.\n탐정@2|‘맑음’으로 기억을 덮는 편집기를 막으려 하인리히가 오토를 보냈어.\n탐정@8|끊긴 회로도 이었고 오토의 백업 눈도 깨어났어. 전부 한 줄로 모였네."
+restored = "두 겹의 기억"

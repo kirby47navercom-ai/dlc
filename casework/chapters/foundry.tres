@@ -1,0 +1,219 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://casework/file.gd" id="chapter"]
+[ext_resource type="Script" path="res://casework/page.gd" id="page"]
+[ext_resource type="Texture2D" path="res://art/city/case.tres" id="city_case"]
+[ext_resource type="Texture2D" path="res://art/slices/plate.tres" id="slices_plate"]
+[ext_resource type="Texture2D" path="res://art/mechanisms/box.webp" id="reel_box"]
+[ext_resource type="Texture2D" path="res://art/city/mould.tres" id="city_mould"]
+[ext_resource type="Texture2D" path="res://art/slices/stamp.tres" id="slices_stamp"]
+[ext_resource type="Texture2D" path="res://art/mechanisms/valve.webp" id="reel_valve"]
+[ext_resource type="Texture2D" path="res://art/city/valve.tres" id="city_valve"]
+[ext_resource type="Texture2D" path="res://art/city/watch.tres" id="city_watch"]
+[ext_resource type="Texture2D" path="res://art/slices/letter.tres" id="slices_letter"]
+[ext_resource type="Texture2D" path="res://art/mechanisms/freight.webp" id="reel_freight"]
+[ext_resource type="Texture2D" path="res://art/city/balance.tres" id="city_balance"]
+[ext_resource type="Texture2D" path="res://art/mechanisms/balance.webp" id="reel_balance"]
+[ext_resource type="Texture2D" path="res://art/city/luggage.tres" id="city_luggage"]
+
+[sub_resource type="Resource" id="lead"]
+script = ExtResource("page")
+id = "lead"
+title = "사라진 내용물"
+art = ExtResource("city_case")
+other = ExtResource("slices_plate")
+reel = ExtResource("reel_box")
+cells = Vector2i(5, 4)
+question = "녹은 화물 케이스는 원래 8kg이 차 있었나?"
+opening = "탐정@2|녹다 만 철제 케이스야. 안쪽엔 의회행 8kg 송장 조각이 눌어붙었네.\n부엉이|중앙역 수레에 실렸던 그 화물 상자 크기랑 딱 맞아.\n탐정@3|근데 이상해. 진짜 8kg 알맹이가 든 채로 불에 들어갔을까.\n탐정@2|그레타 말대로 속이 빈 채 녹았는지, 잔해 무게를 직접 달아 보자."
+result = "탐정@5|안쪽 벽이 매끈해. 안에서 다른 쇠가 같이 녹아내린 자국이 전혀 없어.\n부엉이|무거운 내용물이 들어 있었으면 바닥에 쇳물이 뭉쳐 굳었겠지.\n탐정@2|그레타 말이 맞았어. 케이스는 처음부터 빈 채로 용광로에 들어갔어.\n탐정@3|그럼 진짜 알맹이는 어디서 빠져나간 걸까."
+captions = PackedStringArray("녹은 케이스", "송장 조각", "빈 내부", "8kg 장부")
+relationship = ""
+finding = "용광로에 들어간 의회행 케이스는 애초에 속이 비어 있었다."
+disputed = "8kg 알맹이가 케이스 안에 든 채 통째로 녹아 버렸다."
+tools = PackedStringArray("ECO_STAMP")
+prior = PackedStringArray("weight")
+source = "a"
+rooftop = -1
+approach = ""
+exhibit = ""
+instruments = PackedStringArray("balance", "stamp")
+difficulty = 2
+variation = 13
+columns = 5
+path = PackedInt32Array()
+readings = PackedInt32Array(0, 8, 0, 8)
+restoration = "빈 통 울림 판별"
+ability = "상자나 통을 건드릴 때 속이 찼는지 비었는지 무게감으로 가린다."
+shortcut = ""
+on_restore = ""
+
+[sub_resource type="Resource" id="mold"]
+script = ExtResource("page")
+id = "mold"
+title = "배수로의 거푸집"
+art = ExtResource("city_mould")
+other = ExtResource("slices_stamp")
+reel = ExtResource("reel_valve")
+cells = Vector2i(5, 4)
+question = "배수로 틈의 검열인 주형은 왜 아직 뜨거운가?"
+opening = "탐정@2|어제 불을 껐다더니, 쇳틀 표면에 손을 가까이 대기도 버거워.\n부엉이|배수로 밑에 뜨거운 김이 지나가서 겉면만 데워진 거 아냐?\n탐정@3|겉만 데운 열기랑 속까지 달궈진 쇠는 식는 결이 달라.\n탐정@2|파여 있는 문양 안쪽 열기부터 빛에 비춰 보자."
+result = "탐정@4|속까지 펄펄 끓어. 도장 음각 안쪽이 제일 뜨거워. 방금 부은 쇠야.\n부엉이|그 문양, 하역 골목 송장을 덮었던 그 검열 도장이랑 똑같네.\n탐정@9|어제부터 쉬었다는 말은 거짓이야.\n부엉이|그레타가 손 치우라고 유독 날을 세운 게 데일까 봐서만은 아니었구나."
+captions = PackedStringArray("배수로 틈", "검열인 주형", "남은 열기", "뜨거운 김")
+relationship = ""
+finding = "배수로의 검열인 주형에 아직 뜨거운 잔열이 남아 있었다."
+disputed = "배수로 주형은 어제부터 식어 차갑게 굳은 상태였다."
+tools = PackedStringArray("SYS_THERM", "GFX_03")
+prior = PackedStringArray("rails")
+source = ""
+rooftop = 2
+approach = "주조소 상부 배수로"
+exhibit = "용광로 위쪽 배수 홈에 뜨거운 금속 틀을 서둘러 밀어 넣어 숨겨 두었다."
+instruments = PackedStringArray("spectrum", "mirror")
+difficulty = 2
+variation = 14
+columns = 5
+path = PackedInt32Array(0, 5, 10, 11, 16, 17, 18, 19, 14, 13, 8, 9)
+readings = PackedInt32Array(4, 7, 11, 5)
+restoration = "잔열 윤곽 감지"
+ability = "식지 않은 금속, 문틀, 찻잔 자리에 남은 온기가 아지랑이로 뜬다."
+shortcut = ""
+on_restore = ""
+
+[sub_resource type="Resource" id="cool"]
+script = ExtResource("page")
+id = "cool"
+title = "식은 순서"
+art = ExtResource("city_valve")
+other = ExtResource("city_watch")
+reel = ExtResource("reel_valve")
+cells = Vector2i(5, 4)
+question = "어제 불을 껐다면 지금 이 온도가 나올 수 있나?"
+opening = "탐정@2|어제 저녁에 불을 껐다면 주조소 공기가 지금처럼 후끈할 리 없어.\n부엉이|그래도 저렇게 큰 용광로면 하루쯤은 잔열이 남을 수도 있지 않을까.\n탐정@3|중앙역에서 되찾은 시간 되짚기를 여기 대 보면 감으로 넘길 일은 없어.\n탐정@2|지금 남은 온도를 거꾸로 돌려 보자. 언제까지 불이 타올랐는지 나와."
+result = "탐정@5|어제 소등했다면 지금 온도는 한참 아래여야 해.\n부엉이|거꾸로 짚어 보니 10시 반 이후, 우리가 오기 직전까지 활활 탔네.\n탐정@2|중앙역 2번 선로에서 수레가 빠져나온 시각이랑 딱 맞물려.\n부엉이|밤새 쉬었다는 핑계, 열기 앞에서는 못 숨기네."
+captions = PackedStringArray("어제 소등", "냉각 곡선", "현재 잔열", "방금 주조")
+relationship = ""
+finding = "냉각 시간을 되감아 보니 방금 직전까지 용광로가 돌았다."
+disputed = "용광로는 어제 불을 끈 뒤 오늘 한 번도 켜지 않았다."
+tools = PackedStringArray("ANI_03")
+prior = PackedStringArray("mold", "time")
+source = "asked"
+rooftop = -1
+approach = ""
+exhibit = ""
+instruments = PackedStringArray("clock", "spectrum")
+difficulty = 2
+variation = 15
+columns = 5
+path = PackedInt32Array()
+readings = PackedInt32Array(0, 8, 4, 11)
+restoration = "증기 바람타기"
+ability = "뜨거운 상승기류 안에서 몸을 띄워 천장 선반까지 올라간다."
+shortcut = "W   증기 위에서"
+on_restore = "탐정@5|용광로 김이 그냥 스쳐 가지 않아. 뜨거운 바람을 타고 위로 뜰 수 있어.\n부엉이|코트 자락이 돛처럼 부푸네. 천장 배수로까지 단숨에 닿겠어."
+
+[sub_resource type="Resource" id="ticket"]
+script = ExtResource("page")
+id = "ticket"
+title = "그을린 주문서"
+art = ExtResource("slices_letter")
+other = ExtResource("slices_stamp")
+reel = ExtResource("reel_freight")
+cells = Vector2i(4, 9)
+question = "그을린 전표와 주문서는 무엇을 처리하라고 적었나?"
+opening = "탐정@2|가장자리가 검게 그을려서 매캐한 냄새가 나. 전표랑 주문서 두 장이야.\n부엉이|그냥 태워 없앨 화물이면 굳이 주문서를 두 장씩 남겼을까.\n탐정@3|탄 자리 너머로 의회 검열국 회수원 결재 칸이 희미하게 비쳐.\n탐정@2|두 조각을 겹쳐 보자. 껍데기랑 속을 어떻게 하라 적었나."
+result = "탐정@4|‘케이스만 녹이고 내용물은 따로 돌려보낼 것.’ 분리 지시야.\n부엉이|결재한 쪽도 의회 검열국 회수원이네. 화물을 없앤 게 아니었어.\n탐정@9|껍데기만 녹여 흔적을 지우고, 진짜 8kg 알맹이는 따로 빼돌린 거야.\n부엉이|그럼 장부에 남은 8kg은 뭘로 채워 넣었대."
+captions = PackedStringArray("그을린 전표", "분리 지시", "껍데기 용해", "회수원 결재")
+relationship = ""
+finding = "전표에 케이스만 녹이고 내용물은 따로 넘기라 적혀 있었다."
+disputed = "주문서에는 화물 전체를 껍데기째 폐기하라고 적혀 있었다."
+tools = PackedStringArray()
+prior = PackedStringArray("cool")
+source = ""
+rooftop = 2
+approach = "용광로 배기 덕트"
+exhibit = "불에 던졌던 전표와 주문서가 강한 열기 바람을 타고 위쪽 배기망에 걸렸다."
+instruments = PackedStringArray("overlay", "stamp")
+difficulty = 2
+variation = 16
+columns = 5
+path = PackedInt32Array()
+readings = PackedInt32Array(10, 5, 1, 3)
+restoration = "파편 재주조 보너스"
+ability = "현장 잔류 파편을 연속 수거하면 다음 균열이 더 알차게 맺힌다."
+shortcut = ""
+on_restore = ""
+
+[sub_resource type="Resource" id="replace"]
+script = ExtResource("page")
+id = "replace"
+title = "납으로 갚은 8kg"
+art = ExtResource("city_balance")
+other = ExtResource("city_case")
+reel = ExtResource("reel_balance")
+cells = Vector2i(5, 5)
+question = "크기가 다른 이 납덩이를 왜 저울에 올려 두었나?"
+opening = "탐정@2|저울 옆 납덩이 좀 들어 봐. 화물 상자보다 훨씬 작은데 손목이 묵직해.\n부엉이|용광로 고칠 때 쓰는 잡동사니 쇠붙이 아냐? 주조소에 널린 게 쇠인데.\n탐정@3|그냥 자재면 저울 접시 바로 옆에 기름때까지 닦아 둘 리 없지.\n탐정@2|왼쪽에 8kg 표준추를 올리고 이 납덩이를 달아 보자."
+result = "탐정@5|저울 바늘이 한 치도 안 기울어. 딱 8kg이야.\n부엉이|어이없네. 의회 감사가 무게만 재는 허점을 그대로 노렸구나.\n탐정@7|빈 껍데기를 녹이고 납덩이로 8kg만 맞추면 서류엔 분실이 안 남지.\n부엉이|투박한데 꽤 영악한 속임수야.\n탐정@3|납덩이를 올려 두고 떠난 회수원이 진짜 짐을 어디로 옮겼을지가 남아."
+captions = PackedStringArray("8kg 표준추", "작은 납덩이", "수평 저울", "감사 장부")
+relationship = ""
+finding = "회수원은 감사를 넘기려 8kg 납덩이로 무게만 맞췄다."
+disputed = "저울 위 납덩이는 용광로 수리에 쓰려던 일반 자재였다."
+tools = PackedStringArray("ECO_TOWN")
+prior = PackedStringArray("lead", "ticket")
+source = "b"
+rooftop = -1
+approach = ""
+exhibit = ""
+instruments = PackedStringArray("balance", "clock")
+difficulty = 3
+variation = 17
+columns = 5
+path = PackedInt32Array()
+readings = PackedInt32Array(8, 1, 7, 8)
+restoration = "비중·저울 직감"
+ability = "크기와 무게가 어긋나는 위조품을 손에 들자마자 눈치챈다."
+shortcut = ""
+on_restore = ""
+
+[sub_resource type="Resource" id="cart"]
+script = ExtResource("page")
+id = "cart"
+title = "수레의 두 그림자"
+art = ExtResource("city_luggage")
+other = ExtResource("city_case")
+reel = ExtResource("reel_freight")
+cells = Vector2i(4, 9)
+question = "빈 케이스를 남긴 회수원은 알맹이를 어디로 옮겼나?"
+opening = "탐정@2|주조소로 들어온 수레는 하나인데, 빠져나간 짐 모양이 영 달라.\n부엉이|빈 껍데기랑 주형 말고, 다른 묵직한 꾸러미가 하나 더 있었나 봐.\n탐정@3|회수원이 쇳내를 덮겠다며 꽃 얘기를 꺼냈다던 게 자꾸 걸려.\n탐정@2|하역 기록지랑 바퀴 자국을 나란히 훑어보자. 어느 쪽으로 빠졌나."
+result = "탐정@4|빈 껍데기만 주조소에 남고, 진짜 알맹이는 밖으로 빠져나갔어.\n부엉이|남은 행선지도, 꽃 사러 간다던 곳도 전부 유리 온실이네.\n탐정@6|쇳내 핑계로 꽃을 산다는 건 누군가를 만나려는 구실이야.\n부엉이|중앙역에서 주조소, 이번엔 유리 온실까지. 발길이 참 바쁘네."
+captions = PackedStringArray("빈 껍데기", "빠져나간 짐", "쇳내 흔적", "유리 온실")
+relationship = ""
+finding = "알맹이를 따로 챙긴 회수원은 다음 행선지로 유리 온실로 갔다."
+disputed = "수레 짐은 주조소에서 끝나 밖으로 옮겨지지 않았다."
+tools = PackedStringArray("MOV_DASH")
+prior = PackedStringArray("cool", "replace")
+source = ""
+rooftop = 1
+approach = "중앙역 화물 적재대"
+exhibit = "전차 증기구 위 화물 선반에 수레가 주조소로 나가며 남긴 하역표가 끼었다."
+instruments = PackedStringArray("film", "pipe")
+difficulty = 2
+variation = 18
+columns = 5
+path = PackedInt32Array(5, 6, 7, 8, 13, 12, 11, 16, 17, 18, 19, 14, 9, 4)
+readings = PackedInt32Array(4, 3, 3, 1)
+restoration = "화물 수레 지름길"
+ability = "중앙역과 주조소·온실을 잇는 화물 적재대 직통 지름길이 열린다."
+shortcut = ""
+on_restore = ""
+
+[resource]
+script = ExtResource("chapter")
+title = "저울을 속인 쇳덩이"
+region = "구리 주조소"
+pages = Array[Resource]([SubResource("lead"), SubResource("mold"), SubResource("cool"), SubResource("ticket"), SubResource("replace"), SubResource("cart")])
+hypotheses = PackedStringArray("사라진 8kg 화물은 케이스째 용광로에 들어가 완전히 녹아 없어졌다.", "주조소는 어제부터 쉬고 있어 중앙역 수레는 이곳에 들른 적이 없다.", "빈 케이스만 녹여 납으로 8kg을 속이고 알맹이는 온실로 옮겨졌다.")
+supported = 2
+conclusion = "탐정@5|어제 불을 껐다는 말도, 화물이 같이 녹았다는 추측도 전부 틀렸어.\n부엉이|의회 검열국 회수원이 중앙역 수레로 와서 빈 껍데기만 방금 녹였네.\n탐정@2|감사를 넘기려고 저울에 8kg 납덩이를 올려 장부 무게만 속인 거야.\n탐정@9|진짜 8kg 알맹이는 쇳내 핑계로 챙겨 유리 온실로 빠져나갔어."
+restored = "열전도와 비중"

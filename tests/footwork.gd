@@ -41,7 +41,7 @@ func contact() -> void:
     if hero.clip.animation in [&"roll", &"land"]:
         check(hero.clip.frame == 0, "Late landing sound")
     else:
-        check(hero.clip.frame in ([2, 8] if running else [0, 6]), "Footstep outside contact frame")
+        check(hero.clip.frame in ([2, 8] if running else [0, 12]), "Footstep outside contact frame")
     contacts.append(hero.position.x)
 
 
@@ -63,7 +63,7 @@ func cadence(side: StringName, running: bool) -> void:
         check(is_equal_approx(hero.clip.scale.x, hero.clip.scale.y), "Stretched sprite")
     var step: float = hero.art.run_step if running else hero.art.walk_step
     var tick: float = absf(hero.velocity.x) / Engine.physics_ticks_per_second
-    check(poses.size() == 12, "Missing gait pose")
+    check(poses.size() == (12 if running else 24), "Missing gait pose " + str(poses.size()))
     check(contacts.size() >= 5, "Missing contacts")
     for i in range(1, contacts.size()):
         var advance := absf(contacts[i] - contacts[0])

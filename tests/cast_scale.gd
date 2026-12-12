@@ -8,7 +8,7 @@ const STREETS := ["post", "station", "foundry", "garden", "press", "canal", "tow
 # SpriteFrames에서 원화를 교체하거나 순서를 바꿨을 때 함께 갱신한다.
 const HEAD_SPANS := {
     &"idle": [259, 259, 258, 258, 258, 259, 259, 259, 258, 259],
-    &"walk": [191, 191, 192, 192, 192, 191, 190, 190, 191, 191, 190, 191],
+    &"walk": [191.0, 191.2, 191.2, 190.7, 190.7, 189.6, 189.8, 189.8, 189.8, 189.8, 189.8, 190.0, 190.2, 191.2, 190.2, 191.2, 191.0, 191.4, 191.0, 191.0, 190.0, 190.2, 190.2, 190.2],
     &"run": [205, 202, 204, 204, 205, 204, 205, 206, 207, 208, 202, 202],
     &"up": [231],
     &"down": [244],
@@ -125,6 +125,8 @@ func run() -> void:
     actor.configure(model)
     var clips := actor.get_node("Art")
     var frames := {}
+    var walk_heights: Array[float] = []
+    var walk_heads: Array[float] = []
     for pose: AnimatedSprite2D in clips.get_children():
         var bank := pose.sprite_frames
         for action in bank.get_animation_names():
@@ -148,7 +150,13 @@ func run() -> void:
                     check(gap < -13.0 and gap > -15.0, "folded knees at apex " + str(gap))
                 else:
                     check(absf(gap) < 0.5,"ground contact " + action + str(gap))
-                if action in [&"idle",&"walk",&"turn",&"walk_turn"]:
+                if action == &"walk":
+                    walk_heights.append(pixels)
+                    walk_heads.append(head)
+                    check(tex.region.size == Vector2(576, 576) and tex.margin.position == Vector2(158, 188), "walk pivot")
+                    check(is_equal_approx(pose.scale.y, 0.3575), "variable walk scale")
+                    check(167 < pixels and pixels < 176, "walk height " + str(pixels))
+                if action in [&"idle",&"turn",&"walk_turn"] or (action == &"walk" and index in [0,12]):
                     check(absf(pixels-169) < 2,"standing size " + action)
                 if action == &"pivot" or (action == &"run" and index not in [0,6]):
                     check(absf(pixels-166) <= 4,"running size " + action + str(pixels))
@@ -160,7 +168,10 @@ func run() -> void:
                 if action in [&"land", &"roll"]:
                     check(160 < pixels and pixels < 175, "landing height " + action + str(pixels))
                 frames[tex] = true
-    check(frames.size()==68,"missing hero frames")
+    check(frames.size()==80,"missing hero frames")
+    check(walk_heads.size() == 24 and walk_heads.max() - walk_heads.min() < 0.9, "walk head size")
+    for i in walk_heights.size():
+        check(absf(walk_heights[i] - walk_heights[i-1]) < 3.0, "walk seam or height pop at " + str(i))
     # A mirrored transform in Godot may have a negative Y scale. A landing tween
     # that writes scale.y can flip the entire body through zero.
     for direction in [actor.left_action, actor.right_action]:
@@ -175,5 +186,5 @@ func run() -> void:
             check(is_equal_approx(art.x.length(),1) and art.y.is_equal_approx(Vector2.DOWN),"landing distortion")
             check(signf(art.x.x) == actor.facing,"landing flipped")
         check(actor.is_on_floor() and absf(actor.position.y) < 1, "never landed")
-    print("Actor scale: 68 detective frames, both landings, 7 districts, square, owl, echo, %d failures" % failures)
+    print("Actor scale: 80 detective frames, both landings, 7 districts, square, owl, echo, %d failures" % failures)
     quit(1 if failures else 0)

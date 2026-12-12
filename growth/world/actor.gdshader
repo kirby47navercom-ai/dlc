@@ -15,6 +15,7 @@ varying vec4 tint;
 
 void vertex() {
     size_px = length(MODEL_MATRIX[0].xy);
+    ink_step = pad_ink(VERTEX, UV, VERTEX_ID % 4, TEXTURE_PIXEL_SIZE, size_px);
     local = VERTEX * size_px;
     tint = COLOR;
 }
@@ -49,6 +50,5 @@ void fragment() {
             tex.rgb += (1.0-smoothstep(.0,.058,abs(flash-.5))) * vec3(1.,.88,.56) * (owl ? .68 : .22);
         }
     }
-    tex.a = smoothstep(.34,.59,tex.a);
-    COLOR = tex*tint;
+    #include "res://art/field_edge.gdshaderinc"
 }

@@ -312,6 +312,7 @@ func _replay() -> void:
     _echo_start = hero.position - Vector2(260, 0)
     _echo_end = _echo_start + Vector2(670, 0)
     $Echo.flip_h = true
+    $Echo.material = preload("res://art/cutout.tres") if zone == 4 else preload("res://art/field_ink.tres")
     if zone in [1, 2]:
         $Echo.texture = _courier_texture
         $Echo.offset = _courier_offset

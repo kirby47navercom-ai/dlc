@@ -112,7 +112,8 @@ func trace(direction: int, running: bool, start: String, count: int) -> Array[Ve
     if turning:
         check(turn == TURN_FRAMES and turn_ticks >= roundi(0.09 * hz) and turn_ticks <= ceili(0.12 * hz),
                 "%s turn %s over %d ticks" % [label, turn, turn_ticks])
-    check(poses.size() == 12, "%s saw %d of 12 poses" % [label, poses.size()])
+    var pose_count := 12 if running else 24
+    check(poses.size() == pose_count, "%s saw %d of %d poses" % [label, poses.size(), pose_count])
     check(result.size() == count and contacts >= 1 + floori((count - 2) * speed / hz / step), label + " incomplete")
     drive(0, false)
     hero.free()

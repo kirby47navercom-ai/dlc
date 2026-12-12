@@ -8,7 +8,7 @@ const PHASE_EPSILON := 0.0000001
 @export_group("발 디딤")
 @export_range(24, 140, 0.5, "suffix:px") var walk_step := 64.0
 @export_range(40, 180, 0.5, "suffix:px") var run_step := 96.0
-@export var walk_soles := PackedFloat32Array([27, 19, 2, -14, -17, -28, 30, 16, 1, -4, -18, -27])
+@export var walk_soles := PackedFloat32Array([27, 24, 23, 17, 14, 8, -1, -4, -10, -15, -20, -22, 27, 26, 23, 18, 15, 7, 1, -4, -9, -12, -20, -22])
 @export var run_soles := PackedFloat32Array([0, 40, 6, 2, -23, -49, 0, 37, -12, -12, -36, -51])
 @export var shift_soles := PackedFloat32Array([19, -16, -43, 34])
 @export var ease_soles := PackedFloat32Array([9, -20, 30, 9])
@@ -142,7 +142,11 @@ func _stride(dt: float, dx: float, running: bool, heading: float, landed: bool) 
             _phase = roundf(_phase)
         _phase = fposmod(_phase, 2.0)
     var marks := _run_marks if running else _walk_marks
-    var frame := (_frame_at(marks, _phase) + (2 if running else 0)) % marks.size()
+    # 강화 속도가 한 컷의 이동량을 넘겨도 접지 순간은 발소리와 같은 틱에 보여 준다.
+    # 다음 틱은 누적한 실제 거리를 그대로 사용한다.
+    var planted := changed or previous_foot != floori(_phase)
+    var sample_phase := floorf(_phase) if planted else _phase
+    var frame := (_frame_at(marks, sample_phase) + (2 if running else 0)) % marks.size()
     var shifting := _moving and _fast != running
     _fast = running
     var changing := false
@@ -155,7 +159,7 @@ func _stride(dt: float, dx: float, running: bool, heading: float, landed: bool) 
         _actor._play(gait, &"run" if running else &"walk")
         gait.pause()
         gait.frame = frame
-    if changed or previous_foot != floori(_phase):
+    if planted:
         var sole := _sole(frame, running)
         if landed:
             sole = landing_soles.y

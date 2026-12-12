@@ -66,6 +66,9 @@ func _start() -> void:
 
 func _set_mode(next: Mode) -> void:
     mode = next
+    if mode != Mode.TALK:
+        $Growth/Visuals/Discovery.cancel()
+    $Growth/Visuals.dialogue(mode == Mode.TALK,$PixelLayer/Resolution.material)
     _idle = 0
     _holding = 0
     hero.can_move = mode == Mode.FIELD
@@ -315,8 +318,9 @@ func _save() -> void:
 
 func _censor() -> void:
     _set_mode(Mode.BUSY)
-    hud.stamp_in()
-    await get_tree().create_timer(0.2).timeout
+    var impact: float = hud.stamp_in()
+    await get_tree().create_timer(impact).timeout
+    hud.stamp_hit()
     audio.get_node("Hit").play()
     book.stage = Stage.CENSORED
     growth.show()
@@ -336,8 +340,8 @@ func _gain(clue: int, line: String) -> void:
         line += "\n" + text.first_desk
     _save()
     world.apply_stage(true)
-    world.collect_stamp()
     growth.refresh()
+    world.collect_stamp(clue)
     _say(line, "" if growth.near_offer() else _hint())
     hud.hint(book.growth.bonus_notice(old[0],old[1],old[2]),2.3)
 

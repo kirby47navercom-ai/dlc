@@ -1,0 +1,67 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://city/story/duet.gd" id="cue"]
+[ext_resource type="Script" path="res://city/story/perch.gd" id="perch"]
+
+[node name="Duet" type="Node2D"]
+script = ExtResource("cue")
+
+[node name="Repair" type="Node2D" parent="."]
+
+[node name="Line1" type="Marker2D" parent="Repair"]
+position = Vector2(-108, -162)
+gizmo_extents = 10.0
+script = ExtResource("perch")
+line = 1
+seconds = 0.65
+
+[node name="Line2" type="Marker2D" parent="Repair"]
+position = Vector2(-152, -184)
+gizmo_extents = 10.0
+script = ExtResource("perch")
+line = 2
+seconds = 0.4
+
+[node name="Line4" type="Marker2D" parent="Repair"]
+position = Vector2(-178, -194)
+gizmo_extents = 10.0
+script = ExtResource("perch")
+line = 4
+seconds = 0.48
+
+[node name="Line6" type="Marker2D" parent="Repair"]
+position = Vector2(-156, -224)
+gizmo_extents = 10.0
+script = ExtResource("perch")
+line = 6
+seconds = 0.65
+
+[node name="Line8" type="Marker2D" parent="Repair"]
+position = Vector2(-106, -152)
+gizmo_extents = 10.0
+script = ExtResource("perch")
+line = 8
+seconds = 0.6
+
+[node name="Bench" type="Node2D" parent="."]
+
+[node name="Line1" type="Marker2D" parent="Bench"]
+position = Vector2(-114, -162)
+gizmo_extents = 10.0
+script = ExtResource("perch")
+line = 1
+seconds = 0.55
+
+[node name="Line3" type="Marker2D" parent="Bench"]
+position = Vector2(-104, -146)
+gizmo_extents = 10.0
+script = ExtResource("perch")
+line = 3
+seconds = 0.45
+
+[node name="Line4" type="Marker2D" parent="Bench"]
+position = Vector2(-108, -164)
+gizmo_extents = 10.0
+script = ExtResource("perch")
+line = 4
+seconds = 0.95

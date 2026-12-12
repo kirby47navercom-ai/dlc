@@ -13,6 +13,7 @@ enum Mode {FIELD, TALK, ASK, REPAIR, MACHINE, BOOK, CREDITS, BUSY, WORKSHOP}
 @export_range(0.08, 0.3, 0.01, "suffix:s") var speech_time := 0.12
 @export_range(0, 3, 0.05, "suffix:px") var speech_lift := 2.65
 @onready var hero := $Detective
+@onready var duet := $Detective/Duet
 @onready var record := $Record
 @onready var story := $Story
 @onready var hud := $HUD
@@ -153,7 +154,12 @@ func mark(id: String) -> bool:
 
 
 func _mode(next: Mode) -> void:
+    duet.stop()
+    if next != Mode.FIELD:
+        $Growth/Guide.cancel()
+    $Growth/Visuals/Discovery.cancel()
     mode = next
+    $Growth/Visuals.dialogue(mode == Mode.TALK,$PixelLayer/Resolution.material)
     # 광장 엔딩 때만 주민을 가리는 수거·배달 표시를 가린다. 해금과 수거 기록은 유지한다.
     var gathering: bool = next == Mode.TALK and zone == 1 and record.has("6:won") and not record.has("square")
     $Growth/Rifts.modulate.a = 0.0 if gathering else 1.0
@@ -243,6 +249,10 @@ func _visuals() -> void:
         _light = Color(0.09,0.48,0.60,0.28)
     if not _shine or not _shine.is_running():
         $Effects/Light.color = _light
+
+
+func entry_lit() -> bool:
+    return _shine != null and _shine.is_running()
 
 
 func _shine_in(tint := Color(1,0.85,0.44,0.6), duration := 0.53) -> void:
@@ -387,7 +397,7 @@ func _process(delta: float) -> void:
     var limits := Vector2(street.get_node("Street/West").position.x + 40,
             street.get_node("Street/East").position.x - 40)
     var expressive: bool = state.owl_moving()
-    owl.follow(delta, hero, owl_distance, limits, expressive, hud.talk, resting)
+    owl.follow(delta, hero, duet.distance(owl_distance, delta), limits, expressive, hud.talk, resting)
     if $Cable.visible:
         var end: Vector2 = hero.position + Vector2(0,-103)
         var start: Vector2 = $Cable.get_point_position(0)

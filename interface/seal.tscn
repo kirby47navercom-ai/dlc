@@ -4,7 +4,22 @@
 [ext_resource type="Texture2D" path="res://interface/keepsake/seal.svg" id="die"]
 
 
+[ext_resource type="Script" path="res://interface/seal.gd" id="strike"]
+[ext_resource type="Shader" path="res://growth/world/ink_ring.gdshader" id="print"]
+
+[sub_resource type="ShaderMaterial" id="ring"]
+resource_local_to_scene = true
+shader = ExtResource("print")
+shader_parameter/ink = Color(0.38,0.1,0.04,0.95)
+shader_parameter/leaf = Color(0.97,0.6,0.29,0.94)
+shader_parameter/broken = 0.4
+
+[sub_resource type="Gradient" id="pigment"]
+offsets = PackedFloat32Array(0,0.4,1)
+colors = PackedColorArray(0.84,0.29,0.10,1,0.91,0.45,0.25,0.92,0.48,0.14,0.12,0)
+
 [node name="Seal" type="TextureRect"]
+script = ExtResource("strike")
 offset_right = 402.0
 offset_bottom = 188.0
 pivot_offset = Vector2(201,94)
@@ -24,3 +39,65 @@ theme_override_font_sizes/font_size = 99
 text = "검 열"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Bleed" type="ColorRect" parent="."]
+visible = false
+show_behind_parent = true
+material = SubResource("ring")
+offset_left = -156.0
+offset_top = -72.0
+offset_right = 558.0
+offset_bottom = 260.0
+mouse_filter = 2
+
+[node name="Left" type="CPUParticles2D" parent="."]
+visible = false
+show_behind_parent = true
+position = Vector2(11,94)
+emitting = false
+amount = 22
+lifetime = 0.46
+one_shot = true
+explosiveness = 0.94
+randomness = 0.19
+local_coords = true
+emission_shape = 3
+emission_rect_extents = Vector2(7,76)
+direction = Vector2(-1,-0.21)
+spread = 52.0
+gravity = Vector2(0,373)
+initial_velocity_min = 124.0
+initial_velocity_max = 361.0
+angular_velocity_min = -470.0
+angular_velocity_max = 470.0
+angle_min = -160.0
+angle_max = 150.0
+scale_amount_min = 2.5
+scale_amount_max = 8.5
+color_ramp = SubResource("pigment")
+
+[node name="Right" type="CPUParticles2D" parent="."]
+visible = false
+show_behind_parent = true
+position = Vector2(391,94)
+emitting = false
+amount = 22
+lifetime = 0.46
+one_shot = true
+explosiveness = 0.94
+randomness = 0.19
+local_coords = true
+emission_shape = 3
+emission_rect_extents = Vector2(7,76)
+direction = Vector2(1,-0.21)
+spread = 52.0
+gravity = Vector2(0,373)
+initial_velocity_min = 124.0
+initial_velocity_max = 361.0
+angular_velocity_min = -470.0
+angular_velocity_max = 470.0
+angle_min = -160.0
+angle_max = 150.0
+scale_amount_min = 2.5
+scale_amount_max = 8.5
+color_ramp = SubResource("pigment")

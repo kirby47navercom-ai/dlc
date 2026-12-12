@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://growth/world/discovery.gd" id="script"]
+[ext_resource type="Shader" path="res://growth/world/ink_ring.gdshader" id="ink"]
+[ext_resource type="Texture2D" path="res://art/slices/stamp.tres" id="post"]
+[ext_resource type="Material" path="res://art/cutout.tres" id="trim"]
+
+[sub_resource type="ShaderMaterial" id="mark"]
+resource_local_to_scene = true
+shader = ExtResource("ink")
+shader_parameter/ink = Color(0.12,0.24,0.3,0.94)
+shader_parameter/leaf = Color(1,0.84,0.47,1)
+shader_parameter/broken = 0.20
+
+[node name="Discovery" type="Node2D"]
+position = Vector2(1186,667)
+script = ExtResource("script")
+
+[node name="Ink" type="ColorRect" parent="."]
+material = SubResource("mark")
+offset_left = -112.0
+offset_top = -91.0
+offset_right = 112.0
+offset_bottom = 91.0
+mouse_filter = 2
+
+[node name="Stamp" type="Sprite2D" parent="."]
+material = ExtResource("trim")
+texture = ExtResource("post")
+rotation = -0.15
+scale = Vector2(0.125,0.125)
+
+[node name="Rise" type="Marker2D" parent="."]
+position = Vector2(42,-137)

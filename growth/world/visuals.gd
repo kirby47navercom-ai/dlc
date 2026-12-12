@@ -6,6 +6,10 @@ extends Node2D
 @export var cloth: ShaderMaterial
 @export var rail_speed := 176.0
 @export var rail_interval := 24.0
+@export_group("대화 중의 거리")
+@export_range(0.05,0.55,0.01,"suffix:s") var settle_seconds := 0.21
+@export_range(0,1,0.05) var reflection_ratio := 0.6
+@export_range(0.2,1,0.05) var walking_ratio := 0.5
 @export_group("행인")
 @export_range(0, 320, 1, "or_greater", "suffix:px/s") var pass_speed := 96.0
 @export_range(60, 240) var dialogue_space := 148.0
@@ -38,6 +42,9 @@ extends Node2D
 ])
 
 var _game
+var _focusing: Tween
+var _conversation := 0.0
+var _talking := false
 var _state
 var _world: Node2D
 var _sky: Sprite2D
@@ -71,7 +78,26 @@ func _ready() -> void:
         _dust[plume] = plume.amount
 
 
+func dialogue(active: bool, display: ShaderMaterial) -> void:
+    if active == _talking:
+        return
+    _talking = active
+    if _focusing:
+        _focusing.kill()
+    _focusing = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+    _focusing.tween_method(_exposure.bind(display),_conversation,float(active),settle_seconds)
+
+
+func _exposure(amount: float, display: ShaderMaterial) -> void:
+    _conversation = amount
+    var glint := lerpf(1.0,reflection_ratio,amount)
+    display.set_shader_parameter("glint",glint)
+    vista.set_shader_parameter("glint",glint)
+    _grade.set_shader_parameter("glint",glint)
+
+
 func bind(game: Node, state, zone: int) -> void:
+    $Discovery.cancel()
     if is_instance_valid(_hero) and _hero.is_connected("dashed", $Patch.steam):
         _hero.disconnect("dashed", $Patch.steam)
     if not state:
@@ -265,6 +291,11 @@ func _plume(node: CPUParticles2D, enabled: bool) -> void:
     node.emitting = enabled
 
 
+func discovery(at: Node2D) -> void:
+    if _state and _state.rank() >= 2 and is_instance_valid(at):
+        $Discovery.find_at(at.global_position, _hero, _state.has("GFX_01"))
+
+
 func reward() -> void:
     $Patch.reward()
 
@@ -288,6 +319,7 @@ func patch(id := "") -> void:
 
 
 func _hide_effects() -> void:
+    $Discovery.cancel()
     if is_instance_valid(_sky) and _sky.material == vista:
         _sky.material = null
     for sprite in _original_ink:
@@ -387,7 +419,8 @@ func _town(delta: float) -> void:
         var route := _width + 240.0
         var period := route * 2.0 / _strength
         var show_contacts: bool = _state.has("GFX_03")
-        _distance = fmod(_distance + delta * pass_speed, period)
+        var pace := pass_speed * lerpf(1.0,walking_ratio,_conversation)
+        _distance = fmod(_distance + delta * pace, period)
         for person in $Crowd.get_children():
             var i: int = person.get_index()
             var travelled := fmod(_distance + (i + (.41 if i % 2 == 0 else .01)) * period / $Crowd.get_child_count(), period)

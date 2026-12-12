@@ -312,8 +312,10 @@ func _input(event: InputEvent) -> void:
 
 
 func clear() -> void:
+    stamp.reset()
     $ExpressionCue.stop()
     _second_pose = 0
+    $Screen/Shade.modulate.a = 1.0
     motion.stop()
     for effect in [_sweep, _unfold, _pick, _chapter_motion, _timer]:
         if effect:
@@ -531,11 +533,14 @@ func select(index: int, text: String, anchor: Vector2) -> void:
             slot.scale = zoom
 
 
-func stamp_in() -> void:
+func stamp_in() -> float:
     clear()
     $Screen/Shade.show()
-    stamp.show()
-    stamp.scale = Vector2.ONE * 3.0
+    return stamp.drop()
+
+
+func stamp_hit() -> void:
+    stamp.impact()
     _unfold = create_tween()
-    _unfold.tween_property(stamp, "scale", Vector2.ONE * 0.9, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-    _unfold.tween_property(stamp, "scale", Vector2.ONE, 0.09)
+    _unfold.tween_property($Screen/Shade,"modulate:a",0.0,0.34).from(1.0).set_delay(0.33)
+    _unfold.tween_callback($Screen/Shade.hide)

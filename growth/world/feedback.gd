@@ -1,7 +1,7 @@
 extends CanvasLayer
 ## 공방 패치는 필드만 다시 인쇄한다. 조작, 대화, 게임 속도는 이 레이어와 무관하다.
 enum Tier { WINDUP, BLOOM, WIPE }
-@export_range(.25, 1.2, .01) var scan_seconds := .6
+@export_range(.25, 1.2, .01) var scan_seconds := .45
 @export_range(.1, .6, .01) var flight_seconds := .30
 @export var pitch := Vector3(1.0, 1.12, 1.25)
 @export var warning_seconds := 10.0
@@ -82,8 +82,11 @@ func _flash(tier: Tier, old_rate := 0) -> void:
     var material: ShaderMaterial = $Scan.material
     material.set_shader_parameter("tier", tier)
     material.set_shader_parameter("phase", 0.0)
+    var screen := get_viewport().get_visible_rect().size
     var focus := _owl.get_global_transform_with_canvas().origin
-    material.set_shader_parameter("focus", focus / get_viewport().get_visible_rect().size)
+    material.set_shader_parameter("focus",focus / screen)
+    material.set_shader_parameter("painted",_state.has("GFX_01"))
+    _guard_faces()
     if tier == Tier.WIPE:
         var grade := maxi(0, _state.count_branch("GFX") - int(old_rate == 0))
         var block: float = _state.CATALOG.pixels[grade] if old_rate == 0 else _state.pixels()
@@ -100,16 +103,28 @@ func _flash(tier: Tier, old_rate := 0) -> void:
     $Scan.show()
     _scan = create_tween()
     # Wind a spring for a beat before releasing the wave. Only this animation holds.
-    var hold := 0.0 if tier == Tier.WIPE else (.14 if tier == Tier.BLOOM else .08)
+    # The paper desk withdraws first. Its edge must not hide the first ink mark.
+    var hold := 0.10 if tier == Tier.WIPE else (.085 if tier == Tier.BLOOM else .06)
     if hold:
         _scan.tween_interval(hold)
-    var duration := scan_seconds - hold
+    var duration := scan_seconds
     _scan.tween_property(material, "shader_parameter/phase", 1.0, duration)
     if $Impression.visible:
         var spring := _scan.parallel().tween_property($Impression, "scale", Vector2.ONE * 1.54, duration)
         spring.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
         _scan.parallel().tween_property($Impression, "modulate:a", 0., duration * .7)
     _scan.tween_callback(_finish_scan)
+
+
+func _guard_faces() -> void:
+    var head: Vector2 = _game.hero.get_global_transform_with_canvas().origin - Vector2(0,136)
+    $Scan.material.set_shader_parameter("detective",head / get_viewport().get_visible_rect().size)
+
+
+func skip_print() -> void:
+    if _scan:
+        _scan.kill()
+    _finish_scan()
 
 
 func _finish_scan() -> void:
@@ -147,6 +162,8 @@ func chain_tick(catch_left: float) -> void:
 
 
 func follow() -> void:
+    if $Scan.visible:
+        _guard_faces()
     var field: bool = _game.mode == _game.Mode.FIELD and _owl.is_visible_in_tree()
     var chain: int = _state.current_chain() if field else 0
     $Catch.visible = field and _catch > 0.

@@ -33,7 +33,7 @@ func _ready() -> void:
     else:
         travel(record.zone)
         if record.level == 7 and state.runs.get("epilogue_pending",false):
-            _say(story.repair, _roll)
+            _say(story.repair, _roll, duet.get_node("Repair"))
     hud.save_status(record)
 
 
@@ -105,7 +105,9 @@ func _input(event: InputEvent) -> void:
         Mode.TALK:
             if ok:
                 music.cue(&"select")
-                if not hud.advance():
+                if hud.advance():
+                    duet.advance()
+                else:
                     var done := _after
                     _after = Callable()
                     if done.is_valid():
@@ -192,9 +194,11 @@ func _leave_book(destination: int) -> void:
         _field()
 
 
-func _say(lines: String, next := Callable()) -> void:
+func _say(lines: String, next := Callable(), track: Node2D = null) -> void:
     _mode(Mode.TALK)
     _after = next
+    if track and state.has("SYS_OWL") and state.motion_stage() == 4 and state.owl_moving():
+        duet.start(track, owl_distance)
     hud.say(lines, hero.position.y < 575)
 
 
@@ -266,7 +270,10 @@ func _interact() -> void:
         "chest":
             hud.hint("X   검열 역전" if state.has("SYS_REVERT") else _need("SYS_REVERT"))
         "Seat":
-            _say(story.bench if record.level == 7 else chapter.intro)
+            if record.level == 7:
+                _say(story.bench, Callable(), duet.get_node("Bench"))
+            else:
+                _say(chapter.intro)
         "Sky":
             _say(chapter.after if has("won") else chapter.echo)
         _:
@@ -285,6 +292,8 @@ func _reward(id: String, lines: String) -> void:
     else:
         _say(lines)
     if first:
+        if id in ["a","b"]:
+            $Growth/Visuals.discovery(points.get_node(id + "/Icon"))
         music.cue(&"success")
         hud.hint(state.bonus_notice(before[0],before[1],before[2]),2.7)
 
@@ -296,6 +305,9 @@ func _rare(id: String, lines: String) -> void:
     record.save_game()
     apply_growth()
     growth.refresh()
+    var spot := points.get_node_or_null(NodePath(id))
+    var origin := spot.get_node_or_null("Icon") if spot else null
+    $Growth/Visuals.discovery(origin if origin else (spot if spot else hero))
     music.cue(&"secret")
     if _full:
         lines += "\n" + complete_lines
@@ -418,7 +430,7 @@ func save_now() -> void:
 
 func close_growth(previous: int) -> void:
     if previous < 7 and record.level == 7:
-        _say(story.repair, _roll)
+        _say(story.repair, _roll, duet.get_node("Repair"))
     else:
         _field(goal())
 

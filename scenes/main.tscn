@@ -32,7 +32,6 @@
 [ext_resource type="Texture2D" path="res://art/slices/capsule.tres" id="capsule"]
 [ext_resource type="Texture2D" path="res://art/slices/crate.tres" id="crate"]
 [ext_resource type="Texture2D" path="res://art/slices/drain.tres" id="drain"]
-[ext_resource type="Texture2D" path="res://art/slices/stamp.tres" id="stamp"]
 [ext_resource type="Texture2D" path="res://art/slices/strap.tres" id="strap"]
 [ext_resource type="Texture2D" path="res://art/slices/plate.tres" id="plate"]
 [ext_resource type="Texture2D" path="res://art/slices/print.tres" id="print"]
@@ -371,14 +370,6 @@ scale = Vector2(0.244, 0.244)
 material = ExtResource("Cut")
 texture = ExtResource("key")
 visible = false
-
-[node name="Reward" type="Sprite2D" parent="World/Pickups"]
-position = Vector2(1112, 691)
-scale = Vector2(0.151, 0.151)
-material = ExtResource("Cut")
-texture = ExtResource("stamp")
-visible = false
-z_index = 3
 
 [node name="Detective" parent="World" instance=ExtResource("Actor")]
 position = Vector2(811, 772)

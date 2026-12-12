@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" path="res://city/streets/tower.tscn" id="street6"]
 [ext_resource type="Script" path="res://city/campaign.gd" id="logic"]
 [ext_resource type="Script" path="res://city/record.gd" id="save"]
+[ext_resource type="PackedScene" path="res://city/story/Duet.tscn" id="Duet"]
 [ext_resource type="PackedScene" path="res://city/story/Story.tscn" id="Story"]
 [ext_resource type="PackedScene" path="res://actors/detective.tscn" id="Detective"]
 [ext_resource type="PackedScene" path="res://actors/companion.tscn" id="companion"]
@@ -48,7 +49,7 @@ script = ExtResource("logic")
 ask_question = "남은 이야기를 조금 더 여쭤봐도 될까요?"
 station_question = "배달부가 가리키던 곳이 어디였나요?"
 repeat_question = "조금 전 하신 말씀을 한 번 더 들려주시겠어요?"
-complete_lines = "부엉이|구석구석 빠짐없이 찾아냈네. 내 황금 렌즈도 제법 눈부시지.\n탐정|작은 흔적도 놓치지 않는 게 내 일이야. 이제 도시가 온전해졌어."
+complete_lines = "부엉이|구석구석 빠짐없이 찾아냈네. 내 황금 렌즈도 제법 눈부시지.\n탐정@1|작은 흔적도 놓치지 않는 게 내 일이야. 이제 도시도 제 모습을 찾았네."
 districts = Array[PackedScene]([ExtResource("street0"), ExtResource("street1"), ExtResource("street2"), ExtResource("street3"), ExtResource("street4"), ExtResource("street5"), ExtResource("street6")])
 
 [node name="Record" type="Node" parent="." ]
@@ -61,6 +62,8 @@ script = ExtResource("save")
 [node name="Detective" parent="." instance=ExtResource("Detective")]
 position = Vector2(570, 772)
 z_index = 4
+
+[node name="Duet" parent="Detective" instance=ExtResource("Duet")]
 
 [node name="Follow" type="Camera2D" parent="Detective" ]
 position = Vector2(0, -322)

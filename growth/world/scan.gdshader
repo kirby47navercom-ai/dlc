@@ -2,6 +2,8 @@ shader_type canvas_item;
 render_mode unshaded;
 
 // Read the field after its display filter and before the dialogue and workshop.
+#include "res://scenes/effects/ink_palette.gdshaderinc"
+
 uniform sampler2D paper : hint_screen_texture, repeat_disable, filter_nearest;
 uniform float phase : hint_range(0., 1.) = 0.0;
 uniform int tier : hint_range(0, 2) = 0;
@@ -11,17 +13,24 @@ uniform int previous_grade = 7;
 uniform float previous_rate = 0.0;
 uniform vec4 brass : source_color = vec4(1., .74, .34, 1.);
 
-float flecks(vec2 uv, float edge) {
-    vec2 grid = uv * vec2(23., 13.);
-    vec2 cell = floor(grid);
-    vec2 noise = fract(sin(vec2(dot(cell, vec2(7.2,71.)), dot(cell.yx, vec2(31.3,5.35)))) * 2861.4);
-    vec2 p = abs(fract(grid) - .14 - noise * .72);
-    return (1.0 - smoothstep(.0, .012, p.x*p.y + p.x*p.x*.09 + p.y*p.y*.06)) *
-           (1.0 - smoothstep(.0, .11, abs(edge - .05 + noise.x*.12)));
+uniform vec4 pen : source_color = vec4(.14,.24,.28,1.0);
+uniform vec2 detective = vec2(.5,.6);
+uniform float pulp : hint_range(0.0,2.0) = 1.;
+uniform bool painted = true;
+
+// Keep the grain fixed to the sheet while a wet edge advances across it.
+float hash_at(vec2 p) {
+    vec3 a = fract(p.xyx * vec3(.1031,.1030,.0973));
+    a += dot(a,a.yzx + 33.33);
+    return fract((a.x+a.y) * a.z);
 }
 
-float rim(float edge) {
-    return .87 * exp(-abs(edge)*490.) + .25 * exp(-abs(edge)*49.);
+float tooth(vec2 p) {
+    vec2 i = floor(p);
+    vec2 w = smoothstep(vec2(0.),vec2(1.),fract(p));
+    vec2 step_x = vec2(1.,0.);
+    return mix(mix(hash_at(i),hash_at(i+step_x),w.x),
+               mix(hash_at(i+step_x.yx),hash_at(i+1.),w.x),w.y) - .5;
 }
 
 // Simulate the outgoing palette and sampling grid on the live scene only.
@@ -29,45 +38,67 @@ float rim(float edge) {
 vec3 old_print(vec2 uv, vec2 pixel) {
     vec2 cell = pixel * previous_block;
     vec3 ink = textureLod(paper, (floor(uv/cell) + .5) * cell, 0.).rgb;
-    if (previous_grade == 0) {
-        float y = dot(ink, vec3(.27, .63, .1));
-        ink = vec3(y < .28 ? .14 : floor(y * 10. + .5) / 10.);
-    } else if (previous_grade < 3) {
-        float steps = previous_grade == 1 ? 4. : 12.;
-        ink = floor(ink * steps + .5) / steps;
-    }
-    return ink;
+    return print_palette(ink,previous_grade);
 }
 
 void fragment() {
-    float life = sin(phase * PI);
-    float bands = smoothstep(.75, .95, fract(FRAGCOORD.y / 5.));
-    float edge;
-    float light;
+    vec2 px = SCREEN_PIXEL_SIZE;
+    vec2 pos = SCREEN_UV;
+    vec2 grain_at = pos / px;
+    vec2 metric = vec2(px.y / px.x, 1.0);
+    vec2 centre = clamp(focus,vec2(0.),vec2(1.));
+    vec2 span = (pos-centre)*metric;
+    float farthest = length(max(centre,1.0-centre)*metric);
+    float life = smoothstep(.0,.14,phase) * (1. - smoothstep(.72,1.,phase));
+    float distance = length(span);
+    float limit = tier == 2 ? farthest + .14 : (tier == 1 ? .96 : .49);
+    float front = mix(-.08,limit,1. - pow(1. - phase,1.48));
+    float edge = distance - front;
+    float opacity = 0.;
+    vec3 ink = vec3(0.);
     if (tier == 2) {
-        edge = UV.x - (phase * 1.08 - .04);
-        float outgoing = smoothstep(-.001, .001, edge);
-        vec3 ink = old_print(SCREEN_UV, SCREEN_PIXEL_SIZE);
+        // Reconstruct the previous block size from the current playfield, never the workshop.
+        ink = old_print(pos,px);
         if (previous_rate > 0.) {
-            // Step just the faint shutter shadow at the old frame rate.
-            float exposure = floor(phase * previous_rate * .6) / (previous_rate * .6);
-            float stripe = fract(UV.y - exposure);
-            ink *= 1. - .075 * bands - .055 * exp(-stripe * 10.);
+            // Before a frame-rate upgrade, expose the page one impression at a time.
+            float step_count = clamp(previous_rate * .45,3.,16.);
+            float shutter = fract(phase * step_count);
+            ink *= 1.0 - .086 * (1.-shutter) * life;
         }
-        light = (rim(edge * 1.5) + flecks(UV, edge) * .82) * life;
-        COLOR = vec4(mix(ink, brass.rgb + .19, clamp(light, 0., 1.)), max(outgoing, light));
-    } else {
-        if (tier == 1) {
-            vec2 offset = (UV - focus) / SCREEN_PIXEL_SIZE;
-            float radius = length(offset) * SCREEN_PIXEL_SIZE.y;
-            float t = 1. - pow(1. - phase, 2.);
-            edge = radius - (.06 + t * 1.1);
-            light = rim(edge) + .68 * rim(edge + .126);
-        } else {
-            edge = UV.y - (phase * 1.16 - .08);
-            light = rim(edge) + .06 * bands * exp(-abs(edge)*9.);
-        }
-        float sparkle = flecks(UV, edge);
-        COLOR = vec4(brass.rgb + .24 * sparkle + .12 * light, (.74 * light + .95 * sparkle) * life);
+        opacity = step(0.,edge);
     }
+    if (abs(edge) < .18) {
+        float grain = hash_at(floor(grain_at * .86));
+        float fibre = tooth(grain_at * vec2(.036,.063)) * .037 + tooth(grain_at * .011) * .074;
+        edge += pulp * (fibre + (grain-.5)*.006);
+        if (tier == 2) {
+            opacity = smoothstep(-.012,.01,edge);
+        }
+        float nib = 1. - smoothstep(.001,.006,abs(edge));
+        float trail = 1. - smoothstep(.008,.066,abs(edge+.012));
+        float fleck = smoothstep(.55,.92,grain);
+        float outline = 0.;
+        if (tier == 2 && abs(edge)<.064) {
+            vec3 source = textureLod(paper,pos,0.).rgb;
+            vec3 near_ink = textureLod(paper,pos+px*vec2(1.7,-1.7),0.).rgb;
+            outline = smoothstep(.07,.4,length(source - near_ink));
+        }
+        float dry = smoothstep(-.48,.24,tooth(grain_at*.023)+(grain-.35)*.6);
+        float accent = (nib * (.55+.41*dry) + trail * (.22*fleck+.32*outline));
+        if (tier == 1) {
+            accent += (.16+.32*dry)*(1.-smoothstep(.001,.005,abs(edge+.075)));
+        }
+        // Keep the detective's eyes and the owl's face clear of the fresh line.
+        float mask = smoothstep(.085,.148,length((pos-detective)*metric)) * smoothstep(.064,.108,distance);
+        float wet = clamp(accent * life * mask,0.,1.);
+        float leaf = smoothstep(-.006,.003,edge+grain*.004);
+        vec3 pigment = mix(pen.rgb,brass.rgb+.13,leaf);
+        if (!painted) {
+            pigment = vec3(mix(.13,.86,leaf));
+        }
+        float alpha = opacity + wet*(1.-opacity);
+        ink = mix(ink,pigment,wet/max(alpha,.0001));
+        opacity = alpha;
+    }
+    COLOR = vec4(ink,opacity);
 }

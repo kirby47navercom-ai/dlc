@@ -454,7 +454,7 @@ theme_override_font_sizes/bold_font_size = 25
 theme_override_constants/line_separation = 3
 bbcode_enabled = true
 scroll_active = false
-text = "모자만 남았네. 오른쪽 기송관의 저 캡슐부터 보자."
+text = "햇살은 참 좋은데, 배달부 모자만 공중에 둥둥 떠 있네."
 vertical_alignment = 1
 autowrap_mode = 3
 

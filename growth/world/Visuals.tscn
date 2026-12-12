@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://growth/world/Discovery.tscn" id="discovery"]
+
 [ext_resource type="Script" path="res://growth/world/visuals.gd" id="main"]
 [ext_resource type="Shader" path="res://growth/world/vista.gdshader" id="vista"]
 [ext_resource type="Shader" path="res://growth/world/actor.gdshader" id="actor"]
@@ -363,6 +365,8 @@ scale_amount_min = 0.6
 scale_amount_max = 1.65
 scale_amount_curve = SubResource("Expand")
 color_ramp = SubResource("Vapour")
+
+[node name="Discovery" parent="." instance=ExtResource("discovery")]
 
 [node name="Release" type="CPUParticles2D" parent="."]
 z_index = 7

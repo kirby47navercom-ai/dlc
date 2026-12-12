@@ -157,6 +157,7 @@ func _buy(id: String) -> void:
 
 
 func _close() -> void:
+    $Visuals/Patch.skip_print()
     game.close_growth(_before)
     _update()
 
@@ -539,9 +540,9 @@ func _deliver() -> void:
 
 var _elapsed := 0.0
 
-func _guide_to(target: Vector2) -> void:
+func _guide_to(target: Vector2, entering := false) -> void:
     if zone >= 0:
-        $Guide.fly(game.hero.position - Vector2(0,194),target)
+        $Guide.fly(game.hero.position - Vector2(0,208),target,entering)
 
 
 func _entrance_guide() -> void:
@@ -564,7 +565,7 @@ func _entrance_guide() -> void:
             best = distance
             dest = point
     if is_finite(best):
-        _guide_to(dest)
+        _guide_to(dest,game.entry_lit())
 
 
 func field_tick(delta: float) -> void:

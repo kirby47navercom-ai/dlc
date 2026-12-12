@@ -2,12 +2,19 @@ shader_type canvas_item;
 render_mode unshaded;
 
 uniform bool print = true;
+uniform float glint : hint_range(0.0,1.0) = 1.0;
 uniform bool glass = true;
 uniform bool archive = false;
 uniform bool clouds = true;
 uniform float scroll;
 uniform sampler2D mist : repeat_enable, filter_linear;
 uniform float reflection : hint_range(0.0, 1.0) = .43;
+
+// Spend only the remaining light in each channel, retaining the lines on bright glass.
+vec3 reflect_on(vec3 base, vec3 light) {
+    vec3 room = max(vec3(0.),1.-base);
+    return base + light * room / (room + light + .0001);
+}
 
 void fragment() {
     vec3 sky = texture(TEXTURE, UV).rgb;
@@ -27,15 +34,17 @@ void fragment() {
         if (archive) {
             vec2 wind = vec2(scroll*.00038+TIME*.029, .11);
             float silvery = texture(mist, screen*vec2(2.3,4.2) + wind).r;
-            sky += vec3(.15,.13,.115) * smoothstep(.56,.71,silvery) *
-                   (1.0-smoothstep(.18,.68,UV.y)) * smoothstep(.54,.85,luma);
+            vec3 rim = vec3(.15,.13,.115) * smoothstep(.56,.71,silvery) *
+                       (1.0-smoothstep(.18,.68,UV.y)) * smoothstep(.54,.85,luma);
+            sky = reflect_on(sky,rim * glint);
         }
     }
     if (glass) {
         float stripe = abs(fract(UV.x + .15 * UV.y - TIME * .041) - .48);
         float pane = smoothstep(.68,.93,luma) * smoothstep(.13,.32,UV.y);
-        sky += vec3(1.0,.87,.58) * reflection * pane *
+        vec3 band = vec3(1.0,.87,.58) * reflection * glint * pane *
             (1.0-smoothstep(.001,.022,stripe) + .36 * (1.-smoothstep(.015,.075,stripe)));
+        sky = reflect_on(sky,band);
     }
     COLOR = vec4(sky,1.);
 }

@@ -149,17 +149,14 @@ func _process(delta: float) -> void:
         $Glint.scale = Vector2.ONE * (0.49 + 0.15 * sin(_time * 6))
 
 
-func collect_stamp() -> void:
-    var stamp := $Pickups/Reward
-    stamp.position = hero.position + Vector2(63, -100)
-    stamp.show()
-    stamp.modulate.a = 1
-    var tween := create_tween()
-    tween.tween_property(stamp, "position", hero.position + Vector2(68, -345), 0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-    tween.tween_property(stamp, "position", hero.position + Vector2(0, -164), 0.2)
-    tween.parallel().tween_property(stamp, "modulate:a", 0.0, 0.22)
-    tween.tween_callback(stamp.hide)
+func collect_stamp(clue: int) -> void:
+    var origins := {
+        Clue.PLATE:$Spots/Crate/Wood, Clue.STRAP:$Spots/Hat/Strap,
+        Clue.INVOICE:$Spots/Awning/Invoice, Clue.TRACK:$Spots/Drain/Tracks,
+        Clue.READ:hero,
+    }
     if book.growth.rank() >= 2:
+        $"../Growth/Visuals".discovery(origins[clue])
         sound.get_node("Reward").play()
 
 

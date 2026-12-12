@@ -47,7 +47,7 @@ func _initialize() -> void:
         _expect(not record.can_repair(), "missing evidence")
         for event in ["a", "npc", "b"]:
             record.mark("%d:%s" % [district, event])
-        _expect(record.stamps() == 25 + 12 * district and record.xp() == 320 + 115 * district, "case rewards")
+        _expect(record.stamps() == 25 + 12 * district + 2 * mini(district,3) and record.xp() == 320 + 115 * district, "case rewards")
         _expect(not record.can_repair(), "story flags cannot replace proof")
         record.growth.research.inherit_until(district+1)
         if district == 6:

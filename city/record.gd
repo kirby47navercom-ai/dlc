@@ -51,7 +51,12 @@ func mark(tag: String) -> bool:
     elif tag.length() >= 3 and tag[1] == ":" and tag[0] in "123456":
         var key := tag.substr(2)
         if key in REWARDS:
-            growth.earn(REWARDS[key],10*REWARDS[key],key in ["a","b"])
+            var clue := key in ["a","b"]
+            # 초반 구역의 두 단서를 모두 실어 보내면 첫 왕복분을 한 번만 돌려준다.
+            # 걸어온 거리와 전차 탑승 여부에 관계없이 두 번째 단서에 합산한다.
+            var pair := clue and tag[0] in "123" and growth.research.proved("tube") \
+                    and has(tag[0]+":a") and has(tag[0]+":b")
+            growth.earn(REWARDS[key]+(2 if pair else 0),10*REWARDS[key],clue)
             if key == "won":
                 growth.badge(Growth.STORY_BADGES[int(tag[0])])
     return true

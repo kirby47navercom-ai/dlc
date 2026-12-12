@@ -4,6 +4,7 @@
         'tests/walkers'
         'tests/portraits'
         'tests/campaign_continuity'
+        'tests/campaign_tram'
         'tests/growth_routes'
         'tests/growth_loop'
         'tests/growth_economy'

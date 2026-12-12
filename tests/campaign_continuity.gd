@@ -7,6 +7,8 @@ var city
 var phase := "post office"
 var pilot := preload("res://tests/upper_input.gd").new()
 var deposits := 0
+var rail := false
+var boardings := 0
 var presses := 0
 var spoken := 0
 
@@ -198,7 +200,26 @@ func inspect(id: String, ability: Key = KEY_NONE) -> void:
     await dialogue()
 
 
+func ride(zone: int) -> void:
+    check(city.state.has("UI_MAP") and city.mode==city.Mode.FIELD,"map access")
+    await tap(KEY_M)
+    var route = city.get_node("Book")
+    check(route.visible and route._map,"map visible")
+    for i in 7:
+        if route._at==zone:
+            break
+        await tap(KEY_D if route._at<zone else KEY_A)
+    check(route._at==zone,"destination")
+    await tap()
+    await dialogue()
+    check(city.zone==zone and city.mode==city.Mode.FIELD,"tram to "+str(zone))
+    boardings+=1
+
+
 func exit_at(id: String, zone: int) -> void:
+    if rail and city.state.has("UI_MAP") and zone!=city.zone and city.record.level<7:
+        await ride(zone)
+        return
     await inspect(id)
     check(city.zone == zone and city.mode == city.Mode.FIELD, "exit " + id)
 
@@ -281,7 +302,7 @@ func report(zone: int) -> void:
     await tap()
     await dialogue()
     check(city.record.level == zone + 1, "next chapter")
-    print("PASS district ", zone, " on foot; XP ", city.state.xp, " stamps ", city.state.stamps)
+    print("PASS district ", zone, " · XP ",city.state.xp," stamps ",city.state.stamps)
 
 
 func gather_rifts() -> void:
@@ -341,8 +362,9 @@ func equipment() -> void:
 
 func districts() -> void:
     phase="station"
-    await exit_at("West",0)
-    await exit_at("East",1)
+    if not rail:
+        await exit_at("West",0)
+        await exit_at("East",1)
     await gather_rifts()
     await gather()
     await reach("board")
@@ -394,13 +416,14 @@ func districts() -> void:
     await solve("scale")
     await report(2)
     equipment()
-    await buy_list(["SYS_ECHO","GFX_04","UI_BOARD"])
+    await buy_list(["SYS_ECHO","GFX_04"])
     await exit_at("East",3)
     phase="garden"
     await gather_rifts()
     await gather()
     await investigate.prove("loop")
     await investigate.prove("key")
+    await buy_list(["UI_BOARD"])
     await investigate.prove("glass")
     await buy_list(["ANI_04","ECO_CALL"])
     await pilot.current("Lantern")
@@ -421,11 +444,12 @@ func districts() -> void:
     await inspect("Vault")
     await report(3)
     equipment()
-    await buy_list(["MOV_WIRE","GFX_05","ANI_05"])
+    await buy_list(["MOV_WIRE","GFX_05"])
     await exit_at("East",4)
     phase="press"
     await gather()
     await investigate.prove("type")
+    await buy_list(["ANI_05"])
     await investigate.prove("roller")
     await buy_list(["GFX_06"])
     await pilot.wire("Hanger")
@@ -434,7 +458,8 @@ func districts() -> void:
     await pilot.jump("Type",true,true)
     await collect_proof("edit")
     await landing_walk(830)
-    await exit_at("West",1)
+    if not rail:
+        await exit_at("West",1)
     await exit_at("West",0)
     await pilot.walk_to(868)
     await pilot.leap_to(city.street.get_node("Paths/Awning"))
@@ -444,7 +469,8 @@ func districts() -> void:
     await investigate.prove("paper")
     await investigate.seal(4)
     await landing_walk(3410)
-    await exit_at("East",1)
+    if not rail:
+        await exit_at("East",1)
     await exit_at("News",4)
     await walk(platform_x("RoofStart")-220)
     await leap()
@@ -456,11 +482,12 @@ func districts() -> void:
         await solve("type%d" % i)
     await report(4)
     equipment()
-    await buy_list(["SYS_REVERT","ANI_06","GFX_07","ECO_ARCHIVE"])
+    await buy_list(["SYS_REVERT"])
     await exit_at("East",5)
     phase="canal"
     await gather()
     await investigate.prove("toby")
+    await buy_list(["ANI_06","GFX_07","ECO_ARCHIVE"])
     await investigate.prove("ledger")
     await inspect("switch0")
     await pilot.leap_to(city.street.get_node("Paths/Lost2"),true)
@@ -493,7 +520,8 @@ func districts() -> void:
     await collect_proof("sun")
     await investigate.prove("order")
     await landing_walk(2230)
-    await exit_at("West",1)
+    if not rail:
+        await exit_at("West",1)
     await exit_at("News",4)
     await pilot.walk_to(7060)
     await pilot.jump("Blank",true)
@@ -502,7 +530,8 @@ func districts() -> void:
     await pilot.jump("Ballot",true)
     await collect_proof("consent")
     await landing_walk(6630)
-    await exit_at("West",1)
+    if not rail:
+        await exit_at("West",1)
     await exit_at("Lift",6)
     await investigate.prove("double")
     await pilot.wire("Winch")
@@ -530,7 +559,10 @@ func districts() -> void:
     await dialogue()
     check(city.record.level==7 and city.mode==city.Mode.FIELD,"free exploration")
     check(city.state.count_branch("")==33 and city.state.pixels()==1,"original image at final repair")
-    check(investigate.trials==83 and investigate.opened==42 and pilot.visited==15,"all proofs")
+    check(investigate.trials==83 and investigate.opened==42 and investigate.turns==15 and pilot.visited==15,"all proofs")
+    if rail:
+        check(boardings>=10,"tram revisits")
+        print("PASS tram boardings ",boardings)
     equipment()
     await resume_city()
     check(city.mode==city.Mode.FIELD and city.zone==0,"ending runs only once")

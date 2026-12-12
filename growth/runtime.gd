@@ -72,10 +72,12 @@ func bind(progress, index: int) -> void:
     if not state.archive.has(key):
         state.archive[key] = _new_area()
     area = state.archive[key]
-    if zone>=0 and previous>=0 and previous!=zone and state.research.proved("flower"):
+    var harvest := "harvest_"+key
+    if zone>=0 and previous>=0 and previous!=zone and state.research.proved("flower") and state.runs.get(harvest,0)<game.record.level:
         var used := int(area.mask)&_regular_mask()
         for i in 4:
             if used & (1<<i):
+                state.runs[harvest]=game.record.level
                 area.mask=int(area.mask)&~(1<<i)
                 area.gold=int(area.gold)|(1<<i)
                 area.delay=0.0
@@ -387,11 +389,11 @@ func _finish(kind: String, won: bool, errors: int) -> void:
         game.hud.hint("도전 종료    ·    재도전 가능")
 
 
-func _pay(kind: String, errors := 0, special := false, rescue := false) -> void:
+func _pay(kind: String, errors := 0, special := false, rescue := false, passive := false) -> void:
     var previous: int = state.current_chain()
     var precise: bool = kind == "patrol" and game.hero.precision_pickup()
     var chapter: int = 1 if zone == -1 else game.record.level
-    var message: String = state.reward(kind, errors, special, chapter, precise, rescue)
+    var message: String = state.reward(kind, errors, special, chapter, precise, rescue, passive)
     message += _resonance_bonus(previous)
     $Visuals.reward()
     if kind == "mail":
@@ -548,7 +550,16 @@ func nearest() -> int:
     return -1
 
 
-func collect(i: int) -> void:
+func _automatic(i: int) -> bool:
+    if state.linked("MOV") and (game.hero._dash_time>0 or _wire_collect):
+        return true
+    if not state.linked("ECO"):
+        return false
+    var d: float=$Rifts.get_child(i).global_position.distance_to(game.hero.global_position-Vector2(0,84))
+    return d<70+salvage.extra_reach()*.45
+
+
+func collect(i: int, passive := false) -> void:
     if not $Rifts.visible or not $Rifts.get_child(i).visible:
         return
     salvage.lift($Rifts.get_child(i).global_position)
@@ -569,7 +580,7 @@ func collect(i: int) -> void:
         var linked: int = int(state.runs.get("freight",0)) if state.current_chain()>0 else 0
         state.runs.freight=(linked+1)%3
         bonus=state.runs.freight==0
-    _pay("patrol", 0, bonus or ((int(area.gold) & (1 << i)) != 0 and state.linked("GFX")), i == 4)
+    _pay("patrol", 0, bonus or ((int(area.gold) & (1 << i)) != 0 and state.linked("GFX")), i == 4, passive and i!=4 and not _wire_collect and game.hero._dash_time<=0)
 
 
 func _at_box() -> bool:
@@ -684,8 +695,8 @@ func field_tick(delta: float) -> void:
         game.hud.nearby("E   특급 배달 출발" if zone == 1 else "E   유리 도장함 배달", $Postbox.get_global_transform_with_canvas().origin - Vector2(0,134))
     elif _mail > 0:
         game.hud.prompt.hide()
-        if site_id != -1 and not _story_priority() and (state.linked("ECO") or (state.linked("MOV") and (game.hero._dash_time > 0 or _wire_collect))):
-            collect(site_id)
+        if site_id != -1 and not _story_priority() and _automatic(site_id):
+            collect(site_id,true)
     elif _near_letter():
         var anchor: Vector2 = _letter.get_global_transform_with_canvas().origin - Vector2(0,240)
         game.hud.nearby("E   주홍 균열   ·   " + Archive.files[_case].title, anchor)
@@ -701,8 +712,8 @@ func field_tick(delta: float) -> void:
             game.hud.nearby("E   미세 파편", $Salvage/Shard.get_global_transform_with_canvas().origin - Vector2(0,146))
     elif site_id != -1 and not _story_priority():
         var site := $Rifts.get_child(site_id)
-        if state.linked("ECO") or (state.linked("MOV") and (game.hero._dash_time > 0 or _wire_collect)):
-            collect(site_id)
+        if _automatic(site_id):
+            collect(site_id,true)
         elif salvage.catch_left > 0:
             merge_pickup = true
         else:

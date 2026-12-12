@@ -5,6 +5,9 @@ const Rules = preload("res://growth/catalog.tres")
 @export var pickup_radius := 86.0
 @export_group("기송관 배달")
 @export_range(500,6000,50) var route_length := 1550.0
+@export_range(1,8,1) var fresh_runs := 6
+@export_range(1,5,1) var resistance_step := 2
+@export_range(1,6,1) var max_pressure := 5
 @export var dispatch_reward := Vector2i(1,6)
 @export_range(10,140,1) var magnet_reach := 58.0
 @export_range(0.2,1.2,0.01) var flight_time := .49
@@ -133,13 +136,22 @@ func _draw_mail(t: float) -> void:
     $Transit.modulate.a=minf(1,6.0*(1.0-t))
 
 
+func tube_interval() -> float:
+    var count := int(state.runs.get("deliveries_"+str(field.zone),0))
+    var extra := 0 if count<fresh_runs else 1+floori(float(count-fresh_runs)/resistance_step)
+    return minf(9400.0,route_length*mini(1+extra,max_pressure))
+
+
 func _feed_tube(moved: float) -> void:
     if moved<=0 or not state.research.proved("tube"):
         return
-    state.research.distance+=moved
+    # 남은 압력은 구역을 옮겨도 비율로 보존한다. 전차 왕복 자체로는 채워지지 않는다.
+    state.research.distance+=moved*route_length/tube_interval()
     if state.research.distance<route_length:
         return
     state.research.distance=fmod(state.research.distance,route_length)
+    var district := "deliveries_"+str(field.zone)
+    state.runs[district]=int(state.runs.get(district,0))+1
     var prior: int=state.rank()
     state.earn(dispatch_reward.x,dispatch_reward.y)
     state.runs.posted=int(state.runs.get("posted",0))+1

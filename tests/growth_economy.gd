@@ -91,6 +91,7 @@ func direct_path() -> void:
     check(state.stamps == 8 and state.xp == 160, "first case net")
     var city := City.new()
     city.growth = state
+    state.research.inherit_until(1)
     var steps := [[], ["SYS_INTER"], ["MOV_DASH", "SYS_THERM"], ["SYS_ECHO"], ["MOV_WIRE"], ["SYS_REVERT"]]
     for district in range(1, 7):
         for key in ["npc", "a", "b", "won"]:
@@ -108,16 +109,16 @@ func direct_path() -> void:
         for id in steps[district]:
             check(state.purchase(id), "direct purchase " + id)
         check(city.repair(), "chapter progression %d" % district)
-    check(state.stamps == 35 and state.xp == 795 and state.rank() == 9, "pre-tower balance")
+    check(state.stamps == 35 + 6 and state.xp == 795 and state.rank() == 9, "pre-tower balance")
     for tag in City.RARE:
         check(city.mark(tag) and not city.mark(tag), "unique collectible " + tag)
-    check(state.stamps == 52 and state.xp == 955 and city.count_rare() == 15, "17 stamps and 160 XP from collectibles")
+    check(state.stamps == 52 + 6 and state.xp == 955 and city.count_rare() == 15, "17 stamps and 160 XP from collectibles")
     state.badge("ACH_ZERO")
     check(state.rank() == 10 and not state.has("ACH_100"), "late upgrades unlocked")
     for i in 3:
         check(state.pending_case() == i and state.case_ready(i), "optional investigation %d" % i)
         check(not state.claim_case(i).is_empty() and state.claim_case(i).is_empty(), "unique case prize %d" % i)
-    check(state.stamps == 84 and state.xp == 1225 and state.pending_case() == -1, "three cases with badges")
+    check(state.stamps == 84 + 6 and state.xp == 1225 and state.pending_case() == -1, "three cases with badges")
     for i in 6:
         state.reward("patrol")
     for entry in state.upgrades:
@@ -129,7 +130,7 @@ func direct_path() -> void:
         check(state.linked(branch) == (state.count_branch(branch) >= SYNERGIES[branch]), "synergy " + branch)
     check(state.last_tool().is_empty() and not state.has("SYS_OWL"),"all 32 tools in play")
     check(city.mark("6:won") and state.purchase("SYS_OWL") and city.repair(),"last repair closes the story")
-    check(state.has("ACH_100") and state.stamps == 143 + 24 + 4 - 162, "all fixed stamps and 6 patrols")
+    check(state.has("ACH_100") and state.stamps == 143 + 6 + 24 + 4 - 162, "all fixed stamps and 6 patrols")
     check(state.xp == 1295 + 108, "all fixed XP and 6 patrols")
     state.settings.pixel = 9
     check(state.pixels() == 9, "postgame pixel override")

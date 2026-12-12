@@ -369,12 +369,12 @@ func relay_reward(cards: PackedInt32Array, errors: int) -> String:
     return _reward("overclock",errors,false,7,false,false,cards)
 
 
-func reward(kind: String, errors := 0, special := false, chapter := 1, precise := false, emergency := false) -> String:
-    return _reward(kind, errors, special, chapter, precise, emergency, PackedInt32Array())
+func reward(kind: String, errors := 0, special := false, chapter := 1, precise := false, emergency := false, passive := false) -> String:
+    return _reward(kind, errors, special, chapter, precise, emergency, PackedInt32Array(),passive)
 
 
 func _reward(kind: String, errors: int, special: bool, chapter: int, precise: bool,
-        emergency: bool, cards: PackedInt32Array) -> String:
+        emergency: bool, cards: PackedInt32Array, passive := false) -> String:
     var before := [stamps, xp, rank()]
     var n := current_chain()
     if runs.get("last_kind") == kind:
@@ -389,10 +389,10 @@ func _reward(kind: String, errors: int, special: bool, chapter: int, precise: bo
     var printing := not cards.is_empty()
     match kind:
         "patrol":
-            money += 2
+            money=1 if passive else money+2
             if special:
                 money *= 2
-            points = 15
+            points = 6 if passive else 15
             if not emergency and has("ACH_COUNTER1"):
                 runs.red = (int(runs.get("red", 0)) + 1) % CATALOG.red_interval
                 red = runs.red == 0
@@ -431,7 +431,7 @@ func _reward(kind: String, errors: int, special: bool, chapter: int, precise: bo
     if precise and kind == "patrol" and has("ANI_03"):
         experience *= 1.0 + CATALOG.precision_gain
     var correction := kind=="inspect" and errors==0 and research.proved("paper")
-    var extra := int(has("ANI_06")) + (CATALOG.red_stamps if red else 0) + 2*int(correction)
+    var extra := int(not passive and has("ANI_06")) + (CATALOG.red_stamps if red else 0) + 2*int(correction)
     var type_bonus: Vector2i = Press.extra(cards) if printing else Vector2i.ZERO
     earn(roundi(money * multiplier) + extra + type_bonus.x, roundi(points * experience) + type_bonus.y)
     var job := _stamp_job(kind)
@@ -440,6 +440,8 @@ func _reward(kind: String, errors: int, special: bool, chapter: int, precise: bo
     if printing:
         label.overclock = "연쇄 역전" if errors else "연쇄 역전 무실수"
     var combo := "   연계 %d단 +%d%%" % [n, (n-1)*25] if n > 1 else ""
+    if passive:
+        label.patrol="자동 회수" + ("   ·   황금 균열" if special else "")
     if correction:
         label.inspect+="  호외 +2장"
     if red:

@@ -45,7 +45,7 @@ var _copy: PackedStringArray
 func begin(question: PackedStringArray, protect: bool, synergy: bool) -> void:
     _errors = 0
     if question.size() != 7:
-        push_warning("제보에는 문장과 단서 4개, 힌트, 해설이 있어야 해요.")
+        push_warning("제보에는 문장과 단서 4개, 힌트, 해설이 필요하다.")
         completed.emit(false, 0)
         return
     _copy = question
@@ -64,7 +64,7 @@ func begin(question: PackedStringArray, protect: bool, synergy: bool) -> void:
     $Letter/Quote.text = _transcribe(_copy[0])
     $Letter/Shield.text = "첫 오답 보호" if protect else ""
     $Letter/Task.text = "대조 사항"
-    $Hint.text = "제보와 모순되는 증거를 찾으세요."
+    $Hint.text = "제보와 모순되는 증거를 찾는다."
     $Hint.add_theme_color_override("font_color", INK)
     $Ring.show()
     $Explanation.hide()

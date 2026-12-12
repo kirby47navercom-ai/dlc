@@ -7,7 +7,7 @@ const JOBS := {"patrol":"균열", "mail":"배달", "inspect":"제보", "overcloc
 const TIPS = {
     "MOV":"대시·와이어로 균열 수거, 특급 배달 S 기준 +3초",
     "SYS":"제보 오답 한 개 제거, 역전 판정 폭 +15%",
-    "UI":"부엉이가 가장 가까운 현장 활동 방향을 알려줘요.",
+    "UI":"부엉이가 가까운 활동의 방향을 가리킨다.",
     "GFX":"황금 균열 확률 25% · 우표 두 배",
     "ECO":"주변 균열 자동 흡입 · 연계 90초에서 130초로 연장",
     "ANI":"주홍 균열에서 필름 분석과 검열 지연 해금",
@@ -230,17 +230,17 @@ func full_tuning_open() -> bool:
 func reason(id: String) -> String:
     var item: Resource = entry(id)
     if not item or id.begins_with("ACH_"):
-        return "복원 목록에 없어요."
+        return "복원 목록에 없다."
     if has(id):
         return "복원 완료"
     if id.begins_with("OC_"):
         if id == "OC_AUTO":
             if not tuning_open():
-                return "Lv. %d 또는 휴대 작업대와 전차 노선 지도가 필요해요." % item.level
+                return "Lv. %d 또는 휴대 작업대와 노선 지도가 필요하다." % item.level
             if tune(id) == tune_cap(id):
-                return "자율 회수 범위를 모두 넓혔어요."
+                return "자율 회수 범위가 최대에 도달했다."
         elif not full_tuning_open():
-            return "레벨 11 또는 모든 기능 복원이 필요해요."
+            return "레벨 11 또는 모든 기능 복원이 필요하다."
     elif rank() < item.level:
         return "레벨 %d까지 경험치 %d 필요" % [item.level, levels[item.level-1] - xp]
     if item.need and not has(item.need):
@@ -248,9 +248,9 @@ func reason(id: String) -> String:
     if item.also_need and not has(item.also_need):
         return "먼저 복원할 기능   " + entry(item.also_need).title
     if id == "SYS_OWL" and not can_fix_owl:
-        return "의회 사건을 해결하고 우체국 검수 작업대에서 수리해요."
+        return "의회 사건 해결 후 우체국 작업대에서 수리한다."
     if stamps < item.cost:
-        return "우표 %d장 부족   ·   균열을 수거해요." % (item.cost - stamps)
+        return "우표 %d장 부족   ·   균열을 수거하면 우표를 얻는다." % (item.cost - stamps)
     return ""
 
 

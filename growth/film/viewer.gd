@@ -62,8 +62,8 @@ func show_pair(row: int, model) -> void:
         $DraftText.text = "압수 직후"
         $ProofText.text = "원본 판독"
     else:
-        $DraftText.text = "이전 %d장" % Film.cuts(_action, _stages[0], _count)
-        $ProofText.text = "%s %d장" % ["보유" if owned else "복원", Film.cuts(_action, _stages[1], _count)]
+        $DraftText.text = "이전 %d프레임" % Film.cuts(_action, _stages[0], _count)
+        $ProofText.text = "%s %d프레임" % ["보유" if owned else "복원", Film.cuts(_action, _stages[1], _count)]
     if model.prior_film and row != 5:
         $ProofText.text = "원화 보존"
         _stages[1] = 4

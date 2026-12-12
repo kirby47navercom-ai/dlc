@@ -305,13 +305,13 @@ func save_status(slot: Node) -> void:
     if slot.save_blocked:
         save_warning()
     elif slot.restored_from_backup:
-        hint("직전 백업에서 조사 기록을 복원했어요.", 3.0)
+        hint("직전 백업에서 조사 기록을 복원했다.", 3.0)
     elif not slot.invalid_path.is_empty():
-        hint("손상된 기록을 별도로 보관했어요. 복원할 백업이 없어요.", 4.2)
+        hint("손상된 기록을 따로 보관했다. 복원할 백업이 없다.", 4.2)
 
 
 func save_warning() -> void:
-    hint("기록을 저장할 수 없어요. 게임 버전과 저장 폴더를 확인해 주세요.", 4.0)
+    hint("기록을 저장할 수 없다. 게임 버전과 저장 폴더를 확인해야 한다.", 4.0)
 
 
 func chapter(number: int, title: String, region: String) -> void:

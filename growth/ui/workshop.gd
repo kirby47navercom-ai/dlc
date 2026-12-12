@@ -14,7 +14,7 @@ signal preview(id: String)
 const CATALOG := preload("res://growth/catalog.tres")
 const INK := Color("3c3029")
 const MUTED := Color("73533d")
-const MINT := Color("c3d8e2")
+const MINT := Color("d9e8f1")
 const GOLD := Color("ffe478")
 const CREAM := Color("fff5db")
 const VERMILION := Color("a4382c")
@@ -243,14 +243,14 @@ func refresh(feedback: String = "") -> void:
     $Desk/Progress.add_theme_color_override("font_color", VERMILION if _show_badges else GOLD)
     $Desk/Invest.visible = not _show_badges
     $Desk/Badges.visible = _show_badges
-    $Desk/Version.text = _state.version()
+    $Desk/Version.text = "게임 " + _state.version()
     $Desk/Rank.text = "Lv. %d" % level
     $Desk/Balance.text = "우표 %d" % _state.stamps
     if level < _state.levels.size():
         var low: int = _state.levels[level - 1]
         var high: int = _state.levels[level]
         $Desk/Bar.value = 100.0 * (_state.xp - low) / maxi(high - low, 1)
-        $Desk/Next.text = "%d / %d XP    →    %s" % [_state.xp, high, CATALOG.level_effects[level]]
+        $Desk/Next.text = "다음까지 %d XP   ·   %s" % [high - _state.xp, CATALOG.level_effects[level]]
     else:
         var progress: int = (_state.xp - _state.levels[-1]) % 400
         $Desk/Bar.value = progress / 4.0
@@ -273,6 +273,7 @@ func _select_tab(i: int) -> void:
     var chosen := i == _branch
     _layouts[i].visible = chosen
     _tabs[i].set_pressed_no_signal(chosen)
+    _tabs[i].get_node("Pointer").visible = chosen
     _tabs[i].get_node("Branch").add_theme_color_override("font_color", VERMILION if chosen else INK)
     _tabs[i].get_node("Count").add_theme_color_override("font_color", VERMILION if chosen else MUTED)
 
@@ -300,7 +301,7 @@ func _invest(feedback := "") -> void:
     _tabs[TUNING_TAB].get_node("Count").text = "%d / %d" % [stages,capacity]
     $Desk/Progress.text = "명성   %d" % _state.fame if tuning else "복원   %d / %d" % [done, _state.upgrades.size()]
     if tuning:
-        $Desk/Invest/Synergy.text = "자율 회수 5단   ·   그 외 부품 Lv. 11 개방, 10단 이후 명성 획득"
+        $Desk/Invest/Synergy.text = "추가 튜닝 45단계   ·   복원 33개와 별개로 성장한다."
     else:
         var code := str(_tabs[_branch].name)
         var threshold: int = _state.SYNERGY[code]
@@ -335,6 +336,10 @@ func _invest(feedback := "") -> void:
             price_tag = "%d단" % _state.tune(item.id)
         elif _state.rank() < item.level:
             price_tag = "Lv.%d" % item.level
+        elif (item.need and not _state.has(item.need)) or (item.also_need and not _state.has(item.also_need)):
+            price_tag = "선행"
+        elif item.id == "SYS_OWL" and not _state.can_fix_owl:
+            price_tag = "결말"
         line.get_node("Cost").text = price_tag
         line.get_node("Cost").add_theme_color_override("font_color", MUTED if locked else VERMILION)
     # 선행 부품을 복원하면 도면의 다음 연결선에도 잉크가 채워진다.
@@ -391,7 +396,7 @@ func _invest(feedback := "") -> void:
         elif choice.also_need and reason.is_empty():
             need = "선행    거리의 몸짓과 탐정·부엉이 원화"
         if _state.prior_film and not owned:
-            need = "이전 기록의 원화는 유지돼요. 기능 보너스를 복원해요."
+            need = "원화 보존  ·  추가 기능만 복원한다."
     _choice.get_node("Need").text = need
     _choice.get_node("Status").text = feedback if not feedback.is_empty() else reason
     _choice.get_node("Restore").disabled = owned or not reason.is_empty()
@@ -403,25 +408,28 @@ func _invest(feedback := "") -> void:
 
 
 func _write_effect(caption: Label, copy: String) -> void:
-    caption.text = copy
-    if caption.get_line_count() != 2:
-        return
-    # 한국어 음절 중간에 한 글자만 넘어가면 설명의 문장이나 조건 단위로 줄을 바꾼다.
-    for separator in [". ", " + ", "("]:
-        var index := copy.find(separator)
-        if index <= 0:
-            continue
-        var next := index + 1 if separator == ". " else index
-        caption.text = copy.left(next).strip_edges() + "\n" + copy.substr(next).strip_edges()
-        if caption.get_line_count() == 2:
-            return
-    caption.text = copy
+    # 실제 게임 폰트로 어절의 길이를 잰다.
+    var face := caption.get_theme_font("font")
+    var size := caption.get_theme_font_size("font_size")
+    var lines := PackedStringArray()
+    for sentence in copy.split("\n"):
+        var row := ""
+        for word in sentence.split(" ", false):
+            var next := word if row.is_empty() else row + " " + word
+            if not row.is_empty() and face.get_string_size(next, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > caption.size.x - 4:
+                lines.append(row)
+                row = word
+            else:
+                row = next
+        lines.append(row)
+    caption.text = "\n".join(lines)
 
 
 func _complete(id: String) -> bool:
     if id == "OC_AUTO":
         return _state.tune(id) == _state.tune_cap(id)
     return _state.has(id)
+
 
 
 func _preview(enabled: bool) -> void:
@@ -517,7 +525,6 @@ func _badge_page() -> void:
     var selected: Resource = _state.badges[_badge]
     _reward.get_node("Imprint").visible = _state.has(selected.id) and _state.rank() >= 4
     _reward.get_node("Title").text = selected.title
-    _reward.get_node("Number").text = "업적    %02d / %02d" % [_badge + 1, _medals.size()]
     _reward.get_node("State").text = "달성" if _state.has(selected.id) else "미달성"
     _reward.get_node("Goal").text = selected.need
     _write_effect(_reward.get_node("Effect"), selected.effect)

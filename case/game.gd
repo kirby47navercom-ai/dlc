@@ -90,7 +90,7 @@ func _menu(which: Mode) -> void:
     if which == Mode.END:
         if FileAccess.file_exists(book.save_path + ".city") or FileAccess.file_exists(book.save_path + ".city.bak"):
             hud.panel("전차 노선도     /     이어하기", "도시 탐사 기록",
-                "마지막 방문 구역에서 조사를 재개합니다.\nTab   사건 수첩에서 다음 목표 확인",
+                "마지막 방문 구역에서 조사를 재개한다.\nTab   사건 수첩에서 다음 목표 확인",
                 "E   이어하기          R   처음부터", COMPANION)
             return
         hud.panel("제1화     /     사건 해결", "공중에 뜬 배달 모자",
@@ -98,7 +98,7 @@ func _menu(which: Mode) -> void:
             "E   중앙역으로          R   다시 시작", KEY)
     elif which == Mode.CONFIRM:
         hud.panel("제1화     /     다시 시작", "조사 기록 초기화",
-            "모든 구역의 수집품과 복원 기록을 삭제합니다.\n이 작업은 되돌릴 수 없습니다.",
+            "모든 구역의 수집품과 복원 기록을 삭제한다.\n이 작업은 되돌릴 수 없다.",
             "R   처음부터          Esc   돌아가기", COMPANION)
     else:
         hud.panel("기송관 우체국     /     제1화", "공중에 뜬 배달 모자",
@@ -155,7 +155,7 @@ func _input(event: InputEvent) -> void:
                 if book.reset_case():
                     _start()
                 else:
-                    hud.hint("기록을 지울 수 없어요. 저장 폴더를 확인해 주세요.")
+                    hud.hint("기록을 지울 수 없다. 저장 폴더 확인이 필요하다.")
         Mode.BAG:
             if cancel or tab:
                 _field(_hint())
@@ -387,7 +387,7 @@ func _bag() -> void:
     var body: String = text.notes[choice]
     if choice == 2 and not book.found(Clue.READ):
         # A prepaid lens can expose the bag before the second field clue is found.
-        body = "검열인 아래에 화물 기록이 남아 있습니다." if _can_read_invoice() else _hint()
+        body = "검열인 아래에 화물 기록이 남아 있다." if _can_read_invoice() else _hint()
     if not book.found(1 << choice):
         hud.panel("단서 가방     /     %d  ·  4" % (choice + 1), "미발견", "아직 수집하지 않은 단서", "A / D   넘기기      B   업적      Tab   닫기", COMPANION)
         return

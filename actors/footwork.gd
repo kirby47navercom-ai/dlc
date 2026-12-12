@@ -9,11 +9,11 @@ const PHASE_EPSILON := 0.0000001
 @export_range(24, 140, 0.5, "suffix:px") var walk_step := 64.0
 @export_range(40, 180, 0.5, "suffix:px") var run_step := 96.0
 @export var walk_soles := PackedFloat32Array([27, 24, 23, 17, 14, 8, -1, -4, -10, -15, -20, -22, 27, 26, 23, 18, 15, 7, 1, -4, -9, -12, -20, -22])
-@export var run_soles := PackedFloat32Array([0, 40, 6, 2, -23, -49, 0, 37, -12, -12, -36, -51])
-@export var shift_soles := PackedFloat32Array([19, -16, -43, 34])
-@export var ease_soles := PackedFloat32Array([9, -20, 30, 9])
+@export var run_soles := PackedFloat32Array([0, 0, 39, 24, 12, -3, -19, -36, -54, 0, 0, 39, 24, -7, -20, -36, -54, 0])
+@export var shift_soles := PackedFloat32Array([28, 18, 5, -8, -39, 30, 0])
+@export var ease_soles := PackedFloat32Array([0, 38, 12, -1, -8, 6, 28])
 ## 제자리 착지와 이동 착지 때 땅에 먼저 닿는 부츠의 위치.
-@export var landing_soles := Vector2(21, 13)
+@export var landing_soles := Vector2(0, 14)
 @export_group("자세 전환")
 @export_range(0.03, 0.2, 0.005, "suffix:s") var start_time := 0.07
 @export_range(0.03, 0.2, 0.005, "suffix:s") var stop_time := 0.09
@@ -21,7 +21,6 @@ const PHASE_EPSILON := 0.0000001
 @export_range(0.05, 0.2, 0.005, "suffix:s") var walk_brake_time := 0.10
 @export_range(100, 500, 5, "suffix:px/s") var apex_speed := 280.0
 @export_range(0.0, 4.0, 0.1, "suffix:°") var lean := 2.5
-@export_range(0.5, 6, 0.1, "suffix:s") var breath_time := 2.8
 
 @onready var _actor = get_parent()
 @onready var _dust: CPUParticles2D = $"../Dust"
@@ -33,7 +32,7 @@ var _direction := 1.0
 var _moving := false
 var _shift := 0.0
 var _bank := 0.0
-var _breath := 0.0
+var _pose_progress := 0.0
 var _turn_elapsed := -1.0
 var _blend := 0.0
 var _duration := 0.1
@@ -49,7 +48,7 @@ var _marks_by_action: Dictionary[StringName, PackedFloat32Array] = {}
 func _ready() -> void:
     _walk_marks = _marks($Walk.sprite_frames, &"walk", 0, 2.0)
     _run_marks = _marks($Run.sprite_frames, &"run", 2, 2.0)
-    for sprite: AnimatedSprite2D in [$Turn, $Air, $Landing, $Pace]:
+    for sprite: AnimatedSprite2D in [$Pose, $Turn, $Air, $Landing, $Pace]:
         var bank := sprite.sprite_frames
         for action in bank.get_animation_names():
             _marks_by_action[action] = _marks(bank, action, 0, 1.0)
@@ -87,7 +86,7 @@ func reset_motion() -> void:
     _fast = false
     _cursor = 0.0
     _air_speed = 0.0
-    _breath = 0.0
+    _pose_progress = 0.0
     _previous = &"idle"
     _dust.emitting = false
     for pose: AnimatedSprite2D in get_children():
@@ -175,11 +174,22 @@ func _air(dt: float, speed: float) -> void:
     if speed < -apex_speed:
         if _previous != &"up" and _play_once($Air, &"launch", dt):
             return
-        _actor._play($Pose, &"up")
+        var start_speed: float = -_actor.jump_speed + _actor.gravity * _times[&"launch"]
+        var rising := inverse_lerp(minf(start_speed, -apex_speed - 1.0), -apex_speed, speed)
+        _sample($Pose, &"up", rising)
     elif speed <= apex_speed and _previous in [&"launch", &"up", &"apex"]:
         _sample($Air, &"apex", inverse_lerp(-apex_speed, apex_speed, speed))
     else:
-        _actor._play($Pose, &"down")
+        _sample($Pose, &"down", inverse_lerp(apex_speed, maxf(apex_speed + 1.0, _actor.jump_speed), speed))
+
+
+# 손을 내리고 일어날 때도 같은 원화를 거꾸로 재생한다. 새 이동 입력이 항상 우선한다.
+func _inspect(action: StringName, dt: float, returning := false) -> void:
+    if _previous != action:
+        _pose_progress = 0.0
+    var step: float = dt / _times[action]
+    _pose_progress = move_toward(_pose_progress, 0.0 if returning else 1.0, step)
+    _sample($Pose, action, _pose_progress)
 
 
 func _rest(dt: float, landed: bool, heading: float) -> void:
@@ -228,14 +238,13 @@ func _turn(dt: float, heading: float) -> bool:
 
 func _transition(action: StringName, heading: float, grounded: bool) -> void:
     var turned := heading != _direction
-    var was_low := _previous in [&"crouch", &"look"]
     var was_fast := _previous in [&"run", &"pivot"]
-    var entering := action in [&"crouch", &"look", &"run"]
-    # 달리기·앉기 그림은 눈이 약 22px 더 앞에 있다. 발목을 축으로 기울여 경계를 잇는다.
+    var entering := action == &"run"
+    # 달리기 그림은 눈이 더 앞에 있다. 발목을 축으로 기울여 경계를 잇는다.
     _duration = turn_time if turned else (start_time if entering else stop_time)
     _bank = 0.0
     _shift = 0.0
-    if _actor.clip in [$Air, $Landing, $Pace] or _previous in [&"roll", &"shift", &"ease", &"brake"]:
+    if _actor.clip in [$Pose, $Air, $Landing, $Pace] or _previous in [&"roll", &"shift", &"ease", &"brake", &"look", &"crouch"]:
         # 그려진 체중 이동 위에 기울기와 위치 보정을 두 번 더하지 않는다.
         _blend = 0.0
         _previous = action
@@ -245,10 +254,10 @@ func _transition(action: StringName, heading: float, grounded: bool) -> void:
         _bank = -lean
         _shift = -5.0
     elif grounded:
-        if entering and not was_low and not was_fast:
+        if entering and not was_fast:
             _shift = -8.0
             _bank = -lean
-        elif not entering and (was_low or was_fast):
+        elif not entering and was_fast:
             _shift = 8.0
             _bank = lean
         elif action == &"idle" and _moving:
@@ -285,9 +294,9 @@ func present(dt: float, dx: float, grounded: bool, vertical_speed: float, runnin
         # 대시 중 빠른 발 구르기 대신 두 발이 뜬 질주 자세를 유지한다.
         _actor._play($Run, &"run")
         $Run.pause()
-        $Run.frame = 6 if _phase < 1.0 else 0
+        $Run.frame = 9 if _phase < 1.0 else 0
     elif _actor.examining or _actor.crouched:
-        _actor._play($Pose, &"crouch" if _actor.crouched else &"look")
+        _inspect(&"crouch" if _actor.crouched else &"look", dt)
     elif not _actor.can_move:
         _actor._play($Idle, &"idle")
     elif absf(dx) > 0.05:
@@ -295,6 +304,8 @@ func present(dt: float, dx: float, grounded: bool, vertical_speed: float, runnin
         var distance := requested_dx if absf(dx - requested_dx) < 0.001 else dx
         _stride(dt, distance, running, heading, landed)
         moving = true
+    elif not landed and _previous in [&"crouch", &"look"] and _pose_progress > 0.0:
+        _inspect(_previous, dt, true)
     else:
         _rest(dt, landed, heading)
 
@@ -307,10 +318,7 @@ func present(dt: float, dx: float, grounded: bool, vertical_speed: float, runnin
     _blend = maxf(_blend - dt, 0.0)
     var angle := _bank * weight
     var offset_y := 0.0
-    if action == &"idle":
-        _breath = fposmod(_breath + dt, breath_time)
-        angle += sin(TAU * _breath / breath_time) * 0.42
-    elif action == &"launch":
+    if action == &"launch":
         # 첫 이륙 순간 부츠가 땅을 통과하지 않는 범위에서 몸을 편다.
         offset_y = minf(12.0, absf(vertical_speed) * _times[action] * _cursor) * maxf(0.0, 1.0 - _cursor)
     elif action == &"up":

@@ -41,7 +41,7 @@ func contact() -> void:
     if hero.clip.animation in [&"roll", &"land"]:
         check(hero.clip.frame == 0, "Late landing sound")
     else:
-        check(hero.clip.frame in ([2, 8] if running else [0, 12]), "Footstep outside contact frame")
+        check(hero.clip.frame in ([2, 11] if running else [0, 12]), "Footstep outside contact frame")
     contacts.append(hero.position.x)
 
 
@@ -63,7 +63,7 @@ func cadence(side: StringName, running: bool) -> void:
         check(is_equal_approx(hero.clip.scale.x, hero.clip.scale.y), "Stretched sprite")
     var step: float = hero.art.run_step if running else hero.art.walk_step
     var tick: float = absf(hero.velocity.x) / Engine.physics_ticks_per_second
-    check(poses.size() == (12 if running else 24), "Missing gait pose " + str(poses.size()))
+    check(poses.size() == (18 if running else 24), "Missing gait pose " + str(poses.size()))
     check(contacts.size() >= 5, "Missing contacts")
     for i in range(1, contacts.size()):
         var advance := absf(contacts[i] - contacts[0])
@@ -106,16 +106,17 @@ func run() -> void:
     Input.action_release(&"jump")
     # 시트에 찍힌 눈동자의 좌표로 캔버스 여백과 원화별 실제 배율까지 검사한다.
     var eyes := {
-        &"launch": [Vector2(451.8, 168.8)], &"up": [Vector2(435.8, 178.8)],
-        &"apex": [Vector2(1022.3, 163.2), Vector2(443, 816.6), Vector2(1034.4, 912.7)],
-        &"down": [Vector2(1033.5, 313.8)]
+        &"launch": [Vector2(357, 247), Vector2(358, 267), Vector2(373, 275)],
+        &"up": [Vector2(372, 268), Vector2(353, 241), Vector2(347, 217), Vector2(345, 184), Vector2(345, 170), Vector2(346, 169), Vector2(346, 169), Vector2(346, 170), Vector2(347, 170), Vector2(347, 170), Vector2(347, 170), Vector2(348, 172)],
+        &"apex": [Vector2(348, 173), Vector2(348, 173), Vector2(347, 175), Vector2(347, 176), Vector2(349, 180), Vector2(351, 183), Vector2(354, 197), Vector2(354, 204), Vector2(355, 211), Vector2(355, 218)],
+        &"down": [Vector2(355, 223), Vector2(355, 230), Vector2(354, 238), Vector2(354, 243), Vector2(354, 246), Vector2(353, 253), Vector2(353, 260), Vector2(353, 261), Vector2(353, 261)],
     }
     var previous := 0.0
-    for i in 40:
+    for i in 50:
         await physics_frame
         var clip: AnimatedSprite2D = hero.clip
         var tex := clip.sprite_frames.get_frame_texture(clip.animation, clip.frame) as AtlasTexture
-        var local_eye: Vector2 = eyes[clip.animation][clip.frame] - tex.region.position + tex.margin.position + clip.offset
+        var local_eye: Vector2 = eyes[clip.animation][clip.frame] + tex.margin.position + clip.offset
         var eye := (clip.transform * local_eye).y
         if i > 0:
             check(absf(eye - previous) <= 12.0, "Head snap %.2f" % absf(eye - previous))
@@ -135,7 +136,7 @@ func run() -> void:
     Input.action_press(&"sprint")
     await frames(7)
     check(hero._dash_time > 0.0, "Dash started")
-    check(contacts.is_empty() and hero.clip.frame in [0, 6], "Dash should glide")
+    check(contacts.is_empty() and hero.clip.frame in [0, 9], "Dash should glide")
     Input.action_release(&"left")
     Input.action_release(&"sprint")
     await frames(25)

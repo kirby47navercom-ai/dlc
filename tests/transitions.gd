@@ -6,7 +6,7 @@ const HERO := preload("res://actors/detective.tscn")
 const PROFILE := preload("res://growth/state.gd")
 const WALK := 320.0
 const RUN := 565.0
-const ORDER := [0, 1, 2, 3]
+const COUNTS := {&"shift": 7, &"ease": 7, &"brake": 8, &"land": 10, &"roll": 4}
 
 var hero
 var failures := 0
@@ -87,14 +87,8 @@ func ground_clip(action: StringName, speed: float, duration: float, next: String
         ticks += 1
         await tick(speed)
     var label := "%s → %s %s (%d ticks)" % [action, next, seen, ticks]
-    if action == &"brake" and duration == 0.1:
-        check(seen in [[1, 2, 3], [2, 3]], label + " expected short brake")
-    elif action == &"land":
-        check(seen == [0, 1, 2, 3, 4, 5, 6], label + " landing order")
-    elif action == &"roll":
-        check(seen == [0, 1], label + " moving contact order")
-    else:
-        check(seen == ORDER, label + " order")
+    var first := 2 if action == &"brake" and duration == 0.1 else 0
+    check(seen == range(first, COUNTS[action]), label + " order")
     check(absf(ticks - duration * hz) <= 1.01, label + " duration")
     check(hero.clip.animation == next, "%s unexpected exit %s" % [label, hero.clip.animation])
 
@@ -130,22 +124,24 @@ func jump_to_contact(speed: float) -> void:
     footsteps = 0
     await launch(speed)
     var poses := []
-    var apex := []
+    var air_frames := {&"launch": [], &"up": [], &"apex": [], &"down": []}
     var height := 0.0
     for i in ceili(1.5 * hz):
         record(poses, hero.clip.animation)
         if hero.is_on_floor():
             break
         check(footsteps == 0, "Airborne footstep")
-        if hero.clip.animation == &"apex":
-            record(apex, hero.clip.frame)
+        record(air_frames[hero.clip.animation], hero.clip.frame)
         height = maxf(height, ground - hero.position.y)
         check(is_equal_approx(hero.velocity.y, -1025.0 + 2250.0 * i / hz), "Jump trajectory changed")
         await tick(speed)
     var contact := &"roll" if speed else &"land"
     check(footsteps == 1, "Expected exactly one contact step")
     check(poses == [&"launch", &"up", &"apex", &"down", contact], "Jump order %s" % [poses])
-    check(apex == [0, 1, 2], "Apex order %s" % [apex])
+    for action in air_frames:
+        var bank: SpriteFrames = hero.get_node("Art/Air" if action in [&"launch", &"apex"] else "Art/Pose").sprite_frames
+        var count := bank.get_frame_count(action)
+        check(count >= 3 and air_frames[action] == range(count), "%s order %s" % [action, air_frames[action]])
     check(height > 230.0 and hero.is_on_floor() and absf(hero.position.y - ground) < 1.0, "Jump missed floor")
 
 
@@ -226,6 +222,41 @@ func interrupts() -> void:
                             and hero.is_on_floor() and hero.clip.rotation == 0.0, "Stolen motion still active")
 
 
+func poses() -> void:
+    var profile := PROFILE.new()
+    profile.unlock_old(["MOV_BASE"])
+    hero.configure(profile)
+    for action in [&"crouch", &"look"]:
+        await prepare()
+        if action == &"crouch":
+            Input.action_press(action)
+        else:
+            hero.examining = true
+        var count: int = hero.get_node("Art/Pose").sprite_frames.get_frame_count(action)
+        var forward := []
+        for i in hz:
+            await tick(0)
+            check(hero.clip.animation == action, "Failed to hold " + action)
+            record(forward, hero.clip.frame)
+        check(count >= 6 and forward == range(count), "Missing " + action + " entry frames " + str(forward))
+        release_input()
+        hero.examining = false
+        var back := []
+        for i in hz:
+            if hero.clip.animation != action:
+                break
+            record(back, hero.clip.frame)
+            await tick(0)
+        check(back == range(count-1,-1,-1) and hero.clip.animation == &"idle", "Missing exit frames " + str(back))
+        Input.action_press(&"crouch")
+        for i in 12:
+            await tick(0)
+        Input.action_release(&"crouch")
+        Input.action_press(&"right")
+        await tick(WALK)
+        check(hero.clip.animation == &"walk", "Pose blocked movement")
+
+
 func dash_from_brake() -> void:
     var boosted := PROFILE.new()
     boosted.unlock_old(["MOV_BASE", "MOV_DASH"])
@@ -252,6 +283,7 @@ func run() -> void:
     await gaits()
     await landings()
     await interrupts()
+    await poses()
     await dash_from_brake()
     release_input()
     if not failures:

@@ -5,7 +5,7 @@ extends SceneTree
 const HERO := preload("res://actors/detective.tscn")
 const START := Vector2(512.0, -0.5)
 const TICKS := 204
-const TURN_FRAMES := [0, 1, 2, 3]
+const TURN_FRAMES := [0, 1, 2, 3, 4, 5]
 
 var failures := 0
 var contacts := 0
@@ -112,7 +112,7 @@ func trace(direction: int, running: bool, start: String, count: int) -> Array[Ve
     if turning:
         check(turn == TURN_FRAMES and turn_ticks >= roundi(0.09 * hz) and turn_ticks <= ceili(0.12 * hz),
                 "%s turn %s over %d ticks" % [label, turn, turn_ticks])
-    var pose_count := 12 if running else 24
+    var pose_count := 18 if running else 24
     check(poses.size() == pose_count, "%s saw %d of %d poses" % [label, poses.size(), pose_count])
     check(result.size() == count and contacts >= 1 + floori((count - 2) * speed / hz / step), label + " incomplete")
     drive(0, false)

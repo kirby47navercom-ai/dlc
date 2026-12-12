@@ -4,26 +4,35 @@ extends SceneTree
 const HERO := preload("res://actors/detective.tscn")
 const PROFILE := preload("res://growth/state.gd")
 const STREETS := ["post", "station", "foundry", "garden", "press", "canal", "tower"]
-# 원화의 정수리에서 턱까지 잰 길이(px). 리본, 포니테일, 뻗은 팔과 다리는 제외한다.
-# SpriteFrames에서 원화를 교체하거나 순서를 바꿨을 때 함께 갱신한다.
-const HEAD_SPANS := {
-    &"idle": [259, 259, 258, 258, 258, 259, 259, 259, 258, 259],
-    &"walk": [191.0, 191.2, 191.2, 190.7, 190.7, 189.6, 189.8, 189.8, 189.8, 189.8, 189.8, 190.0, 190.2, 191.2, 190.2, 191.2, 191.0, 191.4, 191.0, 191.0, 190.0, 190.2, 190.2, 190.2],
-    &"run": [205, 202, 204, 204, 205, 204, 205, 206, 207, 208, 202, 202],
-    &"up": [231],
-    &"down": [244],
-    &"crouch": [243],
-    &"look": [261],
-    &"turn": [253, 251, 240, 247],
-    &"walk_turn": [252, 252, 244, 244],
-    &"pivot": [254, 258, 253, 241],
-    &"launch": [222],
-    &"apex": [222, 232, 243],
-    &"land": [250, 252, 252, 249, 250, 246, 250],
-    &"roll": [252, 247],
-    &"shift": [248, 247, 252, 251],
-    &"ease": [256, 250, 247, 242],
-    &"brake": [258, 252, 248, 249],
+# 흰 배경에서 측정한 각 포즈의 전체 높이. 같은 스케일에서 몸을 접을 때의 변화도 검사한다.
+const HEIGHTS := {
+    &"idle": [470, 468, 465, 463, 462, 461, 459, 458, 458, 458, 459, 459, 460, 461, 461, 463, 466, 468, 469, 470, 470, 470],
+    &"walk": [471, 474, 475, 478, 480, 485, 490, 490, 490, 488, 483, 480, 472, 473, 475, 477, 479, 486, 490, 491, 490, 488, 481, 479],
+    &"run": [421, 421, 476, 473, 468, 473, 481, 489, 479, 440, 437, 474, 472, 470, 479, 488, 468, 434],
+    &"up": [450, 463, 477, 497, 505, 501, 501, 500, 499, 499, 498, 496],
+    &"down": [469, 469, 469, 485, 509, 514, 525, 519, 516],
+    &"crouch": [470, 476, 482, 485, 487, 486, 480, 452, 435, 420, 409, 397, 395, 395, 396, 396, 397, 397],
+    &"look": [470, 470, 479, 482, 480, 478, 474, 455, 445, 445, 436, 425, 424, 421, 421, 421, 421, 421],
+    &"turn": [470, 471, 471, 471, 471, 470],
+    &"walk_turn": [471, 472, 487, 489, 492, 471],
+    &"pivot": [476, 462, 483, 495, 497, 487],
+    &"launch": [463, 450, 445],
+    &"apex": [496, 491, 484, 479, 477, 475, 471, 468, 465, 465],
+    &"land": [524, 505, 465, 408, 373, 402, 435, 445, 466, 470],
+    &"roll": [503, 448, 433, 436],
+    &"shift": [471, 461, 448, 451, 476, 450, 422],
+    &"ease": [421, 461, 451, 471, 488, 483, 471],
+    &"brake": [421, 442, 455, 453, 464, 466, 470, 470],
+}
+# 발 기준선 위로 부츠가 뜬 거리(시트 px).
+const CLEARANCE := {
+    &"run": [65, 64, 0, 0, 0, 0, 0, 0, 14, 51, 51, 0, 0, 0, 0, 0, 22, 55],
+    &"down": [42, 35, 29, 22, 14, 8, 0, 0, 0],
+    &"apex": [0, 7, 15, 23, 34, 43, 50, 52, 52, 48],
+    &"roll": [0, 0, 0, 33],
+    &"shift": [0, 0, 0, 0, 0, 30, 65],
+    &"ease": [65, 9, 0, 0, 0, 0, 0],
+    &"brake": [65, 25, 0, 0, 0, 0, 0, 0],
 }
 var failures := 0
 var bounds := {}
@@ -133,10 +142,12 @@ func run() -> void:
     var clips := actor.get_node("Art")
     var frames := {}
     var walk_heights: Array[float] = []
-    var walk_heads: Array[float] = []
+    var actions := {}
     for pose: AnimatedSprite2D in clips.get_children():
         var bank := pose.sprite_frames
         for action in bank.get_animation_names():
+            actions[action] = true
+            check(bank.get_frame_count(action) == HEIGHTS[action].size(), "frame count " + action)
             actor._play(pose,action)
             for index in bank.get_frame_count(action):
                 pose.frame = index
@@ -145,38 +156,30 @@ func run() -> void:
                 var free_space := tex.margin.size - tex.margin.position
                 check(tex.margin.position.x >= 0 and tex.margin.position.y >= 0 and free_space.x >= 0 and free_space.y >= 0, "overflow " + action)
                 var area := ink(tex)
-                var head: float = HEAD_SPANS[action][index] * pose.scale.y
-                check(absf(head - 70.5) < 3.1, "%s[%d] head %.2f" % [action, index, head])
+                var label := "%s[%d]" % [action, index]
+                check(tex.region.size == Vector2(576,576), "cell " + label)
+                check(tex.region.position.x >= 0 and tex.region.position.y >= 0
+                        and tex.region.end.x <= tex.atlas.get_width()
+                        and tex.region.end.y <= tex.atlas.get_height(), "crop " + label)
+                check(pose.scale.is_equal_approx(Vector2(0.3575,0.3575)), "variable scale " + label)
+                check(absf(area.x - HEIGHTS[action][index]) <= 2.0, "silhouette " + label + str(area.x))
+                var lift: float = CLEARANCE[action][index] if CLEARANCE.has(action) else 0.0
+                var gap := area.y + pose.offset.y + tex.margin.position.y
+                check(absf(gap + lift) <= 1.0, "boot line " + label + str(gap))
                 var pixels := area.x * pose.scale.y
-                var gap := (area.y + pose.offset.y + tex.margin.position.y)*pose.scale.y
-                if action == &"run" and index in [0,6]:
-                    check(gap < -15 and gap > -27,"running stride")
-                elif action == &"run" and index in [1,5,7,11]:
-                    check(gap < -0.5 and gap > -5.0,"toe-off or descent %d gap %.2f" % [index, gap])
-                elif action == &"apex" and index > 0:
-                    check(gap < -13.0 and gap > -15.0, "folded knees at apex " + str(gap))
-                else:
-                    check(absf(gap) < 0.5,"ground contact " + action + str(gap))
                 if action == &"walk":
                     walk_heights.append(pixels)
-                    walk_heads.append(head)
-                    check(tex.region.size == Vector2(576, 576) and tex.margin.position == Vector2(158, 188), "walk pivot")
-                    check(is_equal_approx(pose.scale.y, 0.3575), "variable walk scale")
+                    check(tex.margin.position == Vector2(158, 188), "walk pivot")
                     check(167 < pixels and pixels < 176, "walk height " + str(pixels))
-                if action in [&"idle",&"turn",&"walk_turn"] or (action == &"walk" and index in [0,12]):
-                    check(absf(pixels-169) < 2,"standing size " + action)
-                if action == &"pivot" or (action == &"run" and index not in [0,6]):
-                    check(absf(pixels-166) <= 4,"running size " + action + str(pixels))
-                check(absf(pose.scale.y-pose.scale.x) < 0.001,"undistorted " + action)
-                if action in [&"launch", &"up"]:
-                    check(175 < pixels and pixels < 185, "extended jump " + action + str(pixels))
-                if action in [&"brake", &"shift", &"ease"]:
-                    check(absf(pixels - 169) < 4, "pace height " + action + str(pixels))
-                if action in [&"land", &"roll"]:
-                    check(160 < pixels and pixels < 175, "landing height " + action + str(pixels))
+                if action == &"idle" or action == &"turn":
+                    check(absf(pixels-167) <= 4, "standing size " + label)
+                if action == &"run" and index in [2, 11]:
+                    check(absf(pixels-169) < 3 and gap == 0.0, "running contact " + label)
+                if action == &"run" and index in [0,9]:
+                    check(gap < -45 and gap > -70, "running stride " + label)
                 frames[tex] = true
-    check(frames.size()==80,"missing hero frames")
-    check(walk_heads.size() == 24 and walk_heads.max() - walk_heads.min() < 0.9, "walk head size")
+    check(frames.size() == 188 and actions.size() == 17, "missing hero drawings or clips")
+    check(walk_heights.size() == 24, "walk frame count")
     for i in walk_heights.size():
         check(absf(walk_heights[i] - walk_heights[i-1]) < 3.0, "walk seam or height pop at " + str(i))
     # A mirrored transform in Godot may have a negative Y scale. A landing tween
@@ -193,5 +196,5 @@ func run() -> void:
             check(is_equal_approx(art.x.length(),1) and art.y.is_equal_approx(Vector2.DOWN),"landing distortion")
             check(signf(art.x.x) == actor.facing,"landing flipped")
         check(actor.is_on_floor() and absf(actor.position.y) < 1, "never landed")
-    print("Actor scale: 80 detective frames, both landings, 7 districts, square, owl, echo, %d failures" % failures)
+    print("Actor scale: 188 detective frames, both landings, 7 districts, square, owl, echo, %d failures" % failures)
     quit(1 if failures else 0)

@@ -9,19 +9,21 @@ Godot 4.7.2, 기본 뷰포트 1600×900, GL Compatibility. [첫 사건](scenes/m
 - `growth/Growth.tscn`은 양쪽 필드에서 공유한다. `Prototype`은 해상도와 동작 갱신을 맡고 `Visuals`는 광원, 행인, 구름, 기차와 효과를 맡는다. `Routes`의 Area0은 1화, Area1~7은 우체국부터 의회 탑까지다. `Visuals/Anchors`의 구역별 마커에서 메모와 증기, 선로를 배치한다.
 - `city/campaign.gd`가 대사, 장치, 이동, 복구와 엔딩을 진행한다. `city/field.gd`는 현장 조사 범위, 잔상, 와이어, 광원, 다리와 문의 충돌을 처리한다. 구역 번호는 우체국 0부터 의회 탑 6까지다.
 - `city/record.gd`의 level은 사건의 노선 진도다. 각 구역의 증언, 단서 두 개와 사건 해결을 마치면 무료 보고로 다음 구역이 열린다. 부엉이는 의회 탑을 마치고 광장에 들른 뒤 우체국 검수 작업대에서 수리한다.
-- 원화와 아틀라스는 `art/`, `art/city/`, 필드 탐정은 `art/sd/detective/`에 있다. 캐릭터 장면에 14개 시트, 서로 다른 그림 80장, 17개 동작 클립이 있다. 이전 비율의 탐정 동작 시트는 원본 보관용으로 남기고 내보내기에서 제외했다.
+- 원화와 아틀라스는 `art/`, `art/city/`, 필드 탐정은 `art/sd/detective/`에 있다. 캐릭터 장면에 17개 시트, 원화 188장, 17개 동작 클립이 있다. 이전 비율의 탐정 동작 시트는 원본 보관용으로 남기고 내보내기에서 제외했다.
 - 1화는 `user://postal_case_01.json`, 도시 진행은 같은 이름 뒤에 `.city`를 붙인 파일에 저장한다. 저장 포맷은 양쪽 모두 2다. 포맷 1을 읽을 때 기존 진행도와 수집품에 맞춰 사용 가능했던 기능과 보상을 계산한다. [저장 처리](case/save_slot.gd)는 검증한 임시 파일과 직전 정상본(.bak)을 사용한다. 손상 기록은 별도 보관하고 .bak에서 복구한다. 아직 지원하지 않는 상위 버전 파일은 덮어쓰지 않는다. 재시작을 확인하면 본편과 도시의 현재본·임시본·백업이 함께 지워진다. 도시에서는 방문 구역과 해결 기록, 복구한 기능과 수집품을 복원한다. 이동 중의 좌표, 아직 정답에 닿지 않은 거울 각도, 사용 중인 잔상과 수첩의 임시 선택은 저장하지 않는다.
 
 ## 캐릭터 작화와 기준점
 
-- [탐정 씬](actors/detective.tscn)의 80장 모두 AtlasTexture의 region과 margin을 합친 캔버스가 1024×768이다. 발 기준점은 (512, 720), AnimatedSprite2D의 offset은 (−512, −720)이다. 동작이 커지면 그만큼 여백을 사용한다. 1600×900 화면에서 대기 키는 약 168px이다.
-- 원화 교체 시 정수리와 턱, 부츠 위치를 확인한다. 각 보행 클립은 배율을 고정한다. 여러 배율을 섞어 쓰는 Air와 Pose만 AtlasTexture의 메타데이터 `ink_scale`에 원본 1px의 월드 크기를 기록한다. [편집기 스크립트](actors/ink_scale.gd)가 뷰포트와 플레이 중에 같은 값을 적용한다. `tests/cast_scale.gd`의 HEAD_SPANS는 각 원화의 정수리부터 턱까지 잰 길이다. 달릴 때의 체공과 발끝이 스치는 자세, 웅크리기와 돋보기 자세는 실루엣 높이가 다르다. 기동 복원 후 발판 이탈 허용 시간은 0.10초, 점프 입력 예약은 0.12초다. 착지할 때도 가로세로 배율을 유지한다. 무릎과 허리가 접히는 깊이는 원화로 표현한다.
-- [탐정의 Art](actors/detective.tscn)에서 한 걸음 길이, 프레임별 발 위치, 시작·정지·회전 시간과 점프 정점 구간의 수직 속도 범위를 조절한다. Walk와 Run의 SpriteFrames에 지정한 각 프레임 길이의 비율을 [실제 수평 이동량](actors/footwork.gd)에 대응한다. 기본 보폭은 걷기 64px, 달리기 96px다. 양방향 모두 같은 첫발로 출발하고 두 걸음의 프레임 길이를 대칭으로 맞춘다. 월드 좌표를 빼며 생기는 0.001px 미만의 오차는 속도와 시간으로 보정하고 벽에 막히면 실제 이동 거리를 쓴다. [걷기](docs/walk-cycle.jpg)는 24장, 달리기는 12장이다. Godot에서 0부터 세면 걷기 0·12, 달리기 2·8에서 발소리와 먼지가 난다. 달리기 0·6은 양발이 뜨는 자세로 대시 때도 쓴다. 오버클럭에도 같은 연출을 쓰되 발판 판정은 도전 씬이 맡는다.
-- [점프와 착지](docs/jump.jpg)는 `Art/Air`의 이륙과 정점, `Art/Pose`의 기존 상승과 하강, `Art/Landing`의 두 가지 착지로 나뉜다. `launch`는 0.05초다. 정점의 `apex` 세 장은 수직 속도가 −280에서 +280px/s로 바뀌는 동안 재생한다. `Art.apex_speed`와 프레임별 상대 길이로 조절한다. 제자리의 `land`는 6장의 원화로 7프레임을 구성한다. 무릎을 펴는 도중 첫 접지 그림을 한 번 더 쓴다. 방향키를 누르고 착지하면 `roll` 2장으로 다음 보폭에 진입한다. 땅을 밟을 때 소리와 먼지가 한 번 나고, 다음 발부터 이동 거리로 계산한다.
-- [속도 전환](docs/pace.jpg)은 `Art/Pace`의 `shift`, `ease`, `brake`에 각각 4장이 있다. 가속과 감속은 0.12초씩이고, 달리다 멈추면 0.16초 동안 앞발로 버틴 뒤 선다. 걷다 멈추면 마지막 3장을 0.10초 동안 쓴다. `Art.walk_brake_time`과 각 클립의 SpriteFrames 재생 속도로 조절한다. 새 그림은 판정과 독립적이며 점프·방향 전환·조사가 들어오면 바로 다음 동작으로 이어진다.
-- [방향 전환](docs/turn.jpg)은 `Art/Turn`의 `turn`(정지), `walk_turn`(걷기), `pivot`(달리기)에 4장씩 있다. `Art`의 `turn_time`은 전체 시간(기본 0.10초), SpriteFrames의 프레임 길이는 각 그림이 머무는 비율이다. 시트의 원래 방향은 오른쪽에서 왼쪽이므로 `Turn.flip_h`를 켜 둔다. 각 그림의 AtlasTexture 여백은 발의 기준점을 맞추고 반전 때도 같은 폭을 유지한다. 방향 입력은 첫 물리 틱에 적용하며, 공중·대시·조사·앉기·조작 잠금과 기동 박탈은 전환보다 우선한다.
+- [탐정 씬](actors/detective.tscn)의 188장 모두 AtlasTexture의 region과 margin을 합친 캔버스가 1024×768이다. 발 기준점은 (512, 720), AnimatedSprite2D의 offset은 (−512, −720)이다. 동작이 커지면 그만큼 여백을 사용한다. 1600×900 화면에서 대기 키는 약 168px이다.
+- 원화 교체 시 정수리와 턱, 부츠 위치를 확인한다. 모든 자세의 배율은 0.3575다. [프레임 목록](docs/motion/clips.json)의 x는 각 셀에서 몸의 기준점, lift는 발이 들린 거리를 뜻한다. [크기 검사](tests/cast_scale.gd)는 원화별 실루엣 높이와 발 위치를 확인한다. 기동 복원 후 발판 이탈 허용 시간은 0.10초, 점프 입력 예약은 0.12초다. 착지할 때도 가로세로 배율을 유지한다. 무릎과 허리가 접히는 깊이는 원화로 표현한다.
+- [탐정의 Art](actors/detective.tscn)에서 한 걸음 길이, 프레임별 발 위치, 시작·정지·회전 시간과 점프 정점 구간의 수직 속도 범위를 조절한다. Walk와 Run의 SpriteFrames에 지정한 각 프레임 길이의 비율을 [실제 수평 이동량](actors/footwork.gd)에 대응한다. 기본 보폭은 걷기 64px, 달리기 96px다. 양방향 모두 같은 첫발로 출발하고 두 걸음의 프레임 길이를 대칭으로 맞춘다. 월드 좌표를 빼며 생기는 0.001px 미만의 오차는 속도와 시간으로 보정하고 벽에 막히면 실제 이동 거리를 쓴다. [걷기](docs/walk-cycle.jpg)는 24장, 달리기는 18장이다. Godot에서 0부터 세면 걷기 0·12, 달리기 2·11에서 발소리와 먼지가 난다. 달리기 0·9은 양발이 뜨는 자세로 대시 때도 쓴다. 오버클럭에도 같은 연출을 쓰되 발판 판정은 도전 씬이 맡는다.
+- [점프와 착지](docs/jump.jpg)는 `Art/Air`의 이륙과 정점, `Art/Pose`의 상승과 하강, `Art/Landing`의 두 가지 착지로 나뉜다. `launch`는 0.05초다. 정점의 `apex`는 수직 속도가 −280에서 +280px/s로 바뀌는 동안 재생한다. `Art.apex_speed`와 프레임별 상대 길이로 조절한다. 제자리의 `land`는 10장이다. 방향키를 누르고 착지하면 `roll` 4장으로 다음 보폭에 진입한다. 땅을 밟을 때 소리와 먼지가 한 번 나고, 다음 발부터 이동 거리로 계산한다.
+- [속도 전환](docs/pace.jpg)은 `Art/Pace`의 `shift`, `ease`, `brake`에 각각 7장, 7장, 8장이 있다. 가속과 감속은 0.12초씩이고, 달리다 멈추면 0.16초 동안 앞발로 버틴 뒤 선다. 걷다 멈추면 마지막 6장을 0.10초 동안 쓴다. `Art.walk_brake_time`과 각 클립의 SpriteFrames 재생 속도로 조절한다. 새 그림은 판정과 독립적이며 점프·방향 전환·조사가 들어오면 바로 다음 동작으로 이어진다.
+- [방향 전환](docs/turn.jpg)은 `Art/Turn`의 `turn`(정지), `walk_turn`(걷기), `pivot`(달리기)에 6장씩 있다. `Art`의 `turn_time`은 전체 시간(기본 0.10초), SpriteFrames의 프레임 길이는 각 그림이 머무는 비율이다. 시트의 원래 방향은 오른쪽에서 왼쪽이므로 `Turn.flip_h`를 켜 둔다. 각 그림의 AtlasTexture 여백은 발의 기준점을 맞추고 반전 때도 같은 폭을 유지한다. 방향 입력은 첫 물리 틱에 적용하며, 공중·대시·조사·앉기·조작 잠금과 기동 박탈은 전환보다 우선한다.
 - [필드 인물](docs/cast.jpg)의 신발 중심은 각 인물 아틀라스의 가로 여백으로 고정한다. 각 거리의 Points/NPC 아래 Icon과 Gesture의 offset이 발바닥의 세로 위치, scale이 키를 결정한다. 광장과 잔상도 같은 기준을 쓴다. [부엉이](actors/companion.tscn)는 양쪽 필드에서 한 씬을 공유한다. 루트에서 추종 지연과 기울기, 부유 및 고개 움직임을 조절한다. [도시](city/campaign.tscn)에서 주민의 호흡, 발화, 시선 전환을 바꿀 수 있다. 중앙역 광장에 모이는 대화 중에는 주민을 가릴 수 있는 상호작용 표시를 걷어 낸다.
+- [주민 원화](city/streets/residents)는 6명에게 각각 24장이 있다. 각 거리의 Icon에서 poses를 펼치면 대기와 대화 순서를 편집할 수 있다. [부엉이 원화](art/sd/owl/flight_book.tres)는 비행 32장, 대화 32장, 선회 16장이다.
 - [행인](growth/world/Walker.tscn)의 `Contacts`에서 걸음별 그림자를, [도시 연출](growth/world/Visuals.tscn)의 `walker_foot_span`에서 인물별 발 간격을 맞춘다. 개별 프레임 여백은 신발과 머리에 맞춘다. [월드 연출](growth/world/Visuals.tscn)의 walker_scale이 배역별 배율, Crowd의 y가 발판 높이, dialogue_space가 대화 중 두 주인물 주변 행인의 투명도 적용 범위다.
+- [흰 배경 영상과 17개 클립](docs/motion/README.md)에서 시작과 끝에 쓰는 참조 그림 및 ComfyUI 워크플로를 찾을 수 있다. 앉기와 조사를 끝내면 거꾸로 재생한다. 이동을 누르면 바로 보행으로 넘어간다.
 - [걷기 워크플로](docs/walk/README.md)로 흰 배경의 원화 한 장에서 두 걸음 영상을 만든다. `Art/Walk`에서 머리와 부츠 크기를 유지하도록 24장의 배율을 0.3575로 고정한다. 보폭의 경계를 지나친 틱에도 접지 컷을 먼저 보여 준 뒤 누적 거리로 복귀한다.
 - [외곽선 두께](art/field_ink.gdshaderinc)의 기본값은 0.95px다. [가장자리 처리](art/field_edge.gdshaderinc)는 기본 인물과 복원 이후의 움직이는 옷에 함께 적용한다. 탐정, 부엉이, 주민, 행인 및 인물 잔상에 적용하며 캡슐과 UI는 제외한다. 텍스처를 바꿀 때 밉맵과 필터도 점검한다. [대화창](interface/hud.tscn)의 인물별 AtlasTexture로 흉상 위치를 맞춘다. 팔을 크게 편 그림은 손끝까지 넣으려고 얼굴을 줄이지 않고 가로 끝을 부드럽게 처리한다.
 
@@ -55,6 +57,7 @@ godot --headless --fixed-fps 60 --script res://tests/save_recovery.gd
 godot --headless --fixed-fps 60 --script res://tests/cast_scale.gd
 godot --headless --fixed-fps 60 --script res://tests/world_art.gd
 godot --headless --fixed-fps 60 --script res://tests/walkers.gd
+godot --headless --fixed-fps 60 --script res://tests/resident_motion.gd
 godot --headless --fixed-fps 60 --script res://tests/portraits.gd
 godot --headless --fixed-fps 60 --script res://tests/campaign_continuity.gd
 godot --headless --script res://tests/movement_test.gd
@@ -84,7 +87,7 @@ godot --headless --fixed-fps 60 --script res://tests/city_revisit.gd
 - `transitions`는 가속·감속·멈춤, 점프 궤적, 정점과 착지 순서, 재점프, 착지 후 첫걸음의 거리와 입력 우선순위를 검사한다.
 - `mirrored_motion`은 같은 월드 좌표에서 걷기와 달리기를 양방향으로 실행한다. 첫 출발과 정지 후 재출발, 짧은 회전, 이동 중 반전에서 원화 번호와 접지 횟수를 물리 틱마다 대조한다.
 - `turning`은 양방향 회전 3종, 짧은 입력, 첫 틱의 실제 이동량, 9가지 중단 조건을 확인한다. `footwork`는 양방향 보폭과 기동 기관 최대 강화, 접지 시점과 발소리, 벽에 막혔을 때의 정지, 점프 정점의 눈높이, 기능 박탈과 대시를 확인한다. `--fixed-fps`에 30, 60, 144를 각각 넣어 확인한다. `companion_motion`은 세 가지 갱신 간격의 부엉이 추종, 일곱 구역 인물의 방향과 자세, 광장 대화 및 재방문을 확인한다.
-- `cast_scale`은 탐정 80컷, 양쪽 방향의 고공 착지, 주민의 대기·발화, 부엉이, 광장과 잔상 크기를 잰다. `walkers`는 16프레임의 키와 발 위치를, `portraits`는 초상화와 심문 삽화를 확인한다.
+- `cast_scale`은 탐정 188컷, 양쪽 방향의 고공 착지, 주민의 대기·발화, 부엉이, 광장과 잔상 크기를 잰다. `walkers`는 행인 4명의 96프레임과 접지를, `portraits`는 초상화와 심문 삽화를 확인한다.
 - `campaign_continuity`는 새 기록에서 출발해 좌표 이동과 진행도 주입 없이 키 입력으로 7화까지 진행한다. 확대경 선구매, 조기 판독 방지, 지도 없는 구역 이동, 수리 직후 재접속, 크레딧 중복 방지와 재방문을 확인한다. 스크립트를 외부로 옮길 때는 상속한 playthrough의 입력 도우미와 city_play의 ANSWERS를 함께 제공한다.
 - `growth_economy`는 가격, 모든 레벨 경계, 보상과 명성을 검산한다. `growth_loop`는 첫 6장을 모두 쓰고 재접속한 뒤 긴급 균열까지 이용해 점프를 회복한다. 심문과 오답 보호를 지급한 별도 중앙역 상태에서 제보 취소 및 저장을 검사한다.
 - `growth_routes`는 각 균열로 이동해 수거 입력을 검사한다. 배달 세 노선과 오버클럭은 키로 직접 플레이하며 냉각과 등급 경계 시점은 시간을 진행해 확인한다.

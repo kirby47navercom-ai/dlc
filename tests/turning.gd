@@ -4,7 +4,7 @@ extends SceneTree
 
 const HERO := preload("res://actors/detective.tscn")
 const PROFILE := preload("res://growth/state.gd")
-const ORDER := [0, 1, 2, 3]
+const ORDER := [0, 1, 2, 3, 4, 5]
 const MIN_TIME := 0.09
 const MAX_TIME := 0.12
 
@@ -66,7 +66,7 @@ func check_frames() -> void:
             if texture:
                 drawings[hash(texture.get_image().get_data())] = true
         check(bank.get_frame_count(action) == ORDER.size() and drawings.size() == ORDER.size(),
-                "%s needs four different drawings" % action)
+                "%s needs six different drawings" % action)
 
 
 func prepare(source: int, gait: StringName) -> void:

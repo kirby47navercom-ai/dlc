@@ -10,11 +10,11 @@ Godot 4.7.2, 기본 뷰포트 1600×900, GL Compatibility. [첫 사건](scenes/m
 - `city/campaign.gd`가 대사, 장치, 이동, 복구와 엔딩을 진행한다. `city/field.gd`는 현장 조사 범위, 잔상, 와이어, 광원, 다리와 문의 충돌을 처리한다. 구역 번호는 우체국 0부터 의회 탑 6까지다.
 - `city/record.gd`의 level은 사건의 노선 진도다. 각 구역의 증언, 단서 두 개와 사건 해결을 마치면 무료 보고로 다음 구역이 열린다. 부엉이는 의회 탑을 마치고 광장에 들른 뒤 우체국 검수 작업대에서 수리한다.
 - 원화와 아틀라스는 `art/`, `art/city/`, 필드 탐정은 `art/sd/detective/`에 있다. 캐릭터 장면에 4개 시트, 20프레임, 7개 동작 클립이 있다. 이전 비율의 탐정 동작 시트는 원본 보관용으로 남기고 내보내기에서 제외했다.
-- 1화는 `user://postal_case_01.json`, 도시 진행은 같은 이름 뒤에 `.city`를 붙인 파일에 저장한다. 저장 포맷은 양쪽 모두 2다. 포맷 1을 읽을 때 기존 진행도와 수집품에 맞춰 사용 가능했던 기능과 보상을 계산한다. 잘못된 형식은 덮어쓰기 전에 복사본을 남긴다. 도시에서는 방문 구역과 해결 기록, 복구한 기능과 수집품을 복원한다. 이동 중의 좌표, 아직 정답에 닿지 않은 거울 각도, 사용 중인 잔상과 수첩의 임시 선택은 저장하지 않는다.
+- 1화는 `user://postal_case_01.json`, 도시 진행은 같은 이름 뒤에 `.city`를 붙인 파일에 저장한다. 저장 포맷은 양쪽 모두 2다. 포맷 1을 읽을 때 기존 진행도와 수집품에 맞춰 사용 가능했던 기능과 보상을 계산한다. [저장 처리](case/save_slot.gd)는 검증한 임시 파일과 직전 정상본(.bak)을 사용한다. 손상 기록은 별도 보관하고 .bak에서 복구한다. 아직 지원하지 않는 상위 버전 파일은 덮어쓰지 않는다. 재시작을 확인하면 본편과 도시의 현재본·임시본·백업이 함께 지워진다. 도시에서는 방문 구역과 해결 기록, 복구한 기능과 수집품을 복원한다. 이동 중의 좌표, 아직 정답에 닿지 않은 거울 각도, 사용 중인 잔상과 수첩의 임시 선택은 저장하지 않는다.
 
 ## 캐릭터 작화와 기준점
 
-- 1600×900 기준으로 탐정의 대기 키는 약 169px이다. [탐정 씬](actors/detective.tscn)에서 동작마다 실제 불투명한 영역과 발 위치를 보고 맞춘다. 달리기에서 양발이 지면에서 떨어지는 두 프레임, 웅크리기와 돋보기 자세는 실루엣 높이가 다르다. 좌우 전환 뒤 착지할 때 Art의 세로 배율을 바꾸면 몸이 뒤집힐 수 있어 먼지로 충격을 표시한다.
+- 1600×900 기준으로 탐정의 대기 키는 약 169px이다. [탐정 씬](actors/detective.tscn)에서 동작마다 실제 불투명한 영역과 발 위치를 보고 맞춘다. 달리기에서 양발이 지면에서 떨어지는 두 프레임, 웅크리기와 돋보기 자세는 실루엣 높이가 다르다. 기동 복원 후 발판 이탈 허용 시간은 0.10초, 점프 입력 예약은 0.12초다. 착지 때는 발을 고정하고 최대 3.5%만 눌린 뒤 원래 크기로 복귀한다.
 - [필드 인물](docs/cast.jpg)의 신발 중심은 각 인물 아틀라스의 가로 여백으로 고정한다. 각 거리의 Points/NPC 아래 Icon과 Gesture의 offset이 발바닥의 세로 위치, scale이 키를 결정한다. 광장과 잔상도 같은 기준을 쓴다. [부엉이](actors/companion.tscn)는 양쪽 필드에서 한 씬을 공유한다.
 - [행인](growth/world/Walker.tscn)의 개별 프레임 여백은 신발과 머리에 맞춘다. [월드 연출](growth/world/Visuals.tscn)의 walker_scale이 배역별 배율, Crowd의 y가 발판 높이, dialogue_space가 대화 중 두 주인물 주변 행인의 투명도 적용 범위다.
 - [공통 외곽선 색](art/field_ink.gdshaderinc)은 기본 인물과 복원 이후의 움직이는 옷에 함께 적용한다. 텍스처를 바꿀 때 밉맵과 필터도 점검한다. [대화창](interface/hud.tscn)의 인물별 AtlasTexture로 흉상 위치를 맞춘다. 팔을 크게 편 그림은 손끝까지 넣으려고 얼굴을 줄이지 않고 가로 끝을 부드럽게 처리한다.
@@ -25,6 +25,10 @@ Godot 4.7.2, 기본 뷰포트 1600×900, GL Compatibility. [첫 사건](scenes/m
 
 ```sh
 godot --headless --import
+godot --headless --fixed-fps 60 --script res://tests/automation.gd
+godot --headless --fixed-fps 60 --script res://tests/chain_fx.gd
+godot --headless --fixed-fps 60 --script res://tests/motion_feel.gd
+godot --headless --fixed-fps 60 --script res://tests/save_recovery.gd
 godot --headless --fixed-fps 60 --script res://tests/cast_scale.gd
 godot --headless --fixed-fps 60 --script res://tests/walkers.gd
 godot --headless --fixed-fps 60 --script res://tests/portraits.gd
@@ -49,6 +53,7 @@ godot --headless --fixed-fps 60 --script res://tests/city_platforms.gd
 godot --headless --fixed-fps 60 --script res://tests/city_revisit.gd
 ```
 
+- `automation`은 1화 첫 투자까지 키보드를 쓰고, 이후 테스트 전용 기록에서 이동량, 시간, 하이파이브, 특수 보상 중복을 점검한다. `chain_fx`는 복원과 연계의 음높이와 시점, `motion_feel`은 착지와 예약 입력 경계, `save_recovery`는 저장 손상·종료·마이그레이션을 점검한다.
 - `cast_scale`은 탐정 20프레임, 양쪽 방향의 고공 착지, 주민의 대기·발화, 부엉이, 광장과 잔상 크기를 잰다. `walkers`는 16프레임의 키와 발 위치를, `portraits`는 초상화와 심문 삽화를 확인한다.
 - `campaign_continuity`는 새 기록에서 출발해 좌표 이동과 진행도 주입 없이 키 입력으로 7화까지 진행한다. 확대경 선구매, 조기 판독 방지, 지도 없는 구역 이동, 수리 직후 재접속, 크레딧 중복 방지와 재방문을 확인한다. 스크립트를 외부로 옮길 때는 상속한 playthrough의 입력 도우미와 city_play의 ANSWERS를 함께 제공한다.
 - `growth_economy`는 가격, 모든 레벨 경계, 보상과 명성을 검산한다. `growth_loop`는 첫 6장을 모두 쓰고 재접속한 뒤 긴급 균열까지 이용해 점프를 회복한다. 심문과 오답 보호를 지급한 별도 중앙역 상태에서 제보 취소 및 저장을 검사한다.

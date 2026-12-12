@@ -26,6 +26,11 @@
 [ext_resource type="Texture2D" path="res://art/city/safe.tres" id="safe"]
 [ext_resource type="Texture2D" path="res://art/slices/stamp.tres" id="stamp"]
 
+[ext_resource type="Shader" path="res://city/flywheel.gdshader" id="rotor"]
+
+[sub_resource type="ShaderMaterial" id="Wheel"]
+shader = ExtResource("rotor")
+
 [sub_resource type="WorldBoundaryShape2D" id="Ground"]
 normal = Vector2(0, -1)
 
@@ -179,19 +184,19 @@ material = ExtResource("cut")
 position = Vector2(3275, 552.5)
 scale = Vector2(1.077, 1.077)
 texture = ExtResource("press")
-material = ExtResource("cut")
+material = SubResource("Wheel")
 
 [node name="press12" type="Sprite2D" parent="Decor" ]
 position = Vector2(4020, 544.1700000000001)
 scale = Vector2(1.117, 1.117)
 texture = ExtResource("press")
-material = ExtResource("cut")
+material = SubResource("Wheel")
 
 [node name="press13" type="Sprite2D" parent="Decor" ]
 position = Vector2(4760, 550.05)
 scale = Vector2(1.089, 1.089)
 texture = ExtResource("press")
-material = ExtResource("cut")
+material = SubResource("Wheel")
 
 [node name="Paths" type="Node2D" parent="." ]
 

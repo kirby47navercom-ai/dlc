@@ -60,6 +60,8 @@ func _visuals() -> void:
     _full = record.count_rare() == 15
     $Detective/Trail.emitting = _full
     $Owl/Gold.visible = _full or record.level == 7
+    $Effects/Rays.visible = record.level >= 2 and zone != 5
+    $Effects/Rays.modulate.a = 0.89 if record.has("6:won") else 0.47
     $Detective/Gazette.emitting = zone == 4
     $Detective/Air.modulate = Color(0.3, 0.94, 1) if zone == 5 else Color.WHITE
     street.get_node("Daylight").modulate.a = 0.56 if record.level >= 2 else 1.0
@@ -213,8 +215,8 @@ func _prompt(spot: Node2D) -> String:
         return "E   " + chapter.speaker + "에게 묻기"
     if id.begins_with("prism"):
         return "E   %s    ·    %d°" % [spot.caption, angles[id.right(1).to_int()] * 45]
-    if id == "Lift" and record.level < 6:
-        return "E   승강기   ·   멈춤"
+    if id == "Lift":
+        return "E   승강기   ·   멈춤" if record.level < 6 else "E   승강기   ·   " + spot.caption
     return "E   " + spot.caption
 
 

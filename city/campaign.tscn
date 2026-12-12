@@ -23,6 +23,11 @@
 [ext_resource type="PackedScene" path="res://audio/city/Soundscape.tscn" id="Soundscape"]
 [ext_resource type="Theme" path="res://interface/lettering.tres" id="theme"]
 
+[ext_resource type="Shader" path="res://city/sunlight.gdshader" id="sun"]
+
+[sub_resource type="ShaderMaterial" id="Rays"]
+shader = ExtResource("sun")
+
 [node name="Campaign" type="Node2D" ]
 script = ExtResource("logic")
 districts = Array[PackedScene]([ExtResource("street0"), ExtResource("street1"), ExtResource("street2"), ExtResource("street3"), ExtResource("street4"), ExtResource("street5"), ExtResource("street6")])
@@ -129,6 +134,13 @@ modulate = Color(1, 1, 1, 0.78)
 
 [node name="Effects" type="CanvasLayer" parent="." ]
 layer = 3
+
+[node name="Rays" type="ColorRect" parent="Effects"]
+material = SubResource("Rays")
+offset_right = 1600.0
+offset_bottom = 900.0
+mouse_filter = 2
+visible = false
 
 [node name="Light" type="ColorRect" parent="Effects" ]
 offset_left = 0.0

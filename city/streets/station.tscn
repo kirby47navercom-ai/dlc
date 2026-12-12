@@ -597,25 +597,25 @@ position = Vector2(900, 770)
 visible = false
 
 [node name="Guest2" type="Sprite2D" parent="Square" ]
-position = Vector2(-2, -91)
+position = Vector2(-109, -91)
 scale = Vector2(0.356, 0.356)
 texture = ExtResource("gesture2")
 material = ExtResource("cut")
 
 [node name="Guest3" type="Sprite2D" parent="Square" ]
-position = Vector2(184, -91)
+position = Vector2(239, -91)
 scale = Vector2(0.356, 0.356)
 texture = ExtResource("gesture3")
 material = ExtResource("cut")
 
 [node name="Guest4" type="Sprite2D" parent="Square" ]
-position = Vector2(370, -91)
+position = Vector2(410, -91)
 scale = Vector2(0.356, 0.356)
 texture = ExtResource("gesture4")
 material = ExtResource("cut")
 
 [node name="Guest5" type="Sprite2D" parent="Square" ]
-position = Vector2(556, -91)
+position = Vector2(582, -91)
 scale = Vector2(0.356, 0.356)
 texture = ExtResource("gesture5")
 material = ExtResource("cut")

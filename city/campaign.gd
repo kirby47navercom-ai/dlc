@@ -26,7 +26,7 @@ func _ready() -> void:
         travel(record.zone)
 
 
-func travel(index: int) -> void:
+func travel(index: int, via_lift := false) -> void:
     if index < 0 or index > mini(record.level, 6):
         hud.hint("이쪽 노선은 아직 닫혀 있어.   " + goal(), 4.2)
         return
@@ -50,6 +50,8 @@ func travel(index: int) -> void:
     $Echo.hide()
     hero.velocity = Vector2.ZERO
     hero.position = street.get_node("Spawn").position
+    if via_lift:
+        hero.position = points.get_node("Lift").position - Vector2(112, 0)
     $Detective/Follow.reset_smoothing()
     $Detective/Follow.force_update_scroll()
     owl.position = hero.position + Vector2(-126, -182)
@@ -177,11 +179,8 @@ func _interact() -> void:
     if spot.destination >= 0:
         if (id == "Lift" or (id == "Drain" and zone == 0)) and record.level < 6:
             hud.hint("수로의 기억을 복구해야 이 지름길이 열려.")
-        elif id == "Lift" and record.level >= 6:
-            _mode(Mode.BOOK)
-            $Book.open(true, story, record, goal())
         else:
-            travel(spot.destination)
+            travel(spot.destination, id == "Lift")
         return
     if not has(id) and _needs(id) != "":
         hud.hint(_needs(id) + "    ·    " + spot.caption)
@@ -354,6 +353,9 @@ func _repair() -> void:
 func _ending() -> void:
     music.cue(&"finale")
     _shine_in(Color(0.086,0.13,0.19,0.95), 3.9)
+    var dawn := create_tween()
+    dawn.tween_property($Effects/Rays, "modulate:a", 2.3, 2.0)
+    dawn.tween_property($Effects/Rays, "modulate:a", 0.89, 3.4)
     _say(chapter.solved + "\n" + story.finale, func(): travel(1))
 
 

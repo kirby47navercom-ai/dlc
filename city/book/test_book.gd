@@ -43,7 +43,7 @@ func check_text(block: String, chapter: int) -> void:
     for line in block.split("\n"):
         var parts := line.split("|")
         check(parts.size() == 2 and not parts.has(""), "Invalid speech: " + line)
-        check(line.length() <= 47, "Long speech: " + line)
+        check(parts[-1].length() <= 43, "Long speech: " + line)
         check(chapter >= 5 or not line.begins_with("!"), "Early red text: " + line)
 
 

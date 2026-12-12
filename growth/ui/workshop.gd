@@ -442,6 +442,7 @@ func _preview(enabled: bool) -> void:
         strip.set_process(false)
     var visual := _branch == 3
     var split := enabled and visual
+    _choice.get_node("Faces").compare(split and _row == 2, _state)
     _choice.get_node("Scene").texture = places[_branch]
     var part: TextureRect = _rows[_row].get_node("Part")
     _choice.get_node("Portrait").texture = part.texture

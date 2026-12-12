@@ -48,8 +48,8 @@ mouse_filter = 2
 color = Color(0.11, 0.16, 0.18, 0.30)
 
 [node name="Draft" type="Sprite2D" parent="."]
-position = Vector2(121, 167)
-scale = Vector2(0.307, 0.307)
+position = Vector2(121, 164)
+scale = Vector2(0.25, 0.25)
 texture_filter = 4
 texture = SubResource("walk_0")
 material = ExtResource("outline")
@@ -58,17 +58,17 @@ offset = Vector2(-512, -720)
 
 [node name="DraftBack" type="Panel" parent="."]
 offset_left = 39
-offset_top = 159
+offset_top = 166
 offset_right = 203
-offset_bottom = 194
+offset_bottom = 195
 mouse_filter = 2
 theme_override_styles/panel = SubResource("label")
 
 [node name="DraftText" type="Label" parent="."]
-offset_left = 40
-offset_top = 158
-offset_right = 202
-offset_bottom = 193
+offset_left = 39
+offset_top = 166
+offset_right = 203
+offset_bottom = 195
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.9412, 0.8314, 1)
 theme_override_fonts/font = ExtResource("press")
@@ -78,8 +78,8 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Proof" type="Sprite2D" parent="."]
-position = Vector2(363, 167)
-scale = Vector2(0.307, 0.307)
+position = Vector2(363, 164)
+scale = Vector2(0.25, 0.25)
 texture_filter = 4
 texture = SubResource("walk_0")
 material = ExtResource("outline")
@@ -88,17 +88,17 @@ offset = Vector2(-512, -720)
 
 [node name="ProofBack" type="Panel" parent="."]
 offset_left = 281
-offset_top = 159
+offset_top = 166
 offset_right = 445
-offset_bottom = 194
+offset_bottom = 195
 mouse_filter = 2
 theme_override_styles/panel = SubResource("label")
 
 [node name="ProofText" type="Label" parent="."]
-offset_left = 282
-offset_top = 158
-offset_right = 444
-offset_bottom = 193
+offset_left = 281
+offset_top = 166
+offset_right = 445
+offset_bottom = 195
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.8745, 0.5255, 1)
 theme_override_fonts/font = ExtResource("press")

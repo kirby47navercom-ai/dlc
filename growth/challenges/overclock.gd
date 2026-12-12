@@ -96,6 +96,7 @@ func begin(stage: int, synergy: bool) -> void:
     _place_actor()
     _actor.get_node("Art").transform = Transform2D.IDENTITY
     _actor._play(_actor.get_node("Art/Idle"), &"idle")
+    _actor.art.present(0.0, 0.0, true, 0.0, false, false, _actor.film_stage() < 0)
     _set_pixel(false)
     _update_goal()
     _countdown()

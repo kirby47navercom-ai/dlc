@@ -173,13 +173,31 @@ func run() -> void:
     expect(game.get_node("Book/Notes/Case/Connection").text == game.chapter.link, "evidence link")
     await snap("journal")
     await tap(KEY_TAB)
-    game.state.reward("patrol")
+    # The old fixture predates the film branch. Earn any shortfall through repeatable patrols.
+    var remaining := 0
+    for item in game.state.upgrades:
+        if not game.state.has(item.id):
+            remaining += item.cost
+    for i in 10:
+        if game.state.stamps >= remaining:
+            break
+        game.state.reward("patrol")
+    expect(game.state.stamps >= remaining, "old save can finish within ten patrols")
     for item in game.state.upgrades:
         if not game.state.has(item.id):
             expect(game.state.purchase(item.id), "last purchases " + item.id)
     game.apply_growth()
     expect(game.state.has("ACH_100"), "all upgrades and collectibles")
     game.record.save_game()
+    await wait_frames(4)
+    expect(game.mode == game.Mode.TALK, "final stamp story")
+    for i in 12:
+        if game.mode != game.Mode.TALK:
+            break
+        await tap()
+    expect(game.growth.press.visible and game.growth.press.is_album, "legacy album")
+    await tap(KEY_ESCAPE)
+    expect(game.mode == game.Mode.FIELD and game.state.runs.album == Growth.Album.ANGLED, "skip still files stamp")
     await approach("Seat")
     await tap()
     await snap("bench_ending")
@@ -187,6 +205,7 @@ func run() -> void:
     await unload()
     await spawn()
     expect(game.record.count_rare() == 15 and game.record.level == 7, "complete reload")
+    expect(game.state.runs.album == Growth.Album.ANGLED and not game.growth.press.visible, "skipped stamp kept after reload")
     expect(game.state.has("ACH_100") and game.get_node("Owl/Gold").visible, "golden lens")
     await unload()
     app = MAIN.instantiate()

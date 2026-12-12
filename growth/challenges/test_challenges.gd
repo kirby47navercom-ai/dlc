@@ -2,7 +2,7 @@ extends SceneTree
 ## godot --headless --script res://growth/challenges/test_challenges.gd
 ## Add -- capture with a renderer to inspect user://challenge_*.jpg.
 class Runtime extends Node:
-    var state := {"v0.1": true}
+    var state := preload("res://growth/state.gd").new()
 
 
 const STEP := 1.0 / 60.0
@@ -185,7 +185,8 @@ func run() -> void:
     expect(letter.position == origin and ring.scale == Vector2.ONE, "unrestored report is still")
     layer.start_overclock(1)
     expect(card.position == card_origin and card.modulate.a == 1.0, "unrestored course is still")
-    host.state = {"UI_GUIDE": true, "GFX_03": true, "GFX_06": true}
+    expect(clock._actor.clip.frame == 0 and not clock._actor.clip.is_playing(), "course respects confiscated film")
+    host.state.unlock_old(["MOV_BASE", "UI_GUIDE", "GFX_03", "GFX_06"])
     layer.start_report(QUESTIONS.reports[0].split("|"), false)
     expect(letter.position.y > origin.y and ring.scale.x < 1.0, "report rises and ring unfolds")
     layer.start_overclock(1)

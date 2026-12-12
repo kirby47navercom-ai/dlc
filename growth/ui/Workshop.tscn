@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://growth/film/Faces.tscn" id="faces"]
+
 [ext_resource type="Texture2D" path="res://growth/ui/caption_ink.svg" id="caption_ink"]
 
 [ext_resource type="PackedScene" path="res://growth/film/Viewer.tscn" id="viewer"]
@@ -2441,6 +2443,9 @@ stretch_mode = 5
 material = ExtResource("edge")
 
 [node name="Film" parent="Desk/Invest/Choice" instance=ExtResource("viewer")]
+visible = false
+
+[node name="Faces" parent="Desk/Invest/Choice" instance=ExtResource("faces")]
 visible = false
 
 [node name="Mount" type="TextureRect" parent="Desk/Invest/Choice"]

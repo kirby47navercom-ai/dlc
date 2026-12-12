@@ -5,7 +5,7 @@ const Film = preload("res://growth/film/frames.tres")
 @export var resident: SpriteFrames
 @export var owl: SpriteFrames
 @export_range(0.5, 3.0) var period := 1.16
-@export_range(0.1, 0.5) var detective_scale := 0.307
+@export_range(0.1, 0.5) var detective_scale := 0.25
 @export_range(0.1, 0.6) var citizen_scale := 0.35
 @export_range(0.1, 0.7) var owl_scale := 0.39
 @export_group("전환 비교 · 동작 이름과 재생 시간(초)")
@@ -13,13 +13,12 @@ const Film = preload("res://growth/film/frames.tres")
 @export var sprint_seconds := PackedFloat32Array([0.54,0.54,0.20,0.73,0.22,0.21,0.73,0.20])
 @export var jump := PackedStringArray(["launch","up","apex","down","land","idle"])
 @export var jump_seconds := PackedFloat32Array([0.09,0.36,0.29,0.39,0.31,0.32])
-@export var leap_scale := 0.225
-@export var lift := 35.0
+@export_range(0,32) var lift := 17.0
+@export_range(135,175) var baseline := 164.0
 var _elapsed := 0.0
 var _left := false
 var _step := 0
 var _owned := false
-var _preserved := false
 
 var _books := {}
 var _bank: SpriteFrames
@@ -50,10 +49,9 @@ func show_pair(row: int, model) -> void:
     _action = [&"walk", &"run", &"land", &"talk", &"walk", &"flight"][row]
     _stages = [[0,1],[1,2],[2,3],[0,4],[3,4],[-1,4]][row]
     _owned = model.has("ANI_%02d" % (row+1))
-    _preserved = model.prior_film
-    var scale_factor := leap_scale if row == 2 else detective_scale
+    var scale_factor := detective_scale
     var offset := Vector2(-512,-720)
-    var base_y := 167
+    var base_y := baseline
     if row == 3:
         _bank = resident
         scale_factor = citizen_scale
@@ -63,7 +61,7 @@ func show_pair(row: int, model) -> void:
         _bank = owl
         scale_factor = owl_scale
         offset = Vector2(-224,-224)
-        base_y = 97
+        base_y = 85
     else:
         _bank = _books[_action]
     _count = _bank.get_frame_count(_action)
@@ -72,7 +70,10 @@ func show_pair(row: int, model) -> void:
         copy.offset = offset
         copy.position.y = base_y
         copy.scale = Vector2.ONE * scale_factor
-    if row == 3:
+    if row == 2:
+        $DraftText.text = "기본 도약"
+        $ProofText.text = "보유 동작" if _owned else "복원 동작"
+    elif row == 3:
         $DraftText.text = "원화 일부" if _stages[0] else "정지"
         $ProofText.text = "주민 몸짓"
     elif row == 5:
@@ -132,18 +133,14 @@ func _sequence(delta: float) -> void:
     _bank = _books[_action]
     _count = _bank.get_frame_count(_action)
     var height := 0.0
-    if not gait and _step <= 3:
+    if not gait and _step in [1,2,3]:
         var air := 0.0
         var before := 0.0
-        for i in mini(4,times.size()):
+        for i in range(1,mini(4,times.size())):
             air += times[i]
             if i < _step: before += times[i]
         var time := (_elapsed + before) / maxf(0.01,air)
         height = 4.0 * lift * time * (1.0-time)
     for image: Sprite2D in [$Draft,$Proof]:
         image.scale.x = absf(image.scale.x) * (-1 if _left else 1)
-        image.position.y = 167 - height
-    $DraftText.text = "이전 %d프레임" % Film.cuts(_action, _stages[0], _count)
-    $ProofText.text = "%s %d프레임" % ["보유" if _owned else "복원", Film.cuts(_action, _stages[1], _count)]
-    if _preserved:
-        $ProofText.text = "원화 보존"
+        image.position.y = baseline - height

@@ -137,6 +137,7 @@ func overclock() -> void:
     state.can_fix_owl = true
     game.record.level = 7
     state.unlock_old(["SYS_OWL"])
+    state.prior_film = false
     await travel(6)
     await at(game.points.get_node("reverse").position.x)
     await tap()
@@ -144,11 +145,12 @@ func overclock() -> void:
     check(layer.visible and state.rank() == 10, "tower overclock at level 10")
     if not layer.visible:
         return
+    var clock := layer.get_node("Overclock")
+    check(clock._actor.film_stage() == 0 and not clock._actor.clip.is_playing(), "No free full animation on tower entry")
     await tap(KEY_ESCAPE)
     check(not layer.visible and state.runs.get("oc_cd", 0) == 0, "cancel is free")
     await tap()
     await tap()
-    var clock := layer.get_node("Overclock")
     var target := 0
     var moving: Key = KEY_NONE
     var before: int = state.xp
@@ -178,7 +180,9 @@ func overclock() -> void:
     check(not layer.visible, "cannot replay immediately")
     state.tick(90)
     check(state.rank() >= 11, "overclock reaches the next rank")
+    check(state.purchase("ANI_01"), "restore more frames between runs")
     await tap()
+    check(clock._actor.film_stage() == 1 and clock._actor.art._stage == 1, "Replay uses upgraded film")
     check(layer.visible and clock._rank == 1, "level 11 unlocks the next pattern after cooldown")
     await tap(KEY_ESCAPE)
 

@@ -50,6 +50,9 @@ func _restore_artwork() -> void:
         $Report/Letter/Stamp.self_modulate = dye
         $Report/Letter/Tape.visible = reflection
     else:
+        if state:
+            # 발판, 판정과 제한 시간은 그대로 두고 필드와 동일한 동작 원화를 사용한다.
+            $Overclock/Player.configure(state)
         $Overclock/Modal/Card/Lens.self_modulate = dye
         $Overclock/Modal/Card/Sky.modulate.a = 1.0 if color else 0.65
         $Overclock/Pulse/Glare.modulate.a = 0.64 if reflection else 0.38

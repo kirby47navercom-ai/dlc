@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://growth/film/faces.gd" id="script"]
+[ext_resource type="Resource" path="res://art/dialogue/cast.tres" id="cast"]
+[ext_resource type="AtlasTexture" path="res://art/dialogue/calm.tres" id="pose"]
+[ext_resource type="Shader" path="res://interface/keepsake/papercut.gdshader" id="cut"]
+
+[sub_resource type="ShaderMaterial" id="stick"]
+shader = ExtResource("cut")
+
+[node name="Faces" type="Control"]
+offset_left = 34
+offset_top = 117
+offset_right = 518
+offset_bottom = 328
+mouse_filter = 2
+clip_contents = true
+script = ExtResource("script")
+cast = ExtResource("cast")
+sticker = SubResource("stick")
+
+[node name="Current" type="TextureRect" parent="."]
+offset_left = 32
+offset_top = 8
+offset_right = 217
+offset_bottom = 188
+mouse_filter = 2
+texture = ExtResource("pose")
+expand_mode = 1
+stretch_mode = 5
+texture_filter = 4
+
+[node name="Next" type="TextureRect" parent="."]
+offset_left = 273
+offset_top = 8
+offset_right = 458
+offset_bottom = 188
+mouse_filter = 2
+texture = ExtResource("pose")
+expand_mode = 1
+stretch_mode = 5
+texture_filter = 4

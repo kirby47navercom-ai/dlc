@@ -26,3 +26,11 @@ func tool_list(index: int) -> PackedStringArray:
             if tool not in items:
                 items.append(tool)
     return items
+
+
+func first_use(id: String) -> int:
+    for i in files.size():
+        for item in files[i].pages:
+            if id in item.tools:
+                return i+1
+    return 0

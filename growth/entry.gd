@@ -8,4 +8,4 @@ extends Resource
 @export var response: String
 @export var level: int
 @export var cost: int
-@export var mandatory: bool
+@export var major_cue: bool

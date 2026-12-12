@@ -12,7 +12,7 @@ effect = "Shift로 달리고 Space로 점프한다.\nS로 몸을 낮춘다.\n중
 need = ""
 level = 2
 cost = 3
-mandatory = true
+major_cue = true
 
 [sub_resource type="Resource" id="MOV_AGILE"]
 script = ExtResource("Entry")
@@ -23,7 +23,7 @@ effect = "이동 속도가 15% 빨라지고 공중 제어가 쉬워진다. 특�
 need = "MOV_BASE"
 level = 3
 cost = 4
-mandatory = false
+major_cue = false
 
 [sub_resource type="Resource" id="MOV_DASH"]
 script = ExtResource("Entry")
@@ -34,7 +34,7 @@ effect = "Shift를 짧게 눌러 지상과 공중에서 돌진한다. 벽을 짚
 need = "MOV_BASE"
 level = 4
 cost = 6
-mandatory = true
+major_cue = true
 
 [sub_resource type="Resource" id="MOV_WIRE"]
 script = ExtResource("Entry")
@@ -45,7 +45,7 @@ effect = "F로 천장 고리를 잡아 높은 곳에 오른다. 숨겨진 설계
 need = "MOV_DASH"
 level = 7
 cost = 7
-mandatory = true
+major_cue = true
 
 [sub_resource type="Resource" id="MOV_FLOW"]
 script = ExtResource("Entry")
@@ -56,7 +56,7 @@ effect = "대시 대기 시간이 35% 줄어든다. 와이어에서 놓인 직�
 need = "MOV_WIRE"
 level = 11
 cost = 7
-mandatory = false
+major_cue = false
 
 [sub_resource type="Resource" id="SYS_PRESS"]
 script = ExtResource("Entry")
@@ -67,7 +67,7 @@ effect = "압력 레버의 기록을 되짚는다.\n중앙역에서 기송관 �
 need = "UI_RING"
 level = 3
 cost = 4
-mandatory = true
+major_cue = true
 
 [sub_resource type="Resource" id="SYS_INTER"]
 script = ExtResource("Entry")
@@ -78,7 +78,7 @@ effect = "주민에게 추가 질문을 한다.\n거짓 제보를 반박하면 �
 need = "UI_RING"
 level = 4
 cost = 5
-mandatory = true
+major_cue = true
 
 [sub_resource type="Resource" id="SYS_THERM"]
 script = ExtResource("Entry")
@@ -89,7 +89,7 @@ effect = "Q로 열이 남은 곳을 찾는다.\n저울 속 납과 온실의 위�
 need = "SYS_PRESS"
 level = 5
 cost = 6
-mandatory = true
+major_cue = true
 
 [sub_resource type="Resource" id="SYS_ECHO"]
 script = ExtResource("Entry")
@@ -100,7 +100,7 @@ effect = "R로 3초 전의 움직임을 재생한다.\n사라진 발자취와 �
 need = "SYS_THERM"
 level = 6
 cost = 7
-mandatory = true
+major_cue = true
 
 [sub_resource type="Resource" id="SYS_REVERT"]
 script = ExtResource("Entry")
@@ -111,7 +111,7 @@ effect = "X로 붉은 도장을 되받아친다.\n의회 탑 결전과 검열 �
 need = "SYS_ECHO"
 level = 9
 cost = 8
-mandatory = true
+major_cue = true
 
 [sub_resource type="Resource" id="SYS_OWL"]
 script = ExtResource("Entry")
@@ -122,7 +122,7 @@ effect = "마지막 태엽심을 끼워 부엉이를 깨운다. 의회 탑에서
 need = "SYS_REVERT"
 level = 10
 cost = 6
-mandatory = true
+major_cue = true
 
 [sub_resource type="Resource" id="UI_GUIDE"]
 script = ExtResource("Entry")
@@ -133,7 +133,7 @@ effect = "조사 대상과 틀린 방향에 빛이 비친다. 수첩과 작업�
 need = ""
 level = 2
 cost = 2
-mandatory = false
+major_cue = false
 
 [sub_resource type="Resource" id="UI_LENS"]
 script = ExtResource("Entry")
@@ -144,7 +144,7 @@ effect = "Tab으로 단서 가방을 연다.\n문서를 원래 해상도로 확�
 need = ""
 level = 2
 cost = 2
-mandatory = true
+major_cue = true
 
 [sub_resource type="Resource" id="UI_RING"]
 script = ExtResource("Entry")
@@ -155,7 +155,7 @@ effect = "E를 누른 채 증거 고리에서 단서를 고른다. 손을 떼면
 need = "UI_LENS"
 level = 2
 cost = 3
-mandatory = true
+major_cue = true
 
 [sub_resource type="Resource" id="UI_MAP"]
 script = ExtResource("Entry")
@@ -166,7 +166,7 @@ effect = "M으로 노선도를 펼쳐 전차를 탄다.\n구역마다 남은 수
 need = "UI_GUIDE"
 level = 4
 cost = 4
-mandatory = false
+major_cue = false
 
 [sub_resource type="Resource" id="UI_BOARD"]
 script = ExtResource("Entry")
@@ -177,7 +177,7 @@ effect = "수첩에서 단서 두 개를 연결해 모순을 찾는다. 검열�
 need = "UI_RING"
 level = 6
 cost = 6
-mandatory = false
+major_cue = false
 
 [sub_resource type="Resource" id="GFX_01"]
 script = ExtResource("Entry")
@@ -188,7 +188,7 @@ effect = "11 → 9px    흑백 윤곽에 색이 돌아온다.\n황금빛 코트�
 need = ""
 level = 2
 cost = 2
-mandatory = false
+major_cue = false
 
 [sub_resource type="Resource" id="GFX_02"]
 script = ExtResource("Entry")
@@ -199,7 +199,7 @@ effect = "9 → 7px    눈빛과 천의 질감이 살아난다.\n거리에는 �
 need = "GFX_01"
 level = 3
 cost = 3
-mandatory = false
+major_cue = false
 
 [sub_resource type="Resource" id="GFX_03"]
 script = ExtResource("Entry")
@@ -210,7 +210,7 @@ effect = "7 → 5px    격자 바닥이 걷힌다.\n탐정과 주민의 표정, 
 need = "GFX_02"
 level = 5
 cost = 4
-mandatory = false
+major_cue = false
 
 [sub_resource type="Resource" id="GFX_04"]
 script = ExtResource("Entry")
@@ -221,7 +221,7 @@ effect = "5 → 4px    먼 하늘에 전차가 다닌다.\n건물 사이로 햇�
 need = "GFX_03"
 level = 6
 cost = 5
-mandatory = false
+major_cue = false
 
 [sub_resource type="Resource" id="GFX_05"]
 script = ExtResource("Entry")
@@ -232,7 +232,7 @@ effect = "4 → 3px    윤곽선이 또렷해진다.\n망토와 포니테일이 
 need = "GFX_04"
 level = 8
 cost = 6
-mandatory = false
+major_cue = false
 
 [sub_resource type="Resource" id="GFX_06"]
 script = ExtResource("Entry")
@@ -243,7 +243,7 @@ effect = "3 → 2px    구역마다 빛깔이 달라진다.\n거리에 종이와
 need = "GFX_05"
 level = 9
 cost = 6
-mandatory = false
+major_cue = false
 
 [sub_resource type="Resource" id="GFX_07"]
 script = ExtResource("Entry")
@@ -254,7 +254,7 @@ effect = "2 → 1px    원본 선화가 완성된다.\n코트 가장자리가 �
 need = "GFX_06"
 level = 10
 cost = 7
-mandatory = false
+major_cue = false
 
 [sub_resource type="Resource" id="ECO_STAMP"]
 script = ExtResource("Entry")
@@ -265,7 +265,7 @@ effect = "구역마다 균열이 두 개에서 세 개로 늘어난다. 단서�
 need = ""
 level = 2
 cost = 3
-mandatory = false
+major_cue = false
 
 [sub_resource type="Resource" id="ECO_TOWN"]
 script = ExtResource("Entry")
@@ -276,7 +276,7 @@ effect = "행인이 거리를 오가며 이야기를 나눈다. 제보를 반박
 need = "ECO_STAMP"
 level = 4
 cost = 5
-mandatory = false
+major_cue = false
 
 [sub_resource type="Resource" id="ECO_CALL"]
 script = ExtResource("Entry")
@@ -287,7 +287,7 @@ effect = "C로 어디서든 작업대를 연다.\n배달 보상이 우표 한 �
 need = "ECO_TOWN"
 level = 6
 cost = 6
-mandatory = false
+major_cue = false
 
 [sub_resource type="Resource" id="ECO_ARCHIVE"]
 script = ExtResource("Entry")
@@ -298,7 +298,7 @@ effect = "모든 구역의 숨은 균열이 열린다.\n오버클럭 보상에 �
 need = "ECO_CALL"
 level = 11
 cost = 7
-mandatory = false
+major_cue = false
 
 [sub_resource type="Resource" id="ANI_01"]
 script = ExtResource("Entry")

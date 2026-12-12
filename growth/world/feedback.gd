@@ -63,7 +63,7 @@ func restore(id: String) -> void:
     var entry: Resource = _state.entry(id)
     var branch := id.get_slice("_", 0)
     var synergy: bool = branch in _state.SYNERGY and _state.count_branch(branch) == _state.SYNERGY[branch]
-    var tier := Tier.BLOOM if synergy or (entry and entry.mandatory) else Tier.WINDUP
+    var tier := Tier.BLOOM if synergy or (entry and entry.major_cue) else Tier.WINDUP
     if branch == "GFX":
         _flash(Tier.WIPE)
         tier = Tier.BLOOM

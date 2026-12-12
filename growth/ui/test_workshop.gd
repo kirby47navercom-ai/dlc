@@ -42,6 +42,13 @@ func _click(path: String, fraction := 0.5) -> void:
 
 func _check_drawing(item: Resource) -> void:
     var branch: String = item.id.get_slice("_", 0)
+    var tag: Label=shop.get_node("Desk/Invest/Choice/Tag")
+    var nameplate: Label=shop.get_node("Desk/Invest/Choice/Name")
+    var use: int=shop.FILES.first_use(item.id)
+    var marker: String="엔진 튜닝" if branch=="OC" else "결말" if item.id=="SYS_OWL" else "%d화"%use
+    _check(marker in tag.text and not "선택" in tag.text,"correct first case "+item.id)
+    var left: float=tag.position.x+tag.size.x-tag.get_minimum_size().x
+    _check(left>nameplate.position.x+nameplate.get_minimum_size().x+8,"source tag and title "+item.id)
     var sheet: Control = shop.get_node("Desk/Invest/Layouts/" + branch)
     var stations := shop.get_node("Desk/Invest/List").get_children()
     _check(sheet.visible, "Active drawing for " + branch)
@@ -245,6 +252,15 @@ func _exercise() -> void:
                     await _capture(item.id.to_lower())
                 _check(shop.get_node("Desk/Invest/Choice/Effect").get_line_count() <= 3, "Long preview " + item.id)
                 _press(KEY_E)
+    _check(state.count_branch("") == 32 and not state.has("SYS_OWL"), "Last repair waits for deduction")
+    shop.open(state, "SYS_OWL")
+    _check_drawing(state.entry("SYS_OWL"))
+    _press(KEY_E)
+    _check(not state.has("SYS_OWL") and "일곱 사건" in state.reason("SYS_OWL"), "No early repair with spare stamps")
+    state.research.inherit_until(7)
+    shop.open(state, "SYS_OWL")
+    _check_drawing(state.entry("SYS_OWL"))
+    _press(KEY_E)
     _check(state.count_branch("") == 33, "All 33 options")
     shop.open(state, "OC_WORLD")
     _check(focus == "OC_WORLD", "Tuning")

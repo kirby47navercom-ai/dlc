@@ -92,6 +92,7 @@ func play() -> void:
     await station()
     city.state.unlock_old(["UI_GUIDE","GFX_01","GFX_02","GFX_03","GFX_04","SYS_THERM"])
     city.apply_growth()
+    city.growth.refresh()
     panel=city.get_node("Machines")
     feel=city.music.get_node("Resonance")
     sheet=city.growth.dossier

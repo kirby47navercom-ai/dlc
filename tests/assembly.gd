@@ -112,6 +112,7 @@ func play() -> void:
     await station()
     city.state.unlock_old(["UI_GUIDE","GFX_01","GFX_02","GFX_03","GFX_04","GFX_06"])
     city.apply_growth()
+    city.growth.refresh()
     connect_panel()
     await lenses()
     await core()

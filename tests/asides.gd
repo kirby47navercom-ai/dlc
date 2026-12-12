@@ -96,6 +96,8 @@ func play() -> void:
         for flag in ["npc","a","b","won","visited"]:
             city.record.flags["%d:%s" % [i,flag]]=true
     city.apply_growth()
+    city.growth.refresh()
+    check(city.street.get_node("Vista").visible,"restored station backdrop")
     await position_on(3220)
     await leap(false)
     await watch("drop",90)

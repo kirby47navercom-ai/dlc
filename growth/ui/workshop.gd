@@ -16,6 +16,7 @@ signal preview(id: String)
 @export_range(0.14, 0.38, 0.005, "suffix:s") var handle_time := 0.22
 @export_range(0.02, 0.12, 0.005, "suffix:s") var catch_time := 0.055
 
+const FILES:=preload("res://casework/files.tres")
 const CATALOG := preload("res://growth/catalog.tres")
 const INK := Color("3c3029")
 const MUTED := Color("73533d")
@@ -375,10 +376,13 @@ func _invest(feedback := "", just_bought := false) -> void:
     var owned := _complete(choice.id)
     var reason: String = "" if owned else _state.reason(choice.id)
     var can_preview: bool = _state.rank() >= 3 and not owned
-    var tag := "필수" if choice.mandatory else "선택"
-    if choice.id == _recommended and not owned:
-        tag = "추천  ·  " + tag
-    _choice.get_node("Tag").text = "엔진 튜닝" if tuning else tag
+    var tag:="엔진 튜닝"
+    if not tuning:
+        var first: int=FILES.first_use(choice.id)
+        tag="결말" if choice.id=="SYS_OWL" else "%d화 조사"%first if first else "기능 복원"
+        if choice.id==_recommended and not owned:
+            tag="추천  ·  "+("%d화"%first if first else tag)
+    _choice.get_node("Tag").text=tag
     _choice.get_node("Name").text = choice.title
     var price: int = choice.cost
     var cost := "Lv. %d  /  우표 %d장" % [choice.level, price]

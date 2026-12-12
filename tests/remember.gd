@@ -139,6 +139,7 @@ func play() -> void:
     await station()
     city.state.unlock_old(["UI_GUIDE","GFX_01","GFX_02","GFX_03","UI_BOARD","SYS_INTER","SYS_THERM","SYS_ECHO"])
     city.apply_growth()
+    city.growth.refresh()
     ink=city.hud.imprint
     archive=city.state.research
     await test_lines()

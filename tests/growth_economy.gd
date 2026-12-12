@@ -23,8 +23,8 @@ func catalog() -> void:
     var totals := {}
     var seen := {}
     var cost := 0
-    var mandatory := 0
-    var price := 0
+    var used:=[0,0,0,0,0,0,0]
+    var files=preload("res://casework/files.tres")
     for entry in state.upgrades + state.badges + state.tuning:
         check(not seen.has(entry.id) and state.entry(entry.id) == entry, "unique " + entry.id)
         seen[entry.id] = true
@@ -32,11 +32,15 @@ func catalog() -> void:
         var branch: String = entry.id.get_slice("_", 0)
         totals[branch] = totals.get(branch, 0) + entry.cost
         cost += entry.cost
-        if entry.mandatory:
-            mandatory += 1
-            price += entry.cost
+        var first: int=files.first_use(entry.id)
+        if entry.id=="SYS_OWL":
+            check(first==0 and entry.cost==6,"final repair")
+        else:
+            check(first in range(1,8),"first investigation for "+entry.id)
+            if first:
+                used[first-1]+=entry.cost
     check(totals == TOTALS and cost == 162, "branch totals")
-    check(mandatory == 11 and price == 57, "mandatory path")
+    check(used==[17,22,29,29,24,28,7],"postage by first field use")
     for item in state.badges:
         state.badge(item.id)
         state.badge(item.id)

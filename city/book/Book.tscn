@@ -2,6 +2,8 @@
 
 [ext_resource type="PackedScene" path="res://city/book/Ledger.tscn" id="ledger_scene"]
 
+[ext_resource type="PackedScene" path="res://case/post/Exhibit.tscn" id="mail"]
+[ext_resource type="Texture2D" path="res://art/story/notes.webp" id="reading"]
 [ext_resource type="PackedScene" path="res://city/book/Turn.tscn" id="turn"]
 [ext_resource type="Script" path="res://city/book/page_motion.gd" id="motion"]
 [ext_resource type="Texture2D" path="res://city/book/ripple.svg" id="ripple"]
@@ -756,6 +758,28 @@ horizontal_alignment = 0
 vertical_alignment = 1
 
 
+[node name="Archive" type="Button" parent="Notes/Case"]
+offset_left = 305.0
+offset_top = 0.0
+offset_right = 448.0
+offset_bottom = 48.0
+visible = false
+mouse_filter = 0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+text = "F   의뢰장"
+theme_override_styles/normal = ExtResource("slip")
+theme_override_styles/hover = ExtResource("label")
+theme_override_styles/pressed = ExtResource("label")
+theme_override_styles/hover_pressed = ExtResource("label")
+theme_override_styles/disabled = ExtResource("slip")
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(1,0.965,0.89,1)
+theme_override_colors/font_hover_color = Color(1,0.965,0.89,1)
+theme_override_colors/font_pressed_color = Color(1,0.965,0.89,1)
+
+
 [node name="Prev" type="Button" parent="Notes/Case"]
 offset_left = 464.0
 offset_top = 0.0
@@ -1263,6 +1287,15 @@ material = SubResource("paint")
 stretch_mode = 5
 texture_filter = 4
 
+[node name="Reading" type="Sprite2D" parent="Notes/Record/Marginalia"]
+visible = false
+material = SubResource("paint")
+position = Vector2(146, 146)
+scale = Vector2(0.9375, 0.9375)
+texture = ExtResource("reading")
+hframes = 7
+vframes = 4
+
 [node name="Goal" type="Label" parent="Notes/Record"]
 offset_left = 5.0
 offset_top = 69.0
@@ -1323,6 +1356,28 @@ theme_override_colors/font_color = Color(0.627,0.216,0.133,1)
 horizontal_alignment = 0
 vertical_alignment = 1
 
+
+[node name="Theory" type="Label" parent="Notes/Case"]
+offset_left = 918
+offset_top = 289
+offset_right = 1218
+offset_bottom = 333
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("memo")
+theme_override_font_sizes/font_size = 25
+theme_override_colors/font_color = Color(0.518,0.239,0.17,1)
+text = "배달부 자작극 추정"
+horizontal_alignment = 1
+vertical_alignment = 1
+visible = false
+rotation = -0.0349
+
+[node name="Correction" type="Line2D" parent="Notes/Case/Theory"]
+visible = false
+points = PackedVector2Array(34, 31, 164, 17, 262, 16, 67, 29, 241, 24)
+default_color = Color(0.697, 0.134, 0.086, 0.85)
+width = 2.7
+antialiased = true
 
 [node name="Connection" type="Label" parent="Notes/Case"]
 offset_left = 735
@@ -1949,6 +2004,10 @@ theme_override_colors/font_pressed_color = Color(1,0.965,0.89,1)
 
 [node name="Turn" parent="." instance=ExtResource("turn")]
 visible = false
+
+[node name="Exhibit" parent="." instance=ExtResource("mail")]
+visible = false
+mouse_filter = 0
 
 [node name="PageMotion" type="Node" parent="."]
 script = ExtResource("motion")

@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://city/story/reunion.gd" id="scene"]
+[ext_resource type="Shader" path="res://city/story/afternoon.gdshader" id="afternoon"]
+[ext_resource type="Shader" path="res://city/story/frames.gdshader" id="frames"]
+[ext_resource type="Texture2D" path="res://art/skyline.png" id="sky"]
+[ext_resource type="Texture2D" path="res://art/story/duet0.webp" id="intro"]
+[ext_resource type="Texture2D" path="res://art/story/duet1.webp" id="close"]
+[ext_resource type="Texture2D" path="res://art/story/duet2.webp" id="release"]
+
+[sub_resource type="ShaderMaterial" id="sky"]
+resource_local_to_scene = true
+shader = ExtResource("afternoon")
+shader_parameter/town = ExtResource("sky")
+
+[sub_resource type="ShaderMaterial" id="film"]
+resource_local_to_scene = true
+shader = ExtResource("frames")
+
+[node name="Reunion" type="Node2D"]
+script = ExtResource("scene")
+sheets = Array[Texture2D]([ExtResource("intro"), ExtResource("close"), ExtResource("release")])
+
+[node name="Sky" type="ColorRect" parent="."]
+material = SubResource("sky")
+offset_right = 1600.0
+offset_bottom = 900.0
+mouse_filter = 2
+
+[node name="Friends" type="Sprite2D" parent="."]
+material = SubResource("film")
+position = Vector2(800, 453.333)
+scale = Vector2(1.6666667, 1.6666667)
+texture = ExtResource("intro")
+hframes = 4
+vframes = 6
+frame = 5

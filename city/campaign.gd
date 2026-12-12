@@ -12,6 +12,7 @@ const ORDER := [[], ["board","rail"], ["scale"], ["prism0","prism1","prism2","Va
 var _after: Callable
 var _dawn_pending := false
 var _choice := 0
+var _proof := 0
 var _credits: Tween
 
 
@@ -77,6 +78,8 @@ func travel(index: int, via_lift := false) -> void:
     points.get_node("b").caption = chapter.clue_names[1]
     growth.bind(state,zone)
     hero.arrive()
+    if zone == 0 and record.has("6:won"):
+        hud.cinema.prepare()
     apply_growth()
     if not (state.has("ACH_TRAIN") and state.settings.skip):
         _shine_in(Color(1,0.96,0.81,0.73))
@@ -126,12 +129,25 @@ func _input(event: InputEvent) -> void:
                 _choice = 1 - _choice
                 _ask()
             elif ok:
-                if _choice == 0:
+                if _choice == 0 and zone == 5 and not has("asked"):
+                    _proof = 0
+                    _request_proof()
+                elif _choice == 0:
                     mark("asked")
                     record.save_game()
                     _say(chapter.ask)
                 else:
                     _say(chapter.after if record.level == 7 else chapter.talk)
+        Mode.PROOF:
+            if key == KEY_ESCAPE:
+                _ask()
+            elif key in [KEY_A, KEY_D, KEY_LEFT, KEY_RIGHT]:
+                var step := 1 if key in [KEY_D, KEY_RIGHT] else -1
+                _proof = posmod(_proof + step, story.proof_names.size())
+                music.cue(&"select")
+                _show_proof()
+            elif ok:
+                _submit_proof()
         Mode.BOOK:
             $Book.handle_key(event)
         Mode.REPAIR:
@@ -205,17 +221,43 @@ func _focus_line() -> void:
         _dawn()
 
 
-func _say(lines: String, next := Callable(), track: Node2D = null, deduction := false) -> void:
+func _say(lines: String, next := Callable(), track: Node2D = null, deduction := false, scene := &"") -> void:
     _mode(Mode.TALK, deduction and state.has("UI_RING"))
     _after = next
     if track and state.has("SYS_OWL") and state.motion_stage() == 4 and state.owl_moving():
         duet.start(track, owl_distance)
-    hud.say(lines, hero.position.y < 575, deduction)
+    if track:
+        scene = StringName(track.name.to_lower())
+    hud.say(lines, hero.position.y < 575, deduction, scene)
+
+
+func _request_proof() -> void:
+    _mode(Mode.PROOF)
+    hud.exhibit.choose(story.proof_question, state)
+    _show_proof()
+
+
+func _show_proof() -> void:
+    hud.present_evidence(_proof, story.proof_names[_proof])
+
+
+func _submit_proof() -> void:
+    if _proof != 1:
+        _say(story.proof_wrong[_proof], _request_proof)
+        return
+    # Only the original chapter flag is needed. An older save with the answer remains valid.
+    var first := mark("asked")
+    record.save_game()
+    _say(chapter.ask, Callable(), null, first, &"match")
+    if first and state.motion_stage() < 1:
+        music.cue(&"success")
 
 
 func _ask() -> void:
     _mode(Mode.ASK)
     var questions := [station_question if zone == 1 else ask_question, repeat_question]
+    if zone == 5 and not has("asked"):
+        questions[0] = story.proof_prompt
     for i in questions.size():
         questions[i] = ("[color=#9c2e1b][b]›   " + questions[i] + "[/b][/color]") if _choice == i else ("     " + questions[i])
     var text := "\n\n".join(questions)
@@ -284,7 +326,7 @@ func _interact() -> void:
             if record.level == 7:
                 _say(story.bench, Callable(), duet.get_node("Bench"))
             else:
-                _say(chapter.intro)
+                _say(story.understood if zone == 0 and record.has("5:asked") else chapter.intro)
         "Sky":
             _say(chapter.after if has("won") else chapter.echo)
         _:
@@ -301,7 +343,8 @@ func _reward(id: String, lines: String) -> void:
     if id == "won" and zone == 6:
         _ending(first)
     else:
-        _say(lines, Callable(), null, first and id == "won")
+        var shot := &"press" if zone == 4 and id == "won" else &""
+        _say(lines, Callable(), null, first and id == "won", shot)
     if first:
         if id in ["a","b"]:
             $Growth/Visuals.discovery(points.get_node(id + "/Icon"))

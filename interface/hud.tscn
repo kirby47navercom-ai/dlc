@@ -1,5 +1,9 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://city/story/cinema.gd" id="cinema"]
+[ext_resource type="PackedScene" path="res://case/post/Exhibit.tscn" id="mail"]
+[ext_resource type="Shader" path="res://case/post/lens.gdshader" id="lens_shader"]
+[ext_resource type="Shader" path="res://case/post/strap.gdshader" id="leather"]
 [ext_resource type="PackedScene" path="res://interface/insight/Insight.tscn" id="insight"]
 [ext_resource type="Script" path="res://interface/keepsake/motion.gd" id="motion"]
 [ext_resource type="Theme" path="res://interface/lettering.tres" id="skin"]
@@ -55,12 +59,14 @@ shader = SubResource("soften")
 [sub_resource type="ShaderMaterial" id="gray"]
 shader = ExtResource("gray")
 
-[sub_resource type="Shader" id="lens_shader"]
-code = "shader_type canvas_item;\nrender_mode unshaded;\nuniform vec4 region = vec4(0.0, 0.0, 1.0, 1.0);\nuniform vec2 center = vec2(0.52, 0.53);\nuniform float radius = 0.29;\nuniform float zoom = 1.65;\nuniform bool brass = true;\nvarying vec4 opacity;\nvoid vertex() { opacity = COLOR; }\n\nvoid fragment() {\n    vec2 p = (UV - region.xy) / region.zw;\n    vec2 delta = p - center;\n    float r = length(delta);\n    float rim = 1.0 - smoothstep(0.008, 0.016, abs(r - radius));\n    float glass = 1.0 - smoothstep(radius - 0.012, radius, r);\n    vec2 sample_point = mix(p, center + delta / zoom, glass);\n    vec4 sample_color = texture(TEXTURE, region.xy + region.zw * sample_point);\n    vec3 tint = brass ? vec3(0.98, 0.77, 0.40) : vec3(0.88);\n    vec3 photo = brass ? sample_color.rgb : vec3(dot(sample_color.rgb, vec3(0.24, 0.64, 0.12)));\n    float gleam = 0.16 * glass * exp(-230.0 * pow(abs(delta.x + delta.y + 0.23), 2.0));\n    COLOR = vec4(mix(photo + gleam, tint, rim), max(rim, smoothstep(0.33, 0.57, sample_color.a))) * opacity;\n}"
+[sub_resource type="ShaderMaterial" id="strap"]
+resource_local_to_scene = true
+shader = ExtResource("leather")
+shader_parameter/buckle_only = false
 
 [sub_resource type="ShaderMaterial" id="glass"]
 resource_local_to_scene = true
-shader = SubResource("lens_shader")
+shader = ExtResource("lens_shader")
 
 [sub_resource type="StyleBoxFlat" id="draft"]
 bg_color = Color(0.953, 0.949, 0.937, 0.985)
@@ -296,6 +302,13 @@ theme_override_font_sizes/font_size = 37
 text = "공중에 뜬 배달 모자"
 horizontal_alignment = 0
 vertical_alignment = 1
+
+[node name="Cinema" type="Node2D" parent="Screen"]
+script = ExtResource("cinema")
+visible = false
+
+[node name="Exhibit" parent="Screen" instance=ExtResource("mail")]
+visible = false
 
 [node name="Talk" type="Panel" parent="Screen"]
 offset_left = 148.0
@@ -806,7 +819,7 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 texture = ExtResource("strap")
-material = ExtResource("clear")
+material = SubResource("strap")
 
 [node name="Tack" type="TextureRect" parent="Screen/Ring/Slot1"]
 offset_left = 39.0

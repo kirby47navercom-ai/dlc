@@ -16,6 +16,10 @@ signal sound(id: StringName)
 @onready var _path := _thread.points
 var _draw: Tween
 var _state: RefCounted
+@export_range(6.0, 18.0, 0.5) var reading_fps := 12.0
+@onready var _art := $Notes/Record/Marginalia
+@onready var _reader := $Notes/Record/Marginalia/Reading as Sprite2D
+var _reading_time := 0.0
 
 @onready var _pins := $Route/Stops.get_children()
 @onready var _slots := [$Notes/Case/First, $Notes/Case/Second]
@@ -35,6 +39,9 @@ var _found := [false, false]
 
 func _ready() -> void:
     hide()
+    set_process(false)
+    $Notes/Case/Archive.pressed.connect(_read_letter)
+    $Exhibit.gui_input.connect(_letter_click)
     for i in _pins.size():
         _pins[i].pressed.connect(_depart.bind(i))
         _pins[i].mouse_entered.connect(_hover.bind(i))
@@ -60,9 +67,15 @@ func _ready() -> void:
 func open(is_map: bool, story: Node, record: Node, goal: String) -> void:
     if is_map and not record.growth.has("UI_MAP"):
         return
+    $Exhibit.cancel()
     _story = story
     _record = record
     _state = record.growth
+    _reader.visible = _state.motion_stage() == 4 and _state.owl_moving()
+    _art.self_modulate.a = 0.0 if _reader.visible else 1.0
+    _reading_time = 0.0
+    _reader.frame = 0
+    set_process(_reader.visible)
     _last = mini(record.level, _pins.size() - 1)
     _at = record.zone
     var grade: int = _state.count_branch("GFX")
@@ -96,14 +109,44 @@ func _close(destination := -1) -> void:
     if not visible:
         return
     _set_details(false)
+    $Exhibit.cancel()
+    set_process(false)
     hide()
     closed.emit(destination)
+
+
+func _process(delta: float) -> void:
+    if not visible or _map or $Turn.visible or $Notes/Ledger.visible or $Notes/Insert.visible or $Exhibit.visible:
+        return
+    var count := _reader.hframes * _reader.vframes
+    _reading_time = fmod(_reading_time + delta*reading_fps,count)
+    _reader.frame = int(_reading_time)
+
+
+func _read_letter() -> void:
+    if _at != 0 or _map or $Notes/Insert.visible or $Notes/Ledger.visible:
+        return
+    $Turn.cancel()
+    $Exhibit.archive(_record.level == 7,_state)
+
+
+func _letter_click(event: InputEvent) -> void:
+    if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+        $Exhibit.cancel()
+        get_viewport().set_input_as_handled()
 
 
 func handle_key(event: InputEventKey) -> void:
     if not visible or not event.pressed or event.echo:
         return
     var key := event.physical_keycode if event.physical_keycode else event.keycode
+    if $Exhibit.visible:
+        if key in [KEY_E,KEY_ESCAPE,KEY_TAB,KEY_ENTER,KEY_KP_ENTER,KEY_F]:
+            $Exhibit.cancel()
+        return
+    if key == KEY_F and _at == 0 and not _map:
+        _read_letter()
+        return
     if $Notes/Ledger.visible:
         if key in [KEY_F2, KEY_ESCAPE, KEY_TAB]:
             _toggle_ledger()
@@ -277,6 +320,12 @@ func _case() -> void:
     _page.get_node("Index").text = "사건 수첩    %02d / %02d" % [_at + 1, _last + 1]
     _page.get_node("Snapshot/Scenery").texture = scenery[_at]
     _page.get_node("Title").text = chapter.title
+    $Notes/Case/Archive.visible = _at == 0
+    $Notes/Case/Archive.tooltip_text = _story.archive
+    $Notes/Case/Theory.visible = _at == 0
+    if _at == 0:
+        $Notes/Case/Theory.text = _story.hypothesis[0]
+        $Notes/Case/Theory/Correction.visible = _story.conclusion(_record) > 0
     _page.get_node("Snapshot/Place").text = chapter.region
     if _at > 0 and _marked("npc"):
         _page.get_node("Snapshot/Place").text += "   /   " + chapter.speaker
@@ -330,8 +379,12 @@ func _focus_slots() -> void:
     if _pair != 3:
         _thread.hide()
     var message := "작업대에서 ‘단서 조합과 탐지’ 복원 필요"
+    var revision: int = _story.conclusion(_record) if _at == 0 else 0
     if _pair == 3:
-        message = _story.get_child(_at).link
+        message = _story.findings[revision] if _at == 0 else _story.get_child(_at).link
+    elif _at == 0 and revision and not _pair:
+        $Notes/Case/Deduction.text = "추리 기록"
+        message = _story.hypothesis[revision]
     elif unlocked and not (_found[0] and _found[1]):
         message = "단서 수집   %d / 2" % _found.count(true)
     elif unlocked:

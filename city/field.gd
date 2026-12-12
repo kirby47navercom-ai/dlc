@@ -1,6 +1,6 @@
 extends Node2D
 ## 구역은 각기 독립된 편집용 씬이다. 이동할 때 배우와 수첩만 유지한다.
-enum Mode {FIELD, TALK, ASK, REPAIR, MACHINE, BOOK, CREDITS, BUSY, WORKSHOP}
+enum Mode {FIELD, TALK, ASK, REPAIR, MACHINE, BOOK, CREDITS, BUSY, WORKSHOP, PROOF}
 @export var districts: Array[PackedScene]
 @export var wire_reach := 410.0
 @export var replay_seconds := 3.0
@@ -167,7 +167,7 @@ func _mode(next: Mode, film := false) -> void:
     if gathering:
         $Growth/Pulse.hide()  # 탐색으로 돌아가면 field_tick이 방향을 갱신한다.
     hero.can_move = next == Mode.FIELD
-    hero.examining = next in [Mode.ASK, Mode.REPAIR]
+    hero.examining = next in [Mode.ASK, Mode.REPAIR, Mode.PROOF]
     hud.clear()
 
 

@@ -73,8 +73,10 @@ func _scene(scene: PackedScene, group: String) -> void:
                     _read(key,value,"탐정 질문")
                 elif prop == "complete_lines":
                     _read(key,value)
-            elif group == "First" and prop in ["wrong","hints"]:
-                _read(key,value,"부엉이" if prop == "wrong" else "조작 안내")
+            elif group == "First" and prop == "hints":
+                _read(key,value,"조작 안내")
+            elif group == "Story" and prop in ["proof_prompt","proof_question","hypothesis","findings"]:
+                _read(key,value,"탐정 질문" if prop == "proof_prompt" else "수첩과 증거 대조")
             else:
                 _read(key,value)
 

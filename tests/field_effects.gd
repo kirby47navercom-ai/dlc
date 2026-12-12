@@ -171,7 +171,7 @@ func companions() -> void:
         check(city.mode == city.Mode.FIELD and not city.duet._marks,name+" end")
         await frames(54)
     city._say(city.story.repair,Callable(),city.duet.get_node("Repair"))
-    for i in 8: await tap()
+    for i in city.story.repair.split("\n").size(): await tap()
     await frames(50)
     var home: Vector2 = actor.position + Vector2(-actor.facing*base.x,base.y)
     check(city.owl._center.distance_to(home)<1.0 and not city.duet._marks,"no queued flapping after skip")

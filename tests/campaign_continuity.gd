@@ -200,6 +200,10 @@ func gather() -> void:
         await tap()
         check(city.mode == city.Mode.ASK, "follow-up questions")
         await tap()
+        if city.zone == 5:
+            check(city.mode == city.Mode.PROOF,"first-case evidence independent of optional upgrades")
+            await tap(KEY_D)
+            await tap()
         await dialogue()
         check(city.has("asked"), "question recorded")
     await inspect("a", KEY_Q if city.zone in [3, 6] else KEY_NONE)

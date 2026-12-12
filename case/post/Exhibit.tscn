@@ -1,0 +1,155 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://case/post/exhibit.gd" id="director"]
+[ext_resource type="Shader" path="res://case/post/paper.gdshader" id="paper"]
+[ext_resource type="Shader" path="res://case/post/strap.gdshader" id="punch"]
+[ext_resource type="PackedScene" path="res://case/post/Writ.tscn" id="writ"]
+[ext_resource type="Texture2D" path="res://interface/keepsake/seal.svg" id="seal"]
+[ext_resource type="Texture2D" path="res://art/slices/strap.tres" id="strap"]
+[ext_resource type="Font" path="res://interface/press/tag.tres" id="tag"]
+[ext_resource type="Font" path="res://interface/press/title.tres" id="ink"]
+[ext_resource type="StyleBox" path="res://interface/keepsake/bubble.tres" id="bubble"]
+[ext_resource type="AudioStream" path="res://audio/city/cues/leaf_01.wav" id="leaf"]
+[ext_resource type="AudioStream" path="res://audio/feedback/fit.wav" id="fit"]
+[ext_resource type="AudioStream" path="res://audio/stamp.wav" id="press"]
+
+[sub_resource type="ShaderMaterial" id="fold"]
+resource_local_to_scene = true
+shader = ExtResource("paper")
+
+[sub_resource type="ShaderMaterial" id="leather"]
+resource_local_to_scene = true
+shader = ExtResource("punch")
+
+[sub_resource type="ViewportTexture" id="print"]
+viewport_path = NodePath("Print")
+
+[sub_resource type="PlaneMesh" id="page"]
+size = Vector2(680, 392)
+subdivide_width = 31
+subdivide_depth = 63
+orientation = 2
+
+[node name="Exhibit" type="Control"]
+offset_right = 1600.0
+offset_bottom = 900.0
+mouse_filter = 2
+script = ExtResource("director")
+
+[node name="Print" type="SubViewport" parent="."]
+transparent_bg = true
+disable_3d = true
+gui_disable_input = true
+size = Vector2i(680, 392)
+render_target_update_mode = 2
+
+[node name="Writ" parent="Print" instance=ExtResource("writ")]
+
+[node name="Letter" type="Node2D" parent="."]
+position = Vector2(810, 327)
+rotation = -0.04363
+scale = Vector2(1.28, 1.28)
+
+[node name="Shadow" type="MeshInstance2D" parent="Letter"]
+modulate = Color(0.082, 0.026, 0.012, 0.56)
+position = Vector2(3, 9)
+material = SubResource("fold")
+mesh = SubResource("page")
+texture = SubResource("print")
+
+[node name="Backlight" type="ColorRect" parent="Letter"]
+visible = false
+offset_left = 187.0
+offset_top = -161.0
+offset_right = 285.0
+offset_bottom = -121.0
+mouse_filter = 2
+color = Color(1, 0.844, 0.37, 1)
+
+[node name="Sheet" type="MeshInstance2D" parent="Letter"]
+material = SubResource("fold")
+mesh = SubResource("page")
+texture = SubResource("print")
+
+[node name="Pin" type="Node2D" parent="Letter"]
+position = Vector2(236, -141)
+rotation = -0.3805064
+visible = false
+
+[node name="Buckle" type="TextureRect" parent="Letter/Pin"]
+material = SubResource("leather")
+offset_left = -333.0
+offset_top = -205.0
+offset_right = 263.0
+offset_bottom = 259.0
+mouse_filter = 2
+texture = ExtResource("strap")
+expand_mode = 1
+
+[node name="Imprint" type="Node2D" parent="Letter"]
+visible = false
+position = Vector2(189, 131)
+rotation = -0.103
+
+[node name="Frame" type="Sprite2D" parent="Letter/Imprint"]
+texture = ExtResource("seal")
+scale = Vector2(0.428, 0.362)
+
+[node name="Seal" type="Label" parent="Letter/Imprint"]
+offset_left = -67
+offset_top = -27
+offset_right = 67
+offset_bottom = 24
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 27
+theme_override_colors/font_color = Color(0.62,0.166,0.106,1)
+text = "전달 완료"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_constants/outline_size = 1
+theme_override_colors/font_outline_color = Color(0.56,0.172,0.113,0.62)
+
+[node name="Compare" type="Marker2D" parent="."]
+position = Vector2(480, 426)
+rotation = -0.03491
+scale = Vector2(1.16, 1.16)
+
+[node name="Archive" type="Marker2D" parent="."]
+position = Vector2(800, 428)
+rotation = -0.051
+scale = Vector2(1.4, 1.4)
+
+[node name="Ask" type="Panel" parent="."]
+visible = false
+offset_left = 153.0
+offset_top = 91.0
+offset_right = 807.0
+offset_bottom = 164.0
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("bubble")
+
+[node name="Question" type="Label" parent="Ask"]
+offset_left = 20
+offset_top = 6
+offset_right = 634
+offset_bottom = 64
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("ink")
+theme_override_font_sizes/font_size = 29
+theme_override_colors/font_color = Color(0.21,0.14,0.11,1)
+text = "의뢰장과 같은 표식이 남은 물증은?"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Fold" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("leaf")
+volume_db = -7.5
+
+[node name="Click" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("fit")
+volume_db = -5.5
+
+[node name="Stamp" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("press")
+volume_db = -14.0

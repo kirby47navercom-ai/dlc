@@ -61,7 +61,7 @@ func _start() -> void:
     $Epilogue.hide()
     world.reset_position(0)
     world.apply_stage()
-    _say(text.opening, text.controls)
+    _say(text.opening, text.controls, false, &"arrival")
     hud.chapter(1, "공중에 뜬 배달 모자", "3번 운송구")
 
 
@@ -87,10 +87,10 @@ func _field(tip := "") -> void:
         hud.hint(tip, 3.8, tip != text.hints[6])
 
 
-func _say(words: String, next_tip := "", deduction := false) -> void:
+func _say(words: String, next_tip := "", deduction := false, scene := &"") -> void:
     _set_mode(Mode.TALK, deduction and book.growth.has("UI_RING"))
     _tip_after = next_tip
-    hud.say(words, hero.position.y < 575 or book.stage == Stage.SOLVED, deduction)
+    hud.say(words, hero.position.y < 575 or book.stage == Stage.SOLVED, deduction, scene)
 
 
 func _menu(which: Mode) -> void:
@@ -165,9 +165,17 @@ func _input(event: InputEvent) -> void:
                 else:
                     hud.hint("기록을 지울 수 없다. 저장 폴더 확인이 필요하다.")
         Mode.BAG:
-            if cancel or tab:
+            var letter: bool = event is InputEventKey and event.physical_keycode == KEY_F
+            if hud.exhibit.visible and book.stage != Stage.NORMAL:
+                if accept or cancel or tab or letter:
+                    _bag()
+                return
+            if letter and book.stage != Stage.NORMAL:
+                hud.clear()
+                hud.exhibit.archive(false,book.growth)
+            elif cancel or tab:
                 _field(_hint())
-            elif step:
+            elif step and book.stage != Stage.NORMAL:
                 choice = wrapi(choice + step, 0, 4)
                 _bag()
             elif accept:
@@ -391,17 +399,17 @@ func _can_read_invoice() -> bool:
 func _bag() -> void:
     _set_mode(Mode.BAG)
     if book.stage == Stage.NORMAL:
-        hud.panel("기송관 우체국     /     단서 가방", "공중에 뜬 배달 모자", text.hints[0], "Tab   닫기", COMPANION)
+        hud.exhibit.archive(false, null)
         return
     var body: String = text.notes[choice]
     if choice == 2 and not book.found(Clue.READ):
         # A prepaid lens can expose the bag before the second field clue is found.
         body = "검열인 아래에 화물 기록이 남아 있다." if _can_read_invoice() else _hint()
     if not book.found(1 << choice):
-        hud.panel("단서 가방     /     %d  ·  4" % (choice + 1), "미발견", "아직 수집하지 않은 단서", "A / D   넘기기      B   업적      Tab   닫기", COMPANION)
+        hud.panel("단서 가방     /     %d  ·  4" % (choice + 1), "미발견", "아직 수집하지 않은 단서", "A / D   넘기기      F   의뢰장      B   업적      Tab   닫기", COMPANION)
         return
     hud.panel("단서 가방     /     %d  ·  4            우표 %d장    게임 경험치 %d" % [choice + 1, book.stamps, book.xp],
-        text.names[choice], body, "A / D   넘기기         " + ("E   송장 판독         " if _can_read_invoice() else "") + "Tab   닫기",
+        text.names[choice], body, "A / D   넘기기      F   의뢰장      " + ("E   송장 판독      " if _can_read_invoice() else "") + "Tab   닫기",
         ITEMS[choice])
 
 
@@ -418,7 +426,7 @@ func _submit() -> void:
         var targets := [$World/Spots/Hat, $World/Spots/Hat, $World/Spots/Capsule, $World/Spots/Drain]
         if book.growth.has("UI_GUIDE"):
             world.point_to(targets[choice])
-        _say("부엉이|" + text.wrong[choice], _hint())
+        _say(text.wrong[choice], _hint())
         return
     _save()
     if _site == Site.TUBE:
@@ -445,7 +453,7 @@ func _release() -> void:
     create_tween().tween_property(camera, "offset:x", 0.0, 1.13)
     await get_tree().create_timer(1.22).timeout
     audio.get_node("Reward").play()
-    _say(text.release, _hint())
+    _say(text.release, _hint(), false, &"blank")
 
 
 func _exit_gate() -> void:

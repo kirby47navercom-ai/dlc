@@ -16,6 +16,8 @@ const PENCIL := Color("303030")
 var _stickers: Dictionary[Texture2D, ShaderMaterial] = {}
 var _chapter_motion: Tween
 var _pick: Tween
+@onready var _ring_instructions: String = $Screen/Ring/Instruction.text
+@export var argument_center := Vector2(1180, 905)
 var _choice := -1
 var _is_direction := false
 var _closed_style: StyleBox
@@ -43,6 +45,8 @@ var _spoken := ""
 var _bag := false
 var _body := ""
 
+@onready var cinema := $Screen/Cinema
+@onready var exhibit := $Screen/Exhibit
 @onready var insight := $Screen/Insight
 @onready var motion := $PaperMotion
 @onready var screen := $Screen
@@ -64,6 +68,8 @@ var wide_poses: Array[Texture2D]:
 var _soft_frames: Dictionary[Texture2D, Material] = {}
 var _timer: Tween
 var _lines := PackedStringArray()
+var _scene := &""
+var _line_number := 0
 
 
 func _ready() -> void:
@@ -119,6 +125,7 @@ func apply_growth(state: RefCounted) -> void:
         var slot := ring.get_node("Slot%d" % i)
         slot.material = null if _painted else graphite
         slot.get_node("Tack").material = null if _painted else graphite
+    $Screen/Ring/Slot1/Icon.material.set_shader_parameter("painted",_painted)
     detect_lies = _has("UI_BOARD")
     expressive = state == null or _has("GFX_03")
     for box in _styles:
@@ -182,7 +189,7 @@ func _react_to_line() -> void:
     var previous := _portrait_id()
     _expression = _second_pose
     _second_pose = 0
-    if previous != _portrait_id():
+    if previous != _portrait_id() and not cinema.visible:
         _change_drawing()
         motion.reaction(_portrait_id())
 
@@ -191,13 +198,16 @@ func _speech() -> void:
     var owl := _speaker == "부엉이"
     var guest := FACES.has(_speaker)
     var alert := _lie and (_has("UI_BOARD") if _growth else detect_lies)
-    $Screen/Talk/Owl.visible = _decorated and owl
-    $Screen/Talk/Guest.visible = _decorated and guest
+    var picture: bool = _decorated and not cinema.visible
+    $Screen/Talk/Owl.visible = picture and owl
+    $Screen/Talk/Guest.visible = picture and guest
     if guest:
         $Screen/Talk/Guest.texture = FACES[_speaker][int(expressive)]
         $Screen/Talk/Guest.material = _cutout($Screen/Talk/Guest.texture)
     var face: TextureRect = $Screen/Talk/Detective
-    face.visible = _decorated and not (owl or guest)
+    face.visible = picture and not (owl or guest)
+    $Screen/Talk/Wash.visible = picture and expressive
+    $Screen/Talk/Tape.visible = picture and (not _growth or _has("GFX_02"))
     _change_drawing()
     $Screen/Talk/Speaker.text = speaker_names.get(_speaker, _speaker)
     $Screen/Talk/Badge.modulate = name_paints.get(_speaker, name_paints["탐정"])
@@ -274,6 +284,7 @@ func _paper() -> void:
             region = Rect2(atlas.region.position / size, atlas.region.size / size)
         lens.set_shader_parameter("region", Vector4(region.position.x, region.position.y, region.size.x, region.size.y))
         lens.set_shader_parameter("brass", _painted)
+        lens.set_shader_parameter("leather", image.texture == $Screen/Ring/Slot1/Icon.texture)
         lens.set_shader_parameter("center", Vector2(0.32, 0.52))
         if _sweep:
             _sweep.kill()
@@ -316,6 +327,10 @@ func _input(event: InputEvent) -> void:
 
 
 func clear() -> void:
+    _scene = &""
+    _line_number = 0
+    exhibit.cancel()
+    cinema.cancel()
     insight.cancel()
     stamp.reset()
     $ExpressionCue.stop()
@@ -330,6 +345,7 @@ func clear() -> void:
     $Screen/Prompt/Hold.hide()
     _prompt_value = ""
     _is_direction = false
+    $Screen/Ring/Instruction.text = _ring_instructions
     ring.scale = Vector2.ONE
     ring.modulate = Color.WHITE
     for layer in screen.get_children():
@@ -448,8 +464,9 @@ func duration(action: String, left: float, total: float) -> void:
         $Screen/Duration/Remaining.size.x = 168 * clampf(left / total, 0, 1)
 
 
-func say(text: String, _elevated := false, deduction := false) -> void:
+func say(text: String, _elevated := false, deduction := false, scene := &"") -> void:
     clear()
+    _scene = scene
     _lines = text.split("\n", false)
     if deduction:
         insight.play(_growth)
@@ -471,6 +488,8 @@ func advance() -> bool:
     $ExpressionCue.stop()
     _second_pose = 0
     if _lines.is_empty():
+        exhibit.cancel()
+        cinema.cancel()
         talk.hide()
         return false
     var line := _lines[0].split("|", true, 1)
@@ -491,6 +510,11 @@ func advance() -> bool:
             if _second_pose in range(1,expressions.size()+1) and wait > 0:
                 $ExpressionCue.start(0.001*wait)
     _spoken = line[-1]
+    _line_number += 1
+    exhibit.line(_scene, _line_number, _growth)
+    cinema.line(_scene, _line_number, _growth)
+    if exhibit.visible:
+        $Screen/Chapter.hide()
     _speech()
     var pose := _portrait_id()
     motion.speech(not talk.visible, previous != _speaker, _decorated)
@@ -517,6 +541,12 @@ func panel(category: String, title: String, text: String, controls: String, icon
     _paper()
     motion.sheet("심문" in category and _has("SYS_INTER"))
     card.show()
+
+
+func present_evidence(index: int, title: String) -> void:
+    select(index, title, argument_center)
+    $Screen/Ring/Instruction.text = "A / D   선택        E   대조        Esc   취소"
+    $Screen/Shade.hide()
 
 
 func select(index: int, text: String, anchor: Vector2) -> void:

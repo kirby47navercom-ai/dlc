@@ -178,7 +178,8 @@ func run() -> void:
         press(KEY_E)
         press(KEY_E)
         var link := book.get_node("Notes/Case/Connection")
-        check(link.text == story.get_child(index).link, "Combined clues in district %d" % index)
+        var expected: String = story.findings[story.conclusion(record)] if index == 0 else story.get_child(index).link
+        check(link.text == expected, "Combined clues in district %d" % index)
         check(book.get_node("Notes/Case/Thread").visible, "Connection " + str(index))
         if "capture" in OS.get_cmdline_user_args():
             await create_timer(0.4).timeout

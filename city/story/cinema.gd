@@ -1,0 +1,52 @@
+extends Node2D
+## 화해 장면에서만 세 장의 원화 시트를 읽는다. 편집은 Reunion.tscn에서 한다.
+@export_file("*.tscn") var scene := "res://city/story/Reunion.tscn"
+@export_range(1, 32) var repair_question := 7
+@export_range(1, 32) var bench_question := 3
+var _queued := false
+var film: Node2D
+
+
+func prepare() -> void:
+    if not film and not _queued:
+        _queued = ResourceLoader.load_threaded_request(scene,"PackedScene") == OK
+
+
+func cancel() -> void:
+    if film:
+        film.stop()
+    hide()
+
+
+func line(event: StringName, index: int, state: RefCounted) -> void:
+    var start := 0
+    match event:
+        &"repair": start = repair_question
+        &"bench": start = bench_question
+        _:
+            cancel()
+            return
+    if index < start:
+        prepare()
+        return
+    if index > start + 1:
+        cancel()
+        return
+    if not film:
+        var resource: PackedScene = ResourceLoader.load_threaded_get(scene) if _queued else load(scene)
+        _queued = false
+        if not resource:
+            return
+        film = resource.instantiate()
+        add_child(film)
+    if not visible:
+        film.begin(state)
+        show()
+    if index == start+1:
+        film.answer()
+
+
+func _exit_tree() -> void:
+    if _queued:
+        ResourceLoader.load_threaded_get(scene)
+        _queued = false

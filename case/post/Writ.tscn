@@ -1,0 +1,70 @@
+[gd_scene format=3]
+
+[ext_resource type="Font" path="res://interface/press/title.tres" id="ink"]
+[ext_resource type="Font" path="res://interface/press/memo.tres" id="note"]
+[ext_resource type="Font" path="res://interface/press/tag.tres" id="tag"]
+[ext_resource type="Font" path="res://interface/press/body.tres" id="sans"]
+[ext_resource type="Texture2D" path="res://case/post/stock.svg" id="stock"]
+
+[node name="Writ" type="TextureRect"]
+offset_right = 680.0
+offset_bottom = 392.0
+mouse_filter = 2
+texture = ExtResource("stock")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Addressee" type="Label" parent="."]
+offset_left = 116
+offset_top = 37
+offset_right = 511
+offset_bottom = 91
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("ink")
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.137, 0.231, 0.26,1)
+text = "반송 우편 전문 탐정 노라 린덴 귀하"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Appointment" type="Label" parent="."]
+offset_left = 46
+offset_top = 117
+offset_right = 634
+offset_bottom = 178
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 41
+theme_override_colors/font_color = Color(0.56,0.18,0.137,1)
+text = "10시 15분 · 3번 운송구"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Request" type="Label" parent="."]
+offset_left = 35
+offset_top = 177
+offset_right = 646
+offset_bottom = 281
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("note")
+theme_override_font_sizes/font_size = 40
+theme_override_colors/font_color = Color(0.153,0.204,0.212,1)
+text = "반송된 8kg 화물이 남아 있어요.\n원래 주인에게 꼭 돌려주세요."
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_constants/line_spacing = -3
+
+[node name="Origin" type="Label" parent="."]
+offset_left = 183
+offset_top = 303
+offset_right = 393
+offset_bottom = 351
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("ink")
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.314,0.298,0.242,1)
+text = "솔브릿지"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_constants/outline_size = 1
+theme_override_colors/font_outline_color = Color(0.2,0.25,0.2,0.4)

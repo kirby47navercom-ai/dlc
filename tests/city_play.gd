@@ -156,6 +156,10 @@ func gather(district: int) -> void:
         check(game.mode == game.Mode.ASK, "interrogate")
         await snap("ask_%d" % district)
         await tap()
+        if district == 5:
+            check(game.mode == game.Mode.PROOF, "present the first parcel")
+            await tap(KEY_D)
+            await tap()
         await finish_lines()
         check(game.record.has(prefix + "asked"), "interrogation recorded")
     check(game.record.has(prefix + "npc"), "testimony")

@@ -11,3 +11,22 @@ extends Node
 @export_multiline var square: String
 @export_multiline var repair: String
 @export_multiline var bench: String
+
+@export_group("반송 의뢰")
+@export var archive: String
+@export var hypothesis: PackedStringArray
+@export var findings: PackedStringArray
+@export_multiline var understood: String
+@export_group("첫 현장의 물증")
+@export var proof_prompt: String
+@export var proof_question: String
+@export var proof_names: PackedStringArray
+@export var proof_wrong: PackedStringArray
+
+
+func conclusion(record: Node) -> int:
+    if record.level == 7:
+        return 3
+    if record.has("5:asked"):
+        return 2
+    return 1 if record.has("4:won") else 0

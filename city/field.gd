@@ -450,6 +450,11 @@ func _prompt(spot: Node2D) -> String:
     if id == "NPC" and has("npc") and state.has("SYS_INTER"):
         return "E   " + chapter.speaker + "에게 묻기"
     if id in ["a", "b"] and has(id):
+        if id=="a" and state.research.proved("lead"):
+            if zone==2:
+                return "E   다시 두드리기   ·   긴 울림"
+            if zone==6:
+                return "E   다시 두드리기   ·   짧은 울림"
         return ""
     if id == "scale" and not thermal and state.has("SYS_THERM") and not has("won"):
         return "Q   열감 투시"

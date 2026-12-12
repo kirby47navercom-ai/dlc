@@ -408,7 +408,10 @@ func key(input: int) -> void:
                 model.action()
             else:
                 return
-            _cue()
+            if model.kind=="balance" and data.proved("lead") and registry.zone>=0 and (dx!=0 or dy!=0):
+                game.music.weigh(model.reading(model.focus)-model.reading(model.focus,true))
+            else:
+                _cue()
             spread.gauge.mark_turn()
             _memory()
             spread.update_device(model,tips)

@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="AudioStream" path="res://audio/feedback/fit.wav" id="fitting"]
+[ext_resource type="Script" path="res://audio/city/strike/impact.gd" id="resonance"]
 [ext_resource type="Script" path="res://audio/city/soundscape.gd" id="soundscape"]
 [ext_resource type="AudioStream" path="res://audio/city/score/post.ogg" id="score_post"]
 [ext_resource type="AudioStream" path="res://audio/city/score/terminal.ogg" id="score_terminal"]
@@ -135,3 +136,7 @@ volume_db = -9.0
 [node name="finale" type="AudioStreamPlayer" parent="Cues"]
 stream = ExtResource("cues_finale")
 volume_db = -9.0
+
+[node name="Resonance" type="AudioStreamPlayer" parent="."]
+volume_db = -11.5
+script = ExtResource("resonance")

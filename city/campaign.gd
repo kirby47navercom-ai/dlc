@@ -378,6 +378,8 @@ func _interact() -> void:
             else:
                 hud.hint(_need("SYS_INTER"),4.0)
         "a", "b":
+            if id=="a" and zone in [2,6] and state.research.proved("lead"):
+                music.cue(&"shell" if zone==2 else &"ingot")
             _reward(id, chapter.clues[int(id == "b")])
         "Desk":
             _bench()

@@ -50,6 +50,8 @@ const Icons := {
 @onready var _minute_angle: float = $Console/Board/Watch/Long.rotation
 @onready var _arrow_y: float = $Console/Lens/Pointer.position.y
 @export_range(1.5,8.0,0.5) var replay_speed := 4.0
+var _ring := false
+var _density := false
 var _seen_id := ""
 var _fast := false
 var _intro := PanelMotion.new()
@@ -101,6 +103,8 @@ func open_device(id: String, initial: int = 0) -> void:
     _device = id
     _seen_id = "seen_"+display
     var progress=get_parent().get("state")
+    _ring=progress is Growth and progress.research.proved("lead")
+    _density=progress is Growth and progress.research.proved("replace")
     $Console/Instructions/Fast.visible=progress is Growth and progress.research.proved("watch") and progress.runs.has(_seen_id)
     _fast=$Console/Instructions/Fast.visible and Input.is_key_pressed(KEY_SHIFT)
     $Console/Instructions/Fast.caption="보통 속도" if _fast else "빠르게"
@@ -132,6 +136,8 @@ func _load_row(id: String, initial: int) -> void:
     $Console/Instructions/Accept.caption = _row.accept
     _message(_row.clue)
     _redraw(false)
+    if id=="load" and _ring:
+        sound.emit(&"shell")
 
 
 func _finish_panel() -> void:
@@ -193,7 +199,10 @@ func _command(key: int) -> void:
             var step := -1 if key == KEY_A or key == KEY_LEFT else 1
             _cursor = wrapi(_cursor + step, 0, _row.options.size())
             _redraw(true)
-            sound.emit(&"select")
+            if _ring and _row.name==&"load":
+                sound.emit([&"shell",&"timber",&"ingot"][_cursor])
+            else:
+                sound.emit(&"select")
         KEY_E, KEY_ENTER:
             _submit(_cursor == _row.answer)
 
@@ -373,6 +382,11 @@ func _redraw(tween: bool) -> void:
             $Console/Scale/Pan1/Value.text = "오른쪽"
             $Console/Scale/Log.text = "오른쪽에 올릴 물건" if loaded else "왼쪽에 올릴 표준추"
             $Console/Scale/Balance.progress = 0.0 if loaded else 0.5
+            if loaded and _ring:
+                $Console/Scale/Log.text=["빈 껍질   ·   긴 울림","나무틀   ·   둔한 마찰음","납덩이   ·   짧은 울림"][_cursor]
+            if loaded and _density:
+                $Console/Scale/Pan1/Value.text=["속이 빈 통","넓은 나무틀","작고 무거움"][_cursor]
+                $Console/Scale/Balance.progress=[.04,.18,.47][_cursor]
             for i in 3:
                 var weight: Panel = _weights[i]
                 weight.get_node("Mass").text = _row.options[i]

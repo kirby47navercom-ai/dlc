@@ -21,6 +21,7 @@
         'tests/remember'
         'tests/freight'
         'tests/traces'
+        'tests/metal'
         'tests/window_close'
         'city/book/test_book'
         'city/machines/test_record'
@@ -61,6 +62,7 @@
     motion = @('tests/traversal','tests/upper_routes','tests/mirrored_motion','tests/transitions','tests/turning','tests/footwork','tests/motion_feel','tests/insight','tests/mechanisms')
     rendered = @{
         'tests/casework_layout' = 'Notebook · 9 instruments, page flip, findings, hypothesis and restored ability · 0 failures'
+        'tests/metal' = 'Material · three impacts, live scales and four restored readings · 0 failures'
         'tests/traces' = 'Traces · 42 marks, eight visual rules and moving cloud bank · 0 failures'
         'tests/freight' = 'Freight · four shortcuts, seven stops, fifteen trace routes · 0 failures'
         'tests/remember' = 'Memory · watch, rewind, six testimony marks and press · 0 failures'

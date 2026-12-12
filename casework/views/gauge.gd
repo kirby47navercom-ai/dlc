@@ -144,6 +144,13 @@ func _lanes() -> void:
         if model.kind=="order":
             _text("%02d" % (i+1),Vector2(56,y),55,small,23,light)
             _text(model.page.captions[id],Vector2(251,y),298,face,25,dark,HORIZONTAL_ALIGNMENT_LEFT)
+            if known.has("draft"):
+                # 기준 띠는 이전 기록보다 잉크가 마른 경우에만 번진다.
+                var older: bool=i>0 and model.values[i-1]>id
+                var chip := light if older else dark
+                _text("앞선 소인" if older else "",Vector2(424,y),126,pen,19,chip)
+                for l in 4-id:
+                    draw_line(Vector2(486-4*l,y+9),Vector2(490-4*l,y-9),Color(chip,.76),2.5,true)
             for k in 3:
                 draw_line(Vector2(505,y+7*k-7),Vector2(532,y+7*k-7),light,2.3,true)
             _arrows(y,selected,78,558)
@@ -170,13 +177,17 @@ func _lanes() -> void:
             "clock":
                 _dial(Vector2(249,y),model.values[i],-1,model.period,dark,light)
                 _text("%02d" % model.values[i],Vector2(318,y),63,small,25,dark)
+                if known.has("cups") and i>0:
+                    _text("동시" if now==0 else "먼저" if now<0 else "나중",Vector2(392,y+24),59,pen,18,mark)
                 _text("기준" if i==0 else "차이",Vector2(392,y),59,pen,19,light)
                 _text("%+d / %+d" % [now,goal],Vector2(483,y),108,small,20,mark)
             "balance":
                 _scale(Vector2(401,y),now,goal,dark,light)
+                if known.has("replace") and not correct:
+                    _text("%+d" % (now-goal),Vector2(404,y-30),51,small,16,mark)
                 _text("%d" % model.values[i],Vector2(240,y),60,small,29,dark)
-                _text("%d" % now,Vector2(316,y+15),55,small,20,mark)
-                _text("%d" % goal,Vector2(493,y+15),55,small,20,dark)
+                _text("%d" % now,Vector2(297,y+4),45,small,20,mark)
+                _text("%d" % goal,Vector2(504,y+4),45,small,20,dark)
             "spectrum":
                 _dial(Vector2(242,y),now,goal,model.period,dark,mark)
                 for k in 12:
@@ -222,15 +233,15 @@ func _dial(at: Vector2, tick: int, target: int, n: int, tint: Color, mark: Color
 
 func _scale(at: Vector2, mass: int, reference: int, tint: Color, edge: Color) -> void:
     var angle := clampf((reference-mass)*0.06,-0.19,0.19)
-    var beam := Vector2.RIGHT.rotated(angle)*75
+    var beam := Vector2.RIGHT.rotated(angle)*60
     var axis := at+Vector2(0,-14)
     draw_line(axis-beam,axis+beam,tint,3,true)
     draw_colored_polygon(PackedVector2Array([axis,at+Vector2(-15,21),at+Vector2(15,21)]),edge)
     _stud(axis,4.5,brass)
     for d in [-1,1]:
         var p: Vector2 = axis+beam*d
-        draw_polyline(PackedVector2Array([p+Vector2(-28,17),p,p+Vector2(28,17)]),edge,1.7,true)
-        draw_line(p+Vector2(-29,17),p+Vector2(29,17),tint,2.8,true)
+        draw_polyline(PackedVector2Array([p+Vector2(-21,17),p,p+Vector2(21,17)]),edge,1.7,true)
+        draw_line(p+Vector2(-22,17),p+Vector2(22,17),tint,2.8,true)
 
 
 func _cel(center: Vector2, number: int, tint: Color) -> void:
@@ -278,6 +289,13 @@ func _overlap() -> void:
             draw_polyline(points,tint,2.5,true)
             draw_circle(p,2,tint,true,-1,true)
     draw_set_transform(Vector2.ZERO)
+    if known.has("strap"):
+        var axis:=Vector2(80,305)
+        draw_arc(axis,31,0,TAU,40,Color(ivory,.55),1.5,true)
+        for radial in [Vector2.UP,Vector2.DOWN,Vector2.LEFT,Vector2.RIGHT]:
+            draw_line(axis+radial*23,axis+radial*32,brass,2.0,true)
+        draw_line(axis,axis+Vector2.UP.rotated(model.values[index+2]*PI*.5)*26,cyan,3.0,true)
+        draw_circle(axis,4.2,brass,true,-1,true)
     _text("원본",Vector2(71,66),89,pen,22,brass)
     _text("사본 %d" % (model.plate+1),Vector2(501,66),108,pen,22,cyan)
     _text("%d°" % (model.values[index+2]*90),Vector2(497,320),96,small,20,ivory)

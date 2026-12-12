@@ -60,12 +60,21 @@ func _crossfade(track: AudioStreamPlayer, level: float) -> void:
 func cue(id: StringName) -> void:
     if _cues.has(id):
         _cues[id].play()
+    elif id in $Resonance.SOUNDS:
+        $Resonance.strike(id)
+
+
+func weigh(difference: int) -> void:
+    # 목표와의 차이가 클수록 같은 재료의 음높이가 올라간다.
+    var force:=clampf(absf(difference)/9.0,0.0,1.0)
+    $Resonance.strike(&"shell" if difference<0 else &"ingot" if difference>0 else &"timber",force)
 
 
 func stop_all() -> void:
     for fade: Tween in _fades.values():
         fade.kill()
     _fades.clear()
+    $Resonance.stop()
     for track: AudioStreamPlayer in _base:
         track.stop()
         track.volume_linear = _base[track]

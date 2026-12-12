@@ -703,6 +703,9 @@ func goal() -> String:
         "lens0": return "첫 렌즈    ·    Q   검열 흔적 추적"
         "lens1": return "두 번째 렌즈    ·    R   잔상 재생"
         "lens2": return "세 번째 렌즈    ·    F   와이어 고리"
-        "reverse": return "태양 편집기    ·    X   금빛일 때 역전"
+        "reverse":
+            if state.research.proved("double") and not state.runs.has("fitted_axis") and not has("won"):
+                return "태양 편집기    ·    E   태엽심 정렬"
+            return "태양 편집기    ·    X   금빛일 때 역전"
         "Vault": return "테라스 오른쪽 아래    ·    비밀 거래실 조사"
     return points.get_node(id).caption + "    ·    E   조사"

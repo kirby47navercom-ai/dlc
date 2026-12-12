@@ -1,0 +1,123 @@
+extends "res://tests/automation.gd"
+## A local console isolates input and save semantics. The campaign test reaches it through all six districts.
+var panel
+var mechanism
+
+
+func connect_panel() -> void:
+    panel=city.get_node("Machines")
+    mechanism=panel.assembly
+    panel.finished.disconnect(city._finish_machine)
+    city._mode(city.Mode.MACHINE)
+
+
+func lenses() -> void:
+    panel.open_device("lens0")
+    check(not mechanism.get_node("Chain").visible,"unread order")
+    await tap(KEY_ESCAPE)
+    city.state.research.inherit_until(7)
+    for i in 3:
+        panel.open_device("lens%d"%i)
+        await frames(16)
+        await tap()
+        check(not panel._busy and mechanism.get_node("Chain").visible,"retry")
+        for j in 3:
+            check(mechanism.locks[j].get_node("Item").visible==(j<i),"prior locks only")
+        if i==2:
+            await snap("assembly_retry")
+        await tap(KEY_A if i==1 else KEY_D)
+        await tap()
+        await frames(8)
+        if i==2:
+            await snap("assembly_last")
+        check(mechanism.locks[i].get_node("Item").visible,"catch")
+        await frames(32)
+        check(not panel.visible,"closed")
+        city.record.mark("6:lens%d"%i)
+
+
+func core() -> void:
+    panel.backups=0
+    panel.open_device("reverse")
+    await frames(24)
+    check(mechanism.fitting and not panel._golden and panel._sweep==0,"clock suspended")
+    for sprite: Sprite2D in [mechanism.get_node("Seat/Rotor/Core"),mechanism.get_node("Seat/Projector")]:
+        check(sprite.texture.get_width()*sprite.vframes==sprite.texture.get_height()*sprite.hframes,"square cells")
+    await snap("assembly_core")
+    await tap(KEY_A)
+    await tap()
+    await tap(KEY_X)
+    check(mechanism.fitting and not panel._busy and not city.state.runs.has("fitted_axis"),"bad angle")
+    await tap(KEY_ESCAPE)
+    panel.backups=0
+    panel.open_device("reverse")
+    check(mechanism.fitting and mechanism.turn==2,"cancel without seating")
+    await tap(KEY_D)
+    await tap(KEY_D)
+    await frames(17)
+    await snap("assembly_align")
+    check(mechanism.turn==0 and mechanism.get_node("Seat/Contact").visible,"locator")
+    await tap()
+    await frames(10)
+    await snap("assembly_seating")
+    await frames(26)
+    check(not mechanism.fitting and city.state.runs.has("fitted_axis"),"fitted")
+    await tap(KEY_ESCAPE)
+    await unload()
+    await station()
+    connect_panel()
+    check(city.state.runs.has("fitted_axis") and city.record.has("6:lens2"),"persisted across reload")
+
+
+func strike() -> void:
+    panel.backups=0
+    panel.open_device("reverse")
+    check(not mechanism.fitting and panel.backups==1 and mechanism.owl.visible,"second copy")
+    var balance: int=city.state.stamps
+    await frames(13)
+    await tap(KEY_X)
+    await frames(3)
+    check(mechanism.get_node("Spare").visible and panel.backups==0,"guard")
+    await snap("assembly_guard")
+    await tap(KEY_X)
+    check(panel.visible and city.state.stamps==balance and city.record.has("6:lens0"),"no loss")
+    var flap:=false
+    for i in 265:
+        var bird: bool=mechanism.owl.animation==&"answer"
+        if bird and not panel._golden:
+            flap=true
+        if panel._golden:
+            break
+        await frames(1)
+    check(flap and panel._golden and mechanism.get_node("Flare").visible,"wing before flash")
+    await frames(11)
+    await snap("assembly_gold")
+    await tap(KEY_X)
+    await frames(9)
+    await snap("assembly_strike")
+    await frames(36)
+    check(not panel.visible and not mechanism.visible,"reflected")
+    panel.open_device("board")
+    check(not mechanism.visible and panel.get_node("Console/Partner").visible,"no residual echo")
+    await tap(KEY_ESCAPE)
+    city.state.runs.erase("fitted_axis")
+    city._practice=true
+    panel.open_device("reverse")
+    check(not mechanism.fitting,"practice bypass")
+    await tap(KEY_ESCAPE)
+
+
+func play() -> void:
+    file="user://assembly_%d_%d.json"%[OS.get_process_id(),Time.get_ticks_usec()]
+    await station()
+    city.state.unlock_old(["UI_GUIDE","GFX_01","GFX_02","GFX_03","GFX_04","GFX_06"])
+    city.apply_growth()
+    connect_panel()
+    await lenses()
+    await core()
+    await strike()
+    await unload()
+    Slot.clear(file+".city")
+    await drain_audio()
+    print("Assembly · three locks, reversible core, persistent axis, guard and counter · %d failures"%failures)
+    quit(int(failures>0))

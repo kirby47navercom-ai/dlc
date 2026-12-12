@@ -22,6 +22,7 @@
         'tests/freight'
         'tests/traces'
         'tests/metal'
+        'tests/assembly'
         'tests/window_close'
         'city/book/test_book'
         'city/machines/test_record'
@@ -59,8 +60,9 @@
         'tests/scene_soak'
     )
     realTime = @('tests/window_close','audio/city/test_soundscape','city/book/test_book','city/machines/test_record')
-    motion = @('tests/traversal','tests/upper_routes','tests/mirrored_motion','tests/transitions','tests/turning','tests/footwork','tests/motion_feel','tests/insight','tests/mechanisms')
+    motion = @('tests/assembly','tests/traversal','tests/upper_routes','tests/mirrored_motion','tests/transitions','tests/turning','tests/footwork','tests/motion_feel','tests/insight','tests/mechanisms')
     rendered = @{
+        'tests/assembly' = 'Assembly · three locks, reversible core, persistent axis, guard and counter · 0 failures'
         'tests/casework_layout' = 'Notebook · 9 instruments, page flip, findings, hypothesis and restored ability · 0 failures'
         'tests/metal' = 'Material · three impacts, live scales and four restored readings · 0 failures'
         'tests/traces' = 'Traces · 42 marks, eight visual rules and moving cloud bank · 0 failures'

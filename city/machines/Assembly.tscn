@@ -1,0 +1,193 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://city/machines/assembly.gd" id="motion"]
+[ext_resource type="Texture2D" path="res://art/slices/cap.tres" id="hat"]
+[ext_resource type="Texture2D" path="res://art/city/paper.tres" id="paper"]
+[ext_resource type="Texture2D" path="res://art/city/circuit.tres" id="circuit"]
+[ext_resource type="Texture2D" path="res://art/mechanisms/core.webp" id="core"]
+[ext_resource type="Texture2D" path="res://art/mechanisms/solar.webp" id="sun"]
+[ext_resource type="Texture2D" path="res://art/shine.tres" id="flare"]
+[ext_resource type="Texture2D" path="res://city/machines/drafting/face.svg" id="face"]
+[ext_resource type="Texture2D" path="res://city/machines/drafting/dial.svg" id="dial"]
+[ext_resource type="Material" path="res://art/cutout.tres" id="cut"]
+[ext_resource type="Material" path="res://art/field_ink.tres" id="ink"]
+[ext_resource type="SpriteFrames" path="res://art/sd/owl/flight_book.tres" id="wing"]
+
+[node name="Assembly" type="Control"]
+offset_right = 1600.0
+offset_bottom = 900.0
+mouse_filter = 2
+script = ExtResource("motion")
+
+[node name="Chain" type="Node2D" parent="."]
+position = Vector2(1250, 95)
+
+[node name="Link" type="Line2D" parent="Chain"]
+points = PackedVector2Array(-85,0,85,0)
+default_color = Color(0.91,0.68,0.31,0.94)
+width = 6.0
+antialiased = true
+
+[node name="Lock0" type="Node2D" parent="Chain"]
+position = Vector2(-84,0)
+
+[node name="Outer" type="Sprite2D" parent="Chain/Lock0"]
+texture = ExtResource("dial")
+scale = Vector2(0.301,0.301)
+
+[node name="Disk" type="Sprite2D" parent="Chain/Lock0"]
+texture = ExtResource("face")
+scale = Vector2(0.364,0.364)
+
+[node name="Item" type="Sprite2D" parent="Chain/Lock0"]
+texture = ExtResource("hat")
+material = ExtResource("cut")
+scale = Vector2(0.126,0.126)
+
+[node name="Catch" type="Polygon2D" parent="Chain/Lock0"]
+position = Vector2(0,32)
+polygon = PackedVector2Array(-9,6,-8,-4,8,-4,9,6)
+color = Color(0.91,0.68,0.33,1)
+
+[node name="Lock1" type="Node2D" parent="Chain"]
+position = Vector2(0,0)
+
+[node name="Outer" type="Sprite2D" parent="Chain/Lock1"]
+texture = ExtResource("dial")
+scale = Vector2(0.301,0.301)
+
+[node name="Disk" type="Sprite2D" parent="Chain/Lock1"]
+texture = ExtResource("face")
+scale = Vector2(0.364,0.364)
+
+[node name="Item" type="Sprite2D" parent="Chain/Lock1"]
+texture = ExtResource("paper")
+material = ExtResource("cut")
+scale = Vector2(0.14,0.14)
+
+[node name="Catch" type="Polygon2D" parent="Chain/Lock1"]
+position = Vector2(0,32)
+polygon = PackedVector2Array(-9,6,-8,-4,8,-4,9,6)
+color = Color(0.91,0.68,0.33,1)
+
+[node name="Lock2" type="Node2D" parent="Chain"]
+position = Vector2(84,0)
+
+[node name="Outer" type="Sprite2D" parent="Chain/Lock2"]
+texture = ExtResource("dial")
+scale = Vector2(0.301,0.301)
+
+[node name="Disk" type="Sprite2D" parent="Chain/Lock2"]
+texture = ExtResource("face")
+scale = Vector2(0.364,0.364)
+
+[node name="Item" type="Sprite2D" parent="Chain/Lock2"]
+texture = ExtResource("circuit")
+material = ExtResource("cut")
+scale = Vector2(0.14,0.14)
+
+[node name="Catch" type="Polygon2D" parent="Chain/Lock2"]
+position = Vector2(0,32)
+polygon = PackedVector2Array(-9,6,-8,-4,8,-4,9,6)
+color = Color(0.91,0.68,0.33,1)
+
+[node name="Seat" type="Node2D" parent="."]
+position = Vector2(800,427)
+
+[node name="Dial" type="Sprite2D" parent="Seat"]
+texture = ExtResource("dial")
+scale = Vector2(1.12,1.12)
+
+[node name="Face" type="Sprite2D" parent="Seat"]
+texture = ExtResource("face")
+scale = Vector2(1.32,1.32)
+
+[node name="Slot" type="Polygon2D" parent="Seat"]
+position = Vector2(0,-136)
+color = Color(0.99,0.813,0.379,1)
+polygon = PackedVector2Array(-17,-6,-10,-11,10,-11,17,-6,17,7,9,11,-9,11,-17,7)
+antialiased = true
+
+[node name="Bore" type="Line2D" parent="Seat/Slot"]
+width = 4.0
+default_color = Color(0.28,0.16,0.10,1)
+points = PackedVector2Array(-9,0,9,0)
+antialiased = true
+
+[node name="Rotor" type="Node2D" parent="Seat"]
+rotation = 3.14159
+
+[node name="Core" type="Sprite2D" parent="Seat/Rotor"]
+texture = ExtResource("core")
+hframes = 4
+vframes = 4
+texture_filter = 4
+scale = Vector2(1.21,1.21)
+material = ExtResource("cut")
+
+[node name="Arc" type="Line2D" parent="Seat/Rotor"]
+width = 8
+default_color = Color(0.32,0.94,0.89,1)
+points = PackedVector2Array(-21,-112,0,-125,21,-112)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+antialiased = true
+
+[node name="Contact" type="Sprite2D" parent="Seat"]
+position = Vector2(0,-131)
+texture = ExtResource("flare")
+modulate = Color(0.82,1,0.84,0.81)
+scale = Vector2(0.42,0.42)
+
+[node name="Link" type="Line2D" parent="Seat"]
+points = PackedVector2Array(-228,0,-161,0)
+width = 4
+default_color = Color(0.94,0.73,0.44,0.8)
+
+[node name="Link2" type="Line2D" parent="Seat"]
+points = PackedVector2Array(161,0,228,0)
+width = 4
+default_color = Color(0.94,0.73,0.44,0.8)
+
+[node name="Recall" type="Sprite2D" parent="Seat"]
+texture = ExtResource("circuit")
+material = ExtResource("cut")
+position = Vector2(-328,0)
+scale = Vector2(0.495,0.495)
+
+[node name="Projector" type="Sprite2D" parent="Seat"]
+texture = ExtResource("sun")
+hframes = 6
+vframes = 5
+texture_filter = 4
+material = ExtResource("cut")
+position = Vector2(328,0)
+scale = Vector2(0.715,0.715)
+
+[node name="Otto" type="AnimatedSprite2D" parent="."]
+visible = false
+position = Vector2(390,724)
+texture_filter = 4
+material = ExtResource("ink")
+sprite_frames = ExtResource("wing")
+animation = &"rest"
+scale = Vector2(0.36,0.36)
+
+[node name="Flare" type="Sprite2D" parent="."]
+visible = false
+position = Vector2(917,326)
+texture = ExtResource("flare")
+scale = Vector2(0.90,0.90)
+modulate = Color(1,0.89,0.28,1)
+
+[node name="Spare" type="Sprite2D" parent="."]
+visible = false
+position = Vector2(455,414)
+texture = ExtResource("dial")
+scale = Vector2(0.94,0.94)
+
+[node name="Echo" type="Sprite2D" parent="Spare"]
+texture = ExtResource("dial")
+scale = Vector2(1.17,1.17)
+rotation = 0.12

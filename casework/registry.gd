@@ -8,7 +8,7 @@ const STEPS := {"time":"weight","pause":"rails","mold":"rails","ticket":"cool","
 const DEVICE_PROOFS := {
     "board":"time","rail":"!", "scale":"!", "prism0":"glass", "Vault":"!",
     "type0":"draft","type1":"roller","type2":"!", "Archive":"!",
-    "lens0":"sun","lens1":"order","lens2":"double","reverse":"!"
+    "lens0":"order","lens1":"order","lens2":"double","reverse":"!"
 }
 var game
 var state

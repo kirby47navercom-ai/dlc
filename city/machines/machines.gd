@@ -40,6 +40,7 @@ const Icons := {
 
 @onready var console := $Console
 @onready var feedback := $Console/Feedback
+@onready var assembly:=$Console/Assembly
 @onready var programs := $Programs
 @onready var _partner_rest: Vector2 = $Console/Partner.position
 @onready var _train_rest: float = $Console/Rail/Train.position.x
@@ -114,11 +115,61 @@ func open_device(id: String, initial: int = 0) -> void:
     for section in ["Board", "Rail", "Scale", "Press", "Lens", "Reverse"]:
         console.get_node(section).visible = display == section
     show()
+    if progress is Growth:
+        assembly.engage(id,progress,get_parent().get("record"),get_parent().get("_practice")==true,$Console/Reverse/Seal)
+        if id=="reverse" and assembly.protected:
+            backups+=1
     _load_row(id, initial)
+    if assembly.fitting:
+        _show_fitting()
+    $Console/Partner.visible=not assembly.owl.visible
     _intro.begin(self, entry_time / (replay_speed if _fast else 1.0) if _motion_enabled else 0.0)
     _intro.reveal($Scrim)
     _intro.reveal(console, Vector2.DOWN * entry_lift)
     set_process(id == "reverse" or _motion_enabled)
+
+
+func _show_fitting() -> void:
+    $Console/Reverse.hide()
+    $Console/Heading.text="태엽심 정렬"
+    $Console/Question.text="거꾸로 끼운 8 kg 태엽심을 원래 방향으로 돌린다."
+    $Console/Instructions/Adjust.show()
+    $Console/Instructions/Adjust.caption="축 돌리기"
+    $Console/Instructions/Accept.keys="E"
+    $Console/Instructions/Accept.caption="끼우기"
+    _message("청록색 표시를 위쪽 홈에 맞춘다.")
+
+
+func _fit_input(key: int) -> void:
+    match key:
+        KEY_A,KEY_LEFT,KEY_D,KEY_RIGHT:
+            assembly.rotate_core(-1 if key in [KEY_A,KEY_LEFT] else 1)
+            _message("홈이 맞았다. 태엽심을 끝까지 밀어 넣는다." if assembly.turn==0 else "청록색 표시를 위쪽 홈에 맞춘다.")
+            sound.emit(&"select")
+        KEY_E,KEY_ENTER:
+            if assembly.turn!=0:
+                _message("표시가 위쪽 홈에서 벗어나 있다.",WARNING_INK)
+                sound.emit(&"error")
+                return
+            _busy=true
+            $Console/Instructions.hide()
+            sound.emit(&"fit")
+            _ending=create_tween()
+            assembly.seat(_ending)
+            _ending.tween_callback(_enable_counter)
+
+
+func _enable_counter() -> void:
+    var campaign=get_parent()
+    if assembly.protected:
+        campaign.state.runs.fitted_axis=1
+        campaign.save_now()
+    assembly.fitted()
+    $Console/Partner.visible=not assembly.owl.visible
+    $Console/Reverse.show()
+    _busy=false
+    _sweep=0.0
+    _load_row("reverse",0)
 
 
 func _load_row(id: String, initial: int) -> void:
@@ -182,10 +233,14 @@ func _command(key: int) -> void:
     if key == KEY_ESCAPE:
         _close(false)
         return
+    if assembly.fitting:
+        _fit_input(key)
+        return
     if _device == "reverse":
         if key == KEY_X:
             if not _golden and backups > 0:
                 backups -= 1
+                assembly.guard()
                 _message("백업 사용   ·   검열 도장 무효화", BACKUP_INK)
                 sound.emit(&"reveal")
                 _sweep = sweep_duration * 0.28
@@ -216,6 +271,8 @@ func _submit(correct: bool) -> void:
     if not correct:
         _message(_row.correction, WARNING_INK)
         sound.emit(&"error")
+        if _device.begins_with("lens"):
+            assembly.lock_lens(int(_device.right(1)),false,success_duration)
         if _device == "scale":
             _redraw(false)
             _next_animation()
@@ -268,6 +325,8 @@ func _finish_device() -> void:
     # 타이밍은 종이에 핀이 닿는 효과음에 맞춘다. 성공 표시 대신 장치의 답이 남는다.
     var travel := success_duration * 0.35
     var settle := success_duration - travel
+    if _device.begins_with("lens"):
+        assembly.lock_lens(int(_device.right(1)),true,success_duration/(replay_speed if _fast else 1.0))
     if not _motion_enabled and _device != "rail":
         _ending.tween_interval(success_duration)
     elif _device == "board":
@@ -305,6 +364,7 @@ func _finish_device() -> void:
     elif _device == "reverse":
         _ending.tween_property($Console/Reverse/Seal, "rotation", TAU, success_duration)
         _ending.parallel().tween_property($Console/Reverse/Seal, "scale", Vector2.ZERO, success_duration)
+        assembly.counter(_ending,success_duration)
     elif _device.begins_with("lens"):
         var evidence: TextureRect = get_node("Console/Lens/Socket%d/Item" % _cursor)
         var image_copy := $Console/Lens/Evidence
@@ -436,6 +496,8 @@ func _redraw(tween: bool) -> void:
 
 
 func _rest_motion() -> void:
+    assembly.reset()
+    $Console/Partner.show()
     _intro.reset()
     $Console/Board/Arrival/Value.modulate = Color.WHITE
     $Console/Board/Arrival/Value.scale.y = 1.0
@@ -468,14 +530,16 @@ func _process(delta: float) -> void:
             $Console/Board/Watch/Long.rotation = _minute_angle + deg_to_rad(watch_tremor) * recoil
         elif _device.begins_with("lens"):
             $Console/Lens/Pointer.position.y = _arrow_y + pointer_lift * sin(TAU * _age / pointer_period)
-    if _device != "reverse":
+    if _device != "reverse" or assembly.fitting:
         return
     _sweep = fmod(_sweep + delta, sweep_duration * 2)
     var progress := pingpong(_sweep, sweep_duration) / sweep_duration
     if _motion_enabled:
         $Console/Reverse/Axis/Mechanism.progress = progress
     var angle := (progress - 0.5) * deg_to_rad(144)
-    _golden = absf(progress - 0.5) <= GOLD_FRACTION * 0.5 * (1.15 if assisted else 1.0)
+    var width:=GOLD_FRACTION*0.5*(1.15 if assisted else 1.0)
+    _golden = absf(progress - 0.5) <= width
+    assembly.signal_impact((progress-.5)*sweep_duration,width*sweep_duration,_golden)
     $Console/Reverse/Axis/Needle.rotation = angle
     if _last_gold == _golden:
         return

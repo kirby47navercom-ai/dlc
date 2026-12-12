@@ -199,7 +199,15 @@ func solve(id: String) -> void:
     if id == "reverse":
         await tap(KEY_X)
         check(game.mode == game.Mode.MACHINE, "reject early counter")
-        await frames(80)
+        var panel=game.get_node("Machines")
+        if panel.assembly.fitting:
+            await tap(KEY_A)
+            await tap(KEY_A)
+            await tap()
+        for i in 300:
+            if panel._golden:
+                break
+            await frames(1)
     await snap(id)
     for code: Key in ANSWERS[id]:
         await tap(code)

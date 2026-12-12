@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://city/machines/Assembly.tscn" id="assembly"]
+
 [ext_resource type="PackedScene" path="res://interface/keys/Command.tscn" id="command"]
 [ext_resource type="Theme" path="res://interface/lettering.tres" id="theme"]
 [ext_resource type="Texture2D" path="res://art/slices/owl.tres" id="owl"]
@@ -459,3 +461,6 @@ caption = "돌아가기"
 clickable = true
 light = true
 point_size = 24
+
+[node name="Assembly" parent="Console" instance=ExtResource("assembly")]
+visible = false

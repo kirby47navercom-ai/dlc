@@ -285,7 +285,16 @@ func solve(id: String) -> void:
     await tap()
     check(city.mode == city.Mode.MACHINE, "open " + id)
     if id == "reverse":
-        await frames(84)
+        var panel=city.get_node("Machines")
+        check(panel.assembly.fitting,"seat original core")
+        await tap(KEY_D)
+        await tap(KEY_D)
+        await tap()
+        for i in 300:
+            if panel._golden:
+                break
+            await frames(1)
+        check(panel._golden and city.state.runs.has("fitted_axis"),"retained original core")
     for code: Key in ANSWERS[id]:
         await tap(code)
     await frames(42)

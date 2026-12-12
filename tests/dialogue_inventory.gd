@@ -1,6 +1,8 @@
 extends SceneTree
 ## 게임 안에서 실제로 읽는 장면과 리소스로 대사 검수용 목록을 만든다.
 ## -- --json 을 주면 한 줄 JSON으로도 내보낸다. 저장 파일에는 접근하지 않는다.
+const FILES=preload("res://casework/files.tres")
+const UPPER:=["post","station","foundry","garden","press","canal","tower"]
 const CATALOG = preload("res://growth/catalog.tres")
 const LETTERS = preload("res://growth/redaction/archive.tres")
 const PRESS = preload("res://growth/press/editions.tres")
@@ -68,6 +70,9 @@ func _scene(scene: PackedScene, group: String) -> void:
             if group == "Machine":
                 if prop in MACHINE:
                     _read("Machine." + node + "." + prop,value,"장치")
+            elif group.begins_with("Roof"):
+                if prop=="dialogue":
+                    _read(group+"."+node,value)
             elif group == "City":
                 if prop in REPLIES:
                     _read(key,value,"탐정 질문")
@@ -93,10 +98,20 @@ func _initialize() -> void:
     _scene(preload("res://city/story/Story.tscn"),"Story")
     _scene(preload("res://city/campaign.tscn"),"City")
     _scene(preload("res://city/machines/Machines.tscn"),"Machine")
+    _scene(preload("res://growth/asides/Aside.tscn"),"Aside")
+    for i in FILES.files.size():
+        var folder: Resource=FILES.files[i]
+        var prefix:="Case%d."%i
+        _scene(load("res://city/streets/upper/"+UPPER[i]+".tscn"),"Roof"+str(i))
+        for page in folder.pages:
+            for field in ["opening","result","on_restore","hint"]:
+                _read(prefix+page.id+"."+field,page.get(field))
+        _read(prefix+"close",folder.conclusion)
     for i in LETTERS.files.size():
         _resource("Letter" + str(i+1),LETTERS.files[i])
     _resource("Print",PRESS)
     _read("Street",CATALOG.chatter,"행인")
+    _read("Memo",CATALOG.comments,"설계자 메모")
     for entry in CATALOG.upgrades:
         if not entry.response.is_empty():
             _read(entry.id,entry.response,"부엉이")
@@ -109,6 +124,10 @@ func _initialize() -> void:
         _add(prefix+"quote","제보자",parts[0])
         _add(prefix+"hint","힌트",parts[5])
         _add(prefix+"reason","추리",parts[6])
+    for name in ["Aside.crate.0","Aside.drop.0","Aside.garden.0","Aside.wire.0","Aside.rail.0",
+            "Case0.hat.opening.0","Case6.close.0","Letter3.margin.0","Roof1.time.0"]:
+        if not ids.has(name):
+            _error("Missing dialogue group "+name)
     if records.is_empty() or actors.get("탐정",0) <= actors.get("부엉이",0):
         _error("Check the detective role")
     if "--json" in OS.get_cmdline_user_args():

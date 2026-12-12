@@ -44,9 +44,9 @@ position = Vector2(4500, -782)
 waypoints = PackedStringArray("Starts/ticket", "Decks/Chimney")
 id = "ticket"
 title = "그을린 회수 전표"
-location = "용광로 배기 덕트"
+location = "용광로 배기구"
 description = "불에 던졌던 전표와 주문서가 강한 열기 바람을 타고 위쪽 배기망에 걸렸다."
-dialogue = "탐정@2|뜨거운 김을 타고 덕트까지 올라왔더니, 덜 탄 종이 두 장이 철망에 걸렸어.\n부엉이|아궁이에 던진 게 상승 바람에 도로 올라온 거네. 운이 따랐어."
+dialogue = "탐정@2|뜨거운 김을 타고 배기구까지 올라오니, 덜 탄 종이 두 장이 철망에 걸렸어.\n부엉이|화로에 던진 게 상승 바람에 도로 올라온 거네. 운이 따랐어."
 requires = PackedStringArray("cool")
 
 [node name="Paper" parent="Records/ticket" index="1"]

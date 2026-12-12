@@ -338,6 +338,9 @@ func _fabric(delta: float) -> void:
         _spring += ((target - _motion) * 99.0 - _spring * 13.0) * step
         _motion = (_motion + _spring * step).limit_length(3.0)
         left -= step
+    # 방향 전환 원화에는 포니테일의 반동이 이미 그려져 있다.
+    if clip == _hero.get_node("Art/Turn"):
+        return
     clip.material.set_shader_parameter("swing", _motion.x)
     clip.material.set_shader_parameter("lift", _motion.y)
 
@@ -355,6 +358,7 @@ func _wake(delta: float) -> void:
     var clip: AnimatedSprite2D = _hero.clip
     echo.texture = clip.sprite_frames.get_frame_texture(clip.animation, clip.frame)
     echo.offset = clip.offset
+    echo.flip_h = clip.flip_h
     echo.global_transform = clip.global_transform
     echo.modulate.a = .25
     echo.show()

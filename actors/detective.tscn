@@ -7,6 +7,11 @@
 [ext_resource type="Texture2D" path="res://art/sd/detective/walk.png" id="walk"]
 [ext_resource type="Texture2D" path="res://art/sd/detective/run.png" id="run"]
 [ext_resource type="Texture2D" path="res://art/sd/detective/pose.png" id="pose"]
+[ext_resource type="Texture2D" path="res://art/sd/detective/walk_mid.png" id="walk_mid"]
+[ext_resource type="Texture2D" path="res://art/sd/detective/run_mid.png" id="run_mid"]
+[ext_resource type="Texture2D" path="res://art/sd/detective/turn.png" id="turn"]
+[ext_resource type="Texture2D" path="res://art/sd/detective/walk_turn.png" id="walk_turn"]
+[ext_resource type="Texture2D" path="res://art/sd/detective/pivot.png" id="pivot"]
 [ext_resource type="Texture2D" path="res://art/shadow.tres" id="shadow"]
 [ext_resource type="Texture2D" path="res://art/shine.tres" id="steam"]
 
@@ -89,19 +94,61 @@ atlas = ExtResource("walk")
 region = Rect2(964, 516, 480, 482)
 filter_clip = true
 
+[sub_resource type="AtlasTexture" id="walk_mid_0"]
+atlas = ExtResource("walk_mid")
+region = Rect2(45, 2, 405, 481)
+margin = Rect2(45, 4, 45, 4)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="walk_mid_1"]
+atlas = ExtResource("walk_mid")
+region = Rect2(549, 2, 403, 481)
+margin = Rect2(48, 4, 48, 4)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="walk_mid_2"]
+atlas = ExtResource("walk_mid")
+region = Rect2(1040, 1, 404, 481)
+margin = Rect2(48, 4, 48, 4)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="walk_mid_3"]
+atlas = ExtResource("walk_mid")
+region = Rect2(44, 514, 406, 483)
+margin = Rect2(44, 2, 44, 2)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="walk_mid_4"]
+atlas = ExtResource("walk_mid")
+region = Rect2(548, 513, 405, 484)
+margin = Rect2(47, 1, 47, 1)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="walk_mid_5"]
+atlas = ExtResource("walk_mid")
+region = Rect2(1042, 513, 406, 484)
+margin = Rect2(46, 1, 46, 1)
+filter_clip = true
+
 [sub_resource type="SpriteFrames" id="walk_frames"]
 animations = [{
 "frames": [
-{"duration": 1.30, "texture": SubResource("walk_0")},
-{"duration": 0.90, "texture": SubResource("walk_1")},
+{"duration": 1.10, "texture": SubResource("walk_0")},
+{"duration": 1.50, "texture": SubResource("walk_mid_0")},
+{"duration": 1.00, "texture": SubResource("walk_1")},
+{"duration": 0.80, "texture": SubResource("walk_mid_1")},
 {"duration": 1.00, "texture": SubResource("walk_2")},
+{"duration": 1.00, "texture": SubResource("walk_mid_2")},
 {"duration": 1.40, "texture": SubResource("walk_3")},
-{"duration": 1.00, "texture": SubResource("walk_4")},
-{"duration": 0.80, "texture": SubResource("walk_5")}
+{"duration": 1.40, "texture": SubResource("walk_mid_3")},
+{"duration": 0.80, "texture": SubResource("walk_4")},
+{"duration": 1.20, "texture": SubResource("walk_mid_4")},
+{"duration": 0.90, "texture": SubResource("walk_5")},
+{"duration": 0.70, "texture": SubResource("walk_mid_5")}
 ],
 "loop": true,
 "name": &"walk",
-"speed": 16.00
+"speed": 32.00
 }]
 
 [sub_resource type="AtlasTexture" id="run_0"]
@@ -138,19 +185,61 @@ region = Rect2(1009, 512, 512, 490)
 margin = Rect2(4, 0, 4, 0)
 filter_clip = true
 
+[sub_resource type="AtlasTexture" id="run_mid_0"]
+atlas = ExtResource("run_mid")
+region = Rect2(11, 0, 489, 489)
+margin = Rect2(11, 1, 11, 1)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="run_mid_1"]
+atlas = ExtResource("run_mid")
+region = Rect2(511, 14, 479, 479)
+margin = Rect2(21, 14, 21, 14)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="run_mid_2"]
+atlas = ExtResource("run_mid")
+region = Rect2(1005, 6, 469, 487)
+margin = Rect2(34, 1, 34, 1)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="run_mid_3"]
+atlas = ExtResource("run_mid")
+region = Rect2(5, 507, 498, 477)
+margin = Rect2(4, 9, 4, 9)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="run_mid_4"]
+atlas = ExtResource("run_mid")
+region = Rect2(521, 516, 483, 487)
+margin = Rect2(20, 6, 20, 6)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="run_mid_5"]
+atlas = ExtResource("run_mid")
+region = Rect2(1028, 522, 477, 483)
+margin = Rect2(23, 0, 23, 0)
+filter_clip = true
+
 [sub_resource type="SpriteFrames" id="run_frames"]
 animations = [{
 "frames": [
 {"duration": 1.60, "texture": SubResource("run_0")},
-{"duration": 1.45, "texture": SubResource("run_1")},
-{"duration": 1.75, "texture": SubResource("run_2")},
+{"duration": 1.60, "texture": SubResource("run_mid_0")},
+{"duration": 1.60, "texture": SubResource("run_1")},
+{"duration": 1.30, "texture": SubResource("run_mid_1")},
+{"duration": 1.70, "texture": SubResource("run_2")},
+{"duration": 1.80, "texture": SubResource("run_mid_2")},
 {"duration": 1.60, "texture": SubResource("run_3")},
-{"duration": 1.20, "texture": SubResource("run_4")},
-{"duration": 2.00, "texture": SubResource("run_5")}
+{"duration": 1.60, "texture": SubResource("run_mid_3")},
+{"duration": 1.60, "texture": SubResource("run_4")},
+{"duration": 1.20, "texture": SubResource("run_mid_4")},
+{"duration": 1.60, "texture": SubResource("run_5")},
+{"duration": 2.00, "texture": SubResource("run_mid_5")}
 ],
 "loop": true,
 "name": &"run",
-"speed": 28.25
+"speed": 56.50
 }]
 
 [sub_resource type="AtlasTexture" id="pose_0"]
@@ -208,6 +297,111 @@ animations = [{
 "speed": 1.00
 }]
 
+[sub_resource type="AtlasTexture" id="turn_0"]
+atlas = ExtResource("turn")
+region = Rect2(0, 0, 627, 613)
+margin = Rect2(65, 40, 273, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="turn_1"]
+atlas = ExtResource("turn")
+region = Rect2(627, 0, 627, 613)
+margin = Rect2(99, 40, 273, 40)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="turn_2"]
+atlas = ExtResource("turn")
+region = Rect2(0, 627, 627, 609)
+margin = Rect2(152, 44, 273, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="turn_3"]
+atlas = ExtResource("turn")
+region = Rect2(627, 627, 627, 609)
+margin = Rect2(206, 44, 273, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="walk_turn_0"]
+atlas = ExtResource("walk_turn")
+region = Rect2(0, 0, 627, 614)
+margin = Rect2(71, 39, 273, 39)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="walk_turn_1"]
+atlas = ExtResource("walk_turn")
+region = Rect2(627, 0, 627, 616)
+margin = Rect2(108, 37, 273, 37)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="walk_turn_2"]
+atlas = ExtResource("walk_turn")
+region = Rect2(0, 627, 627, 609)
+margin = Rect2(156, 44, 273, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="walk_turn_3"]
+atlas = ExtResource("walk_turn")
+region = Rect2(627, 627, 627, 607)
+margin = Rect2(209, 46, 273, 46)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="pivot_0"]
+atlas = ExtResource("pivot")
+region = Rect2(0, 0, 627, 601)
+margin = Rect2(59, 52, 273, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="pivot_1"]
+atlas = ExtResource("pivot")
+region = Rect2(627, 0, 627, 610)
+margin = Rect2(100, 43, 273, 43)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="pivot_2"]
+atlas = ExtResource("pivot")
+region = Rect2(0, 627, 619, 601)
+margin = Rect2(200, 52, 281, 52)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="pivot_3"]
+atlas = ExtResource("pivot")
+region = Rect2(627, 627, 627, 602)
+margin = Rect2(223, 51, 273, 51)
+filter_clip = true
+
+[sub_resource type="SpriteFrames" id="turn_frames"]
+animations = [{
+"frames": [
+{"duration": 1.00, "texture": SubResource("turn_0")},
+{"duration": 2.00, "texture": SubResource("turn_1")},
+{"duration": 2.00, "texture": SubResource("turn_2")},
+{"duration": 1.00, "texture": SubResource("turn_3")}
+],
+"loop": false,
+"name": &"turn",
+"speed": 60.00
+}, {
+"frames": [
+{"duration": 1.00, "texture": SubResource("walk_turn_0")},
+{"duration": 2.00, "texture": SubResource("walk_turn_1")},
+{"duration": 2.00, "texture": SubResource("walk_turn_2")},
+{"duration": 1.00, "texture": SubResource("walk_turn_3")}
+],
+"loop": false,
+"name": &"walk_turn",
+"speed": 60.00
+}, {
+"frames": [
+{"duration": 1.00, "texture": SubResource("pivot_0")},
+{"duration": 2.00, "texture": SubResource("pivot_1")},
+{"duration": 2.00, "texture": SubResource("pivot_2")},
+{"duration": 1.00, "texture": SubResource("pivot_3")}
+],
+"loop": false,
+"name": &"pivot",
+"speed": 60.00
+}]
+
 [node name="Detective" type="CharacterBody2D"]
 floor_snap_length = 6.0
 script = ExtResource("1_body")
@@ -224,8 +418,8 @@ texture = ExtResource("shadow")
 script = ExtResource("motion")
 walk_step = 64.0
 run_step = 96.0
-walk_soles = PackedFloat32Array(27, 2, -17, 30, 1, -18)
-run_soles = PackedFloat32Array(0, 6, -23, 0, -12, -36)
+walk_soles = PackedFloat32Array(27, 19, 2, -14, -17, -28, 30, 16, 1, -4, -18, -27)
+run_soles = PackedFloat32Array(0, 40, 6, 2, -23, -49, 0, 37, -12, -12, -36, -51)
 
 [node name="Idle" type="AnimatedSprite2D" parent="Art"]
 material = ExtResource("2_clear")
@@ -266,6 +460,17 @@ sprite_frames = SubResource("pose_frames")
 animation = &"up"
 centered = false
 offset = Vector2(-400, -627)
+
+[node name="Turn" type="AnimatedSprite2D" parent="Art"]
+visible = false
+material = ExtResource("2_clear")
+texture_filter = 4
+scale = Vector2(0.282, 0.282)
+sprite_frames = SubResource("turn_frames")
+animation = &"turn"
+centered = false
+offset = Vector2(-450, -650)
+flip_h = true
 
 [node name="Dust" type="CPUParticles2D" parent="."]
 position = Vector2(0,-7)

@@ -113,15 +113,19 @@ func run() -> void:
                 var area := ink(tex)
                 var pixels := area.x * pose.scale.y
                 var gap := (area.y + pose.offset.y + tex.margin.position.y)*pose.scale.y
-                if action == &"run" and index in [0,3]:
+                if action == &"run" and index in [0,6]:
                     check(gap < -15 and gap > -27,"running stride")
+                elif action == &"run" and index in [1,5,7,11]:
+                    check(gap < -0.5 and gap > -5.0,"toe-off or descent %d gap %.2f" % [index, gap])
                 else:
                     check(absf(gap) < 0.5,"ground contact " + action + str(gap))
-                if action in [&"idle",&"walk"]:
+                if action in [&"idle",&"walk",&"turn",&"walk_turn"]:
                     check(absf(pixels-169) < 2,"standing size " + action)
+                if action == &"pivot" or (action == &"run" and index not in [0,6]):
+                    check(absf(pixels-166) <= 4,"running size " + action + str(pixels))
                 check(absf(pose.scale.y-pose.scale.x) < 0.001,"undistorted " + action)
                 frames[tex] = true
-    check(frames.size()==20,"missing hero frames")
+    check(frames.size()==44,"missing hero frames")
     # A mirrored transform in Godot may have a negative Y scale. A landing tween
     # that writes scale.y can flip the entire body through zero.
     for direction in [actor.left_action, actor.right_action]:
@@ -136,5 +140,5 @@ func run() -> void:
             check(is_equal_approx(art.x.length(),1) and art.y.is_equal_approx(Vector2.DOWN),"landing distortion")
             check(signf(art.x.x) == actor.facing,"landing flipped")
         check(actor.is_on_floor() and absf(actor.position.y) < 1, "never landed")
-    print("Actor scale: 20 detective frames, both landings, 7 districts, square, owl, echo, %d failures" % failures)
+    print("Actor scale: 44 detective frames, both landings, 7 districts, square, owl, echo, %d failures" % failures)
     quit(1 if failures else 0)

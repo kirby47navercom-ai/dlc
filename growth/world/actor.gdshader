@@ -21,7 +21,7 @@ void vertex() {
 void fragment() {
     vec2 uv = UV;
     if (!owl) {
-        // Local coordinates are relative to the boots in all seven clips.
+        // Local coordinates are relative to the boots in all detective clips.
         float tail = smoothstep(24.0, 65.0, -local.x) * smoothstep(-145.0, -65.0, local.y);
         float hem = smoothstep(-68.0, -41.0, local.y) * (1.0-smoothstep(-35.0,-27.0,local.y))
                   * smoothstep(11.0, 24.0, -local.x);

@@ -38,7 +38,7 @@ func floor_at(normal: Vector2, distance: float) -> void:
 func contact() -> void:
     var running: bool = hero.clip.animation == &"run"
     check(hero.is_on_floor(), "Midair footstep")
-    check(hero.clip.frame in ([1, 4] if running else [0, 3]), "Footstep outside contact frame")
+    check(hero.clip.frame in ([2, 8] if running else [0, 6]), "Footstep outside contact frame")
     contacts.append(hero.position.x)
 
 
@@ -53,12 +53,14 @@ func cadence(side: StringName, running: bool) -> void:
     var poses := {}
     for i in 70:
         await physics_frame
-        poses[hero.clip.frame] = true
+        if hero.clip.animation == (&"run" if running else &"walk"):
+            var texture: AtlasTexture = hero.clip.sprite_frames.get_frame_texture(hero.clip.animation, hero.clip.frame)
+            poses[texture] = true
         check(not hero.clip.is_playing(), "Time-based walk cycle")
         check(is_equal_approx(hero.clip.scale.x, hero.clip.scale.y), "Stretched sprite")
     var step: float = hero.art.run_step if running else hero.art.walk_step
     var tick: float = absf(hero.velocity.x) / Engine.physics_ticks_per_second
-    check(poses.size() == 6, "Missing gait pose")
+    check(poses.size() == 12, "Missing gait pose")
     check(contacts.size() >= 5, "Missing contacts")
     for i in range(1, contacts.size()):
         var advance := absf(contacts[i] - contacts[0])
@@ -78,6 +80,16 @@ func run() -> void:
     for side in [&"left", &"right"]:
         await cadence(side, false)
         await cadence(side, true)
+    var tuned := PROFILE.new()
+    tuned.unlock_old(["MOV_BASE", "MOV_AGILE", "ACH_CASE1"])
+    tuned.tuning_levels["OC_SPEED"] = tuned.tune_cap("OC_SPEED")
+    tuned.xp = tuned.levels[-1]
+    hero.configure(tuned)
+    await cadence(&"left", false)
+    await cadence(&"left", true)
+    var ordinary := PROFILE.new()
+    ordinary.unlock_old(["MOV_BASE"])
+    hero.configure(ordinary)
     hero.position = Vector2(930, -1)
     Input.action_press(&"right")
     await frames(12)
@@ -112,11 +124,11 @@ func run() -> void:
     Input.action_press(&"sprint")
     await frames(7)
     check(hero._dash_time > 0.0, "Dash started")
-    check(contacts.is_empty() and hero.clip.frame in [0, 3], "Dash should glide")
+    check(contacts.is_empty() and hero.clip.frame in [0, 6], "Dash should glide")
     Input.action_release(&"left")
     Input.action_release(&"sprint")
     await frames(25)
     check(hero.clip.position.is_zero_approx(), "Dash recovery")
     if not errors:
-        print("PASS both strides, boots, cadence, wall, apex, frozen pose, dash")
+        print("PASS base and fully tuned strides, boots, cadence, wall, apex, frozen pose, dash")
     quit(1 if errors else 0)

@@ -129,6 +129,30 @@ func link_case(book: Resource, chapter: int) -> void:
     check(b.linked()==6 and not b.solved(),"a plausible theory still needs checking")
     b.select_theory(b.versions.find(book.supported))
     check(b.solved(),"correct connections")
+    var edit=b.revision
+    check(edit.left.size()==3 and edit.right.size()==3,"two hands")
+    for card in edit.left:
+        check(FILES.district(card)>=0 and FILES.district(card)<=maxi(0,chapter-1) and state.research.proved(card),"prior "+card)
+    for card in edit.right:
+        check(FILES.district(card)==chapter and state.research.proved(card),"present "+card)
+    var possible:=0
+    for i in 3:
+        edit.first=i
+        for j in 3:
+            edit.second=j
+            possible+=int(edit.supported())
+    check(possible==1,"unambiguous source")
+    edit.stage=edit.Stage.CUT
+    edit.first=edit.left.find(book.origin)
+    edit.side=1
+    state.research.boards[str(chapter)]=b.snapshot()
+    check(copy.restore(JSON.parse_string(JSON.stringify(state.snapshot()))),"cut memo snapshot")
+    b.configure(book,copy.research.boards[str(chapter)])
+    edit=b.revision
+    check(edit.side==1 and edit.stage==edit.Stage.CUT and edit.left[edit.first]==book.origin,"preserve selected source")
+    edit.second=edit.right.find(book.evidence)
+    edit.compare()
+    check(edit.stage==edit.Stage.PAIRED and edit.supported(),"new explanation")
     check(state.research.close(chapter) and not state.research.close(chapter),"seal once")
     print("Proved ",book.title," · ",b.versions)
 

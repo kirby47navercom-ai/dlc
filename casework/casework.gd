@@ -5,7 +5,8 @@ const Lab = preload("res://casework/models/bench.gd")
 const Board = preload("res://casework/models/board.gd")
 const FILES = Registry.FILES
 const Argument = preload("res://casework/models/argument.gd")
-enum View { INDEX, LAB, BOARD, REVIEW, REASON }
+const Revision=preload("res://casework/models/revision.gd")
+enum View { INDEX, LAB, BOARD, REVIEW, REASON, CORRECTION }
 var argument
 @onready var spread := $Spread
 @onready var turn := $Turn
@@ -73,12 +74,15 @@ func save() -> void:
 
 
 func _memory() -> void:
+    # open() may switch districts before the previous (now closed) page is discarded.
+    if not visible:
+        return
     if view in [View.LAB,View.REASON] and model and not data.proved(page.id):
         data.work[page.id] = model.snapshot()
         if view==View.REASON and argument:
             data.work[page.id].merge(argument.snapshot())
         _mark()
-    elif view==View.BOARD and board and not data.closed(ch):
+    elif view in [View.BOARD,View.CORRECTION] and board and board.book==FILES.files[ch] and not data.closed(ch):
         data.boards[str(ch)] = board.snapshot()
         _mark()
 
@@ -96,7 +100,7 @@ func _unfold(next: View, step := 1) -> void:
         turn.begin(step,false)
     _drag = Vector2.INF
     view = next
-    spread.show_page([spread.index,spread.lab,spread.panel,spread.review,spread.reason][next])
+    spread.show_page([spread.index,spread.lab,spread.panel,spread.review,spread.reason,spread.revision][next])
     if fresh:
         turn.prime()
     else:
@@ -178,8 +182,12 @@ func _entry() -> void:
                     board.anchor(i)
                     board.connect_to(board.findings.find(board.claims[i]))
                 board.reviewed = true
+                board.revision.review()
+            elif board.solved() and board.revision.stage!=Revision.Stage.PENDING:
+                _revise()
+                return
             _unfold(View.BOARD)
-            spread.theory(board)
+            spread.theory(board,"",data.closed(ch))
         return
     page = FILES.files[ch].pages[choice]
     if data.proved(page.id):
@@ -328,6 +336,51 @@ func _judge() -> void:
         spread.theory(board,warning)
         _cue()
         return
+    board.revision.stage=Revision.Stage.OLD
+    _revise()
+
+
+func _revise() -> void:
+    _unfold(View.CORRECTION)
+    spread.correct_memo(board,data.closed(ch))
+    _memory()
+
+
+func _correct(code: int, dx: int, dy: int) -> void:
+    var edit: Revision=board.revision
+    if data.closed(ch):
+        if code==KEY_V:
+            _say(board.book.conclusion,_index)
+        elif code==KEY_E:
+            _index()
+        return
+    if edit.stage==Revision.Stage.PAIRED:
+        if code==KEY_E:
+            _record()
+        return
+    if edit.stage==Revision.Stage.OLD:
+        if code!=KEY_X:
+            return
+        edit.stage=Revision.Stage.CUT
+        _cue(&"latch")
+    elif dx or dy:
+        edit.move(dx,dy)
+        _cue()
+    elif code==KEY_E:
+        edit.compare()
+        _cue(&"fit" if edit.stage==Revision.Stage.PAIRED else &"error" if edit.note else &"select")
+    elif code==KEY_H:
+        edit.note=edit.folder.nudge
+        _cue()
+    else:
+        return
+    _memory()
+    spread.correct_memo(board,false)
+
+
+func _record() -> void:
+    if not board.solved() or not board.revision.supported():
+        return
     if data.close(ch):
         _dirty = true
         save()
@@ -415,9 +468,13 @@ func key(input: int) -> void:
             spread.gauge.mark_turn()
             _memory()
             spread.update_device(model,tips)
+        View.CORRECTION:
+            _correct(code,dx,dy)
         View.BOARD:
             if data.closed(ch):
-                if code in [KEY_E,KEY_F]:
+                if code==KEY_F:
+                    _revise()
+                elif code==KEY_E:
                     _index()
                 return
             var help := ""
@@ -546,9 +603,31 @@ func _click(at: Vector2, button: int) -> void:
                     key(KEY_D)
                 else:
                     spread.update_device(model,tips)
+        View.CORRECTION:
+            var edit: Revision=board.revision
+            if edit.stage==Revision.Stage.OLD:
+                if Rect2(140,52,1322,173).has_point(at):
+                    key(KEY_X)
+            elif edit.stage==Revision.Stage.PAIRED:
+                key(KEY_E)
+            else:
+                for side in 2:
+                    for i in 3:
+                        var card: Control=spread.revision.papers[side].get_child(i)
+                        if card.get_global_rect().has_point(at):
+                            edit.side=side
+                            if side:
+                                edit.second=i
+                            else:
+                                edit.first=i
+                            key(KEY_E)
+                            return
         View.BOARD:
             if data.closed(ch):
-                _index()
+                if at.x>810 and at.y>637:
+                    _revise()
+                else:
+                    _index()
                 return
             if at.x>810 and at.y<199:
                 key(KEY_D)

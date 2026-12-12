@@ -1,0 +1,112 @@
+extends "res://tests/automation.gd"
+## Read every scrap at its real width, then replay the same correction through the archive.
+var sheet
+var paper
+
+
+func readable(root_node: Node) -> void:
+    if root_node is Label and root_node.is_visible_in_tree():
+        check(root_node.get_visible_line_count()==root_node.get_line_count(),"clipped note "+root_node.text)
+        var size: int=root_node.get_theme_font_size("font_size")
+        var font: Font=root_node.get_theme_font("font")
+        var w: float=font.get_string_size(root_node.text,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x
+        if root_node.autowrap_mode==TextServer.AUTOWRAP_OFF:
+            check(w<=root_node.size.x+1,"wide note "+root_node.text)
+        else:
+            var max_width: float=552.0 if root_node.get_parent()==paper else 419.0
+            check(root_node.size.x<=max_width and root_node.get_line_count()<=2,"oversized "+root_node.text)
+    for item in root_node.get_children():
+        readable(item)
+
+
+func click_at(control: Control) -> void:
+    var event:=InputEventMouseButton.new()
+    event.position=control.get_global_rect().get_center()
+    event.button_index=MOUSE_BUTTON_LEFT
+    event.pressed=true
+    sheet.handle(event)
+    await frames(3)
+
+
+func assemble(chapter: int) -> void:
+    var data=city.state.research
+    var title=sheet.FILES.files[chapter]
+    for page in title.pages:
+        data.prove(page.id)
+    data.sealed&=~(1<<chapter)
+    var solved=sheet.Board.new()
+    solved.configure(title)
+    solved.select_theory(solved.versions.find(title.supported))
+    for i in 6:
+        solved.anchor(i)
+        solved.connect_to(solved.findings.find(solved.claims[i]))
+    data.boards[str(chapter)]=solved.snapshot()
+    sheet.ch=chapter
+    sheet.choice=6
+    sheet._entry()
+    await frames(2)
+    await tap(KEY_F)
+    await frames(31)
+    var edit=sheet.board.revision
+    check(edit.stage==edit.Stage.OLD and not data.closed(chapter),"memory before correction")
+    readable(paper)
+    if chapter in [0,4]:
+        await snap("reopen_"+str(chapter))
+    await click_at(paper.get_node("Assumption"))
+    check(edit.stage==edit.Stage.CUT,"cut with mouse")
+    if chapter==4:
+        await frames(3)
+        await snap("reopen_snap")
+    await tap(KEY_H)
+    await frames(22)
+    readable(paper)
+    if chapter in [2,4]:
+        await snap("reopen_hint_"+str(chapter))
+    var first: int=edit.left.find(title.origin)
+    var second: int=edit.right.find(title.evidence)
+    await click_at(paper.papers[0].get_child(first))
+    await tap(KEY_ESCAPE)
+    check(sheet.view==sheet.View.INDEX,"put away")
+    sheet._entry()
+    await frames(23)
+    edit=sheet.board.revision
+    check(edit.stage==edit.Stage.CUT and edit.first==first and edit.side==1,"reopen to prior pin")
+    await click_at(paper.papers[1].get_child(second))
+    await frames(26)
+    check(edit.stage==edit.Stage.PAIRED and not data.closed(chapter),"matched correction")
+    readable(paper)
+    if chapter in [0,4,6]:
+        await snap("reopen_answer_"+str(chapter))
+    await tap(KEY_ESCAPE)
+    sheet._entry()
+    check(sheet.board.revision.stage==edit.Stage.PAIRED,"restore revised sentence")
+    await tap()
+    check(data.closed(chapter),"reported after reading")
+    for i in 18:
+        if city.mode!=city.Mode.TALK:
+            break
+        await tap()
+    await tap(KEY_N)
+    sheet.ch=chapter
+    sheet.choice=6
+    sheet._entry()
+    await tap(KEY_F)
+    check(sheet.view==sheet.View.CORRECTION and sheet.board.revision.supported(),"archive")
+    await tap()
+    check(sheet.view==sheet.View.INDEX,"from archive to list")
+
+
+func play() -> void:
+    file="user://correction_%d_%d.json"%[OS.get_process_id(),Time.get_ticks_usec()]
+    await station()
+    sheet=city.growth.dossier
+    paper=sheet.spread.revision
+    await tap(KEY_N)
+    for i in 7:
+        await assemble(i)
+    await tap(KEY_ESCAPE)
+    await unload()
+    Slot.clear(file+".city")
+    await drain_audio()
+    print("Correction · 7 original notes, mouse pairing, save and archive · %d failures"%failures)
+    quit(int(failures>0))

@@ -7,3 +7,12 @@ extends Resource
 @export_range(0,2) var supported := 2
 @export_multiline var conclusion: String
 @export var restored: String
+@export_group("붉은 실")
+@export var assumption: String
+@export var contrast: String
+@export var revision: String
+@export var nudge: String
+@export var origin: String
+@export var evidence: String
+@export var old_records: PackedStringArray
+@export var new_records: PackedStringArray

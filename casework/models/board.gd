@@ -1,6 +1,8 @@
 extends RefCounted
 ## 가설과 개별 반증을 분리한다. 여섯 줄의 양쪽 순서를 따로 섞는다.
 ## 선은 주장 번호에 물증 번호+1을 저장한다. 0은 빈 압정이다.
+const Revision=preload("res://casework/models/revision.gd")
+var revision:=Revision.new()
 var book: Resource
 var claims := PackedInt32Array()
 var findings := PackedInt32Array()
@@ -45,10 +47,12 @@ func configure(folder: Resource, saved := {}) -> void:
     inking = false
     reviewed = false
     history.clear()
+    revision=Revision.new()
+    revision.prepare(book,saved,solved())
 
 
 func snapshot() -> Dictionary:
-    return {"theory":theory, "pins":Array(pins)}
+    return {"theory":theory, "pins":Array(pins), "correction":revision.snapshot()}
 
 
 func select_theory(index: int) -> void:

@@ -1,0 +1,651 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://art/city/ink.tres" id="cut"]
+[ext_resource type="Script" path="res://casework/views/revision.gd" id="logic"]
+[ext_resource type="Font" path="res://interface/press/title.tres" id="face_title"]
+[ext_resource type="Font" path="res://interface/press/memo.tres" id="face_memo"]
+[ext_resource type="Font" path="res://interface/press/body.tres" id="face_body"]
+[ext_resource type="Texture2D" path="res://city/book/underline.svg" id="bk_underline"]
+[ext_resource type="Texture2D" path="res://city/book/pin.svg" id="bk_pin"]
+[ext_resource type="Texture2D" path="res://city/book/scrap.svg" id="bk_scrap"]
+[ext_resource type="Texture2D" path="res://city/book/stroke.svg" id="bk_stroke"]
+[ext_resource type="Texture2D" path="res://art/slices/cap.tres" id="sample0"]
+[ext_resource type="Font" path="res://interface/press/tag.tres" id="face_tag"]
+[ext_resource type="Texture2D" path="res://art/city/paper.tres" id="sample1"]
+[ext_resource type="Texture2D" path="res://art/city/watch.tres" id="sample2"]
+
+[node name="Revision" type="Control"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 1600.0
+offset_bottom = 900.0
+mouse_filter = 2
+script = ExtResource("logic")
+
+[node name="Before" type="Label" parent="."]
+offset_left = 157.0
+offset_top = 72.0
+offset_right = 637.0
+offset_bottom = 127.0
+mouse_filter = 2
+text = "처음 쓴 메모"
+theme_override_fonts/font = ExtResource("face_title")
+theme_override_font_sizes/font_size = 33
+theme_override_colors/font_color = Color(0.1255, 0.2235, 0.2941, 1)
+vertical_alignment = 1
+horizontal_alignment = 0
+
+[node name="After" type="Label" parent="."]
+offset_left = 878.0
+offset_top = 72.0
+offset_right = 1403.0
+offset_bottom = 127.0
+mouse_filter = 2
+text = "풀리지 않은 의문"
+theme_override_fonts/font = ExtResource("face_title")
+theme_override_font_sizes/font_size = 33
+theme_override_colors/font_color = Color(0.1255, 0.2235, 0.2941, 1)
+vertical_alignment = 1
+horizontal_alignment = 0
+
+[node name="Assumption" type="Label" parent="."]
+offset_left = 157.0
+offset_top = 120.0
+offset_right = 673.0
+offset_bottom = 196.0
+mouse_filter = 2
+text = "배달부가 천장 자석에 빨려 올라갔다."
+theme_override_fonts/font = ExtResource("face_memo")
+theme_override_font_sizes/font_size = 29
+theme_override_colors/font_color = Color(0.6039, 0.2, 0.149, 1)
+vertical_alignment = 1
+horizontal_alignment = 0
+autowrap_mode = 3
+
+[node name="Observation" type="Label" parent="."]
+offset_left = 928.0
+offset_top = 118.0
+offset_right = 1443.0
+offset_bottom = 200.0
+mouse_filter = 2
+text = "공중에 걸린 건 무엇이고 배달부는 어느 쪽으로 움직였을까?"
+theme_override_fonts/font = ExtResource("face_body")
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.2314, 0.1686, 0.1333, 1)
+vertical_alignment = 1
+horizontal_alignment = 0
+autowrap_mode = 3
+
+[node name="Strike" type="TextureRect" parent="."]
+offset_left = 145.0
+offset_top = 149.0
+offset_right = 637.0
+offset_bottom = 164.0
+mouse_filter = 2
+texture = ExtResource("bk_underline")
+expand_mode = 1
+stretch_mode = 0
+visible = false
+modulate = Color(0.76, 0.58, 0.43, 0.8)
+
+[node name="OldPin" type="TextureRect" parent="."]
+offset_left = 681.0
+offset_top = 136.0
+offset_right = 722.0
+offset_bottom = 193.0
+mouse_filter = 2
+texture = ExtResource("bk_pin")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="QuestionPin" type="TextureRect" parent="."]
+offset_left = 876.0
+offset_top = 136.0
+offset_right = 917.0
+offset_bottom = 193.0
+mouse_filter = 2
+texture = ExtResource("bk_pin")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="LeftRule" type="ColorRect" parent="."]
+offset_left = 153.0
+offset_top = 210.0
+offset_right = 724.0
+offset_bottom = 212.0
+mouse_filter = 2
+color = Color(0.7804, 0.5373, 0.3412, 0.6863)
+
+[node name="RightRule" type="ColorRect" parent="."]
+offset_left = 872.0
+offset_top = 210.0
+offset_right = 1446.0
+offset_bottom = 212.0
+mouse_filter = 2
+color = Color(0.7804, 0.5373, 0.3412, 0.6863)
+
+[node name="Past" type="Control" parent="."]
+offset_left = 143.0
+offset_top = 233.0
+offset_right = 743.0
+offset_bottom = 685.0
+mouse_filter = 2
+
+[node name="Record0" type="Control" parent="Past"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 600.0
+offset_bottom = 139.0
+mouse_filter = 2
+pivot_offset = Vector2(300, 68)
+
+[node name="Paper" type="TextureRect" parent="Past/Record0"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 600.0
+offset_bottom = 139.0
+mouse_filter = 2
+texture = ExtResource("bk_scrap")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Highlighter" type="TextureRect" parent="Past/Record0"]
+offset_left = 105.0
+offset_top = 11.0
+offset_right = 533.0
+offset_bottom = 59.0
+mouse_filter = 2
+texture = ExtResource("bk_stroke")
+expand_mode = 1
+stretch_mode = 0
+modulate = Color(0.9059, 0.6863, 0.3451, 0.6157)
+
+[node name="Image" type="TextureRect" parent="Past/Record0"]
+offset_left = 13.0
+offset_top = 18.0
+offset_right = 111.0
+offset_bottom = 117.0
+mouse_filter = 2
+texture = ExtResource("sample0")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("cut")
+
+[node name="Title" type="Label" parent="Past/Record0"]
+offset_left = 124.0
+offset_top = 6.0
+offset_right = 528.0
+offset_bottom = 55.0
+mouse_filter = 2
+text = "애써 숨긴 흔적"
+theme_override_fonts/font = ExtResource("face_tag")
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.0941, 0.3882, 0.3882, 1)
+vertical_alignment = 1
+horizontal_alignment = 0
+
+[node name="Finding" type="Label" parent="Past/Record0"]
+offset_left = 124.0
+offset_top = 53.0
+offset_right = 528.0
+offset_bottom = 121.0
+mouse_filter = 2
+text = "자석은 배달부가 아닌 모자 안쪽 쇠판만 붙들었다."
+theme_override_fonts/font = ExtResource("face_body")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.2314, 0.1686, 0.1333, 1)
+vertical_alignment = 1
+horizontal_alignment = 0
+autowrap_mode = 3
+
+[node name="Pin" type="TextureRect" parent="Past/Record0"]
+offset_left = 548.0
+offset_top = 43.0
+offset_right = 588.0
+offset_bottom = 99.0
+mouse_filter = 2
+texture = ExtResource("bk_pin")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Record1" type="Control" parent="Past"]
+offset_left = 0.0
+offset_top = 152.0
+offset_right = 600.0
+offset_bottom = 291.0
+mouse_filter = 2
+pivot_offset = Vector2(300, 68)
+
+[node name="Paper" type="TextureRect" parent="Past/Record1"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 600.0
+offset_bottom = 139.0
+mouse_filter = 2
+texture = ExtResource("bk_scrap")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Highlighter" type="TextureRect" parent="Past/Record1"]
+offset_left = 105.0
+offset_top = 11.0
+offset_right = 533.0
+offset_bottom = 59.0
+mouse_filter = 2
+texture = ExtResource("bk_stroke")
+expand_mode = 1
+stretch_mode = 0
+modulate = Color(0.9294, 0.8627, 0.7255, 0.3216)
+
+[node name="Image" type="TextureRect" parent="Past/Record1"]
+offset_left = 13.0
+offset_top = 18.0
+offset_right = 111.0
+offset_bottom = 117.0
+mouse_filter = 2
+texture = ExtResource("sample1")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("cut")
+
+[node name="Title" type="Label" parent="Past/Record1"]
+offset_left = 124.0
+offset_top = 6.0
+offset_right = 528.0
+offset_bottom = 55.0
+mouse_filter = 2
+text = "애써 숨긴 흔적"
+theme_override_fonts/font = ExtResource("face_tag")
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.0941, 0.3882, 0.3882, 1)
+vertical_alignment = 1
+horizontal_alignment = 0
+
+[node name="Finding" type="Label" parent="Past/Record1"]
+offset_left = 124.0
+offset_top = 53.0
+offset_right = 528.0
+offset_bottom = 121.0
+mouse_filter = 2
+text = "자석은 배달부가 아닌 모자 안쪽 쇠판만 붙들었다."
+theme_override_fonts/font = ExtResource("face_body")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.2314, 0.1686, 0.1333, 1)
+vertical_alignment = 1
+horizontal_alignment = 0
+autowrap_mode = 3
+
+[node name="Pin" type="TextureRect" parent="Past/Record1"]
+offset_left = 548.0
+offset_top = 43.0
+offset_right = 588.0
+offset_bottom = 99.0
+mouse_filter = 2
+texture = ExtResource("bk_pin")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Record2" type="Control" parent="Past"]
+offset_left = 0.0
+offset_top = 304.0
+offset_right = 600.0
+offset_bottom = 443.0
+mouse_filter = 2
+pivot_offset = Vector2(300, 68)
+
+[node name="Paper" type="TextureRect" parent="Past/Record2"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 600.0
+offset_bottom = 139.0
+mouse_filter = 2
+texture = ExtResource("bk_scrap")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Highlighter" type="TextureRect" parent="Past/Record2"]
+offset_left = 105.0
+offset_top = 11.0
+offset_right = 533.0
+offset_bottom = 59.0
+mouse_filter = 2
+texture = ExtResource("bk_stroke")
+expand_mode = 1
+stretch_mode = 0
+modulate = Color(0.9294, 0.8627, 0.7255, 0.3216)
+
+[node name="Image" type="TextureRect" parent="Past/Record2"]
+offset_left = 13.0
+offset_top = 18.0
+offset_right = 111.0
+offset_bottom = 117.0
+mouse_filter = 2
+texture = ExtResource("sample2")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("cut")
+
+[node name="Title" type="Label" parent="Past/Record2"]
+offset_left = 124.0
+offset_top = 6.0
+offset_right = 528.0
+offset_bottom = 55.0
+mouse_filter = 2
+text = "애써 숨긴 흔적"
+theme_override_fonts/font = ExtResource("face_tag")
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.0941, 0.3882, 0.3882, 1)
+vertical_alignment = 1
+horizontal_alignment = 0
+
+[node name="Finding" type="Label" parent="Past/Record2"]
+offset_left = 124.0
+offset_top = 53.0
+offset_right = 528.0
+offset_bottom = 121.0
+mouse_filter = 2
+text = "자석은 배달부가 아닌 모자 안쪽 쇠판만 붙들었다."
+theme_override_fonts/font = ExtResource("face_body")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.2314, 0.1686, 0.1333, 1)
+vertical_alignment = 1
+horizontal_alignment = 0
+autowrap_mode = 3
+
+[node name="Pin" type="TextureRect" parent="Past/Record2"]
+offset_left = 548.0
+offset_top = 43.0
+offset_right = 588.0
+offset_bottom = 99.0
+mouse_filter = 2
+texture = ExtResource("bk_pin")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Present" type="Control" parent="."]
+offset_left = 856.0
+offset_top = 233.0
+offset_right = 1456.0
+offset_bottom = 685.0
+mouse_filter = 2
+
+[node name="Record0" type="Control" parent="Present"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 600.0
+offset_bottom = 139.0
+mouse_filter = 2
+pivot_offset = Vector2(300, 68)
+
+[node name="Paper" type="TextureRect" parent="Present/Record0"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 600.0
+offset_bottom = 139.0
+mouse_filter = 2
+texture = ExtResource("bk_scrap")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Highlighter" type="TextureRect" parent="Present/Record0"]
+offset_left = 46.0
+offset_top = 11.0
+offset_right = 474.0
+offset_bottom = 59.0
+mouse_filter = 2
+texture = ExtResource("bk_stroke")
+expand_mode = 1
+stretch_mode = 0
+modulate = Color(0.9059, 0.6863, 0.3451, 0.6157)
+
+[node name="Image" type="TextureRect" parent="Present/Record0"]
+offset_left = 479.0
+offset_top = 18.0
+offset_right = 577.0
+offset_bottom = 117.0
+mouse_filter = 2
+texture = ExtResource("sample0")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("cut")
+
+[node name="Title" type="Label" parent="Present/Record0"]
+offset_left = 59.0
+offset_top = 6.0
+offset_right = 463.0
+offset_bottom = 55.0
+mouse_filter = 2
+text = "애써 숨긴 흔적"
+theme_override_fonts/font = ExtResource("face_tag")
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.0941, 0.3882, 0.3882, 1)
+vertical_alignment = 1
+horizontal_alignment = 0
+
+[node name="Finding" type="Label" parent="Present/Record0"]
+offset_left = 59.0
+offset_top = 53.0
+offset_right = 463.0
+offset_bottom = 121.0
+mouse_filter = 2
+text = "자석은 배달부가 아닌 모자 안쪽 쇠판만 붙들었다."
+theme_override_fonts/font = ExtResource("face_body")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.2314, 0.1686, 0.1333, 1)
+vertical_alignment = 1
+horizontal_alignment = 0
+autowrap_mode = 3
+
+[node name="Pin" type="TextureRect" parent="Present/Record0"]
+offset_left = 10.0
+offset_top = 43.0
+offset_right = 50.0
+offset_bottom = 99.0
+mouse_filter = 2
+texture = ExtResource("bk_pin")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Record1" type="Control" parent="Present"]
+offset_left = 0.0
+offset_top = 152.0
+offset_right = 600.0
+offset_bottom = 291.0
+mouse_filter = 2
+pivot_offset = Vector2(300, 68)
+
+[node name="Paper" type="TextureRect" parent="Present/Record1"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 600.0
+offset_bottom = 139.0
+mouse_filter = 2
+texture = ExtResource("bk_scrap")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Highlighter" type="TextureRect" parent="Present/Record1"]
+offset_left = 46.0
+offset_top = 11.0
+offset_right = 474.0
+offset_bottom = 59.0
+mouse_filter = 2
+texture = ExtResource("bk_stroke")
+expand_mode = 1
+stretch_mode = 0
+modulate = Color(0.9294, 0.8627, 0.7255, 0.3216)
+
+[node name="Image" type="TextureRect" parent="Present/Record1"]
+offset_left = 479.0
+offset_top = 18.0
+offset_right = 577.0
+offset_bottom = 117.0
+mouse_filter = 2
+texture = ExtResource("sample1")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("cut")
+
+[node name="Title" type="Label" parent="Present/Record1"]
+offset_left = 59.0
+offset_top = 6.0
+offset_right = 463.0
+offset_bottom = 55.0
+mouse_filter = 2
+text = "애써 숨긴 흔적"
+theme_override_fonts/font = ExtResource("face_tag")
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.0941, 0.3882, 0.3882, 1)
+vertical_alignment = 1
+horizontal_alignment = 0
+
+[node name="Finding" type="Label" parent="Present/Record1"]
+offset_left = 59.0
+offset_top = 53.0
+offset_right = 463.0
+offset_bottom = 121.0
+mouse_filter = 2
+text = "자석은 배달부가 아닌 모자 안쪽 쇠판만 붙들었다."
+theme_override_fonts/font = ExtResource("face_body")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.2314, 0.1686, 0.1333, 1)
+vertical_alignment = 1
+horizontal_alignment = 0
+autowrap_mode = 3
+
+[node name="Pin" type="TextureRect" parent="Present/Record1"]
+offset_left = 10.0
+offset_top = 43.0
+offset_right = 50.0
+offset_bottom = 99.0
+mouse_filter = 2
+texture = ExtResource("bk_pin")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Record2" type="Control" parent="Present"]
+offset_left = 0.0
+offset_top = 304.0
+offset_right = 600.0
+offset_bottom = 443.0
+mouse_filter = 2
+pivot_offset = Vector2(300, 68)
+
+[node name="Paper" type="TextureRect" parent="Present/Record2"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 600.0
+offset_bottom = 139.0
+mouse_filter = 2
+texture = ExtResource("bk_scrap")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Highlighter" type="TextureRect" parent="Present/Record2"]
+offset_left = 46.0
+offset_top = 11.0
+offset_right = 474.0
+offset_bottom = 59.0
+mouse_filter = 2
+texture = ExtResource("bk_stroke")
+expand_mode = 1
+stretch_mode = 0
+modulate = Color(0.9294, 0.8627, 0.7255, 0.3216)
+
+[node name="Image" type="TextureRect" parent="Present/Record2"]
+offset_left = 479.0
+offset_top = 18.0
+offset_right = 577.0
+offset_bottom = 117.0
+mouse_filter = 2
+texture = ExtResource("sample2")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("cut")
+
+[node name="Title" type="Label" parent="Present/Record2"]
+offset_left = 59.0
+offset_top = 6.0
+offset_right = 463.0
+offset_bottom = 55.0
+mouse_filter = 2
+text = "애써 숨긴 흔적"
+theme_override_fonts/font = ExtResource("face_tag")
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.0941, 0.3882, 0.3882, 1)
+vertical_alignment = 1
+horizontal_alignment = 0
+
+[node name="Finding" type="Label" parent="Present/Record2"]
+offset_left = 59.0
+offset_top = 53.0
+offset_right = 463.0
+offset_bottom = 121.0
+mouse_filter = 2
+text = "자석은 배달부가 아닌 모자 안쪽 쇠판만 붙들었다."
+theme_override_fonts/font = ExtResource("face_body")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.2314, 0.1686, 0.1333, 1)
+vertical_alignment = 1
+horizontal_alignment = 0
+autowrap_mode = 3
+
+[node name="Pin" type="TextureRect" parent="Present/Record2"]
+offset_left = 10.0
+offset_top = 43.0
+offset_right = 50.0
+offset_bottom = 99.0
+mouse_filter = 2
+texture = ExtResource("bk_pin")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="HintSlip" type="TextureRect" parent="."]
+offset_left = 139.0
+offset_top = 694.0
+offset_right = 728.0
+offset_bottom = 786.0
+mouse_filter = 2
+texture = ExtResource("bk_stroke")
+expand_mode = 1
+stretch_mode = 0
+modulate = Color(1, 0.9569, 0.8353, 0.5882)
+
+[node name="Caption" type="Label" parent="."]
+offset_left = 156.0
+offset_top = 701.0
+offset_right = 705.0
+offset_bottom = 778.0
+mouse_filter = 2
+text = "처음 짚은 기록을 고른다."
+theme_override_fonts/font = ExtResource("face_body")
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.1255, 0.2235, 0.2941, 1)
+vertical_alignment = 1
+horizontal_alignment = 0
+autowrap_mode = 3
+
+[node name="StateSlip" type="TextureRect" parent="."]
+offset_left = 868.0
+offset_top = 694.0
+offset_right = 1453.0
+offset_bottom = 786.0
+mouse_filter = 2
+texture = ExtResource("bk_stroke")
+expand_mode = 1
+stretch_mode = 0
+modulate = Color(1, 0.9569, 0.8353, 0.5882)
+
+[node name="Finding" type="Label" parent="."]
+offset_left = 886.0
+offset_top = 701.0
+offset_right = 1434.0
+offset_bottom = 778.0
+mouse_filter = 2
+text = "오늘의 물증으로 메모를 고친다."
+theme_override_fonts/font = ExtResource("face_body")
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.0941, 0.3882, 0.3882, 1)
+vertical_alignment = 1
+horizontal_alignment = 0
+autowrap_mode = 3

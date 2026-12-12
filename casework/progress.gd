@@ -117,6 +117,10 @@ func restore(data: Variant) -> bool:
         var board = data.boards[key]
         if not board is Dictionary or not _whole(board.get("theory"), 2) or not _list_valid(board.get("pins"), 6, 6) or board.pins.size()!=6:
             return false
+        if board.has("correction"):
+            var step=board.correction
+            if not _list_valid(step,4,3) or step.size()!=4 or step[1]>2 or step[2]>2 or step[3]>1:
+                return false
     facts.clear()
     records.clear()
     for id in data.facts:

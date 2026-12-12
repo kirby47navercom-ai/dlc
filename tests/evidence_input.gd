@@ -206,6 +206,7 @@ func seal(ch: int,try_wrong := false) -> void:
     await key()
     expect(pages.view==pages.View.BOARD,"board")
     var b=pages.board
+    expect(b.linked()==0,"no pins inherited from the prior district")
     if try_wrong:
         await key(KEY_F)
         expect(not data.closed(ch) and pages.visible,"blank board rejected")
@@ -231,5 +232,36 @@ func seal(ch: int,try_wrong := false) -> void:
         await host.frames(20)
         await host.snap("theory_"+str(ch))
     await key(KEY_F)
+    expect(pages.view==pages.View.CORRECTION and not data.closed(ch),"a solved board reopens the original memo")
+    await key(KEY_X)
+    var edit=b.revision
+    if try_wrong:
+        if edit.left[edit.first]==b.book.origin:
+            await key(KEY_S)
+        await key()
+        await key()
+        expect(not edit.note.is_empty() and edit.side==0 and not data.closed(ch),"wrong origin")
+    for i in 3:
+        if edit.left[edit.first]==b.book.origin:
+            break
+        await key(KEY_S)
+    await key()
+    if try_wrong:
+        if edit.right[edit.second]==b.book.evidence:
+            await key(KEY_S)
+        await key()
+        expect(not edit.note.is_empty() and edit.side==1 and not data.closed(ch),"wrong comparison")
+        await key(KEY_H)
+        expect(edit.note==b.book.nudge,"specific memo hint")
+    for i in 3:
+        if edit.right[edit.second]==b.book.evidence:
+            break
+        await key(KEY_S)
+    await key()
+    expect(edit.stage==edit.Stage.PAIRED and not data.closed(ch),"read corrected memo")
+    if screenshots:
+        await host.frames(26)
+        await host.snap("corrected_"+str(ch))
+    await key()
     await read_lines()
     expect(data.closed(ch) and game.mode==game.Mode.FIELD,"seal chapter "+str(ch))

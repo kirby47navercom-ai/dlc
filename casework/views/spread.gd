@@ -12,6 +12,7 @@ const BROWN := Color("765136")
 @onready var index: Control = $Index
 @onready var lab: Control = $Experiment
 @onready var panel: Control = $Board
+@onready var revision = $Revision
 @onready var reason: Control = $Reason
 @onready var review: Control = $Review
 @onready var gauge = $Experiment/Gauge
@@ -27,7 +28,7 @@ var _frame := 0.0
 
 
 func show_page(node: Control) -> void:
-    for child in [index,lab,panel,review,reason]:
+    for child in [index,lab,panel,review,reason,revision]:
         child.visible = child==node
     if node!=lab:
         gauge.reset()
@@ -296,7 +297,11 @@ func _nudge(model) -> String:
     return ""
 
 
-func theory(board, message := "") -> void:
+func correct_memo(board, archived: bool) -> void:
+    commands_for(revision.display(board.revision,archived))
+
+
+func theory(board, message := "", archived := false) -> void:
     var folder: Resource = board.book
     $Board/Version.text = folder.hypotheses[board.versions[board.theory]]
     $Board/Theory.text = "가설    %d / 3" % (board.theory+1)
@@ -318,6 +323,11 @@ func theory(board, message := "") -> void:
         left.get_node("Pin").modulate.a = 1.0 if picked or linked else .45
         right.get_node("Pin").modulate.a = 1.0 if traced or board.pins.has(board.findings[i]+1) else .45
     $Board/Thread.show_links(board)
+    if archived:
+        $Board/Status.text = "여섯 기록과 물증이 맞물렸다."
+        _tag($Board/Help,"바로잡은 메모를 다시 읽을 수 있다.",GREEN)
+        commands_for("F  메모 다시 읽기    E  목록    Esc  보관")
+        return
     $Board/Status.text = "반박할 물증을 골라 실을 건다." if board.inking else "주장을 골라 실을 뽑는다."
     _tag($Board/Help,message if message else "가설과 여섯 줄이 함께 맞아야 한다.",RED if message else BROWN)
     commands_for("A / D  가설    W / S  "+("물증" if board.inking else "주장")+"    E  "+("잇기" if board.inking else "선택")+"    F  입증    X  되돌리기    H  도움    Esc  보관")

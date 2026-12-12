@@ -17,6 +17,7 @@
         'tests/case_test'
         'tests/casework_models'
         'tests/casework_layout'
+        'tests/revision'
         'tests/asides'
         'tests/remember'
         'tests/freight'
@@ -62,6 +63,7 @@
     realTime = @('tests/window_close','audio/city/test_soundscape','city/book/test_book','city/machines/test_record')
     motion = @('tests/assembly','tests/traversal','tests/upper_routes','tests/mirrored_motion','tests/transitions','tests/turning','tests/footwork','tests/motion_feel','tests/insight','tests/mechanisms')
     rendered = @{
+        'tests/revision' = 'Correction · 7 original notes, mouse pairing, save and archive · 0 failures'
         'tests/assembly' = 'Assembly · three locks, reversible core, persistent axis, guard and counter · 0 failures'
         'tests/casework_layout' = 'Notebook · 9 instruments, page flip, findings, hypothesis and restored ability · 0 failures'
         'tests/metal' = 'Material · three impacts, live scales and four restored readings · 0 failures'

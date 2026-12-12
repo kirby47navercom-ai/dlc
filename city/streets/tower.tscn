@@ -4,6 +4,9 @@
 
 [ext_resource type="Material" path="res://art/cutout.tres" id="cut"]
 [ext_resource type="Material" path="res://art/field_ink.tres" id="field_ink"]
+[ext_resource type="Script" path="res://city/streets/residents/resident.gd" id="resident"]
+[ext_resource type="Texture2D" path="res://city/streets/residents/tower_rest.tres" id="rest6"]
+[ext_resource type="SpriteFrames" path="res://city/streets/residents/tower.tres" id="poses6"]
 [ext_resource type="Material" path="res://art/city/ink.tres" id="ink"]
 [ext_resource type="Texture2D" path="res://art/city/view6.png" id="sky"]
 [ext_resource type="Script" path="res://scenes/sky.gd" id="sky_motion"]
@@ -17,8 +20,6 @@
 [ext_resource type="Texture2D" path="res://art/shadow.tres" id="shadow"]
 [ext_resource type="Texture2D" path="res://art/city/sign.tres" id="sign"]
 [ext_resource type="Texture2D" path="res://art/shine.tres" id="shine"]
-[ext_resource type="Texture2D" path="res://art/city/person6.tres" id="person6"]
-[ext_resource type="Texture2D" path="res://art/city/gesture6.tres" id="gesture6"]
 [ext_resource type="Texture2D" path="res://art/city/core.tres" id="core"]
 [ext_resource type="Texture2D" path="res://art/slices/letter.tres" id="letter"]
 [ext_resource type="Texture2D" path="res://art/city/solar.tres" id="solar"]
@@ -255,17 +256,19 @@ scale = Vector2(0.59, 0.125)
 texture = ExtResource("shadow")
 
 [node name="Icon" type="Sprite2D" parent="Points/NPC" ]
-scale = Vector2(0.370143, 0.370143)
-offset = Vector2(0, -245)
+scale = Vector2(0.4480198, 0.4480198)
+offset = Vector2(0, -204)
 texture_filter = 4
-texture = ExtResource("person6")
+texture = ExtResource("rest6")
 material = ExtResource("field_ink")
+script = ExtResource("resident")
+poses = ExtResource("poses6")
 
 [node name="Gesture" type="Sprite2D" parent="Points/NPC" ]
-scale = Vector2(0.373196, 0.373196)
-offset = Vector2(0, -239)
+scale = Vector2(0.4480198, 0.4480198)
+offset = Vector2(0, -204)
 texture_filter = 4
-texture = ExtResource("gesture6")
+texture = ExtResource("rest6")
 material = ExtResource("field_ink")
 visible = false
 

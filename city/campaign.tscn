@@ -19,7 +19,7 @@
 [ext_resource type="PackedScene" path="res://actors/companion.tscn" id="companion"]
 [ext_resource type="Material" path="res://art/field_ink.tres" id="field_ink"]
 [ext_resource type="Texture2D" path="res://art/shine.tres" id="glow"]
-[ext_resource type="Texture2D" path="res://art/city/person5.tres" id="echo"]
+[ext_resource type="Texture2D" path="res://city/streets/residents/post_rest.tres" id="echo"]
 [ext_resource type="Texture2D" path="res://art/city/paper.tres" id="news"]
 [ext_resource type="PackedScene" path="res://scenes/effects/pixel_layer.tscn" id="PixelLayer"]
 [ext_resource type="PackedScene" path="res://interface/hud.tscn" id="HUD"]
@@ -107,8 +107,8 @@ texture = ExtResource("echo")
 texture_filter = 4
 material = ExtResource("field_ink")
 position = Vector2(810, 772)
-offset = Vector2(0, -245)
-scale = Vector2(0.339468, 0.339468)
+offset = Vector2(0, -204)
+scale = Vector2(0.4098765, 0.4098765)
 modulate = Color(0.62, 1, 1, 0.73)
 z_index = 2
 

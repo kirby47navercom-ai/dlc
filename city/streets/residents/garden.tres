@@ -1,0 +1,170 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://city/streets/residents/garden.png" id="sheet"]
+[ext_resource type="AtlasTexture" path="res://city/streets/residents/garden_rest.tres" id="rest"]
+
+[sub_resource type="AtlasTexture" id="cell_02"]
+atlas = ExtResource("sheet")
+region = Rect2(432, 0, 432, 448)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="cell_03"]
+atlas = ExtResource("sheet")
+region = Rect2(864, 0, 432, 448)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="cell_04"]
+atlas = ExtResource("sheet")
+region = Rect2(1296, 0, 432, 448)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="cell_05"]
+atlas = ExtResource("sheet")
+region = Rect2(1728, 0, 432, 448)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="cell_06"]
+atlas = ExtResource("sheet")
+region = Rect2(2160, 0, 432, 448)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="cell_08"]
+atlas = ExtResource("sheet")
+region = Rect2(0, 448, 432, 448)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="cell_09"]
+atlas = ExtResource("sheet")
+region = Rect2(432, 448, 432, 448)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="cell_10"]
+atlas = ExtResource("sheet")
+region = Rect2(864, 448, 432, 448)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="cell_11"]
+atlas = ExtResource("sheet")
+region = Rect2(1296, 448, 432, 448)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="cell_13"]
+atlas = ExtResource("sheet")
+region = Rect2(1728, 448, 432, 448)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="cell_15"]
+atlas = ExtResource("sheet")
+region = Rect2(2160, 448, 432, 448)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="cell_17"]
+atlas = ExtResource("sheet")
+region = Rect2(0, 896, 432, 448)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="cell_19"]
+atlas = ExtResource("sheet")
+region = Rect2(432, 896, 432, 448)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="cell_21"]
+atlas = ExtResource("sheet")
+region = Rect2(864, 896, 432, 448)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="cell_23"]
+atlas = ExtResource("sheet")
+region = Rect2(1296, 896, 432, 448)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="cell_25"]
+atlas = ExtResource("sheet")
+region = Rect2(1728, 896, 432, 448)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="cell_27"]
+atlas = ExtResource("sheet")
+region = Rect2(2160, 896, 432, 448)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="cell_29"]
+atlas = ExtResource("sheet")
+region = Rect2(0, 1344, 432, 448)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="cell_30"]
+atlas = ExtResource("sheet")
+region = Rect2(432, 1344, 432, 448)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="cell_31"]
+atlas = ExtResource("sheet")
+region = Rect2(864, 1344, 432, 448)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="cell_33"]
+atlas = ExtResource("sheet")
+region = Rect2(1296, 1344, 432, 448)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="cell_35"]
+atlas = ExtResource("sheet")
+region = Rect2(1728, 1344, 432, 448)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="cell_37"]
+atlas = ExtResource("sheet")
+region = Rect2(2160, 1344, 432, 448)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [
+{"duration": 13.00, "texture": ExtResource("rest")},
+{"duration": 1.00, "texture": SubResource("cell_02")},
+{"duration": 1.00, "texture": SubResource("cell_03")},
+{"duration": 2.00, "texture": SubResource("cell_04")},
+{"duration": 1.00, "texture": SubResource("cell_03")},
+{"duration": 1.00, "texture": SubResource("cell_02")},
+{"duration": 6.00, "texture": ExtResource("rest")},
+{"duration": 4.00, "texture": SubResource("cell_37")},
+{"duration": 4.00, "texture": SubResource("cell_35")},
+{"duration": 2.00, "texture": SubResource("cell_33")},
+{"duration": 4.00, "texture": SubResource("cell_35")},
+{"duration": 1.00, "texture": SubResource("cell_37")}
+],
+"loop": true,
+"name": &"idle",
+"speed": 14.00
+}, {
+"frames": [
+{"duration": 2.10, "texture": ExtResource("rest")},
+{"duration": 1.00, "texture": SubResource("cell_02")},
+{"duration": 1.00, "texture": SubResource("cell_03")},
+{"duration": 1.00, "texture": SubResource("cell_04")},
+{"duration": 1.00, "texture": SubResource("cell_05")},
+{"duration": 1.00, "texture": SubResource("cell_06")},
+{"duration": 1.00, "texture": SubResource("cell_08")},
+{"duration": 1.00, "texture": SubResource("cell_09")},
+{"duration": 1.00, "texture": SubResource("cell_10")},
+{"duration": 1.00, "texture": SubResource("cell_11")},
+{"duration": 1.00, "texture": SubResource("cell_13")},
+{"duration": 1.00, "texture": SubResource("cell_15")},
+{"duration": 1.00, "texture": SubResource("cell_17")},
+{"duration": 1.00, "texture": SubResource("cell_19")},
+{"duration": 1.00, "texture": SubResource("cell_21")},
+{"duration": 1.00, "texture": SubResource("cell_23")},
+{"duration": 1.00, "texture": SubResource("cell_25")},
+{"duration": 1.00, "texture": SubResource("cell_27")},
+{"duration": 1.00, "texture": SubResource("cell_29")},
+{"duration": 1.00, "texture": SubResource("cell_30")},
+{"duration": 1.00, "texture": SubResource("cell_31")},
+{"duration": 1.00, "texture": SubResource("cell_33")},
+{"duration": 1.00, "texture": SubResource("cell_35")},
+{"duration": 1.00, "texture": SubResource("cell_37")}
+],
+"loop": false,
+"name": &"talk",
+"speed": 17.00
+}]

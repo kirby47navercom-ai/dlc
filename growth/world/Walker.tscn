@@ -1,104 +1,490 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://growth/world/visitors.png" id="visitors"]
-[ext_resource type="Texture2D" path="res://growth/world/locals.png" id="locals"]
+[ext_resource type="Texture2D" path="res://growth/world/courier_walk.png" id="courier"]
+[ext_resource type="Texture2D" path="res://growth/world/guest_walk.png" id="guest"]
+[ext_resource type="Texture2D" path="res://growth/world/baker_walk.png" id="baker"]
+[ext_resource type="Texture2D" path="res://growth/world/maker_walk.png" id="maker"]
 [ext_resource type="Texture2D" path="res://art/shadow.tres" id="shadow"]
 [ext_resource type="Material" path="res://art/field_ink.tres" id="ink"]
 
 [sub_resource type="AtlasTexture" id="Courier0"]
-atlas = ExtResource("visitors")
-region = Rect2(42, 0, 416, 432)
-margin = Rect2(0, 12, 0, 12)
+atlas = ExtResource("courier")
+region = Rect2(0, 0, 352, 432)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Courier1"]
-atlas = ExtResource("visitors")
-region = Rect2(475, 0, 416, 436)
-margin = Rect2(0, 8, 0, 8)
+atlas = ExtResource("courier")
+region = Rect2(352, 0, 352, 432)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Courier2"]
-atlas = ExtResource("visitors")
-region = Rect2(903, 0, 416, 432)
-margin = Rect2(0, 12, 0, 12)
+atlas = ExtResource("courier")
+region = Rect2(704, 0, 352, 432)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Courier3"]
-atlas = ExtResource("visitors")
-region = Rect2(1332, 0, 416, 435)
-margin = Rect2(0, 9, 0, 9)
+atlas = ExtResource("courier")
+region = Rect2(1056, 0, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Courier4"]
+atlas = ExtResource("courier")
+region = Rect2(1408, 0, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Courier5"]
+atlas = ExtResource("courier")
+region = Rect2(1760, 0, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Courier6"]
+atlas = ExtResource("courier")
+region = Rect2(0, 432, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Courier7"]
+atlas = ExtResource("courier")
+region = Rect2(352, 432, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Courier8"]
+atlas = ExtResource("courier")
+region = Rect2(704, 432, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Courier9"]
+atlas = ExtResource("courier")
+region = Rect2(1056, 432, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Courier10"]
+atlas = ExtResource("courier")
+region = Rect2(1408, 432, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Courier11"]
+atlas = ExtResource("courier")
+region = Rect2(1760, 432, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Courier12"]
+atlas = ExtResource("courier")
+region = Rect2(0, 864, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Courier13"]
+atlas = ExtResource("courier")
+region = Rect2(352, 864, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Courier14"]
+atlas = ExtResource("courier")
+region = Rect2(704, 864, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Courier15"]
+atlas = ExtResource("courier")
+region = Rect2(1056, 864, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Courier16"]
+atlas = ExtResource("courier")
+region = Rect2(1408, 864, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Courier17"]
+atlas = ExtResource("courier")
+region = Rect2(1760, 864, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Courier18"]
+atlas = ExtResource("courier")
+region = Rect2(0, 1296, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Courier19"]
+atlas = ExtResource("courier")
+region = Rect2(352, 1296, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Courier20"]
+atlas = ExtResource("courier")
+region = Rect2(704, 1296, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Courier21"]
+atlas = ExtResource("courier")
+region = Rect2(1056, 1296, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Courier22"]
+atlas = ExtResource("courier")
+region = Rect2(1408, 1296, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Courier23"]
+atlas = ExtResource("courier")
+region = Rect2(1760, 1296, 352, 432)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Guest0"]
-atlas = ExtResource("visitors")
-region = Rect2(32, 440, 416, 441)
-margin = Rect2(0, 3, 0, 3)
+atlas = ExtResource("guest")
+region = Rect2(0, 0, 352, 432)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Guest1"]
-atlas = ExtResource("visitors")
-region = Rect2(468, 440, 416, 443)
-margin = Rect2(0, 1, 0, 1)
+atlas = ExtResource("guest")
+region = Rect2(352, 0, 352, 432)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Guest2"]
-atlas = ExtResource("visitors")
-region = Rect2(898, 440, 416, 441)
-margin = Rect2(0, 3, 0, 3)
+atlas = ExtResource("guest")
+region = Rect2(704, 0, 352, 432)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Guest3"]
-atlas = ExtResource("visitors")
-region = Rect2(1332, 440, 416, 443)
-margin = Rect2(0, 1, 0, 1)
+atlas = ExtResource("guest")
+region = Rect2(1056, 0, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Guest4"]
+atlas = ExtResource("guest")
+region = Rect2(1408, 0, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Guest5"]
+atlas = ExtResource("guest")
+region = Rect2(1760, 0, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Guest6"]
+atlas = ExtResource("guest")
+region = Rect2(0, 432, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Guest7"]
+atlas = ExtResource("guest")
+region = Rect2(352, 432, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Guest8"]
+atlas = ExtResource("guest")
+region = Rect2(704, 432, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Guest9"]
+atlas = ExtResource("guest")
+region = Rect2(1056, 432, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Guest10"]
+atlas = ExtResource("guest")
+region = Rect2(1408, 432, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Guest11"]
+atlas = ExtResource("guest")
+region = Rect2(1760, 432, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Guest12"]
+atlas = ExtResource("guest")
+region = Rect2(0, 864, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Guest13"]
+atlas = ExtResource("guest")
+region = Rect2(352, 864, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Guest14"]
+atlas = ExtResource("guest")
+region = Rect2(704, 864, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Guest15"]
+atlas = ExtResource("guest")
+region = Rect2(1056, 864, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Guest16"]
+atlas = ExtResource("guest")
+region = Rect2(1408, 864, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Guest17"]
+atlas = ExtResource("guest")
+region = Rect2(1760, 864, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Guest18"]
+atlas = ExtResource("guest")
+region = Rect2(0, 1296, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Guest19"]
+atlas = ExtResource("guest")
+region = Rect2(352, 1296, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Guest20"]
+atlas = ExtResource("guest")
+region = Rect2(704, 1296, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Guest21"]
+atlas = ExtResource("guest")
+region = Rect2(1056, 1296, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Guest22"]
+atlas = ExtResource("guest")
+region = Rect2(1408, 1296, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Guest23"]
+atlas = ExtResource("guest")
+region = Rect2(1760, 1296, 352, 432)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Baker0"]
-atlas = ExtResource("locals")
-region = Rect2(43, 0, 416, 432)
-margin = Rect2(0, 12, 0, 12)
+atlas = ExtResource("baker")
+region = Rect2(0, 0, 352, 432)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Baker1"]
-atlas = ExtResource("locals")
-region = Rect2(470, 0, 416, 434)
-margin = Rect2(0, 10, 0, 10)
+atlas = ExtResource("baker")
+region = Rect2(352, 0, 352, 432)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Baker2"]
-atlas = ExtResource("locals")
-region = Rect2(900, 0, 416, 432)
-margin = Rect2(0, 12, 0, 12)
+atlas = ExtResource("baker")
+region = Rect2(704, 0, 352, 432)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Baker3"]
-atlas = ExtResource("locals")
-region = Rect2(1336, 0, 416, 434)
-margin = Rect2(0, 10, 0, 10)
+atlas = ExtResource("baker")
+region = Rect2(1056, 0, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Baker4"]
+atlas = ExtResource("baker")
+region = Rect2(1408, 0, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Baker5"]
+atlas = ExtResource("baker")
+region = Rect2(1760, 0, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Baker6"]
+atlas = ExtResource("baker")
+region = Rect2(0, 432, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Baker7"]
+atlas = ExtResource("baker")
+region = Rect2(352, 432, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Baker8"]
+atlas = ExtResource("baker")
+region = Rect2(704, 432, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Baker9"]
+atlas = ExtResource("baker")
+region = Rect2(1056, 432, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Baker10"]
+atlas = ExtResource("baker")
+region = Rect2(1408, 432, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Baker11"]
+atlas = ExtResource("baker")
+region = Rect2(1760, 432, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Baker12"]
+atlas = ExtResource("baker")
+region = Rect2(0, 864, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Baker13"]
+atlas = ExtResource("baker")
+region = Rect2(352, 864, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Baker14"]
+atlas = ExtResource("baker")
+region = Rect2(704, 864, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Baker15"]
+atlas = ExtResource("baker")
+region = Rect2(1056, 864, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Baker16"]
+atlas = ExtResource("baker")
+region = Rect2(1408, 864, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Baker17"]
+atlas = ExtResource("baker")
+region = Rect2(1760, 864, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Baker18"]
+atlas = ExtResource("baker")
+region = Rect2(0, 1296, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Baker19"]
+atlas = ExtResource("baker")
+region = Rect2(352, 1296, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Baker20"]
+atlas = ExtResource("baker")
+region = Rect2(704, 1296, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Baker21"]
+atlas = ExtResource("baker")
+region = Rect2(1056, 1296, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Baker22"]
+atlas = ExtResource("baker")
+region = Rect2(1408, 1296, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Baker23"]
+atlas = ExtResource("baker")
+region = Rect2(1760, 1296, 352, 432)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Maker0"]
-atlas = ExtResource("locals")
-region = Rect2(33, 440, 416, 438)
-margin = Rect2(0, 6, 0, 6)
+atlas = ExtResource("maker")
+region = Rect2(0, 0, 352, 432)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Maker1"]
-atlas = ExtResource("locals")
-region = Rect2(457, 440, 416, 438)
-margin = Rect2(0, 6, 0, 6)
+atlas = ExtResource("maker")
+region = Rect2(352, 0, 352, 432)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Maker2"]
-atlas = ExtResource("locals")
-region = Rect2(897, 440, 416, 437)
-margin = Rect2(0, 7, 0, 7)
+atlas = ExtResource("maker")
+region = Rect2(704, 0, 352, 432)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Maker3"]
-atlas = ExtResource("locals")
-region = Rect2(1319, 440, 416, 438)
-margin = Rect2(0, 6, 0, 6)
+atlas = ExtResource("maker")
+region = Rect2(1056, 0, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Maker4"]
+atlas = ExtResource("maker")
+region = Rect2(1408, 0, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Maker5"]
+atlas = ExtResource("maker")
+region = Rect2(1760, 0, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Maker6"]
+atlas = ExtResource("maker")
+region = Rect2(0, 432, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Maker7"]
+atlas = ExtResource("maker")
+region = Rect2(352, 432, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Maker8"]
+atlas = ExtResource("maker")
+region = Rect2(704, 432, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Maker9"]
+atlas = ExtResource("maker")
+region = Rect2(1056, 432, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Maker10"]
+atlas = ExtResource("maker")
+region = Rect2(1408, 432, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Maker11"]
+atlas = ExtResource("maker")
+region = Rect2(1760, 432, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Maker12"]
+atlas = ExtResource("maker")
+region = Rect2(0, 864, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Maker13"]
+atlas = ExtResource("maker")
+region = Rect2(352, 864, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Maker14"]
+atlas = ExtResource("maker")
+region = Rect2(704, 864, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Maker15"]
+atlas = ExtResource("maker")
+region = Rect2(1056, 864, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Maker16"]
+atlas = ExtResource("maker")
+region = Rect2(1408, 864, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Maker17"]
+atlas = ExtResource("maker")
+region = Rect2(1760, 864, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Maker18"]
+atlas = ExtResource("maker")
+region = Rect2(0, 1296, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Maker19"]
+atlas = ExtResource("maker")
+region = Rect2(352, 1296, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Maker20"]
+atlas = ExtResource("maker")
+region = Rect2(704, 1296, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Maker21"]
+atlas = ExtResource("maker")
+region = Rect2(1056, 1296, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Maker22"]
+atlas = ExtResource("maker")
+region = Rect2(1408, 1296, 352, 432)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Maker23"]
+atlas = ExtResource("maker")
+region = Rect2(1760, 1296, 352, 432)
 filter_clip = true
 
 [sub_resource type="SpriteFrames" id="Pedestrians"]
@@ -107,41 +493,121 @@ animations = [{
 {"duration": 1.0, "texture": SubResource("Courier0")},
 {"duration": 1.0, "texture": SubResource("Courier1")},
 {"duration": 1.0, "texture": SubResource("Courier2")},
-{"duration": 1.0, "texture": SubResource("Courier3")}
+{"duration": 1.0, "texture": SubResource("Courier3")},
+{"duration": 1.0, "texture": SubResource("Courier4")},
+{"duration": 1.0, "texture": SubResource("Courier5")},
+{"duration": 1.0, "texture": SubResource("Courier6")},
+{"duration": 1.0, "texture": SubResource("Courier7")},
+{"duration": 1.0, "texture": SubResource("Courier8")},
+{"duration": 1.0, "texture": SubResource("Courier9")},
+{"duration": 1.0, "texture": SubResource("Courier10")},
+{"duration": 1.0, "texture": SubResource("Courier11")},
+{"duration": 1.0, "texture": SubResource("Courier12")},
+{"duration": 1.0, "texture": SubResource("Courier13")},
+{"duration": 1.0, "texture": SubResource("Courier14")},
+{"duration": 1.0, "texture": SubResource("Courier15")},
+{"duration": 1.0, "texture": SubResource("Courier16")},
+{"duration": 1.0, "texture": SubResource("Courier17")},
+{"duration": 1.0, "texture": SubResource("Courier18")},
+{"duration": 1.0, "texture": SubResource("Courier19")},
+{"duration": 1.0, "texture": SubResource("Courier20")},
+{"duration": 1.0, "texture": SubResource("Courier21")},
+{"duration": 1.0, "texture": SubResource("Courier22")},
+{"duration": 1.0, "texture": SubResource("Courier23")}
 ],
 "loop": true,
 "name": &"Courier",
-"speed": 4.8
+"speed": 17.2218
 }, {
 "frames": [
 {"duration": 1.0, "texture": SubResource("Guest0")},
 {"duration": 1.0, "texture": SubResource("Guest1")},
 {"duration": 1.0, "texture": SubResource("Guest2")},
-{"duration": 1.0, "texture": SubResource("Guest3")}
+{"duration": 1.0, "texture": SubResource("Guest3")},
+{"duration": 1.0, "texture": SubResource("Guest4")},
+{"duration": 1.0, "texture": SubResource("Guest5")},
+{"duration": 1.0, "texture": SubResource("Guest6")},
+{"duration": 1.0, "texture": SubResource("Guest7")},
+{"duration": 1.0, "texture": SubResource("Guest8")},
+{"duration": 1.0, "texture": SubResource("Guest9")},
+{"duration": 1.0, "texture": SubResource("Guest10")},
+{"duration": 1.0, "texture": SubResource("Guest11")},
+{"duration": 1.0, "texture": SubResource("Guest12")},
+{"duration": 1.0, "texture": SubResource("Guest13")},
+{"duration": 1.0, "texture": SubResource("Guest14")},
+{"duration": 1.0, "texture": SubResource("Guest15")},
+{"duration": 1.0, "texture": SubResource("Guest16")},
+{"duration": 1.0, "texture": SubResource("Guest17")},
+{"duration": 1.0, "texture": SubResource("Guest18")},
+{"duration": 1.0, "texture": SubResource("Guest19")},
+{"duration": 1.0, "texture": SubResource("Guest20")},
+{"duration": 1.0, "texture": SubResource("Guest21")},
+{"duration": 1.0, "texture": SubResource("Guest22")},
+{"duration": 1.0, "texture": SubResource("Guest23")}
 ],
 "loop": true,
 "name": &"Guest",
-"speed": 4.2
+"speed": 16.0038
 }, {
 "frames": [
 {"duration": 1.0, "texture": SubResource("Baker0")},
 {"duration": 1.0, "texture": SubResource("Baker1")},
 {"duration": 1.0, "texture": SubResource("Baker2")},
-{"duration": 1.0, "texture": SubResource("Baker3")}
+{"duration": 1.0, "texture": SubResource("Baker3")},
+{"duration": 1.0, "texture": SubResource("Baker4")},
+{"duration": 1.0, "texture": SubResource("Baker5")},
+{"duration": 1.0, "texture": SubResource("Baker6")},
+{"duration": 1.0, "texture": SubResource("Baker7")},
+{"duration": 1.0, "texture": SubResource("Baker8")},
+{"duration": 1.0, "texture": SubResource("Baker9")},
+{"duration": 1.0, "texture": SubResource("Baker10")},
+{"duration": 1.0, "texture": SubResource("Baker11")},
+{"duration": 1.0, "texture": SubResource("Baker12")},
+{"duration": 1.0, "texture": SubResource("Baker13")},
+{"duration": 1.0, "texture": SubResource("Baker14")},
+{"duration": 1.0, "texture": SubResource("Baker15")},
+{"duration": 1.0, "texture": SubResource("Baker16")},
+{"duration": 1.0, "texture": SubResource("Baker17")},
+{"duration": 1.0, "texture": SubResource("Baker18")},
+{"duration": 1.0, "texture": SubResource("Baker19")},
+{"duration": 1.0, "texture": SubResource("Baker20")},
+{"duration": 1.0, "texture": SubResource("Baker21")},
+{"duration": 1.0, "texture": SubResource("Baker22")},
+{"duration": 1.0, "texture": SubResource("Baker23")}
 ],
 "loop": true,
 "name": &"Baker",
-"speed": 4.7
+"speed": 17.788
 }, {
 "frames": [
 {"duration": 1.0, "texture": SubResource("Maker0")},
 {"duration": 1.0, "texture": SubResource("Maker1")},
 {"duration": 1.0, "texture": SubResource("Maker2")},
-{"duration": 1.0, "texture": SubResource("Maker3")}
+{"duration": 1.0, "texture": SubResource("Maker3")},
+{"duration": 1.0, "texture": SubResource("Maker4")},
+{"duration": 1.0, "texture": SubResource("Maker5")},
+{"duration": 1.0, "texture": SubResource("Maker6")},
+{"duration": 1.0, "texture": SubResource("Maker7")},
+{"duration": 1.0, "texture": SubResource("Maker8")},
+{"duration": 1.0, "texture": SubResource("Maker9")},
+{"duration": 1.0, "texture": SubResource("Maker10")},
+{"duration": 1.0, "texture": SubResource("Maker11")},
+{"duration": 1.0, "texture": SubResource("Maker12")},
+{"duration": 1.0, "texture": SubResource("Maker13")},
+{"duration": 1.0, "texture": SubResource("Maker14")},
+{"duration": 1.0, "texture": SubResource("Maker15")},
+{"duration": 1.0, "texture": SubResource("Maker16")},
+{"duration": 1.0, "texture": SubResource("Maker17")},
+{"duration": 1.0, "texture": SubResource("Maker18")},
+{"duration": 1.0, "texture": SubResource("Maker19")},
+{"duration": 1.0, "texture": SubResource("Maker20")},
+{"duration": 1.0, "texture": SubResource("Maker21")},
+{"duration": 1.0, "texture": SubResource("Maker22")},
+{"duration": 1.0, "texture": SubResource("Maker23")}
 ],
 "loop": true,
 "name": &"Maker",
-"speed": 4.5
+"speed": 17.5323
 }]
 
 [node name="Walker" type="Node2D"]
@@ -168,7 +634,7 @@ self_modulate = Color(1, 1, 1, 0.75)
 [node name="Walker" type="AnimatedSprite2D" parent="."]
 material = ExtResource("ink")
 texture_filter = 4
-offset = Vector2(0, -222)
-scale = Vector2(0.394, 0.394)
+offset = Vector2(0, -208)
+scale = Vector2(0.44, 0.44)
 sprite_frames = SubResource("Pedestrians")
 animation = &"Courier"

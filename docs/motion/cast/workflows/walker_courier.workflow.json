@@ -1,0 +1,946 @@
+{
+  "id": "1888e018-27ad-5ea8-9be2-a9e44de91fff",
+  "revision": 0,
+  "last_node_id": 121,
+  "last_link_id": 18,
+  "nodes": [
+    {
+      "id": 6,
+      "type": "UNETLoader",
+      "pos": [
+        0,
+        0
+      ],
+      "size": [
+        480,
+        115
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "localized_name": "MODEL",
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            1
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "Node name for S&R": "UNETLoader"
+      },
+      "widgets_values": [
+        "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+        "default"
+      ],
+      "widgets_values_named": {
+        "unet_name": "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+        "weight_dtype": "default"
+      },
+      "title": "MiniMax H3 · FL2VA"
+    },
+    {
+      "id": 13,
+      "type": "CLIPLoader",
+      "pos": [
+        0,
+        190
+      ],
+      "size": [
+        480,
+        140
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "localized_name": "CLIP",
+          "name": "CLIP",
+          "type": "CLIP",
+          "links": [
+            2
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "Node name for S&R": "CLIPLoader"
+      },
+      "widgets_values": [
+        "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+        "minimax",
+        "default"
+      ],
+      "widgets_values_named": {
+        "clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+        "type": "minimax",
+        "device": "default"
+      },
+      "title": "Qwen3 VL · MiniMax"
+    },
+    {
+      "id": 114,
+      "type": "LoadImage",
+      "pos": [
+        0,
+        400
+      ],
+      "size": [
+        480,
+        480
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            4,
+            5
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "dlc-walkers/dlc-walker-courier-261212851.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "dlc-walkers/dlc-walker-courier-261212851.png",
+        "upload": "image"
+      },
+      "title": "배달부 걷기 · 처음과 마지막에 쓰는 원화"
+    },
+    {
+      "id": 11,
+      "type": "VAELoader",
+      "pos": [
+        0,
+        1170
+      ],
+      "size": [
+        480,
+        90
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "localized_name": "VAE",
+          "name": "VAE",
+          "type": "VAE",
+          "links": [
+            3,
+            15
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "Node name for S&R": "VAELoader"
+      },
+      "widgets_values": [
+        "minimax_h3_video_vae_int8_convrot.safetensors"
+      ],
+      "widgets_values_named": {
+        "vae_name": "minimax_h3_video_vae_int8_convrot.safetensors"
+      },
+      "title": "MiniMax H3 · Video VAE"
+    },
+    {
+      "id": 121,
+      "type": "LoraLoaderModelOnly",
+      "pos": [
+        570,
+        0
+      ],
+      "size": [
+        520,
+        130
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "model",
+          "name": "model",
+          "type": "MODEL",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "MODEL",
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            6,
+            8
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "Node name for S&R": "LoraLoaderModelOnly"
+      },
+      "widgets_values": [
+        "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors",
+        1
+      ],
+      "widgets_values_named": {
+        "lora_name": "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors",
+        "strength_model": 1
+      },
+      "title": "Turbo LoRA · 강도 1"
+    },
+    {
+      "id": 104,
+      "type": "MiniMaxH3ImageToVideo",
+      "pos": [
+        570,
+        215
+      ],
+      "size": [
+        520,
+        825
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "clip",
+          "name": "clip",
+          "type": "CLIP",
+          "link": 2
+        },
+        {
+          "localized_name": "vae",
+          "name": "vae",
+          "type": "VAE",
+          "link": 3
+        },
+        {
+          "localized_name": "first_frame",
+          "name": "first_frame",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 4
+        },
+        {
+          "localized_name": "last_frame",
+          "name": "last_frame",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 5
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "positive",
+          "name": "positive",
+          "type": "CONDITIONING",
+          "links": [
+            7
+          ]
+        },
+        {
+          "localized_name": "LATENT",
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            13
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "Node name for S&R": "MiniMaxH3ImageToVideo"
+      },
+      "widgets_values": [
+        "A clean looping 2D side-view game walk cycle. The chibi young courier with chestnut tousled hair and bright blue eyes in the reference is already walking in place facing screen right. Exactly two clear alternating steps in slow motion, ONE full stride cycle. The front boot plants and sweeps back along a level invisible floor, rear knee bends, that boot passes through and stretches forward, opposite arm forward. Halfway the legs are in the opposite stride. The other foot swings through and lands in the exact starting pose. Keep one boot grounded throughout. Small rhythmic vertical weight shift. Preserve his rolled newspaper securely held in the far hand and a small wristwatch on the swinging near arm, green waistcoat and red bowtie. Gentle secondary motion on clothing and hair. Keep the exact same face, expression, eyes open, outfit, linework, proportions and color shading as the reference throughout. Fixed orthographic camera, stationary hips horizontally, same head size and level foot baseline. One centered full body from head to boots, framed exactly like the input. Entire background stays completely flat solid pure white (#FFFFFF). No turning, no forward travel, no zoom, no camera movement, no cuts, no VFX, no dust, no shadows, no wind, no text, no floor. Silent seamless loop.",
+        448,
+        448,
+        39
+      ],
+      "widgets_values_named": {
+        "prompt": "A clean looping 2D side-view game walk cycle. The chibi young courier with chestnut tousled hair and bright blue eyes in the reference is already walking in place facing screen right. Exactly two clear alternating steps in slow motion, ONE full stride cycle. The front boot plants and sweeps back along a level invisible floor, rear knee bends, that boot passes through and stretches forward, opposite arm forward. Halfway the legs are in the opposite stride. The other foot swings through and lands in the exact starting pose. Keep one boot grounded throughout. Small rhythmic vertical weight shift. Preserve his rolled newspaper securely held in the far hand and a small wristwatch on the swinging near arm, green waistcoat and red bowtie. Gentle secondary motion on clothing and hair. Keep the exact same face, expression, eyes open, outfit, linework, proportions and color shading as the reference throughout. Fixed orthographic camera, stationary hips horizontally, same head size and level foot baseline. One centered full body from head to boots, framed exactly like the input. Entire background stays completely flat solid pure white (#FFFFFF). No turning, no forward travel, no zoom, no camera movement, no cuts, no VFX, no dust, no shadows, no wind, no text, no floor. Silent seamless loop.",
+        "width": 448,
+        "height": 448,
+        "length": 39
+      },
+      "title": "배달부 걷기 · 동작 지시와 프레임 수"
+    },
+    {
+      "id": 15,
+      "type": "RandomNoise",
+      "pos": [
+        1180,
+        0
+      ],
+      "size": [
+        300,
+        110
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "localized_name": "NOISE",
+          "name": "NOISE",
+          "type": "NOISE",
+          "links": [
+            9
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "Node name for S&R": "RandomNoise"
+      },
+      "widgets_values": [
+        261212851,
+        "fixed"
+      ],
+      "widgets_values_named": {
+        "noise_seed": 261212851,
+        "control_after_generate": "fixed"
+      },
+      "title": "시드 고정"
+    },
+    {
+      "id": 16,
+      "type": "BasicGuider",
+      "pos": [
+        1180,
+        210
+      ],
+      "size": [
+        300,
+        100
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "model",
+          "name": "model",
+          "type": "MODEL",
+          "link": 6
+        },
+        {
+          "localized_name": "conditioning",
+          "name": "conditioning",
+          "type": "CONDITIONING",
+          "link": 7
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "GUIDER",
+          "name": "GUIDER",
+          "type": "GUIDER",
+          "links": [
+            10
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "Node name for S&R": "BasicGuider"
+      },
+      "title": "Basic Guider"
+    },
+    {
+      "id": 17,
+      "type": "KSamplerSelect",
+      "pos": [
+        1180,
+        420
+      ],
+      "size": [
+        300,
+        95
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "localized_name": "SAMPLER",
+          "name": "SAMPLER",
+          "type": "SAMPLER",
+          "links": [
+            11
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "Node name for S&R": "KSamplerSelect"
+      },
+      "widgets_values": [
+        "res_multistep"
+      ],
+      "widgets_values_named": {
+        "sampler_name": "res_multistep"
+      },
+      "title": "Sampler"
+    },
+    {
+      "id": 9,
+      "type": "BasicScheduler",
+      "pos": [
+        1180,
+        640
+      ],
+      "size": [
+        300,
+        165
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "model",
+          "name": "model",
+          "type": "MODEL",
+          "link": 8
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "SIGMAS",
+          "name": "SIGMAS",
+          "type": "SIGMAS",
+          "links": [
+            12
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "Node name for S&R": "BasicScheduler"
+      },
+      "widgets_values": [
+        "simple",
+        8,
+        1
+      ],
+      "widgets_values_named": {
+        "scheduler": "simple",
+        "steps": 8,
+        "denoise": 1
+      },
+      "title": "Turbo · 8 steps"
+    },
+    {
+      "id": 14,
+      "type": "SamplerCustomAdvanced",
+      "pos": [
+        1570,
+        120
+      ],
+      "size": [
+        285,
+        170
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "noise",
+          "name": "noise",
+          "type": "NOISE",
+          "link": 9
+        },
+        {
+          "localized_name": "guider",
+          "name": "guider",
+          "type": "GUIDER",
+          "link": 10
+        },
+        {
+          "localized_name": "sampler",
+          "name": "sampler",
+          "type": "SAMPLER",
+          "link": 11
+        },
+        {
+          "localized_name": "sigmas",
+          "name": "sigmas",
+          "type": "SIGMAS",
+          "link": 12
+        },
+        {
+          "localized_name": "latent_image",
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 13
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "output",
+          "name": "output",
+          "type": "LATENT",
+          "links": [
+            14
+          ]
+        },
+        {
+          "localized_name": "denoised_output",
+          "name": "denoised_output",
+          "type": "LATENT",
+          "links": []
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "Node name for S&R": "SamplerCustomAdvanced"
+      },
+      "title": "Sampler Custom Advanced"
+    },
+    {
+      "id": 10,
+      "type": "VAEDecode",
+      "pos": [
+        1570,
+        415
+      ],
+      "size": [
+        285,
+        90
+      ],
+      "flags": {
+        "collapsed": false
+      },
+      "order": 11,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "samples",
+          "name": "samples",
+          "type": "LATENT",
+          "link": 14
+        },
+        {
+          "localized_name": "vae",
+          "name": "vae",
+          "type": "VAE",
+          "link": 15
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            16,
+            17
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "Node name for S&R": "VAEDecode"
+      },
+      "title": "VAE Decode"
+    },
+    {
+      "id": 91,
+      "type": "CreateVideo",
+      "pos": [
+        1570,
+        640
+      ],
+      "size": [
+        285,
+        250
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "link": 16
+        },
+        {
+          "localized_name": "audio",
+          "name": "audio",
+          "shape": 7,
+          "type": "AUDIO",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "VIDEO",
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": [
+            18
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "Node name for S&R": "CreateVideo"
+      },
+      "widgets_values": [
+        24,
+        "auto",
+        "sRGB",
+        "auto",
+        "none"
+      ],
+      "widgets_values_named": {
+        "fps": 24,
+        "bit_depth": "auto",
+        "color_space": "sRGB",
+        "chroma_subsampling": "auto",
+        "codec": "none"
+      },
+      "title": "영상 조립 · 24 fps"
+    },
+    {
+      "id": 93,
+      "type": "SaveImage",
+      "flags": {},
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 17
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": []
+        }
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "dlc-walkers/courier-261212851/f"
+      },
+      "pos": [
+        1950,
+        0
+      ],
+      "size": [
+        450,
+        470
+      ],
+      "title": "PNG · 압축 전 원본 프레임",
+      "order": 13,
+      "mode": 0,
+      "properties": {
+        "cnr_id": "comfy-core",
+        "Node name for S&R": "SaveImage"
+      },
+      "widgets_values": [
+        "dlc-walkers/courier-261212851/f"
+      ]
+    },
+    {
+      "id": 92,
+      "type": "SaveVideo",
+      "pos": [
+        1950,
+        550
+      ],
+      "size": [
+        450,
+        490
+      ],
+      "flags": {},
+      "order": 14,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 18
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": []
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "Node name for S&R": "SaveVideo"
+      },
+      "widgets_values": [
+        "dlc-walkers/courier-261212851/walk",
+        "mp4",
+        "auto"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "dlc-walkers/courier-261212851/walk",
+        "format": "mp4",
+        "codec": "auto"
+      },
+      "title": "MP4 · 동작"
+    }
+  ],
+  "links": [
+    [
+      1,
+      6,
+      0,
+      121,
+      0,
+      "MODEL"
+    ],
+    [
+      2,
+      13,
+      0,
+      104,
+      0,
+      "CLIP"
+    ],
+    [
+      3,
+      11,
+      0,
+      104,
+      1,
+      "VAE"
+    ],
+    [
+      4,
+      114,
+      0,
+      104,
+      2,
+      "IMAGE"
+    ],
+    [
+      5,
+      114,
+      0,
+      104,
+      3,
+      "IMAGE"
+    ],
+    [
+      6,
+      121,
+      0,
+      16,
+      0,
+      "MODEL"
+    ],
+    [
+      7,
+      104,
+      0,
+      16,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      8,
+      121,
+      0,
+      9,
+      0,
+      "MODEL"
+    ],
+    [
+      9,
+      15,
+      0,
+      14,
+      0,
+      "NOISE"
+    ],
+    [
+      10,
+      16,
+      0,
+      14,
+      1,
+      "GUIDER"
+    ],
+    [
+      11,
+      17,
+      0,
+      14,
+      2,
+      "SAMPLER"
+    ],
+    [
+      12,
+      9,
+      0,
+      14,
+      3,
+      "SIGMAS"
+    ],
+    [
+      13,
+      104,
+      1,
+      14,
+      4,
+      "LATENT"
+    ],
+    [
+      14,
+      14,
+      0,
+      10,
+      0,
+      "LATENT"
+    ],
+    [
+      15,
+      11,
+      0,
+      10,
+      1,
+      "VAE"
+    ],
+    [
+      16,
+      10,
+      0,
+      91,
+      0,
+      "IMAGE"
+    ],
+    [
+      17,
+      10,
+      0,
+      93,
+      0,
+      "IMAGE"
+    ],
+    [
+      18,
+      91,
+      0,
+      92,
+      0,
+      "VIDEO"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "title": "01    입력과 모델",
+      "bounding": [
+        -25,
+        -105,
+        530,
+        1400
+      ],
+      "color": "#397675",
+      "font_size": 26,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "02    동작",
+      "bounding": [
+        545,
+        -105,
+        570,
+        1400
+      ],
+      "color": "#397675",
+      "font_size": 26,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "03    샘플링",
+      "bounding": [
+        1155,
+        -105,
+        350,
+        1400
+      ],
+      "color": "#536798",
+      "font_size": 26,
+      "flags": {}
+    },
+    {
+      "id": 4,
+      "title": "04    디코딩",
+      "bounding": [
+        1545,
+        -105,
+        335,
+        1400
+      ],
+      "color": "#536798",
+      "font_size": 26,
+      "flags": {}
+    },
+    {
+      "id": 5,
+      "title": "05    저장",
+      "bounding": [
+        1925,
+        -105,
+        500,
+        1400
+      ],
+      "color": "#956640",
+      "font_size": 26,
+      "flags": {}
+    }
+  ],
+  "config": {},
+  "version": 0.4,
+  "extra": {
+    "ds": {
+      "scale": 0.46,
+      "offset": [
+        100,
+        175
+      ]
+    },
+    "frontendVersion": "1.49.6"
+  }
+}

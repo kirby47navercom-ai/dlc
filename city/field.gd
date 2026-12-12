@@ -7,11 +7,11 @@ enum Mode {FIELD, TALK, ASK, REPAIR, MACHINE, BOOK, CREDITS, BUSY, WORKSHOP}
 @export_group("동행과 주민")
 @export var owl_distance := Vector2(127, -191)
 @export_range(1.5, 5, 0.1, "suffix:s") var breath_time := 2.8
-@export_range(0, 0.015, 0.001) var breath_gain := 0.012
+@export_range(0, 0.015, 0.001) var breath_gain := 0.002
 @export_range(0.04, 0.2, 0.01, "suffix:s") var look_time := 0.08
 @export_range(0, 80, 1, "suffix:px") var look_margin := 38.0
 @export_range(0.08, 0.3, 0.01, "suffix:s") var speech_time := 0.12
-@export_range(0, 3, 0.1, "suffix:px") var speech_lift := 3.0
+@export_range(0, 3, 0.05, "suffix:px") var speech_lift := 2.65
 @onready var hero := $Detective
 @onready var record := $Record
 @onready var story := $Story
@@ -47,10 +47,13 @@ var _full := false
 @onready var _courier_offset: Vector2 = $Echo.offset
 
 
+const ResidentArt := preload("res://city/streets/residents/resident.gd")
+
+
 # 원화마다 신발을 기준으로 맞춘 크기가 달라 최초 배율을 따로 보존한다.
 class Resident:
     var speaker: String
-    var still: Sprite2D
+    var still: ResidentArt
     var gesture: Sprite2D
     var rest_size: Vector2
     var gesture_size: Vector2
@@ -59,7 +62,7 @@ class Resident:
     var line := ""
     var accent := 0.0
 
-    func _init(who: String, idle: Sprite2D, pose: Sprite2D = null) -> void:
+    func _init(who: String, idle: ResidentArt, pose: Sprite2D = null) -> void:
         speaker = who
         still = idle
         gesture = pose
@@ -72,6 +75,7 @@ class Resident:
         still.flip_h = direction > 0.0
         still.scale = rest_size * amount
         if gesture:
+            gesture.texture = still.texture
             gesture.visible = reply
             gesture.flip_h = still.flip_h
             gesture.scale = gesture_size * amount
@@ -86,7 +90,7 @@ func _bind_residents(npc: Node2D) -> void:
     _residents.clear()
     _residents.append(Resident.new(chapter.speaker, npc.get_node("Icon"), npc.get_node("Gesture")))
     if zone == 1:
-        for guest: Sprite2D in street.get_node("Square").get_children():
+        for guest: ResidentArt in street.get_node("Square").get_children():
             var who: String = story.get_child(String(guest.name).right(1).to_int()).speaker
             _residents.append(Resident.new(who, guest))
     owl.reset_flight()
@@ -103,6 +107,7 @@ func _residents_tick(delta: float, moving: bool) -> void:
             person.looks_right = false
             person.accent = 0.0
             person.line = ""
+            person.still.freeze_pose()
             person.pose(false, Vector2.ONE)
             continue
         var dx: float = hero.global_position.x - person.still.global_position.x
@@ -110,15 +115,21 @@ func _residents_tick(delta: float, moving: bool) -> void:
             person.looks_right = dx > 0.0
         person.direction = move_toward(person.direction, 1.0 if person.looks_right else -1.0, 2.0 * delta / look_time)
         var turn := 1.0 - person.direction * person.direction
-        # 각자 다른 박자로 호흡한다. 그림의 원점이 발바닥이어서 위치를 옮기지 않는다.
-        var lift := breath_gain * (0.5 - 0.5 * cos(clock * TAU / breath_time + i * 2.4))
         var speaking := speaker == person.speaker
         var line: String = hud.talk.get_node("Body").text if speaking else ""
+        person.still.play_resident(delta, speaking, line != person.line)
+        # 정지한 기본 그림에만 미세한 호흡과 첫 음절의 무게를 준다.
+        # 고개를 끄덕이는 원화에는 별도로 키를 늘리거나 줄이지 않는다.
+        var lift := 0.0
+        var resting := person.still.texture == person.still.poses.get_frame_texture(&"idle", 0)
+        if resting:
+            lift = breath_gain * (0.5 - 0.5 * cos(clock * TAU / breath_time + i * 2.4))
+        else:
+            person.accent = 0.0
         if line != person.line:
             person.line = line
-            person.accent = speech_time if speaking else 0.0
+            person.accent = speech_time if speaking and resting else 0.0
         if person.accent > 0.0:
-            # 자세를 바꿀 때 가볍게 낮췄다가 올라온다. 총 폭은 약 3px.
             person.accent = maxf(0.0, person.accent - delta)
             var t := 1.0 - person.accent / speech_time
             var height := absf(person.still.offset.y) * 2.0 * person.rest_size.y

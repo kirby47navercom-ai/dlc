@@ -5,6 +5,9 @@
 
 [ext_resource type="Material" path="res://art/cutout.tres" id="cut"]
 [ext_resource type="Material" path="res://art/field_ink.tres" id="field_ink"]
+[ext_resource type="Script" path="res://city/streets/residents/resident.gd" id="resident"]
+[ext_resource type="Texture2D" path="res://city/streets/residents/post_rest.tres" id="rest5"]
+[ext_resource type="SpriteFrames" path="res://city/streets/residents/post.tres" id="poses5"]
 [ext_resource type="Material" path="res://art/city/ink.tres" id="ink"]
 [ext_resource type="Texture2D" path="res://art/skyline.png" id="sky"]
 [ext_resource type="Script" path="res://scenes/sky.gd" id="sky_motion"]
@@ -18,8 +21,6 @@
 [ext_resource type="Texture2D" path="res://art/city/shrub.tres" id="shrub"]
 [ext_resource type="Script" path="res://city/spot.gd" id="spot"]
 [ext_resource type="Texture2D" path="res://art/shadow.tres" id="shadow"]
-[ext_resource type="Texture2D" path="res://art/city/person5.tres" id="person5"]
-[ext_resource type="Texture2D" path="res://art/city/gesture5.tres" id="gesture5"]
 [ext_resource type="Texture2D" path="res://art/shine.tres" id="shine"]
 [ext_resource type="Texture2D" path="res://art/city/safe.tres" id="safe"]
 [ext_resource type="Texture2D" path="res://art/slices/ledge.tres" id="ledge"]
@@ -208,17 +209,19 @@ scale = Vector2(0.59, 0.125)
 texture = ExtResource("shadow")
 
 [node name="Icon" type="Sprite2D" parent="Points/NPC" ]
-scale = Vector2(0.339468, 0.339468)
-offset = Vector2(0, -245)
+scale = Vector2(0.4098765, 0.4098765)
+offset = Vector2(0, -204)
 texture_filter = 4
-texture = ExtResource("person5")
+texture = ExtResource("rest5")
 material = ExtResource("field_ink")
+script = ExtResource("resident")
+poses = ExtResource("poses5")
 
 [node name="Gesture" type="Sprite2D" parent="Points/NPC" ]
-scale = Vector2(0.350951, 0.350951)
-offset = Vector2(0, -239)
+scale = Vector2(0.4098765, 0.4098765)
+offset = Vector2(0, -204)
 texture_filter = 4
-texture = ExtResource("gesture5")
+texture = ExtResource("rest5")
 material = ExtResource("field_ink")
 visible = false
 

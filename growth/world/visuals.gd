@@ -11,16 +11,21 @@ extends Node2D
 @export_range(60, 240) var dialogue_space := 148.0
 @export_range(0, 100) var crossing_space := 54.0
 ## 걷는 방향을 오른쪽으로 맞춘 원화의 중심 기준 좌표(px). X는 뒷발 끝, Y는 앞발 뒤꿈치.
-## 두 값의 차이가 한 걸음이다. 0번과 2번 프레임의 신발 접지 위치를 평균했다.
+## 지지발이 이동하는 거리에 맞춰 한 걸음의 길이를 정한다.
 @export var walker_foot_span: Dictionary[StringName, Vector2] = {
-    &"Courier": Vector2(-60, 74), &"Guest": Vector2(-64, 101),
-    &"Baker": Vector2(-57, 78), &"Maker": Vector2(-45, 77)
+    &"Courier": Vector2(-73, 79),
+    &"Guest": Vector2(-76, 90),
+    &"Baker": Vector2(-55, 97),
+    &"Maker": Vector2(-60, 88)
 }
 ## 한 걸음에서 두 발의 하중이 겹치는 구간의 비율.
 @export_range(0.01, 0.24, 0.01) var foot_transfer := 0.12
 ## 구역마다 행인의 배치는 달라져도 같은 사람의 키는 유지한다.
 @export var walker_scale: Dictionary[StringName, float] = {
-    &"Courier": 1.0, &"Guest": 1.0, &"Baker": 0.975, &"Maker": 1.018
+    &"Courier": 1.00018,
+    &"Guest": 0.98552,
+    &"Baker": 0.96834,
+    &"Maker": 1.00902
 }
 @export_group("우체국부터 의회 탑까지")
 @export var shadows := PackedColorArray([
@@ -135,9 +140,10 @@ func _walk_pose(person: Node2D, travelled: float, show_contacts: bool) -> void:
     var gait := person.get_node("Walker") as AnimatedSprite2D
     var span: Vector2 = walker_foot_span[gait.animation] * absf(gait.scale.x)
     var step := maxf(1.0, (span.y - span.x) * absf(person.scale.x))
-    # 양발 접지(0, 2)와 지지발 통과(1, 3)가 각각 해당 거리 구간의 중앙에 온다.
+    # 양발 접지 자세에서 시작해 반 주기 뒤 반대 발을 디딘다.
     var phase := fposmod(travelled / step, 2.0)
-    var cursor := fposmod(phase * 2.0 + 0.5, 4.0)
+    var count := gait.sprite_frames.get_frame_count(gait.animation)
+    var cursor := fposmod(phase * count * 0.5 + 0.5, count)
     gait.set_frame_and_progress(floori(cursor), fmod(cursor, 1.0))
     var contacts := person.get_node("Contacts") as Node2D
     contacts.visible = show_contacts

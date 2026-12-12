@@ -27,13 +27,17 @@ func flight(game, fps: int) -> void:
     var high := 0.0
     var low := 0.0
     var nod := 0.0
+    var spoken := {}
     for i in roundi(owl.hover_period * fps):
         world._process(dt)
         high = maxf(high, owl.position.y - start.y)
         low = minf(low, owl.position.y - start.y)
         nod = maxf(nod, owl.rotation_degrees)
+        if owl._motion == &"answer":
+            spoken[owl.texture] = true
     check(absf(high - 5) < 0.1 and absf(low + 5) < 0.1 and owl.position.distance_to(start) < 0.02, "hover cycle")
     check(nod > 1.0 and absf(owl.rotation) < 0.001, "one nod per line")
+    check(spoken.size() == owl.drawings.get_frame_count(&"answer") and spoken.size() > 3, "line motion %d Hz" % fps)
     for i in fps:
         hero.position.x += hero.walk_speed * dt
         world._process(dt)
@@ -42,15 +46,49 @@ func flight(game, fps: int) -> void:
     check(owl.rotation_degrees > 7.5 and owl.rotation_degrees <= 8.01, "bank limit")
     hero.facing = -1.0
     var flips := 0
+    var turns := {}
     for i in fps * 2:
         var old: bool = owl.flip_h
         world._process(dt)
+        if owl._motion == &"turn":
+            turns[owl.texture] = true
         if old != owl.flip_h:
             flips += 1
             check(owl.position.x > hero.position.x, "turned before crossing")
     check(flips == 1 and owl.scale == size and absf(owl.rotation) < 0.001, "turn and settle")
+    check(turns.size() == owl.drawings.get_frame_count(&"turn") and turns.size() > 3, "turn motion %d Hz" % fps)
+    check(owl._motion == &"flight", "resume flight")
     world.reset_position(2900)
     check(owl.rotation == 0.0 and owl.position.x == 2900 - world.owl_distance.x, "position reset")
+
+
+func feathers(game, fps: int) -> void:
+    var owl = game.world.owl
+    var hero = game.hero
+    var talk: Control = game.get_node("HUD/Screen/Talk")
+    var was_visible := talk.visible
+    talk.hide()
+    hero.facing = 1.0
+    game.world.reset_position(1000)
+    var start: Texture2D = owl.texture
+    var seen := {}
+    var changes := 0
+    for i in fps * 2:
+        game.world._process(1.0 / fps)
+        seen[owl.texture] = true
+    check(seen.size() == owl.drawings.get_frame_count(&"flight") and seen.size() > 20, "hover wing cells")
+    var last: Texture2D = owl.texture
+    for i in fps:
+        hero.position.x += hero.walk_speed / fps
+        game.world._process(1.0 / fps)
+        if owl.texture != last:
+            changes += 1
+            last = owl.texture
+    check(changes > owl.drawings.get_animation_speed(&"flight"), "faster pursuit at %d Hz" % fps)
+    var limits := Vector2(50, 4500)
+    owl.follow(0.2, hero, game.world.owl_distance, limits, false, talk)
+    check(owl.texture == start, "before expressive motion")
+    talk.visible = was_visible
 
 
 func residents(city) -> void:
@@ -104,6 +142,9 @@ func residents(city) -> void:
         city._process(1.0 / 60)
     check(city.owl.position.distance_to(city.hero.position + Vector2(-82, -85)) < 0.1, "sleep position")
     check(absf(city.owl.rotation - 0.38) < 0.0001, "sleep tilt")
+    var stopped: Texture2D = city.owl.texture
+    city._process(0.2)
+    check(stopped == city.owl.texture, "broken owl stays still")
     check(city.street.get_node("Square/Guest4").visible and city._residents.size() == 5, "station gathering")
     city._leave_square()
     check(city.zone == 0 and rifts.visible and rifts.modulate.a == 1.0, "rifts on departure")
@@ -119,6 +160,19 @@ func residents(city) -> void:
         check(rifts.visible and rifts.modulate.a == 1.0, "rifts after credits")
         check(city.owl.get_node("Gold").visible and city.owl.modulate == Color.WHITE, "awake")
         check(city.points.get_node("NPC/Icon").visible, "residents restored")
+    var lens: Sprite2D = city.owl.get_node("Gold")
+    var original: float = city.hero.facing
+    city.hero.facing = -1.0
+    city.owl.reset_flight()
+    var crossed := false
+    for i in 120:
+        var old: bool = city.owl.flip_h
+        city.owl.follow(1.0/60, city.hero, city.owl_distance, Vector2(40, 6320), true, city.hud.talk)
+        if old != city.owl.flip_h:
+            crossed = true
+            check(is_zero_approx(lens.modulate.a), "no light crossing the beak")
+    check(crossed and lens.position.x < 0 and lens.modulate.a == 1, "refocus the repaired lens")
+    city.hero.facing = original
     check(city.record.save_game(), "valid isolated motion fixture")
 
 
@@ -128,11 +182,13 @@ func run() -> void:
     root.add_child(game)
     for fps in [30, 60, 120]:
         flight(game, fps)
+        feathers(game, fps)
     game.book.stage = Stage.CENSORED
     game.growth.bind(game.book.growth, -1)
     game.world.apply_stage()
     game.world._process(1.0)
     check(not game.world.owl.visible and game.world.owl.rotation == 0, "v0.1 theft")
+    check(game.world.owl.texture == game.world.owl.drawings.get_frame_texture(&"flight", 0), "v0.1 stopped wing")
     game.book.growth.migrate_city(6, {}, 0, 80, 700)
     game._continue_city()
     residents(game.city)
@@ -143,7 +199,7 @@ func run() -> void:
         OS.delay_msec(2)
         await process_frame
     if not failed:
-        print("PASS owl at 30/60/120 Hz, loss, seven resident turns and poses, square and sleep")
+        print("PASS owl hover, pursuit, turn and reply at 30/60/120 Hz, loss, seven resident poses, square and sleep")
     quit(1 if failed else 0)
 
 

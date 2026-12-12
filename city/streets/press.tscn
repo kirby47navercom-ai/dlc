@@ -5,6 +5,9 @@
 
 [ext_resource type="Material" path="res://art/cutout.tres" id="cut"]
 [ext_resource type="Material" path="res://art/field_ink.tres" id="field_ink"]
+[ext_resource type="Script" path="res://city/streets/residents/resident.gd" id="resident"]
+[ext_resource type="Texture2D" path="res://city/streets/residents/press_rest.tres" id="rest4"]
+[ext_resource type="SpriteFrames" path="res://city/streets/residents/press.tres" id="poses4"]
 [ext_resource type="Material" path="res://art/city/ink.tres" id="ink"]
 [ext_resource type="Texture2D" path="res://art/city/view4.png" id="sky"]
 [ext_resource type="Script" path="res://scenes/sky.gd" id="sky_motion"]
@@ -22,8 +25,6 @@
 [ext_resource type="Texture2D" path="res://art/shadow.tres" id="shadow"]
 [ext_resource type="Texture2D" path="res://art/city/sign.tres" id="sign"]
 [ext_resource type="Texture2D" path="res://art/shine.tres" id="shine"]
-[ext_resource type="Texture2D" path="res://art/city/person4.tres" id="person4"]
-[ext_resource type="Texture2D" path="res://art/city/gesture4.tres" id="gesture4"]
 [ext_resource type="Texture2D" path="res://art/city/type.tres" id="type"]
 [ext_resource type="Texture2D" path="res://art/slices/ledge.tres" id="ledge"]
 [ext_resource type="Texture2D" path="res://art/city/paper.tres" id="paper"]
@@ -317,17 +318,19 @@ scale = Vector2(0.59, 0.125)
 texture = ExtResource("shadow")
 
 [node name="Icon" type="Sprite2D" parent="Points/NPC" ]
-scale = Vector2(0.333333, 0.333333)
-offset = Vector2(0, -245)
+scale = Vector2(0.4024691, 0.4024691)
+offset = Vector2(0, -204)
 texture_filter = 4
-texture = ExtResource("person4")
+texture = ExtResource("rest4")
 material = ExtResource("field_ink")
+script = ExtResource("resident")
+poses = ExtResource("poses4")
 
 [node name="Gesture" type="Sprite2D" parent="Points/NPC" ]
-scale = Vector2(0.336777, 0.336777)
-offset = Vector2(0, -239)
+scale = Vector2(0.4024691, 0.4024691)
+offset = Vector2(0, -204)
 texture_filter = 4
-texture = ExtResource("gesture4")
+texture = ExtResource("rest4")
 material = ExtResource("field_ink")
 visible = false
 

@@ -2,12 +2,19 @@
 
 [ext_resource type="Script" path="res://actors/companion.gd" id="motion"]
 [ext_resource type="Material" path="res://art/field_ink.tres" id="ink"]
-[ext_resource type="Texture2D" path="res://art/slices/owl.tres" id="owl"]
+[ext_resource type="Texture2D" path="res://art/sd/owl/flight.png" id="owl"]
+[ext_resource type="SpriteFrames" path="res://art/sd/owl/flight_book.tres" id="drawings"]
+
+[sub_resource type="AtlasTexture" id="preview"]
+atlas = ExtResource("owl")
+region = Rect2(0, 0, 448, 448)
+filter_clip = true
 
 [node name="Owl" type="Sprite2D"]
 script = ExtResource("motion")
+drawings = ExtResource("drawings")
 scale = Vector2(0.297, 0.297)
 texture_filter = 4
-texture = ExtResource("owl")
+texture = SubResource("preview")
 material = ExtResource("ink")
 z_index = 5

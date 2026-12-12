@@ -4,6 +4,17 @@
 
 [ext_resource type="Material" path="res://art/cutout.tres" id="cut"]
 [ext_resource type="Material" path="res://art/field_ink.tres" id="field_ink"]
+[ext_resource type="Script" path="res://city/streets/residents/resident.gd" id="resident"]
+[ext_resource type="Texture2D" path="res://city/streets/residents/station_rest.tres" id="rest1"]
+[ext_resource type="SpriteFrames" path="res://city/streets/residents/station.tres" id="poses1"]
+[ext_resource type="Texture2D" path="res://city/streets/residents/foundry_rest.tres" id="rest2"]
+[ext_resource type="SpriteFrames" path="res://city/streets/residents/foundry.tres" id="poses2"]
+[ext_resource type="Texture2D" path="res://city/streets/residents/garden_rest.tres" id="rest3"]
+[ext_resource type="SpriteFrames" path="res://city/streets/residents/garden.tres" id="poses3"]
+[ext_resource type="Texture2D" path="res://city/streets/residents/press_rest.tres" id="rest4"]
+[ext_resource type="SpriteFrames" path="res://city/streets/residents/press.tres" id="poses4"]
+[ext_resource type="Texture2D" path="res://city/streets/residents/post_rest.tres" id="rest5"]
+[ext_resource type="SpriteFrames" path="res://city/streets/residents/post.tres" id="poses5"]
 [ext_resource type="Material" path="res://art/city/ink.tres" id="ink"]
 [ext_resource type="Texture2D" path="res://art/city/view1.png" id="sky"]
 [ext_resource type="Script" path="res://scenes/sky.gd" id="sky_motion"]
@@ -20,8 +31,6 @@
 [ext_resource type="Texture2D" path="res://art/shadow.tres" id="shadow"]
 [ext_resource type="Texture2D" path="res://art/city/sign.tres" id="sign"]
 [ext_resource type="Texture2D" path="res://art/shine.tres" id="shine"]
-[ext_resource type="Texture2D" path="res://art/city/person1.tres" id="person1"]
-[ext_resource type="Texture2D" path="res://art/city/gesture1.tres" id="gesture1"]
 [ext_resource type="Texture2D" path="res://art/city/watch.tres" id="watch"]
 [ext_resource type="Texture2D" path="res://art/city/dust.tres" id="dust"]
 [ext_resource type="Texture2D" path="res://art/slices/ledge.tres" id="ledge"]
@@ -34,10 +43,6 @@
 [ext_resource type="Texture2D" path="res://art/city/diary.tres" id="diary"]
 [ext_resource type="Texture2D" path="res://art/city/safe.tres" id="safe"]
 [ext_resource type="Texture2D" path="res://art/slices/stamp.tres" id="stamp"]
-[ext_resource type="Texture2D" path="res://art/city/gesture2.tres" id="gesture2"]
-[ext_resource type="Texture2D" path="res://art/city/gesture3.tres" id="gesture3"]
-[ext_resource type="Texture2D" path="res://art/city/gesture4.tres" id="gesture4"]
-[ext_resource type="Texture2D" path="res://art/city/gesture5.tres" id="gesture5"]
 
 [ext_resource type="Shader" path="res://art/cutout.gdshader" id="cutout"]
 
@@ -257,17 +262,19 @@ scale = Vector2(0.59, 0.125)
 texture = ExtResource("shadow")
 
 [node name="Icon" type="Sprite2D" parent="Points/NPC" ]
-scale = Vector2(0.361055, 0.361055)
-offset = Vector2(0, -246)
+scale = Vector2(0.4362745, 0.4362745)
+offset = Vector2(0, -204)
 texture_filter = 4
-texture = ExtResource("person1")
+texture = ExtResource("rest1")
 material = ExtResource("field_ink")
+script = ExtResource("resident")
+poses = ExtResource("poses1")
 
 [node name="Gesture" type="Sprite2D" parent="Points/NPC" ]
-scale = Vector2(0.366255, 0.366255)
-offset = Vector2(0, -247)
+scale = Vector2(0.4362745, 0.4362745)
+offset = Vector2(0, -204)
 texture_filter = 4
-texture = ExtResource("gesture1")
+texture = ExtResource("rest1")
 material = ExtResource("field_ink")
 visible = false
 
@@ -695,32 +702,44 @@ visible = false
 
 [node name="Guest2" type="Sprite2D" parent="Square" ]
 position = Vector2(-109, 0)
-scale = Vector2(0.363257, 0.363257)
-offset = Vector2(0, -247)
+scale = Vector2(0.4306931, 0.4306931)
+offset = Vector2(0, -204)
 texture_filter = 4
-texture = ExtResource("gesture2")
+texture = ExtResource("rest2")
 material = ExtResource("field_ink")
+script = ExtResource("resident")
+poses = ExtResource("poses2")
+idle_delay = 0.4
 
 [node name="Guest3" type="Sprite2D" parent="Square" ]
 position = Vector2(239, 0)
-scale = Vector2(0.356994, 0.356994)
-offset = Vector2(0, -248)
+scale = Vector2(0.4253731, 0.4253731)
+offset = Vector2(0, -204)
 texture_filter = 4
-texture = ExtResource("gesture3")
+texture = ExtResource("rest3")
 material = ExtResource("field_ink")
+script = ExtResource("resident")
+poses = ExtResource("poses3")
+idle_delay = 0.8
 
 [node name="Guest4" type="Sprite2D" parent="Square" ]
 position = Vector2(410, 0)
-scale = Vector2(0.336777, 0.336777)
-offset = Vector2(0, -239)
+scale = Vector2(0.4024691, 0.4024691)
+offset = Vector2(0, -204)
 texture_filter = 4
-texture = ExtResource("gesture4")
+texture = ExtResource("rest4")
 material = ExtResource("field_ink")
+script = ExtResource("resident")
+poses = ExtResource("poses4")
+idle_delay = 1.2
 
 [node name="Guest5" type="Sprite2D" parent="Square" ]
 position = Vector2(582, 0)
-scale = Vector2(0.350951, 0.350951)
-offset = Vector2(0, -239)
+scale = Vector2(0.4098765, 0.4098765)
+offset = Vector2(0, -204)
 texture_filter = 4
-texture = ExtResource("gesture5")
+texture = ExtResource("rest5")
 material = ExtResource("field_ink")
+script = ExtResource("resident")
+poses = ExtResource("poses5")
+idle_delay = 1.6

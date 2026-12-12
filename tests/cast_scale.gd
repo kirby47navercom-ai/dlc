@@ -27,6 +27,8 @@ const HEAD_SPANS := {
 }
 var failures := 0
 var bounds := {}
+var current_sheet: Texture2D
+var sheet_pixels: Image
 
 
 func _initialize() -> void:
@@ -42,7 +44,10 @@ func check(ok: bool, note: String) -> void:
 func ink(texture: AtlasTexture) -> Vector3:
     if bounds.has(texture):
         return bounds[texture]
-    var image := texture.atlas.get_image().get_region(texture.region)
+    if current_sheet != texture.atlas:
+        current_sheet = texture.atlas
+        sheet_pixels = current_sheet.get_image()
+    var image := sheet_pixels.get_region(texture.region)
     image.convert(Image.FORMAT_RGBA8)
     var data := image.get_data()
     var w := image.get_width()
@@ -56,7 +61,9 @@ func ink(texture: AtlasTexture) -> Vector3:
     # Average the outside edges of both shoes, ignoring the cuffs.
     var low := w
     var high := 0
-    for p in range((last - 28)*w,(last+1)*w):
+    # 448px 주민 셀에서는 배달 가방이 뒤꿈치까지 내려온다.
+    var sole_rows := 13 if texture.region.size.y == 448 else 28
+    for p in range((last - sole_rows)*w,(last+1)*w):
         if data[4*p+3] >= 120:
             low = mini(low,p%w)
             high = maxi(high,p%w)

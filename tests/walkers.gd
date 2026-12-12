@@ -1,12 +1,20 @@
 extends SceneTree
 ## Run with --headless --script res://tests/walkers.gd. With a renderer, append
-## -- --sheet=<absolute PNG path> to see all walk frames beside the idle detective.
+## -- --sheet=<absolute PNG path> to see six poses per walker beside the idle detective.
 const VISUALS := preload("res://growth/world/Visuals.tscn")
 const HERO := preload("res://actors/detective.tscn")
 const FLOOR := 772.0
 const MIN_ALPHA := 87 # Ignore nearly transparent edge pixels below 34% opacity.
 
+const FRAMES := 24
+const INK := preload("res://art/field_ink.tres")
+# Median stature of the existing four townspeople. The boots stay on the
+# ground while the head rises and falls naturally over each pair of steps.
+const STATURE := {&"Courier": 167.45, &"Guest": 170.20, &"Baker": 162.12, &"Maker": 174.48}
+
 var errors := 0
+var cached_atlas: Texture2D
+var pixels: Image
 
 
 class Street:
@@ -28,9 +36,12 @@ func check(state: bool, reason: String) -> void:
         printerr("FAIL ", reason)
 
 
-func measure(clip: AnimatedSprite2D, index: int) -> Vector3:
+func measure(clip: AnimatedSprite2D, index: int, span := Vector2.ZERO) -> Vector3:
     var texture := clip.sprite_frames.get_frame_texture(clip.animation, index) as AtlasTexture
-    var image := texture.atlas.get_image().get_region(texture.region)
+    if cached_atlas != texture.atlas:
+        cached_atlas = texture.atlas
+        pixels = cached_atlas.get_image()
+    var image := pixels.get_region(texture.region)
     image.convert(Image.FORMAT_RGBA8)
     var width := image.get_width()
     var data := image.get_data()
@@ -51,6 +62,17 @@ func measure(clip: AnimatedSprite2D, index: int) -> Vector3:
     if clip.centered:
         origin -= texture.get_size() * .5
     var scale_px := clip.global_scale.abs()
+    if span != Vector2.ZERO:
+        check(first >= 4 and last < image.get_height() - 4, "vertical atlas gutter " + clip.animation)
+        var progress := float(index % (FRAMES / 2)) / (FRAMES / 2)
+        var support := lerpf(span.y, span.x, progress)
+        if clip.animation in [&"Baker", &"Maker"]:
+            support *= -1.0
+        var distance := INF
+        for p in range((last - 8) * width, (last + 1) * width):
+            if data[4 * p + 3] >= MIN_ALPHA:
+                distance = minf(distance, absf(p % width + origin.x - support))
+        check(distance * scale_px.x < 6.0, "%s support shoe %d" % [clip.animation, index])
     return Vector3((last + 1 - first) * scale_px.y,
             clip.position.y + (origin.y + last + 1) * scale_px.y,
             (head / maxi(count, 1) + origin.x) * scale_px.x)
@@ -63,8 +85,8 @@ func pose(clip: AnimatedSprite2D, index: int, x: int, y: int, world: Node = null
         person.position = Vector2(x, y)
         person.show()
         var span: Vector2 = world.walker_foot_span[clip.animation]
-        var half_step := (span.y - span.x) * clip.global_scale.x * .5
-        world._walk_pose(person, half_step * index, true)
+        var stride := (span.y - span.x) * clip.global_scale.x * 2.0
+        world._walk_pose(person, stride * index / FRAMES, true)
         check(person.get_node("Walker").frame == index, "rendered stance " + clip.animation)
     else:
         var copy := clip.duplicate() as AnimatedSprite2D
@@ -96,17 +118,16 @@ func check_step(world: Node, person: Node2D) -> void:
     for side in 2:
         var shadow: Sprite2D = person.get_node("Contacts").get_child(side)
         var contact_x := 0.0
-        for sample in 9:
-            var distance := step * (side + sample / 8.0)
+        for sample in range(FRAMES / 2 + 1):
+            var distance := step * (side + 2.0 * sample / FRAMES)
             person.position.x = original.x + direction * distance
             world._walk_pose(person, distance, true)
             if sample == 0:
                 contact_x = shadow.global_position.x
             check(absf(shadow.global_position.x - contact_x) < 0.002, "sliding contact " + gait.animation)
             check(is_equal_approx(shadow.modulate.a, 1.0), "support shadow " + gait.animation)
-            if sample % 4 == 0:
-                var expected := (2 * side + sample / 4) % 4
-                check(gait.frame == expected, "contact/passing order " + gait.animation)
+            var expected := (side * (FRAMES / 2) + sample) % FRAMES
+            check(gait.frame == expected, "contact/passing order " + gait.animation)
     person.position = original
 
 
@@ -173,23 +194,39 @@ func run() -> void:
         var person := group.get_child(i) as Node2D
         var gait := person.get_node("Walker") as AnimatedSprite2D
         gait.animation = world.CAST[i]
-        var sample := PackedStringArray()
-        check(gait.sprite_frames.get_frame_count(gait.animation) == 4, str(gait.animation))
-        var heights := []
-        var horizontal := []
-        for frame in gait.sprite_frames.get_frame_count(gait.animation):
-            var frame_data := measure(gait, frame)
+        var frames := gait.sprite_frames
+        check(gait.material == INK, "shared outline " + gait.animation)
+        check(frames.get_frame_count(gait.animation) == FRAMES, str(gait.animation))
+        check(frames.get_animation_loop(gait.animation), "nonlooping " + gait.animation)
+        var span: Vector2 = world.walker_foot_span[gait.animation]
+        var heights: Array[float] = []
+        var horizontal: Array[float] = []
+        var cells := {}
+        for frame in frames.get_frame_count(gait.animation):
+            var atlas := frames.get_frame_texture(gait.animation, frame) as AtlasTexture
+            check(atlas.filter_clip and not cells.has(atlas.region), "duplicate or unclipped frame " + gait.animation)
+            cells[atlas.region] = true
+            var frame_data := measure(gait, frame, span)
             var gap := frame_data.y + person.global_position.y - FLOOR
-            sample.append("%.2f/%.2f/%.2f" % [frame_data.x, gap, frame_data.z])
-            check(absf(frame_data.x - reference) < 8, "%s height %d" % [gait.animation, frame])
             check(absf(gap) < .5, "%s floor %d" % [gait.animation, frame])
             heights.append(frame_data.x)
             horizontal.append(frame_data.z)
-            if not sheet.is_empty():
-                pose(gait, frame, 480 + 284 * frame, y + roundi(person.global_position.y - FLOOR), world)
-        check(heights.max() - heights.min() <= 2, "%s height drift" % gait.animation)
-        check(horizontal.max() - horizontal.min() <= 1, "%s head drift" % gait.animation)
-        print(gait.animation, " height/feet/head X ", sample)
+            if not sheet.is_empty() and frame % 4 == 0:
+                pose(gait, frame, 366 + 220 * (frame / 4), y + roundi(person.global_position.y - FLOOR), world)
+        for frame in heights.size():
+            check(absf(heights[frame] - heights[frame - 1]) < 3.6, "%s vertical jump %d" % [gait.animation, frame])
+            check(absf(horizontal[frame] - horizontal[frame - 1]) < .75, "%s sideways jump %d" % [gait.animation, frame])
+        check(horizontal.max() - horizontal.min() < 1.25, "%s head drift" % gait.animation)
+        var bob := float(heights.max() - heights.min())
+        check(bob > 2.0 and bob < 12.5, "%s walk bounce" % gait.animation)
+        heights.sort()
+        var middle := heights.size() / 2
+        var typical := (heights[middle - 1] + heights[middle]) * .5
+        check(absf(typical - reference) < 8, "%s height vs detective" % gait.animation)
+        check(absf(typical - STATURE[gait.animation]) < 1.0, "%s stature" % gait.animation)
+        print("%s median %.2fpx, bounce %.2fpx" % [gait.animation, typical, bob])
+    cached_atlas = null
+    pixels = null
     var by_actor := {}
     for district in 7:
         world._dress_walkers(district)
@@ -210,5 +247,5 @@ func run() -> void:
     hero.free()
     world.free()
     if not errors:
-        print("PASS 16 walk frames, seven districts, facing, planted steps, stops and 30/60/144 fps")
+        print("PASS 96 walk frames, seven districts, facing, planted steps, stops and 30/60/144 fps")
     quit(1 if errors else 0)

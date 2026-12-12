@@ -1,5 +1,10 @@
 extends Sprite2D
-## 위치와 기울기만 바꾼다. 연계 오라와 작업대 안내는 이 노드의 실제 좌표를 따른다.
+## 연계 오라와 작업대의 기준점은 고정한다. 표정과 날갯짓은 Sprite2D의 원화만 바꾼다.
+@export_group("태엽 날개")
+@export var drawings: SpriteFrames
+@export_range(1.0, 1.5, 0.05) var pursuit_rate := 1.45
+## 날개가 아래까지 내려간 두 구간은 펼칠 때까지 이어서 재생한다.
+@export var downstrokes: Array[Vector2i] = [Vector2i(9, 15), Vector2i(22, 27)]
 @export_group("추종")
 @export_range(0.06, 0.36, 0.01, "suffix:s") var follow_delay := 0.18
 @export_range(0, 12, 0.5, "suffix:°") var bank_degrees := 8.0
@@ -12,6 +17,10 @@ extends Sprite2D
 @export_range(0.1, 0.5, 0.01, "suffix:s") var nod_time := 0.24
 @export_range(0, 7, 0.5, "suffix:°") var nod_degrees := 4.0
 
+var _answer_pending := false
+var _motion := &"flight"
+var _cell := 0
+var _elapsed := 0.0
 var _center := Vector2.ZERO
 var _velocity := Vector2.ZERO
 var _phase := 0.0
@@ -20,16 +29,77 @@ var _line := ""
 @onready var _lens := get_node_or_null("Gold") as Sprite2D
 
 
+func _ready() -> void:
+    _start(&"flight")
+
+
+func _start(action: StringName) -> void:
+    _motion = action
+    _cell = 0
+    _elapsed = 0.0
+    _present()
+
+
+func _present() -> void:
+    texture = drawings.get_frame_texture(_motion, _cell)
+    if not _lens:
+        return
+    # 정면을 지나거나 눈을 감는 동안 광점이 눈 밖으로 튀지 않게 한다.
+    if _motion in [&"turn", &"answer"]:
+        var end := drawings.get_frame_count(_motion) - 1
+        _lens.modulate.a = 1.0 - smoothstep(0.0, end * 0.2, mini(_cell, end - _cell))
+    else:
+        _lens.modulate.a = 0.0 if _motion == &"rest" else 1.0
+
+
+func _face(left: bool) -> void:
+    flip_h = left
+    if _lens:
+        _lens.position.x = -absf(_lens.position.x) if left else absf(_lens.position.x)
+
+
+func _wings_down() -> bool:
+    if _motion == &"flight":
+        for segment in downstrokes:
+            if _cell >= segment.x and _cell <= segment.y:
+                return true
+    return false
+
+
+func _advance(delta: float, speed: float, left: bool) -> void:
+    if _motion != &"turn" and not _wings_down():
+        if left != flip_h:
+            _start(&"turn")
+        elif _answer_pending and _motion == &"flight":
+            _answer_pending = false
+            _start(&"answer")
+    if left != flip_h or _answer_pending:
+        speed = 1.0
+    var rate := lerpf(1.0, pursuit_rate, speed) if _motion == &"flight" else 1.0
+    _elapsed += delta * drawings.get_animation_speed(_motion) * rate
+    while _elapsed >= drawings.get_frame_duration(_motion, _cell):
+        _elapsed -= drawings.get_frame_duration(_motion, _cell)
+        _cell += 1
+        if _motion == &"turn" and _cell == drawings.get_frame_count(&"turn") / 2:
+            _face(left)
+        if _cell == drawings.get_frame_count(_motion):
+            _cell = 0
+            if not drawings.get_animation_loop(_motion):
+                _start(&"flight")
+                return
+        _present()
+
+
 func reset_flight() -> void:
+    _start(&"flight")
     _center = position
     _velocity = Vector2.ZERO
     _phase = 0.0
     _nod = 0.0
     _line = ""
+    _answer_pending = false
     rotation = 0.0
-    flip_h = false
-    if _lens:
-        _lens.position.x = absf(_lens.position.x)
+    _face(false)
 
 
 # 임계 감쇠 스프링의 해. 매 프레임 목표가 바뀌어도 이전 속도를 그대로 이어간다.
@@ -58,6 +128,7 @@ func follow(delta: float, hero, distance: Vector2, limits: Vector2, expressive: 
         return
     _pursue(target, delta)
     var bank := 0.38
+    var left := flip_h
     position = _center
     if not sleeping:
         _phase = fmod(_phase + delta * TAU / hover_period, TAU)
@@ -65,9 +136,7 @@ func follow(delta: float, hero, distance: Vector2, limits: Vector2, expressive: 
         # 방향키가 아니라 탐정이 실제로 반대편에 왔을 때 돌아본다.
         var dx: float = hero.position.x - position.x
         if absf(dx) > turn_margin:
-            flip_h = dx < 0.0
-            if _lens:
-                _lens.position.x = -absf(_lens.position.x) if flip_h else absf(_lens.position.x)
+            left = dx < 0.0
         # 방향을 바꾸는 도중에도 탐정의 얼굴을 가로지르지 않게 한다.
         var passing := 1.0 - smoothstep(turn_margin, maxf(distance.x, turn_margin + 1), absf(dx))
         position.y = lerpf(position.y, minf(position.y, hero.position.y - overhead), passing)
@@ -77,6 +146,14 @@ func follow(delta: float, hero, distance: Vector2, limits: Vector2, expressive: 
     if text != _line:
         _line = text
         _nod = nod_time if speaking else 0.0
+        _answer_pending = speaking
+    if sleeping or not expressive:
+        _face(left)
+        _start(&"rest" if sleeping and expressive else &"flight")
+    else:
+        if _motion == &"rest":
+            _start(&"flight")
+        _advance(delta, clampf(_velocity.length() / hero.walk_speed, 0.0, 1.0), left)
     if _nod > 0.0:
         _nod = maxf(0.0, _nod - delta)
         var tilt := deg_to_rad(nod_degrees) * sin(PI * _nod / nod_time)

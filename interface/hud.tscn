@@ -13,6 +13,31 @@
 [ext_resource type="Texture2D" path="res://art/slices/print.tres" id="print"]
 [ext_resource type="Texture2D" path="res://art/slices/desk.tres" id="desk"]
 
+[ext_resource type="Shader" path="res://growth/ui/graphite.gdshader" id="gray"]
+
+[sub_resource type="SystemFont" id="bold"]
+font_names = PackedStringArray("Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans CJK KR")
+font_weight = 900
+subpixel_positioning = 0
+
+[sub_resource type="ShaderMaterial" id="gray"]
+shader = ExtResource("gray")
+
+[sub_resource type="Shader" id="lens_shader"]
+code = "shader_type canvas_item;\nrender_mode unshaded;\nuniform vec4 region = vec4(0.0, 0.0, 1.0, 1.0);\nuniform vec2 center = vec2(0.52, 0.53);\nuniform float radius = 0.29;\nuniform float zoom = 1.65;\nuniform bool brass = true;\n\nvoid fragment() {\n    vec2 p = (UV - region.xy) / region.zw;\n    vec2 delta = p - center;\n    float r = length(delta);\n    float rim = 1.0 - smoothstep(0.008, 0.016, abs(r - radius));\n    float glass = 1.0 - smoothstep(radius - 0.012, radius, r);\n    vec2 sample_point = mix(p, center + delta / zoom, glass);\n    vec4 sample_color = texture(TEXTURE, region.xy + region.zw * sample_point);\n    vec3 tint = brass ? vec3(0.98, 0.77, 0.40) : vec3(0.88);\n    vec3 photo = brass ? sample_color.rgb : vec3(dot(sample_color.rgb, vec3(0.24, 0.64, 0.12)));\n    float gleam = 0.16 * glass * exp(-230.0 * pow(abs(delta.x + delta.y + 0.23), 2.0));\n    COLOR = vec4(mix(photo + gleam, tint, rim), max(rim, smoothstep(0.33, 0.57, sample_color.a)));\n}"
+
+[sub_resource type="ShaderMaterial" id="glass"]
+resource_local_to_scene = true
+shader = SubResource("lens_shader")
+
+[sub_resource type="StyleBoxFlat" id="draft"]
+bg_color = Color(0.042, 0.042, 0.042, 0.98)
+border_color = Color(0.79, 0.79, 0.79, 1)
+border_width_left = 2
+border_width_right = 2
+border_width_top = 2
+border_width_bottom = 2
+
 [sub_resource type="StyleBoxFlat" id="box"]
 bg_color = Color(0.03, 0.12, 0.15, 0.963)
 border_color = Color(0.87, 0.69, 0.38, 1)
@@ -91,6 +116,10 @@ shadow_offset = Vector2(0, 5)
 [node name="HUD" type="CanvasLayer" ]
 layer = 6
 script = ExtResource("script")
+draft = SubResource("draft")
+graphite = SubResource("gray")
+lens = SubResource("glass")
+terms = PackedStringArray("8kg", "8 kg", "중앙 의회 지구", "붉은 검열인", "쇠판", "본드", "칼로", "부츠", "사번", "턱끈", "혼자", "안으로", "검열 자국")
 
 [node name="Screen" type="Control" parent="." ]
 offset_left = 0.0
@@ -198,14 +227,18 @@ horizontal_alignment = 0
 vertical_alignment = 1
 
 
-[node name="Body" type="Label" parent="Screen/Talk" ]
+[node name="Body" type="RichTextLabel" parent="Screen/Talk" ]
 offset_left = 325.0
 offset_top = 54.0
 offset_right = 1175.0
 offset_bottom = 146.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.976, 0.9, 1)
-theme_override_font_sizes/font_size = 29
+theme_override_colors/default_color = Color(1, 0.976, 0.9, 1)
+bbcode_enabled = true
+scroll_active = false
+theme_override_fonts/bold_font = SubResource("bold")
+theme_override_font_sizes/normal_font_size = 29
+theme_override_font_sizes/bold_font_size = 29
 text = "배달부는 사라졌는데, 모자는 아직도 근무 중이네?"
 horizontal_alignment = 0
 vertical_alignment = 1
@@ -296,14 +329,18 @@ horizontal_alignment = 0
 vertical_alignment = 1
 
 
-[node name="Body" type="Label" parent="Screen/Card" ]
+[node name="Body" type="RichTextLabel" parent="Screen/Card" ]
 offset_left = 288.0
 offset_top = 167.0
 offset_right = 912.0
 offset_bottom = 296.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.805, 0.876, 0.868, 1)
-theme_override_font_sizes/font_size = 25
+theme_override_colors/default_color = Color(0.805, 0.876, 0.868, 1)
+bbcode_enabled = true
+scroll_active = false
+theme_override_fonts/bold_font = SubResource("bold")
+theme_override_font_sizes/normal_font_size = 25
+theme_override_font_sizes/bold_font_size = 25
 text = "단서 기록"
 horizontal_alignment = 0
 vertical_alignment = 1
@@ -323,6 +360,7 @@ vertical_alignment = 1
 
 
 [node name="Ring" type="Control" parent="Screen" ]
+pivot_offset = Vector2(220, 174)
 offset_left = 580.0
 offset_top = 50.0
 offset_right = 1020.0

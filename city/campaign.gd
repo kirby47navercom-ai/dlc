@@ -4,9 +4,6 @@ const BENCH := preload("res://art/slices/desk.tres")
 const ORDER := [[], ["board","rail"], ["scale"], ["prism0","prism1","prism2","Vault"],
         ["type0","type1","type2"], ["switch0","switch1","switch2","switch3","Archive"],
         ["lens0","lens1","lens2","reverse"]]
-@export_group("검수 작업대")
-@export var unlocks := PackedStringArray(["", "전차 노선도와 심문", "증기 대시와 열감 렌즈",
-        "3초 잔상과 단서 조합", "와이어 훅과 거짓말 탐지", "검열 역전과 승강기", "태엽 부엉이 수리"])
 @export_multiline var complete_lines := "부엉이|구석구석 다 털었네? 내 황금 렌즈 눈부시지?\n탐정|하나도 안 놓치는 게 탐정이거든. 이제 진짜 완벽하네."
 var _after: Callable
 var _choice := 0
@@ -19,16 +16,29 @@ func _ready() -> void:
     $Machines.finished.connect(_finish_machine)
     $Machines.sound.connect(music.cue)
     record.save_path = save_path
-    record.restore()
+    if initial_growth:
+        record.growth = initial_growth
+    if not record.restore() and FileAccess.file_exists(save_path):
+        var backup := save_path + ".invalid-" + str(Time.get_unix_time_from_system())
+        if DirAccess.copy_absolute(save_path,backup) != OK:
+            record.save_path = save_path + ".recovered"
+    state = record.growth
+    hero.stepped.connect(_foot.bind("Step"))
+    hero.jumped.connect(_foot.bind("Jump"))
     if record.has("6:won") and not record.has("square"):
         travel(6)
     else:
         travel(record.zone)
+        if record.level == 7 and state.runs.get("epilogue_pending",false):
+            _say(story.repair, _roll)
 
 
 func travel(index: int, via_lift := false) -> void:
     if index < 0 or index > mini(record.level, 6):
         hud.hint("이쪽 노선은 아직 닫혀 있어.   " + goal(), 4.2)
+        return
+    if index == 6 and not state.has("SYS_REVERT"):
+        _field(_need("SYS_REVERT"))
         return
     _mode(Mode.BUSY)
     if street:
@@ -57,9 +67,11 @@ func travel(index: int, via_lift := false) -> void:
     owl.position = hero.position + Vector2(-126, -182)
     points.get_node("a").caption = chapter.clue_names[0]
     points.get_node("b").caption = chapter.clue_names[1]
-    music.visit(index, record.level >= 5)
-    _visuals()
-    _shine_in(Color(1,0.96,0.81,0.73))
+    growth.bind(state,zone)
+    hero.arrive()
+    apply_growth()
+    if not (state.has("ACH_TRAIN") and state.settings.skip):
+        _shine_in(Color(1,0.96,0.81,0.73))
     if record.has("6:won") and not record.has("square"):
         if index == 6:
             _ending()
@@ -74,7 +86,7 @@ func travel(index: int, via_lift := false) -> void:
 
 
 func _input(event: InputEvent) -> void:
-    if mode == Mode.BUSY or event.is_echo() or not event.is_pressed():
+    if mode == Mode.BUSY or event.is_echo() or growth.handle(event) or not event.is_pressed():
         return
     var click: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT
     if not event is InputEventKey and not (mode == Mode.TALK and click):
@@ -108,7 +120,9 @@ func _input(event: InputEvent) -> void:
         Mode.BOOK:
             $Book.handle_key(event)
         Mode.REPAIR:
-            if key == KEY_ESCAPE:
+            if key == KEY_C:
+                growth.open()
+            elif key == KEY_ESCAPE:
                 _field()
             elif ok:
                 _repair()
@@ -118,26 +132,27 @@ func _input(event: InputEvent) -> void:
             if ok or key == KEY_ESCAPE:
                 _finish_roll()
         Mode.FIELD:
-            if key == KEY_TAB or (key == KEY_M and record.level >= 2):
+            if key == KEY_TAB or (key == KEY_M and state.has("UI_MAP")):
                 _mode(Mode.BOOK)
                 $Book.open(key == KEY_M, story, record, goal())
             elif ok:
                 _interact()
-            elif key == KEY_Q and record.level >= 3:
+            elif key == KEY_Q and state.has("SYS_THERM"):
                 thermal = not thermal
+                thermal_remaining = 8.0
                 echo_left = 0
                 $Echo.hide()
                 _visuals()
                 music.cue(&"reveal")
                 hud.hint("열감 투시    ·    열이 남은 물건을 찾아 봐." if thermal else "열감 렌즈를 내렸어.")
-            elif key == KEY_R and record.level >= 4:
+            elif key == KEY_R and state.has("SYS_ECHO"):
                 thermal = false
                 _replay()
                 if zone in [1, 2] and not has("echo"):
                     _rare("echo", chapter.echo)
-            elif key == KEY_F and record.level >= 5:
+            elif key == KEY_F and state.has("MOV_WIRE"):
                 _wire()
-            elif key == KEY_X and record.level >= 6:
+            elif key == KEY_X and state.has("SYS_REVERT"):
                 var spot := _nearest()
                 if spot and spot.name == &"chest":
                     _rare("chest", chapter.bonus)
@@ -149,7 +164,15 @@ func _input(event: InputEvent) -> void:
 
 func _leave_book(destination: int) -> void:
     if destination >= 0:
-        travel(destination)
+        if not state.has("UI_MAP"):
+            _field(_need("UI_MAP"))
+        elif state.rank() < 13 and state.runs.get("train_cd",0) > 0:
+            _field("다음 전차까지 %d초 남았어." % ceili(state.runs.train_cd))
+        elif destination == 6 and not state.has("SYS_REVERT"):
+            _field(_need("SYS_REVERT"))
+        else:
+            state.runs.train_cd = 4.0
+            travel(destination)
     else:
         _field()
 
@@ -182,6 +205,15 @@ func _interact() -> void:
         else:
             travel(spot.destination, id == "Lift")
         return
+    if id == "reverse" and record.level == 7:
+        growth.overclock()
+        return
+    if id == "reverse" and has("won"):
+        replay_stamp()
+        return
+    if id in ["a","b"] and zone == 3 and not state.has("SYS_THERM"):
+        hud.hint(_need("SYS_THERM"))
+        return
     if not has(id) and _needs(id) != "":
         hud.hint(_needs(id) + "    ·    " + spot.caption)
         return
@@ -193,11 +225,11 @@ func _interact() -> void:
                 mark("after")
                 record.save_game()
                 _say(chapter.after)
-            elif record.level >= 2:
+            elif state.has("SYS_INTER"):
                 _choice = 0
                 _ask()
             else:
-                _say(chapter.talk)
+                hud.hint(_need("SYS_INTER"),4.0)
         "a", "b":
             _reward(id, chapter.clues[int(id == "b")])
         "Desk":
@@ -217,7 +249,7 @@ func _interact() -> void:
             else:
                 hud.hint("중앙역과 주조소에서 R로 잔상을 봐야 번호를 알겠어.")
         "chest":
-            hud.hint("검열 도장으로 봉인됐어. X로 역전해 봐." if record.level >= 6 else "검열 역전이 필요해.")
+            hud.hint("검열 도장으로 봉인됐어. X로 역전해 봐." if state.has("SYS_REVERT") else _need("SYS_REVERT"))
         "Seat":
             _say(story.bench if record.level == 7 else chapter.intro)
         "Sky":
@@ -227,31 +259,33 @@ func _interact() -> void:
 
 
 func _reward(id: String, lines: String) -> void:
+    var before := [state.stamps,state.xp,state.rank()]
     var first := mark(id)
+    if first:
+        growth.refresh()
+        apply_growth()
     record.save_game()
-    _visuals()
     if id == "won" and zone == 6:
         _ending()
     else:
         _say(lines)
     if first:
-        var value := 4 if id == "won" else 2
         music.cue(&"success")
-        var title: String = chapter.title + "   ·   해결      " if id == "won" else ""
-        hud.hint(title + "증기 우표 +%d     추리 경험치 +%d" % [value, value*10])
+        hud.hint(state.bonus_notice(before[0],before[1],before[2]),2.7)
 
 
 func _rare(id: String, lines: String) -> void:
+    var before := [state.stamps,state.xp,state.rank()]
     if not mark(id):
         return
     record.save_game()
-    _visuals()
+    apply_growth()
+    growth.refresh()
     music.cue(&"secret")
     if _full:
         lines += "\n" + complete_lines
     _say(lines)
-    hud.hint("업적    ·    완전한 해상도" if _full else "수집    %d / 15       증기 우표 +%d" % [
-        record.count_rare(), 3 if id == "delivery" else 1])
+    hud.hint("수집 %d / 15    " % record.count_rare() + state.bonus_notice(before[0],before[1],before[2]))
 
 
 func _ready_for_case() -> bool:
@@ -261,6 +295,13 @@ func _ready_for_case() -> bool:
 func _operate(id: String) -> void:
     if has("won") or not _ready_for_case():
         hud.hint(goal(), 4)
+        return
+    var missing := next_feature()
+    if missing and (zone != 3 or id == "Vault") and zone in [1,2,3,4]:
+        hud.hint(_need(missing),4.3)
+        return
+    if id == "scale" and not thermal:
+        hud.hint("Q로 열감 렌즈를 켜고 뜨거운 추를 확인하자.")
         return
     if id.begins_with("switch"):
         var number := id.right(1).to_int()
@@ -294,6 +335,8 @@ func _operate(id: String) -> void:
         _reward("won", chapter.solved)
     elif id == _next_device() and id not in ["Vault", "Archive"]:
         _mode(Mode.MACHINE)
+        $Machines.assisted = state.linked("SYS")
+        $Machines.shield = state.rank() >= 10
         $Machines.open_device(id)
     else:
         hud.hint(goal())
@@ -307,6 +350,10 @@ func _next_device() -> String:
 
 
 func _finish_machine(id: String, success: bool) -> void:
+    if _practice:
+        _practice = false
+        _field("검열 도장을 되받아쳤어!" if success else goal())
+        return
     if success:
         mark(id)
         if _next_device().is_empty():
@@ -317,21 +364,68 @@ func _finish_machine(id: String, success: bool) -> void:
     _field(goal())
 
 
-func _bench() -> void:
-    var final_repair: bool = record.level == 6 and zone == 0 and record.has("square")
-    if not final_repair and (zone != record.level or zone >= 6):
-        hud.hint(goal())
+func lock_growth() -> void:
+    _mode(Mode.WORKSHOP)
+
+
+func _foot(id: String) -> void:
+    if state and state.rank() >= 3:
+        get_node(id).play()
+
+
+func _need(id: String) -> String:
+    var target: Resource = state.entry(id)
+    if state.rank() < target.level:
+        return "%s   ·   게임 Lv. %d 필요    균열과 제보로 경험치를 모으자." % [target.title,target.level]
+    var help := "균열을 모으자" if state.stamps < target.cost else "검수 작업대"
+    return "%s   ·   %s    우표 %d장 필요 / 보유 %d장" % [help,target.title,target.cost,state.stamps]
+
+
+func next_feature() -> String:
+    var gates := [[], ["SYS_INTER"], ["MOV_DASH","SYS_THERM"], ["SYS_ECHO"], ["MOV_WIRE"], [], ["SYS_REVERT"], []]
+    for id in gates[record.level]:
+        if not state.has(id):
+            return id
+    if record.level == 6 and record.has("square") and not state.has("SYS_OWL"):
+        return "SYS_OWL"
+    return ""
+
+
+func apply_growth() -> void:
+    music.visit(zone if state.rank() >= 5 or state.has("ECO_TOWN") else -1,
+        state.rank() >= 9 or state.has("ECO_TOWN"))
+    _visuals()
+
+
+func save_now() -> void:
+    record.save_game()
+
+
+func close_growth(previous: int) -> void:
+    if previous < 7 and record.level == 7:
+        _say(story.repair, _roll)
+    else:
+        _field(goal())
+
+
+func replay_stamp() -> void:
+    if not state.has("ACH_FINAL"):
         return
-    _mode(Mode.REPAIR)
-    var controls := "E   우표를 써서 복원        Esc   돌아가기" if record.can_repair() else "E   돌아가기"
-    var line: String = goal()
-    if record.can_repair():
-        line = "업적    ·    " + story.get_child(record.level).title
-        if final_repair:
-            line += "   +   태엽심 조각"
-    hud.panel("검수 작업대     /     제%d화" % (record.level+1), unlocks[record.level],
-        "증기 우표   %d / 10장        추리 경험치   %d / %d\n%s" % [
-        record.stamps(), record.xp(), (record.level+1)*100, line], controls, BENCH)
+    _practice = true
+    _mode(Mode.MACHINE)
+    $Machines.assisted = state.linked("SYS")
+    $Machines.shield = state.rank() >= 10
+    $Machines.open_device("reverse")
+
+
+func _bench() -> void:
+    if zone == record.level and zone < 6 and record.can_repair():
+        _mode(Mode.REPAIR)
+        hud.panel("사건 기록     /     제%d화" % (zone+1),chapter.title,
+            "해결 기록을 보내면 다음 구역으로 갈 수 있어.\n우표 %d장은 전부 게임 복원에 쓸 수 있어." % state.stamps,
+            "E   무료 보고      C   기능 복원      Esc   취소",BENCH)
+    else:
+        growth.open()
 
 
 func _repair() -> void:
@@ -340,14 +434,10 @@ func _repair() -> void:
         return
     record.save_game()
     _visuals()
-    music.visit(zone, record.level >= 5)
     music.cue(&"restore")
     _shine_in()
-    if record.level == 7:
-        _say(story.repair, _roll)
-    else:
-        _say(chapter.restored)
-    hud.hint("복원 완료    ·    " + unlocks[record.level-1])
+    _say(chapter.restored)
+    hud.hint("새 노선 개방    ·    %s      E   작업대에서 자유 투자" % story.get_child(record.level).region)
 
 
 func _ending() -> void:
@@ -376,24 +466,30 @@ func _roll() -> void:
 
 
 func _finish_roll() -> void:
+    state.runs.erase("epilogue_pending")
+    record.save_game()
     _credits.kill()
     $Credits.hide()
     music.visit(0, true)
-    _field("전 구역 복원    ·    우체국 오른쪽 벤치에 앉아 볼까?")
+    _field("사건 종결    ·    아직 복원할 게 남았는지 작업대를 살펴볼까?")
 
 
 func goal() -> String:
     if record.level == 7:
-        return "M   자유 여행      Tab   수집 기록      우체국 벤치에서 쉬어 가자."
+        return "의회 탑에서 오버클럭에 도전하자.   B   업적    Tab   수첩"
     if record.has("6:won"):
-        return "우체국 검수 작업대로 돌아가자.    M   전차 노선도"
+        return _need("SYS_OWL") if zone == 0 else "우체국 검수 작업대로 돌아가자."
+    if record.level == 6 and not state.has("SYS_REVERT"):
+        return _need("SYS_REVERT")
     if zone != record.level:
         var dest: String = story.get_child(record.level).region
-        return ("M   노선도에서 " + dest + " 선택") if record.level >= 2 else "오른쪽 이정표에서 중앙역으로 가자."
+        return ("M   노선도에서 " + dest + " 선택") if state.has("UI_MAP") else ("이정표를 따라 " + dest + " 방면으로 가자.")
     if has("won"):
-        return "오른쪽 검수 작업대에서 E로 복원하자."
+        return "오른쪽 검수 작업대에서 사건 기록을 보내자."
     if not has("npc"):
         return "%s에게 말을 걸자.    E   조사      Tab   수첩" % chapter.speaker
+    if not state.has("SYS_INTER"):
+        return _need("SYS_INTER")
     if zone >= 2 and not has("asked"):
         return "%s에게 한 번 더 말을 걸어서 심문하자." % chapter.speaker
     if not has("a"):
@@ -404,6 +500,8 @@ func goal() -> String:
         if zone == 6:
             return "R로 검열 명령서의 잔상을 찾자."
         return ("Q로 " if zone == 3 else "") + chapter.clue_names[1] + " 조사하기"
+    if next_feature() != "":
+        return _need(next_feature())
     var id := _next_device()
     if id.is_empty():
         return "E   조사하기"

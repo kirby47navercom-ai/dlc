@@ -5,7 +5,6 @@ const Stage = Book.Stage
 const Clue = Book.Clue
 
 @export_group("연출")
-@export var pixel_steps := PackedInt32Array([1, 11, 6, 1, 1, 1, 1])
 @export var owl_distance := Vector2(133, -245)
 @export var float_amplitude := 9.0
 
@@ -29,8 +28,13 @@ var _filter: Tween
 
 
 func _ready() -> void:
-    hero.jumped.connect(sound.get_node("Jump").play)
-    hero.stepped.connect(sound.get_node("Step").play)
+    hero.jumped.connect(_step.bind("Jump"))
+    hero.stepped.connect(_step.bind("Step"))
+
+
+func _step(id: String) -> void:
+    if book.stage == Stage.NORMAL or book.growth.rank() >= 3:
+        sound.get_node(id).play()
 
 
 func reset_position(x: float) -> void:
@@ -44,25 +48,31 @@ func reset_position(x: float) -> void:
 
 func apply_stage(animate := false) -> void:
     var stage: int = book.stage
-    hero.mobility = stage != Stage.CENSORED
-    var restored := stage == Stage.NORMAL or stage >= Stage.DETAIL
-    var tune: AudioStreamPlayer = sound.get_node("Station" if restored else "Fault")
-    if not tune.playing:
-        sound.get_node("Station").stop()
-        sound.get_node("Fault").stop()
-        tune.play()
-    if _filter:
-        _filter.kill()
-    if animate and restored:
-        _filter = create_tween()
-        _filter.tween_property(pixels, "shader_parameter/block_size", float(pixel_steps[stage]), 0.54)
+    var normal: bool = stage == Stage.NORMAL
+    if normal:
+        hero.configure(Book.Growth.new())
+        hero._still = false
+        hero.mobility = true
+        hero._model = null
+        $Owl.show()
+        pixels.set_shader_parameter("grade",7)
     else:
-        pixels.set_shader_parameter("block_size", float(pixel_steps[stage]))
+        hero.configure(book.growth)
+    var restored: bool = normal or book.growth.rank() >= 9
+    var tune: AudioStreamPlayer = sound.get_node("Station" if restored else "Fault")
+    for player in sound.get_children():
+        if player is AudioStreamPlayer and (player != tune or (not normal and book.growth.rank() < 5)):
+            if player.name in [&"Station",&"Fault"] or (not normal and book.growth.rank() == 1):
+                player.stop()
+    if not tune.playing and (normal or book.growth.rank() >= 5):
+        tune.play()
+    if _filter: _filter.kill()
+    pixels.set_shader_parameter("block_size", 1.0 if normal else float(book.growth.pixels()))
     var pushed: bool = book.found(Clue.PLATE)
     var target: Vector2 = $PushedTo.position if pushed else moving_box
     $Spots/Crate/Box/Hull.disabled = pushed and not hero.mobility
     if animate and $Spots/Crate.position != target:
-        create_tween().tween_property($Spots/Crate, "position", target, 0.4).set_trans(Tween.TRANS_SINE)
+        create_tween().tween_property($Spots/Crate, "position", target, 0.2 if book.growth.has("ACH_PUSH") else 0.4).set_trans(Tween.TRANS_SINE)
     else:
         $Spots/Crate.position = target
     $Spots/Hat/Strap.visible = stage == Stage.CENSORED and not book.found(Clue.STRAP)
@@ -103,7 +113,7 @@ func point_to(spot: Node2D) -> void:
 func _process(delta: float) -> void:
     _time += delta
     _flash -= delta
-    if book.stage < Stage.RELEASED:
+    if book.stage < Stage.RELEASED and (book.stage == Stage.NORMAL or book.growth.has("MOV_BASE")):
         hat.position.y = hat_y + float_amplitude * sin(_time * 2.4)
         tube.position.y = tube_y + float_amplitude * sin(_time * 3.3) + sin(_time * 25.0) * 1.45
     var target: Vector2 = hero.position + Vector2(-hero.facing * owl_distance.x, owl_distance.y)
@@ -129,7 +139,8 @@ func collect_stamp() -> void:
     tween.tween_property(stamp, "position", hero.position + Vector2(0, -164), 0.2)
     tween.parallel().tween_property(stamp, "modulate:a", 0.0, 0.22)
     tween.tween_callback(stamp.hide)
-    sound.get_node("Reward").play()
+    if book.growth.rank() >= 2:
+        sound.get_node("Reward").play()
 
 
 func roll_key() -> void:
@@ -145,7 +156,8 @@ func roll_key() -> void:
 
 
 func spin() -> void:
-    sound.get_node("Metal").play()
+    if book.stage == Stage.NORMAL or book.growth.rank() >= 2:
+        sound.get_node("Metal").play()
     create_tween().tween_property(tube, "rotation", TAU, 0.7).from(0.0).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 

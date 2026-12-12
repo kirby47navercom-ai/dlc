@@ -158,7 +158,7 @@ func toggle(index: int) -> void:
     check(game.has(id) and game.pixel == expected, "pixel switch " + id)
     var layer := game.get_node("PixelLayer/Resolution") as ColorRect
     var block: float = layer.material.get_shader_parameter("block_size")
-    check((block > 1.0) == expected, "pixel rendering " + id)
+    check(block == (13 if expected else game.state.pixels()), "pixel rendering " + id)
     for path in game.street.get_node("Paths").get_children():
         if path.has_meta("mode"):
             check(path.get_node("Surface").disabled != expected, "collision " + str(path.name))
@@ -188,6 +188,8 @@ func run() -> void:
     var body := hero.get_node("Body") as CollisionShape2D
     check(body.shape.height == 142 and body.position.y == -71, "SD capsule")
     game.record.level = 6
+    game.state.migrate_city(6, {}, 0, 50, 600)
+    game.apply_growth()
     await post()
     await garden()
     await press()

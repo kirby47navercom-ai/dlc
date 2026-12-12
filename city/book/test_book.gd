@@ -91,14 +91,27 @@ func run() -> void:
         record.repair()
         if i == 1:
             book.open(true, story, record, "")
+            check(not book.visible, "Story progress cannot unlock a map")
+            record.growth.unlock_old(["UI_GUIDE", "UI_MAP"])
+            record.growth.archive["1"] = {"mask": 1}
+            book.open(true, story, record, "")
             check(book.get_node("Route/Stops/Tower").disabled, "Tower lock")
+            check("균열  1개" in book.get_node("Route/Remaining").text, "Partially cleared area")
             press(KEY_D, true)
             await capture("early_route")
             press(KEY_D)
             press(KEY_E)
             check(arrivals.back() == 2 and not book.visible, "Train to the foundry")
+    book.open(false, story, record, "가방을 열어 단서를 확인하자.")
+    press(KEY_E)
+    check("작업대" in book.get_node("Notes/Case/Connection").text, "Board requires purchase")
     for tag in record.RARE:
         record.mark(tag)
+    check(not record.growth.has("ACH_100"), "Collection alone does not grant all upgrades")
+    for item in record.growth.upgrades:
+        record.growth.unlock_old([item.id])
+    record.growth.completion()
+    record.repair()
     book.open(false, story, record, "숨겨진 기록을 모두 찾았어. 우체국 벤치에서 부엉이와 잠깐 쉬어 가자.")
     var medals := book.get_node("Notes/Record/Medals") as Label
     check("완전한 해상도" in medals.text and medals.get_line_count() <= 2, "Full set achievement")
@@ -109,9 +122,14 @@ func run() -> void:
         press(KEY_E)
         var link := book.get_node("Notes/Case/Connection")
         check(link.text == story.get_child(index).link, "Combined clues in district %d" % index)
+        check(book.get_node("Notes/Case/Thread").visible, "Connection " + str(index))
+        if "capture" in OS.get_cmdline_user_args():
+            await create_timer(0.4).timeout
         await capture("page_%d" % index)
         press(KEY_D)
     press(KEY_M)
+    check("균열  3개" in book.get_node("Route/Remaining").text, "Upgraded route")
+    check("미수집  0개" in book.get_node("Route/Remaining").text, "All records")
     await capture("route")
     click(book.get_node("Route/Stops/Tower"))
     check(arrivals.back() == 6 and not book.visible, "Travel by pin")

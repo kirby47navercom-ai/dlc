@@ -1,0 +1,609 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://interface/lettering.tres" id="theme"]
+[ext_resource type="Material" path="res://art/cutout.tres" id="trim"]
+[ext_resource type="Texture2D" path="res://art/city/view6.png" id="sky"]
+[ext_resource type="Texture2D" path="res://art/slices/ledge.tres" id="ledge"]
+[ext_resource type="Texture2D" path="res://art/city/solar.tres" id="lens"]
+[ext_resource type="Texture2D" path="res://art/shine.tres" id="glow"]
+
+[ext_resource type="Script" path="res://growth/challenges/overclock.gd" id="game"]
+[ext_resource type="Shader" path="res://growth/challenges/dots.gdshader" id="dots"]
+[ext_resource type="PackedScene" path="res://actors/detective.tscn" id="detective"]
+[ext_resource type="PackedScene" path="res://interface/seal.tscn" id="seal"]
+
+[sub_resource type="StyleBoxFlat" id="idle"]
+bg_color = Color(0.035,0.12,0.152, 1)
+border_color = Color(0.565,0.39,0.19, 1)
+border_width_left = 2
+border_width_right = 2
+border_width_top = 2
+border_width_bottom = 2
+corner_radius_top_left = 15
+corner_radius_top_right = 15
+corner_radius_bottom_right = 15
+corner_radius_bottom_left = 15
+shadow_color = Color(0.004, 0.007, 0.012, 0.35)
+shadow_size = 9
+shadow_offset = Vector2(0, 4.5)
+
+[sub_resource type="StyleBoxFlat" id="command"]
+bg_color = Color(0.051,0.267,0.23, 1)
+border_color = Color(1, 0.843, 0.526, 1)
+border_width_left = 3
+border_width_right = 3
+border_width_top = 3
+border_width_bottom = 3
+corner_radius_top_left = 15
+corner_radius_top_right = 15
+corner_radius_bottom_right = 15
+corner_radius_bottom_left = 15
+shadow_color = Color(0.004, 0.007, 0.012, 0.35)
+shadow_size = 12
+shadow_offset = Vector2(0, 6)
+
+[sub_resource type="StyleBoxFlat" id="chip"]
+bg_color = Color(0.02,0.063,0.08, 1)
+border_color = Color(1, 0.843, 0.526, 1)
+border_width_left = 2
+border_width_right = 2
+border_width_top = 2
+border_width_bottom = 2
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0.004, 0.007, 0.012, 0.35)
+shadow_size = 6
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="stage"]
+bg_color = Color(0.02,0.063,0.08, 1)
+border_color = Color(0.565,0.39,0.19, 1)
+border_width_left = 2
+border_width_right = 2
+border_width_top = 2
+border_width_bottom = 2
+corner_radius_top_left = 13
+corner_radius_top_right = 13
+corner_radius_bottom_right = 13
+corner_radius_bottom_left = 13
+shadow_color = Color(0.004, 0.007, 0.012, 0.35)
+shadow_size = 7
+shadow_offset = Vector2(0, 3.5)
+
+[sub_resource type="ShaderMaterial" id="coarse"]
+shader = ExtResource("dots")
+shader_parameter/cell_size = 8.0
+
+[sub_resource type="ShaderMaterial" id="steps"]
+shader = ExtResource("dots")
+shader_parameter/cell_size = 10.0
+
+[node name="Overclock" type="Control"]
+offset_left = 0
+offset_top = 0
+offset_right = 1600
+offset_bottom = 900
+mouse_filter = 2
+theme = ExtResource("theme")
+script = ExtResource("game")
+dot_sky = SubResource("coarse")
+
+[node name="Sky" type="TextureRect" parent="."]
+offset_left = 0
+offset_top = 0
+offset_right = 1600
+offset_bottom = 900
+mouse_filter = 2
+texture = ExtResource("sky")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Haze" type="ColorRect" parent="."]
+offset_left = 0
+offset_top = 0
+offset_right = 1600
+offset_bottom = 900
+mouse_filter = 2
+color = Color(0.02,0.063,0.08, 0.29)
+
+[node name="Pads" type="Node2D" parent="."]
+position = Vector2(0, 0)
+
+[node name="P0" type="Node2D" parent="Pads"]
+position = Vector2(148, 686)
+metadata/surface = "both"
+
+[node name="Plank" type="Sprite2D" parent="Pads/P0"]
+position = Vector2(0, 46)
+scale = Vector2(0.63, 0.53)
+texture = ExtResource("ledge")
+material = ExtResource("trim")
+
+[node name="Edge" type="Line2D" parent="Pads/P0"]
+points = PackedVector2Array(-119, 3, 119, 3)
+width = 5
+default_color = Color(1, 0.965, 0.878, 1)
+antialiased = true
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="Lens" type="TextureRect" parent="Pads/P0"]
+offset_left = -105
+offset_top = -180
+offset_right = 105
+offset_bottom = 0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("lens")
+material = ExtResource("trim")
+
+[node name="Light" type="TextureRect" parent="Pads/P0"]
+offset_left = -140
+offset_top = -254
+offset_right = 140
+offset_bottom = 26
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("glow")
+modulate = Color(1, 0.853, 0.48, 0.88)
+
+[node name="Mark" type="Polygon2D" parent="Pads/P0"]
+polygon = PackedVector2Array(-28, -222, 0, -193, 28, -222, 0, -211)
+color = Color(1, 0.843, 0.526, 1)
+antialiased = true
+
+[node name="P1" type="Node2D" parent="Pads"]
+position = Vector2(474, 565)
+metadata/surface = "dot"
+
+[node name="Plank" type="Sprite2D" parent="Pads/P1"]
+position = Vector2(0, 46)
+scale = Vector2(0.63, 0.53)
+texture = ExtResource("ledge")
+material = SubResource("steps")
+
+[node name="Edge" type="Line2D" parent="Pads/P1"]
+points = PackedVector2Array(-119, 3, 119, 3)
+width = 5
+default_color = Color(0.48, 0.943, 0.828, 1)
+antialiased = true
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="Switch" type="Panel" parent="Pads/P1"]
+offset_left = -65
+offset_top = 65
+offset_right = 65
+offset_bottom = 117
+mouse_filter = 2
+theme_override_styles/panel = SubResource("stage")
+
+[node name="Name" type="Label" parent="Pads/P1/Switch"]
+offset_left = 0
+offset_top = 0
+offset_right = 130
+offset_bottom = 52
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.48, 0.943, 0.828, 1)
+theme_override_font_sizes/font_size = 25
+text = "도트"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="P2" type="Node2D" parent="Pads"]
+position = Vector2(800, 478)
+metadata/surface = "both"
+
+[node name="Plank" type="Sprite2D" parent="Pads/P2"]
+position = Vector2(0, 46)
+scale = Vector2(0.63, 0.53)
+texture = ExtResource("ledge")
+material = ExtResource("trim")
+
+[node name="Edge" type="Line2D" parent="Pads/P2"]
+points = PackedVector2Array(-119, 3, 119, 3)
+width = 5
+default_color = Color(1, 0.965, 0.878, 1)
+antialiased = true
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="P3" type="Node2D" parent="Pads"]
+position = Vector2(1126, 565)
+metadata/surface = "line"
+
+[node name="Plank" type="Sprite2D" parent="Pads/P3"]
+position = Vector2(0, 46)
+scale = Vector2(0.63, 0.53)
+texture = ExtResource("ledge")
+material = ExtResource("trim")
+
+[node name="Edge" type="Line2D" parent="Pads/P3"]
+points = PackedVector2Array(-119, 3, 119, 3)
+width = 5
+default_color = Color(1, 0.843, 0.526, 1)
+antialiased = true
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="Switch" type="Panel" parent="Pads/P3"]
+offset_left = -65
+offset_top = 65
+offset_right = 65
+offset_bottom = 117
+mouse_filter = 2
+theme_override_styles/panel = SubResource("stage")
+
+[node name="Name" type="Label" parent="Pads/P3/Switch"]
+offset_left = 0
+offset_top = 0
+offset_right = 130
+offset_bottom = 52
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.843, 0.526, 1)
+theme_override_font_sizes/font_size = 25
+text = "선화"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="P4" type="Node2D" parent="Pads"]
+position = Vector2(1452, 686)
+metadata/surface = "both"
+
+[node name="Plank" type="Sprite2D" parent="Pads/P4"]
+position = Vector2(0, 46)
+scale = Vector2(0.63, 0.53)
+texture = ExtResource("ledge")
+material = ExtResource("trim")
+
+[node name="Edge" type="Line2D" parent="Pads/P4"]
+points = PackedVector2Array(-119, 3, 119, 3)
+width = 5
+default_color = Color(1, 0.965, 0.878, 1)
+antialiased = true
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="Lens" type="TextureRect" parent="Pads/P4"]
+offset_left = -105
+offset_top = -180
+offset_right = 105
+offset_bottom = 0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("lens")
+material = ExtResource("trim")
+
+[node name="Light" type="TextureRect" parent="Pads/P4"]
+offset_left = -140
+offset_top = -254
+offset_right = 140
+offset_bottom = 26
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("glow")
+modulate = Color(1, 0.853, 0.48, 0.88)
+
+[node name="Mark" type="Polygon2D" parent="Pads/P4"]
+polygon = PackedVector2Array(-28, -222, 0, -193, 28, -222, 0, -211)
+color = Color(1, 0.843, 0.526, 1)
+antialiased = true
+
+[node name="Player" parent="." instance=ExtResource("detective")]
+position = Vector2(148, 686)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Bolt" type="Node2D" parent="."]
+position = Vector2(1145, 427)
+
+[node name="Flash" type="TextureRect" parent="Bolt"]
+offset_left = -158
+offset_top = -141
+offset_right = 158
+offset_bottom = 141
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("glow")
+visible = false
+
+[node name="Seal" parent="Bolt" instance=ExtResource("seal")]
+offset_left = -201.0
+offset_top = -94.0
+offset_right = 201.0
+offset_bottom = 94.0
+scale = Vector2(0.38, 0.38)
+rotation = -0.11
+
+[node name="Response" type="Node2D" parent="."]
+position = Vector2(148, 479)
+
+[node name="Flare" type="TextureRect" parent="Response"]
+offset_left = -113
+offset_top = -92
+offset_right = 113
+offset_bottom = 92
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("glow")
+modulate = Color(1,0.67,0.24,0.98)
+
+[node name="Button" type="Panel" parent="Response"]
+offset_left = -54
+offset_top = -32
+offset_right = 54
+offset_bottom = 32
+mouse_filter = 2
+theme_override_styles/panel = SubResource("chip")
+
+[node name="X" type="Label" parent="Response/Button"]
+offset_left = 0
+offset_top = 0
+offset_right = 108
+offset_bottom = 64
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.843, 0.526, 1)
+theme_override_font_sizes/font_size = 38
+text = "X"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Status" type="Panel" parent="."]
+offset_left = 317
+offset_top = 22
+offset_right = 1283
+offset_bottom = 112
+mouse_filter = 2
+theme_override_styles/panel = SubResource("stage")
+
+[node name="Rank" type="Label" parent="Status"]
+offset_left = 16
+offset_top = 5
+offset_right = 190
+offset_bottom = 85
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.956, 0.74, 0.386, 1)
+theme_override_font_sizes/font_size = 26
+text = "1단계"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SeparatorL" type="ColorRect" parent="Status"]
+offset_left = 192
+offset_top = 19
+offset_right = 194
+offset_bottom = 71
+mouse_filter = 2
+color = Color(0.565,0.39,0.19, 1)
+
+[node name="Time" type="Label" parent="Status"]
+offset_left = 194
+offset_top = 4
+offset_right = 417
+offset_bottom = 84
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.965, 0.878, 1)
+theme_override_font_sizes/font_size = 38
+text = "60.0초"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SeparatorM" type="ColorRect" parent="Status"]
+offset_left = 417
+offset_top = 19
+offset_right = 419
+offset_bottom = 71
+mouse_filter = 2
+color = Color(0.565,0.39,0.19, 1)
+
+[node name="Score" type="Label" parent="Status"]
+offset_left = 419
+offset_top = 5
+offset_right = 739
+offset_bottom = 85
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.48, 0.943, 0.828, 1)
+theme_override_font_sizes/font_size = 29
+text = "렌즈  0 / 2"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SeparatorR" type="ColorRect" parent="Status"]
+offset_left = 739
+offset_top = 19
+offset_right = 741
+offset_bottom = 71
+mouse_filter = 2
+color = Color(0.565,0.39,0.19, 1)
+
+[node name="Faults" type="Label" parent="Status"]
+offset_left = 741
+offset_top = 5
+offset_right = 958
+offset_bottom = 85
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.965, 0.878, 1)
+theme_override_font_sizes/font_size = 26
+text = "실수  0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Target" type="Panel" parent="."]
+offset_left = 515
+offset_top = 711
+offset_right = 1085
+offset_bottom = 767
+mouse_filter = 2
+theme_override_styles/panel = SubResource("command")
+
+[node name="Goal" type="Label" parent="Target"]
+offset_left = 8
+offset_top = 4
+offset_right = 562
+offset_bottom = 52
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.965, 0.878, 1)
+theme_override_font_sizes/font_size = 25
+text = "금빛이 번쩍일 때 X로 반사해!"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Mode" type="Panel" parent="."]
+offset_left = 47
+offset_top = 35
+offset_right = 232
+offset_bottom = 100
+mouse_filter = 2
+theme_override_styles/panel = SubResource("chip")
+
+[node name="Phase" type="Label" parent="Mode"]
+offset_left = 0
+offset_top = 0
+offset_right = 185
+offset_bottom = 65
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.843, 0.526, 1)
+theme_override_font_sizes/font_size = 28
+text = "선화"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Legend" type="Panel" parent="."]
+offset_left = 238
+offset_top = 815
+offset_right = 1362
+offset_bottom = 879
+mouse_filter = 2
+theme_override_styles/panel = SubResource("stage")
+
+[node name="Keys" type="Label" parent="Legend"]
+offset_left = 10
+offset_top = 3
+offset_right = 1114
+offset_bottom = 61
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.843, 0.526, 1)
+theme_override_font_sizes/font_size = 24
+text = "A / D   이동         Space   점프         E   도트·선화 전환         X   반사         Esc   그만두기"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Modal" type="Control" parent="."]
+offset_left = 0
+offset_top = 0
+offset_right = 1600
+offset_bottom = 900
+mouse_filter = 2
+
+[node name="Shade" type="ColorRect" parent="Modal"]
+offset_left = 0
+offset_top = 0
+offset_right = 1600
+offset_bottom = 900
+mouse_filter = 2
+color = Color(0.02,0.063,0.08, 0.58)
+
+[node name="Book" type="Panel" parent="Modal"]
+offset_left = 266
+offset_top = 170
+offset_right = 1334
+offset_bottom = 721
+mouse_filter = 2
+theme_override_styles/panel = SubResource("idle")
+
+[node name="Tag" type="Label" parent="Modal/Book"]
+offset_left = 100
+offset_top = 27
+offset_right = 968
+offset_bottom = 81
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.956, 0.74, 0.386, 1)
+theme_override_font_sizes/font_size = 25
+text = "태양 편집실     /     오버클럭     /     1단계"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Rule" type="ColorRect" parent="Modal/Book"]
+offset_left = 48
+offset_top = 90
+offset_right = 1020
+offset_bottom = 92
+mouse_filter = 2
+color = Color(0.565,0.39,0.19, 1)
+
+[node name="Image" type="TextureRect" parent="Modal/Book"]
+offset_left = 57
+offset_top = 123
+offset_right = 309
+offset_bottom = 390
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("lens")
+material = ExtResource("trim")
+
+[node name="Heading" type="Label" parent="Modal/Book"]
+offset_left = 358
+offset_top = 107
+offset_right = 1038
+offset_bottom = 193
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.965, 0.878, 1)
+theme_override_font_sizes/font_size = 39
+text = "60초 동안 렌즈에 빛을 채워!"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Instructions" type="Label" parent="Modal/Book"]
+offset_left = 358
+offset_top = 209
+offset_right = 1024
+offset_bottom = 387
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.48, 0.943, 0.828, 1)
+theme_override_font_sizes/font_size = 26
+text = "날아오는 도장이 금빛일 때 X로 반사해.\n빛을 모아 반대편 렌즈로 옮겨 줘.\nE로 도트와 선화를 바꾸면 발판이 나타나!"
+horizontal_alignment = 0
+vertical_alignment = 1
+theme_override_constants/line_spacing = 14
+autowrap_mode = 3
+
+[node name="Rule2" type="ColorRect" parent="Modal/Book"]
+offset_left = 48
+offset_top = 402
+offset_right = 1020
+offset_bottom = 404
+mouse_filter = 2
+color = Color(0.565,0.39,0.19, 1)
+
+[node name="Action" type="Label" parent="Modal/Book"]
+offset_left = 40
+offset_top = 416
+offset_right = 1028
+offset_bottom = 473
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.843, 0.526, 1)
+theme_override_font_sizes/font_size = 28
+text = "E   시작하기          Esc   그만두기"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Bonus" type="Label" parent="Modal/Book"]
+offset_left = 36
+offset_top = 475
+offset_right = 1032
+offset_bottom = 527
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.64,0.768,0.755, 1)
+theme_override_font_sizes/font_size = 22
+text = "한 번도 맞거나 떨어지지 않으면 추가 보상을 받아."
+horizontal_alignment = 1
+vertical_alignment = 1

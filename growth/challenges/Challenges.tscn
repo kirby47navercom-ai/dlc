@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://growth/challenges/challenges.gd" id="game"]
+[ext_resource type="PackedScene" path="res://growth/challenges/Report.tscn" id="report"]
+[ext_resource type="PackedScene" path="res://growth/challenges/Overclock.tscn" id="action"]
+
+[node name="Challenges" type="CanvasLayer"]
+layer = 40
+script = ExtResource("game")
+
+[node name="Report" parent="." instance=ExtResource("report")]
+
+
+[node name="Overclock" parent="." instance=ExtResource("action")]
+visible = false

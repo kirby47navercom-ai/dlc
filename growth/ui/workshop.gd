@@ -1,0 +1,443 @@
+extends CanvasLayer
+## Desk/Invest와 Desk/Badges의 표시 여부를 바꿔 각 페이지를 편집한다.
+## 투자와 업적 문구는 growth/catalog.tres를 참조한다. 결제와 저장은 호출 쪽에서 한다.
+
+signal request_buy(id: String)
+signal closed()
+signal sound(id: StringName)
+signal settings_changed()
+signal preview(id: String)
+
+@export_group("조작, 시스템, 편의, 그래픽, 성장, 튜닝 순서")
+@export var places: Array[Texture2D]
+@export var pictures: Array[Texture2D]
+@export var cutout: Material
+@export var ink: Material
+
+const CATALOG := preload("res://growth/catalog.tres")
+const PALE := Color("e7f3e7")
+const MUTED := Color("a7c4c6")
+const MINT := Color("96e3bb")
+const GOLD := Color("ffd78e")
+
+@onready var _tabs := $Desk/Invest/Branches.get_children()
+@onready var _rows := $Desk/Invest/List.get_children()
+@onready var _choice := $Desk/Invest/Choice
+@onready var _photo := $Desk/Invest/Choice/Scene.material as ShaderMaterial
+@onready var _medals := $Desk/Badges/List.get_children()
+@onready var _reward := $Desk/Badges/Reward
+@onready var _options := [$Desk/Badges/Options/Skip, $Desk/Badges/Options/Dusk, $Desk/Badges/Options/Pixel]
+@onready var _slider := $Desk/Badges/Options/Size as HSlider
+
+var _state: RefCounted
+var _groups: Array[Array] = []
+var _titles := {}
+var _recommended := ""
+var _read_only := false
+var _show_badges := false
+var _branch := 0
+var _row := 0
+var _badge := 0
+var _option := -1
+var _pending := ""
+var _pulse: Tween
+var _world: Tween
+var _pending_tune := 0
+var _pending_fame := 0
+
+
+func _ready() -> void:
+    hide()
+    for i in _tabs.size():
+        _tabs[i].pressed.connect(_pick_branch.bind(i))
+    for i in _rows.size():
+        _rows[i].pressed.connect(_pick_row.bind(i))
+    for i in _medals.size():
+        _medals[i].pressed.connect(_pick_badge.bind(i))
+    for i in _options.size():
+        _options[i].pressed.connect(_change.bind(i))
+    _slider.value_changed.connect(_slide)
+    $Desk/Switch.pressed.connect(_switch)
+    $Desk/Close.pressed.connect(_close)
+    $Desk/Invest/Choice/Restore.pressed.connect(_buy)
+
+
+func open(state: RefCounted, recommended: String = "", badges: bool = false) -> void:
+    _state = state
+    _read_only = badges
+    _show_badges = badges
+    _pending = ""
+    _recommended = recommended
+    _option = -1
+    _titles.clear()
+    _groups.clear()
+    _branch = 0
+    _row = 0
+    for tab in _tabs:
+        var entries := []
+        var tuning := tab.name == &"OC"
+        tab.visible = not tuning or (state.tuning_open() and not state.tuning.is_empty())
+        for entry in (state.tuning if tuning else state.upgrades):
+            if entry.id.begins_with(str(tab.name) + "_"):
+                if entry.id == recommended and tab.visible:
+                    _branch = tab.get_index()
+                    _row = entries.size()
+                _titles[entry.id] = entry.title
+                entries.append(entry)
+        _groups.append(entries)
+    for i in state.badges.size():
+        if state.badges[i].id == recommended:
+            _badge = i
+    _reset_pulse()
+    _reset_world()
+    show()
+    refresh()
+
+
+func _close() -> void:
+    if visible:
+        preview.emit("")
+        hide()
+        closed.emit()
+
+
+func _switch() -> void:
+    if _read_only:
+        _close()
+        return
+    _show_badges = not _show_badges
+    if _show_badges:
+        preview.emit("")
+    _option = -1
+    sound.emit(&"select")
+    refresh()
+
+
+func handle_key(event: InputEventKey) -> void:
+    if not visible or not event.pressed or event.echo:
+        return
+    var key := event.physical_keycode if event.physical_keycode else event.keycode
+    match key:
+        KEY_ESCAPE:
+            _close()
+        KEY_B:
+            _switch()
+        KEY_A, KEY_LEFT:
+            _move(-1, 0)
+        KEY_D, KEY_RIGHT:
+            _move(1, 0)
+        KEY_W, KEY_UP:
+            _move(0, -1)
+        KEY_S, KEY_DOWN:
+            _move(0, 1)
+        KEY_ENTER, KEY_KP_ENTER, KEY_E, KEY_SPACE:
+            if not _show_badges:
+                _buy()
+            elif _option >= 0:
+                _change(_option)
+            else:
+                _option = 0
+                _badge_page()
+
+
+func _move(dx: int, dy: int) -> void:
+    if not _show_badges:
+        if dx:
+            _pick_branch(posmod(_branch + dx, 6 if _tabs[5].visible else 5))
+        else:
+            _pick_row(posmod(_row + dy, _groups[_branch].size()))
+    elif _option >= 0:
+        if dy:
+            _pick_badge((10 if dy < 0 else 0) + mini(_option, 1))
+        else:
+            _option = posmod(_option + dx, 3)
+            sound.emit(&"select")
+            _badge_page()
+    elif dx:
+        _pick_badge(posmod(_badge + dx, _medals.size()))
+    elif _badge + dy * 2 < 0 or _badge + dy * 2 >= _medals.size():
+        _option = _badge % 2
+        sound.emit(&"select")
+        _badge_page()
+    else:
+        _pick_badge(_badge + dy * 2)
+
+
+func _pick_branch(index: int) -> void:
+    _branch = index
+    _pick_row(0)
+
+
+func _pick_row(index: int) -> void:
+    _row = index
+    sound.emit(&"select")
+    _reset_pulse()
+    _invest()
+
+
+func _pick_badge(index: int) -> void:
+    _badge = index
+    _option = -1
+    sound.emit(&"select")
+    _badge_page()
+
+
+func _buy() -> void:
+    if _read_only or _show_badges or not _pending.is_empty():
+        return
+    var id: String = _groups[_branch][_row].id
+    if (_branch != 5 and _state.has(id)) or not _state.reason(id).is_empty():
+        sound.emit(&"error")
+        _invest()
+        return
+    _pending = id
+    _pending_tune = _state.tune(id) if _branch == 5 else 0
+    _pending_fame = _state.fame
+    request_buy.emit(id)
+
+
+func refresh(feedback: String = "") -> void:
+    if not _state:
+        return
+    $Print.apply(_state)
+    var level: int = _state.rank()
+    $Desk/Heading.text = "업적과 설정" if _show_badges else "복원 작업대"
+    $Desk/Switch.text = "B   돌아가기" if _read_only else ("B   투자" if _show_badges else "B   업적")
+    $Desk/Invest.visible = not _show_badges
+    $Desk/Badges.visible = _show_badges
+    $Desk/Version.text = _state.version()
+    $Desk/Rank.text = "Lv. %d" % level
+    $Desk/Balance.text = "우표  %d" % _state.stamps
+    if level < _state.levels.size():
+        var low: int = _state.levels[level - 1]
+        var high: int = _state.levels[level]
+        $Desk/Bar.value = 100.0 * (_state.xp - low) / maxi(high - low, 1)
+        $Desk/Next.text = "%d  /  %d XP" % [_state.xp, high]
+    else:
+        $Desk/Bar.value = 100.0
+        $Desk/Next.text = "%d XP    ·    최고 레벨" % _state.xp
+    if _show_badges:
+        _badge_page()
+    else:
+        _invest(feedback)
+        if not _pending.is_empty():
+            var success: bool = _state.has(_pending)
+            if _pending.begins_with("OC_"):
+                success = _state.tune(_pending) > _pending_tune or _state.fame > _pending_fame
+            if success:
+                _react()
+                _show_world(_titles[_pending])
+    _pending = ""
+
+
+func _invest(feedback := "") -> void:
+    var done := 0
+    var tuning := _branch == 5
+    var reached: bool = _state.tuning_open() and not _groups[5].is_empty()
+    _tabs[5].visible = reached
+    $Desk/Invest/TuningHint.visible = not reached
+    for i in 5:
+        var count: int = _state.count_branch(str(_tabs[i].name))
+        _tabs[i].set_pressed_no_signal(i == _branch)
+        _tabs[i].get_node("Count").text = "%d / %d" % [count, _groups[i].size()]
+        done += count
+    var stages := 0
+    for part in _state.tuning:
+        stages += _state.tune(part.id)
+    _tabs[5].set_pressed_no_signal(tuning)
+    _tabs[5].get_node("Count").text = "%d / 40" % stages
+    $Desk/Progress.text = "명성   %d" % _state.fame if tuning else "복원   %d / %d" % [done, _state.upgrades.size()]
+    $Desk/Keys.text = "A / D   계열 이동       W / S   항목 선택       E   " + ("튜닝" if tuning else "복원")
+    if tuning:
+        $Desk/Synergy.text = "각 부품은 10단계까지 강화해요. 최고 단계에서 한 번 더 튜닝할 때마다 명성을 1 얻어요."
+    else:
+        var code := str(_tabs[_branch].name)
+        var threshold: int = _state.SYNERGY[code]
+        var have: int = _state.count_branch(code)
+        var progress := "적용 중" if have >= threshold else "%d / %d" % [have, threshold]
+        $Desk/Synergy.text = "%s 시너지   %s     ·     %s" % [_tabs[_branch].get_node("Branch").text, progress, _state.synergy_text(code)]
+    var entries := _groups[_branch]
+    for i in _rows.size():
+        var line: Button = _rows[i]
+        line.visible = i < entries.size()
+        if not line.visible:
+            continue
+        var item: Resource = entries[i]
+        var has_item: bool = not tuning and _state.has(item.id)
+        var locked: bool = not has_item and not _state.reason(item.id).is_empty()
+        line.set_pressed_no_signal(i == _row)
+        line.get_node("Level").text = "%d단" % _state.tune(item.id) if tuning else "Lv. %d" % item.level
+        line.get_node("Name").text = item.title
+        line.get_node("Name").add_theme_color_override("font_color", MUTED if locked else PALE)
+        line.get_node("Cost").text = "복원 완료" if has_item else "우표  %d" % item.cost
+        line.get_node("Cost").add_theme_color_override("font_color", MINT if has_item else (MUTED if locked else GOLD))
+    var choice: Resource = entries[_row]
+    var owned: bool = not tuning and _state.has(choice.id)
+    var reason: String = "" if owned else _state.reason(choice.id)
+    var can_preview: bool = _state.rank() >= 3 and not owned
+    var tag := "필수" if choice.mandatory else "선택"
+    if choice.id == _recommended and not owned:
+        tag = "추천  ·  " + tag
+    _choice.get_node("Tag").text = "엔진 튜닝" if tuning else tag
+    _choice.get_node("Name").text = choice.title
+    var price: int = choice.cost
+    var cost := "Lv. %d    /    우표 %d장" % [choice.level, price]
+    if tuning:
+        cost = "현재 %d단    /    우표 %d장" % [_state.tune(choice.id), price]
+    if can_preview and _state.stamps >= price:
+        cost += "    /    잔여 %d장" % (_state.stamps - price)
+    _choice.get_node("Cost").text = cost
+    _choice.get_node("Effect").text = choice.effect
+    var need := "선행 조건 없음" if choice.need.is_empty() else "선행    " + str(_titles.get(choice.need, choice.need))
+    var action := "E   복원하기"
+    if tuning:
+        var stage: int = _state.tune(choice.id)
+        need = "최고 단계 도달" if stage == 10 else "다음 단계    %d / 10" % (stage + 1)
+        action = "E   명성 +1" if stage == 10 else "E   튜닝하기"
+    _choice.get_node("Need").text = need
+    var status := "이미 복원했어요." if owned else reason
+    if status.is_empty():
+        status = "지금 튜닝할 수 있어요." if tuning else "지금 복원할 수 있어요."
+    _choice.get_node("Status").text = feedback if not feedback.is_empty() else status
+    _choice.get_node("Restore").disabled = owned or not reason.is_empty()
+    _choice.get_node("Restore").text = "복원 완료" if owned else (action if reason.is_empty() else "조건 미충족")
+    _preview(can_preview)
+    preview.emit(choice.id if _pending.is_empty() else "")
+
+
+func _preview(enabled: bool) -> void:
+    var visual := _branch == 3
+    var split := enabled and visual
+    _choice.get_node("Scene").texture = places[_branch]
+    _choice.get_node("Portrait").texture = pictures[_branch]
+    var cover: bool = $Print.illustrated or split or (_branch == 2 and _state.has("UI_MAP"))
+    _choice.get_node("Scene").visible = cover
+    _choice.get_node("Draft").visible = not cover
+    _choice.get_node("Branch").visible = not cover
+    _choice.get_node("Branch").text = "%s    %02d / %02d" % [_tabs[_branch].get_node("Branch").text, _row + 1, _groups[_branch].size()]
+    _choice.get_node("Portrait").material = $Print.art_material(ink if _branch in [1, 3, 5] else cutout)
+    _choice.get_node("Portrait").visible = not visual or not cover
+    _choice.get_node("Divider").visible = split
+    var current: int = _state.pixels() if visual else 1
+    var target: int = CATALOG.pixels[_row + 1] if split else current
+    _choice.get_node("Comparison").visible = split
+    if split:
+        _choice.get_node("Comparison/Existing").text = "현재 %dpx" % current
+        _choice.get_node("Comparison/Next").text = "복원 %dpx" % target
+    _photo.set_shader_parameter("current", current)
+    _photo.set_shader_parameter("target", target)
+
+
+func _reset_pulse() -> void:
+    if _pulse:
+        _pulse.kill()
+    _choice.scale = Vector2.ONE
+    _choice.modulate = Color.WHITE
+
+
+func _react() -> void:
+    _reset_pulse()
+    _choice.pivot_offset = _choice.size * 0.5
+    _pulse = create_tween().set_trans(Tween.TRANS_SINE)
+    _pulse.tween_property(_choice, "scale", Vector2.ONE * 1.028, 0.12)
+    _pulse.parallel().tween_property(_choice, "modulate", Color(1.22, 1.16, 1.02), 0.12)
+    _pulse.tween_property(_choice, "scale", Vector2.ONE, 0.28)
+    _pulse.parallel().tween_property(_choice, "modulate", Color.WHITE, 0.28)
+
+
+func _reset_world() -> void:
+    if _world:
+        _world.kill()
+    $Desk.modulate.a = 1.0
+    $Shade.modulate.a = 1.0
+    $Banner.hide()
+
+
+func _show_world(title: String) -> void:
+    _reset_world()
+    $Banner/Patch.text = "RESTORED   +" + title
+    $Banner.modulate.a = 1.0
+    $Banner.show()
+    _world = create_tween().set_trans(Tween.TRANS_SINE)
+    _world.tween_property($Desk, "modulate:a", 0.09, 0.12)
+    _world.parallel().tween_property($Shade, "modulate:a", 0.02, 0.12)
+    _world.tween_interval(0.28)
+    _world.tween_property($Desk, "modulate:a", 1.0, 0.2)
+    _world.parallel().tween_property($Shade, "modulate:a", 1.0, 0.2)
+    _world.tween_interval(1.22)
+    _world.tween_property($Banner, "modulate:a", 0.0, 0.18)
+    _world.tween_callback($Banner.hide)
+
+
+func _badge_page() -> void:
+    var count := 0
+    $Desk/Synergy.text = "달성 시 우표 2장과 15 XP를 받아요. 고유 효과는 계속 유지돼요."
+    for i in _medals.size():
+        var item: Resource = _state.badges[i]
+        var done: bool = _state.has(item.id)
+        var line: Button = _medals[i]
+        count += int(done)
+        line.set_pressed_no_signal(_option < 0 and i == _badge)
+        line.get_node("Name").text = item.title
+        line.get_node("State").text = "달성" if done else "미달성"
+        line.get_node("State").add_theme_color_override("font_color", MINT if done else MUTED)
+        line.get_node("Icon").modulate = Color.WHITE if done else Color("aca89a")
+    var selected: Resource = _state.badges[_badge]
+    _reward.get_node("Title").text = selected.title
+    _reward.get_node("Number").text = "업적    %02d / %02d" % [_badge + 1, _medals.size()]
+    _reward.get_node("State").text = "달성" if _state.has(selected.id) else "미달성"
+    _reward.get_node("Goal").text = selected.need
+    _reward.get_node("Effect").text = selected.effect
+    _reward.get_node("Emblem").texture = _medals[_badge].get_node("Icon").texture
+    _reward.get_node("Emblem").material = _medals[_badge].get_node("Icon").material
+    $Desk/Progress.text = "업적   %d / %d" % [count, _medals.size()]
+    $Desk/Keys.text = "W A S D   업적 보기       E   설정으로 이동" if _option < 0 else "A / D   설정 선택       E   값 변경       W / S   업적 보기"
+    _settings()
+
+
+func _available(index: int) -> bool:
+    match index:
+        0: return _state.has("ACH_TRAIN")
+        1: return _state.rank() >= 12
+        _: return _state.has("ACH_100")
+
+
+func _settings() -> void:
+    var settings: Dictionary = _state.settings
+    var pixel: int = settings.get("pixel", 0)
+    var values := ["건너뛰기" if settings.get("skip") else "보기",
+        "노을" if settings.get("dusk") else "낮",
+        "%dpx" % pixel if pixel else "자동"]
+    var locks := ["10분의 증인 달성 후", "Lv. 12부터", "완전한 해상도 달성 후"]
+    for i in _options.size():
+        var enabled := _available(i)
+        _options[i].set_pressed_no_signal(_option == i)
+        _options[i].get_node("Value").text = values[i] if enabled else locks[i]
+        _options[i].get_node("Value").add_theme_color_override("font_color", GOLD if enabled else MUTED)
+    _slider.visible = _available(2)
+    _slider.set_value_no_signal(pixel)
+
+
+func _change(index: int) -> void:
+    _option = index
+    if not _available(index):
+        sound.emit(&"error")
+        _badge_page()
+        return
+    var settings: Dictionary = _state.settings
+    match index:
+        0: settings.skip = not settings.get("skip", false)
+        1: settings.dusk = not settings.get("dusk", false)
+        2: settings.pixel = (int(settings.get("pixel", 0)) + 1) % 12
+    sound.emit(&"select")
+    _badge_page()
+    settings_changed.emit()
+
+
+func _slide(value: float) -> void:
+    if not visible or not _show_badges or not _available(2):
+        return
+    _option = 2
+    _state.settings.pixel = int(value)
+    _badge_page()
+    settings_changed.emit()

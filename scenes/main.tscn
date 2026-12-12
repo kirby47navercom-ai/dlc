@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://growth/Growth.tscn" id="Growth"]
+
 [ext_resource type="PackedScene" path="res://actors/detective.tscn" id="Actor"]
 [ext_resource type="PackedScene" path="res://scenes/effects/pixel_layer.tscn" id="Glass"]
 [ext_resource type="Script" path="res://case/game.gd" id="Game"]
@@ -368,3 +370,5 @@ z_index = 1
 visible = false
 
 [node name="HUD" parent="." instance=ExtResource("Hud")]
+
+[node name="Growth" parent="." instance=ExtResource("Growth")]

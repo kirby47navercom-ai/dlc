@@ -1,0 +1,310 @@
+extends Control
+## 발판은 다른 필드와 같은 World2D를 공유하지 않도록 이 장면의 좌표로 착지 판정한다.
+signal completed(success: bool, errors: int)
+signal sound(id: StringName)
+
+const MINT := Color(0.51, 0.988, 0.816)
+const BRASS := Color(1, 0.839, 0.518)
+const CORAL := Color(1, 0.65, 0.54)
+
+@export_group("편집기")
+@export var dot_sky: Material
+@export_range(10.0, 180.0, 1.0) var duration := 60.0
+@export var deliveries := PackedInt32Array([2, 3, 4, 5, 6])
+@export var flight_seconds := PackedFloat32Array([2.40, 2.18, 1.96, 1.74, 1.52])
+@export var recovery_seconds := PackedFloat32Array([1.80, 1.59, 1.38, 1.17, 0.96])
+@export var gold_seconds := PackedFloat32Array([0.85, 0.78, 0.71, 0.64, 0.57])
+@export_group("발판 이동")
+@export var speed := 526.0
+@export var gravity := 2240.0
+@export var impulse := 920.0
+@export var edge_grace := 0.085
+@export var jump_buffer := 0.12
+
+@onready var _pads := $Pads.get_children()
+@onready var _actor := $Player
+@onready var _bolt := $Bolt
+@onready var _instruction: String = $Modal/Book/Instructions.text
+@onready var _bonus: String = $Modal/Book/Bonus.text
+
+var _running := false
+var _rank := 0
+var _needed := 0
+var _time := 0.0
+var _score := 0
+var _errors := 0
+var _goal := 0
+var _charged := false
+var _pixel := false
+var _held := {}
+var _floor := 0
+var _safe_pad := 0
+var _grace := 0.0
+var _jump := 0.0
+var _window := 0.0
+var _recovery := 0.0
+var _travel := 0.0
+var _launch_x := 0.0
+var _returning := false
+var _ricochet := Vector2.ZERO
+var _notice := 0.0
+var _last_tenth := -1
+
+
+func _ready() -> void:
+    _actor.set_physics_process(false)
+
+
+func begin(stage: int, synergy: bool) -> void:
+    _running = false
+    _held.clear()
+    _rank = clampi(stage, 1, 5) - 1
+    _needed = deliveries[_rank]
+    _window = gold_seconds[_rank] * (1.15 if synergy else 1.0)
+    _errors = 0
+    _score = 0
+    _goal = _pads.size() - 1
+    _charged = false
+    _time = duration
+    _last_tenth = -1
+    _safe_pad = 0
+    _jump = 0.0
+    _recovery = 0.95
+    _travel = 0.0
+    _notice = 0.0
+    _returning = false
+    _bolt.hide()
+    $Response.hide()
+    _place_actor()
+    _actor.get_node("Art").transform = Transform2D.IDENTITY
+    _actor._play(_actor.get_node("Art/Idle"), &"idle")
+    _set_pixel(false)
+    _update_goal()
+    _countdown()
+    $Status/Rank.text = "%d단계" % (_rank + 1)
+    $Modal/Book/Tag.text = "태양 편집실     /     오버클럭     /     %d단계" % (_rank + 1)
+    $Modal/Book/Heading.text = "%d초 동안 렌즈에 빛을 %d번 채워!" % [duration, _needed]
+    $Modal/Book/Instructions.text = _instruction
+    $Modal/Book/Bonus.text = _bonus + ("    ·    반사 시간 +15%" if synergy else "")
+    $Modal.show()
+
+
+func handle_key(code: Key, pressed: bool) -> void:
+    if code == KEY_ESCAPE and pressed:
+        _running = false
+        completed.emit(false, _errors)
+        return
+    _held[code] = pressed
+    if not _running:
+        if pressed and code in [KEY_E, KEY_SPACE, KEY_ENTER]:
+            _running = true
+            $Modal.hide()
+            sound.emit(&"reveal")
+        return
+    if not pressed:
+        return
+    match code:
+        KEY_SPACE:
+            _jump = jump_buffer
+        KEY_E:
+            _set_pixel(not _pixel)
+            sound.emit(&"select")
+        KEY_X:
+            if _travel > 0.0 and _travel <= _window:
+                _reflect()
+            elif _travel > _window:
+                _flash("아직이야. 금빛으로 바뀌면 X!", CORAL, 0.42)
+
+
+func _set_pixel(enabled: bool) -> void:
+    _pixel = enabled
+    $Sky.material = dot_sky if enabled else null
+    $Mode/Phase.text = "도트" if enabled else "선화"
+    $Mode/Phase.add_theme_color_override("font_color", MINT if enabled else BRASS)
+    for i in _pads.size():
+        var pad: Node2D = _pads[i]
+        var active := _exists(i)
+        pad.get_node("Plank").modulate.a = 1.0 if active else 0.23
+        pad.get_node("Edge").modulate.a = 1.0 if active else 0.28
+        if pad.has_node("Switch"):
+            pad.get_node("Switch").modulate.a = 1.0 if active else 0.67
+    if _floor >= 0 and not _exists(_floor):
+        _floor = -1
+
+
+func _exists(index: int) -> bool:
+    var surface: String = _pads[index].get_meta("surface", "both")
+    return surface == "both" or surface == ("dot" if _pixel else "line")
+
+
+func _over_pad(index: int) -> bool:
+    var pad: Node2D = _pads[index]
+    var rail: Line2D = pad.get_node("Edge")
+    var x: float = _actor.position.x - pad.position.x
+    return x >= rail.points[0].x and x <= rail.points[1].x
+
+
+func _place_actor() -> void:
+    _floor = _safe_pad
+    _grace = edge_grace
+    _actor.position = _pads[_floor].position
+    _actor.velocity = Vector2.ZERO
+    _actor.get_node("Shadow").show()
+
+
+func _move(delta: float) -> void:
+    var left: bool = _held.get(KEY_A, false) or _held.get(KEY_LEFT, false)
+    var right: bool = _held.get(KEY_D, false) or _held.get(KEY_RIGHT, false)
+    var direction := int(right) - int(left)
+    var start_y: float = _actor.position.y
+    _actor.position.x = clampf(_actor.position.x + direction * speed * delta, 55, size.x - 55)
+    if direction:
+        _actor.get_node("Art").transform = Transform2D(Vector2(direction, 0), Vector2.DOWN, Vector2.ZERO)
+    if _floor >= 0:
+        _grace = edge_grace
+        if not _over_pad(_floor):
+            _floor = -1
+    else:
+        _grace -= delta
+    if _jump > 0 and _grace > 0:
+        _actor.velocity.y = -impulse
+        _jump = 0
+        _grace = 0
+        _floor = -1
+    _jump -= delta
+    if _floor == -1:
+        _actor.velocity.y += gravity * delta
+        _actor.position.y += _actor.velocity.y * delta
+        if _actor.velocity.y > 0:
+            for i in _pads.size():
+                var y: float = _pads[i].position.y
+                if start_y <= y and _actor.position.y >= y and _exists(i) and _over_pad(i):
+                    _floor = i
+                    _actor.position.y = y
+                    _actor.velocity.y = 0.0
+                    if _pads[i].get_meta("surface") == "both":
+                        _safe_pad = i
+                    break
+        if _actor.position.y > size.y + 100:
+            _miss("발판을 놓쳤어. E로 바꿔 봐!")
+            _place_actor()
+    _actor.get_node("Shadow").visible = _floor >= 0
+    if _floor < 0:
+        _actor._play(_actor.get_node("Art/Pose"), &"up" if _actor.velocity.y < 0 else &"down")
+    elif direction:
+        _actor._play(_actor.get_node("Art/Run"), &"run")
+    else:
+        _actor._play(_actor.get_node("Art/Idle"), &"idle")
+
+
+func _fly(delta: float) -> void:
+    if _returning:
+        _bolt.position += _ricochet * delta
+        _bolt.rotation += 9.0 * delta
+        if _bolt.position.y < -90:
+            _bolt.hide()
+            _returning = false
+    if _recovery > 0:
+        _recovery -= delta
+        return
+    if _travel <= 0:
+        _travel = flight_seconds[_rank]
+        _launch_x = -65.0 if _actor.position.x >= size.x * 0.5 else size.x + 65.0
+        _bolt.rotation = 0.0
+        _bolt.get_node("Flash").hide()
+        _bolt.show()
+    _travel = maxf(0.0, _travel - delta)
+    var approach := 1.0 - _travel / flight_seconds[_rank]
+    var origin := Vector2(_launch_x, 254.0)
+    var contact: Vector2 = _actor.position - Vector2(0, 102)
+    _bolt.position = origin.lerp(contact, approach)
+    _bolt.rotation = 0.16 * sin(approach * TAU)
+    if _travel <= _window:
+        if not $Response.visible:
+            sound.emit(&"reveal")
+            $Response.show()
+            _bolt.get_node("Flash").show()
+        $Response.position = Vector2(_actor.position.x, maxf(_actor.position.y - 204.0, 144.0))
+    if _travel <= 0:
+        _bolt.hide()
+        $Response.hide()
+        _recovery = recovery_seconds[_rank]
+        _miss("도장에 맞았어. 다음 금빛을 노려!")
+
+
+func _reflect() -> void:
+    _charged = true
+    _travel = 0
+    _recovery = recovery_seconds[_rank]
+    _returning = true
+    _ricochet = Vector2(signf(_launch_x - _bolt.position.x) * 1120, -1350)
+    $Response.hide()
+    sound.emit(&"success")
+    _notice = 0.0
+    _update_goal()
+
+
+func _miss(reason: String) -> void:
+    _errors += 1
+    sound.emit(&"error")
+    _flash(reason, CORAL, 1.15)
+    $Status/Faults.text = "실수  %d" % _errors
+
+
+func _flash(line: String, color: Color, seconds: float) -> void:
+    _notice = seconds
+    $Target/Goal.text = line
+    $Target/Goal.add_theme_color_override("font_color", color)
+
+
+func _update_goal() -> void:
+    for index in [0, _pads.size() - 1]:
+        var active: bool = index == _goal and _score < _needed
+        var pad: Node2D = _pads[index]
+        pad.get_node("Lens").modulate = Color.WHITE if active else Color(0.61, 0.69, 0.68)
+        pad.get_node("Light").visible = active and _charged
+        pad.get_node("Mark").visible = active
+    $Status/Score.text = "렌즈  %d / %d" % [_score, _needed]
+    $Status/Faults.text = "실수  %d" % _errors
+    var target := "왼쪽" if _goal == 0 else "오른쪽"
+    if _score >= _needed:
+        _flash("목표 달성! 끝까지 도장을 튕겨 내!", MINT, 0.0)
+    elif _charged:
+        _flash("빛이 모였어! %s 렌즈로 가!" % target, BRASS, 0.0)
+    else:
+        _flash("금빛이 번쩍일 때 X로 반사해!", Color.WHITE, 0.0)
+
+
+func _countdown() -> void:
+    var tenth := ceili(_time * 10 - 0.00001)
+    if _last_tenth == tenth:
+        return
+    _last_tenth = tenth
+    $Status/Time.text = "%.1f초" % (tenth / 10.0)
+    $Status/Time.add_theme_color_override("font_color", CORAL if _time <= 10.0 else Color.WHITE)
+
+
+func tick(delta: float) -> void:
+    if not _running:
+        return
+    _time -= delta
+    if _time <= 0.00001:
+        _running = false
+        completed.emit(_score >= _needed, _errors)
+        return
+    _countdown()
+    _move(delta)
+    _fly(delta)
+    if _charged and _floor == _goal and _score < _needed:
+        _score += 1
+        _charged = false
+        _goal = _pads.size() - 1 if _goal == 0 else 0
+        _update_goal()
+        sound.emit(&"success")
+        if _score < _needed:
+            _flash("렌즈에 불이 들어왔어!", MINT, 0.8)
+    if _notice > 0:
+        _notice -= delta
+        if _notice <= 0:
+            _update_goal()
+    _pads[_goal].get_node("Mark").position.y = 8.0 * sin(_time * 4.5)

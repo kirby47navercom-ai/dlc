@@ -1,0 +1,78 @@
+extends Node
+## 간이 인쇄에서 정식 인쇄로 돌아오는 시점. 아래 레벨 이전이라도 관련 기능을 사면 먼저 복원된다.
+@export_range(2, 8) var icon_level := 3
+@export_range(2, 8) var frame_level := 4
+@export_range(2, 8) var color_level := 4
+@export_range(2, 8) var scene_level := 5
+@export var graphite: Material
+@export var stencil: Material
+@export var colored: Material
+
+var illustrated := false
+var _clear := false
+var _vivid := false
+var _framed := true
+var _styles: Array[Dictionary] = []
+var _controls: Array[Control] = []
+var _icons: Dictionary[Control, Material] = {}
+var _last_print := -1
+
+
+func _ready() -> void:
+    # 편집기 원본과 흑백 시안을 한 번만 준비한다. 공유 스타일의 복제도 한 번이면 된다.
+    var plain := {}
+    for control: Control in get_parent().find_children("*", "Control"):
+        if control is TextureRect:
+            if control.name in [&"Icon", &"Postage"]:
+                _icons[control] = control.material
+            continue
+        _controls.append(control)
+        for key in [&"panel", &"normal", &"pressed", &"hover", &"hover_pressed", &"disabled", &"fill", &"background"]:
+            if not control.has_theme_stylebox_override(key):
+                continue
+            var original := control.get_theme_stylebox(key) as StyleBoxFlat
+            if not original:
+                continue
+            if not plain.has(original):
+                var square := original.duplicate() as StyleBoxFlat
+                square.set_corner_radius_all(0)
+                square.shadow_size = 0
+                square.anti_aliasing = false
+                plain[original] = square
+            _styles.append({"control": control, "key": key, "full": original, "plain": plain[original]})
+
+
+func apply(state: RefCounted) -> void:
+    var level: int = state.rank()
+    var framed: bool = level >= frame_level or state.has("UI_GUIDE")
+    var postage: bool = level >= icon_level or state.has("ECO_STAMP")
+    var clear: bool = level >= icon_level or state.has("UI_LENS") or state.has("GFX_02")
+    var vivid: bool = level >= color_level or state.has("GFX_01") or state.has("UI_GUIDE")
+    illustrated = level >= scene_level or state.has("GFX_03")
+    var map_art: bool = illustrated or state.has("UI_MAP")
+    var quality := int(framed) + 2 * int(postage) + 4 * int(clear) + 8 * int(vivid) + 16 * int(illustrated) + 32 * int(map_art)
+    if _last_print == quality:
+        return
+    if _framed != framed:
+        for style in _styles:
+            style.control.add_theme_stylebox_override(style.key, style.full if framed else style.plain)
+    _last_print = quality
+    _framed = framed
+    _clear = clear
+    _vivid = vivid
+    for control in _controls:
+        control.material = null if vivid else graphite
+    for icon in _icons:
+        icon.material = art_material(_icons[icon])
+        if icon.name == &"Postage":
+            icon.visible = postage
+    for i in 4:
+        get_node("../Desk/Rivet%d" % i).visible = framed
+    $"../Desk/Badges/Reward/Illustration".visible = map_art
+    $"../Desk/Badges/Reward/Draft".visible = not map_art
+
+
+func art_material(original: Material) -> Material:
+    if _clear:
+        return original if _vivid else graphite
+    return colored if _vivid else stencil

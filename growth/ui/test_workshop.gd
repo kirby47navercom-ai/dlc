@@ -1,0 +1,165 @@
+extends SceneTree
+## godot --headless --script res://growth/ui/test_workshop.gd
+## 그래픽 모드에서 -- capture를 덧붙이면 user://에 화면을 남긴다. 저장 파일 접근은 없다.
+
+var shop := preload("res://growth/ui/Workshop.tscn").instantiate()
+var state := preload("res://growth/state.gd").new()
+var changes := 0
+var bought := 0
+var closing := 0
+var focus := ""
+var errors := 0
+
+
+func _initialize() -> void:
+    _exercise.call_deferred()
+
+
+func _check(ok: bool, message: String) -> void:
+    if not ok:
+        errors += 1
+        push_error(message)
+
+
+func _press(key: Key, echo := false) -> void:
+    var event := InputEventKey.new()
+    event.physical_keycode = key
+    event.pressed = true
+    event.echo = echo
+    shop.handle_key(event)
+
+
+func _click(path: String, fraction := 0.5) -> void:
+    var target: Control = shop.get_node("Desk/" + path)
+    var bounds := target.get_global_rect()
+    for down in [true, false]:
+        var event := InputEventMouseButton.new()
+        event.position = bounds.position + bounds.size * Vector2(fraction, 0.5)
+        event.pressed = down
+        event.button_index = MOUSE_BUTTON_LEFT
+        root.push_input(event, true)
+
+
+func _capture(tag: String) -> void:
+    if "capture" in OS.get_cmdline_user_args() and DisplayServer.get_name() != "headless":
+        await RenderingServer.frame_post_draw
+        var image := root.get_texture().get_image()
+        image.resize(1200, 675, Image.INTERPOLATE_LANCZOS)
+        image.save_jpg("user://workshop_" + tag + ".jpg", 0.95)
+
+
+func _purchase(id: String) -> void:
+    _check(state.purchase(id), "Invalid purchase: " + id)
+    bought += 1
+    shop.refresh("복원 기록을 갱신했어요.")
+
+
+func _exercise() -> void:
+    root.add_child(shop)
+    shop.request_buy.connect(_purchase)
+    shop.closed.connect(func(): closing += 1)
+    shop.settings_changed.connect(func(): changes += 1)
+    shop.preview.connect(func(id: String): focus = id)
+    _check(not shop.visible, "Opened too soon")
+    var trial := preload("res://growth/state.gd").new()
+    trial.earn(10, 45)
+    shop.open(trial, "UI_GUIDE")
+    _check(shop.get_node("Desk/Frame").material != null, "Initial monochrome print")
+    _check(not shop.get_node("Desk/Postage").visible, "Hidden postage")
+    _check(not shop.get_node("Desk/Rivet0").visible, "No ornaments")
+    trial.purchase("GFX_01")
+    shop.refresh()
+    _check(shop.get_node("Desk/Frame").material == null, "Color print")
+    await _capture("color")
+    trial.purchase("UI_GUIDE")
+    trial.purchase("ECO_STAMP")
+    shop.refresh()
+    _check(shop.get_node("Desk/Rivet0").visible, "Brass frame")
+    _check(shop.get_node("Desk/Postage").visible, "Postage illustration")
+    trial.earn(0, 45)
+    shop.open(trial, "MOV_BASE")
+    await _capture("print")
+    trial.earn(0, 135)
+    shop.refresh()
+    _check(shop.get_node("Desk/Invest/Choice/Scene").visible, "Illustrated workshop at level five")
+    await _capture("full")
+    state.earn(6, 45)
+    shop.open(state, "MOV_BASE")
+    _check(focus == "MOV_BASE", "Initial selection")
+    await _capture("start")
+    _press(KEY_D)
+    _press(KEY_E)
+    _check(focus == "SYS_PRESS" and bought == 0, "Locked purchase")
+    _press(KEY_LEFT)
+    _press(KEY_E, true)
+    _check(bought == 0, "Repeat purchase")
+    _press(KEY_E)
+    _check(bought == 1 and state.stamps == 3 and state.has("MOV_BASE"), "First movement")
+    _check(shop.get_node("Banner").visible and focus.is_empty(), "Purchase reveal")
+    await create_timer(0.2).timeout
+    _check(shop.get_node("Desk").modulate.a < 0.2, "World visibility after purchase")
+    await create_timer(0.55).timeout
+    _check(shop.get_node("Desk").modulate.a >= 0.98, "Desk restored")
+    await _capture("patched")
+    await create_timer(1.42).timeout
+    _check(not shop.get_node("Banner").visible, "Banner closed")
+    _press(KEY_E)
+    _check(bought == 1, "Repeat a bought item")
+    _press(KEY_B)
+    _press(KEY_E)
+    _press(KEY_E)
+    _check(not changes, "Locked setting")
+    _press(KEY_ESCAPE)
+    state.earn(980, 500)
+    shop.open(state, "GFX_03")
+    _check(focus == "GFX_03" and not shop.get_node("Desk/Invest/Branches/OC").visible, "Graphics view")
+    await _capture("graphics")
+    _click("Invest/Branches/UI")
+    _click("Invest/List/Entry1")
+    _click("Invest/Choice/Restore")
+    _check(state.has("UI_LENS"), "Mouse click")
+    _press(KEY_ESCAPE)
+    state.earn(1000, 2000)
+    state.can_fix_owl = true
+    for iteration in 2:
+        for item in state.upgrades:
+            if state.reason(item.id).is_empty():
+                shop.open(state, item.id)
+                _check(focus == item.id, "Selection " + item.id)
+                _check(shop.get_node("Desk/Invest/Choice/Effect").get_line_count() <= 3, "Long preview " + item.id)
+                _press(KEY_E)
+    _check(state.count_branch("") == 27, "All 27 options")
+    shop.open(state, "OC_WORLD")
+    _check(focus == "OC_WORLD", "Tuning")
+    for i in 11:
+        _press(KEY_ENTER)
+    _check(state.tune("OC_WORLD") == 10 and state.fame == 1, "Tuning ceiling and fame")
+    for part in state.tuning:
+        shop.open(state, part.id)
+        _check(focus == part.id, "Tuning selection " + part.id)
+        _press(KEY_E)
+        _check(state.tune(part.id) > 0, "Tuning purchase " + part.id)
+    for item in state.badges:
+        shop.open(state, item.id, true)
+        _check(shop.get_node("Desk/Badges/Reward/Title").text == item.title, "Achievement " + item.id)
+        _check(shop.get_node("Desk/Badges/Reward/Effect").get_line_count() <= 3, "Long effect " + item.id)
+        state.badge(item.id)
+    shop.open(state, "OC_WORLD")
+    await _capture("tuning")
+    _click("Switch")
+    _click("Badges/List/Medal11")
+    _click("Badges/Options/Skip")
+    _click("Badges/Options/Dusk")
+    _click("Badges/Options/Size", 0.7)
+    _check(state.settings.skip and state.settings.dusk and state.settings.pixel > 0, "Options")
+    _check(changes >= 3, "Settings signal")
+    await _capture("settings")
+    _press(KEY_B)
+    _check(shop.get_node("Desk/Invest").visible, "Back to investment")
+    shop.open(state, "ACH_100", true)
+    await _capture("badge")
+    _press(KEY_B)
+    _check(not shop.visible and closing == 3, "Read-only badges")
+    if not errors:
+        print("PASS Workshop: 27 upgrades, 12 rewards, tuning, keyboard, mouse, settings")
+    quit(errors)

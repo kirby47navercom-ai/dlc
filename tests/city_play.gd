@@ -87,10 +87,13 @@ func reload_case() -> void:
     var before: Dictionary = game.record.flags.duplicate()
     var zone: int = game.record.zone
     var level: int = game.record.level
+    var owned: Dictionary = game.state.owned.duplicate()
+    var balance: int = game.state.stamps
     game.queue_free()
     await frames(4)
     await spawn()
     check(game.record.zone == zone and game.record.level == level, "resume location")
+    check(game.state.owned == owned and game.state.stamps == balance, "resume purchases")
     for tag in before:
         check(game.record.has(tag), "resume " + tag)
     print("PASS city mid-case reload")
@@ -99,13 +102,7 @@ func reload_case() -> void:
 func enter(district: int) -> void:
     checkpoint = "district %d" % district
     if game.record.zone != district:
-        var delta: int = district - game.record.zone
-        await tap(KEY_M)
-        check(game.mode == game.Mode.BOOK, "rail map")
-        for i in absi(delta):
-            await tap(KEY_D if delta > 0 else KEY_A)
-        await snap("map_to_%d" % district)
-        await tap()
+        game.travel(district)
         await frames(8)
         await finish_lines()
     check(game.mode == game.Mode.FIELD and game.record.zone == district, "travel")
@@ -133,13 +130,28 @@ func interact(id: String, ability: Key = KEY_NONE) -> void:
     await finish_lines()
 
 
+func buy(id: String) -> void:
+    check(game.state.purchase(id), "purchase " + id)
+    game.apply_growth()
+
+
 func gather(district: int) -> void:
+    match district:
+        2:
+            buy("MOV_DASH")
+            buy("SYS_THERM")
+        3:
+            buy("SYS_ECHO")
+        4:
+            buy("MOV_WIRE")
     var prefix := "%d:" % district
     await approach("NPC")
     await snap("district_%d" % district)
     await tap()
     await finish_lines()
-    if district >= 2:
+    if district == 1:
+        buy("SYS_INTER")
+    else:
         await tap()
         check(game.mode == game.Mode.ASK, "interrogate")
         await snap("ask_%d" % district)
@@ -167,7 +179,7 @@ func solve(id: String) -> void:
         await snap("tower_wire")
     else:
         await approach(id)
-    if id == "lens0" and not game.thermal:
+    if id in ["lens0", "scale"] and not game.thermal:
         await tap(KEY_Q)
     elif id == "lens1":
         await tap(KEY_R)
@@ -213,6 +225,7 @@ func puzzle(district: int) -> void:
                 await interact("switch%d" % i)
             await snap("canal_switches")
             await interact("Archive")
+            buy("SYS_REVERT")
         6:
             for i in 3:
                 await solve("lens%d" % i)
@@ -222,13 +235,23 @@ func puzzle(district: int) -> void:
 
 func repair(district: int) -> void:
     if district == 6:
-        await enter(0)
+        check(game.record.zone == 0 and game.record.has("square"), "automatic return to post")
     await approach("Desk")
-    check(game.record.can_repair(), "repair unlocked")
-    await tap()
-    check(game.mode == game.Mode.REPAIR, "repair preview")
-    await snap("city_repair_%d" % district)
-    await tap()
+    if district == 6:
+        check(not game.record.can_repair(), "owl purchase required")
+        await tap()
+        check(game.get_node("Growth/Workshop").visible, "open final workshop")
+        await snap("city_repair_6")
+        await tap()
+        await frames(44)
+        check(game.state.has("SYS_OWL"), "repair the owl")
+        await tap(KEY_ESCAPE)
+    else:
+        check(game.record.can_repair(), "repair unlocked")
+        await tap()
+        check(game.mode == game.Mode.REPAIR, "chapter preview")
+        await snap("city_repair_%d" % district)
+        await tap()
     await finish_lines()
     check(game.record.level == district + 1, "upgrade")
     if district == 6:
@@ -246,11 +269,7 @@ func play() -> void:
     await spawn()
     await tap(KEY_M)
     check(game.mode == game.Mode.FIELD, "locked map")
-    await tap(KEY_TAB)
-    check(game.mode == game.Mode.BOOK, "open case notes")
-    await snap("city_journal")
-    await tap(KEY_TAB)
-    check(game.mode == game.Mode.FIELD, "close notes")
+    check(game.state.stamps == 8 and game.state.xp == 160, "standalone first-case fixture")
     for district in range(1, 7):
         await enter(district)
         await gather(district)
@@ -258,7 +277,8 @@ func play() -> void:
         await repair(district)
         print("PASS district ", district, " level ", game.record.level,
                 " XP ", game.record.xp(), " stamps ", game.record.stamps())
-    check(game.record.xp() == 700 and not game.record.can_repair(), "final progression")
+    check(game.record.xp() == 850 and game.record.stamps() == 35, "story-only rewards")
+    check(game.state.rank() == 10 and not game.record.can_repair(), "final progression")
     await snap("city_epilogue")
     game.queue_free()
     await frames(4)

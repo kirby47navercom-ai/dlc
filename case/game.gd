@@ -27,6 +27,7 @@ enum Mode {FIELD, TALK, BENCH, BAG, RING, RESUME, CONFIRM, BUSY, END}
 @onready var text := $Dialogue
 @onready var audio := $Sound
 var mode := Mode.FIELD
+@onready var growth := $Growth
 var city: Node
 var choice := 0
 var _site := 0
@@ -41,14 +42,24 @@ func _ready() -> void:
     get_window().close_requested.connect(_close, CONNECT_ONE_SHOT)
     $Epilogue.hide()
     if book.restore():
+        growth.bind(book.growth,-1)
         world.reset_position(book.resume_x)
         world.apply_stage()
         _menu(Mode.END if book.stage == Stage.SOLVED else Mode.RESUME)
     else:
+        if FileAccess.file_exists(book.save_path):
+            var backup: String = book.save_path + ".invalid-" + str(Time.get_unix_time_from_system())
+            if DirAccess.copy_absolute(book.save_path,backup) != OK:
+                book.save_path += ".recovered"
         _start()
 
 
 func _start() -> void:
+    growth.active = false
+    growth.hide()
+    growth.get_node("Visuals").bind(self,null,-1)
+    growth.get_node("Overlay/Tip").hide()
+    growth.get_node("Prototype").bind(self,null,-1)
     $Epilogue.hide()
     world.reset_position(0)
     world.apply_stage()
@@ -63,6 +74,8 @@ func _set_mode(next: Mode) -> void:
     hero.can_move = mode == Mode.FIELD
     hero.examining = mode in [Mode.RING, Mode.BAG]
     hud.clear()
+    if is_instance_valid(growth):
+        growth.get_node("Overlay/Tip").hide()
 
 
 func _field(tip := "") -> void:
@@ -94,12 +107,14 @@ func _menu(which: Mode) -> void:
             "R   처음부터          Esc   돌아가기", COMPANION)
     else:
         hud.panel("기송관 우체국     /     제1화", "공중에 뜬 배달 모자",
-            "마지막 조사 지점에서 이어갈 수 있어.\n증기 우표 %d장    ·    추리 경험치 %d" % [book.stamps, book.xp],
+            "마지막 조사 지점에서 이어갈 수 있어.\n증기 우표 %d장    ·    게임 경험치 %d" % [book.stamps, book.xp],
             "E   이어하기          R   처음부터", COMPANION)
 
 
 func _input(event: InputEvent) -> void:
     if mode == Mode.BUSY or event.is_echo():
+        return
+    if mode not in [Mode.END,Mode.RESUME,Mode.CONFIRM] and growth.handle(event):
         return
     if event.is_action_released(&"inspect"):
         if mode == Mode.RING:
@@ -122,7 +137,8 @@ func _input(event: InputEvent) -> void:
     match mode:
         Mode.TALK:
             if accept:
-                audio.get_node("Tick").play()
+                if book.stage == Stage.NORMAL or book.growth.rank() >= 2:
+                    audio.get_node("Tick").play()
                 if not hud.advance():
                     if book.stage == Stage.SOLVED:
                         _menu(Mode.END)
@@ -145,11 +161,6 @@ func _input(event: InputEvent) -> void:
                     DirAccess.remove_absolute(book.save_path + ".city")
                 book.reset_case()
                 _start()
-        Mode.BENCH:
-            if cancel:
-                _field()
-            elif accept:
-                _repair()
         Mode.BAG:
             if cancel or tab:
                 _field(_hint())
@@ -170,14 +181,15 @@ func _input(event: InputEvent) -> void:
                 _ring()
         Mode.FIELD:
             if tab:
-                if book.stage == Stage.NORMAL or book.stage >= Stage.DETAIL:
+                if book.stage == Stage.NORMAL or book.growth.has("UI_LENS"):
                     choice = 2 if book.stage == Stage.DETAIL else 0
                     _bag()
                 else:
-                    hud.hint("가방도 잠겼어. " + _hint())
+                    if book.growth.rank() >= 2:
+                        hud.hint("가방도 잠겼어. " + _hint())
             elif e:
                 _inspect()
-            elif cancel:
+            elif cancel and (book.stage == Stage.NORMAL or book.growth.rank() >= 2):
                 _holding = 0
                 hud.hint(_hint())
 
@@ -189,6 +201,11 @@ func _process(delta: float) -> void:
     if _idle >= hint_delay:
         hud.hint(_hint(), 4)
         _idle = 0
+    _field_prompt(delta)
+    growth.field_tick(delta)
+
+
+func _field_prompt(delta: float) -> void:
     var spot: Node2D = world.nearby()
     if _holding > 0:
         if not spot or PROOF_SITES.get(spot.name, 0) != _site:
@@ -200,12 +217,15 @@ func _process(delta: float) -> void:
                 choice = 0
                 _ring()
                 return
-    if not spot or book.stage == Stage.CENSORED:
+    if not spot or (book.stage == Stage.CENSORED and not book.found(3)):
         hud.prompt.hide()
         return
     var anchor := spot.get_global_transform_with_canvas().origin - Vector2(0, spot.prompt_height)
     if spot == $World/Spots/Awning:
         anchor.x = hero.get_global_transform_with_canvas().origin.x + 237
+    if book.stage != Stage.NORMAL and not book.growth.has("UI_GUIDE") and spot.name != &"Bench":
+        hud.prompt.hide()
+        return
     hud.nearby(_prompt(spot.name), anchor)
 
 
@@ -247,7 +267,8 @@ func _inspect() -> void:
             if book.stage == Stage.NORMAL:
                 _censor()
             else:
-                world.spin()
+                if book.growth.has("SYS_PRESS"):
+                    world.spin()
                 hud.hint(_hint())
         &"Crate":
             if book.stage == Stage.CENSORED and not book.found(Clue.PLATE):
@@ -296,6 +317,8 @@ func _censor() -> void:
     await get_tree().create_timer(0.2).timeout
     audio.get_node("Hit").play()
     book.stage = Stage.CENSORED
+    growth.show()
+    growth.bind(book.growth,-1)
     world.apply_stage()
     _save()
     await get_tree().create_timer(0.76).timeout
@@ -303,43 +326,48 @@ func _censor() -> void:
 
 
 func _gain(clue: int, line: String) -> void:
+    var old := [book.stamps,book.xp,book.growth.rank()]
     if not book.collect(clue):
         return
     _save()
     world.apply_stage(true)
     world.collect_stamp()
-    var idx := [1, 2, 4, 8, 16].find(clue)
-    var prefix := ""
-    if idx % 2 == 0:
-        prefix = book.achievements[idx / 2] + "     ·     "
+    growth.refresh()
     _say(line, _hint())
-    hud.hint(prefix + "증기 우표 +%d      추리 경험치 +%d" % [book.stamp_reward[idx], book.xp_reward[idx]], 2.0)
+    hud.hint(book.growth.bonus_notice(old[0],old[1],old[2]),2.3)
 
 
 func _bench() -> void:
-    if book.stage not in [Stage.CENSORED, Stage.MOBILITY, Stage.DETAIL]:
+    if book.stage == Stage.NORMAL:
         hud.hint(_hint())
-        return
+    else:
+        growth.open()
+
+
+func lock_growth() -> void:
     _set_mode(Mode.BENCH)
-    var idx: int = book.stage - 1
-    var values := "증기 우표   %d / %d장          추리 경험치   %d / %d" % [
-        book.stamps, book.prices[idx], book.xp, book.thresholds[idx]]
-    var detail: String = "업적  ·  " + book.achievements[idx] if book.can_repair() else _hint()
-    hud.panel("검수 작업대      /      %d차 복원" % book.stage, book.upgrades[idx],
-        values + "\n" + detail, "E   우표를 써서 복원          Esc   돌아가기" if book.can_repair() else "E   돌아가기", BENCH)
 
 
-func _repair() -> void:
-    if not book.repair():
+func close_growth(previous: int) -> void:
+    if book.stage != previous:
+        match book.stage:
+            Stage.MOBILITY: _say(text.mobility, _hint())
+            Stage.DETAIL: _say(text.detail, _hint())
+            Stage.TRACE: _say(text.tracing, _hint())
+    else:
         _field(_hint())
-        return
+
+
+func apply_growth() -> void:
+    world.apply_stage()
+
+
+func save_now() -> void:
     _save()
-    audio.get_node("Reward").play()
-    world.apply_stage(true)
-    match book.stage:
-        Stage.MOBILITY: _say(text.mobility, "Shift   달리기         Space   점프         S   앉기")
-        Stage.DETAIL: _say(text.detail, "Tab   단서 가방        /        붉은 송장을 읽어 봐.")
-        Stage.TRACE: _say(text.tracing, _hint())
+
+
+func next_feature() -> String:
+    return book.next_feature()
 
 
 func _bag() -> void:
@@ -349,7 +377,10 @@ func _bag() -> void:
         return
     var unread: bool = choice == 2 and not book.found(Clue.READ)
     var body: String = "검열 자국 아래 글씨가 보이기 시작했어.\n송장을 펴서 화물 기록을 확인해 보자." if unread else text.notes[choice]
-    hud.panel("단서 가방     /     %d  ·  4            우표 %d장    추리 경험치 %d" % [choice + 1, book.stamps, book.xp],
+    if not book.found(1 << choice):
+        hud.panel("단서 가방", "빈 기록", "아직 발견하지 못했어.", "A / D   넘기기      B   업적      Tab   닫기", COMPANION)
+        return
+    hud.panel("단서 가방     /     %d  ·  4            우표 %d장    게임 경험치 %d" % [choice + 1, book.stamps, book.xp],
         text.names[choice], body, "A / D   넘기기         " + ("E   송장 판독         " if unread else "") + "Tab   닫기",
         ITEMS[choice])
 
@@ -360,10 +391,13 @@ func _ring() -> void:
 
 func _submit() -> void:
     var clue := 1 << choice
+    var before := [book.stamps,book.xp,book.growth.rank()]
     if not book.present(_site, clue):
+        _save()
         audio.get_node("Error").play()
         var targets := [$World/Spots/Hat, $World/Spots/Hat, $World/Spots/Capsule, $World/Spots/Drain]
-        world.point_to(targets[choice])
+        if book.growth.has("UI_GUIDE"):
+            world.point_to(targets[choice])
         _say("부엉이|" + text.wrong[choice], _hint())
         return
     _save()
@@ -373,6 +407,8 @@ func _submit() -> void:
         audio.get_node("Reward").play()
     var responses := {Site.HAT: text.hat, Site.TUBE: text.capsule, Site.DRAIN: text.drain}
     _say(responses[_site], _hint())
+    if book.growth.last_badge:
+        hud.hint(book.growth.bonus_notice(before[0],before[1],before[2]))
 
 
 func _release() -> void:
@@ -384,7 +420,7 @@ func _release() -> void:
     var camera: Camera2D = world.camera
     var pan := create_tween()
     pan.tween_property(camera, "offset:x", world.tube.global_position.x - hero.position.x, 0.35)
-    await get_tree().create_timer(0.58).timeout
+    await get_tree().create_timer(0.29 if book.growth.has("ACH_PUSH") else 0.58).timeout
     world.roll_key()
     create_tween().tween_property(camera, "offset:x", 0.0, 1.13)
     await get_tree().create_timer(1.22).timeout
@@ -395,6 +431,7 @@ func _release() -> void:
 func _exit_gate() -> void:
     _set_mode(Mode.BUSY)
     book.stage = Stage.SOLVED
+    book.growth.badge("ACH_CASE1")
     _save()
     world.open_gate()
     audio.get_node("Lever").play()
@@ -418,7 +455,12 @@ func _ending() -> void:
 func _hint() -> String:
     var index := 0
     if book.can_repair():
-        index = 3
+        var id: String = next_feature()
+        if not id:
+            return "Tab으로 단서 가방을 열어 보자."
+        if book.stamps < book.growth.entry(id).cost:
+            return "바닥에 떠 있는 균열을 E로 모아 봐. 검수 작업대에서 " + book.growth.entry(id).title + " 가능해."
+        return "오른쪽 작업대에서 E   ·   뭘 먼저 복원할까? 다음 조사에 필요한 기능은 「" + book.growth.entry(id).title + "」"
     elif book.stage == Stage.CENSORED:
         index = 2 if book.found(Clue.PLATE) else 1
     elif book.stage == Stage.MOBILITY:
@@ -436,6 +478,10 @@ func _continue_city() -> void:
     _set_mode(Mode.BUSY)
     $Epilogue.hide()
     $PixelLayer.hide()
+    growth.active = false
+    growth.hide()
+    remove_child(growth)
+    growth.queue_free()
     world.camera.enabled = false
     world.hide()
     world.process_mode = Node.PROCESS_MODE_DISABLED
@@ -446,12 +492,14 @@ func _continue_city() -> void:
         if sound is AudioStreamPlayer:
             sound.stop()
     city = preload("res://city/campaign.tscn").instantiate()
+    city.initial_growth = book.growth
     city.save_path = book.save_path + ".city"
     add_child(city)
 
 
 func _close() -> void:
     if city:
+        city.save_now()
         city.get_node("Soundscape").stop_all()
     # Release active streams while the mixer and scene tree are both alive.
     process_mode = Node.PROCESS_MODE_DISABLED

@@ -1,0 +1,352 @@
+extends Node2D
+## 두 월드의 같은 복원 효과. 말풍선과 패치 연출은 해상도 필터 뒤에 그린다.
+
+@export_group("원경")
+@export var vista: ShaderMaterial
+@export var cloth: ShaderMaterial
+@export var rail_speed := 176.0
+@export var rail_interval := 24.0
+@export var pass_speed := 96.0
+@export_group("우체국부터 의회 탑까지")
+@export var shadows := PackedColorArray([
+    Color("527fb1"), Color("5e91c1"), Color("96578a"), Color("579492"),
+    Color("866f99"), Color("41729b"), Color("5e64a8")
+])
+@export var sunlight := PackedColorArray([
+    Color("ffe0a6"), Color("ffdb9b"), Color("ffab70"), Color("ffeca7"),
+    Color("ffce96"), Color("84f7f5"), Color("ffdbaf")
+])
+
+var _game
+var _state
+var _world: Node2D
+var _sky: Sprite2D
+var _hero
+var _owl: Sprite2D
+var _zone := -1
+var _index := 0
+var _width := 6400.0
+var _grade: ShaderMaterial
+var _patch_tween: Tween
+var _outfits: Array[ShaderMaterial] = []
+var _original_ink: Dictionary[CanvasItem, Material] = {}
+var _motion := Vector2.ZERO
+var _spring := Vector2.ZERO
+var _strength := 1.0
+var _train_time := 2.6
+var _distance := 0.0
+var _last_line := ""
+var _wing_phase := 0.0
+var _release := false
+var _wakes := 0.0
+var _moving_cloth := false
+var _dust := {}
+const CAST := [&"Courier", &"Guest", &"Baker", &"Maker"]
+
+
+func _ready() -> void:
+    _hide_effects()
+    _grade = $Light/Filter.material
+    for plume in $Weather.get_children():
+        _dust[plume] = plume.amount
+
+
+func bind(game: Node, state, zone: int) -> void:
+    if not state:
+        _hide_effects()
+        return
+    _game = game
+    _state = state
+    _zone = zone
+    _index = maxi(_zone, 0)
+    _world = game.world if _zone < 0 else game.street
+    _hero = game.hero
+    _owl = game.world.get_node("Owl") if _zone < 0 else game.owl
+    _width = _hero.get_node("Follow").limit_right
+    # The train runs behind the quay. Walkers pass behind both the interactive cast and clues.
+    _sky = _world.get_node("City" if _zone < 0 else "Vista") as Sprite2D
+    _sky.z_index = -5
+    _world.get_node("Daylight").z_index = -4
+    _world.get_node("Quay").z_index = -2
+    if _zone < 0:
+        _world.get_node("PostOffice").z_index = -2
+        _world.get_node("PneumaticTube").z_index = -2
+    else:
+        _world.get_node("Decor").z_index = -2
+    var anchors := $Anchors.get_child(_index)
+    $Lectern.position = anchors.get_node("Memo").position
+    $Vent.position = anchors.get_node("Outlet").position
+    $Vent.visible = _state.has("SYS_PRESS")
+    $Viaduct.position.y = anchors.get_node("HighLine").position.y
+    $Voices.hide()
+    _grade.set_shader_parameter("shadow", shadows[_index])
+    _grade.set_shader_parameter("sunlight", sunlight[_index])
+    for person in $Crowd.get_children():
+        var slot: int = (person.get_index() + _index) % CAST.size()
+        var gait := person.get_node("Walker") as AnimatedSprite2D
+        gait.play(CAST[slot])
+        gait.flip_h = (slot < 2) == (person.get_index() % 2 == 1)
+    for ghost in $Wake.get_children():
+        ghost.modulate.a = 0.0
+        ghost.hide()
+    _train_time = 2.6
+    _distance = 0
+    show()
+    set_process(true)
+    refresh()
+
+
+func refresh() -> void:
+    if not is_instance_valid(_world):
+        return
+    var level: int = _state.rank()
+    if level == 1 and not _state.badges.any(func(item): return _state.has(item.id)):
+        _hide_effects()
+        return
+    show()
+    set_process(true)
+    var detail: bool = _state.has("GFX_01")
+    var eyes: bool = _state.has("GFX_02")
+    var film: bool = _state.has("GFX_06")
+    var dusk: bool = level >= 12 and _state.settings.get("dusk", false)
+    _strength = 1.0 + .1 * _state.tune("OC_WORLD")
+    var archive: bool = _state.has("ECO_ARCHIVE")
+    if detail or level >= 8 or archive:
+        _sky.material = vista
+    if detail and _outfits.is_empty():
+        for clip in _hero.art.get_children():
+            if not clip is AnimatedSprite2D:
+                continue
+            var material := cloth.duplicate() as ShaderMaterial
+            material.set_shader_parameter("size_px", clip.scale.x)
+            _original_ink[clip] = clip.material
+            clip.material = material
+            _outfits.append(material)
+        var metal := cloth.duplicate() as ShaderMaterial
+        metal.set_shader_parameter("size_px", _owl.scale.x)
+        metal.set_shader_parameter("owl", true)
+        _original_ink[_owl] = _owl.material
+        _owl.material = metal
+        _outfits.append(metal)
+    vista.set_shader_parameter("print", detail)
+    vista.set_shader_parameter("glass", _state.has("GFX_03"))
+    $Cloudbank.visible = archive or (level >= 8 and not _state.has("GFX_03"))
+    $Cloudbank.material.set_shader_parameter("open_sky", not _state.has("GFX_03"))
+    vista.set_shader_parameter("clouds", level >= 8 or archive)
+    vista.set_shader_parameter("archive", archive)
+    $Viaduct.visible = _state.has("GFX_04") or archive
+    $Viaduct/Returning.visible = archive and _state.has("GFX_04")
+    var pressure: bool = _state.has("SYS_PRESS")
+    _release = _release or (pressure and not $Vent.visible)
+    $Vent.visible = pressure
+    $Vent.emitting = pressure
+    $Vent.amount = roundi(20 * _strength)
+    $Wings.visible = _state.has("ECO_CALL")
+    _moving_cloth = _state.has("GFX_05")
+    for material in _outfits:
+        material.set_shader_parameter("print", detail)
+        material.set_shader_parameter("eyes", eyes)
+        material.set_shader_parameter("rim", _state.has("GFX_07"))
+        material.set_shader_parameter("enamel", level >= 11)
+        material.set_shader_parameter("swing", 0.0)
+        material.set_shader_parameter("lift", 0.0)
+    $Light.visible = film or dusk
+    _grade.set_shader_parameter("strength", .29 if film else 0.0)
+    _grade.set_shader_parameter("dusk", dusk)
+    $Crowd.visible = _state.has("ECO_TOWN")
+    $Wake.visible = level >= 13
+    $Lectern.visible = level >= 14
+    _plume($Weather/Breath, eyes)
+    _plume($Weather/Blossoms, film and _index in [0, 3, 6])
+    _plume($Weather/Paper, film and _index not in [0, 3, 6])
+    _process(0.0)
+
+
+func _plume(node: CPUParticles2D, enabled: bool) -> void:
+    var count := roundi(_dust[node] * _strength)
+    if count != node.amount:
+        node.amount = count
+    node.visible = enabled
+    node.emitting = enabled
+
+
+func patch() -> void:
+    if _patch_tween:
+        _patch_tween.kill()
+    if _release:
+        _release = false
+        $Release.global_position = _hero.global_position - Vector2(0, 10)
+        $Release.restart()
+        if _zone < 0:
+            var tube := _world.get_node("PneumaticTube")
+            var rest: float = tube.position.x
+            var recoil := tube.create_tween()
+            for shake in [4, -3, 2, -1, 0]:
+                recoil.tween_property(tube, "position:x", rest + shake, .044)
+    $Patch.show()
+    $Patch/Scan.material.set_shader_parameter("phase", 0.0)
+    _patch_tween = create_tween()
+    _patch_tween.tween_property($Patch/Scan.material, "shader_parameter/phase", 1.0, .6)
+    _patch_tween.tween_callback($Patch.hide)
+
+
+func _hide_effects() -> void:
+    if is_instance_valid(_sky) and _sky.material == vista:
+        _sky.material = null
+    for sprite in _original_ink:
+        if is_instance_valid(sprite):
+            sprite.material = _original_ink[sprite]
+    _original_ink.clear()
+    _outfits.clear()
+    hide()
+    $Light.hide()
+    $Patch.hide()
+    $Voices.hide()
+    set_process(false)
+
+
+func _process(delta: float) -> void:
+    if not is_instance_valid(_world) or not _world.is_inside_tree() or not is_visible_in_tree():
+        _hide_effects()
+        return
+    var scroll := -get_viewport().canvas_transform.origin.x
+    vista.set_shader_parameter("scroll", scroll)
+    $Weather.position.x = scroll
+    if $Cloudbank.visible:
+        $Cloudbank.position.x = scroll
+        $Cloudbank.material.set_shader_parameter("scroll", scroll)
+    if $Viaduct.visible:
+        _train_time = fmod(_train_time + delta, rail_interval / _strength)
+        var x := _train_time * rail_speed - 231.0
+        $Viaduct.position.x = scroll
+        $Viaduct/Engine.position.x = x
+        $Viaduct/Cloud.position.x = x + 97
+        $Viaduct/ViaductRibs.position.x = -fmod(scroll * .33, 250)
+        $Viaduct/Returning.position.x = 1820 - fmod(_train_time + rail_interval * .61 / _strength, rail_interval / _strength) * rail_speed
+    if $Wings.visible:
+        _wing_phase = fmod(_wing_phase + delta * 11.0, TAU)
+        $Wings.global_position = _owl.global_position
+        $Wings/Left.rotation = sin(_wing_phase) * .35
+        $Wings/Right.rotation = -$Wings/Left.rotation
+        $Wings.modulate.a = .49 + .4 * cos(_wing_phase)
+    if _moving_cloth:
+        _fabric(delta)
+    if $Wake.visible:
+        _wake(delta)
+    _town(delta)
+
+
+func _fabric(delta: float) -> void:
+    # A damped spring follows the acceleration and release of a dash, jump or landing.
+    var clip: AnimatedSprite2D = _hero.clip
+    var target := Vector2(absf(_hero.velocity.x) * .003, _hero.velocity.y * .003)
+    var time := Time.get_ticks_msec() * .001
+    target += Vector2(sin(time * 2.9), cos(time * 2.4)) * 1.25
+    var step := minf(delta,.036)
+    _spring += ((target - _motion) * 99.0 - _spring * 13.0) * step
+    _motion += _spring * step
+    clip.material.set_shader_parameter("swing", _motion.x)
+    clip.material.set_shader_parameter("lift", _motion.y)
+
+
+func _wake(delta: float) -> void:
+    for ghost in $Wake.get_children():
+        ghost.modulate.a = maxf(ghost.modulate.a - 1.45 * delta, 0)
+        ghost.visible = ghost.modulate.a > 0
+    _wakes -= delta
+    if _wakes > 0 or _hero.velocity.length() < 240.0:
+        return
+    _wakes = .054
+    var echo := $Wake.get_child(0) as Sprite2D
+    $Wake.move_child(echo, -1)
+    var clip: AnimatedSprite2D = _hero.clip
+    echo.texture = clip.sprite_frames.get_frame_texture(clip.animation, clip.frame)
+    echo.offset = clip.offset
+    echo.global_transform = clip.global_transform
+    echo.modulate.a = .25
+    echo.show()
+
+
+func _town(delta: float) -> void:
+    var speaker: Node2D
+    var best := 202.0
+    var point: Vector2 = _hero.global_position
+    if $Crowd.visible:
+        # At 1× half the walkers are off stage. Shorten the interval, not the stride.
+        var route := _width + 240.0
+        var period := route * 2.0 / _strength
+        _distance = fmod(_distance + delta * pass_speed, period)
+        for person in $Crowd.get_children():
+            var i: int = person.get_index()
+            var travelled := fmod(_distance + (i + (.41 if i % 2 == 0 else .01)) * period / $Crowd.get_child_count(), period)
+            person.visible = travelled < route
+            if not person.visible:
+                continue
+            var x := travelled - 120.0
+            person.position.x = x if i % 2 == 0 else _width - x
+            var distance := point.distance_to(person.global_position)
+            if distance < best:
+                best = distance
+                speaker = person
+    if $Lectern.visible and point.distance_to($Lectern.global_position) < 181:
+        speaker = $Lectern
+    if not speaker or _game.mode != _game.Mode.FIELD or _game.hud.prompt.is_visible_in_tree():
+        $Voices.hide()
+        return
+    var memo: bool = speaker == $Lectern
+    var line: String = _state.comments[_index] if memo else _state.chatter[_index]
+    var bubble: PanelContainer = $Voices/Bubble
+    var label: Label = $Voices/Bubble/Line
+    if _last_line != line:
+        _last_line = line
+        label.text = _wrap(label, line.replace("] ", "]\n"))
+        bubble.reset_size()
+    var anchor := speaker.get_global_transform_with_canvas().origin
+    var x := clampf(anchor.x - bubble.size.x*.5, 26, 1574 - bubble.size.x)
+    bubble.position = Vector2(x, anchor.y - bubble.size.y - 259).round()
+    $Voices/Tail.position = Vector2(anchor.x,bubble.position.y + bubble.size.y)
+    $Voices/Emotion.position = bubble.position + Vector2(bubble.size.x*.5,0)
+    $Voices/Emotion.visible = not memo and _state.rank() >= 6
+    $Voices.show()
+
+
+# Keep Korean words together, including the particle on the last syllable.
+func _wrap(label: Label, source: String) -> String:
+    var font := label.get_theme_font("font")
+    var size := label.get_theme_font_size("font_size")
+    var result := PackedStringArray()
+    for paragraph in source.split("\n"):
+        var words := paragraph.split(" ", false)
+        var widths := PackedFloat32Array()
+        var space := font.get_string_size(" ", HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+        for word in words:
+            widths.append(font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x)
+        var high := label.custom_minimum_size.x - 4.0
+        var low := 0.0
+        var rows := _lines(words, widths, space, high)
+        # Balance the lines within the original height to avoid hanging a single word.
+        if rows.size() > 1:
+            for i in 6:
+                var middle := (low + high) * .5
+                var trial := _lines(words, widths, space, middle)
+                if trial.size() > rows.size():
+                    low = middle
+                else:
+                    rows = trial
+                    high = middle
+        result.append_array(rows)
+    return "\n".join(result)
+
+
+func _lines(words: PackedStringArray, widths: PackedFloat32Array, space: float, limit: float) -> PackedStringArray:
+    var result := PackedStringArray()
+    var first := 0
+    var width := 0.0
+    for i in words.size():
+        if i > first and width + space + widths[i] > limit:
+            result.append(" ".join(words.slice(first, i)))
+            first = i
+            width = 0.0
+        width += widths[i] + (space if i > first else 0.0)
+    result.append(" ".join(words.slice(first)))
+    return result

@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[node name="Rib" type="Node2D"]
+modulate = Color(0.68, 0.81, 0.84, 0.43)
+
+[node name="Pier" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(-16,0,16,0,12,36,6,113,20,530, -20,530,-6,113,-12,36)
+color = Color(0.32,0.43,0.52,1)
+
+[node name="Arch" type="Line2D" parent="."]
+points = PackedVector2Array(0,105,4,79,12,54,24,39,37,27,52,20,70,16,90,13,125,12,160,13,180,16,198,20,213,27,226,39,238,54,246,79,250,105)
+width = 6.0
+default_color = Color(0.15,0.26,0.34,1)
+antialiased = true
+
+[node name="Pediment" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(-80,0,80,0,25,17,0,40,-25,17)
+color = Color(0.22,0.36,0.46,1)
+
+[node name="Brass" type="Line2D" parent="."]
+points = PackedVector2Array(-39,4,-13,12,0,26,13,12,39,4)
+default_color = Color(1,0.81,0.55,1)
+width = 2.0
+antialiased = true

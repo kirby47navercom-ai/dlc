@@ -21,6 +21,11 @@
 [ext_resource type="Texture2D" path="res://art/slices/owl.tres" id="owl"]
 [ext_resource type="Texture2D" path="res://art/slices/stamp.tres" id="stamp"]
 
+[sub_resource type="SystemFont" id="bold"]
+font_names = PackedStringArray("Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans CJK KR")
+font_weight = 900
+subpixel_positioning = 0
+
 [sub_resource type="StyleBoxFlat" id="brass"]
 bg_color = Color(0.0353, 0.1373, 0.1686, 1)
 border_color = Color(0.8745, 0.6784, 0.3725, 1)
@@ -219,6 +224,7 @@ shadow_offset = Vector2(0, 3)
 [node name="Book" type="CanvasLayer"]
 layer = 30
 script = ExtResource("book")
+terms = PackedStringArray("쇠판", "8kg", "10시 20분", "10시 30분", "2번 선로", "납덩이", "검열인", "문 모양", "45도", "90도", "135도", "붉은 활자", "배달부", "생존", "수로로 탈출", "배수구", "신문사", "다리", "선화", "태엽심", "원본 호외", "기억 회로")
 illustrations = Array[Texture2D]([ExtResource("cap"), ExtResource("letter"), ExtResource("watch"), ExtResource("dust"), ExtResource("case"), ExtResource("mould"), ExtResource("flowers"), ExtResource("key"), ExtResource("type"), ExtResource("paper"), ExtResource("bag"), ExtResource("circuit"), ExtResource("core"), ExtResource("paper")])
 cutout = ExtResource("edge")
 ink = ExtResource("ink")
@@ -633,10 +639,10 @@ vertical_alignment = 1
 
 [node name="Limited" type="Label" parent="Route"]
 mouse_filter = 2
-offset_left = 687
-offset_top = 824
-offset_right = 1077
-offset_bottom = 871
+offset_left = 666
+offset_top = 809
+offset_right = 1084
+offset_bottom = 843
 text = "회색 역은 아직 운행 전이야."
 theme_override_font_sizes/font_size = 20
 theme_override_colors/font_color = Color(1, 0.8431, 0.5569, 1)
@@ -940,15 +946,19 @@ theme_override_colors/font_color = Color(0.5843, 0.2118, 0.1686, 1)
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="Note" type="Label" parent="Notes/Case/First"]
+[node name="Note" type="RichTextLabel" parent="Notes/Case/First"]
 mouse_filter = 2
 offset_left = 150
 offset_top = 54
 offset_right = 598
 offset_bottom = 133
 text = "시계는 10시 20분에 멎었어. 출발 시각인 10시 30분보다 열 분 빠르네."
-theme_override_font_sizes/font_size = 20
-theme_override_colors/font_color = Color(0.0941, 0.1882, 0.2039, 1)
+bbcode_enabled = true
+scroll_active = false
+theme_override_fonts/bold_font = SubResource("bold")
+theme_override_font_sizes/normal_font_size = 20
+theme_override_font_sizes/bold_font_size = 20
+theme_override_colors/default_color = Color(0.0941, 0.1882, 0.2039, 1)
 horizontal_alignment = 0
 vertical_alignment = 1
 autowrap_mode = 3
@@ -1019,15 +1029,19 @@ theme_override_colors/font_color = Color(0.5843, 0.2118, 0.1686, 1)
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="Note" type="Label" parent="Notes/Case/Second"]
+[node name="Note" type="RichTextLabel" parent="Notes/Case/Second"]
 mouse_filter = 2
 offset_left = 150
 offset_top = 54
 offset_right = 598
 offset_bottom = 133
 text = "급제동으로 생긴 쇳가루가 2번 선로에만 쌓여 있어."
-theme_override_font_sizes/font_size = 20
-theme_override_colors/font_color = Color(0.0941, 0.1882, 0.2039, 1)
+bbcode_enabled = true
+scroll_active = false
+theme_override_fonts/bold_font = SubResource("bold")
+theme_override_font_sizes/normal_font_size = 20
+theme_override_font_sizes/bold_font_size = 20
+theme_override_colors/default_color = Color(0.0941, 0.1882, 0.2039, 1)
 horizontal_alignment = 0
 vertical_alignment = 1
 autowrap_mode = 3
@@ -1178,7 +1192,7 @@ mouse_filter = 2
 offset_top = 335
 offset_right = 70
 offset_bottom = 410
-text = "업적"
+text = "B   업적"
 theme_override_font_sizes/font_size = 21
 theme_override_colors/font_color = Color(0.5059, 0.2941, 0.1333, 1)
 horizontal_alignment = 0
@@ -1186,7 +1200,7 @@ vertical_alignment = 1
 
 [node name="Medals" type="Label" parent="Notes/Record"]
 mouse_filter = 2
-offset_left = 73
+offset_left = 105
 offset_top = 335
 offset_right = 615
 offset_bottom = 410
@@ -1307,3 +1321,39 @@ theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
 theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
 theme_override_colors/font_disabled_color = Color(0.8745, 0.851, 0.7882, 1)
 text = "Tab   접기"
+[node name="Remaining" type="Label" parent="Route"]
+mouse_filter = 2
+offset_left = 666
+offset_top = 842
+offset_right = 1084
+offset_bottom = 882
+text = "미수집  2개      남은 균열  2개"
+theme_override_font_sizes/font_size = 21
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Thread" type="Line2D" parent="Notes/Case"]
+visible = false
+points = PackedVector2Array(1, 248, -23, 248, -23, 410, 1, 410)
+width = 5.0
+default_color = Color(0.74, 0.23, 0.12, 1)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+antialiased = true
+
+[node name="FirstPin" type="Panel" parent="Notes/Case/Thread"]
+mouse_filter = 2
+offset_left = -7
+offset_top = 240
+offset_right = 9
+offset_bottom = 256
+theme_override_styles/panel = SubResource("metal")
+
+[node name="SecondPin" type="Panel" parent="Notes/Case/Thread"]
+mouse_filter = 2
+offset_left = -7
+offset_top = 402
+offset_right = 9
+offset_bottom = 418
+theme_override_styles/panel = SubResource("metal")

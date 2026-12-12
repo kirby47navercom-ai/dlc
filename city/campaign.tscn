@@ -1,5 +1,10 @@
 [gd_scene format=3]
 
+[ext_resource type="AudioStream" path="res://audio/steps.wav" id="step"]
+[ext_resource type="AudioStream" path="res://audio/jump.wav" id="jump"]
+
+[ext_resource type="PackedScene" path="res://growth/Growth.tscn" id="Growth"]
+
 [ext_resource type="PackedScene" path="res://city/streets/post.tscn" id="street0"]
 [ext_resource type="PackedScene" path="res://city/streets/station.tscn" id="street1"]
 [ext_resource type="PackedScene" path="res://city/streets/foundry.tscn" id="street2"]
@@ -253,3 +258,13 @@ theme = ExtResource("theme")
 horizontal_alignment = 1
 vertical_alignment = 1
 text = "E     마을로 돌아가기"
+
+[node name="Growth" parent="." instance=ExtResource("Growth")]
+
+[node name="Step" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("step")
+volume_db = -18
+
+[node name="Jump" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("jump")
+volume_db = -18

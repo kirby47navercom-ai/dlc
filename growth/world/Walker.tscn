@@ -1,0 +1,145 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://growth/world/visitors.png" id="visitors"]
+[ext_resource type="Texture2D" path="res://growth/world/locals.png" id="locals"]
+[ext_resource type="Texture2D" path="res://art/shadow.tres" id="shadow"]
+[ext_resource type="Material" path="res://art/cutout.tres" id="ink"]
+
+[sub_resource type="AtlasTexture" id="Courier0"]
+atlas = ExtResource("visitors")
+region = Rect2(41, 0, 424, 438)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Courier1"]
+atlas = ExtResource("visitors")
+region = Rect2(473, 0, 424, 438)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Courier2"]
+atlas = ExtResource("visitors")
+region = Rect2(899, 0, 424, 438)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Courier3"]
+atlas = ExtResource("visitors")
+region = Rect2(1327, 0, 424, 438)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Guest0"]
+atlas = ExtResource("visitors")
+region = Rect2(41, 441, 424, 438)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Guest1"]
+atlas = ExtResource("visitors")
+region = Rect2(473, 441, 424, 438)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Guest2"]
+atlas = ExtResource("visitors")
+region = Rect2(899, 441, 424, 438)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Guest3"]
+atlas = ExtResource("visitors")
+region = Rect2(1327, 441, 424, 438)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Baker0"]
+atlas = ExtResource("locals")
+region = Rect2(27, 0, 424, 438)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Baker1"]
+atlas = ExtResource("locals")
+region = Rect2(457, 0, 424, 438)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Baker2"]
+atlas = ExtResource("locals")
+region = Rect2(889, 0, 424, 438)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Baker3"]
+atlas = ExtResource("locals")
+region = Rect2(1318, 0, 424, 438)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Maker0"]
+atlas = ExtResource("locals")
+region = Rect2(27, 441, 424, 438)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Maker1"]
+atlas = ExtResource("locals")
+region = Rect2(457, 441, 424, 438)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Maker2"]
+atlas = ExtResource("locals")
+region = Rect2(889, 441, 424, 438)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Maker3"]
+atlas = ExtResource("locals")
+region = Rect2(1318, 441, 424, 438)
+filter_clip = true
+
+[sub_resource type="SpriteFrames" id="Pedestrians"]
+animations = [{
+"frames": [
+{"duration": 1.0, "texture": SubResource("Courier0")},
+{"duration": 1.0, "texture": SubResource("Courier1")},
+{"duration": 1.0, "texture": SubResource("Courier2")},
+{"duration": 1.0, "texture": SubResource("Courier3")}
+],
+"loop": true,
+"name": &"Courier",
+"speed": 4.8
+}, {
+"frames": [
+{"duration": 1.0, "texture": SubResource("Guest0")},
+{"duration": 1.0, "texture": SubResource("Guest1")},
+{"duration": 1.0, "texture": SubResource("Guest2")},
+{"duration": 1.0, "texture": SubResource("Guest3")}
+],
+"loop": true,
+"name": &"Guest",
+"speed": 4.2
+}, {
+"frames": [
+{"duration": 1.0, "texture": SubResource("Baker0")},
+{"duration": 1.0, "texture": SubResource("Baker1")},
+{"duration": 1.0, "texture": SubResource("Baker2")},
+{"duration": 1.0, "texture": SubResource("Baker3")}
+],
+"loop": true,
+"name": &"Baker",
+"speed": 4.7
+}, {
+"frames": [
+{"duration": 1.0, "texture": SubResource("Maker0")},
+{"duration": 1.0, "texture": SubResource("Maker1")},
+{"duration": 1.0, "texture": SubResource("Maker2")},
+{"duration": 1.0, "texture": SubResource("Maker3")}
+],
+"loop": true,
+"name": &"Maker",
+"speed": 4.5
+}]
+
+[node name="Walker" type="Node2D"]
+modulate = Color(0.95, 0.95, 0.97, 0.96)
+
+[node name="Shade" type="Sprite2D" parent="."]
+texture = ExtResource("shadow")
+scale = Vector2(0.51, 0.085)
+
+[node name="Walker" type="AnimatedSprite2D" parent="."]
+material = ExtResource("ink")
+texture_filter = 4
+position = Vector2(0, -67)
+scale = Vector2(0.31, 0.31)
+sprite_frames = SubResource("Pedestrians")
+animation = &"Courier"
+autoplay = "Courier"

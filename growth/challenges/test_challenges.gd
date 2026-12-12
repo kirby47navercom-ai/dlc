@@ -1,0 +1,172 @@
+extends SceneTree
+## godot --headless --script res://growth/challenges/test_challenges.gd
+## Add -- capture with a renderer to inspect user://challenge_*.jpg.
+const STEP := 1.0 / 60.0
+const QUESTIONS := preload("res://growth/catalog.tres")
+var layer := preload("res://growth/challenges/Challenges.tscn").instantiate()
+var report
+var clock
+var failures := 0
+var outcomes: Array[String]
+var screenshots := false
+
+
+func _initialize() -> void:
+    run.call_deferred()
+
+
+func expect(ok: bool, label: String) -> void:
+    if ok:
+        return
+    failures += 1
+    if failures <= 12:
+        push_error(label)
+
+
+func key(code: Key, down := true) -> void:
+    var event := InputEventKey.new()
+    event.pressed = down
+    event.keycode = code
+    event.physical_keycode = code
+    layer.handle_key(event)
+
+
+func tap(code: Key) -> void:
+    key(code)
+    key(code, false)
+
+
+func advance(frames: int) -> void:
+    for f in frames:
+        layer._physics_process(STEP)
+
+
+func capture(label: String) -> void:
+    if not screenshots:
+        return
+    await RenderingServer.frame_post_draw
+    var picture := root.get_texture().get_image()
+    picture.resize(960, 540, Image.INTERPOLATE_LANCZOS)
+    picture.save_jpg("user://challenge_" + label + ".jpg", 0.95)
+
+
+func choose(index: int) -> void:
+    key(KEY_E)
+    advance(21)
+    for i in 4:
+        if report._cursor == index:
+            return
+        tap(KEY_D)
+    expect(false, "Missing option")
+
+
+func inspect_cases() -> void:
+    expect(QUESTIONS.reports.size() == 18, "report count")
+    for i in QUESTIONS.reports.size():
+        var question: PackedStringArray = QUESTIONS.reports[i].split("|")
+        layer.start_report(question, true, i % 2 == 0)
+        expect((report._excluded >= 0) == (i % 2 == 0), "wrong hint synergy")
+        tap(KEY_E)
+        expect(report._errors == 0, "short press ignored")
+        var wrong := 0
+        while wrong == report._answer or wrong == report._excluded:
+            wrong += 1
+        choose(wrong)
+        if i == 0:
+            await capture("choose")
+        key(KEY_E, false)
+        expect(report.get_node("Hint").text == question[5], "retry hint")
+        expect(report.get_node("Letter/Shield").text == "첫 오답 무효", "shield")
+        if i == 0:
+            await capture("retry")
+        choose(report._answer)
+        key(KEY_E, false)
+        expect(report.get_node("Explanation/Reason").text == question[6], "explanation")
+        if i == 5:
+            await capture("confirmed")
+        tap(KEY_E)
+        expect(outcomes.pop_back() == "inspect/true/1", "raw error count")
+    layer.start_report(QUESTIONS.reports[0].split("|"), false)
+    choose((report._answer + 1) % 4)
+    key(KEY_E, false)
+    tap(KEY_ESCAPE)
+    expect(outcomes.pop_back() == "inspect/false/1", "report cancel")
+
+
+func round_trip(stage: int) -> void:
+    layer.start_overclock(stage, stage == 5)
+    expect(clock._window > clock.gold_seconds[stage - 1] if stage == 5
+            else is_equal_approx(clock._window, clock.gold_seconds[stage - 1]), "timing synergy")
+    if stage == 5:
+        await capture("opening")
+    tap(KEY_E)
+    var moving: Key = KEY_NONE
+    var target: int = 0
+    var last_score := 0
+    for f in 3600:
+        if stage == 5:
+            if f == 45:
+                await capture("dot")
+            if f == 176:
+                await capture("line")
+            if f == 115:
+                await capture("parry")
+        if clock._travel > 0 and clock._travel < clock._window * 0.75:
+            tap(KEY_X)
+        var actor: CharacterBody2D = clock.get_node("Player")
+        if moving != KEY_NONE and absf(actor.position.x - clock._pads[target].position.x) < 7:
+            key(moving, false)
+            moving = KEY_NONE
+        if moving == KEY_NONE and clock._floor == target and target != clock._goal and clock._score < clock._needed:
+            var direction := 1 if clock._goal > target else -1
+            target += direction
+            if not clock._exists(target):
+                tap(KEY_E)
+            moving = KEY_D if direction == 1 else KEY_A
+            key(moving)
+            tap(KEY_SPACE)
+        advance(1)
+        if clock._score > last_score:
+            last_score = clock._score
+        if f < 3599 and not layer.visible:
+            expect(false, "finished too soon")
+            return
+    expect(last_score == stage + 1, "lens delivery count on stage %d" % stage)
+    expect(outcomes.pop_back() == "overclock/true/0", "perfect run on stage %d" % stage)
+
+
+func run() -> void:
+    root.add_child(layer)
+    report = layer.get_node("Report")
+    clock = layer.get_node("Overclock")
+    screenshots = "capture" in OS.get_cmdline_user_args() and DisplayServer.get_name() != "headless"
+    layer.finished.connect(func(id: String, success: bool, errors: int):
+        outcomes.append("%s/%s/%d" % [id, success, errors]))
+    # Confirm that a visible challenge also advances through normal engine ticks.
+    layer.start_report(QUESTIONS.reports[0].split("|"), false)
+    key(KEY_E)
+    for i in 23:
+        await physics_frame
+    expect(report._state == report.State.CHOOSE, "live physics hold")
+    tap(KEY_ESCAPE)
+    key(KEY_E, false)
+    expect(outcomes.pop_back() == "inspect/false/0" and not layer.visible, "cancel held report")
+    # Step the clock at the fixed physics rate, independent of GPU capture speed.
+    layer.set_physics_process(false)
+    await inspect_cases()
+    for stage in range(1, 6):
+        await round_trip(stage)
+    layer.start_overclock(1)
+    tap(KEY_E)
+    key(KEY_D)
+    advance(75)
+    tap(KEY_ESCAPE)
+    expect(outcomes.pop_back() == "overclock/false/1", "fall and cancel")
+    layer.start_overclock(5)
+    tap(KEY_E)
+    advance(3600)
+    expect(clock._errors > 1 and outcomes.pop_back() == "overclock/false/%d" % clock._errors, "inaction")
+    print("Challenge tests: 18 reports, 5 full 60s courses, %d failures" % failures)
+    layer.queue_free()
+    await process_frame
+    quit(1 if failures else 0)

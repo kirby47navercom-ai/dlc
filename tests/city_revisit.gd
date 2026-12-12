@@ -2,7 +2,9 @@ extends SceneTree
 ## Drive the shipping scene through the first case handoff, then use a completed
 ## save fixture to check travel, revisits and every optional reward without grinding.
 const MAIN := preload("res://scenes/main.tscn")
-var save := "user://city_revisit_%d.json" % OS.get_process_id()
+const Record := preload("res://city/record.gd")
+const Growth := preload("res://growth/state.gd")
+var save := "user://city_revisit_%d_%d.json" % [OS.get_process_id(), Time.get_ticks_usec()]
 var app
 var game
 var capture := ""
@@ -101,25 +103,29 @@ func get_bonus(id: String, key := KEY_E) -> void:
 
 
 func run() -> void:
-    var book = preload("res://case/investigation.gd").new()
-    book.save_path = save
-    book.stage = book.Stage.SOLVED
-    book.evidence = 31
-    book.solved = 7
-    book.save_at(4400)
-    book.free()
+    var book := FileAccess.open(save, FileAccess.WRITE)
+    book.store_string('{"version":1,"stage":6,"evidence":31,"solved":7,"x":4400}')
+    book.close()
     await spawn()
     expect(game.zone == 1 and game.record.level == 1, "first station")
     await tap(KEY_M)
     expect(game.mode == game.Mode.FIELD, "map locked")
+    await unload()
+    var fixture := Record.new()
+    fixture.save_path = save + ".city"
+    fixture.level = 7
     for i in range(1,7):
         for event in ["npc","a","b","won","visited"]:
-            game.record.mark("%d:%s" % [i,event])
-        expect(game.record.repair(), "fixture")
-    game.record.mark("square")
-    game.record.save_game()
-    await unload()
+            fixture.flags["%d:%s" % [i,event]] = true
+    fixture.flags.square = true
+    fixture.growth = Growth.new()
+    fixture.growth.migrate_city(7, fixture.flags, 0, 60, 700)
+    fixture.save_game()
+    fixture.free()
     await spawn()
+    expect(game.state.has("UI_MAP") and game.state.has("UI_BOARD"), "old map and notes")
+    var balance: int = game.state.stamps
+    var points: int = game.state.xp
     await approach("NPC")
     await tap()
     await clear_lines()
@@ -159,13 +165,21 @@ func run() -> void:
     await wait_frames(5)
     await get_bonus("safe")
     await get_bonus("delivery")
-    expect(game.record.count_rare() == 15 and game.record.stamps() == 17, "15 collectibles and +17 stamps")
+    expect(game.record.count_rare() == 15 and game.record.stamps() == balance + 17, "15 collectibles and +17 stamps")
+    expect(game.state.xp == points + 160 and not game.state.has("ACH_100"), "full collection before full restoration")
     await tap(KEY_TAB)
     await tap()
     await tap()
     expect(game.get_node("Book/Notes/Case/Connection").text == game.chapter.link, "evidence link")
     await snap("journal")
     await tap(KEY_TAB)
+    game.state.reward("patrol")
+    for item in game.state.upgrades:
+        if not game.state.has(item.id):
+            expect(game.state.purchase(item.id), "last purchases " + item.id)
+    game.apply_growth()
+    expect(game.state.has("ACH_100"), "all upgrades and collectibles")
+    game.record.save_game()
     await approach("Seat")
     await tap()
     await snap("bench_ending")
@@ -173,7 +187,7 @@ func run() -> void:
     await unload()
     await spawn()
     expect(game.record.count_rare() == 15 and game.record.level == 7, "complete reload")
-    expect(game.get_node("Owl/Gold").visible, "golden lens")
+    expect(game.state.has("ACH_100") and game.get_node("Owl/Gold").visible, "golden lens")
     await unload()
     app = MAIN.instantiate()
     app.get_node("Investigation").save_path = save

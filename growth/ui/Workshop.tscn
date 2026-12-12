@@ -1,0 +1,2361 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://growth/ui/workshop.gd" id="shop"]
+[ext_resource type="Script" path="res://growth/ui/print_quality.gd" id="quality"]
+[ext_resource type="Shader" path="res://growth/ui/graphite.gdshader" id="graphite"]
+[ext_resource type="Shader" path="res://growth/ui/stencil.gdshader" id="stencil"]
+[ext_resource type="Shader" path="res://growth/ui/preview.gdshader" id="preview"]
+[ext_resource type="Theme" path="res://interface/lettering.tres" id="font"]
+[ext_resource type="Texture2D" path="res://art/city/railmap.png" id="railmap"]
+[ext_resource type="Material" path="res://art/cutout.tres" id="edge"]
+[ext_resource type="Material" path="res://art/city/ink.tres" id="ink"]
+[ext_resource type="Texture2D" path="res://art/city/view1.png" id="view1"]
+[ext_resource type="Texture2D" path="res://art/city/view2.png" id="view2"]
+[ext_resource type="Texture2D" path="res://art/city/view3.png" id="view3"]
+[ext_resource type="Texture2D" path="res://art/city/view4.png" id="view4"]
+[ext_resource type="Texture2D" path="res://art/city/view5.png" id="view5"]
+[ext_resource type="Texture2D" path="res://art/city/view6.png" id="view6"]
+[ext_resource type="Texture2D" path="res://art/slices/portrait.tres" id="portrait"]
+[ext_resource type="Texture2D" path="res://art/slices/owl.tres" id="owl"]
+[ext_resource type="Texture2D" path="res://art/slices/stamp.tres" id="stamp"]
+[ext_resource type="Texture2D" path="res://art/slices/letter.tres" id="letter"]
+[ext_resource type="Texture2D" path="res://art/slices/key.tres" id="key"]
+[ext_resource type="Texture2D" path="res://art/slices/crate.tres" id="crate"]
+[ext_resource type="Texture2D" path="res://art/city/core.tres" id="core"]
+[ext_resource type="Texture2D" path="res://art/city/watch.tres" id="watch"]
+[ext_resource type="Texture2D" path="res://art/city/diary.tres" id="diary"]
+[ext_resource type="Texture2D" path="res://art/city/balance.tres" id="balance"]
+[ext_resource type="Texture2D" path="res://art/city/flowers.tres" id="flowers"]
+[ext_resource type="Texture2D" path="res://art/city/paper.tres" id="paper"]
+[ext_resource type="Texture2D" path="res://art/city/circuit.tres" id="circuit"]
+[ext_resource type="Texture2D" path="res://art/city/solar.tres" id="solar"]
+[ext_resource type="Texture2D" path="res://art/city/lamp.tres" id="lamp"]
+[ext_resource type="Texture2D" path="res://art/city/terminal.tres" id="terminal"]
+[ext_resource type="Texture2D" path="res://art/city/type.tres" id="type"]
+[ext_resource type="Texture2D" path="res://art/city/valve.tres" id="valve"]
+
+[sub_resource type="ShaderMaterial" id="gray"]
+shader = ExtResource("graphite")
+
+[sub_resource type="ShaderMaterial" id="stencil"]
+shader = ExtResource("stencil")
+
+[sub_resource type="ShaderMaterial" id="color"]
+shader = ExtResource("stencil")
+shader_parameter/color_print = true
+
+[sub_resource type="ShaderMaterial" id="photo"]
+resource_local_to_scene = true
+shader = ExtResource("preview")
+
+[sub_resource type="StyleBoxFlat" id="brass"]
+bg_color = Color(0.0235, 0.1176, 0.1529, 1)
+border_color = Color(0.8941, 0.7255, 0.4196, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+corner_radius_top_left = 23
+corner_radius_top_right = 23
+corner_radius_bottom_right = 23
+corner_radius_bottom_left = 23
+shadow_size = 25
+shadow_color = Color(0.0314, 0.0588, 0.0824, 0.502)
+shadow_offset = Vector2(0, 13)
+
+[sub_resource type="StyleBoxFlat" id="button"]
+bg_color = Color(0.0902, 0.2196, 0.2667, 1)
+border_color = Color(0.3216, 0.4471, 0.4784, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 11
+corner_radius_top_right = 11
+corner_radius_bottom_right = 11
+corner_radius_bottom_left = 11
+
+[sub_resource type="StyleBoxFlat" id="tab"]
+bg_color = Color(0.0667, 0.2039, 0.2353, 1)
+border_color = Color(0.1373, 0.2824, 0.3176, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 11
+corner_radius_top_right = 11
+corner_radius_bottom_right = 11
+corner_radius_bottom_left = 11
+
+[sub_resource type="StyleBoxFlat" id="hover"]
+bg_color = Color(0.1255, 0.2745, 0.3216, 1)
+border_color = Color(0.651, 0.4863, 0.2667, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 11
+corner_radius_top_right = 11
+corner_radius_bottom_right = 11
+corner_radius_bottom_left = 11
+
+[sub_resource type="StyleBoxFlat" id="active"]
+bg_color = Color(0.1098, 0.302, 0.3294, 1)
+border_color = Color(0.9529, 0.7529, 0.4275, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+corner_radius_top_left = 11
+corner_radius_top_right = 11
+corner_radius_bottom_right = 11
+corner_radius_bottom_left = 11
+shadow_size = 4
+shadow_color = Color(0.0314, 0.0588, 0.0824, 0.502)
+shadow_offset = Vector2(0, 2)
+
+[sub_resource type="StyleBoxFlat" id="row"]
+bg_color = Color(0.0667, 0.1843, 0.2196, 1)
+corner_radius_top_left = 11
+corner_radius_top_right = 11
+corner_radius_bottom_right = 11
+corner_radius_bottom_left = 11
+
+[sub_resource type="StyleBoxFlat" id="track"]
+bg_color = Color(0.1451, 0.2667, 0.2941, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="xp"]
+bg_color = Color(0.9725, 0.7804, 0.4196, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="card"]
+bg_color = Color(0.9922, 0.949, 0.8314, 1)
+border_color = Color(0.9294, 0.7373, 0.4471, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+shadow_size = 10
+shadow_color = Color(0.0314, 0.0588, 0.0824, 0.502)
+shadow_offset = Vector2(0, 5)
+
+[sub_resource type="StyleBoxFlat" id="seal"]
+bg_color = Color(0.6314, 0.2118, 0.1333, 1)
+border_color = Color(0.5529, 0.1725, 0.098, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 11
+corner_radius_top_right = 11
+corner_radius_bottom_right = 11
+corner_radius_bottom_left = 11
+
+[sub_resource type="StyleBoxFlat" id="sealHover"]
+bg_color = Color(0.7373, 0.2863, 0.1882, 1)
+border_color = Color(0.5216, 0.2078, 0.1373, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 11
+corner_radius_top_right = 11
+corner_radius_bottom_right = 11
+corner_radius_bottom_left = 11
+
+[sub_resource type="StyleBoxFlat" id="sealDown"]
+bg_color = Color(0.4863, 0.1451, 0.098, 1)
+border_color = Color(0.498, 0.1451, 0.0824, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 11
+corner_radius_top_right = 11
+corner_radius_bottom_right = 11
+corner_radius_bottom_left = 11
+
+[sub_resource type="StyleBoxFlat" id="off"]
+bg_color = Color(0.3843, 0.3529, 0.2824, 1)
+corner_radius_top_left = 11
+corner_radius_top_right = 11
+corner_radius_bottom_right = 11
+corner_radius_bottom_left = 11
+
+[sub_resource type="StyleBoxFlat" id="chip"]
+bg_color = Color(0.0235, 0.1529, 0.1804, 0.9216)
+border_color = Color(0.9059, 0.7137, 0.3412, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_right = 9
+corner_radius_bottom_left = 9
+
+[sub_resource type="StyleBoxFlat" id="rivet"]
+bg_color = Color(0.9059, 0.7608, 0.4667, 1)
+border_color = Color(0.5529, 0.3686, 0.1961, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="Workshop" type="CanvasLayer"]
+layer = 45
+script = ExtResource("shop")
+places = Array[Texture2D]([ExtResource("view1"), ExtResource("view2"), ExtResource("railmap"), ExtResource("view3"), ExtResource("view5"), ExtResource("view6")])
+pictures = Array[Texture2D]([ExtResource("portrait"), ExtResource("core"), ExtResource("letter"), ExtResource("lamp"), ExtResource("owl"), ExtResource("valve")])
+cutout = ExtResource("edge")
+ink = ExtResource("ink")
+
+[node name="Print" type="Node" parent="."]
+script = ExtResource("quality")
+graphite = SubResource("gray")
+stencil = SubResource("stencil")
+colored = SubResource("color")
+
+[node name="Shade" type="ColorRect" parent="."]
+mouse_filter = 2
+offset_right = 1600
+offset_bottom = 900
+color = Color(0.0118, 0.098, 0.1294, 0.7373)
+
+[node name="Desk" type="Control" parent="."]
+mouse_filter = 2
+offset_left = 80
+offset_top = 43
+offset_right = 1520
+offset_bottom = 857
+theme = ExtResource("font")
+
+[node name="Frame" type="Panel" parent="Desk"]
+mouse_filter = 2
+offset_right = 1440
+offset_bottom = 814
+theme_override_styles/panel = SubResource("brass")
+
+[node name="Rivet0" type="Panel" parent="Desk"]
+mouse_filter = 2
+offset_left = 16
+offset_top = 16
+offset_right = 26
+offset_bottom = 26
+theme_override_styles/panel = SubResource("rivet")
+
+[node name="Rivet1" type="Panel" parent="Desk"]
+mouse_filter = 2
+offset_left = 1415
+offset_top = 16
+offset_right = 1425
+offset_bottom = 26
+theme_override_styles/panel = SubResource("rivet")
+
+[node name="Rivet2" type="Panel" parent="Desk"]
+mouse_filter = 2
+offset_left = 16
+offset_top = 789
+offset_right = 26
+offset_bottom = 799
+theme_override_styles/panel = SubResource("rivet")
+
+[node name="Rivet3" type="Panel" parent="Desk"]
+mouse_filter = 2
+offset_left = 1415
+offset_top = 789
+offset_right = 1425
+offset_bottom = 799
+theme_override_styles/panel = SubResource("rivet")
+
+[node name="Heading" type="Label" parent="Desk"]
+mouse_filter = 2
+offset_left = 41
+offset_top = 25
+offset_right = 274
+offset_bottom = 91
+text = "복원 작업대"
+theme_override_font_sizes/font_size = 34
+theme_override_colors/font_color = Color(1, 0.8431, 0.5569, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Column" type="ColorRect" parent="Desk"]
+mouse_filter = 2
+offset_left = 251
+offset_top = 37
+offset_right = 253
+offset_bottom = 84
+color = Color(0.3804, 0.4667, 0.4667, 1)
+
+[node name="Version" type="Label" parent="Desk"]
+mouse_filter = 2
+offset_left = 284
+offset_top = 27
+offset_right = 457
+offset_bottom = 67
+text = "v0.2"
+theme_override_font_sizes/font_size = 29
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Rank" type="Label" parent="Desk"]
+mouse_filter = 2
+offset_left = 284
+offset_top = 66
+offset_right = 457
+offset_bottom = 94
+text = "Lv. 2"
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.6196, 0.7373, 0.7529, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Next" type="Label" parent="Desk"]
+mouse_filter = 2
+offset_left = 429
+offset_top = 25
+offset_right = 754
+offset_bottom = 65
+text = "45 / 80 XP"
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.9059, 0.9529, 0.9059, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Bar" type="ProgressBar" parent="Desk"]
+mouse_filter = 2
+offset_left = 430
+offset_top = 72
+offset_right = 768
+offset_bottom = 85
+theme_override_styles/background = SubResource("track")
+theme_override_styles/fill = SubResource("xp")
+value = 40
+show_percentage = false
+
+[node name="Postage" type="TextureRect" parent="Desk"]
+mouse_filter = 2
+offset_left = 844
+offset_top = 29
+offset_right = 908
+offset_bottom = 92
+texture = ExtResource("stamp")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("edge")
+
+[node name="Balance" type="Label" parent="Desk"]
+mouse_filter = 2
+offset_left = 923
+offset_top = 26
+offset_right = 1088
+offset_bottom = 93
+text = "우표  6"
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(1, 0.8431, 0.5569, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Switch" type="Button" parent="Desk"]
+offset_left = 1090
+offset_top = 34
+offset_right = 1241
+offset_bottom = 88
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("button")
+theme_override_styles/hover = SubResource("hover")
+theme_override_styles/pressed = SubResource("active")
+theme_override_styles/hover_pressed = SubResource("active")
+theme_override_styles/disabled = SubResource("off")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
+text = "B   업적"
+
+[node name="Close" type="Button" parent="Desk"]
+offset_left = 1259
+offset_top = 34
+offset_right = 1401
+offset_bottom = 88
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("button")
+theme_override_styles/hover = SubResource("hover")
+theme_override_styles/pressed = SubResource("active")
+theme_override_styles/hover_pressed = SubResource("active")
+theme_override_styles/disabled = SubResource("off")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
+text = "Esc   닫기"
+
+[node name="UpperRule" type="ColorRect" parent="Desk"]
+mouse_filter = 2
+offset_left = 40
+offset_top = 114
+offset_right = 1400
+offset_bottom = 116
+color = Color(0.3333, 0.4392, 0.4627, 1)
+
+[node name="LowerRule" type="ColorRect" parent="Desk"]
+mouse_filter = 2
+offset_left = 40
+offset_top = 733
+offset_right = 1400
+offset_bottom = 735
+color = Color(0.3333, 0.4392, 0.4627, 1)
+
+[node name="Synergy" type="Label" parent="Desk"]
+mouse_filter = 2
+offset_left = 41
+offset_top = 740
+offset_right = 1216
+offset_bottom = 773
+text = "조작 시너지   0 / 3"
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(1, 0.8431, 0.5569, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Keys" type="Label" parent="Desk"]
+mouse_filter = 2
+offset_left = 41
+offset_top = 771
+offset_right = 1169
+offset_bottom = 803
+text = "A / D   계열 이동       W / S   항목 선택       E   복원"
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.9059, 0.9529, 0.9059, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Progress" type="Label" parent="Desk"]
+mouse_filter = 2
+offset_left = 1080
+offset_top = 743
+offset_right = 1397
+offset_bottom = 802
+text = "복원   0 / 27"
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(1, 0.8431, 0.5569, 1)
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Invest" type="Control" parent="Desk"]
+mouse_filter = 2
+offset_left = 40
+offset_top = 141
+offset_right = 1400
+offset_bottom = 707
+
+[node name="Branches" type="Control" parent="Desk/Invest"]
+mouse_filter = 2
+offset_right = 230
+offset_bottom = 566
+
+[node name="MOV" type="Button" parent="Desk/Invest/Branches"]
+offset_right = 230
+offset_bottom = 88
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("tab")
+theme_override_styles/hover = SubResource("hover")
+theme_override_styles/pressed = SubResource("active")
+theme_override_styles/hover_pressed = SubResource("active")
+theme_override_styles/disabled = SubResource("off")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
+text = ""
+toggle_mode = true
+
+[node name="Icon" type="TextureRect" parent="Desk/Invest/Branches/MOV"]
+mouse_filter = 2
+offset_left = 12
+offset_top = 10
+offset_right = 84
+offset_bottom = 78
+texture = ExtResource("key")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("edge")
+
+[node name="Branch" type="Label" parent="Desk/Invest/Branches/MOV"]
+mouse_filter = 2
+offset_left = 98
+offset_top = 5
+offset_right = 209
+offset_bottom = 47
+text = "조작"
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Count" type="Label" parent="Desk/Invest/Branches/MOV"]
+mouse_filter = 2
+offset_left = 99
+offset_top = 46
+offset_right = 211
+offset_bottom = 76
+text = "0 / 5"
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.6196, 0.7373, 0.7529, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="SYS" type="Button" parent="Desk/Invest/Branches"]
+offset_top = 95
+offset_right = 230
+offset_bottom = 183
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("tab")
+theme_override_styles/hover = SubResource("hover")
+theme_override_styles/pressed = SubResource("active")
+theme_override_styles/hover_pressed = SubResource("active")
+theme_override_styles/disabled = SubResource("off")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
+text = ""
+toggle_mode = true
+
+[node name="Icon" type="TextureRect" parent="Desk/Invest/Branches/SYS"]
+mouse_filter = 2
+offset_left = 12
+offset_top = 10
+offset_right = 84
+offset_bottom = 78
+texture = ExtResource("core")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("ink")
+
+[node name="Branch" type="Label" parent="Desk/Invest/Branches/SYS"]
+mouse_filter = 2
+offset_left = 98
+offset_top = 5
+offset_right = 209
+offset_bottom = 47
+text = "시스템"
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Count" type="Label" parent="Desk/Invest/Branches/SYS"]
+mouse_filter = 2
+offset_left = 99
+offset_top = 46
+offset_right = 211
+offset_bottom = 76
+text = "0 / 6"
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.6196, 0.7373, 0.7529, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="UI" type="Button" parent="Desk/Invest/Branches"]
+offset_top = 190
+offset_right = 230
+offset_bottom = 278
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("tab")
+theme_override_styles/hover = SubResource("hover")
+theme_override_styles/pressed = SubResource("active")
+theme_override_styles/hover_pressed = SubResource("active")
+theme_override_styles/disabled = SubResource("off")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
+text = ""
+toggle_mode = true
+
+[node name="Icon" type="TextureRect" parent="Desk/Invest/Branches/UI"]
+mouse_filter = 2
+offset_left = 12
+offset_top = 10
+offset_right = 84
+offset_bottom = 78
+texture = ExtResource("diary")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("ink")
+
+[node name="Branch" type="Label" parent="Desk/Invest/Branches/UI"]
+mouse_filter = 2
+offset_left = 98
+offset_top = 5
+offset_right = 209
+offset_bottom = 47
+text = "편의"
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Count" type="Label" parent="Desk/Invest/Branches/UI"]
+mouse_filter = 2
+offset_left = 99
+offset_top = 46
+offset_right = 211
+offset_bottom = 76
+text = "0 / 5"
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.6196, 0.7373, 0.7529, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="GFX" type="Button" parent="Desk/Invest/Branches"]
+offset_top = 285
+offset_right = 230
+offset_bottom = 373
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("tab")
+theme_override_styles/hover = SubResource("hover")
+theme_override_styles/pressed = SubResource("active")
+theme_override_styles/hover_pressed = SubResource("active")
+theme_override_styles/disabled = SubResource("off")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
+text = ""
+toggle_mode = true
+
+[node name="Icon" type="TextureRect" parent="Desk/Invest/Branches/GFX"]
+mouse_filter = 2
+offset_left = 12
+offset_top = 10
+offset_right = 84
+offset_bottom = 78
+texture = ExtResource("lamp")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("ink")
+
+[node name="Branch" type="Label" parent="Desk/Invest/Branches/GFX"]
+mouse_filter = 2
+offset_left = 98
+offset_top = 5
+offset_right = 209
+offset_bottom = 47
+text = "그래픽"
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Count" type="Label" parent="Desk/Invest/Branches/GFX"]
+mouse_filter = 2
+offset_left = 99
+offset_top = 46
+offset_right = 211
+offset_bottom = 76
+text = "0 / 7"
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.6196, 0.7373, 0.7529, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="ECO" type="Button" parent="Desk/Invest/Branches"]
+offset_top = 380
+offset_right = 230
+offset_bottom = 468
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("tab")
+theme_override_styles/hover = SubResource("hover")
+theme_override_styles/pressed = SubResource("active")
+theme_override_styles/hover_pressed = SubResource("active")
+theme_override_styles/disabled = SubResource("off")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
+text = ""
+toggle_mode = true
+
+[node name="Icon" type="TextureRect" parent="Desk/Invest/Branches/ECO"]
+mouse_filter = 2
+offset_left = 12
+offset_top = 10
+offset_right = 84
+offset_bottom = 78
+texture = ExtResource("stamp")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("edge")
+
+[node name="Branch" type="Label" parent="Desk/Invest/Branches/ECO"]
+mouse_filter = 2
+offset_left = 98
+offset_top = 5
+offset_right = 209
+offset_bottom = 47
+text = "성장"
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Count" type="Label" parent="Desk/Invest/Branches/ECO"]
+mouse_filter = 2
+offset_left = 99
+offset_top = 46
+offset_right = 211
+offset_bottom = 76
+text = "0 / 4"
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.6196, 0.7373, 0.7529, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="OC" type="Button" parent="Desk/Invest/Branches"]
+offset_top = 475
+offset_right = 230
+offset_bottom = 563
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("tab")
+theme_override_styles/hover = SubResource("hover")
+theme_override_styles/pressed = SubResource("active")
+theme_override_styles/hover_pressed = SubResource("active")
+theme_override_styles/disabled = SubResource("off")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
+text = ""
+toggle_mode = true
+
+[node name="Icon" type="TextureRect" parent="Desk/Invest/Branches/OC"]
+mouse_filter = 2
+offset_left = 12
+offset_top = 10
+offset_right = 84
+offset_bottom = 78
+texture = ExtResource("valve")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("ink")
+
+[node name="Branch" type="Label" parent="Desk/Invest/Branches/OC"]
+mouse_filter = 2
+offset_left = 98
+offset_top = 5
+offset_right = 209
+offset_bottom = 47
+text = "튜닝"
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Count" type="Label" parent="Desk/Invest/Branches/OC"]
+mouse_filter = 2
+offset_left = 99
+offset_top = 46
+offset_right = 211
+offset_bottom = 76
+text = "0 / 40"
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.6196, 0.7373, 0.7529, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="TuningHint" type="Label" parent="Desk/Invest"]
+visible = false
+mouse_filter = 2
+offset_top = 476
+offset_right = 230
+offset_bottom = 562
+text = "Lv. 11 또는 전체 복원 후\n엔진 튜닝 개방"
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.6196, 0.7373, 0.7529, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="List" type="Control" parent="Desk/Invest"]
+mouse_filter = 2
+offset_left = 252
+offset_right = 783
+offset_bottom = 566
+
+[node name="Entry0" type="Button" parent="Desk/Invest/List"]
+offset_right = 531
+offset_bottom = 73
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("row")
+theme_override_styles/hover = SubResource("hover")
+theme_override_styles/pressed = SubResource("active")
+theme_override_styles/hover_pressed = SubResource("active")
+theme_override_styles/disabled = SubResource("off")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
+text = ""
+toggle_mode = true
+
+[node name="Level" type="Label" parent="Desk/Invest/List/Entry0"]
+mouse_filter = 2
+offset_left = 16
+offset_right = 96
+offset_bottom = 73
+text = "Lv. 2"
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.6196, 0.7373, 0.7529, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Name" type="Label" parent="Desk/Invest/List/Entry0"]
+mouse_filter = 2
+offset_left = 98
+offset_right = 385
+offset_bottom = 73
+text = "기본 기동 복원"
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.9059, 0.9529, 0.9059, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Cost" type="Label" parent="Desk/Invest/List/Entry0"]
+mouse_filter = 2
+offset_left = 372
+offset_right = 505
+offset_bottom = 73
+text = "우표  2"
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(1, 0.8431, 0.5569, 1)
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Entry1" type="Button" parent="Desk/Invest/List"]
+offset_top = 82
+offset_right = 531
+offset_bottom = 155
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("row")
+theme_override_styles/hover = SubResource("hover")
+theme_override_styles/pressed = SubResource("active")
+theme_override_styles/hover_pressed = SubResource("active")
+theme_override_styles/disabled = SubResource("off")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
+text = ""
+toggle_mode = true
+
+[node name="Level" type="Label" parent="Desk/Invest/List/Entry1"]
+mouse_filter = 2
+offset_left = 16
+offset_right = 96
+offset_bottom = 73
+text = "Lv. 3"
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.6196, 0.7373, 0.7529, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Name" type="Label" parent="Desk/Invest/List/Entry1"]
+mouse_filter = 2
+offset_left = 98
+offset_right = 385
+offset_bottom = 73
+text = "민첩 발놀림"
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.9059, 0.9529, 0.9059, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Cost" type="Label" parent="Desk/Invest/List/Entry1"]
+mouse_filter = 2
+offset_left = 372
+offset_right = 505
+offset_bottom = 73
+text = "우표  3"
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(1, 0.8431, 0.5569, 1)
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Entry2" type="Button" parent="Desk/Invest/List"]
+offset_top = 164
+offset_right = 531
+offset_bottom = 237
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("row")
+theme_override_styles/hover = SubResource("hover")
+theme_override_styles/pressed = SubResource("active")
+theme_override_styles/hover_pressed = SubResource("active")
+theme_override_styles/disabled = SubResource("off")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
+text = ""
+toggle_mode = true
+
+[node name="Level" type="Label" parent="Desk/Invest/List/Entry2"]
+mouse_filter = 2
+offset_left = 16
+offset_right = 96
+offset_bottom = 73
+text = "Lv. 4"
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.6196, 0.7373, 0.7529, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Name" type="Label" parent="Desk/Invest/List/Entry2"]
+mouse_filter = 2
+offset_left = 98
+offset_right = 385
+offset_bottom = 73
+text = "증기 대시·벽 도약"
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.9059, 0.9529, 0.9059, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Cost" type="Label" parent="Desk/Invest/List/Entry2"]
+mouse_filter = 2
+offset_left = 372
+offset_right = 505
+offset_bottom = 73
+text = "우표  4"
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(1, 0.8431, 0.5569, 1)
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Entry3" type="Button" parent="Desk/Invest/List"]
+offset_top = 246
+offset_right = 531
+offset_bottom = 319
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("row")
+theme_override_styles/hover = SubResource("hover")
+theme_override_styles/pressed = SubResource("active")
+theme_override_styles/hover_pressed = SubResource("active")
+theme_override_styles/disabled = SubResource("off")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
+text = ""
+toggle_mode = true
+
+[node name="Level" type="Label" parent="Desk/Invest/List/Entry3"]
+mouse_filter = 2
+offset_left = 16
+offset_right = 96
+offset_bottom = 73
+text = "Lv. 5"
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.6196, 0.7373, 0.7529, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Name" type="Label" parent="Desk/Invest/List/Entry3"]
+mouse_filter = 2
+offset_left = 98
+offset_right = 385
+offset_bottom = 73
+text = "태엽 와이어 훅"
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.9059, 0.9529, 0.9059, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Cost" type="Label" parent="Desk/Invest/List/Entry3"]
+mouse_filter = 2
+offset_left = 372
+offset_right = 505
+offset_bottom = 73
+text = "우표  5"
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(1, 0.8431, 0.5569, 1)
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Entry4" type="Button" parent="Desk/Invest/List"]
+offset_top = 328
+offset_right = 531
+offset_bottom = 401
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("row")
+theme_override_styles/hover = SubResource("hover")
+theme_override_styles/pressed = SubResource("active")
+theme_override_styles/hover_pressed = SubResource("active")
+theme_override_styles/disabled = SubResource("off")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
+text = ""
+toggle_mode = true
+
+[node name="Level" type="Label" parent="Desk/Invest/List/Entry4"]
+mouse_filter = 2
+offset_left = 16
+offset_right = 96
+offset_bottom = 73
+text = "Lv. 6"
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.6196, 0.7373, 0.7529, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Name" type="Label" parent="Desk/Invest/List/Entry4"]
+mouse_filter = 2
+offset_left = 98
+offset_right = 385
+offset_bottom = 73
+text = "공중 연계 부스터"
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.9059, 0.9529, 0.9059, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Cost" type="Label" parent="Desk/Invest/List/Entry4"]
+mouse_filter = 2
+offset_left = 372
+offset_right = 505
+offset_bottom = 73
+text = "우표  6"
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(1, 0.8431, 0.5569, 1)
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Entry5" type="Button" parent="Desk/Invest/List"]
+visible = false
+offset_top = 410
+offset_right = 531
+offset_bottom = 483
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("row")
+theme_override_styles/hover = SubResource("hover")
+theme_override_styles/pressed = SubResource("active")
+theme_override_styles/hover_pressed = SubResource("active")
+theme_override_styles/disabled = SubResource("off")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
+text = ""
+toggle_mode = true
+
+[node name="Level" type="Label" parent="Desk/Invest/List/Entry5"]
+mouse_filter = 2
+offset_left = 16
+offset_right = 96
+offset_bottom = 73
+text = "Lv. 7"
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.6196, 0.7373, 0.7529, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Name" type="Label" parent="Desk/Invest/List/Entry5"]
+mouse_filter = 2
+offset_left = 98
+offset_right = 385
+offset_bottom = 73
+text = "조명 복원"
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.9059, 0.9529, 0.9059, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Cost" type="Label" parent="Desk/Invest/List/Entry5"]
+mouse_filter = 2
+offset_left = 372
+offset_right = 505
+offset_bottom = 73
+text = "우표  7"
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(1, 0.8431, 0.5569, 1)
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Entry6" type="Button" parent="Desk/Invest/List"]
+visible = false
+offset_top = 492
+offset_right = 531
+offset_bottom = 565
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("row")
+theme_override_styles/hover = SubResource("hover")
+theme_override_styles/pressed = SubResource("active")
+theme_override_styles/hover_pressed = SubResource("active")
+theme_override_styles/disabled = SubResource("off")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
+text = ""
+toggle_mode = true
+
+[node name="Level" type="Label" parent="Desk/Invest/List/Entry6"]
+mouse_filter = 2
+offset_left = 16
+offset_right = 96
+offset_bottom = 73
+text = "Lv. 8"
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.6196, 0.7373, 0.7529, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Name" type="Label" parent="Desk/Invest/List/Entry6"]
+mouse_filter = 2
+offset_left = 98
+offset_right = 385
+offset_bottom = 73
+text = "선화 복원"
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.9059, 0.9529, 0.9059, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Cost" type="Label" parent="Desk/Invest/List/Entry6"]
+mouse_filter = 2
+offset_left = 372
+offset_right = 505
+offset_bottom = 73
+text = "우표  8"
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(1, 0.8431, 0.5569, 1)
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Choice" type="Panel" parent="Desk/Invest"]
+mouse_filter = 2
+offset_left = 804
+offset_right = 1360
+offset_bottom = 566
+theme_override_styles/panel = SubResource("card")
+
+[node name="Draft" type="ColorRect" parent="Desk/Invest/Choice"]
+mouse_filter = 2
+offset_left = 11
+offset_top = 11
+offset_right = 545
+offset_bottom = 175
+color = Color(0.0863, 0.2196, 0.2627, 1)
+visible = false
+
+[node name="Branch" type="Label" parent="Desk/Invest/Choice"]
+mouse_filter = 2
+offset_left = 31
+offset_top = 88
+offset_right = 293
+offset_bottom = 149
+text = "조작    01 / 05"
+theme_override_font_sizes/font_size = 25
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Scene" type="TextureRect" parent="Desk/Invest/Choice"]
+mouse_filter = 2
+offset_left = 11
+offset_top = 11
+offset_right = 545
+offset_bottom = 175
+texture = ExtResource("view1")
+expand_mode = 1
+stretch_mode = 0
+material = SubResource("photo")
+
+[node name="Portrait" type="TextureRect" parent="Desk/Invest/Choice"]
+mouse_filter = 2
+offset_left = 320
+offset_top = 12
+offset_right = 534
+offset_bottom = 175
+texture = ExtResource("portrait")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("edge")
+
+[node name="Plate" type="Panel" parent="Desk/Invest/Choice"]
+mouse_filter = 2
+offset_left = 23
+offset_top = 22
+offset_right = 177
+offset_bottom = 60
+theme_override_styles/panel = SubResource("chip")
+
+[node name="Tag" type="Label" parent="Desk/Invest/Choice"]
+mouse_filter = 2
+offset_left = 23
+offset_top = 22
+offset_right = 177
+offset_bottom = 60
+text = "추천  ·  필수"
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(1, 0.8431, 0.5569, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Divider" type="ColorRect" parent="Desk/Invest/Choice"]
+visible = false
+mouse_filter = 2
+offset_left = 277
+offset_top = 14
+offset_right = 279
+offset_bottom = 172
+color = Color(1, 0.9529, 0.851, 1)
+
+[node name="Comparison" type="Control" parent="Desk/Invest/Choice"]
+visible = false
+mouse_filter = 2
+offset_right = 556
+offset_bottom = 174
+
+[node name="ExistingPlate" type="Panel" parent="Desk/Invest/Choice/Comparison"]
+mouse_filter = 2
+offset_left = 20
+offset_top = 128
+offset_right = 137
+offset_bottom = 164
+theme_override_styles/panel = SubResource("chip")
+
+[node name="NextPlate" type="Panel" parent="Desk/Invest/Choice/Comparison"]
+mouse_filter = 2
+offset_left = 416
+offset_top = 128
+offset_right = 535
+offset_bottom = 164
+theme_override_styles/panel = SubResource("chip")
+
+[node name="Existing" type="Label" parent="Desk/Invest/Choice/Comparison"]
+mouse_filter = 2
+offset_left = 20
+offset_top = 128
+offset_right = 137
+offset_bottom = 164
+text = "현재 11px"
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Next" type="Label" parent="Desk/Invest/Choice/Comparison"]
+mouse_filter = 2
+offset_left = 416
+offset_top = 128
+offset_right = 535
+offset_bottom = 164
+text = "복원 5px"
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(1, 0.8431, 0.5569, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Name" type="Label" parent="Desk/Invest/Choice"]
+mouse_filter = 2
+offset_left = 27
+offset_top = 188
+offset_right = 528
+offset_bottom = 242
+text = "기본 기동 복원"
+theme_override_font_sizes/font_size = 29
+theme_override_colors/font_color = Color(0.0941, 0.1882, 0.2039, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Cost" type="Label" parent="Desk/Invest/Choice"]
+mouse_filter = 2
+offset_left = 27
+offset_top = 239
+offset_right = 528
+offset_bottom = 277
+text = "Lv. 2    /    우표 3개"
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.5059, 0.2941, 0.1333, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Effect" type="Label" parent="Desk/Invest/Choice"]
+mouse_filter = 2
+offset_left = 27
+offset_top = 277
+offset_right = 531
+offset_bottom = 370
+text = "Shift로 달리고 Space로 뛰어. S로 몸을 낮출 수 있어."
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.0941, 0.1882, 0.2039, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Line" type="ColorRect" parent="Desk/Invest/Choice"]
+mouse_filter = 2
+offset_left = 27
+offset_top = 377
+offset_right = 530
+offset_bottom = 379
+color = Color(0.8039, 0.6471, 0.4118, 1)
+
+[node name="Need" type="Label" parent="Desk/Invest/Choice"]
+mouse_filter = 2
+offset_left = 27
+offset_top = 387
+offset_right = 529
+offset_bottom = 423
+text = "선행 조건 없음"
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.5059, 0.2941, 0.1333, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Status" type="Label" parent="Desk/Invest/Choice"]
+mouse_filter = 2
+offset_left = 27
+offset_top = 423
+offset_right = 528
+offset_bottom = 484
+text = "지금 복원할 수 있어."
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.5843, 0.2118, 0.1686, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Restore" type="Button" parent="Desk/Invest/Choice"]
+offset_left = 26
+offset_top = 492
+offset_right = 530
+offset_bottom = 546
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("seal")
+theme_override_styles/hover = SubResource("sealHover")
+theme_override_styles/pressed = SubResource("sealDown")
+theme_override_styles/hover_pressed = SubResource("sealDown")
+theme_override_styles/disabled = SubResource("off")
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
+text = "E   복원하기"
+
+[node name="Badges" type="Control" parent="Desk"]
+mouse_filter = 2
+offset_left = 40
+offset_top = 141
+offset_right = 1400
+offset_bottom = 707
+visible = false
+
+[node name="List" type="Control" parent="Desk/Badges"]
+mouse_filter = 2
+offset_right = 770
+offset_bottom = 443
+
+[node name="Medal0" type="Button" parent="Desk/Badges/List"]
+offset_right = 377
+offset_bottom = 64
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("row")
+theme_override_styles/hover = SubResource("hover")
+theme_override_styles/pressed = SubResource("active")
+theme_override_styles/hover_pressed = SubResource("active")
+theme_override_styles/disabled = SubResource("off")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
+text = ""
+toggle_mode = true
+
+[node name="Icon" type="TextureRect" parent="Desk/Badges/List/Medal0"]
+mouse_filter = 2
+offset_left = 9
+offset_top = 5
+offset_right = 66
+offset_bottom = 59
+texture = ExtResource("crate")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("edge")
+
+[node name="Name" type="Label" parent="Desk/Badges/List/Medal0"]
+mouse_filter = 2
+offset_left = 80
+offset_right = 296
+offset_bottom = 64
+text = "힘이 답이다"
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.9059, 0.9529, 0.9059, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="State" type="Label" parent="Desk/Badges/List/Medal0"]
+mouse_filter = 2
+offset_left = 265
+offset_right = 357
+offset_bottom = 64
+text = "미달성"
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.6196, 0.7373, 0.7529, 1)
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Medal1" type="Button" parent="Desk/Badges/List"]
+offset_left = 390
+offset_right = 767
+offset_bottom = 64
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("row")
+theme_override_styles/hover = SubResource("hover")
+theme_override_styles/pressed = SubResource("active")
+theme_override_styles/hover_pressed = SubResource("active")
+theme_override_styles/disabled = SubResource("off")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
+text = ""
+toggle_mode = true
+
+[node name="Icon" type="TextureRect" parent="Desk/Badges/List/Medal1"]
+mouse_filter = 2
+offset_left = 9
+offset_top = 5
+offset_right = 66
+offset_bottom = 59
+texture = ExtResource("letter")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("edge")
+
+[node name="Name" type="Label" parent="Desk/Badges/List/Medal1"]
+mouse_filter = 2
+offset_left = 80
+offset_right = 296
+offset_bottom = 64
+text = "고지대 수색"
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.9059, 0.9529, 0.9059, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="State" type="Label" parent="Desk/Badges/List/Medal1"]
+mouse_filter = 2
+offset_left = 265
+offset_right = 357
+offset_bottom = 64
+text = "미달성"
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.6196, 0.7373, 0.7529, 1)
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Medal2" type="Button" parent="Desk/Badges/List"]
+offset_top = 76
+offset_right = 377
+offset_bottom = 140
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("row")
+theme_override_styles/hover = SubResource("hover")
+theme_override_styles/pressed = SubResource("active")
+theme_override_styles/hover_pressed = SubResource("active")
+theme_override_styles/disabled = SubResource("off")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
+text = ""
+toggle_mode = true
+
+[node name="Icon" type="TextureRect" parent="Desk/Badges/List/Medal2"]
+mouse_filter = 2
+offset_left = 9
+offset_top = 5
+offset_right = 66
+offset_bottom = 59
+texture = ExtResource("diary")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("ink")
+
+[node name="Name" type="Label" parent="Desk/Badges/List/Medal2"]
+mouse_filter = 2
+offset_left = 80
+offset_right = 296
+offset_bottom = 64
+text = "진실의 해상도"
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.9059, 0.9529, 0.9059, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="State" type="Label" parent="Desk/Badges/List/Medal2"]
+mouse_filter = 2
+offset_left = 265
+offset_right = 357
+offset_bottom = 64
+text = "미달성"
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.6196, 0.7373, 0.7529, 1)
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Medal3" type="Button" parent="Desk/Badges/List"]
+offset_left = 390
+offset_top = 76
+offset_right = 767
+offset_bottom = 140
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("row")
+theme_override_styles/hover = SubResource("hover")
+theme_override_styles/pressed = SubResource("active")
+theme_override_styles/hover_pressed = SubResource("active")
+theme_override_styles/disabled = SubResource("off")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
+text = ""
+toggle_mode = true
+
+[node name="Icon" type="TextureRect" parent="Desk/Badges/List/Medal3"]
+mouse_filter = 2
+offset_left = 9
+offset_top = 5
+offset_right = 66
+offset_bottom = 59
+texture = ExtResource("valve")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("ink")
+
+[node name="Name" type="Label" parent="Desk/Badges/List/Medal3"]
+mouse_filter = 2
+offset_left = 80
+offset_right = 296
+offset_bottom = 64
+text = "첫 균열 돌파"
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.9059, 0.9529, 0.9059, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="State" type="Label" parent="Desk/Badges/List/Medal3"]
+mouse_filter = 2
+offset_left = 265
+offset_right = 357
+offset_bottom = 64
+text = "미달성"
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.6196, 0.7373, 0.7529, 1)
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Medal4" type="Button" parent="Desk/Badges/List"]
+offset_top = 152
+offset_right = 377
+offset_bottom = 216
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("row")
+theme_override_styles/hover = SubResource("hover")
+theme_override_styles/pressed = SubResource("active")
+theme_override_styles/hover_pressed = SubResource("active")
+theme_override_styles/disabled = SubResource("off")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
+text = ""
+toggle_mode = true
+
+[node name="Icon" type="TextureRect" parent="Desk/Badges/List/Medal4"]
+mouse_filter = 2
+offset_left = 9
+offset_top = 5
+offset_right = 66
+offset_bottom = 59
+texture = ExtResource("watch")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("ink")
+
+[node name="Name" type="Label" parent="Desk/Badges/List/Medal4"]
+mouse_filter = 2
+offset_left = 80
+offset_right = 296
+offset_bottom = 64
+text = "10분의 증인"
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.9059, 0.9529, 0.9059, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="State" type="Label" parent="Desk/Badges/List/Medal4"]
+mouse_filter = 2
+offset_left = 265
+offset_right = 357
+offset_bottom = 64
+text = "미달성"
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.6196, 0.7373, 0.7529, 1)
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Medal5" type="Button" parent="Desk/Badges/List"]
+offset_left = 390
+offset_top = 152
+offset_right = 767
+offset_bottom = 216
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("row")
+theme_override_styles/hover = SubResource("hover")
+theme_override_styles/pressed = SubResource("active")
+theme_override_styles/hover_pressed = SubResource("active")
+theme_override_styles/disabled = SubResource("off")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
+text = ""
+toggle_mode = true
+
+[node name="Icon" type="TextureRect" parent="Desk/Badges/List/Medal5"]
+mouse_filter = 2
+offset_left = 9
+offset_top = 5
+offset_right = 66
+offset_bottom = 59
+texture = ExtResource("balance")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("ink")
+
+[node name="Name" type="Label" parent="Desk/Badges/List/Medal5"]
+mouse_filter = 2
+offset_left = 80
+offset_right = 296
+offset_bottom = 64
+text = "저울의 눈"
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.9059, 0.9529, 0.9059, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="State" type="Label" parent="Desk/Badges/List/Medal5"]
+mouse_filter = 2
+offset_left = 265
+offset_right = 357
+offset_bottom = 64
+text = "미달성"
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.6196, 0.7373, 0.7529, 1)
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Medal6" type="Button" parent="Desk/Badges/List"]
+offset_top = 228
+offset_right = 377
+offset_bottom = 292
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("row")
+theme_override_styles/hover = SubResource("hover")
+theme_override_styles/pressed = SubResource("active")
+theme_override_styles/hover_pressed = SubResource("active")
+theme_override_styles/disabled = SubResource("off")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
+text = ""
+toggle_mode = true
+
+[node name="Icon" type="TextureRect" parent="Desk/Badges/List/Medal6"]
+mouse_filter = 2
+offset_left = 9
+offset_top = 5
+offset_right = 66
+offset_bottom = 59
+texture = ExtResource("flowers")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("ink")
+
+[node name="Name" type="Label" parent="Desk/Badges/List/Medal6"]
+mouse_filter = 2
+offset_left = 80
+offset_right = 296
+offset_bottom = 64
+text = "빛의 반사"
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.9059, 0.9529, 0.9059, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="State" type="Label" parent="Desk/Badges/List/Medal6"]
+mouse_filter = 2
+offset_left = 265
+offset_right = 357
+offset_bottom = 64
+text = "미달성"
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.6196, 0.7373, 0.7529, 1)
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Medal7" type="Button" parent="Desk/Badges/List"]
+offset_left = 390
+offset_top = 228
+offset_right = 767
+offset_bottom = 292
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("row")
+theme_override_styles/hover = SubResource("hover")
+theme_override_styles/pressed = SubResource("active")
+theme_override_styles/hover_pressed = SubResource("active")
+theme_override_styles/disabled = SubResource("off")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
+text = ""
+toggle_mode = true
+
+[node name="Icon" type="TextureRect" parent="Desk/Badges/List/Medal7"]
+mouse_filter = 2
+offset_left = 9
+offset_top = 5
+offset_right = 66
+offset_bottom = 59
+texture = ExtResource("type")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("ink")
+
+[node name="Name" type="Label" parent="Desk/Badges/List/Medal7"]
+mouse_filter = 2
+offset_left = 80
+offset_right = 296
+offset_bottom = 64
+text = "잉크의 반격"
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.9059, 0.9529, 0.9059, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="State" type="Label" parent="Desk/Badges/List/Medal7"]
+mouse_filter = 2
+offset_left = 265
+offset_right = 357
+offset_bottom = 64
+text = "미달성"
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.6196, 0.7373, 0.7529, 1)
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Medal8" type="Button" parent="Desk/Badges/List"]
+offset_top = 304
+offset_right = 377
+offset_bottom = 368
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("row")
+theme_override_styles/hover = SubResource("hover")
+theme_override_styles/pressed = SubResource("active")
+theme_override_styles/hover_pressed = SubResource("active")
+theme_override_styles/disabled = SubResource("off")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
+text = ""
+toggle_mode = true
+
+[node name="Icon" type="TextureRect" parent="Desk/Badges/List/Medal8"]
+mouse_filter = 2
+offset_left = 9
+offset_top = 5
+offset_right = 66
+offset_bottom = 59
+texture = ExtResource("circuit")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("ink")
+
+[node name="Name" type="Label" parent="Desk/Badges/List/Medal8"]
+mouse_filter = 2
+offset_left = 80
+offset_right = 296
+offset_bottom = 64
+text = "기억의 바닥"
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.9059, 0.9529, 0.9059, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="State" type="Label" parent="Desk/Badges/List/Medal8"]
+mouse_filter = 2
+offset_left = 265
+offset_right = 357
+offset_bottom = 64
+text = "미달성"
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.6196, 0.7373, 0.7529, 1)
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Medal9" type="Button" parent="Desk/Badges/List"]
+offset_left = 390
+offset_top = 304
+offset_right = 767
+offset_bottom = 368
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("row")
+theme_override_styles/hover = SubResource("hover")
+theme_override_styles/pressed = SubResource("active")
+theme_override_styles/hover_pressed = SubResource("active")
+theme_override_styles/disabled = SubResource("off")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
+text = ""
+toggle_mode = true
+
+[node name="Icon" type="TextureRect" parent="Desk/Badges/List/Medal9"]
+mouse_filter = 2
+offset_left = 9
+offset_top = 5
+offset_right = 66
+offset_bottom = 59
+texture = ExtResource("key")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("edge")
+
+[node name="Name" type="Label" parent="Desk/Badges/List/Medal9"]
+mouse_filter = 2
+offset_left = 80
+offset_right = 296
+offset_bottom = 64
+text = "노미스 추리"
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.9059, 0.9529, 0.9059, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="State" type="Label" parent="Desk/Badges/List/Medal9"]
+mouse_filter = 2
+offset_left = 265
+offset_right = 357
+offset_bottom = 64
+text = "미달성"
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.6196, 0.7373, 0.7529, 1)
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Medal10" type="Button" parent="Desk/Badges/List"]
+offset_top = 380
+offset_right = 377
+offset_bottom = 444
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("row")
+theme_override_styles/hover = SubResource("hover")
+theme_override_styles/pressed = SubResource("active")
+theme_override_styles/hover_pressed = SubResource("active")
+theme_override_styles/disabled = SubResource("off")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
+text = ""
+toggle_mode = true
+
+[node name="Icon" type="TextureRect" parent="Desk/Badges/List/Medal10"]
+mouse_filter = 2
+offset_left = 9
+offset_top = 5
+offset_right = 66
+offset_bottom = 59
+texture = ExtResource("solar")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("ink")
+
+[node name="Name" type="Label" parent="Desk/Badges/List/Medal10"]
+mouse_filter = 2
+offset_left = 80
+offset_right = 296
+offset_bottom = 64
+text = "진짜 하늘"
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.9059, 0.9529, 0.9059, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="State" type="Label" parent="Desk/Badges/List/Medal10"]
+mouse_filter = 2
+offset_left = 265
+offset_right = 357
+offset_bottom = 64
+text = "미달성"
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.6196, 0.7373, 0.7529, 1)
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Medal11" type="Button" parent="Desk/Badges/List"]
+offset_left = 390
+offset_top = 380
+offset_right = 767
+offset_bottom = 444
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("row")
+theme_override_styles/hover = SubResource("hover")
+theme_override_styles/pressed = SubResource("active")
+theme_override_styles/hover_pressed = SubResource("active")
+theme_override_styles/disabled = SubResource("off")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
+text = ""
+toggle_mode = true
+
+[node name="Icon" type="TextureRect" parent="Desk/Badges/List/Medal11"]
+mouse_filter = 2
+offset_left = 9
+offset_top = 5
+offset_right = 66
+offset_bottom = 59
+texture = ExtResource("owl")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("edge")
+
+[node name="Name" type="Label" parent="Desk/Badges/List/Medal11"]
+mouse_filter = 2
+offset_left = 80
+offset_right = 296
+offset_bottom = 64
+text = "완전한 해상도"
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.9059, 0.9529, 0.9059, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="State" type="Label" parent="Desk/Badges/List/Medal11"]
+mouse_filter = 2
+offset_left = 265
+offset_right = 357
+offset_bottom = 64
+text = "미달성"
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.6196, 0.7373, 0.7529, 1)
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Reward" type="Panel" parent="Desk/Badges"]
+mouse_filter = 2
+offset_left = 791
+offset_right = 1360
+offset_bottom = 444
+theme_override_styles/panel = SubResource("card")
+
+[node name="Draft" type="ColorRect" parent="Desk/Badges/Reward"]
+mouse_filter = 2
+offset_left = 11
+offset_top = 11
+offset_right = 558
+offset_bottom = 148
+color = Color(0.0863, 0.2196, 0.2627, 1)
+visible = false
+
+[node name="Number" type="Label" parent="Desk/Badges/Reward"]
+mouse_filter = 2
+offset_left = 31
+offset_top = 74
+offset_right = 293
+offset_bottom = 126
+text = "업적    01 / 12"
+theme_override_font_sizes/font_size = 25
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Illustration" type="TextureRect" parent="Desk/Badges/Reward"]
+mouse_filter = 2
+offset_left = 11
+offset_top = 11
+offset_right = 558
+offset_bottom = 148
+texture = ExtResource("railmap")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Emblem" type="TextureRect" parent="Desk/Badges/Reward"]
+mouse_filter = 2
+offset_left = 355
+offset_top = 17
+offset_right = 539
+offset_bottom = 139
+texture = ExtResource("owl")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("edge")
+
+[node name="Plate" type="Panel" parent="Desk/Badges/Reward"]
+mouse_filter = 2
+offset_left = 23
+offset_top = 22
+offset_right = 165
+offset_bottom = 60
+theme_override_styles/panel = SubResource("chip")
+
+[node name="State" type="Label" parent="Desk/Badges/Reward"]
+mouse_filter = 2
+offset_left = 23
+offset_top = 22
+offset_right = 165
+offset_bottom = 60
+text = "달성"
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(1, 0.8431, 0.5569, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Title" type="Label" parent="Desk/Badges/Reward"]
+mouse_filter = 2
+offset_left = 27
+offset_top = 157
+offset_right = 535
+offset_bottom = 207
+text = "힘이 답이다"
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(0.0941, 0.1882, 0.2039, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Gain" type="Label" parent="Desk/Badges/Reward"]
+mouse_filter = 2
+offset_left = 238
+offset_top = 159
+offset_right = 542
+offset_bottom = 208
+text = "우표 +2    XP +15"
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.5843, 0.2118, 0.1686, 1)
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Goal" type="Label" parent="Desk/Badges/Reward"]
+mouse_filter = 2
+offset_left = 27
+offset_top = 206
+offset_right = 537
+offset_bottom = 269
+text = "1화 상자를 밀어 쇠판을 찾아."
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.0941, 0.1882, 0.2039, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Line" type="ColorRect" parent="Desk/Badges/Reward"]
+mouse_filter = 2
+offset_left = 27
+offset_top = 280
+offset_right = 540
+offset_bottom = 282
+color = Color(0.8039, 0.6471, 0.4118, 1)
+
+[node name="Permanent" type="Label" parent="Desk/Badges/Reward"]
+mouse_filter = 2
+offset_left = 27
+offset_top = 290
+offset_right = 539
+offset_bottom = 328
+text = "영구 효과"
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.5059, 0.2941, 0.1333, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Effect" type="Label" parent="Desk/Badges/Reward"]
+mouse_filter = 2
+offset_left = 27
+offset_top = 325
+offset_right = 539
+offset_bottom = 420
+text = "상자와 레버를 두 배 빠르게 움직일 수 있어."
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.0941, 0.1882, 0.2039, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Options" type="Control" parent="Desk/Badges"]
+mouse_filter = 2
+offset_top = 462
+offset_right = 1360
+offset_bottom = 566
+
+[node name="Skip" type="Button" parent="Desk/Badges/Options"]
+offset_right = 376
+offset_bottom = 104
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("tab")
+theme_override_styles/hover = SubResource("hover")
+theme_override_styles/pressed = SubResource("active")
+theme_override_styles/hover_pressed = SubResource("active")
+theme_override_styles/disabled = SubResource("off")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
+text = ""
+toggle_mode = true
+
+[node name="Name" type="Label" parent="Desk/Badges/Options/Skip"]
+mouse_filter = 2
+offset_left = 23
+offset_top = 9
+offset_right = 222
+offset_bottom = 54
+text = "전차 연출"
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.9059, 0.9529, 0.9059, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Value" type="Label" parent="Desk/Badges/Options/Skip"]
+mouse_filter = 2
+offset_left = 23
+offset_top = 53
+offset_right = 365
+offset_bottom = 89
+text = "10분의 증인 달성 후"
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(1, 0.8431, 0.5569, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Dusk" type="Button" parent="Desk/Badges/Options"]
+offset_left = 394
+offset_right = 770
+offset_bottom = 104
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("tab")
+theme_override_styles/hover = SubResource("hover")
+theme_override_styles/pressed = SubResource("active")
+theme_override_styles/hover_pressed = SubResource("active")
+theme_override_styles/disabled = SubResource("off")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
+text = ""
+toggle_mode = true
+
+[node name="Name" type="Label" parent="Desk/Badges/Options/Dusk"]
+mouse_filter = 2
+offset_left = 23
+offset_top = 9
+offset_right = 222
+offset_bottom = 54
+text = "마을 조명"
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.9059, 0.9529, 0.9059, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Value" type="Label" parent="Desk/Badges/Options/Dusk"]
+mouse_filter = 2
+offset_left = 23
+offset_top = 53
+offset_right = 365
+offset_bottom = 89
+text = "Lv. 12부터"
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(1, 0.8431, 0.5569, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Pixel" type="Button" parent="Desk/Badges/Options"]
+offset_left = 788
+offset_right = 1360
+offset_bottom = 104
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("tab")
+theme_override_styles/hover = SubResource("hover")
+theme_override_styles/pressed = SubResource("active")
+theme_override_styles/hover_pressed = SubResource("active")
+theme_override_styles/disabled = SubResource("off")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(1, 0.949, 0.8078, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.9765, 0.9294, 0.8588, 1)
+text = ""
+toggle_mode = true
+
+[node name="Name" type="Label" parent="Desk/Badges/Options/Pixel"]
+mouse_filter = 2
+offset_left = 23
+offset_top = 9
+offset_right = 222
+offset_bottom = 54
+text = "도트 크기"
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.9059, 0.9529, 0.9059, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Value" type="Label" parent="Desk/Badges/Options/Pixel"]
+mouse_filter = 2
+offset_left = 23
+offset_top = 53
+offset_right = 365
+offset_bottom = 89
+text = "완전한 해상도 달성 후"
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(1, 0.8431, 0.5569, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Size" type="HSlider" parent="Desk/Badges/Options"]
+offset_left = 1052
+offset_top = 29
+offset_right = 1333
+offset_bottom = 82
+mouse_filter = 0
+focus_mode = 0
+min_value = 0
+max_value = 11
+step = 1
+tick_count = 12
+scrollable = false
+
+[node name="Banner" type="Control" parent="."]
+mouse_filter = 2
+offset_left = 490
+offset_top = 50
+offset_right = 1110
+offset_bottom = 125
+theme = ExtResource("font")
+visible = false
+
+[node name="Frame" type="Panel" parent="Banner"]
+mouse_filter = 2
+offset_right = 620
+offset_bottom = 75
+theme_override_styles/panel = SubResource("brass")
+
+[node name="Postage" type="TextureRect" parent="Banner"]
+mouse_filter = 2
+offset_left = 12
+offset_top = 6
+offset_right = 76
+offset_bottom = 69
+texture = ExtResource("stamp")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("edge")
+
+[node name="Patch" type="Label" parent="Banner"]
+mouse_filter = 2
+offset_left = 78
+offset_right = 598
+offset_bottom = 75
+text = "RESTORED   +기본 기동 복원"
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(1, 0.8431, 0.5569, 1)
+horizontal_alignment = 1
+vertical_alignment = 1

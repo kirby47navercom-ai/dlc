@@ -1,6 +1,6 @@
 extends Node2D
 ## 구역은 각기 독립된 편집용 씬이다. 이동할 때 배우와 수첩만 유지한다.
-enum Mode {FIELD, TALK, ASK, REPAIR, MACHINE, BOOK, CREDITS, BUSY}
+enum Mode {FIELD, TALK, ASK, REPAIR, MACHINE, BOOK, CREDITS, BUSY, WORKSHOP}
 @export var districts: Array[PackedScene]
 @export var wire_reach := 410.0
 @export var replay_seconds := 3.0
@@ -10,6 +10,11 @@ enum Mode {FIELD, TALK, ASK, REPAIR, MACHINE, BOOK, CREDITS, BUSY}
 @onready var hud := $HUD
 @onready var music := $Soundscape
 @onready var owl := $Owl
+@onready var growth := $Growth
+var state
+var initial_growth
+var thermal_remaining := 0.0
+var _practice := false
 var save_path := "user://postal_case_01.json.city"
 var mode := Mode.BUSY
 var chapter: Node
@@ -44,6 +49,7 @@ func _mode(next: Mode) -> void:
     hero.can_move = next == Mode.FIELD
     hero.examining = next in [Mode.ASK, Mode.REPAIR]
     hud.clear()
+    $Growth/Overlay/Tip.hide()
     _help_wait = 27
 
 
@@ -54,17 +60,17 @@ func _field(line := "") -> void:
 
 
 func _visuals() -> void:
-    hero.boost = record.level >= 3
-    hud.expressive = record.level >= 4
-    hud.detect_lies = record.level >= 5
-    _full = record.count_rare() == 15
-    $Detective/Trail.emitting = _full
+    hero.configure(state)
+    hud.apply_growth(state)
+    _full = state.has("ACH_100")
+    $Detective/Trail.emitting = _full or state.rank() >= 13
     $Owl/Gold.visible = _full or record.level == 7
-    $Effects/Rays.visible = record.level >= 2 and zone != 5
+    $Effects/Rays.visible = state.has("GFX_04") and zone != 5
     $Effects/Rays.modulate.a = 0.89 if record.has("6:won") else 0.47
-    $Detective/Gazette.emitting = zone == 4
+    $Detective/Gazette.emitting = zone == 4 and state.has("GFX_06")
+    $Detective/Air.emitting = state.has("GFX_02")
     $Detective/Air.modulate = Color(0.3, 0.94, 1) if zone == 5 else Color.WHITE
-    street.get_node("Daylight").modulate.a = 0.56 if record.level >= 2 else 1.0
+    street.get_node("Daylight").modulate.a = 0.56 if state.has("GFX_03") else 1.0
     var npc := points.get_node("NPC")
     npc.visible = (zone != 0 or record.level == 7) and (zone != 6 or not has("won"))
     if zone == 1:
@@ -78,16 +84,22 @@ func _visuals() -> void:
         var glow := spot.get_node("Glint")
         var marked := id in ["a", "b", "heat", "lens0", "lens1"]
         var hidden := _needs(id) != "" and not done
-        glow.visible = (not done and not hidden and (marked or id == "NPC")) or (_full and marked)
+        glow.visible = state.has("UI_GUIDE") and not done and not hidden and (marked or id == "NPC")
+        if (marked and _full) or (state.has("ACH_GLASS") and has("pin") and id == "b"):
+            glow.visible = true
+        if id in ["Drain","Lift"] and state.has("ACH_DEEP"):
+            glow.visible = true
+        if id == "reverse" and record.level == 7:
+            spot.caption = "오버클럭 도전"
         icon.modulate = Color(1,1,1,0.12) if hidden else Color.WHITE
         if thermal and marked and not hidden:
             icon.modulate = Color(1.8, 0.59, 0.42)
         if id == "heat":
-            spot.visible = record.level >= 3
+            spot.visible = state.has("SYS_THERM")
         if done and id in ["diary", "heat", "chest", "delivery", "safe"]:
             spot.hide()
         if id == "Hook":
-            glow.visible = record.level >= 5
+            glow.visible = state.has("MOV_WIRE")
         if id.begins_with("prism"):
             var index := id.right(1).to_int()
             if done:
@@ -104,12 +116,12 @@ func _visuals() -> void:
         for path in street.get_node("Paths").get_children():
             if not path.has_meta("mode"):
                 continue
-            var active: bool = pixel and not has("won")
+            var active: bool = pixel
             if path.get_meta("mode") == "bridge":
-                active = pixel or has("won")
+                active = pixel or (has("won") and not state.has("ACH_DEEP"))
             path.modulate.a = 1.0 if active else 0.14
             path.get_node("Surface").set_deferred("disabled", not active)
-    $PixelLayer/Resolution.material.set_shader_parameter("block_size", 7 if pixel else 1)
+    $PixelLayer/Resolution.material.set_shader_parameter("block_size", maxi(13,state.pixels()+2) if pixel else state.pixels())
     _light = Color(0.014,0.2,0.38,0.43) if thermal else Color.TRANSPARENT
     if echo_left > 0:
         _light = Color(0.09,0.48,0.60,0.28)
@@ -170,6 +182,7 @@ func _wire() -> void:
         return
     _mode(Mode.BUSY)
     _wire_used = true
+    growth._wire_collect = true
     _visuals()
     music.cue(&"travel")
     hero.velocity = Vector2.ZERO
@@ -178,15 +191,19 @@ func _wire() -> void:
     $Cable.set_point_position(0, ring.get_node("Icon").global_position)
     $Cable.set_point_position(1, hero.position + Vector2(0, -100))
     var motion := create_tween()
-    motion.tween_property(hero, "position", ring.global_position + Vector2(-64, -15), 0.49).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+    motion.tween_property(hero, "position", ring.global_position + Vector2(-64, -15), 0.49/(1+0.03*state.tune("OC_SPEED"))).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
     await motion.finished
     $Cable.hide()
     hero.set_physics_process(true)
+    hero.wire_release()
     _field()
 
 
 func _replay() -> void:
     echo_left = replay_seconds
+    if state.has("ACH_GLASS"):
+        mark("pin")
+        record.save_game()
     _echo_start = Vector2(hero.position.x - 260, hero.position.y - 92)
     _echo_end = _echo_start + Vector2(670, 0)
     $Echo.texture = points.get_node("NPC/Gesture").texture
@@ -205,13 +222,17 @@ func _replay() -> void:
 
 func _prompt(spot: Node2D) -> String:
     var id := String(spot.name)
+    if id == "reverse" and record.level == 7:
+        return "E   오버클럭      V   결전 재도전"
     if id == "chest":
-        return "X   검열 역전" if record.level >= 6 else "검열 상자   ·   봉인됨"
-    if id == "heat" and record.level < 3:
+        return "X   검열 역전" if state.has("SYS_REVERT") else "검열 상자   ·   봉인됨"
+    if id == "heat" and not state.has("SYS_THERM"):
         return ""
     if not has(id) and not _needs(id).is_empty():
         return _needs(id)
-    if id == "NPC" and has("npc") and record.level >= 2:
+    if id == "NPC" and state.has("SYS_INTER") and zone in range(1,6):
+        return ("E   심문" if has("npc") else "E   " + spot.caption) + "     V   거짓 제보"
+    if id == "NPC" and has("npc") and state.has("SYS_INTER"):
         return "E   " + chapter.speaker + "에게 묻기"
     if id.begins_with("prism"):
         return "E   %s    ·    %d°" % [spot.caption, angles[id.right(1).to_int()] * 45]
@@ -232,9 +253,12 @@ func _process(delta: float) -> void:
     owl.modulate = Color(0.61,0.61,0.67) if resting else Color.WHITE
     owl.rotation = 0.38 if resting else sin(clock*3.3)*0.042
     if $Cable.visible:
-        $Cable.set_point_position(1, hero.position + Vector2(0, -103))
+        var end: Vector2 = hero.position + Vector2(0,-103)
+        var start: Vector2 = $Cable.get_point_position(0)
+        var arc := (end-start).length()*0.12
+        $Cable.points = PackedVector2Array([start, start.lerp(end,0.5)+Vector2(arc*sin(clock*19),arc),end])
     var npc := points.get_node("NPC")
-    var moving: bool = record.level >= 4 and not resting
+    var moving: bool = state.has("GFX_03") and not resting
     var speaking: bool = moving and ((mode == Mode.TALK and hud.talk.get_node("Speaker").text == chapter.speaker)
             or (mode == Mode.FIELD and absf(npc.position.x - hero.position.x) < 315 and fmod(clock, 3.0) < 1.18))
     npc.get_node("Gesture").visible = speaking
@@ -245,6 +269,11 @@ func _process(delta: float) -> void:
         npc.get_node("Glint").modulate.a = 0.72 + 0.28 * sin(5.0*clock)
     if mode != Mode.FIELD:
         return
+    if thermal and not state.has("ACH_FORGE"):
+        thermal_remaining -= delta
+        if thermal_remaining <= 0:
+            thermal = false
+            _visuals()
     if zone == 4:
         var gust: bool = fmod(clock, 4.8) < 1.85 and hero.position.x > 2150 and hero.position.x < 4800
         hero.wind = -245 if gust else 0
@@ -264,14 +293,15 @@ func _process(delta: float) -> void:
         hud.hint(goal(), 4)
         _help_wait = 27
     var spot := _nearest()
-    if spot:
+    if spot and (state.has("UI_GUIDE") or spot.name in [&"Desk",&"NPC",&"reverse",&"Lift",&"East",&"West",&"News",&"Glass",&"Copper",&"Canal",&"Drain"]):
         var anchor := spot.get_global_transform_with_canvas().origin
         anchor.y -= maxf(spot.height, 195) + 24
         hud.nearby(_prompt(spot), anchor)
-    elif record.level >= 5 and _hook():
+    elif state.has("MOV_WIRE") and _hook():
         hud.nearby("F   와이어 고리", _hook().get_global_transform_with_canvas().origin + Vector2(0, 55))
     else:
         hud.prompt.hide()
+    growth.field_tick(delta)
 
 
 func goal() -> String:

@@ -31,6 +31,8 @@ const Icons := {
 var _weight_y: Array[float]
 var _loop_y: Array[float]
 
+var assisted := false
+var shield := false
 var _device := ""
 var _cursor := 0
 var _row: Node
@@ -96,7 +98,13 @@ func handle_key(event: InputEventKey) -> void:
         return
     if _device == "reverse":
         if key == KEY_X:
-            _submit(_golden)
+            if not _golden and shield:
+                shield = false
+                _message("게임 v1.0 백업이 도장을 막았어. 한 번 더!", Brass)
+                sound.emit(&"reveal")
+                _sweep = sweep_duration * 0.28
+            else:
+                _submit(_golden)
         return
     match key:
         KEY_A, KEY_LEFT, KEY_D, KEY_RIGHT:
@@ -277,7 +285,7 @@ func _process(delta: float) -> void:
     _sweep = fmod(_sweep + delta, sweep_duration * 2)
     var progress := pingpong(_sweep, sweep_duration) / sweep_duration
     var angle := (progress - 0.5) * deg_to_rad(144)
-    _golden = absf(progress - 0.5) <= GOLD_FRACTION * 0.5
+    _golden = absf(progress - 0.5) <= GOLD_FRACTION * 0.5 * (1.15 if assisted else 1.0)
     $Console/Reverse/Axis/Needle.rotation = angle
     if _last_gold == _golden:
         return

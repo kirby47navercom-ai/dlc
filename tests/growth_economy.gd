@@ -1,0 +1,221 @@
+extends SceneTree
+## godot --headless --script res://tests/growth_economy.gd
+## Expected numbers are independent of the editable catalog and save migration defaults.
+
+const Growth := preload("res://growth/state.gd")
+const City := preload("res://city/record.gd")
+const XP := [0, 30, 80, 130, 220, 330, 450, 570, 700, 840, 1020, 1240, 1500, 1800, 2150]
+const PIXELS := [11, 9, 7, 5, 4, 3, 2, 1]
+const TOTALS := {"MOV": 27, "SYS": 36, "UI": 17, "GFX": 33, "ECO": 21}
+const SYNERGIES := {"MOV": 3, "SYS": 3, "UI": 3, "GFX": 4, "ECO": 2}
+var failures := 0
+
+
+func check(ok: bool, description: String) -> void:
+    if not ok:
+        failures += 1
+        printerr("FAIL ", description)
+
+
+func catalog() -> void:
+    var state := Growth.new()
+    check(state.upgrades.size() == 27 and state.badges.size() == 12, "27 upgrades and 12 badges")
+    var totals := {}
+    var seen := {}
+    var cost := 0
+    var mandatory := 0
+    var price := 0
+    for entry in state.upgrades + state.badges + state.tuning:
+        check(not seen.has(entry.id) and state.entry(entry.id) == entry, "unique " + entry.id)
+        seen[entry.id] = true
+    for entry in state.upgrades:
+        var branch: String = entry.id.get_slice("_", 0)
+        totals[branch] = totals.get(branch, 0) + entry.cost
+        cost += entry.cost
+        if entry.mandatory:
+            mandatory += 1
+            price += entry.cost
+    check(totals == TOTALS and cost == 134, "branch totals")
+    check(mandatory == 11 and price == 57, "mandatory path")
+    for item in state.badges:
+        state.badge(item.id)
+        state.badge(item.id)
+        check(state.has(item.id) and not item.effect.is_empty(), "permanent benefit " + item.id)
+    check(state.stamps == 24 and state.xp == 180, "each achievement pays once")
+    check(Array(state.levels) == XP, "XP table")
+    for i in XP.size():
+        state.xp = XP[i] - 1
+        check(state.rank() == maxi(1, i), "rank immediately below threshold %d" % i)
+        state.xp += 1
+        check(state.rank() == i + 1, "rank %d" % (i + 1))
+    state.stamps = 0
+    state.earn(0, 399)
+    check(state.fame == 0 and state.stamps == 0, "fame threshold")
+    state.earn(0, 801)
+    check(state.rank() == 15 and state.fame == 3 and state.stamps == 15, "400 XP prestige intervals")
+
+
+func choices() -> void:
+    var state := Growth.new()
+    state.earn(6, 29)
+    check(not state.purchase("MOV_BASE") and not state.purchase("ACH_PUSH"), "rank and badge locks")
+    state.earn(0, 1)
+    check(not state.purchase("UI_RING") and not state.purchase("OC_SPEED"), "prerequisite and tuning locks")
+    check(state.stamps == 6 and state.xp == 30, "denied purchases cost nothing")
+    for id in ["MOV_BASE", "GFX_01", "UI_LENS", "UI_GUIDE", "ECO_STAMP"]:
+        check(state.reason(id) == "", "first choice " + id)
+    for id in ["GFX_01", "UI_LENS", "UI_GUIDE"]:
+        check(state.purchase(id) and not state.purchase(id), "one purchase " + id)
+    check(not state.purchase("MOV_BASE") and state.stamps == 0, "insufficient stamps")
+    state.reward("patrol")
+    state.reward("patrol")
+    check(state.purchase("MOV_BASE") and state.stamps == 1, "recover mobility through patrol")
+    state = Growth.new()
+    state.earn(134, 1020)
+    check(state.pixels() == 11, "initial pixels")
+    for i in range(1, 8):
+        check(state.purchase("GFX_%02d" % i) and state.pixels() == PIXELS[i], "graphics step %d" % i)
+        check(state.linked("GFX") == (i >= 4), "four graphics upgrades")
+    check(state.purchase("ECO_STAMP"), "economy upgrade")
+    state.earn(0, 20, true)
+    check(state.xp == 1043, "15 percent clue multiplier")
+
+
+func direct_path() -> void:
+    var state := Growth.new()
+    state.earn(12, 100)
+    for id in ["ACH_PUSH", "ACH_ROOF", "ACH_READ", "ACH_CASE1"]:
+        state.badge(id)
+    for id in ["MOV_BASE", "UI_LENS", "UI_RING", "SYS_PRESS"]:
+        check(state.purchase(id), "first case " + id)
+    check(state.stamps == 8 and state.xp == 160, "first case net")
+    var city := City.new()
+    city.growth = state
+    var steps := [[], ["SYS_INTER"], ["MOV_DASH", "SYS_THERM"], ["SYS_ECHO"], ["MOV_WIRE"], ["SYS_REVERT"]]
+    for district in range(1, 7):
+        for key in ["npc", "a", "b", "won"]:
+            check(city.mark("%d:%s" % [district, key]), "credit " + key)
+        check(state.xp == 160 + 115 * district, "chapter XP %d" % district)
+        if district == 6:
+            check(not state.purchase("SYS_OWL"), "finale gate")
+            state.can_fix_owl = true
+            check(state.purchase("SYS_OWL"), "finale purchase")
+        else:
+            for id in steps[district]:
+                check(state.purchase(id), "direct purchase " + id)
+        check(city.repair(), "chapter progression %d" % district)
+    check(state.stamps == 35 and state.xp == 850 and state.rank() == 10, "story-only ending")
+    for tag in City.RARE:
+        check(city.mark(tag) and not city.mark(tag), "unique collectible " + tag)
+    check(state.stamps == 52 and state.xp == 1010 and city.count_rare() == 15, "17 stamps and 160 XP from collectibles")
+    state.badge("ACH_ZERO")
+    check(state.rank() == 11 and not state.has("ACH_100"), "late upgrades unlocked")
+    for i in 6:
+        state.reward("patrol")
+    for entry in state.upgrades:
+        if not state.has(entry.id):
+            check(state.purchase(entry.id), "full restoration " + entry.id)
+        var branch: String = entry.id.get_slice("_", 0)
+        check(state.linked(branch) == (state.count_branch(branch) >= SYNERGIES[branch]), "synergy " + branch)
+    check(state.has("ACH_100") and state.stamps == 113 + 24 - 134, "all fixed stamps and 6 patrols")
+    check(state.xp == 1040 + 90, "all fixed XP and 6 patrols")
+    state.settings.pixel = 9
+    check(state.pixels() == 9, "postgame pixel override")
+    city.free()
+
+
+func activities() -> void:
+    var state := Growth.new()
+    state.reward("patrol")
+    check(state.current_chain() == 1 and state.stamps == 2 and state.xp == 15, "base patrol")
+    state.reward("mail")
+    check(state.current_chain() == 2 and state.stamps == 6 and state.xp == 46, "25 percent chain")
+    state.reward("overclock", 1)
+    check(state.current_chain() == 3 and state.stamps == 15 and state.xp == 136, "50 percent chain")
+    state.archive["1"] = {"mask": 3, "delay": 45.0, "away": false, "gold": 0}
+    state.tick(45)
+    check(state.archive["1"].delay == 0 and state.runs.mail_cd == 15 and state.runs.oc_cd == 45, "cooldown clocks")
+    state.tick(15)
+    check(state.runs.mail_cd == 0 and state.runs.oc_cd == 30, "mail cooldown")
+    state.tick(30)
+    check(state.current_chain() == 0 and state.runs.oc_cd == 0, "chain and overclock expiration")
+    state.reward("mail", 0, true)
+    check(state.stamps == 19 and state.xp == 171 and state.runs.route == 2, "special delivery")
+    state.tick(60)
+    state.reward("mail")
+    check(state.current_chain() == 1 and state.runs.route == 0, "same activity resets chain and rotates route")
+    state = Growth.new()
+    state.badge("ACH_PRESS")
+    for i in 5:
+        state.reward("inspect", 1, false, 3)
+    check(state.stamps == 17 and state.xp == 165, "five protected reports")
+    state.reward("inspect", 1, false, 3)
+    check(state.stamps == 18 and state.xp == 180, "sixth report diminished")
+    state.reward("inspect", 2, false, 4)
+    check(state.stamps == 20 and state.xp == 210, "new district, second error penalized")
+    state.reward("inspect", 0, false, 4)
+    check(state.has("ACH_ZERO") and state.stamps == 25 and state.xp == 255, "perfect report badge")
+    state = Growth.new()
+    state.reward("overclock")
+    check(state.stamps == 8 and state.xp == 80, "perfect reflection")
+    for i in range(1, 6):
+        state.tick(90)
+        state.reward("overclock", 1)
+        check(state.runs.stage == mini(5, i + 2), "capped pattern stage")
+    state = Growth.new()
+    state.earn(21, 1020)
+    for id in ["ECO_STAMP", "ECO_TOWN", "ECO_CALL", "ECO_ARCHIVE"]:
+        check(state.purchase(id), "economy " + id)
+    state.reward("overclock")
+    check(state.stamps == 12 and state.xp == 1116, "late-game reward and 20 percent archive")
+    state.tick(91)
+    check(state.current_chain() == 1, "extended chain")
+    state.tick(39)
+    check(state.current_chain() == 0, "130 second expiration")
+    state.reward("patrol", 0, true)
+    check(state.stamps == 20, "double golden patrol")
+
+
+func persistence() -> void:
+    var state := Growth.new()
+    state.earn(1000, 1020)
+    for id in ["OC_SPEED", "OC_YIELD", "OC_GOLD", "OC_WORLD"]:
+        for i in 10:
+            var prior := state.stamps
+            check(state.purchase(id) and prior - state.stamps == 5 + 3 * i, "cost curve " + id)
+            check(state.tune(id) == i + 1, "tuning level " + id)
+        var prior := state.stamps
+        var fame := state.fame
+        check(state.purchase(id) and prior - state.stamps == 35 and state.tune(id) == 10
+                and state.fame == fame + 1, "post-cap prestige " + id)
+    var other := Growth.new()
+    check(other.entry("OC_YIELD").cost == 5 and other.tune("OC_YIELD") == 0, "separate tuning per profile")
+    var initial := state.stamps
+    state.reward("patrol")
+    check(state.stamps == initial + 8 and state.xp == 1050, "max yield")
+    state.settings.skip = true
+    state.archive["0"] = {"mask": 1, "delay": 33.25, "away": true, "gold": 2}
+    state.badge("ACH_READ")
+    var data = JSON.parse_string(JSON.stringify(state.snapshot()))
+    check(other.restore(data) and other.stamps == state.stamps and other.xp == state.xp, "JSON roundtrip")
+    check(other.fame == 4 and other.has("ACH_READ") and other.settings.skip, "badges and preferences")
+    check(other.current_chain() == 1 and other.archive["0"].delay == 33.25, "activity snapshot")
+    check(other.tune("OC_SPEED") == 10 and other.entry("OC_SPEED").cost == 35, "restore tuning cost")
+    other.tick(34)
+    check(other.archive["0"].delay == 0 and state.archive["0"].delay == 33.25, "independent state")
+    for invalid in [{"xp": -1}, {"stamps": 0.25}, {"owned": ["BOGUS"]}, {"tuning": {"OC_SPEED": 11}},
+            {"runs":{"route":3}}, {"runs":{"question":18}}, {"runs":{"oc_cd":"bad"}},
+            {"runs":{"stage":0}}, {"archive":{"-1":{"gold":1,"away":false,"mask":24,"delay":0}}}]:
+        var bad: Dictionary = data.duplicate(true)
+        bad.merge(invalid, true)
+        check(not other.restore(bad) and other.xp == state.xp, "corrupt snapshot")
+
+
+func _initialize() -> void:
+    catalog()
+    choices()
+    direct_path()
+    activities()
+    persistence()
+    print("Growth economy: 27 upgrades, 12 badges, 15 levels, %d failures" % failures)
+    quit(1 if failures else 0)

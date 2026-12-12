@@ -23,7 +23,7 @@ func _ready() -> void:
 
 
 func visit(index: int, full: bool = true) -> void:
-    if index < 0 or index >= districts.size():
+    if index < -1 or index >=  districts.size():
         push_warning("알 수 없는 음악 구역 번호 %d" % index)
         return
     if index == _index and full == _full:
@@ -32,7 +32,7 @@ func visit(index: int, full: bool = true) -> void:
     _full = full
     for track: AudioStreamPlayer in _base:
         var level := 0.0
-        if track.name == districts[index]:
+        if index >= 0 and track.name == districts[index]:
             if track.get_parent() == $Life:
                 level = _base[track] * (db_to_linear(life_under_score_db) if full else 1.0)
             elif full:

@@ -1,5 +1,5 @@
 extends Node
-## 도시 탐색의 영속 상태. 보상과 소모량은 사건 기록에서 다시 계산한다.
+## 도시 탐색의 영속 상태. 사건 진도와 게임 복원 상태를 함께 저장한다.
 const LAST_LEVEL := 7
 const REWARDS := {"npc": 2, "a": 2, "b": 2, "won": 4}
 const RARE := [
@@ -15,6 +15,15 @@ var save_path := "user://postal_case_01.json.city"
 var flags := {}
 
 
+const Growth := preload("res://growth/state.gd")
+var growth := Growth.new()
+
+
+func _init() -> void:
+    # Standalone city scene starts with the first case completed.
+    growth.migrate_city(1,{},0,0,100)
+
+
 func has(tag: String) -> bool:
     return tag in POST_OFFICE or flags.get(tag, false)
 
@@ -23,38 +32,41 @@ func mark(tag: String) -> bool:
     if tag.is_empty() or has(tag):
         return false
     flags[tag] = true
+    if tag in RARE:
+        growth.earn(3 if tag == "0:delivery" else 1, 15 if tag in ["0:delivery","0:safe"] else 10)
+        growth.rare = count_rare()
+        growth.completion()
+    elif tag.length() >= 3 and tag[1] == ":" and tag[0] in "123456":
+        var key := tag.substr(2)
+        if key in REWARDS:
+            growth.earn(REWARDS[key],10*REWARDS[key],key in ["a","b"])
+            if key == "won":
+                growth.badge(Growth.STORY_BADGES[int(tag[0])])
     return true
-
-
-func _case_stamps() -> int:
-    var total := 0
-    for district in range(1, LAST_LEVEL):
-        for event in REWARDS:
-            if has("%d:%s" % [district, event]):
-                total += REWARDS[event]
-    return total
 
 
 func count_rare() -> int:
     var count := 0
     for tag in RARE:
-        if has(tag):
-            count += 1
+        count += int(has(tag))
     return count
 
 
 func stamps() -> int:
-    var bonus := count_rare() + (2 if has("0:delivery") else 0)
-    return _case_stamps() + bonus - 10 * (level - 1)
+    return growth.stamps
 
 
 func xp() -> int:
-    return 100 + _case_stamps() * 10
+    return growth.xp
 
 
 func can_repair() -> bool:
-    return (level >= 1 and level < LAST_LEVEL and has("%d:won" % level)
-            and stamps() >= 10 and xp() >= 100 * (level + 1))
+    if level < 1 or level >= LAST_LEVEL:
+        return false
+    for key in REWARDS:
+        if not has("%d:%s" % [level,key]):
+            return false
+    return level != 6 or growth.has("SYS_OWL")
 
 
 func repair() -> bool:
@@ -65,7 +77,7 @@ func repair() -> bool:
 
 
 func save_game() -> void:
-    var data := {"version": 1, "zone": zone, "level": level, "flags": flags}
+    var data := {"version": 2, "growth":growth.snapshot(), "zone": zone, "level": level, "flags": flags}
     var temp := save_path + ".tmp"
     var file := FileAccess.open(temp, FileAccess.WRITE)
     if not file:
@@ -87,7 +99,7 @@ func restore() -> bool:
     if parser.parse(FileAccess.get_file_as_string(save_path)) != OK:
         return false
     var data = parser.data
-    if not data is Dictionary or data.get("version") != 1 or not data.get("flags") is Dictionary:
+    if not data is Dictionary or (data.get("version") != 1 and data.get("version") != 2) or not data.get("flags") is Dictionary:
         return false
     for key in ["zone", "level"]:
         if typeof(data.get(key)) not in [TYPE_FLOAT, TYPE_INT] or data[key] != int(data[key]):
@@ -97,12 +109,36 @@ func restore() -> bool:
     for tag in data.flags:
         if tag.is_empty() or not data.flags[tag] is bool or not data.flags[tag]:
             return false
+    var step := int(data.level)
+    if data.zone > step:
+        return false
+    for district in range(1,step):
+        for event in REWARDS:
+            if not data.flags.has("%d:%s" % [district,event]):
+                return false
+    var restored := Growth.new()
+    var count := 0
+    var total := 0
+    var points := 100
+    for tag in RARE:
+        if data.flags.has(tag):
+            count += 1
+            total += 3 if tag == "0:delivery" else 1
+            points += 15 if tag in ["0:safe","0:delivery"] else 10
+    if data.version == 1:
+        for district in range(1,7):
+            for event in REWARDS:
+                if data.flags.has("%d:%s" % [district,event]):
+                    total += REWARDS[event]
+                    points += 10*REWARDS[event]
+        restored.migrate_city(step,data.flags,count,total,points)
+    elif not restored.restore(data.get("growth")):
+        return false
+    if not restored.has("SYS_PRESS") or (step == 7 and not restored.has("SYS_OWL")):
+        return false
+    restored.rare = count
+    growth = restored
     flags = data.flags
-    # 저장한 레벨까지 같은 조건으로 복원 가능한지 확인한다.
-    while level < data.level:
-        if not repair():
-            level = 1
-            flags = {}
-            return false
+    level = step
     zone = int(data.zone)
     return true

@@ -1,0 +1,393 @@
+extends Node2D
+## Shared layer for the prototype alley and each district. No persistent HUD.
+@onready var shop := $Workshop
+@onready var games := $Challenges
+@onready var game := get_parent()
+var state
+var zone := -1
+var active := false
+var area: Dictionary
+var routes: Node
+var emergency := false
+var _mail := 0.0
+var _rank_time := 15.0
+var _clock := 0.0
+var _available := 0
+var _tip := 0.0
+var _before := 0
+var _current := -1
+var _wire_collect := false
+
+
+func _ready() -> void:
+    shop.request_buy.connect(_buy)
+    shop.closed.connect(_close)
+    shop.sound.connect(_cue)
+    shop.settings_changed.connect(_update)
+    shop.preview.connect(_preview)
+    games.sound.connect(_cue)
+    games.finished.connect(_finish)
+    $Rifts.hide()
+
+
+func bind(progress, index: int) -> void:
+    if _mail > 0 and index != 0:
+        _mail = 0
+        $Overlay/Clock.hide()
+    state = progress
+    zone = index
+    active = true
+    _tip = 0.0
+    $Overlay/Tip.hide()
+    routes = $Routes.get_child(index+1)
+    var key := str(zone)
+    for k in state.archive:
+        if k != key:
+            state.archive[k].away = true
+    if not state.archive.has(key):
+        state.archive[key] = _new_area()
+    area = state.archive[key]
+    _available = state.available()
+    $Visuals.bind(game,state,zone)
+    $Prototype.bind(game,state,zone)
+    refresh()
+
+
+func _new_area() -> Dictionary:
+    var golden := 0
+    for i in 4:
+        if randi_range(0,99) < 25 + 5*state.tune("OC_GOLD"):
+            golden |= 1 << i
+    return {"mask":0, "delay":0.0, "away":false, "gold":golden}
+
+
+func _cue(id: StringName) -> void:
+    if zone == -1:
+        if state.rank() >= 2:
+            game.audio.get_node("Reward" if id in [&"success",&"restore"] else "Tick").play()
+    else:
+        game.music.cue(id)
+
+
+func _update() -> void:
+    game.apply_growth()
+    refresh()
+    game.save_now()
+
+
+func _preview(id: String) -> void:
+    if not active:
+        return
+    $Prototype.refresh(id)
+    var pixels: int = state.pixels()
+    if id.begins_with("GFX") and state.rank() >= 3 and not state.has(id):
+        pixels = state.CATALOG.pixels[id.right(2).to_int()]
+    game.get_node("PixelLayer/Resolution").material.set_shader_parameter("block_size",
+        pixels if zone < 0 or not game.pixel else maxi(13,pixels+2))
+
+
+func open(badges := false) -> void:
+    if not active or _mail > 0:
+        return
+    if zone == -1 and not game.book.found(3):
+        game.hud.hint(game._hint())
+        return
+    _before = game.book.stage if zone < 0 else game.record.level
+    if zone >= 0:
+        state.can_fix_owl = zone == 0 and game.record.has("square") and game._nearest() == game.points.get_node("Desk")
+    game.lock_growth()
+    shop.open(state,game.next_feature(),badges)
+
+
+func _buy(id: String) -> void:
+    if not state.purchase(id):
+        shop.refresh(state.reason(id))
+        return
+    if zone == -1:
+        game.book.sync()
+    elif id == "SYS_OWL":
+        if game.record.repair():
+            state.runs.epilogue_pending = true
+    _available = state.available()
+    _update()
+    $Visuals.patch()
+    var feedback: String = "복원 완료    " + state.entry(id).title
+    if id.begins_with("OC_"):
+        feedback = "튜닝 완료    " + state.entry(id).title
+    if state.last_badge:
+        feedback = "업적 달성   " + state.last_badge
+        state.last_badge = ""
+    shop.refresh(feedback)
+
+
+func _close() -> void:
+    game.close_growth(_before)
+    _update()
+
+
+func handle(event: InputEvent) -> bool:
+    if not active:
+        return false
+    if event is InputEventKey and not event.is_echo():
+        if games.visible:
+            games.handle_key(event)
+            return true
+        if shop.visible:
+            shop.handle_key(event)
+            return true
+    if shop.visible or games.visible:
+        return true
+    if not event is InputEventKey or not event.pressed or event.echo:
+        return false
+    var code: int = event.physical_keycode if event.physical_keycode else event.keycode
+    if _mail > 0 and code != KEY_E:
+        return code in [KEY_B,KEY_TAB,KEY_M,KEY_C,KEY_V]
+    if zone == -1 and code == KEY_B and not game.book.found(3):
+        return true
+    if code == KEY_B and game.mode in [game.Mode.FIELD,game.Mode.BAG if zone == -1 else game.Mode.BOOK]:
+        if zone >= 0:
+            game.get_node("Book").hide()
+        open(true)
+        return true
+    if game.mode != game.Mode.FIELD:
+        return false
+    if code == KEY_C and state.has("ECO_CALL"):
+        open()
+        return true
+    if code == KEY_E:
+        if _at_box():
+            _deliver()
+            return true
+        if _mail > 0:
+            return true
+        var site := nearest()
+        if site >= 0 and not _story_priority():
+            collect(site)
+            return true
+    if zone < 0:
+        return false
+    var spot: Node2D = game._nearest()
+    if code == KEY_V and spot and spot.name == &"NPC" and zone in range(1,6) and state.has("SYS_INTER"):
+        _report()
+        return true
+    if code == KEY_V and state.has("ACH_FINAL"):
+        game.replay_stamp()
+        return true
+    if code == KEY_T and zone == 5 and state.has("ACH_DEEP"):
+        game.pixel = not game.pixel
+        game._visuals()
+        _cue(&"reveal")
+        return true
+    if code == KEY_H and state.has("ACH_TRAIN"):
+        game.hud.hint(game.goal(),4.5)
+        return true
+    return false
+
+
+func _report() -> void:
+    if _current < 0:
+        var history := str(state.runs.get("recent","")).split(",",false)
+        var pool: Array[int] = []
+        for i in state.CATALOG.reports.size():
+            if str(i) not in history:
+                pool.append(i)
+        _current = pool.pick_random()
+        state.runs.recent = ",".join([str(_current)] + Array(history.slice(0,2)))
+        state.runs.question = _current
+        game.save_now()
+    game.lock_growth()
+    games.start_report(state.CATALOG.reports[_current].split("|"),state.has("ACH_PRESS") and state.runs.get("mistakes",0) == 0,state.linked("SYS"))
+
+
+func overclock() -> void:
+    var wait := ceili(state.runs.get("oc_cd",0.0))
+    if wait > 0:
+        game.hud.hint("편집기 냉각 중    ·    %d초 남았어." % wait)
+        return
+    game.lock_growth()
+    var stage: int = state.runs.get("stage",1) if state.rank() >= 11 else 1
+    games.start_overclock(stage,state.linked("SYS"))
+
+
+func _finish(kind: String, won: bool, errors: int) -> void:
+    game._field()
+    if kind == "inspect":
+        errors += int(state.runs.get("mistakes",0))
+        state.runs.mistakes = errors
+        if won:
+            _current = -1
+            state.runs.question = -1
+            state.runs.mistakes = 0
+    if won:
+        _pay(kind,errors)
+    else:
+        game.save_now()
+        game.hud.hint("다시 도전할 수 있어.")
+
+
+func _pay(kind: String, errors := 0, special := false) -> void:
+    var message: String = state.reward(kind,errors,special,1 if zone == -1 else game.record.level)
+    _cue(&"success")
+    game.hud.hint(message,2.4)
+    _update()
+
+
+func _regular_mask() -> int:
+    return 3 + (4 if state.has("ECO_STAMP") else 0) + (8 if state.has("ECO_ARCHIVE") else 0)
+
+
+func _rescue_needed() -> bool:
+    var needed: String = game.next_feature()
+    return needed != "" and state.stamps < state.entry(needed).cost and state.rank() >= 2
+
+
+func refresh() -> void:
+    if not active:
+        return
+    $Visuals.refresh()
+    $Prototype.refresh()
+    _current = int(state.runs.get("question",-1))
+    var count: int = state.available()
+    if count > _available:
+        _tip = 2.0
+    _available = count
+    var unlocked: bool = state.rank() >= 2 and (zone >= 0 or game.book.found(3))
+    $Rifts.visible = unlocked
+    var mask := _regular_mask()
+    var gold: int = area.gold if state.linked("GFX") else 0
+    emergency = unlocked and _rescue_needed() and (int(area.mask) & 3) == 3
+    for i in 5:
+        var site := $Rifts.get_child(i)
+        var bit := 1 << i
+        site.position = routes.get_child(i).position - Vector2(0,84)
+        site.visible = emergency if i == 4 else (mask & bit) != 0 and (int(area.mask) & bit) == 0
+        site.get_node("Fragment").modulate = Color(1.5,1,0.3) if gold & bit else Color.WHITE
+        site.get_node("Halo").scale = Vector2.ONE * (1.84 if gold & bit else 1.02)
+        site.get_node("Bits").color = Color(1,0.84,0.14) if gold & bit else Color(0.48,0.94,1.0)
+    $Postbox.visible = (zone == 1 and state.has("SYS_PRESS")) or (zone == 0 and _mail > 0)
+    if $Postbox.visible:
+        var route := int(state.runs.get("route",0))
+        var stop: Vector2 = $Routes/Dispatch.position if zone == 1 else $Routes.get_node("Mail%d" % route).position
+        if route == 1 and zone == 0 and not state.has("MOV_WIRE"):
+            stop.y = 772
+        $Postbox.position = stop - Vector2(0,103)
+
+
+func _story_priority() -> bool:
+    var spot: Node2D = game.world.nearby() if zone == -1 else game._nearest()
+    if not spot:
+        return false
+    var id := String(spot.name)
+    if id == "Desk" or id == "Bench":
+        return true
+    if zone >= 0 and id in ["heat","diary"] and (state.has("ECO_ARCHIVE") or not state.has("MOV_WIRE")):
+        return false
+    return absf(spot.global_position.x - game.hero.position.x) < 88
+
+
+func nearest() -> int:
+    if not $Rifts.visible:
+        return -1
+    var radius := 107 if state.rank() >= 5 else 82
+    for i in 5:
+        var site := $Rifts.get_child(i)
+        if site.visible and site.position.distance_to(game.hero.position - Vector2(0,84)) < radius:
+            return i
+    return -1
+
+
+func collect(i: int) -> void:
+    if not $Rifts.visible or not $Rifts.get_child(i).visible:
+        return
+    if i == 4:
+        # Reposition an emergency fragment so standing still never produces income.
+        var rescue := routes.get_child(4)
+        if not rescue.has_meta("origin"):
+            rescue.set_meta("origin", rescue.position.x)
+        var origin := float(rescue.get_meta("origin"))
+        rescue.position.x = origin if rescue.position.x != origin else origin + (230 if zone <= 0 else -230)
+    else:
+        area.mask = int(area.mask) | (1 << i)
+        if (int(area.mask) & _regular_mask()) == _regular_mask():
+            area.delay = 45.0
+            area.away = false
+    _pay("patrol",0,(int(area.gold) & (1 << i)) != 0 and state.linked("GFX"))
+
+
+func _at_box() -> bool:
+    return $Postbox.visible and game.hero.position.distance_to($Postbox.position + Vector2(0,103)) < 106
+
+
+func _deliver() -> void:
+    if zone == 1:
+        if state.runs.get("mail_cd",0.0) > 0:
+            game.hud.hint("기송관을 식히는 중이야.   %d초 남았어." % ceili(state.runs.mail_cd))
+            return
+        _mail = 25.0
+        _elapsed = 0.0
+        _rank_time = 15.0 + 3*int(state.has("MOV_AGILE")) + 3*int(state.linked("MOV"))
+        game.travel(0)
+        game._field("특급 배달    ·    오른쪽 빨간 우체통 앞에서 E!")
+        game.hero.position.x = 600
+        game.get_node("Detective/Follow").reset_smoothing()
+        $Overlay/Clock.show()
+    else:
+        _mail = 0
+        $Overlay/Clock.hide()
+        _pay("mail",0,_elapsed <= _rank_time)
+
+
+var _elapsed := 0.0
+
+func field_tick(delta: float) -> void:
+    if not active:
+        return
+    state.tick(delta)
+    _clock += delta
+    _tip -= delta
+    if area.away and area.delay <= 0 and (int(area.mask) & _regular_mask()) == _regular_mask():
+        area = _new_area()
+        state.archive[str(zone)] = area
+        refresh()
+    if _mail > 0:
+        _mail = maxf(0.0,_mail-delta)
+        _elapsed = 25.0-_mail
+        var dx: float = $Postbox.position.x-game.hero.position.x
+        var arrow := "왼쪽" if dx < 0 else "오른쪽"
+        if $Postbox.position.y < game.hero.position.y-200:
+            arrow += " 위"
+        $Overlay/Clock/Route.text = "특급 배달   %.1f초     %s  %d m      S   %d초 이내" % [_mail,arrow,absi(roundi(dx/40)),int(_rank_time)]
+        if _mail == 0:
+            $Overlay/Clock.hide()
+            refresh()
+            game.hud.hint("시간이 다 됐어. 중앙역에서 다시 출발하자.")
+    var owl: Node2D = game.world.get_node("Owl") if zone == -1 else game.owl
+    $Overlay/Tip.visible = _tip > 0 and $Rifts.visible and not game.hud.talk.visible
+    if $Overlay/Tip.visible:
+        var pos := owl.get_global_transform_with_canvas().origin
+        $Overlay/Tip.position = Vector2(clampf(pos.x-250,20,1080),clampf(pos.y-115,146,724))
+    var nearest_x := INF
+    for site in $Rifts.get_children():
+        if site.visible:
+            site.get_node("Halo").modulate.a = 0.65+0.26*sin(_clock*6)
+            site.get_node("Fragment").rotation = 0.16*sin(_clock*3)
+            var offset: float = site.position.x - game.hero.position.x
+            if absf(offset) < absf(nearest_x):
+                nearest_x = offset
+    if $Postbox.visible and absf($Postbox.position.x-game.hero.position.x) < absf(nearest_x):
+        nearest_x = $Postbox.position.x-game.hero.position.x
+    $Pulse.visible = state.linked("UI") and is_finite(nearest_x) and fmod(_clock,3) < 1
+    if $Pulse.visible:
+        $Pulse.position = owl.position + Vector2(72*signf(nearest_x),0)
+        $Pulse.scale.x = signf(nearest_x)
+        $Pulse.modulate.a = sin(PI * fmod(_clock,3))
+    var site_id := nearest()
+    if _at_box():
+        game.hud.nearby("E   특급 배달 출발" if zone == 1 else "E   우편물 배달", $Postbox.get_global_transform_with_canvas().origin - Vector2(0,134))
+    elif site_id != -1 and not _story_priority():
+        var site := $Rifts.get_child(site_id)
+        if state.linked("ECO") or (state.linked("MOV") and (game.hero._dash_time > 0 or _wire_collect)):
+            collect(site_id)
+        else:
+            game.hud.nearby("E   긴급 균열" if site_id == 4 else "E   균열 수거",site.get_global_transform_with_canvas().origin - Vector2(0,146))
+    _wire_collect = false

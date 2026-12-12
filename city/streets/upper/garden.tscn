@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://city/traces/Tea.tscn" id="trace_Tea"]
+[ext_resource type="PackedScene" path="res://city/traces/Heat.tscn" id="trace_Heat"]
 [ext_resource type="Script" path="res://city/streets/upper/upper.gd" id="upper"]
 [ext_resource type="PackedScene" path="res://city/streets/upper/Deck.tscn" id="deck"]
 [ext_resource type="PackedScene" path="res://city/streets/upper/Clipping.tscn" id="clue"]
@@ -74,6 +76,14 @@ position = Vector2(4440, 772)
 
 [node name="cups" type="Marker2D" parent="Starts"]
 position = Vector2(4440, 772)
+
+[node name="TraceTea" parent="Decks/Loft" instance=ExtResource("trace_Tea")]
+position = Vector2(101, 0)
+
+[node name="TraceHeat" parent="Decks/Loft" instance=ExtResource("trace_Heat")]
+position = Vector2(102, -53)
+scale = Vector2(0.81, 0.81)
+law = "cups"
 
 [editable path="Records/wall"]
 [editable path="Records/cups"]

@@ -1,4 +1,10 @@
 [gd_scene format=3]
+[ext_resource type="PackedScene" path="res://city/traces/Boots.tscn" id="trace_Boots"]
+[ext_resource type="PackedScene" path="res://city/traces/Chase.tscn" id="trace_Chase"]
+[ext_resource type="PackedScene" path="res://city/traces/Backup.tscn" id="trace_Backup"]
+[ext_resource type="PackedScene" path="res://city/traces/Edited.tscn" id="trace_Edited"]
+[ext_resource type="PackedScene" path="res://city/traces/Threshold.tscn" id="trace_Threshold"]
+
 [ext_resource type="PackedScene" path="res://city/streets/upper/canal.tscn" id="roofs"]
 [ext_resource type="Script" path="res://scenes/mechanisms/film.gd" id="device_film"]
 [ext_resource type="PackedScene" path="res://growth/redaction/RedLetter.tscn" id="red_letter"]
@@ -828,3 +834,21 @@ visible = false
 
 [node name="RedLetter" parent="." instance=ExtResource("red_letter")]
 position = Vector2(1770, 772)
+
+[node name="TraceBoots" parent="Points/a" instance=ExtResource("trace_Boots")]
+position = Vector2(-390, 8)
+scale = Vector2(0.9, 0.9)
+
+[node name="TraceChase" parent="Points/a" instance=ExtResource("trace_Chase")]
+position = Vector2(145, 8)
+
+[node name="TraceBackup" parent="Points/Archive" instance=ExtResource("trace_Backup")]
+position = Vector2(-187, -144)
+scale = Vector2(1.12, 1.12)
+
+[node name="TraceEdited" parent="Points/b" instance=ExtResource("trace_Edited")]
+position = Vector2(76, -78)
+
+[node name="TraceThreshold" parent="Points/Archive" instance=ExtResource("trace_Threshold")]
+position = Vector2(0, -166)
+scale = Vector2(1.1, 1.1)

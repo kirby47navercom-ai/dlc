@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://city/traces/trace.gd" id="base"]
+[ext_resource type="Shader" path="res://city/traces/thread.gdshader" id="trace"]
+
+[sub_resource type="ShaderMaterial" id="ink"]
+shader = ExtResource("trace")
+shader_parameter/motif = 3
+
+[sub_resource type="Gradient" id="white"]
+colors = PackedColorArray(1,1,1,1,1,1,1,1)
+
+[sub_resource type="GradientTexture2D" id="plate"]
+gradient = SubResource("white")
+width = 168
+height = 44
+
+[node name="Tea" type="Node2D" groups=["street_evidence"]]
+script = ExtResource("base")
+law = "cups"
+
+[node name="Trace" type="Sprite2D" parent="."]
+material = SubResource("ink")
+texture = SubResource("plate")

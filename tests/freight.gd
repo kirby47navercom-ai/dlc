@@ -93,7 +93,11 @@ func play() -> void:
     city.state.unlock_old(["MOV_AGILE","UI_MAP","UI_GUIDE","GFX_01","GFX_02","GFX_03","ANI_01","ANI_02"])
     city.apply_growth()
     await track()
+    city.record.save_failed.connect(func(): check(false,"active tram slot failed"))
     city.record.level=5
+    for i in range(1,5):
+        for tag in city.record.REWARDS:
+            city.record.flags["%d:%s" % [i,tag]]=true
     city.record.flags["2:visited"]=true
     await destination(2)
     await tap(KEY_F)

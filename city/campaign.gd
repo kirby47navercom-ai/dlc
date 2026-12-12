@@ -67,6 +67,10 @@ func travel(index: int, via_lift := false, on_foot := false, freight := false) -
     # 좌우 충돌벽 바깥의 보도 폭은 같다. 구역을 갈 때마다 새 거리에서 계산한다.
     $Detective/Follow.limit_right = roundi(street.get_node("Street/East").position.x
             + street.get_node("Street/West").position.x)
+    _traces.clear()
+    for detail in get_tree().get_nodes_in_group(&"street_evidence"):
+        if street.is_ancestor_of(detail):
+            _traces.append(detail)
     _clockwork.clear()
     for device in get_tree().get_nodes_in_group(&"street_clockwork"):
         if street.is_ancestor_of(device):

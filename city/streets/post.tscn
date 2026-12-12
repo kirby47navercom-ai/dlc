@@ -1,4 +1,8 @@
 [gd_scene format=3]
+[ext_resource type="PackedScene" path="res://city/traces/Boots.tscn" id="trace_Boots"]
+[ext_resource type="PackedScene" path="res://city/traces/Edited.tscn" id="trace_Edited"]
+[ext_resource type="PackedScene" path="res://city/traces/Backup.tscn" id="trace_Backup"]
+
 [ext_resource type="PackedScene" path="res://city/streets/upper/post.tscn" id="roofs"]
 [ext_resource type="Script" path="res://scenes/mechanisms/film.gd" id="device_film"]
 [ext_resource type="PackedScene" path="res://city/streets/Exhaust.tscn" id="exhaust"]
@@ -585,3 +589,15 @@ position = Vector2(0, -394)
 scale = Vector2(0.395, 0.395)
 texture = ExtResource("shine")
 visible = false
+
+[node name="TraceBoots" parent="Points/Drain" instance=ExtResource("trace_Boots")]
+position = Vector2(-102, 8)
+
+[node name="TraceEdited" parent="Points/b" instance=ExtResource("trace_Edited")]
+position = Vector2(64, -96)
+
+[node name="TraceBackup" parent="Points/diary" instance=ExtResource("trace_Backup")]
+position = Vector2(-62, -78)
+
+[node name="TraceEdited" parent="Points/chest" instance=ExtResource("trace_Edited")]
+position = Vector2(66, -100)

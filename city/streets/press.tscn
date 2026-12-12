@@ -1,4 +1,7 @@
 [gd_scene format=3]
+[ext_resource type="PackedScene" path="res://city/traces/Edited.tscn" id="trace_Edited"]
+[ext_resource type="PackedScene" path="res://city/traces/Heat.tscn" id="trace_Heat"]
+
 [ext_resource type="PackedScene" path="res://city/streets/upper/press.tscn" id="roofs"]
 [ext_resource type="Script" path="res://scenes/mechanisms/film.gd" id="device_film"]
 [ext_resource type="PackedScene" path="res://growth/redaction/RedLetter.tscn" id="red_letter"]
@@ -654,3 +657,27 @@ visible = false
 
 [node name="RedLetter" parent="." instance=ExtResource("red_letter")]
 position = Vector2(1750, 772)
+
+[node name="TraceEdited" parent="Points/a" instance=ExtResource("trace_Edited")]
+position = Vector2(70, -110)
+scale = Vector2(0.88, 0.88)
+
+[node name="TraceEdited" parent="Points/type0" instance=ExtResource("trace_Edited")]
+position = Vector2(78, -97)
+scale = Vector2(0.83, 0.83)
+
+[node name="TraceEdited" parent="Points/type1" instance=ExtResource("trace_Edited")]
+position = Vector2(78, -97)
+scale = Vector2(0.83, 0.83)
+
+[node name="TraceEdited" parent="Points/type2" instance=ExtResource("trace_Edited")]
+position = Vector2(78, -97)
+scale = Vector2(0.83, 0.83)
+
+[node name="TraceHeat" parent="Points/type0" instance=ExtResource("trace_Heat")]
+position = Vector2(-23, -118)
+scale = Vector2(0.81, 0.81)
+
+[node name="TraceHeat" parent="Points/type2" instance=ExtResource("trace_Heat")]
+position = Vector2(-23, -118)
+scale = Vector2(0.81, 0.81)

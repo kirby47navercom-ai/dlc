@@ -46,6 +46,7 @@ var _old_wind := false
 var _shine: Tween
 var _wave: Tween
 var _clockwork: Array[Node] = []
+var _traces: Array[Node] = []
 var _street_motion := false
 var _light := Color.TRANSPARENT
 var _wire_used := false
@@ -214,6 +215,8 @@ func _resolution(source: Node2D) -> void:
 func _visuals(switch_light: Node2D = null) -> void:
     hero.configure(state)
     roofs.refresh(state,record.level,pixel)
+    for detail in _traces:
+        detail.reveal(self)
     hud.apply_growth(state)
     _full = state.has("ACH_100")
     _street_motion = state.people_restored()

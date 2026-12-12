@@ -1,5 +1,10 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://city/traces/Heat.tscn" id="trace_Heat"]
+[ext_resource type="PackedScene" path="res://city/traces/Split.tscn" id="trace_Split"]
+[ext_resource type="PackedScene" path="res://city/traces/Threshold.tscn" id="trace_Threshold"]
+[ext_resource type="PackedScene" path="res://city/traces/Backup.tscn" id="trace_Backup"]
+
 [ext_resource type="PackedScene" path="res://city/streets/upper/garden.tscn" id="roofs"]
 [ext_resource type="Script" path="res://scenes/mechanisms/film.gd" id="device_film"]
 [ext_resource type="PackedScene" path="res://growth/redaction/RedLetter.tscn" id="red_letter"]
@@ -768,3 +773,28 @@ visible = false
 
 [node name="RedLetter" parent="." instance=ExtResource("red_letter")]
 position = Vector2(1860, 772)
+
+[node name="TraceHeat" parent="Points/a" instance=ExtResource("trace_Heat")]
+position = Vector2(14, -193)
+scale = Vector2(1.21, 1.21)
+
+[node name="TraceSplit" parent="Points/a" instance=ExtResource("trace_Split")]
+position = Vector2(28, -146)
+scale = Vector2(0.94, 0.94)
+
+[node name="TraceSplit" parent="Points/Vault" instance=ExtResource("trace_Split")]
+position = Vector2(105, -165)
+scale = Vector2(1.2, 1.2)
+before_opening = true
+
+[node name="TraceThreshold" parent="Points/Vault" instance=ExtResource("trace_Threshold")]
+position = Vector2(0, -167)
+scale = Vector2(1.08, 1.08)
+before_opening = true
+
+[node name="TraceBackup" parent="Points/diary" instance=ExtResource("trace_Backup")]
+position = Vector2(65, -79)
+
+[node name="TraceHeat" parent="Points/b" instance=ExtResource("trace_Heat")]
+position = Vector2(-10, -120)
+scale = Vector2(0.66, 0.66)

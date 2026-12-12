@@ -8,6 +8,10 @@ const Paragraph = preload("res://interface/press/paragraph.gd")
 @export var cloth: ShaderMaterial
 @export var rail_speed := 176.0
 @export var rail_interval := 24.0
+@export_range(.0,1.,.01) var exposed_clouds := .83
+@export_range(.2,4.0,.1) var uncover_seconds := 1.45
+var _weather: Tween
+var _daylight := .0
 @export_group("대화 중의 거리")
 @export_range(0.05,0.55,0.01,"suffix:s") var settle_seconds := 0.21
 @export_range(0,1,0.05) var reflection_ratio := 0.6
@@ -107,6 +111,10 @@ func bind(game: Node, state, zone: int) -> void:
     _game = game
     _state = state
     _zone = zone
+    if _weather:
+        _weather.kill()
+    _daylight=0.0
+    vista.set_shader_parameter("weather",0.0)
     _index = maxi(_zone, 0)
     _world = game.world if _zone < 0 else game.street
     _hero = game.hero
@@ -230,6 +238,15 @@ func refresh() -> void:
     $Cloudbank.material.set_shader_parameter("open_sky", not _state.has("GFX_03"))
     vista.set_shader_parameter("clouds", level >= 8 or archive)
     vista.set_shader_parameter("archive", archive)
+    var clear_sky:=0.0
+    if _state.research.proved("sun") and _zone in [0,2,3,4,6]:
+        clear_sky=exposed_clouds if _zone==6 else exposed_clouds*.54
+    if not is_equal_approx(_daylight,clear_sky):
+        _daylight=clear_sky
+        if _weather:
+            _weather.kill()
+        _weather=create_tween().set_trans(Tween.TRANS_SINE)
+        _weather.tween_property(vista,"shader_parameter/weather",clear_sky,uncover_seconds)
     $Viaduct.visible = _state.has("GFX_04") or archive
     $Viaduct/Returning.visible = archive and _state.has("GFX_04")
     var pressure: bool = _state.has("SYS_PRESS")

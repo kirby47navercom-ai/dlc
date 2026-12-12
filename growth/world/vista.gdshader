@@ -7,6 +7,7 @@ uniform bool glass = true;
 uniform bool archive = false;
 uniform bool clouds = true;
 uniform float scroll;
+uniform float weather : hint_range(0.,1.) = 0.0;
 uniform sampler2D mist : repeat_enable, filter_linear;
 uniform float reflection : hint_range(0.0, 1.0) = .43;
 
@@ -38,6 +39,24 @@ void fragment() {
                        (1.0-smoothstep(.18,.68,UV.y)) * smoothstep(.54,.85,luma);
             sky = reflect_on(sky,rim * glint);
         }
+    }
+    if (weather>.001) {
+        // The painted sun stays in place. Cold clouds pass in front of its upper projection.
+        vec2 p=SCREEN_UV;
+        vec2 front=p*vec2(1.09,2.74)+vec2(scroll*.000145-TIME*.033,.18);
+        float bank=texture(mist,front).r;
+        float vapor=texture(mist,front*1.91+vec2(-TIME*.012,.7)).r;
+        float shape=.66*bank+.34*vapor;
+        float lid=1.-smoothstep(.11,.50,p.y);
+        float cover=lid*weather*smoothstep(.24,.78,luma);
+        float cloud=smoothstep(.36,.64,shape);
+        float lining=smoothstep(.47,.54,shape)*(1.-smoothstep(.54,.58,shape));
+        vec3 blue=mix(vec3(.28,.66,.87),vec3(.975,.989,1.),cloud);
+        sky=mix(sky,blue,cover*(.38+.30*cloud));
+        sky=reflect_on(sky,vec3(.22,.194,.08)*lining*cover*glint);
+        float trail=sin((p.y+.024*bank+.012*sin(front.x*4.))*122.);
+        float breakage=texture(mist,vec2(p.x*4.-TIME*.27,p.y*16.)).r;
+        sky+=vec3(.08,.115,.14)*smoothstep(.976,1.,trail)*cover*smoothstep(.45,.70,breakage);
     }
     if (glass) {
         float stripe = abs(fract(UV.x + .15 * UV.y - TIME * .041) - .48);

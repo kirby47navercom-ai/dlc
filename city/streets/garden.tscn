@@ -169,7 +169,7 @@ position = Vector2(0, 161)
 scale = Vector2(2.451, 0.341)
 texture = ExtResource("shadow")
 
-[node name="flowers7" type="Sprite2D" parent="Decor" ]
+[node name="flowers7" type="Sprite2D" parent="Decor" groups=["flower_bed"]]
 position = Vector2(990, 680)
 scale = Vector2(0.355, 0.355)
 texture = ExtResource("flowers")
@@ -193,7 +193,7 @@ position = Vector2(0, 177)
 scale = Vector2(2.451, 0.307)
 texture = ExtResource("shadow")
 
-[node name="flowers11" type="Sprite2D" parent="Decor" ]
+[node name="flowers11" type="Sprite2D" parent="Decor" groups=["flower_bed"]]
 position = Vector2(3640, 683)
 scale = Vector2(0.34, 0.34)
 texture = ExtResource("flowers")

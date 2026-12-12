@@ -346,6 +346,7 @@ func _wire() -> void:
         hud.hint("황동 고리 아래에서 F   와이어")
         return
     _mode(Mode.BUSY)
+    var departure: Vector2 = hero.position
     _wire_used = true
     growth._wire_collect = true
     _visuals()
@@ -363,6 +364,7 @@ func _wire() -> void:
     hero.set_physics_process(true)
     hero.wire_release()
     _field()
+    growth.asides.hooked(departure)
 
 
 func _replay() -> void:

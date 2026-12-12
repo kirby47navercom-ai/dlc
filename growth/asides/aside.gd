@@ -1,0 +1,234 @@
+extends Node2D
+## 수사 흐름을 멈추지 않는 짧은 대화. 이동 입력을 가로채거나 조사 보상을 주지 않는다.
+@export_group("거리의 농담")
+@export_multiline var crate: String
+@export_multiline var drop: String
+@export_multiline var rail: String
+@export_multiline var garden: String
+@export_multiline var wire: String
+@export_group("말풍선")
+@export_range(0.08,0.3,0.01) var pop_time := .16
+@export_range(0.05,0.18,0.01) var char_time := .096
+@export_range(5,180,1) var interval := 45
+@export_group("행동")
+@export var flower_reach := 192.0
+@export var glide_length := 0.42
+@export var drop_height := 415.0
+@export var miss_margin := 145.0
+@export var ledge_above := 350.0
+@export var perch := Vector2(0,-212)
+@onready var runtime = get_parent()
+@onready var slip: Panel = $Whisper/Slip
+@onready var words: Label = $Whisper/Slip/Words
+@onready var face: TextureRect = $Whisper/Slip/Face
+var _game
+var _hero
+var _owl
+var _state
+var _zone := -1
+var _lines := PackedStringArray()
+var _pending := ""
+var _line := 0
+var _deadline := 0.0
+var _air := false
+var _start := Vector2.ZERO
+var _peak := 0.0
+var _glide := 0.0
+var _hook := false
+var _charged := false
+var _base: Vector2
+var _busy: Tween
+var _rest := 0.0
+var _expected := ""
+var _queue_left := 0.0
+
+
+func _ready() -> void:
+    _base=slip.position
+    slip.hide()
+    set_process(false)
+
+
+func bind(game, state, district: int) -> void:
+    _stop()
+    if state!=_state:
+        _rest=0.0
+    _game=game
+    _zone=district
+    _state=state
+    _hero=game.hero
+    _owl=game.world.owl if district<0 else game.owl
+    _start=_hero.position
+    _air=false
+    _expected=""
+    _hook=false
+    _charged=false
+    _glide=0
+    $Petals.emitting=false
+    set_process(true)
+
+
+func _quiet() -> bool:
+    return runtime.active and _game.mode==_game.Mode.FIELD and runtime._mail<=0 and not _game.hud.insight.visible and not (_zone>=0 and _game.record.has("6:won") and _game.record.level<7)
+
+
+func available(id: String) -> bool:
+    return _state and _pending.is_empty() and _expected.is_empty() and _rest<=0 and not _state.runs.has("aside_"+id) and _quiet()
+
+
+func _stop() -> void:
+    if _busy:
+        _busy.kill()
+    slip.hide()
+    if is_instance_valid(_owl):
+        _owl.perch_time=0
+    _pending=""
+    _lines.clear()
+
+
+func behind_box(box: Node2D) -> bool:
+    if not _hero.crouched or not available("crate"):
+        return false
+    box.get_node("Wood").play_once(1.06)
+    runtime._cue(&"latch")
+    _owl.set_perch(box.global_position+perch,4.8)
+    _start_line("crate")
+    return true
+
+
+func boarded() -> void:
+    if available("rail") and _game.record.level in [2,3,4,5]:
+        _queue("rail",1.5)
+
+
+func hooked(from: Vector2) -> void:
+    if _zone==4 and available("wire") and from.y-_hero.position.y>ledge_above:
+        _hook=true
+        _air=true
+        _peak=_hero.position.y
+        _start=from
+
+
+func _on_bed() -> bool:
+    if _zone!=3:
+        return false
+    for flower in _game.street.get_node("Decor").get_children():
+        if flower.is_in_group(&"flower_bed") and absf(flower.position.x-_hero.position.x)<flower_reach and absf(flower.position.y-_hero.position.y)<120:
+            return true
+    return false
+
+
+func _observe(delta: float) -> void:
+    var at: Vector2 = _hero.position
+    if not _hero.is_on_floor():
+        if not _air:
+            _peak=at.y
+            _glide=0
+            _charged=_hero.velocity.y < -_hero.jump_speed-120 and _state.research.proved("weight")
+        _air=true
+        _peak=minf(_peak,at.y)
+        if _hero.traversal.floating:
+            _glide+=delta
+        return
+    if _air:
+        var height := at.y-_peak
+        if _hook and available("wire"):
+            _queue("wire",.15)
+            runtime._cue(&"latch")
+            _owl.set_perch(at+Vector2(-_hero.facing*102,-234),.78)
+        elif _zone==1 and _charged and height>drop_height and absf(at.x-_start.x)<miss_margin and absf(at.y-_start.y)<30 and available("drop"):
+            var route: Node2D = _game.roofs.route("time")
+            if not _state.research.proved("time") and absf(route.global_position.x-at.x)<680:
+                _hero.get_node("Dust").restart()
+                _owl.set_perch(at+Vector2(-_hero.facing*134,-94),1.25)
+                _queue("drop",.48)
+        elif _zone==3 and height>drop_height and _glide>=glide_length and available("garden") and _on_bed():
+            $Petals.global_position=at-Vector2(0,23)
+            $Petals.restart()
+            runtime._cue(&"fit")
+            _queue("garden",.24)
+    _start=at
+    _air=false
+    _hook=false
+
+
+func _queue(id: String, delay: float) -> void:
+    _expected=id
+    _queue_left=delay
+
+
+func _start_line(id: String) -> void:
+    _pending=id
+    _state.runs["aside_"+id]=1
+    _rest=interval
+    _game.save_now()
+    _lines=get(id).split("\n",false)
+    _line=0
+    _next()
+
+
+func _next() -> void:
+    if _line>=_lines.size():
+        _busy=create_tween().set_parallel()
+        _busy.tween_property(slip,"modulate:a",0.0,pop_time)
+        _busy.tween_property(slip,"position:y",slip.position.y-7,pop_time)
+        _busy.chain().tween_callback(_stop)
+        _deadline=INF
+        return
+    var parts := _lines[_line].split("|",false,1)
+    var nora := parts[0].begins_with("탐정")
+    var hud = _game.hud
+    words.text=parts[1]
+    words.add_theme_color_override("font_color",Color("193549") if nora else Color("7d3928"))
+    if nora:
+        var pose := clampi(int(parts[0].get_slice("@",1)),1,hud.expressions.size())
+        if not hud.expressive and _state.rank()<6 and pose not in [1,2,3,4,9]:
+            pose=1
+        face.texture=hud.expressions[pose-1]
+        face.material=hud._cutout(face.texture)
+    else:
+        face.texture=hud.OWL
+        face.material=preload("res://art/city/ink.tres")
+        if _state.owl_moving():
+            _owl.acknowledge()
+    var span := words.get_theme_font("font").get_string_size(words.text,HORIZONTAL_ALIGNMENT_LEFT,-1,words.get_theme_font_size("font")).x
+    words.size.x=ceilf(span)+4
+    slip.size.x=words.position.x+words.size.x+21
+    var point: Vector2 = _hero.get_global_transform_with_canvas().origin
+    var target := Vector2(_base.x if point.x>=685 else 1600.0-_base.x-slip.size.x,_base.y)
+    target.x+=0 if nora else 33
+    var with_motion: bool = hud.motion.enabled
+    slip.position=target
+    slip.show()
+    slip.modulate.a=1
+    if with_motion:
+        if _busy:
+            _busy.kill()
+        _busy=create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+        _busy.tween_property(slip,"position",target,pop_time).from(target+Vector2(-9,13))
+        _busy.tween_property(slip,"modulate:a",1.0,pop_time*.7).from(.0)
+    _deadline=maxf(2.26,words.text.length()*char_time+.79)
+    _line+=1
+
+
+func _process(delta: float) -> void:
+    if not _quiet():
+        _expected=""
+        if not _pending.is_empty():
+            _stop()
+        _air=false
+        return
+    _rest=maxf(0,_rest-delta)
+    if not _pending.is_empty():
+        _deadline-=delta
+        if _deadline<=0:
+            _next()
+    elif not _expected.is_empty():
+        _queue_left-=delta
+        if _queue_left<=0:
+            var next := _expected
+            _expected=""
+            if available(next):
+                _start_line(next)
+    elif _zone in [1,3,4]:
+        _observe(delta)

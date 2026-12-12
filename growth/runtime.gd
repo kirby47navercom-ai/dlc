@@ -1,5 +1,6 @@
 extends Node2D
 ## Shared layer for the prototype alley and each district. No persistent HUD.
+@onready var asides := $Asides
 @onready var dossier := $Dossier
 @onready var salvage := $Salvage
 @export var offer_reach := 104.0
@@ -57,6 +58,7 @@ func bind(progress, index: int) -> void:
     zone = index
     active = true
     dossier.bind(game,state,zone)
+    asides.bind(game,state,zone)
     $Guide.cancel()
     $Overlay/Receipt.close()
     _guide_due = zone >= 0 and state.resonance() > 0

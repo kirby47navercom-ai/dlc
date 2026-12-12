@@ -25,6 +25,8 @@ var _cell := 0
 var _elapsed := 0.0
 var _center := Vector2.ZERO
 var _velocity := Vector2.ZERO
+var perch_time := 0.0
+var _perch := Vector2.ZERO
 var _phase := 0.0
 var _nod := 0.0
 var _line := ""
@@ -116,6 +118,16 @@ func _pursue(target: Vector2, delta: float) -> void:
     _velocity = (_velocity - omega * step) * decay
 
 
+func set_perch(at: Vector2, duration: float) -> void:
+    _perch=at
+    perch_time=duration
+
+
+func acknowledge() -> void:
+    _nod=nod_time
+    _answer_pending=true
+
+
 func follow(delta: float, hero, distance: Vector2, limits: Vector2, expressive: bool,
         talk: Control, sleeping := false) -> void:
     var stage: int = hero.film_stage()
@@ -128,6 +140,12 @@ func follow(delta: float, hero, distance: Vector2, limits: Vector2, expressive: 
     if sleeping:
         offset = Vector2(-82, -85)
     var target: Vector2 = hero.position + offset
+    if perch_time>0:
+        perch_time=maxf(0,perch_time-delta)
+        if sleeping or talk.visible or absf(_perch.x-hero.position.x)>305 or absf(_perch.y-hero.position.y)>335:
+            perch_time=0
+        else:
+            target=_perch
     target.x = clampf(target.x, limits.x, limits.y)
     modulate = Color(0.61, 0.61, 0.67) if sleeping else Color.WHITE
     if not hero.mobility:

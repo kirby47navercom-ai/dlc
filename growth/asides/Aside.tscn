@@ -1,0 +1,88 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://growth/asides/aside.gd" id="logic"]
+[ext_resource type="StyleBox" path="res://interface/keepsake/bubble.tres" id="bubble"]
+[ext_resource type="Font" path="res://interface/press/body.tres" id="pen"]
+[ext_resource type="Texture2D" path="res://art/slices/owl.tres" id="otto"]
+[ext_resource type="Material" path="res://art/city/ink.tres" id="ink"]
+
+[sub_resource type="Gradient" id="Blossom"]
+offsets = PackedFloat32Array(0,0.38,0.74,1)
+colors = PackedColorArray(0.94,0.36,0.46,1, 1,0.67,0.64,1, 1,0.86,0.71,0.98, 1,1,1,0)
+
+[sub_resource type="GradientTexture2D" id="Petal"]
+gradient = SubResource("Blossom")
+width = 29
+height = 13
+fill = 1
+fill_from = Vector2(0.44,0.52)
+fill_to = Vector2(0.96,0.52)
+
+[sub_resource type="Gradient" id="Fall"]
+offsets = PackedFloat32Array(0,0.15,0.9,1)
+colors = PackedColorArray(1,1,1,0, 1,1,1,0.96, 1,0.87,0.89,0.69, 0.91,0.81,0.8,0)
+
+[node name="Aside" type="Node2D"]
+script = ExtResource("logic")
+crate = "탐정@1|이 상자 뒤집어쓰고 슬금슬금 기어가 볼까.\n부엉이|위가 들썩거리면 경비가 다 쳐다볼걸.\n탐정@7|넌 위에 앉아 있지 말고 같이 숨어."
+drop = "탐정@7|방금 발끝 하나 차이로 처음 자리네.\n부엉이|모으는 힘 반 박자만 덜 주면 됐어.\n탐정@8|그래, 흙 털고 다시 올라가 보자."
+rail = "탐정@4|간발의 차네, 놓치면 한참 기다릴 뻔.\n부엉이|달릴 땐 밖에 서 있지 말고 안에 숨어.\n탐정@7|가다가 하늘에서 괴물이라도 덮치겠어?"
+garden = "탐정@4|높이 떨어졌는데 꽃밭이 푹신하게 받쳐 줬네.\n부엉이|꽃잎이 무슨 솜이불도 아니고 말이 돼?\n탐정@1|덕분에 멀쩡하니 기운이 꽉 차는데."
+wire = "탐정@5|줄 감고 탄력 받아 날아오니 속이 뚫리네.\n부엉이|나보다 빨리 날면 내 체면이 뭐가 돼.\n탐정@1|땅 안 밟고 한 번 더 넘으면 인정해 줘."
+
+[node name="Petals" type="CPUParticles2D" parent="."]
+emitting = false
+z_index = 6
+amount = 24
+lifetime = 1.15
+one_shot = true
+explosiveness = 0.92
+texture = SubResource("Petal")
+emission_shape = 3
+emission_rect_extents = Vector2(90, 13)
+direction = Vector2(0.05,-1)
+gravity = Vector2(10,490)
+spread = 78.0
+initial_velocity_min = 224.0
+initial_velocity_max = 403.0
+angular_velocity_min = -255.0
+angular_velocity_max = 255.0
+angle_min = -160.0
+angle_max = 160.0
+scale_amount_min = 0.5
+scale_amount_max = 1.01
+color_ramp = SubResource("Fall")
+
+[node name="Whisper" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="Slip" type="Panel" parent="Whisper"]
+offset_left = 118.0
+offset_top = 122.0
+offset_right = 628.0
+offset_bottom = 196.0
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("bubble")
+
+[node name="Face" type="TextureRect" parent="Whisper/Slip"]
+material = ExtResource("ink")
+offset_left = -26.0
+offset_top = -12.0
+offset_right = 76.0
+offset_bottom = 86.0
+mouse_filter = 2
+texture = ExtResource("otto")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Words" type="Label" parent="Whisper/Slip"]
+offset_left = 83.0
+offset_top = 6.0
+offset_right = 486.0
+offset_bottom = 65.0
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("pen")
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.13,0.21,0.26,1)
+text = "나보다 빨리 날면 내 체면이 뭐가 돼."
+vertical_alignment = 1

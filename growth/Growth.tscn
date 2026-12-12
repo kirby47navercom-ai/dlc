@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://growth/asides/Aside.tscn" id="asides"]
+
 [ext_resource type="PackedScene" path="res://casework/Casework.tscn" id="dossier"]
 
 [ext_resource type="PackedScene" path="res://growth/press/Proof.tscn" id="proof"]
@@ -297,3 +299,5 @@ vertical_alignment = 1
 visible = false
 
 [node name="Dossier" parent="." instance=ExtResource("dossier")]
+
+[node name="Asides" parent="." instance=ExtResource("asides")]

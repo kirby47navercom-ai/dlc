@@ -234,8 +234,11 @@ func _leave_book(destination: int) -> void:
         elif destination == 6 and not state.has("SYS_REVERT"):
             _field(_need("SYS_REVERT"))
         else:
+            var departure := zone
             state.runs.train_cd = 4.0
             travel(destination)
+            if departure==1 or destination==1:
+                growth.asides.boarded()
     else:
         _field()
 

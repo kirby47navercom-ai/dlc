@@ -254,6 +254,8 @@ func _prompt(id: StringName) -> String:
         return "E   우편 캡슐 조사" if id == &"Capsule" else ""
     if id == &"Bench" and book.found(3):
         return "E   검수 작업대    N   수사 수첩" if not book.growth.research.closed(0) else "E   검수 작업대"
+    if id == &"Crate" and hero.crouched and growth.asides.available("crate"):
+        return "E   상자 뒤에 숨기"
     if book.stage == Stage.TRACE and PROOF_SITES.has(id):
         return "" if book.solved & PROOF_SITES[id] else "E   길게 눌러 대조"
     if book.stage == Stage.CENSORED:
@@ -300,6 +302,8 @@ func _inspect() -> void:
         &"Crate":
             if book.stage == Stage.CENSORED and not book.found(Clue.PLATE):
                 _gain(Clue.PLATE, text.plate)
+            elif book.found(Clue.PLATE) and growth.asides.behind_box(spot):
+                return
             else:
                 hud.hint(_hint())
         &"Hat":

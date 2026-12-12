@@ -1,0 +1,120 @@
+extends "res://tests/automation.gd"
+## A quiet profile for the optional lines, all motions through input and real collisions.
+var show
+var stage_game
+
+
+func watch(id: String,wait: int) -> void:
+    for i in wait:
+        if show._pending==id:
+            break
+        await physics_frame
+    await frames(16)
+    check(show._pending==id and show.slip.visible,"no aside "+id+" at "+str(actor.position))
+    check(actor.can_move and not stage_game.hud.talk.visible,"input never locked "+id)
+    if show._pending!=id:
+        return
+    var copy := Growth.new()
+    check(copy.restore(JSON.parse_string(JSON.stringify(show._state.snapshot()))) and copy.runs.has("aside_"+id),"save "+id)
+    await snap("aside_"+id)
+    for i in 640:
+        if i==182:
+            check(show._line>=2 and show.words.text.length()>0,"retort "+id)
+            if id=="crate":
+                await snap("aside_otto")
+        if show._pending.is_empty():
+            break
+        await physics_frame
+    check(not show.slip.visible,"automatic close "+id)
+    show._rest=0.0
+    check(not show.available(id),"once "+id)
+
+
+func position_on(x: float) -> void:
+    actor.position=Vector2(x,768)
+    actor.velocity=Vector2.ZERO
+    actor.arrive()
+    actor.get_node("Follow").reset_smoothing()
+    await frames(24)
+
+
+func visit(to: int) -> void:
+    city.record.flags[str(to)+":visited"]=true
+    city.travel(to)
+    await frames(24)
+    check(city.mode==city.Mode.FIELD,"no story interrupt")
+
+
+func leap(glide: bool) -> void:
+    key(KEY_S,true)
+    await frames(25)
+    key(KEY_SPACE,true)
+    await frames(2)
+    key(KEY_S,false)
+    if not glide:
+        key(KEY_SPACE,false)
+    for i in 460:
+        if actor.is_on_floor():
+            break
+        await physics_frame
+    key(KEY_SPACE,false)
+
+
+func play() -> void:
+    file="user://asides_%d_%d.json" % [OS.get_process_id(),Time.get_ticks_usec()]
+    spawn()
+    await frames(9)
+    stage_game=game
+    book.stage=Stage.MOBILITY
+    book.evidence=3
+    book.growth.xp=490
+    book.growth.unlock_old(["MOV_BASE","GFX_01","GFX_02","GFX_03","ANI_01"])
+    game.growth.bind(book.growth,-1)
+    game.growth.show()
+    game.apply_growth()
+    game._field()
+    show=game.growth.asides
+    actor.position=Vector2(1006,769)
+    await frames(20)
+    await tap()
+    check(show._pending.is_empty(),"ordinary inspect is quiet")
+    key(KEY_S,true)
+    await frames(5)
+    await tap()
+    await watch("crate",12)
+    key(KEY_S,false)
+    await tap()
+    game.queue_free()
+    await frames(6)
+    await station()
+    stage_game=city
+    show=city.growth.asides
+    city.state.xp=825
+    city.state.unlock_old(["UI_MAP","ANI_01","ANI_02","ANI_03","ANI_04","GFX_03","GFX_04","GFX_05","MOV_AGILE","MOV_DASH","MOV_WIRE","SYS_INTER","SYS_THERM","SYS_ECHO"])
+    city.record.level=4
+    for i in range(1,4):
+        for flag in ["npc","a","b","won","visited"]:
+            city.record.flags["%d:%s" % [i,flag]]=true
+    city.apply_growth()
+    await position_on(3220)
+    await leap(false)
+    await watch("drop",90)
+    city._leave_book(2)
+    await watch("rail",140)
+    city.state.research.inherit_until(4)
+    await visit(3)
+    await position_on(990)
+    await leap(true)
+    await watch("garden",100)
+    await visit(4)
+    await position_on(2770)
+    await tap(KEY_F)
+    await watch("wire",115)
+    show._rest=0
+    city.record.flags["6:won"]=true
+    check(not show.available("garden_test"), "Otto is asleep")
+    city.record.flags.erase("6:won")
+    await unload()
+    await drain_audio()
+    print("Asides · 5 optional interruptions avoided, fall, tram, gliding, wire, crate · %d failures" % failures)
+    quit(int(failures>0))

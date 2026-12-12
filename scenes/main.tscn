@@ -1,35 +1,353 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/effects/pixel_layer.tscn" id="1_filter"]
-[ext_resource type="PackedScene" path="res://actors/detective.tscn" id="2_detective"]
+[ext_resource type="PackedScene" path="res://actors/detective.tscn" id="Actor"]
+[ext_resource type="PackedScene" path="res://scenes/effects/pixel_layer.tscn" id="Glass"]
+[ext_resource type="Script" path="res://case/investigation.gd" id="Book"]
+[ext_resource type="Script" path="res://scenes/sky.gd" id="Backdrop"]
+[ext_resource type="Script" path="res://scenes/point.gd" id="Marker"]
+[ext_resource type="Material" path="res://art/cutout.tres" id="Cut"]
+[ext_resource type="Texture2D" path="res://art/shadow.tres" id="shadow"]
+[ext_resource type="Texture2D" path="res://art/skyline.png" id="sky"]
+[ext_resource type="Texture2D" path="res://art/quay.png" id="deck"]
+[ext_resource type="Texture2D" path="res://art/architecture.png" id="arch"]
+[ext_resource type="Texture2D" path="res://art/shine.tres" id="shine"]
+[ext_resource type="Texture2D" path="res://art/slices/office.tres" id="office"]
+[ext_resource type="Texture2D" path="res://art/slices/pipe.tres" id="pipe"]
+[ext_resource type="Texture2D" path="res://art/slices/desk.tres" id="desk"]
+[ext_resource type="Texture2D" path="res://art/slices/owl.tres" id="owl"]
+[ext_resource type="Texture2D" path="res://art/slices/letter.tres" id="letter"]
+[ext_resource type="Texture2D" path="res://art/slices/ledge.tres" id="ledge"]
+[ext_resource type="Texture2D" path="res://art/slices/cap.tres" id="cap"]
+[ext_resource type="Texture2D" path="res://art/slices/lever.tres" id="lever"]
+[ext_resource type="Texture2D" path="res://art/slices/capsule.tres" id="capsule"]
+[ext_resource type="Texture2D" path="res://art/slices/crate.tres" id="crate"]
+[ext_resource type="Texture2D" path="res://art/slices/drain.tres" id="drain"]
+[ext_resource type="Texture2D" path="res://art/slices/stamp.tres" id="stamp"]
+[ext_resource type="Texture2D" path="res://art/slices/strap.tres" id="strap"]
+[ext_resource type="Texture2D" path="res://art/slices/plate.tres" id="plate"]
+[ext_resource type="Texture2D" path="res://art/slices/print.tres" id="print"]
+[ext_resource type="Texture2D" path="res://art/slices/key.tres" id="key"]
 
-[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_ground"]
+[sub_resource type="WorldBoundaryShape2D" id="floor"]
 
-[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_left"]
+[sub_resource type="WorldBoundaryShape2D" id="left"]
 normal = Vector2(1, 0)
 
-[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_right"]
+[sub_resource type="WorldBoundaryShape2D" id="right"]
 normal = Vector2(-1, 0)
 
-[node name="Main" type="Node2D"]
+[sub_resource type="RectangleShape2D" id="wood"]
+size = Vector2(165, 166)
 
-[node name="World" type="Node2D" parent="."]
+[sub_resource type="RectangleShape2D" id="shelf"]
+size = Vector2(403, 18)
 
-[node name="Street" type="StaticBody2D" parent="World"]
+[node name="Main" type="Node2D" ]
 
-[node name="Floor" type="CollisionShape2D" parent="World/Street"]
+[node name="Investigation" type="Node" parent="." ]
+script = ExtResource("Book")
+
+[node name="World" type="Node2D" parent="." ]
+position = Vector2(0, 0)
+
+[node name="City" type="Sprite2D" parent="World" ]
+position = Vector2(0, -25)
+scale = Vector2(1.217, 1.217)
+texture = ExtResource("sky")
+centered = false
+script = ExtResource("Backdrop")
+
+[node name="Daylight" type="ColorRect" parent="World" ]
+offset_left = -50.0
+offset_top = -50.0
+offset_right = 4860.0
+offset_bottom = 920.0
+mouse_filter = 2
+color = Color(0.92, 0.976, 1, 0.29)
+
+[node name="Quay" type="Node2D" parent="World" ]
+position = Vector2(0, 0)
+
+[node name="Walkway1" type="Sprite2D" parent="World/Quay" ]
+position = Vector2(-1, 377)
+scale = Vector2(0.738, 0.737)
+material = ExtResource("Cut")
+texture = ExtResource("deck")
+centered = false
+
+[node name="Walkway2" type="Sprite2D" parent="World/Quay" ]
+position = Vector2(1599, 377)
+scale = Vector2(0.738, 0.737)
+material = ExtResource("Cut")
+texture = ExtResource("deck")
+centered = false
+
+[node name="Walkway3" type="Sprite2D" parent="World/Quay" ]
+position = Vector2(3199, 377)
+scale = Vector2(0.738, 0.737)
+material = ExtResource("Cut")
+texture = ExtResource("deck")
+centered = false
+
+[node name="PostOffice" type="Sprite2D" parent="World" ]
+position = Vector2(255, 285)
+scale = Vector2(1.39, 1.39)
+material = ExtResource("Cut")
+texture = ExtResource("office")
+
+[node name="PneumaticTube" type="Sprite2D" parent="World" ]
+position = Vector2(2020, 348)
+scale = Vector2(1.19, 1.18)
+material = ExtResource("Cut")
+texture = ExtResource("pipe")
+
+[node name="Street" type="StaticBody2D" parent="World" ]
+
+[node name="Floor" type="CollisionShape2D" parent="World/Street" ]
 position = Vector2(0, 772)
-shape = SubResource("WorldBoundaryShape2D_ground")
+shape = SubResource("floor")
 
-[node name="Left" type="CollisionShape2D" parent="World/Street"]
-position = Vector2(60, 0)
-shape = SubResource("WorldBoundaryShape2D_left")
+[node name="Left" type="CollisionShape2D" parent="World/Street" ]
+position = Vector2(55, 0)
+shape = SubResource("left")
 
-[node name="Right" type="CollisionShape2D" parent="World/Street"]
-position = Vector2(1540, 0)
-shape = SubResource("WorldBoundaryShape2D_right")
+[node name="Right" type="CollisionShape2D" parent="World/Street" ]
+position = Vector2(4745, 0)
+shape = SubResource("right")
 
-[node name="Detective" parent="World" instance=ExtResource("2_detective")]
-position = Vector2(400, 772)
+[node name="Spots" type="Node2D" parent="World" ]
+position = Vector2(0, 0)
 
-[node name="PixelLayer" parent="." instance=ExtResource("1_filter")]
+[node name="Awning" type="Node2D" parent="World/Spots" ]
+position = Vector2(532, 435)
+script = ExtResource("Marker")
+reach = 166.0
+prompt_height = 137.0
+
+[node name="Canopy" type="Sprite2D" parent="World/Spots/Awning" ]
+position = Vector2(0, 89)
+scale = Vector2(1, 1)
+material = ExtResource("Cut")
+texture = ExtResource("ledge")
+
+[node name="Platform" type="StaticBody2D" parent="World/Spots/Awning" ]
+
+[node name="Top" type="CollisionShape2D" parent="World/Spots/Awning/Platform" ]
+position = Vector2(0, 9)
+shape = SubResource("shelf")
+one_way_collision = true
+
+[node name="Invoice" type="Sprite2D" parent="World/Spots/Awning" ]
+position = Vector2(27, -49)
+scale = Vector2(0.285, 0.285)
+material = ExtResource("Cut")
+texture = ExtResource("letter")
+rotation = -0.17
+
+[node name="Crate" type="Node2D" parent="World/Spots" ]
+position = Vector2(1090, 772)
+script = ExtResource("Marker")
+reach = 178.0
+prompt_height = 226.0
+
+[node name="Shadow" type="Sprite2D" parent="World/Spots/Crate" ]
+position = Vector2(0, -5)
+scale = Vector2(1.39, 0.23)
+texture = ExtResource("shadow")
+
+[node name="Box" type="StaticBody2D" parent="World/Spots/Crate" ]
+
+[node name="Hull" type="CollisionShape2D" parent="World/Spots/Crate/Box" ]
+position = Vector2(0, -83)
+shape = SubResource("wood")
+
+[node name="Wood" type="Sprite2D" parent="World/Spots/Crate" ]
+position = Vector2(0, -84)
+scale = Vector2(0.505, 0.505)
+material = ExtResource("Cut")
+texture = ExtResource("crate")
+
+[node name="PushedTo" type="Marker2D" parent="World" ]
+position = Vector2(849, 772)
+
+[node name="Hat" type="Node2D" parent="World/Spots" ]
+position = Vector2(1836, 772)
+script = ExtResource("Marker")
+reach = 151.0
+prompt_height = 488.0
+
+[node name="Shadow" type="Sprite2D" parent="World/Spots/Hat" ]
+position = Vector2(0, -21)
+scale = Vector2(0.88, 0.23)
+texture = ExtResource("shadow")
+
+[node name="Floating" type="Sprite2D" parent="World/Spots/Hat" ]
+position = Vector2(0, -354)
+scale = Vector2(0.44, 0.44)
+material = ExtResource("Cut")
+texture = ExtResource("cap")
+rotation = -0.13
+
+[node name="Strap" type="Sprite2D" parent="World/Spots/Hat" ]
+position = Vector2(-37, -20)
+scale = Vector2(0.126, 0.126)
+material = ExtResource("Cut")
+texture = ExtResource("strap")
+visible = false
+
+[node name="Plate" type="Sprite2D" parent="World/Spots/Hat/Floating" ]
+position = Vector2(38, 41)
+scale = Vector2(0.35, 0.35)
+material = ExtResource("Cut")
+texture = ExtResource("plate")
+visible = false
+rotation = -0.25
+
+[node name="Capsule" type="Node2D" parent="World/Spots" ]
+position = Vector2(2200, 772)
+script = ExtResource("Marker")
+reach = 157.0
+prompt_height = 471.0
+
+[node name="Shadow" type="Sprite2D" parent="World/Spots/Capsule" ]
+position = Vector2(0, -20)
+scale = Vector2(1.21, 0.23)
+texture = ExtResource("shadow")
+
+[node name="Floating" type="Sprite2D" parent="World/Spots/Capsule" ]
+position = Vector2(0, -334)
+scale = Vector2(0.61, 0.61)
+material = ExtResource("Cut")
+texture = ExtResource("capsule")
+
+[node name="Seal" type="Sprite2D" parent="World/Spots/Capsule/Floating" ]
+position = Vector2(91, -35)
+scale = Vector2(0.17, 0.17)
+material = ExtResource("Cut")
+texture = ExtResource("letter")
+visible = false
+rotation = 0.46
+
+[node name="Drain" type="Node2D" parent="World/Spots" ]
+position = Vector2(2655, 772)
+script = ExtResource("Marker")
+reach = 166.0
+prompt_height = 130.0
+
+[node name="Cover" type="Sprite2D" parent="World/Spots/Drain" ]
+position = Vector2(0, -6)
+scale = Vector2(0.63, 0.44)
+material = ExtResource("Cut")
+texture = ExtResource("drain")
+
+[node name="Tracks" type="Sprite2D" parent="World/Spots/Drain" ]
+position = Vector2(-107, -34)
+scale = Vector2(0.185, 0.185)
+material = ExtResource("Cut")
+texture = ExtResource("print")
+visible = false
+rotation = 0.22
+
+[node name="Lever" type="Node2D" parent="World/Spots" ]
+position = Vector2(3050, 772)
+script = ExtResource("Marker")
+reach = 142.0
+prompt_height = 217.0
+
+[node name="Shadow" type="Sprite2D" parent="World/Spots/Lever" ]
+position = Vector2(0, -5)
+scale = Vector2(1.13, 0.23)
+texture = ExtResource("shadow")
+
+[node name="Handle" type="Sprite2D" parent="World/Spots/Lever" ]
+position = Vector2(0, -84)
+scale = Vector2(0.47, 0.47)
+material = ExtResource("Cut")
+texture = ExtResource("lever")
+
+[node name="Bench" type="Node2D" parent="World/Spots" ]
+position = Vector2(3625, 772)
+script = ExtResource("Marker")
+reach = 228.0
+prompt_height = 401.0
+
+[node name="Shadow" type="Sprite2D" parent="World/Spots/Bench" ]
+position = Vector2(0, -5)
+scale = Vector2(2.68, 0.23)
+texture = ExtResource("shadow")
+
+[node name="Press" type="Sprite2D" parent="World/Spots/Bench" ]
+position = Vector2(0, -199)
+scale = Vector2(0.66, 0.66)
+material = ExtResource("Cut")
+texture = ExtResource("desk")
+
+[node name="Gate" type="Node2D" parent="World/Spots" ]
+position = Vector2(4470, 772)
+script = ExtResource("Marker")
+reach = 213.0
+prompt_height = 362.0
+
+[node name="Left" type="Sprite2D" parent="World/Spots/Gate" ]
+position = Vector2(-162, -367)
+scale = Vector2(1.045, 1.045)
+material = ExtResource("Cut")
+texture = ExtResource("arch")
+region_enabled = true
+region_rect = Rect2(632, 632, 310, 617)
+region_filter_clip_enabled = true
+
+[node name="Right" type="Sprite2D" parent="World/Spots/Gate" ]
+position = Vector2(162, -367)
+scale = Vector2(1.045, 1.045)
+material = ExtResource("Cut")
+texture = ExtResource("arch")
+region_enabled = true
+region_rect = Rect2(942, 632, 312, 617)
+region_filter_clip_enabled = true
+
+[node name="Pickups" type="Node2D" parent="World" ]
+position = Vector2(0, 0)
+
+[node name="GateKey" type="Sprite2D" parent="World/Pickups" ]
+position = Vector2(2180, 733)
+scale = Vector2(0.244, 0.244)
+material = ExtResource("Cut")
+texture = ExtResource("key")
+visible = false
+
+[node name="Reward" type="Sprite2D" parent="World/Pickups" ]
+position = Vector2(1112, 691)
+scale = Vector2(0.151, 0.151)
+material = ExtResource("Cut")
+texture = ExtResource("stamp")
+visible = false
+z_index = 3
+
+[node name="Detective" parent="World" instance=ExtResource("Actor")]
+position = Vector2(811, 772)
+
+[node name="Follow" type="Camera2D" parent="World/Detective" ]
+position = Vector2(0, -322)
+limit_left = 0
+limit_top = 0
+limit_right = 4800
+limit_bottom = 900
+position_smoothing_enabled = true
+position_smoothing_speed = 9.0
+
+[node name="Owl" type="Sprite2D" parent="World" ]
+position = Vector2(672, 542)
+scale = Vector2(0.297, 0.297)
+material = ExtResource("Cut")
+texture = ExtResource("owl")
+z_index = 2
+
+[node name="Glint" type="Sprite2D" parent="World" ]
+position = Vector2(1101, 614)
+scale = Vector2(0.57, 0.57)
+texture = ExtResource("shine")
+visible = false
+z_index = 1
+
+[node name="PixelLayer" parent="." instance=ExtResource("Glass")]

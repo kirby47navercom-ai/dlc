@@ -18,7 +18,8 @@ func run() -> void:
         Input.action_press(action)
         for i in 12:
             await physics_frame
-        if direction * (actor.position.x - start.x) <= 0 or direction * actor.get_node("Art").scale.x <= 0:
+        var forward: Vector2 = actor.get_node("Art").global_transform.x
+        if direction * (actor.position.x - start.x) <= 0 or direction * forward.x <= 0:
             printerr("Unexpected movement or facing with ", action)
             quit(1)
             return

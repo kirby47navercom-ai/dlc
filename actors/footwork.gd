@@ -2,6 +2,9 @@ extends Node2D
 ## 그림의 발이 지나는 거리는 Walk/Run의 SpriteFrames 프레임 길이로 조정한다.
 ## Art의 원점과 좌우 반전은 이동 및 저해상도 연출이 관리하고 자세만 이곳에서 바꾼다.
 
+# SpriteFrames에서 읽어 온 32비트 경계값과 보폭 누적값을 비교할 때 쓴다.
+const PHASE_EPSILON := 0.0000001
+
 @export_group("발 디딤")
 @export_range(24, 140, 0.5, "suffix:px") var walk_step := 64.0
 @export_range(40, 180, 0.5, "suffix:px") var run_step := 96.0
@@ -28,7 +31,6 @@ var _phase := 0.0
 var _previous: StringName = &"idle"
 var _direction := 1.0
 var _moving := false
-var _has_stepped := false
 var _shift := 0.0
 var _bank := 0.0
 var _breath := 0.0
@@ -69,7 +71,7 @@ func _marks(bank: SpriteFrames, anim: StringName, first: int, span: float) -> Pa
 
 func _frame_at(marks: PackedFloat32Array, progress: float) -> int:
     var index := 0
-    while index + 1 < marks.size() and progress >= marks[index]:
+    while index + 1 < marks.size() and progress + PHASE_EPSILON >= marks[index]:
         index += 1
     return index
 
@@ -81,7 +83,6 @@ func reset_motion() -> void:
     _phase = 0.0
     _moving = false
     _direction = _actor.facing
-    _has_stepped = false
     _blend = 0.0
     _fast = false
     _cursor = 0.0
@@ -133,14 +134,17 @@ func _stride(dt: float, dx: float, running: bool, heading: float, landed: bool) 
     var previous_foot := floori(_phase)
     var changed := not _moving and _previous != &"land"
     if changed:
-        _phase = float(1 - previous_foot) if _has_stepped else 0.0
+        # 정지·회전 후에는 어느 쪽이든 같은 접지 원화부터 시작한다.
+        _phase = 0.0
     else:
-        _phase = fposmod(_phase + absf(dx) / step, 2.0)
+        _phase += absf(dx) / step
+        if absf(_phase - roundf(_phase)) < PHASE_EPSILON:
+            _phase = roundf(_phase)
+        _phase = fposmod(_phase, 2.0)
     var marks := _run_marks if running else _walk_marks
     var frame := (_frame_at(marks, _phase) + (2 if running else 0)) % marks.size()
     var shifting := _moving and _fast != running
     _fast = running
-    _has_stepped = true
     var changing := false
     if landed or _previous == &"roll":
         changing = _play_once($Landing, &"roll", dt)
@@ -179,7 +183,6 @@ func _rest(dt: float, landed: bool, heading: float) -> void:
         if _play_once($Landing, &"land", dt):
             if landed:
                 _phase = 0.0
-                _has_stepped = true
                 _contact(heading * landing_soles.x)
             return
     elif _moving or _previous == &"brake":
@@ -253,7 +256,7 @@ func _transition(action: StringName, heading: float, grounded: bool) -> void:
     _direction = heading
 
 
-func present(dt: float, dx: float, grounded: bool, vertical_speed: float, running: bool, dash: bool, frozen: bool) -> void:
+func present(dt: float, dx: float, grounded: bool, vertical_speed: float, running: bool, dash: bool, frozen: bool, requested_dx := 0.0) -> void:
     if frozen:
         if _previous != &"still":
             reset_motion()
@@ -284,7 +287,9 @@ func present(dt: float, dx: float, grounded: bool, vertical_speed: float, runnin
     elif not _actor.can_move:
         _actor._play($Idle, &"idle")
     elif absf(dx) > 0.05:
-        _stride(dt, dx, running, heading, landed)
+        # float32 월드 좌표를 뺄 때 생기는 좌우 오차만 없앤다. 벽에 막히면 실측 거리를 쓴다.
+        var distance := requested_dx if absf(dx - requested_dx) < 0.001 else dx
+        _stride(dt, distance, running, heading, landed)
         moving = true
     else:
         _rest(dt, landed, heading)

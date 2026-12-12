@@ -157,6 +157,7 @@ func _physics_process(delta: float) -> void:
             dashed.emit()
     elif can_move and not is_on_floor():
         velocity.x += wind
+    var requested_dx := velocity.x * delta
     var landing_speed := velocity.y
     move_and_slide()
     $Wake.emitting = boost and _dash_time > 0
@@ -167,7 +168,8 @@ func _physics_process(delta: float) -> void:
     if is_on_floor() and not Input.is_action_pressed(&"jump") and _combo and landing_speed > 50:
         _combo = false
     $Shadow.visible = is_on_floor()
-    art.present(delta, get_position_delta().x, is_on_floor(), velocity.y, running, _dash_time > 0.0, _still)
+    art.present(delta, get_position_delta().x, is_on_floor(), velocity.y,
+            running, _dash_time > 0.0, _still, requested_dx)
 
 
 func _play(next: AnimatedSprite2D, animation: StringName) -> void:
@@ -182,5 +184,3 @@ func _play(next: AnimatedSprite2D, animation: StringName) -> void:
     clip = next
     clip.show()
     clip.play(animation)
-    if clip == $Art/Pose:
-        clip.offset.y = -clip.sprite_frames.get_frame_texture(animation, 0).get_height()

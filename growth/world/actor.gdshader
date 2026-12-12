@@ -2,7 +2,7 @@ shader_type canvas_item;
 render_mode unshaded;
 #include "res://art/field_ink.gdshaderinc"
 
-uniform float size_px = 0.282;
+varying float size_px;
 uniform float swing = 0.0;
 uniform float lift = 0.0;
 uniform bool owl = false;
@@ -14,6 +14,7 @@ varying vec2 local;
 varying vec4 tint;
 
 void vertex() {
+    size_px = length(MODEL_MATRIX[0].xy);
     local = VERTEX * size_px;
     tint = COLOR;
 }

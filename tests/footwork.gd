@@ -104,13 +104,19 @@ func run() -> void:
     Input.action_press(&"jump")
     await frames(2)
     Input.action_release(&"jump")
-    # 눈동자 중심을 부츠 원점에 맞춘 원화별 좌표와 대조한다.
-    var eyes := {&"launch": [128.0], &"up": [126.4], &"apex": [120.8, 111.6, 101.8], &"down": [94.0]}
+    # 시트에 찍힌 눈동자의 좌표로 캔버스 여백과 원화별 실제 배율까지 검사한다.
+    var eyes := {
+        &"launch": [Vector2(451.8, 168.8)], &"up": [Vector2(435.8, 178.8)],
+        &"apex": [Vector2(1022.3, 163.2), Vector2(443, 816.6), Vector2(1034.4, 912.7)],
+        &"down": [Vector2(1033.5, 313.8)]
+    }
     var previous := 0.0
     for i in 40:
         await physics_frame
         var clip: AnimatedSprite2D = hero.clip
-        var eye := (clip.transform * Vector2(12, -eyes[clip.animation][clip.frame])).y
+        var tex := clip.sprite_frames.get_frame_texture(clip.animation, clip.frame) as AtlasTexture
+        var local_eye: Vector2 = eyes[clip.animation][clip.frame] - tex.region.position + tex.margin.position + clip.offset
+        var eye := (clip.transform * local_eye).y
         if i > 0:
             check(absf(eye - previous) <= 12.0, "Head snap %.2f" % absf(eye - previous))
         previous = eye

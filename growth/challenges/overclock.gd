@@ -201,7 +201,8 @@ func _move(delta: float) -> void:
     var direction := int(right) - int(left)
     var start_x: float = _actor.position.x
     var start_y: float = _actor.position.y
-    _actor.position.x = clampf(_actor.position.x + direction * speed * delta, 55, size.x - 55)
+    var requested_dx := direction * speed * delta
+    _actor.position.x = clampf(_actor.position.x + requested_dx, 55, size.x - 55)
     if direction:
         _actor.get_node("Art").transform = Transform2D(Vector2(direction, 0), Vector2.DOWN, Vector2.ZERO)
     if _floor >= 0:
@@ -235,7 +236,7 @@ func _move(delta: float) -> void:
             start_x = _actor.position.x
     _actor.get_node("Shadow").visible = _floor >= 0
     _actor.get_node("Art").present(delta, _actor.position.x - start_x, _floor >= 0,
-        _actor.velocity.y, true, false, false)
+        _actor.velocity.y, true, false, false, requested_dx)
 
 
 func _fly(delta: float) -> void:

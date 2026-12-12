@@ -14,8 +14,9 @@ Godot 4.7.2, 기본 뷰포트 1600×900, GL Compatibility. [첫 사건](scenes/m
 
 ## 캐릭터 작화와 기준점
 
-- 1600×900 기준으로 탐정의 대기 키는 약 169px이다. [탐정 씬](actors/detective.tscn)에서 동작마다 실제 불투명한 영역과 발 위치를 보고 맞춘다. 달릴 때의 체공과 발끝이 스치는 자세, 웅크리기와 돋보기 자세는 실루엣 높이가 다르다. 기동 복원 후 발판 이탈 허용 시간은 0.10초, 점프 입력 예약은 0.12초다. 착지할 때도 가로세로 배율을 유지한다. 무릎과 허리가 접히는 깊이는 원화로 표현한다.
-- [탐정의 Art](actors/detective.tscn)에서 한 걸음 길이, 프레임별 발 위치, 시작·정지·회전 시간과 점프 정점 구간의 수직 속도 범위를 조절한다. Walk와 Run의 SpriteFrames에 지정한 각 프레임 길이의 비율을 [실제 수평 이동량](actors/footwork.gd)에 대응한다. 기본 보폭은 걷기 64px, 달리기 96px다. [보행과 달리기](docs/stride.jpg)의 적갈색 밑줄이 새로 그린 중간 동작이다. 각각 12장이고 Godot에서 0부터 세면 걷기 0·6, 달리기 2·8에서 발소리와 먼지가 난다. 달리기 0·6은 양발이 뜨는 자세로 대시 때도 쓴다. 오버클럭에도 같은 연출을 쓰되 발판 판정은 도전 씬이 맡는다.
+- [탐정 씬](actors/detective.tscn)의 68장 모두 AtlasTexture의 region과 margin을 합친 캔버스가 1024×768이다. 발 기준점은 (512, 720), AnimatedSprite2D의 offset은 (−512, −720)이다. 동작이 커지면 그만큼 여백을 사용한다. 1600×900 화면에서 대기 키는 약 168px이다.
+- 원화 교체 시 정수리와 턱, 부츠 위치를 확인한다. 각 보행 클립은 배율을 고정한다. 여러 배율을 섞어 쓰는 Air와 Pose만 AtlasTexture의 메타데이터 `ink_scale`에 원본 1px의 월드 크기를 기록한다. [편집기 스크립트](actors/ink_scale.gd)가 뷰포트와 플레이 중에 같은 값을 적용한다. `tests/cast_scale.gd`의 HEAD_SPANS는 각 원화의 정수리부터 턱까지 잰 길이다. 달릴 때의 체공과 발끝이 스치는 자세, 웅크리기와 돋보기 자세는 실루엣 높이가 다르다. 기동 복원 후 발판 이탈 허용 시간은 0.10초, 점프 입력 예약은 0.12초다. 착지할 때도 가로세로 배율을 유지한다. 무릎과 허리가 접히는 깊이는 원화로 표현한다.
+- [탐정의 Art](actors/detective.tscn)에서 한 걸음 길이, 프레임별 발 위치, 시작·정지·회전 시간과 점프 정점 구간의 수직 속도 범위를 조절한다. Walk와 Run의 SpriteFrames에 지정한 각 프레임 길이의 비율을 [실제 수평 이동량](actors/footwork.gd)에 대응한다. 기본 보폭은 걷기 64px, 달리기 96px다. 양방향 모두 같은 첫발로 출발하고 두 걸음의 프레임 길이를 대칭으로 맞춘다. 월드 좌표를 빼며 생기는 0.001px 미만의 오차는 속도와 시간으로 보정하고 벽에 막히면 실제 이동 거리를 쓴다. [보행과 달리기](docs/stride.jpg)의 적갈색 밑줄이 새로 그린 중간 동작이다. 각각 12장이고 Godot에서 0부터 세면 걷기 0·6, 달리기 2·8에서 발소리와 먼지가 난다. 달리기 0·6은 양발이 뜨는 자세로 대시 때도 쓴다. 오버클럭에도 같은 연출을 쓰되 발판 판정은 도전 씬이 맡는다.
 - [점프와 착지](docs/jump.jpg)는 `Art/Air`의 이륙과 정점, `Art/Pose`의 기존 상승과 하강, `Art/Landing`의 두 가지 착지로 나뉜다. `launch`는 0.05초다. 정점의 `apex` 세 장은 수직 속도가 −280에서 +280px/s로 바뀌는 동안 재생한다. `Art.apex_speed`와 프레임별 상대 길이로 조절한다. 제자리의 `land`는 6장의 원화로 7프레임을 구성한다. 무릎을 펴는 도중 첫 접지 그림을 한 번 더 쓴다. 방향키를 누르고 착지하면 `roll` 2장으로 다음 보폭에 진입한다. 땅을 밟을 때 소리와 먼지가 한 번 나고, 다음 발부터 이동 거리로 계산한다.
 - [속도 전환](docs/pace.jpg)은 `Art/Pace`의 `shift`, `ease`, `brake`에 각각 4장이 있다. 가속과 감속은 0.12초씩이고, 달리다 멈추면 0.16초 동안 앞발로 버틴 뒤 선다. 걷다 멈추면 마지막 3장을 0.10초 동안 쓴다. `Art.walk_brake_time`과 각 클립의 SpriteFrames 재생 속도로 조절한다. 새 그림은 판정과 독립적이며 점프·방향 전환·조사가 들어오면 바로 다음 동작으로 이어진다.
 - [방향 전환](docs/turn.jpg)은 `Art/Turn`의 `turn`(정지), `walk_turn`(걷기), `pivot`(달리기)에 4장씩 있다. `Art`의 `turn_time`은 전체 시간(기본 0.10초), SpriteFrames의 프레임 길이는 각 그림이 머무는 비율이다. 시트의 원래 방향은 오른쪽에서 왼쪽이므로 `Turn.flip_h`를 켜 둔다. 각 그림의 AtlasTexture 여백은 발의 기준점을 맞추고 반전 때도 같은 폭을 유지한다. 방향 입력은 첫 물리 틱에 적용하며, 공중·대시·조사·앉기·조작 잠금과 기동 박탈은 전환보다 우선한다.
@@ -42,6 +43,7 @@ Godot 4.7.2, 기본 뷰포트 1600×900, GL Compatibility. [첫 사건](scenes/m
 godot --headless --import
 godot --headless --script res://tests/scrapbook_resources.gd
 godot --headless --fixed-fps 60 --script res://tests/footwork.gd
+godot --headless --fixed-fps 60 --script res://tests/mirrored_motion.gd
 godot --headless --fixed-fps 60 --script res://tests/turning.gd
 godot --headless --fixed-fps 60 --script res://tests/transitions.gd
 godot --headless --fixed-fps 60 --script res://tests/companion_motion.gd
@@ -78,6 +80,7 @@ godot --headless --fixed-fps 60 --script res://tests/city_revisit.gd
 - `world_art`는 검열 전후 효과, 가로등과 표지, 와이어 연결, 균열 착지 위치와 행인 겹침을 검사한다. `test_hud`는 본편과 도시 씬에서 발화를 읽어 2줄 높이와 화자, 거짓 증언 표시를 확인한다.
 - `automation`은 1화 첫 투자까지 키보드를 쓰고, 이후 테스트 전용 기록에서 이동량, 시간, 하이파이브, 특수 보상 중복을 점검한다. `chain_fx`는 복원과 연계의 음높이와 시점, `motion_feel`은 착지와 예약 입력 경계, `save_recovery`는 저장 손상·종료·마이그레이션을 점검한다.
 - `transitions`는 가속·감속·멈춤, 점프 궤적, 정점과 착지 순서, 재점프, 착지 후 첫걸음의 거리와 입력 우선순위를 검사한다.
+- `mirrored_motion`은 같은 월드 좌표에서 걷기와 달리기를 양방향으로 실행한다. 첫 출발과 정지 후 재출발, 짧은 회전, 이동 중 반전에서 원화 번호와 접지 횟수를 물리 틱마다 대조한다.
 - `turning`은 양방향 회전 3종, 짧은 입력, 첫 틱의 실제 이동량, 9가지 중단 조건을 확인한다. `footwork`는 양방향 보폭과 기동 기관 최대 강화, 접지 시점과 발소리, 벽에 막혔을 때의 정지, 점프 정점의 눈높이, 기능 박탈과 대시를 확인한다. `--fixed-fps`에 30, 60, 144를 각각 넣어 확인한다. `companion_motion`은 세 가지 갱신 간격의 부엉이 추종, 일곱 구역 인물의 방향과 자세, 광장 대화 및 재방문을 확인한다.
 - `cast_scale`은 탐정 68컷, 양쪽 방향의 고공 착지, 주민의 대기·발화, 부엉이, 광장과 잔상 크기를 잰다. `walkers`는 16프레임의 키와 발 위치를, `portraits`는 초상화와 심문 삽화를 확인한다.
 - `campaign_continuity`는 새 기록에서 출발해 좌표 이동과 진행도 주입 없이 키 입력으로 7화까지 진행한다. 확대경 선구매, 조기 판독 방지, 지도 없는 구역 이동, 수리 직후 재접속, 크레딧 중복 방지와 재방문을 확인한다. 스크립트를 외부로 옮길 때는 상속한 playthrough의 입력 도우미와 city_play의 ANSWERS를 함께 제공한다.

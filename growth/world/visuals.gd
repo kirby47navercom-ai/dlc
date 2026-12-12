@@ -176,12 +176,10 @@ func refresh() -> void:
             if not clip is AnimatedSprite2D:
                 continue
             var material := cloth.duplicate() as ShaderMaterial
-            material.set_shader_parameter("size_px", clip.scale.x)
             _original_ink[clip] = clip.material
             clip.material = material
             _outfits.append(material)
         var metal := cloth.duplicate() as ShaderMaterial
-        metal.set_shader_parameter("size_px", _owl.scale.x)
         metal.set_shader_parameter("owl", true)
         _original_ink[_owl] = _owl.material
         _owl.material = metal

@@ -4,6 +4,27 @@ extends SceneTree
 const HERO := preload("res://actors/detective.tscn")
 const PROFILE := preload("res://growth/state.gd")
 const STREETS := ["post", "station", "foundry", "garden", "press", "canal", "tower"]
+# 원화의 정수리에서 턱까지 잰 길이(px). 리본, 포니테일, 뻗은 팔과 다리는 제외한다.
+# SpriteFrames에서 원화를 교체하거나 순서를 바꿨을 때 함께 갱신한다.
+const HEAD_SPANS := {
+    &"idle": [259, 259, 258, 258, 258, 259, 259, 259, 258, 259],
+    &"walk": [191, 191, 192, 192, 192, 191, 190, 190, 191, 191, 190, 191],
+    &"run": [205, 202, 204, 204, 205, 204, 205, 206, 207, 208, 202, 202],
+    &"up": [231],
+    &"down": [244],
+    &"crouch": [243],
+    &"look": [261],
+    &"turn": [253, 251, 240, 247],
+    &"walk_turn": [252, 252, 244, 244],
+    &"pivot": [254, 258, 253, 241],
+    &"launch": [222],
+    &"apex": [222, 232, 243],
+    &"land": [250, 252, 252, 249, 250, 246, 250],
+    &"roll": [252, 247],
+    &"shift": [248, 247, 252, 251],
+    &"ease": [256, 250, 247, 242],
+    &"brake": [258, 252, 248, 249],
+}
 var failures := 0
 var bounds := {}
 
@@ -109,8 +130,14 @@ func run() -> void:
         for action in bank.get_animation_names():
             actor._play(pose,action)
             for index in bank.get_frame_count(action):
+                pose.frame = index
                 var tex := bank.get_frame_texture(action,index) as AtlasTexture
+                check(tex.get_size() == Vector2(1024, 768) and pose.offset == Vector2(-512, -720), "canvas " + action)
+                var free_space := tex.margin.size - tex.margin.position
+                check(tex.margin.position.x >= 0 and tex.margin.position.y >= 0 and free_space.x >= 0 and free_space.y >= 0, "overflow " + action)
                 var area := ink(tex)
+                var head: float = HEAD_SPANS[action][index] * pose.scale.y
+                check(absf(head - 70.5) < 3.1, "%s[%d] head %.2f" % [action, index, head])
                 var pixels := area.x * pose.scale.y
                 var gap := (area.y + pose.offset.y + tex.margin.position.y)*pose.scale.y
                 if action == &"run" and index in [0,6]:
@@ -118,7 +145,7 @@ func run() -> void:
                 elif action == &"run" and index in [1,5,7,11]:
                     check(gap < -0.5 and gap > -5.0,"toe-off or descent %d gap %.2f" % [index, gap])
                 elif action == &"apex" and index > 0:
-                    check(gap < -10.0 and gap > -13.0, "folded knees at apex " + str(gap))
+                    check(gap < -13.0 and gap > -15.0, "folded knees at apex " + str(gap))
                 else:
                     check(absf(gap) < 0.5,"ground contact " + action + str(gap))
                 if action in [&"idle",&"walk",&"turn",&"walk_turn"]:
@@ -126,7 +153,9 @@ func run() -> void:
                 if action == &"pivot" or (action == &"run" and index not in [0,6]):
                     check(absf(pixels-166) <= 4,"running size " + action + str(pixels))
                 check(absf(pose.scale.y-pose.scale.x) < 0.001,"undistorted " + action)
-                if action in [&"brake", &"shift", &"ease", &"launch"]:
+                if action in [&"launch", &"up"]:
+                    check(175 < pixels and pixels < 185, "extended jump " + action + str(pixels))
+                if action in [&"brake", &"shift", &"ease"]:
                     check(absf(pixels - 169) < 4, "pace height " + action + str(pixels))
                 if action in [&"land", &"roll"]:
                     check(160 < pixels and pixels < 175, "landing height " + action + str(pixels))

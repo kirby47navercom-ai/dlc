@@ -2,8 +2,6 @@ extends Control
 ## 수첩의 두 번째 펼침면. 구매 수, 실제 지출, 현장 조건은 현재 저장에서 읽는다.
 const Archive = preload("res://growth/redaction/archive.tres")
 const Data = preload("res://growth/press/editions.tres")
-@export_range(0.1,0.4) var turn_time := 0.2
-var _turn: Tween
 
 
 func _fit(label: Label, line: String, limit: float, start_size: int) -> void:
@@ -93,13 +91,6 @@ func _investments(state) -> void:
 
 
 func display(state) -> void:
-    if _turn: _turn.kill()
     _files(state)
     _investments(state)
     show()
-    position.x = 0.0
-    modulate.a = 1.0
-    if state.has("UI_GUIDE"):
-        _turn = create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-        _turn.tween_property(self,"position:x",0,turn_time).from(33.0)
-        _turn.tween_property(self,"modulate:a",1,turn_time).from(0.27)

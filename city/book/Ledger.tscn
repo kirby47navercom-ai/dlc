@@ -942,9 +942,9 @@ vertical_alignment = 1
 
 [node name="Back" type="Button" parent="."]
 offset_left = 592
-offset_top = 795
+offset_top = 830
 offset_right = 1007
-offset_bottom = 870
+offset_bottom = 891
 focus_mode = 0
 mouse_default_cursor_shape = 2
 text = "F2    사건 수첩으로 돌아가기"

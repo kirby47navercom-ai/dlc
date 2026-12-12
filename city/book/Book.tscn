@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://city/book/Ledger.tscn" id="ledger_scene"]
 
+[ext_resource type="PackedScene" path="res://city/book/Turn.tscn" id="turn"]
 [ext_resource type="Script" path="res://city/book/page_motion.gd" id="motion"]
 [ext_resource type="Texture2D" path="res://city/book/ripple.svg" id="ripple"]
 [ext_resource type="Script" path="res://city/book/book.gd" id="book"]
@@ -1945,6 +1946,9 @@ theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(1,0.965,0.89,1)
 theme_override_colors/font_hover_color = Color(1,0.965,0.89,1)
 theme_override_colors/font_pressed_color = Color(1,0.965,0.89,1)
+
+[node name="Turn" parent="." instance=ExtResource("turn")]
+visible = false
 
 [node name="PageMotion" type="Node" parent="."]
 script = ExtResource("motion")

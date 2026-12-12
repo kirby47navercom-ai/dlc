@@ -28,7 +28,7 @@ var _index := 0
 var _delay := 0.0
 var _live := true
 var _move: Tween
-var _flip: Tween
+var _paper := false
 var _stamps: Tween
 
 
@@ -87,20 +87,25 @@ func open_album() -> void:
     track.launch(Data.album_flight,Data.album_window,enter_time + 0.38)
 
 
-func open_relay(synergy: bool) -> void:
+func open_relay(synergy: bool, paper := false) -> void:
     if phase != Phase.CLOSED: return
+    _paper = paper
     _open(false)
     _synergy = synergy
     _draw()
 
 
 func _turn(page: Control) -> void:
-    if _flip: _flip.kill()
+    if _paper and (picks.visible or run.visible):
+        if _move and _move.is_running():
+            _move.kill()
+            book.position = _home
+            book.rotation = 0.0
+            book.modulate.a = 1.0
+            $Dusk.modulate.a = 1.0
+        $Turn.begin(book,1,false)
     picks.visible = page == picks
     run.visible = page == run
-    _flip = create_tween().set_parallel().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-    _flip.tween_property(page,"position:x",0.0,flip_time).from(23.0)
-    _flip.tween_property(page,"modulate:a",1.0,flip_time).from(0.21)
 
 
 func _controls(line: String, button: String) -> void:
@@ -280,7 +285,8 @@ func key(code: int) -> void:
 
 
 func _close(skipped: bool) -> void:
-    for tween in [_move,_flip,_stamps]:
+    $Turn.cancel()
+    for tween in [_move,_stamps]:
         if tween: tween.kill()
     track.clear()
     phase = Phase.CLOSED

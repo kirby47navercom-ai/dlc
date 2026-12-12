@@ -137,6 +137,7 @@ func handle_key(event: InputEventKey) -> void:
             _turn(1)
         KEY_W, KEY_UP, KEY_S, KEY_DOWN:
             if not _map and _state.has("UI_BOARD"):
+                $Turn.cancel()
                 _cursor = 1 - _cursor
                 sound.emit(&"select")
                 _focus_slots()
@@ -148,8 +149,10 @@ func handle_key(event: InputEventKey) -> void:
 
 
 func _toggle_ledger() -> void:
-    sound.emit(&"select")
-    _ledger_page(not $Notes/Ledger.visible)
+    var opening: bool = not $Notes/Ledger.visible
+    if not $PageMotion.turn(1 if opening else -1, true):
+        sound.emit(&"select")
+    _ledger_page(opening)
 
 
 func _ledger_page(active: bool) -> void:
@@ -184,14 +187,13 @@ func _switch(to_map: bool) -> void:
 
 
 func _turn(step: int) -> void:
+    if _map or not step or not _last or not $PageMotion.turn(step):
+        sound.emit(&"select")
     _at = posmod(_at + step, _last + 1)
-    sound.emit(&"select")
     if _map:
         _route()
     else:
         _case()
-        if step:
-            $PageMotion.turn(step)
 
 
 func _hover(index: int) -> void:
@@ -351,6 +353,7 @@ func _focus_slots() -> void:
 
 
 func _choose(i: int) -> void:
+    $Turn.cancel()
     if not _state.has("UI_BOARD") or not _found[i]:
         return
     if _pair == 3:

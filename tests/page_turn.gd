@@ -1,0 +1,183 @@
+extends "res://city/book/test_book.gd"
+## Inspect both faces at the start, over the stitching and on landing.
+## Add -- --capture-dir=<folder> to keep the rendered spreads.
+const LEFT := Rect2i(274,112,313,466)
+const RIGHT := Rect2i(1013,112,313,466)
+const LIFT := Rect2i(663,5,274,33)
+var path := ""
+var drawn := 0
+var machine := preload("res://growth/press/Press.tscn").instantiate()
+
+
+func frames(count: int) -> void:
+    for i in count:
+        await process_frame
+
+
+func sample(tag: String) -> Image:
+    await process_frame
+    await RenderingServer.frame_post_draw
+    var image := root.get_texture().get_image()
+    if not path.is_empty():
+        check(image.save_png(path.path_join("leaf_" + tag + ".png")) == OK,"Write " + tag)
+    drawn += 1
+    return image
+
+
+func difference(a: Image, b: Image, rect: Rect2i) -> float:
+    var total := 0.0
+    var count := 0
+    for y in range(rect.position.y,rect.end.y,4):
+        for x in range(rect.position.x,rect.end.x,4):
+            var c := a.get_pixel(x,y) - b.get_pixel(x,y)
+            total += absf(c.r) + absf(c.g) + absf(c.b)
+            count += 1
+    return total / (3.0 * count)
+
+
+func rested(leaf: Node, tag: String) -> void:
+    check(not leaf.visible and leaf.cache.get_child_count() == 0,tag + " no old page")
+    check(leaf.cache.render_target_update_mode == SubViewport.UPDATE_DISABLED,tag + " idle viewport")
+    for face in ["Leaf","Reverse","Under"]:
+        check(leaf.get_node(face).material.get_shader_parameter("previous") == null,tag + " released " + face)
+
+
+func moving(leaf: Node, dir: int, tag: String) -> void:
+    check(leaf.visible and leaf.cache.get_child_count() == 1,tag + " single print")
+    check(leaf.cache.gui_disable_input and not leaf._print.can_process(),tag + " inert paper")
+    check(leaf.get_node("Leaf").material.get_shader_parameter("direction") == dir,tag + " direction")
+    check(leaf.get_node("Reverse").material.get_shader_parameter("verso") == true,tag + " back face")
+
+
+func inspect_turn(tag: String, code: Key, dir: int, tower := false) -> void:
+    var leaf := (machine if tower else book).get_node("Turn")
+    var rendered := DisplayServer.get_name() != "headless"
+    var old: Image
+    if rendered:
+        old = await sample(tag + "_before")
+    if tower:
+        machine.key(code)
+        check(machine.phase == machine.Phase.FLY and machine.track.flying,"Rail starts on selection")
+        check(is_equal_approx(machine.track.wait,machine.Data.gaps[0] + machine.flip_time),"Initial beat")
+    else:
+        press(code)
+    moving(leaf,dir,tag)
+    if rendered:
+        leaf._animation.pause()
+        var start := await sample(tag + "_start")
+        leaf._bend(.30)
+        var bend := await sample(tag + "_curl")
+        leaf._bend(.51)
+        var mid := await sample(tag + "_spine")
+        leaf._bend(.72)
+        var verso := await sample(tag + "_reverse")
+        leaf._bend(1.)
+        var end := await sample(tag + "_end")
+        leaf.cancel()
+        var landed := await sample(tag + "_landed")
+        var origin := LEFT if dir > 0 else RIGHT
+        var target := RIGHT if dir > 0 else LEFT
+        for rect in [LEFT,RIGHT]:
+            check(difference(old,start,rect) < .009,tag + " recto matches original")
+            check(difference(end,landed,rect) < .009,tag + " verso in reading order")
+        check(difference(mid,old,origin) < .012,tag + " resting page stays still")
+        check(difference(mid,landed,target) < .012,tag + " next page revealed")
+        check(difference(bend,old,target) > .02,tag + " front bends")
+        check(difference(verso,landed,origin) > .02,tag + " back unfurls")
+        check(difference(mid,old,LIFT) > .012,tag + " free corner rises")
+        check(difference(mid,old,Rect2i(0,0,70,645)) < .001,tag + " fixed desk")
+    else:
+        await frames(68)
+    rested(leaf,tag)
+
+
+func run() -> void:
+    for arg in OS.get_cmdline_user_args():
+        if arg.begins_with("--capture-dir="):
+            path = arg.trim_prefix("--capture-dir=")
+    root.add_child(book)
+    var leaf := book.get_node("Turn")
+    var page: Control = book.get_node("Notes/Case")
+    var origin := page.position
+    book.open(false,story,record,"")
+    var first: int = book._at
+    press(KEY_D)
+    check(first != book._at,"Navigation available before restoration")
+    rested(leaf,"Locked")
+    press(KEY_F2)
+    rested(leaf,"Locked ledger")
+    press(KEY_F2)
+    press(KEY_ESCAPE)
+    for i in range(1,7):
+        for key in record.REWARDS:
+            record.mark("%d:%s" % [i,key])
+        record.repair()
+    for tag in record.RARE:
+        record.mark(tag)
+    for item in record.growth.upgrades:
+        record.growth.unlock_old([item.id])
+    record.growth.completion()
+    record.repair()
+    book.open(false,story,record,story.bench.split("\n")[0].get_slice("|",1))
+    await frames(68)
+    await inspect_turn("case",KEY_D,1)
+    check(page.position == origin and book._at == 2,"Next case without translation")
+    await inspect_turn("back",KEY_A,-1)
+    check(page.position == origin and book._at == 1,"Previous case without translation")
+    await inspect_turn("index",KEY_F2,1)
+    check(book.get_node("Notes/Ledger").visible,"Open index")
+    await inspect_turn("return",KEY_ESCAPE,-1)
+    check(page.visible,"Dismiss index")
+    click(page.get_node("Next"))
+    moving(leaf,1,"Click")
+    click(page.get_node("Prev"))
+    moving(leaf,-1,"Click during turn")
+    await frames(38)
+    rested(leaf,"Rapid finish")
+    first = book._at
+    press(KEY_D,true)
+    check(book._at == first,"Ignore key repeat")
+    for i in 24:
+        press(KEY_RIGHT)
+        moving(leaf,1,"Consecutive commands")
+        check(book._at == (first + i + 1) % 7 and page.position == origin,"Immediate destination")
+    press(KEY_F1)
+    check(book.get_node("Notes/Insert").visible,"Lift insert")
+    rested(leaf,"Insert")
+    press(KEY_ESCAPE)
+    press(KEY_LEFT)
+    press(KEY_E)
+    rested(leaf,"Clue selection")
+    press(KEY_RIGHT)
+    press(KEY_M)
+    rested(leaf,"Map")
+    press(KEY_TAB)
+    press(KEY_D)
+    press(KEY_ESCAPE)
+    rested(leaf,"Close")
+    check(not leaf.get_node("Rustle").playing,"No sound after dismissal")
+    root.add_child(machine)
+    machine.open_relay(false,false)
+    machine.key(KEY_E)
+    rested(machine.get_node("Turn"),"Tower before restoration")
+    machine.key(KEY_ESCAPE)
+    machine.open_relay(true,true)
+    await frames(68)
+    await inspect_turn("tower",KEY_E,1,true)
+    machine.key(KEY_ESCAPE)
+    machine.open_relay(true,true)
+    machine.key(KEY_E)
+    moving(machine.get_node("Turn"),1,"Pick early")
+    machine.key(KEY_ESCAPE)
+    rested(machine.get_node("Turn"),"Tower close")
+    machine.queue_free()
+    book.queue_free()
+    record.free()
+    story.free()
+    # The dummy audio mixer advances in real time even at a fixed test frame rate.
+    var deadline := Time.get_ticks_msec() + 250
+    while Time.get_ticks_msec() < deadline:
+        OS.delay_msec(2)
+        await process_frame
+    print("Page turn: journal, index, tower, %d rendered frames, %d failures" % [drawn,failures])
+    quit(1 if failures else 0)

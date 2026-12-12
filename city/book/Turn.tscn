@@ -1,0 +1,61 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://city/book/leaf.gd" id="controller"]
+[ext_resource type="Shader" path="res://city/book/leaf.gdshader" id="surface"]
+[ext_resource type="Shader" path="res://city/book/underleaf.gdshader" id="shadow"]
+[ext_resource type="AudioStream" path="res://audio/city/cues/leaf.tres" id="rustle"]
+
+[sub_resource type="PlaneMesh" id="paper"]
+size = Vector2(1358,760)
+orientation = 2
+subdivide_width = 63
+subdivide_depth = 23
+
+[sub_resource type="ShaderMaterial" id="surface"]
+resource_local_to_scene = true
+shader = ExtResource("surface")
+
+[sub_resource type="ShaderMaterial" id="back"]
+resource_local_to_scene = true
+shader = ExtResource("surface")
+shader_parameter/verso = true
+
+[sub_resource type="ShaderMaterial" id="shadow"]
+resource_local_to_scene = true
+shader = ExtResource("shadow")
+
+[node name="Turn" type="Node2D"]
+position = Vector2(800,421)
+script = ExtResource("controller")
+
+[node name="LastSpread" type="SubViewport" parent="."]
+disable_3d = true
+gui_disable_input = true
+transparent_bg = true
+size = Vector2i(1600,900)
+render_target_update_mode = 0
+
+[node name="NextSpread" type="BackBufferCopy" parent="."]
+copy_mode = 2
+
+[node name="Under" type="ColorRect" parent="."]
+material = SubResource("shadow")
+offset_left = -710
+offset_top = -415
+offset_right = 710
+offset_bottom = 415
+mouse_filter = 2
+
+[node name="Leaf" type="MeshInstance2D" parent="."]
+material = SubResource("surface")
+mesh = SubResource("paper")
+
+[node name="Reverse" type="MeshInstance2D" parent="."]
+material = SubResource("back")
+mesh = SubResource("paper")
+
+[node name="Rustle" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("rustle")
+bus = &"Master"
+volume_db = -5.5
+max_polyphony = 2

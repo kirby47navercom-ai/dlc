@@ -285,7 +285,7 @@ func _begin_relay() -> void:
     state.runs.relay_seen = true
     game.save_now()
     game.lock_growth()
-    press.open_relay(state.linked("SYS"))
+    press.open_relay(state.linked("SYS"),state.has("UI_GUIDE"))
 
 
 func _begin_album() -> void:

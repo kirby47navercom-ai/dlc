@@ -217,6 +217,7 @@ func _speech() -> void:
     var alert := _lie and (_has("UI_BOARD") if _growth else detect_lies)
     var picture: bool = _decorated and not cinema.visible
     $Screen/Talk/Owl.visible = picture and owl
+    $Screen/Talk/Owl.answer(_growth)
     $Screen/Talk/Guest.visible = picture and guest
     var face: TextureRect = $Screen/Talk/Detective
     face.visible = picture and not (owl or guest)

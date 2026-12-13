@@ -106,6 +106,51 @@ func check_expressions() -> void:
     check(is_zero_approx(face.rotation) and face.scale == Vector2.ONE, "Interrupted pose returned to baseline")
 
 
+func check_otto() -> void:
+    var actor = hud.talk.get_node("Owl")
+    var idle := preload("res://art/dialogue/otto.tres")
+    var draft := preload("res://growth/state.gd").new()
+    draft.owned = {"MOV_BASE":true, "UI_GUIDE":true, "GFX_01":true, "GFX_03":true}
+    var ink: int = hud._stickers.size()
+    for stage in 5:
+        if stage > 0:
+            draft.unlock_old(["ANI_0" + str([0,1,2,3,5][stage])])
+        hud.apply_growth(draft)
+        hud.say("부엉이|...\n탐정|...")
+        check(actor.is_processing() == (stage != 0), "Otto motion follows the film restoration")
+        var seen := {}
+        for i in 28:
+            if actor.is_processing():
+                actor._process(1.0 / actor.fps)
+            if stage == 4:
+                var area := measure(actor)
+                check(area.size.y >= 170 and area.size.y < 200 and area.end.x < 285, "Steady owl size")
+            var cut: Rect2 = actor.texture.region
+            var crop: Vector4 = actor.material.get_shader_parameter("crop")
+            check(crop.is_equal_approx(Vector4(cut.position.x,cut.position.y,460,340)
+                    / Vector4(3220,1360,3220,1360)), "Owl silhouette follows the cel")
+            check(idle.region.position == Vector2.ZERO, "Private playhead")
+            seen[actor.frame] = true
+        check(seen.size() == [1,4,7,14,28][stage], "Distinct exposures at stage %d · %d" % [stage, seen.size()])
+        if actor.is_processing():
+            actor._process(0.4)
+        check(not actor.is_processing() and actor.frame == 0, "Owl held")
+        hud.advance()
+        check(not actor.is_processing() and not actor.visible, "Detective takes over")
+    var old := preload("res://growth/state.gd").new()
+    old.unlock_old(["MOV_BASE", "GFX_03"])
+    hud.apply_growth(old)
+    hud.say("부엉이|...")
+    check(actor.is_processing() and actor._stride == 1, "Legacy save keeps the full take")
+    for turn in 5:
+        hud.say("부엉이|...")
+        actor._process(0.56)
+        check(actor.frame > 0, "Answer blink")
+        hud.clear()
+        check(not actor.is_processing() and actor.frame == 0, "Skip resets Otto")
+    check(hud._stickers.size() == ink, "No growing material list during the film")
+
+
 func timed_expressions() -> void:
     var script := preload("res://case/dialogue.tscn").instantiate()
     var face := hud.get_node("Screen/Talk/Detective") as TextureRect
@@ -173,6 +218,7 @@ func run() -> void:
     root.add_child(hud)
     root.add_child(board)
     check_expressions()
+    check_otto()
     await timed_expressions()
     state.unlock_old(["UI_GUIDE"])
     var names: Array = ["탐정", "부엉이"] + hud.FACES.keys()

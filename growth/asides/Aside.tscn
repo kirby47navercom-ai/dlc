@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://growth/asides/aside.gd" id="logic"]
 [ext_resource type="StyleBox" path="res://interface/keepsake/bubble.tres" id="bubble"]
 [ext_resource type="Font" path="res://interface/press/body.tres" id="pen"]
-[ext_resource type="Texture2D" path="res://art/slices/owl.tres" id="otto"]
+[ext_resource type="Texture2D" path="res://art/dialogue/otto.tres" id="otto"]
 [ext_resource type="Material" path="res://art/city/ink.tres" id="ink"]
 
 [sub_resource type="Gradient" id="Blossom"]

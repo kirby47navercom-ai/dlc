@@ -1,0 +1,9 @@
+[gd_resource type="AtlasTexture" format=3]
+
+[ext_resource type="Texture2D" path="res://art/dialogue/otto.webp" id="film"]
+
+[resource]
+resource_name = "오토의 대답"
+atlas = ExtResource("film")
+region = Rect2(0, 0, 460, 340)
+filter_clip = true

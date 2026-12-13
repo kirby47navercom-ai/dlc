@@ -16,7 +16,8 @@
 [ext_resource type="Resource" path="res://art/dialogue/cast.tres" id="cast"]
 [ext_resource type="AtlasTexture" path="res://art/dialogue/calm.tres" id="expression1"]
 [ext_resource type="AtlasTexture" path="res://art/dialogue/station.tres" id="portrait_0_idle"]
-[ext_resource type="Texture2D" path="res://art/slices/owl.tres" id="owl"]
+[ext_resource type="AtlasTexture" path="res://art/dialogue/otto.tres" id="owl"]
+[ext_resource type="Script" path="res://interface/keepsake/otto.gd" id="reply"]
 [ext_resource type="Texture2D" path="res://art/slices/plate.tres" id="plate"]
 [ext_resource type="Texture2D" path="res://art/slices/strap.tres" id="strap"]
 [ext_resource type="Texture2D" path="res://art/slices/letter.tres" id="letter"]
@@ -455,10 +456,11 @@ material = ExtResource("clear")
 visible = false
 
 [node name="Owl" type="TextureRect" parent="Screen/Talk" ]
-pivot_offset = Vector2(125, 196)
-offset_left = 11.0
+script = ExtResource("reply")
+pivot_offset = Vector2(131, 196)
+offset_left = 3.0
 offset_top = -25.0
-offset_right = 260.0
+offset_right = 265.0
 offset_bottom = 171.0
 mouse_filter = 2
 expand_mode = 1

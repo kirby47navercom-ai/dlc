@@ -201,7 +201,7 @@ func _next() -> void:
         face.texture=hud.expressions[pose-1]
         face.material=hud._cutout(face.texture)
     elif decorated:
-        face.texture=hud.OWL
+        face.texture=preload("res://art/dialogue/otto.tres")
         face.material=hud._cutout(face.texture)
     if not nora and _state.owl_moving():
         _owl.acknowledge()

@@ -43,7 +43,10 @@ function matte(pixels, w, h, shot) {
       n = visit(pos + w, n)
     }
     const edge = left === 0 || top === 0 || right === w - 1 || bottom === h - 1
-    if (!edge && !(n > (shot === 'cart' ? 9 : 86) && (shot !== 'meter' || top < h * .12))) {
+    // Only open the two loops of Otto's key, never his eye reflections.
+    const gap = shot === 'ottoTalk' ? n > 38 && right < w*.49 && bottom < h*.44
+      : n > (shot === 'cart' ? 9 : 86) && (shot !== 'meter' || top < h * .12)
+    if (!edge && !gap) {
       for (let j = 0; j < n; j++) bg[queue[j]] = 0
     }
   }
@@ -77,7 +80,23 @@ function matte(pixels, w, h, shot) {
 }
 
 for (const id of process.argv.slice(4)) {
-  const portrait = /^actor[0-8]$/.test(id)
+  if (id === 'ottoTalk') {
+    // FL2V emits 56 frames at this duration. Preserve one fixed canvas, even
+    // when the wing moves beyond the silhouette of the reference pose.
+    const w = 460, h = 340, step = w*h*4
+    const pixels = ffmpeg(['-start_number','1','-i',path.join(source,id,'f_%05d_.png'),
+      '-vf',"select='not(mod(n,2))',crop=736:544:0:0,scale=460:340:flags=lanczos,format=rgba",
+      '-fps_mode','passthrough','-f','rawvideo','-'])
+    if (pixels.length !== step*28) throw Error('Frame count '+id)
+    for (let i=0; i<28; i++) matte(pixels.subarray(step*i,step*(i+1)),w,h,id)
+    const file = path.join(destination,'otto.webp')
+    ffmpeg(['-f','rawvideo','-pix_fmt','rgba','-s','460x340','-r','12','-i','-',
+      '-vf','tile=7x4:color=black@0.0','-frames:v','1','-c:v','libwebp',
+      '-compression_level','5','-q:v','96','-pix_fmt','yuva420p',file],pixels)
+    console.log(id,fs.statSync(file).size)
+    continue
+  }
+  const portrait = /^actor[0-8][A-Z]?$/.test(id)
   if (!portrait && !/^obj_[a-z]+[A-Z]?$/.test(id)) throw Error('Unknown shot')
   const seq = path.join(source,id,'f_%05d_.png')
   const name = portrait ? names[Number(id[5])] : id.substring(4).replace(/[A-Z]$/,'')
@@ -91,7 +110,7 @@ for (const id of process.argv.slice(4)) {
   const src = ['-start_number','1','-i',seq]
   if (portrait) {
     ffmpeg([...src,'-vf',"select='not(mod(n,2))',scale=640:366:flags=lanczos,tile=6x6:nb_frames=36",
-      '-frames:v','1','-c:v','libwebp','-quality','89','-compression_level','5',dest])
+      '-frames:v','1','-c:v','libwebp','-quality','94','-compression_level','5',dest])
   } else {
     const w=288, step=w*w*4, count=20
     const pixels=ffmpeg([...src,'-vf',"select='not(mod(n,2))',scale=288:288:flags=lanczos,format=rgba",

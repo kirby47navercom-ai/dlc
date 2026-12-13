@@ -69,6 +69,10 @@ try {
     [IO.Directory]::CreateDirectory($env:LOCALAPPDATA) | Out-Null
     $base = @('--main-pack',$pack)
     Invoke-BuildCheck 'notices' ($base + @('--headless','--script',"$work/tests/pack_notice.gd",'--quit-after','60','--',"$stage/Godot-LICENSE.txt")) 'PASS isolated'
+    $layout = Join-Path $work 'control-layout.bin'
+    $probe = @('--headless','--script',"$work/tests/pack_layout.gd",'--quit-after','60','--')
+    Invoke-BuildCheck 'source_layout' (@('--path',$root) + $probe + @('record',$layout)) 'PASS layout record'
+    Invoke-BuildCheck 'pack_layout' ($base + $probe + @('check',$layout)) 'PASS layout check'
     foreach ($test in $checks.tests) {
         $flags = @('--headless','--script',"$work/$test.gd",'--quit-after','150000')
         if ($test -notin $checks.realTime) { $flags += @('--fixed-fps','60') }

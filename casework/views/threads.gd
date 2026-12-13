@@ -37,8 +37,12 @@ func _pin(side: String, index: int) -> Vector2:
 func _draw() -> void:
     if not board:
         return
-    for i in board.claims.size():
-        var preview: bool = board.inking and board.row==i
+    # 확정된 실 위에 현재 잡은 실을 마지막으로 그린다.
+    for layer in board.claims.size()+int(board.inking):
+        var preview: bool = layer==board.claims.size()
+        var i: int = board.row if preview else layer
+        if not preview and board.inking and i==board.row:
+            continue
         var j: int = board.target if preview else board.wire(i)
         if j<0:
             continue
@@ -47,12 +51,20 @@ func _draw() -> void:
         var tint := Color("ba7325") if preview else thread
         if board.reviewed and not preview and board.correct(i):
             tint = verified
-        if _latest==i and _stretch<1.0:
+        if not preview and _latest==i and _stretch<1.0:
             b = a.lerp(b,1.0-pow(1.0-_stretch,3))
         var threadline := PackedVector2Array()
         for n in 25:
             var u := n/24.0
             threadline.append(a.lerp(b,u)+Vector2(0,sin(u*PI)*(8+(i%3)*4)))
+        if preview:
+            var accent: Color = thread if board.occupied() else verified
+            draw_polyline(threadline,Color("fff4d9db"),6.0,true)
+            for n in range(0,24,2):
+                draw_line(threadline[n],threadline[n+1],accent,4.0,true)
+            draw_arc(b,19.0,0,TAU,40,accent,3.0,true)
+            draw_circle(a,5.2,accent,true,-1,true)
+            continue
         draw_polyline(threadline,Color("4c1c1466"),6.0,true)
         draw_polyline(threadline,tint,3.7 if board.row==i else 2.4,true)
         draw_circle(a,5.2,tint,true,-1,true)

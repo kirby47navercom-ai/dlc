@@ -357,9 +357,17 @@ func theory(board, message := "", archived := false) -> void:
         _tag($Board/Help,"바로잡은 메모를 다시 읽을 수 있다.",GREEN)
         commands_for("F  메모 다시 읽기    E  목록    Esc  보관")
         return
-    $Board/Status.text = "반박할 물증을 골라 실을 건다." if board.inking else "주장을 골라 실을 뽑는다."
-    _tag($Board/Help,message if message else "가설과 여섯 줄이 함께 맞아야 한다.",RED if message else BROWN)
-    commands_for("A / D  가설    W / S  "+("물증" if board.inking else "주장")+"    E  "+("잇기" if board.inking else "선택")+"    F  입증    X  되돌리기    H  도움    Esc  보관")
+    $Board/Status.text = "주장 %d   ·   물증 %d" % [board.row+1,board.target+1] if board.inking else "주장을 골라 실을 뽑는다."
+    var hint := "가설과 여섯 줄이 함께 맞아야 한다."
+    var action := "잇기" if board.inking else "선택"
+    if board.occupied():
+        var swap: bool = board.wire(board.row)>=0
+        action = ("교환" if swap else "옮기기") if board.replacing else "확인"
+        hint = "이미 다른 실이 걸려 있다."
+        if board.replacing:
+            hint = "한 번 더 누르면 두 실을 맞바꾼다." if swap else "한 번 더 누르면 기존 실을 풀고 잇는다."
+    _tag($Board/Help,message if message else hint,RED if message or board.occupied() else BROWN)
+    commands_for("A / D  가설    W / S  "+("물증" if board.inking else "주장")+"    E  "+action+"    F  입증    X  되돌리기    H  도움    Esc  보관")
 
 
 func interpret(argument, animated := false) -> void:

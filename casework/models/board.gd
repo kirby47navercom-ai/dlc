@@ -10,7 +10,12 @@ var versions := PackedInt32Array()
 var theory := 0
 var pins := PackedInt32Array()
 var row := 0
-var target := 0
+var replacing := false
+var target := 0:
+    set(value):
+        if target!=value:
+            replacing=false
+        target=value
 var inking := false
 var reviewed := false
 var history: Array[PackedInt32Array] = []
@@ -44,6 +49,7 @@ func configure(folder: Resource, saved := {}) -> void:
     theory = clampi(int(saved.get("theory",0)),0,versions.size()-1)
     row = 0
     target = 0
+    replacing = false
     inking = false
     reviewed = false
     history.clear()
@@ -62,15 +68,22 @@ func select_theory(index: int) -> void:
 
 func anchor(index: int) -> void:
     row = index
-    var old := wire(index)
-    if old>=0:
-        target = old
-    else:
-        for j in findings.size():
-            if not pins.has(findings[j]+1):
-                target = j
-                break
+    # 실을 새로 집을 때마다 오른쪽 첫 줄에서 시작한다.
+    target = 0
+    replacing = false
     inking = true
+
+
+func occupied() -> bool:
+    return inking and target!=wire(row) and pins.has(findings[target]+1)
+
+
+func confirm_pin() -> bool:
+    if occupied() and not replacing:
+        replacing = true
+        return false
+    connect_to(target)
+    return true
 
 
 func wire(index: int) -> int:
@@ -92,6 +105,7 @@ func connect_to(index: int) -> void:
             pins[other] = pins[source]
         pins[source] = item
     target = index
+    replacing = false
     inking = false
     reviewed = false
     for step in range(1,pins.size()+1):
@@ -102,6 +116,7 @@ func connect_to(index: int) -> void:
 
 
 func undo() -> void:
+    replacing = false
     if inking:
         inking = false
     elif not history.is_empty():

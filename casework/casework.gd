@@ -551,6 +551,8 @@ func key(input: int) -> void:
                     _index()
                 return
             var help := ""
+            if code!=KEY_E:
+                board.replacing=false
             if code==KEY_F:
                 _judge()
                 return
@@ -561,13 +563,14 @@ func key(input: int) -> void:
                     board.target = posmod(board.target+dy,6)
                 else:
                     board.row = posmod(board.row+dy,6)
-            elif code==KEY_X:
+            elif code in [KEY_X,KEY_BACKSPACE]:
                 board.undo()
             elif code==KEY_E:
                 if board.inking:
-                    spread.panel.get_node("Thread").stitch(board.row)
-                    board.connect_to(board.target)
-                    _cue(&"latch")
+                    var source: int=board.row
+                    if board.confirm_pin():
+                        spread.panel.get_node("Thread").stitch(source)
+                        _cue(&"latch")
                 else:
                     board.anchor(board.row)
             elif code==KEY_H:

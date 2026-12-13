@@ -28,6 +28,35 @@ func click_at(control: Control) -> void:
     await frames(3)
 
 
+func pin_selection() -> void:
+    var data=city.state.research
+    for page in sheet.FILES.files[0].pages:
+        data.prove(page.id)
+    data.sealed&=~1
+    sheet.ch=0
+    sheet.choice=6
+    sheet._entry()
+    await frames(27)
+    var board=sheet.board
+    await tap()
+    await tap()
+    await tap()
+    check(board.inking and board.target==0,"R1 is stable after the first wire")
+    await tap()
+    check(board.inking and board.wire(0)==0 and board.linked()==1,"one tap cannot steal a pin")
+    await tap(KEY_S)
+    await tap()
+    check(board.wire(1)==1 and board.linked()==2,"movement cancels transfer")
+    var rows: Control=sheet.spread.panel.get_node("Findings")
+    await click_at(rows.get_child(0))
+    check(board.inking and board.wire(0)==0,"first click previews a transfer")
+    await click_at(rows.get_child(0))
+    check(board.wire(2)==0 and board.wire(0)==-1,"second click deliberately moves the pin")
+    await tap(KEY_X)
+    check(board.wire(0)==0 and board.wire(2)==-1,"undo restores the displaced wire")
+    await tap(KEY_ESCAPE)
+
+
 func assemble(chapter: int) -> void:
     var data=city.state.research
     var title=sheet.FILES.files[chapter]
@@ -103,6 +132,7 @@ func play() -> void:
     sheet=city.growth.dossier
     paper=sheet.spread.revision
     await tap(KEY_N)
+    await pin_selection()
     for i in 7:
         await assemble(i)
     await tap(KEY_ESCAPE)

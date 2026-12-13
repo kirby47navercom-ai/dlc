@@ -54,6 +54,10 @@ func shut() -> void:
         get_parent().get_node(RIGHT[i]).visible=_before[i]
     if _desk:
         var extra: String="" if _pages.is_empty() else "    F  "+_pages[0]
+        if _desk.registry.film(_item.id):
+            extra += "    L  필름 다시 보기"
+        if _desk.registry.related(_item.id):
+            extra += "    R  돌아가기" if _desk.registry.review_origin else "    R  앞선 물증"
         _desk.commands_for("E  물증 목록    V  조사 대화"+extra+"    Esc  현장으로")
 
 

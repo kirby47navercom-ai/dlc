@@ -1,0 +1,134 @@
+extends "res://tests/automation.gd"
+## 지난 사건 수첩에서 본 필름, 앞선 기록과 제보지를 함께 열어도 원래 지면에 돌아온다.
+const Ledger = preload("res://reconstruction/log.gd")
+var dossier
+var cinema
+var films := 0
+var links := 0
+
+
+func command(letter: String) -> Control:
+    for piece in dossier.spread.commands.get_children():
+        if piece.visible and piece.keys==letter: return piece
+    return null
+
+
+func press_cap(letter: String) -> void:
+    var use:=command(letter)
+    check(use!=null,"Clickable "+letter)
+    if not use:return
+    var cap:Control=use.get_node("Caps/First")
+    var pos:=cap.get_global_rect().get_center()
+    for down in [true,false]:
+        var event:=InputEventMouseButton.new()
+        event.button_index=MOUSE_BUTTON_LEFT
+        event.pressed=down
+        event.position=pos
+        root.push_input(event,true)
+        await frames(2)
+
+
+func layout() -> void:
+    var keys:Control=dossier.spread.commands
+    check(keys.get_combined_minimum_size().x<=keys.size.x and keys.get_global_rect().end.x<=1495,"Review captions")
+    for part in ["Next","Hint"]:
+        var line:Label=dossier.spread.review.get_node(part)
+        if not line.visible: continue
+        var lines:=line.get_line_count()
+        var height:=lines*line.get_line_height()+maxi(0,lines-1)*line.get_theme_constant("line_spacing")
+        check(height<=line.size.y+1 and lines==line.get_visible_line_count(),"Review "+part+" "+line.text)
+    for piece in dossier.spread.commands.get_children():
+        if piece.visible:
+            check(piece.get_global_rect().end.x<1540.0,"Command fits "+piece.keys)
+
+
+func screen(id:String) -> void:
+    var flag_snapshot:Dictionary=city.record.flags.duplicate(true)
+    var log_snapshot:Dictionary=city.state.research.snapshot()
+    var funds:=Vector2i(city.state.stamps,city.state.xp)
+    var before:Vector2=city.hero.position
+    var camera:Camera2D=city.hero.get_node("Follow")
+    var edge:=camera.limit_right
+    dossier.open(id)
+    await frames(30)
+    check(command("L")!=null and dossier.view==dossier.View.INDEX,id+" listed")
+    if id=="pause":
+        await press_cap("L")
+        check(cinema.active and cinema.replaying and city.mode==city.Mode.TALK,"Index film")
+        await tap(KEY_ESCAPE)
+        check(dossier.visible and dossier.view==dossier.View.INDEX and not cinema.active,"Interrupt screening")
+    await tap()
+    await frames(34)
+    check(dossier.view==dossier.View.REVIEW and dossier.page.id==id and command("L")!=null,id+" reviewed")
+    layout()
+    await snap("rewatch_"+id+"_record")
+    var link:String=dossier.registry.related(id)
+    if link:
+        links+=1
+        if id=="punch":await press_cap("R")
+        else:await tap(KEY_R)
+        await frames(32)
+        check(dossier.page.id==link and dossier.registry.review_origin==id,id+" reference")
+        layout()
+        await snap("rewatch_"+id+"_past")
+        await tap(KEY_R)
+        await frames(32)
+        check(dossier.registry.review_origin=="" and dossier.page.id==id,id+" reverse bind")
+    else:
+        await tap(KEY_R)
+        check(dossier.page.id==id and not command("R"),"No invented connection "+id)
+    if command("F"):
+        await tap(KEY_F)
+        await tap(KEY_L)
+        check(not cinema.active and dossier.spread.insert.visible,"Paper owns keyboard")
+        await tap(KEY_ESCAPE)
+    if films%2==0:await press_cap("L")
+    else:await tap(KEY_L)
+    check(city.mode==city.Mode.TALK and cinema.replaying and not dossier.visible,id+" read only")
+    if not cinema.active:return
+    await frames(32)
+    check(cinema.still.visible and cinema.account.film.ends_with("/"+id+".webp"),id+" film")
+    await snap("rewatch_"+id+"_frame")
+    for i in 10:
+        if not cinema.active: break
+        await tap()
+    await frames(12)
+    check(dossier.visible and dossier.view==dossier.View.REVIEW and dossier.page.id==id,"Return to "+id)
+    check(not cinema.replaying and not cinema.active and not cinema.still.visible,"Released film")
+    check(city.hero.position.distance_to(before)<2 and edge==camera.limit_right,"Restored camera")
+    check(city.state.research.snapshot()==log_snapshot and city.record.flags==flag_snapshot,id+" proof unchanged")
+    check(Vector2i(city.state.stamps,city.state.xp)==funds,id+" no replay payment")
+    await tap()
+    check(dossier.view==dossier.View.INDEX and dossier.FILES.files[dossier.ch].pages[dossier.choice].id==id,"Index position")
+    await tap(KEY_N)
+    check(city.mode==city.Mode.FIELD and not dossier.visible,"Controls returned")
+    films+=1
+
+
+func play() -> void:
+    file="user://archive_%d_%d.json"%[OS.get_process_id(),Time.get_ticks_usec()]
+    await station()
+    dossier=city.growth.dossier
+    cinema=city.reconstruction
+    check(not dossier.registry.film("pause") and not dossier.registry.related("pause"),"No future answer")
+    cinema.replay("pause",Callable())
+    check(not cinema.active,"Cannot project unopened films")
+    city.record.level=6
+    city.state.research.inherit_until(7)
+    for district in range(1,6):
+        for event in city.record.REWARDS:
+            city.record.mark("%d:%s"%[district,event])
+    city.state.migrate_city(6,city.record.flags,0,0,1400)
+    for item in city.state.upgrades:
+        if item.id!="SYS_OWL":city.state.unlock_old([item.id])
+    for i in city.state.CATALOG.report_pages.size():city.state.keep_report(i)
+    city.apply_growth()
+    city.growth.refresh()
+    for id in Ledger.PAGES:
+        await screen(id)
+    check(links==7 and films==9,"Complete archive")
+    await unload()
+    Slot.clear(file+".city")
+    await drain_audio()
+    print("Film archive · ",films," films, ",links," comparisons, ",failures," failures")
+    quit(int(failures>0))

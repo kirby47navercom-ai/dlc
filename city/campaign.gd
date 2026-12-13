@@ -127,6 +127,12 @@ func travel(index: int, via_lift := false, on_foot := false, freight := false) -
 func _input(event: InputEvent) -> void:
     if mode == Mode.BUSY or event.is_echo():
         return
+    if reconstruction.replaying and event is InputEventKey and event.pressed and (
+            event.physical_keycode==KEY_ESCAPE or event.keycode==KEY_ESCAPE):
+        var back := _after
+        _after = Callable()
+        if back.is_valid():back.call()
+        return
     if mode == Mode.NEGATIVE:
         $LastProof.handle(event)
         return

@@ -160,6 +160,7 @@ func open(focus := "") -> void:
 
 
 func _index() -> void:
+    registry.review_origin = ""
     _memory()
     model = null
     argument = null
@@ -233,6 +234,29 @@ func _entry() -> void:
         game.reconstruction.begin(page.id,_enter_lab)
         return
     _enter_lab()
+
+
+func _screen_film(from_index: bool) -> void:
+    if from_index and choice==6:
+        return
+    var item:Resource = FILES.files[ch].pages[choice] if from_index else page
+    if not registry.film(item.id) or game.reconstruction.active:
+        return
+    _fold()
+    game.reconstruction.replay(item.id,_index if from_index else _show_review.bind(false))
+
+
+func _compare() -> void:
+    var link := registry.related(page.id)
+    if not link: return
+    var returning := not registry.review_origin.is_empty()
+    turn.begin(1 if returning else -1,false)
+    registry.review_origin = "" if returning else page.id
+    page = FILES.page(link)
+    _recent = false
+    spread.reward(page,false)
+    turn.refresh()
+    _cue(&"latch")
 
 
 func _enter_lab() -> void:
@@ -470,6 +494,8 @@ func key(input: int) -> void:
                 _entry()
             elif code==KEY_L and choice==6 and data.count(ch)==6:
                 _glimpse()
+            elif code==KEY_L:
+                _screen_film(true)
             elif code==KEY_V:
                 _testimony()
         View.LAB:
@@ -550,6 +576,10 @@ func key(input: int) -> void:
         View.REVIEW:
             if code==KEY_E:
                 _index()
+            elif code==KEY_L:
+                _screen_film(false)
+            elif code==KEY_R:
+                _compare()
             elif code==KEY_V:
                 _say(page.opening+"\n"+page.result,_show_review.bind(false))
 

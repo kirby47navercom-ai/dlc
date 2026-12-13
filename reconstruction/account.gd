@@ -6,6 +6,9 @@ extends Resource
 @export_file("*.tscn") var street: String
 @export_file("*.webp") var film: String
 @export_range(0,4,1) var focus_line:=1
+@export_group("수첩 대조")
+@export var related: String
+@export var comparison: String
 @export_group("현장 복원")
 @export var channels: PackedStringArray
 @export var effects: PackedStringArray

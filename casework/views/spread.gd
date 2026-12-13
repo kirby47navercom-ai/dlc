@@ -202,6 +202,8 @@ func contents(ch: int, selected: int, move := false) -> void:
             extra="    L  재수사"
     elif ch>0 and registry.data.proved("tape"):
         extra = "    V  증언"
+    if selected<6 and registry.film(page.id):
+        extra += "    L  필름 다시 보기"
     $Index/Note.text = note
     $Index/Steps.text = Paragraph.balance($Index/Steps,status)
     var key_width: float = $Index/Hint.display(hint,19,540)
@@ -403,9 +405,15 @@ func reward(page: Resource, recent: bool) -> void:
     $Review/Keys.display(page.shortcut,21,537)
     $Review/Count.text = "복원한 규칙   %d / 42" % registry.data.facts.size()
     var goal: String = registry.goal() if registry.needs_board() else "기록을 보관했다."
+    var other: String = registry.related(page.id)
+    if other and not recent:
+        var source: Resource = registry.film(registry.review_origin if registry.review_origin else page.id)
+        goal = source.comparison
     $Review/Hint.text = goal
     $Review/Hint.visible = $Review/NextKeys.display(goal,21,553)<=0
     $Review/Next.text = "다음에 확인할 일" if registry.needs_board() else "수사 수첩"
+    if other and not recent:
+        $Review/Next.text = ("원래 기록   ·   " if registry.review_origin else "앞선 물증   ·   ") + registry.FILES.page(other).title
     _animation = StringName(CUTS.get(page.id,""))
     _frame = 0.0
     $Review/Card/Motion.visible = not _animation.is_empty()

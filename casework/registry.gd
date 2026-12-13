@@ -15,6 +15,7 @@ var state
 var zone := -1
 var data
 var tracking := ""
+var review_origin := ""
 var _last_point: Node2D
 var _last_from := Vector2.INF
 
@@ -24,12 +25,31 @@ func bind(host, model, district: int) -> void:
         tracking=""
     _last_point=null
     _last_from=Vector2.INF
+    review_origin = ""
     game = host
     state = model
     data = state.research
     zone = district
     if not tracking.is_empty() and (data.proved(tracking) or data.records.has(tracking)):
         tracking = ""
+
+
+func film(id: String) -> Resource:
+    if zone < 0 or not data.proved(id):
+        return null
+    var n: int = data.negatives.PAGES.find(id)
+    if n<0 or not data.negatives.closed(n):
+        return null
+    return preload("res://reconstruction/devices/kit.gd").file(n)
+
+
+func related(id: String) -> String:
+    if review_origin:
+        return review_origin
+    var roll := film(id)
+    if not roll or not roll.related or not data.proved(roll.related):
+        return ""
+    return roll.related
 
 
 func chapter() -> int:

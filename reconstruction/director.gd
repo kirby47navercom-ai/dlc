@@ -12,6 +12,7 @@ enum Part { WALK, INVEST, INSTRUMENT, CLAIM, READING, FILM, GLIMPSE, RESULT }
 @onready var still=$Field/Still
 @onready var way=$Field/Way
 var active:=false
+var replaying:=false
 var part:=Part.WALK
 var episode:=-1
 var account:Resource
@@ -40,7 +41,7 @@ func _ready() -> void:
 func begin(page:String,back:Callable) -> void:
     if active:return
     episode=Logbook.PAGES.find(page)
-    if episode<0:
+    if episode<0 or game.state.research.negatives.closed(episode):
         back.call()
         return
     account=Kit.file(episode)
@@ -73,6 +74,27 @@ func begin(page:String,back:Callable) -> void:
         _open()
     else:
         _walk()
+
+
+func replay(page:String,back:Callable) -> void:
+    if active:return
+    var index:=Logbook.PAGES.find(page)
+    if index<0 or not game.state.research.proved(page) or not game.state.research.negatives.closed(index):
+        if back.is_valid():back.call()
+        return
+    episode=index
+    account=Kit.file(episode)
+    journal=game.state.research.negatives
+    _return=back
+    active=true
+    replaying=true
+    _delay=0.0
+    _report=-1
+    slot=3
+    _install()
+    step=room.stages.get_child_count()
+    _project(true)
+    _closing()
 
 
 func glimpse(chapter:int,back:Callable) -> void:
@@ -151,6 +173,7 @@ func _install() -> void:
 
 func _uninstall() -> void:
     active=false
+    replaying=false
     _delay=0
     way.hide()
     still.clear()
@@ -414,10 +437,13 @@ func _closing() -> void:
     marks.hide()
     var lines:String=account.finish
     _cut=account.focus_line+1
-    if account.deep and not account.reply.is_empty():
+    if not replaying and account.deep and not account.reply.is_empty():
         lines=account.reply+"\n"+lines
         _cut+=account.reply.count("\n")+1
-    game.music.cue(&"success")
+    if replaying:
+        _cut=1
+    else:
+        game.music.cue(&"success")
     game._say(lines,_file)
     _portrait()
 
@@ -429,8 +455,9 @@ func _portrait() -> void:
 
 
 func _file() -> void:
-    journal.file(episode)
-    game.save_now()
+    if not replaying:
+        journal.file(episode)
+        game.save_now()
     var callback:=_return
     _return=Callable()
     _uninstall()

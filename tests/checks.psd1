@@ -69,8 +69,10 @@
     captures = @{
         'reopen_*'=8; 'margin_*'=7; 'assembly_*'=8; 'lab_*'=22; 'memory_*'=8; 'map_*'=5;
         'scale_*'=6; 'trace_*'=14; 'aside_*'=6; 'quiet_*'=2;
+        'apparatus_*'=42;
         'route_*'=12; 'fx_*'=18; '*_study'=14; 'leaf_*'=38; 'insight_*'=12; 'post_*'=16; 'keys_*'=12; 'gear_*'=18; 'street_*'=16; 'jump_HookLanding'=1; 'jump_Roof0'=1}
     rendered = @{
+        'tests/reconstruction_drawer' = 'Investigation kit · 42 compositions, 0 failures'
         'tests/enclosure' = 'Enclosures · 18 reports and 3 recovered letters · 0 failures'
         'tests/revision' = 'Correction · 7 original notes, mouse pairing, save and archive · 0 failures'
         'tests/assembly' = 'Assembly · three locks, reversible core, persistent axis, guard and counter · 0 failures'

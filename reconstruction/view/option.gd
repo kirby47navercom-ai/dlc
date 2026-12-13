@@ -1,0 +1,73 @@
+@tool
+extends Control
+signal touched(index:int,side:int)
+signal pointed(index:int)
+var active:=false
+var sided:=false
+var mark:=0
+var _slip:Tween
+
+
+func fill(first:String,second:String,selected:bool,move:bool,number:=0,insignia:=0) -> void:
+    var change:=selected!=active
+    active=selected
+    sided=move
+    mark=insignia
+    $Brush.visible=active
+    if change and active and not Engine.is_editor_hint():
+        if _slip:_slip.kill()
+        $Brush.self_modulate.a=.53
+        $Brush.scale=Vector2(.975,.83)
+        $Brush.pivot_offset=size*.5
+        _slip=create_tween().set_parallel().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+        _slip.tween_property($Brush,"self_modulate:a",1.0,.125)
+        _slip.tween_property($Brush,"scale",Vector2.ONE,.135)
+    $Pin.text="%02d"%(number+1)
+    $Pin.self_modulate=Color(1,1,.97) if active else Color(.96,.93,.81)
+    var split:=size.x-97.0
+    if second:
+        var width:float=$Reading.get_theme_font("font").get_string_size(second,HORIZONTAL_ALIGNMENT_LEFT,-1,23).x
+        split=clampf(size.x-maxf(width+52,232.0),size.x*.47,size.x*.78)
+    _fit($Subject,first,64,split-63,23 if second else 22)
+    _fit($Reading,second,split+6,size.x-split-49,23)
+    $Reading.add_theme_color_override("font_color",Color("fff1c9") if active else Color("9ddcd9"))
+    $Pin.size.y=size.y
+    queue_redraw()
+
+
+func _fit(label:Label,words:String,x:float,w:float,pt:int) -> void:
+    var face:=label.get_theme_font("font")
+    while pt>17 and face.get_string_size(words,HORIZONTAL_ALIGNMENT_LEFT,-1,pt).x>w-4:
+        pt-=1
+    label.text=words
+    label.add_theme_font_size_override("font_size",pt)
+    label.position.x=x
+    label.size=Vector2(maxf(1.0,w),size.y)
+
+
+func _draw() -> void:
+    if not active:
+        draw_line(Vector2(8,size.y),Vector2(size.x-9,size.y),Color("9ddcdb4c"),1.25,true)
+    if mark:
+        var c:=Color("f8c869") if mark==1 else Color("8ecfd2")
+        draw_circle(Vector2(size.x-27,size.y*.51),8,c,true,-1,true)
+    if active and sided:
+        for n in [-1,1]:
+            var anchor:=Vector2(14 if n<0 else size.x-20,size.y*.50)
+            var bend:=anchor+Vector2(n*6,0)
+            draw_polyline(PackedVector2Array([anchor+Vector2(0,-7),bend,anchor+Vector2(0,7)]),Color("ffe5af"),2.3,true)
+
+
+func _ready() -> void:
+    mouse_filter=Control.MOUSE_FILTER_STOP
+
+
+func _gui_input(event:InputEvent) -> void:
+    if event is InputEventMouseMotion and event.relative.length_squared()>0:
+        pointed.emit(get_index())
+    if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_RIGHT]:
+        var side:=0
+        if sided:
+            side=-1 if event.button_index==MOUSE_BUTTON_RIGHT or event.position.x<size.x/2 else 1
+        touched.emit(get_index(),side)
+        accept_event()

@@ -12,6 +12,8 @@ extends Control
 @export_range(.0,.04,.001) var slip := .021
 @export var pencil := Color("366056")
 @export var vermilion := Color("993422")
+var _times:=RegEx.create_from_string(r"(?:[0-9]+시\s*)?[0-9]+분|열\s+분")
+var _weights:=RegEx.create_from_string(r"[0-9]+(?:\.[0-9]+)?\s*kg")
 var _motion: Tween
 var _paper: ShaderMaterial
 var _key := ""
@@ -114,6 +116,13 @@ func read(speaker: String, original: String, wrapped: String, guest: TextureRect
         _mark("loop",rewind,pencil,guest.material)
     elif proof.proved("pause") and (memory or greeting or lies or (speaker=="클라라" and "벽 뒤라고요" in original)):
         _mark("pause",waiting if memory else "",pencil,guest.material)
+    # 문장을 먼저 줄바꿈한 뒤, 되찾은 단위만 표시한다. 거짓 증언의 붉은 밑줄은 그대로 둔다.
+    if not lies:
+        var reading:="[color=#%s][u]$0[/u][/color]" % pencil.to_html(false)
+        if proof.proved("time"):
+            wrapped=_times.sub(wrapped,reading,true)
+        if proof.proved("replace"):
+            wrapped=_weights.sub(wrapped,reading,true)
     if proof.proved("type"):
         for word in typeset:
             if word and word in wrapped:

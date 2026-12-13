@@ -13,6 +13,8 @@ extends Resource
 @export_multiline var relationship: String
 @export var observations: PackedStringArray
 @export var finding: String
+## 입증 후 목록에 쓰는 짧은 결론. 비우면 원문을 쓴다.
+@export var brief: String
 @export var disputed: String
 @export_group("현장")
 ## 다룰 수 있는 도구와 직접 확인해야 하는 앞선 사실.

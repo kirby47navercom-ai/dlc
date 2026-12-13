@@ -84,18 +84,26 @@ func play() -> void:
             for lane in ["Note","Question"]:
                 var line: Label=screen.spread.get_node("Index/"+lane)
                 check(line.get_line_count()==line.text.count("\n")+1,"word split %d/%d %s: %s" % [ch,i,lane,line.text])
-    # Restored abilities often take two lines; the rule count and shortcut keys sit below them.
-    var steps: Label=screen.spread.get_node("Index/Steps")
-    var below: Label=screen.spread.get_node("Index/Alternative")
-    below.text="수사 규칙   0 / 42"
-    for chapter in screen.FILES.files:
-        for page in chapter.pages:
-            steps.text=Paragraph.balance(steps,page.ability)
+            if i<6:
+                var entry: Resource=screen.FILES.files[ch].pages[i]
+                if not screen.data.proved(entry.id):
+                    var question: Label=screen.spread.get_node("Index/Question")
+                    check(question.text==Paragraph.balance(question,entry.question),"no early answer "+entry.id)
+    screen.data.inherit_until(7)
+    for ch in screen.FILES.files.size():
+        for i in 6:
+            var entry: Resource=screen.FILES.files[ch].pages[i]
+            screen.spread.contents(ch,i)
             await frames(1)
-            var bottom: float=steps.position.y+steps.get_line_count()*steps.get_line_height()
-            var top: float=below.position.y+(below.size.y-below.get_line_height())/2
-            for lane in [below,screen.spread.get_node("Index/Hint")]:
-                check(bottom+8<=(top if lane==below else lane.position.y),"ability %s crowds %s" % [page.id,lane.name])
+            var question: Label=screen.spread.get_node("Index/Question")
+            var note: Label=screen.spread.get_node("Index/Note")
+            check(question.text==Paragraph.balance(question,entry.brief if entry.brief else entry.finding),"short finding "+entry.id)
+            check(note.text==Paragraph.balance(note,entry.ability),"restored use "+entry.id)
+            for line in [question,note]:
+                check(line.get_line_count()==line.text.count("\n")+1 and line.get_visible_line_count()==line.get_line_count(),"clipped recap "+entry.id)
+            if entry.id in ["watch","wing"]:
+                await frames(15)
+                await snap("lab_recap_"+entry.id)
     screen._unfold(screen.View.LAB)
     for chapter in screen.FILES.files:
         for page in chapter.pages:

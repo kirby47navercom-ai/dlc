@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" path="res://art/slices/crate.tres" id="shot_slices_crate"]
 [ext_resource type="Texture2D" path="res://art/slices/letter.tres" id="shot_slices_letter"]
 [ext_resource type="Texture2D" path="res://art/city/flowers.tres" id="city_flowers"]
+[ext_resource type="Texture2D" path="res://art/inquiry/tea.tres" id="tea"]
 [ext_resource type="Texture2D" path="res://art/city/watch.tres" id="city_watch"]
 [ext_resource type="Texture2D" path="res://art/mechanisms/glass.webp" id="reel_glass"]
 [ext_resource type="Texture2D" path="res://art/slices/key.tres" id="slices_key"]
@@ -60,6 +61,7 @@ result = "탐정@8|연기가 아니야. 벽 뒤로 안내했다는 말이 나오
 captions = PackedStringArray("젖은 화분", "세 번 인사", "멈칫한 시선", "잘린 기억")
 relationship = ""
 finding = "클라라는 거짓말이 아니라 벽 뒤 안내 기억만 잘려 있었다."
+brief = "클라라는 벽 뒤를 안내한 기억만 잃었다."
 disputed = "클라라가 손님을 숨기려 일부러 건망증인 척 연기했다."
 tools = PackedStringArray("SYS_ECHO")
 prior = PackedStringArray("time")
@@ -119,6 +121,7 @@ result = "탐정@4|왼쪽부터 45도, 90도, 135도. 테라스 거울 각도가
 captions = PackedStringArray("화분 흙", "숨긴 열쇠", "각도 표기", "어긋난 경계")
 relationship = ""
 finding = "화분 열쇠에 거울 각도가 새겨졌고 햇빛 경계가 어긋나 있었다."
+brief = "열쇠에 거울 각도가 새겨졌고 햇빛 경계가 어긋났다."
 disputed = "화분 흙 속 열쇠는 각도 표시 없는 평범한 창고 열쇠였다."
 tools = PackedStringArray("GFX_04")
 prior = PackedStringArray("mold")
@@ -165,6 +168,7 @@ result = "탐정@4|빛이 한 점에 모이자 벽 한가운데 네모난 문 �
 captions = PackedStringArray("45도 거울", "90도 거울", "135도 거울", "문의 윤곽")
 relationship = ""
 finding = "45·90·135도로 거울을 모으니 벽에 문 윤곽이 비쳤다."
+brief = "거울을 45·90·135도로 맞추자 벽에 문이 비쳤다."
 disputed = "테라스 거울 셋은 화단에만 빛을 모으는 일반 채광 장치다."
 tools = PackedStringArray("UI_BOARD")
 prior = PackedStringArray("key", "loop")
@@ -204,6 +208,7 @@ result = "탐정@5|막힌 석벽이 아니야. 햇살을 덧씌워 가짜 벽처
 captions = PackedStringArray("투사 햇살", "어긋난 그림자", "문틀 잔열", "검열인 흔적")
 relationship = ""
 finding = "화단 벽은 그림자가 어긋난 광학 투사였고 뒤에 방이 있었다."
+brief = "빛으로 만든 화단 벽 뒤에 방이 숨어 있었다."
 disputed = "온실 뒤편은 막힌 실제 벽이라 건너갈 공간이 전혀 없다."
 tools = PackedStringArray("ANI_04")
 prior = PackedStringArray("glass")
@@ -254,7 +259,7 @@ id = "cups"
 samples = Array[Resource]([SubResource("cups_clock"), SubResource("cups_balance")])
 title = "한 사람 몫"
 art = ExtResource("city_paper")
-other = ExtResource("city_flowers")
+other = ExtResource("tea")
 reel = ExtResource("reel_glass")
 cells = Vector2i(7, 7)
 question = "계산서는 한 명인데 왜 두 잔 자리가 동시에 따뜻한가?"
@@ -263,6 +268,7 @@ result = "탐정@5|양쪽 온기가 똑같아. 시간차로 혼자 마신 게 �
 captions = PackedStringArray("계산서 한 명", "찻잔 자국 둘", "비슷한 온기", "두 번째 손님")
 relationship = ""
 finding = "두 찻잔 자국이 똑같이 따뜻해 두 사람이 마주 앉아 있었다."
+brief = "두 찻잔 자국의 온기로 맞은편 손님을 확인했다."
 disputed = "손님 한 명이 혼자 차 두 잔을 연달아 마신 흔적이다."
 tools = PackedStringArray()
 prior = PackedStringArray("glass", "cool")
@@ -307,7 +313,7 @@ basis = PackedStringArray("cups", "key", "rails")
 joint = "두 찻잔의 같은 온기와 상자·잉크 흔적으로 꽃을 미끼로 한 거래와 호외 회수를 확인했다."
 title = "두고 간 꽃"
 art = ExtResource("city_flowers")
-other = ExtResource("city_flowers")
+other = ExtResource("city_paper")
 reel = ExtResource("reel_glass")
 cells = Vector2i(7, 7)
 question = "회수원은 꽃다발을 두고 어떤 순서로 거래를 마쳤나?"
@@ -317,6 +323,7 @@ captions = PackedStringArray("꽃다발 방치", "상자 인계", "차단 지시
 relationship = "차단 지시가 떨어진 뒤에 신문을 거뒀다.\n상자를 넘기자마자 차단 지시가 나왔다.\n처음 탁자에 놓인 것은 꽃다발이었다."
 observations = PackedStringArray("포장도 안 푼 꽃다발이 탁자에 놓였다.", "8kg 상자 모서리 자국이 남아 있다.", "언론 차단 지시서 봉인이 뜯겨 있다.", "물기 밴 호외 신문이 접혀 사라졌다.")
 finding = "회수원은 꽃을 둔 채 상자를 넘기고 보도 차단 호외를 챙겼다."
+brief = "회수원은 꽃을 두고 상자를 넘긴 뒤 호외를 챙겼다."
 disputed = "회수원은 꽃만 사 갔고 상자 인계나 신문 챙김은 없었다."
 tools = PackedStringArray("ECO_CALL")
 prior = PackedStringArray("cups", "wall")

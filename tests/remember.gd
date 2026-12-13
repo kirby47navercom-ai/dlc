@@ -79,12 +79,36 @@ func test_lines() -> void:
     ink.reset()
 
 
+func measurements() -> void:
+    var pages=city.growth.dossier.FILES
+    var body:RichTextLabel=city.hud.get_node("Screen/Talk/Body")
+    city._say(pages.page("watch").result)
+    await frames(16)
+    check("[u]10시 20분[/u]" in body.text,"recovered clock marks the exact time")
+    await tap()
+    check("[u]10시 30분[/u]" in body.text and "[u]열 분[/u]" in body.text,"the missing interval")
+    check(body.get_parsed_text().replace("\n"," ")==city.hud._spoken,"no changes to testimony")
+    city._field()
+    city._say(pages.page("lead").opening)
+    check("[u]8kg" not in body.text,"weight not yet restored")
+    city._field()
+    archive.prove("replace")
+    city._say(pages.page("lead").opening)
+    await frames(16)
+    check("[u]8kg[/u]" in body.text and body.get_content_height()<=body.size.y+2,"scale marks the weight")
+    await snap("memory_mass")
+    city._field()
+
+
 func test_scrub() -> void:
     city.record.flags["1:echo"]=true
     await tap(KEY_R)
     await frames(15)
     await tap(KEY_R)
     check(not city.film_paused and actor.can_move,"no rewind without proof")
+    ink.bind(city.state,"")
+    check(ink.read("", "10시 20분","10시 20분",null,false,false)=="10시 20분","no timestamps before restoration")
+    ink.reset()
     archive.prove("time")
     await frames(47)
     await tap(KEY_R)
@@ -152,6 +176,7 @@ func play() -> void:
     archive=city.state.research
     await test_lines()
     await test_scrub()
+    await measurements()
     await test_machine()
     await unload()
     await drain_audio()

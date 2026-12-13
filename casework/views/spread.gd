@@ -161,15 +161,17 @@ func contents(ch: int, selected: int, move := false) -> void:
         verb = "가설 보기" if complete else "실 연결" if n==6 else "남은 물증"
     else:
         photo.texture = page.art
-        $Index/Sub.text = "조사 기록  %02d" % (selected+1)
-        $Index/Question.text = page.question
-        note = registry.advice(page)
         if registry.data.proved(page.id):
+            $Index/Sub.text = "확인한 사실  %02d" % (selected+1)
+            $Index/Question.text = page.brief if page.brief else page.finding
             $Index/Subhead.text = "복원   ·   " + page.restoration
-            status = page.ability
+            note = page.ability
             hint = page.shortcut
-            verb = "복원 기록"
+            verb = "상세 기록"
         else:
+            $Index/Sub.text = "조사 기록  %02d" % (selected+1)
+            $Index/Question.text = page.question
+            note = registry.advice(page)
             var prior: Resource = registry.prerequisite(page)
             var part: String = registry.unmet(page)
             var available: bool = registry.can_open(page)

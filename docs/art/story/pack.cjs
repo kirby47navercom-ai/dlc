@@ -22,8 +22,12 @@ function ffmpeg(args, input) {
 function isGap(shot, count, left, top, right, bottom) {
   if (shot === 'gaze') return count > 26 && (left > 1015 || right < 423)
   if (shot === 'notes') return count > 14 && (right < 72 || left > 236 || top > 248 || bottom < 42)
-  return count > 30 && (left > 716 || right < 209 || bottom < 161 || top > 362 ||
-    (left > 230 && right < 456 && top > 318))
+  // The two loops of the winding key, gaps among the bangs and the space under
+  // Nora's chin remain open as the heads meet. The jabot is also near white.
+  const neck = top > 254 && left > 245 && right < 569 && bottom < 497
+  const betweenLocks = (left > 600 || (bottom < 226 && right < 450))
+  const keyOrTail = right < 245 && (top < 286 || top > 385)
+  return count > 25 && (betweenLocks || neck || keyOrTail)
 }
 
 function matte(pixels, w, h, shot) {
@@ -32,6 +36,8 @@ function matte(pixels, w, h, shot) {
   const queue = new Int32Array(area)
   const threshold = shot === 'notes' ? 239 : 230
   for (let i = 0, p = 0; i < area; i++, p += 4) {
+    // The white cravat meets the bottom edge of this entire 72-frame take.
+    if (shot === 'duet' && i > w * 435 && i % w > 425 && i % w < 662) continue
     if (Math.min(pixels[p], pixels[p + 1], pixels[p + 2]) >= threshold) bg[i] = 1
   }
   function visit(i, n) {

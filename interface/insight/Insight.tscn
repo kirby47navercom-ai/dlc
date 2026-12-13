@@ -17,6 +17,8 @@ shader_parameter/eyes = ExtResource("eye")
 shader_parameter/phase = 0.62
 shader_parameter/frame = 14
 shader_parameter/focus = Vector2(626.0, 473.0)
+shader_parameter/eye_anchor = Vector2(651.0, 323.0)
+shader_parameter/enlargement = 1.135
 
 [sub_resource type="ShaderMaterial" id="hae"]
 resource_local_to_scene = true

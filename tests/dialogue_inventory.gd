@@ -107,6 +107,13 @@ func _initialize() -> void:
             for field in ["opening","result","on_restore","hint"]:
                 _read(prefix+page.id+"."+field,page.get(field))
         _read(prefix+"close",folder.conclusion)
+    var scenes := preload("res://reconstruction/log.gd").PAGES
+    for i in scenes.size():
+        var account: Resource = load("res://reconstruction/files/%s.tres"%scenes[i])
+        var prefix := "Investigation%d."%i
+        _resource(prefix.trim_suffix("."),account)
+        for field in ["question","claims","why","asks","cards","tips","findings"]:
+            _read(prefix+field,account.get(field),"현장 추론")
     for i in LETTERS.files.size():
         _resource("Letter" + str(i+1),LETTERS.files[i])
     _resource("Print",PRESS)
@@ -125,7 +132,7 @@ func _initialize() -> void:
         _add(prefix+"hint","힌트",parts[5])
         _add(prefix+"reason","추리",parts[6])
     for name in ["Aside.crate.0","Aside.drop.0","Aside.garden.0","Aside.wire.0","Aside.rail.0",
-            "Case0.hat.opening.0","Case6.close.0","Letter3.margin.0","Roof1.time.0"]:
+            "Investigation0.start.0","Investigation8.finish.0","Case0.hat.opening.0","Case6.close.0","Letter3.margin.0","Roof1.time.0"]:
         if not ids.has(name):
             _error("Missing dialogue group "+name)
     if records.is_empty() or actors.get("탐정",0) <= actors.get("부엉이",0):

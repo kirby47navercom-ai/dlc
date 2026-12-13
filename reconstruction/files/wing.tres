@@ -1,0 +1,32 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://reconstruction/account.gd" id="script"]
+[ext_resource type="Texture2D" path="res://art/inquiry/post.tres" id="post"]
+[ext_resource type="Texture2D" path="res://art/inquiry/lens.tres" id="lens"]
+[ext_resource type="Texture2D" path="res://art/inquiry/film.tres" id="film"]
+
+[resource]
+script = ExtResource("script")
+exhibits = Array[Texture2D]([ExtResource("post"), ExtResource("lens"), ExtResource("film")])
+headline = "오토의 첫날"
+place = "물에 잠긴 골목"
+deep = true
+street = "res://reconstruction/rooms/wing.tscn"
+film = "res://art/inquiry/portraits/wing.webp"
+focus_line = 3
+channels = PackedStringArray("옛길 복원", "양안 초점")
+effects = PackedStringArray("지워진 골목을 비가 오던 날의 모습으로 돌린다.", "양쪽 렌즈에 잡힌 다른 순간을 한눈에 읽는다.")
+stations = PackedStringArray("사무실 앞 문턱", "뒤늦게 감기는 눈", "오른쪽 어깨")
+findings = PackedStringArray("석 달 전 반송 지시는 사무실 문턱에서 ‘전달 완료’로 끝났다.", "기록이 도는 동안만 테이프를 붙인 눈이 반 박자 늦게 닫힌다.", "전달 지시가 끝나고 기록용 눈도 멎은 뒤, 오른쪽 어깨에 발톱이 닿았다.")
+devices = PackedStringArray("rain", "blink", "perch")
+start = "부엉이|…노라. 나 석 달 전에 왜 하필 네 문 앞에 놓였을까.\n탐정@8|하인리히 일지 때문에 그래? 갑자기 말이 줄었네.\n부엉이|지금까지 네 옆에 붙어 있던 것도, 사실 다 감긴 태엽이면 어쩌지.\n탐정@2|추측으로 속상해하지 마. 석 달 전 그날 기록이 아직 남았잖아."
+a = "탐정@2|석 달 전 비 오던 밤이야. 반송 소포 기록은 내 사무실 문턱에서 끝나.\n부엉이|발신인 칸은 비어 있고, ‘탐정 사무실 앞 전달 완료’가 마지막 줄이네."
+b = "탐정@4|잠깐, 네 두 눈이 같은 걸 보는데 깜빡이는 박자가 살짝 어긋나.\n부엉이|테이프 붙은 쪽이 반 박자 늦게 따라와. 기록용 렌즈라 그런가."
+c = "탐정@2|하인리히가 넣은 백업 기록은 문턱에서 딱 멎었어. 그 뒤엔 빈칸이야.\n탐정@8|그런데 내 코트 오른쪽 어깨엔, 그날 이후로 생긴 작은 발톱 자국이 남아.\n부엉이|…그 자국, 문턱 넘고 나서 내가 붙은 거야?"
+finish = "탐정@1|목적지에 내려놓는 명령은 석 달 전 문턱에서 이미 끝났어.\n부엉이|빈칸이라고 다 내 뜻이란 보장은 없잖아. 숨은 태엽이 남았을지도.\n탐정@8|그래도 난 믿어. 내 옆에서 투덜대고 길 헤맨 건 전부 네 마음이야.\n부엉이|…흥. 깃털이 좀 무거워서 잠시 쉬는 거야.\n탐정@8>1/760|그래. 편할 만큼 쉬다 가, 오토."
+question = "전달 지시와 동행은 어디서 갈리나?"
+claims = PackedStringArray("문턱까지가 지시다. 이후는 오토의 몫이다.", "석 달간의 동행까지 반송 지시에 적혀 있다.", "처음부터 전달 목적지를 지정한 적이 없다.")
+why = PackedStringArray("백업 기록은 문턱에서 끝났고 그 뒤의 어깨 발톱 자국은 명령 밖이다.", "석 달 전 젖은 반송 기록에 사무실 앞 전달 완료가 분명히 남아 있다.")
+asks = PackedStringArray("반송 지시에 범위가 있었나?", "그 범위 밖에서 일어난 일은?")
+cards = PackedStringArray("문턱에서 전달 완료 도장이 찍히며 지시란이 닫혔다.", "기록용 렌즈가 멎은 뒤 코트에 발톱이 닿았다.", "테이프 붙은 눈이 반대쪽보다 반 박자 늦게 깜빡였다.", "석 달 전 비 오던 밤 발신인 없이 반송돼 왔다.", "하인리히 일지에 오토를 보낸 경위가 적혀 있었다.")
+tips = PackedStringArray("반송 소포 기록과 백업 기록의 마지막 줄이 어디인지 본다.", "문턱을 넘은 날 이후 노라의 코트에 무엇이 남았는지 살핀다.")

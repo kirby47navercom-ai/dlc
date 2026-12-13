@@ -1,0 +1,32 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://reconstruction/account.gd" id="script"]
+[ext_resource type="Texture2D" path="res://art/inquiry/lens.tres" id="lens"]
+[ext_resource type="Texture2D" path="res://art/inquiry/record.tres" id="record"]
+[ext_resource type="Texture2D" path="res://art/inquiry/bundle.tres" id="bundle"]
+
+[resource]
+script = ExtResource("script")
+exhibits = Array[Texture2D]([ExtResource("lens"), ExtResource("record"), ExtResource("bundle")])
+headline = "덧찍힌 이름"
+place = "윤전기 상부"
+deep = true
+street = "res://reconstruction/rooms/paper.tscn"
+film = "res://art/inquiry/portraits/paper.webp"
+focus_line = 1
+channels = PackedStringArray("배선 투시", "목소리 겹치기")
+effects = PackedStringArray("가려진 표면 너머로 움직이는 선을 따라간다.", "읽어 낸 말과 실제로 찍힌 문장을 포개 본다.")
+stations = PackedStringArray("벽을 넘는 배선", "정정판 낭독대", "동판 누름틀")
+findings = PackedStringArray("진동하는 구리 선이 작업실 벽을 뚫고 외부로 이어진다.", "낭독과 종소리는 이어진다. 정정지 위의 글자만 건너뛰었다.", "두 번 찍힌 동판에서 외부 선을 빼자 똑같은 원문이 그대로 나왔다.")
+devices = PackedStringArray("wire", "proof", "press")
+start = "레오|이 묶음들이 전부 제가 밤새 다시 쓴 정정지입니다. 한 장도 못 나갔죠.\n탐정@8|노끈 자국이 종이 모서리까지 파고들었네요.\n부엉이|인쇄소 안에 훼방꾼이라도 숨어 있는 거 아냐?\n레오|동료들은 다 믿을 사람들입니다. …그렇게 믿고 싶어요."
+a = "탐정@4|윤전기 뒤 구리 선이 작업실 벽을 뚫고 바깥 하늘 쪽으로 뻗어 있어.\n부엉이|인쇄소 전선이 아니네. 밖에서 누가 줄을 잡아당기고 있었어."
+b = "레오|‘배달부는 숨진 게 아니라…’ 보세요, 종소리랑 제 목소린 그대로예요.\n탐정@2|목소리도 종소리도 안 끊겼는데, 찍혀 나온 종이 줄만 뚝 건너뛰었네요.\n부엉이|사람이 멈춰 세운 게 아니야. 종이 위 글자만 슬쩍 갈아 끼웠어."
+c = "탐정@2|외부 동판 누름판에 작동 자국이 두 번 남았어. 첫 부고 때, 정정판 때.\n탐정@4|선을 빼고 윤전기를 돌리니 레오 씨 원고가 한 글자도 안 바뀌어.\n레오|…기계 선을 떼니 제 문장이 그대로 살아 나오네요."
+finish = "탐정@5|적어도 활자를 갈아 끼운 건 바깥 동판이에요. 정정판까지 두 번 다요.\n레오|…다행입니다.\n부엉이|…밤새 묶여 있던 종이들이 이제야 숨을 좀 쉬겠네.\n레오|못 내보낸 종이라도 덮어 두면 안 되죠. 한 장씩 다시 펴 놓겠습니다.\n탐정@9|실수가 아니라 두 번 다 막아 세운 거야. 바깥쪽이 급했던 거지."
+question = "정정 보도까지 막힌 까닭은 무엇인가?"
+claims = PackedStringArray("외부 동판이 부고와 정정판을 두 번 다 덮었다.", "부고 때만 실수로 바뀌었고 정정판은 배송만 밀렸다.", "인쇄소 윤전기 자체 고장으로 원문이 계속 빠졌다.")
+why = PackedStringArray("누름판에 첫 부고와 정정판 때 두 번 작동한 자국이 함께 남았다.", "바깥 구리 선을 빼고 돌리자 레오의 원문이 한 글자도 바뀌지 않았다.")
+asks = PackedStringArray("출고만 늦어졌단 설명을 깰 근거는?", "기계 결함을 가려낸 대조 실험은?")
+cards = PackedStringArray("누름판에 부고와 정정판 두 번 작동 자국이 남았다.", "바깥 선을 빼고 돌리자 레오 원고가 그대로 찍혔다.", "낭독 때 목소리와 종은 연속인데 종이만 건너뛰었다.", "밤새 쓴 정정지 묶음이 노끈에 묶여 못 나갔다.", "레오는 동료들이 훼방했을 리 없다고 말했다.")
+tips = PackedStringArray("동판 누름판에 작동 흔적이 몇 번 찍혀 있는지 확인한다.", "외부 연결을 분리한 뒤 윤전기를 다시 돌린 결과를 본다.")

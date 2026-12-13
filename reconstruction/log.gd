@@ -4,7 +4,7 @@ const PAGES := ["pause", "replace", "cups", "flower", "punch", "paper", "boots",
 const DISTRICTS := [1,2,3,3,4,4,5,5,6]
 enum { SOUND, TIME, LENS, VOICE, LAYER }
 const BRANCHES := [[SOUND,TIME],[LENS,SOUND],[TIME,VOICE],[SOUND,LAYER],
-        [LENS,TIME],[LAYER,VOICE],[VOICE,SOUND],[LENS,LAYER],[TIME,LAYER]]
+        [TIME,LENS],[LAYER,VOICE],[VOICE,SOUND],[LAYER,LENS],[LAYER,TIME]]
 const CHANNELS := ["소리","시간","시점","증언","배경"]
 # 1 / 2 두 갈래, 4 두 복원을 함께 사용, 8 가설과 반증 검증, 16 필름 감상 완료.
 const BOTH := 3

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://reconstruction/account.gd" id="script"]
+[ext_resource type="Texture2D" path="res://art/inquiry/film.tres" id="film"]
+[ext_resource type="Texture2D" path="res://art/inquiry/punch.tres" id="punch"]
+[ext_resource type="Texture2D" path="res://art/inquiry/bundle.tres" id="bundle"]
+
+[resource]
+script = ExtResource("script")
+exhibits = Array[Texture2D]([ExtResource("film"), ExtResource("punch"), ExtResource("bundle")])
+headline = "멈추지 않는 활자"
+place = "원본 보관실"
+deep = false
+street = "res://reconstruction/rooms/punch.tscn"
+film = "res://art/inquiry/portraits/punch.webp"
+focus_line = 0
+channels = PackedStringArray("미세 판독", "단면 확대")
+effects = PackedStringArray("찰나에 겹친 두 소리를 잘게 나누어 읽는다.", "비스듬히 빛을 대고 잘린 면 속까지 들여다본다.")
+stations = PackedStringArray("활자와 기송관", "인쇄 전의 펀치", "교정판 여백")
+findings = PackedStringArray("초고를 담은 기송관이 먼저 나갔다. 활자가 바뀐 건 그 뒤다.", "마름모 단면 안쪽까지 인쇄 잉크가 스며들었다.", "바뀌는 활자는 본문 세 자리다. 구멍이 뚫린 여백까지 닿지 않는다.")
+devices = PackedStringArray("pressure", "edge", "type")
+start = "레오|여긴 낡은 교정지만 쌓아 두는 보관실입니다. 바람이 좀 세죠.\n탐정@2|옥상으로 날려 보낸 초고, 모서리에 마름모 구멍이 둘 뚫렸네요.\n레오|제보자가 넘길 때부터 있었어요. 활자는 바뀌어도 그 구멍만 그대로였죠.\n부엉이|오른쪽 윗귀 살짝 잘린 그 모양… 하역장에서 본 거랑 닮았네."
+a = "탐정@2|기송관 쏘는 소리가 먼저 울렸고, 활자 갈아 끼우는 찰칵음이 그 뒤야.\n레오|네, 판면이 바뀌기 직전에 제가 허겁지겁 통에 밀어 넣었거든요."
+b = "탐정@2|구멍 테두리를 손끝으로 만져 보니 잉크가 잘린 종이 안쪽까지 배었어.\n부엉이|인쇄된 뒤에 뚫었으면 단면이 하얗겠지. 찍기 전에 먼저 뚫었네.\n탐정@3|초고도, 의뢰장도, 턱끈도… 처음부터 같은 펀치가 지나갔어."
+c = "탐정@4|아, 바뀌는 활자 세 칸이 전부 본문 가운데에 몰려 있네.\n레오|구멍은 그 세 자리 바깥, 맨 끝 여백에 찍혀서 손이 안 닿았군요.\n부엉이|글자가 뒤집혀도 구멍만큼은 멀쩡히 남는 자리였어."
+finish = "탐정@7|…잠깐만. 나 첫 골목 수첩에 ‘배달부 자작극’이라 적어 뒀잖아.\n부엉이|어, 첫 줄 지우려던 거 아니었어? 왜 그냥 덮어.\n탐정@7>3/750|…아직 일러. 왜 똑같은 구멍을 세 군데나 남겼는지 모르잖아.\n레오|그 제보자, 도망칠 사람치고는 손이 꽤 차분해 보였습니다.\n탐정@2|고마워요, 레오 씨. 첫날에 너무 성급하게 단정했네요."
+question = "초고의 마름모 구멍은 왜 남았나?"
+claims = PackedStringArray("찍기 전 뚫렸고 바뀐 세 자리 밖에 있어 남았다.", "부고 인쇄 뒤에 누군가 따로 구멍을 뚫어 표시했다.", "활자 교체 뒤에야 초고를 옥상으로 보냈다.")
+why = PackedStringArray("구멍 안쪽 단면까지 잉크가 배어 있어 인쇄 전에 뚫렸음이 드러났다.", "기송관 발송 소리가 활자 교체 찰칵음보다 먼저 울려 순서가 반대다.")
+asks = PackedStringArray("인쇄와 타공의 순서를 가릴 단서는?", "구멍이 그대로 남은 이유는?")
+cards = PackedStringArray("잘린 구멍 단면 안쪽까지 인쇄 잉크가 배어 있다.", "구멍이 바뀌는 세 칸 바깥 끝 여백에 찍혀 있다.", "기송관 발송음이 활자 교체 찰칵음보다 먼저 울렸다.", "오른쪽 윗귀 잘린 모양이 하역장 구멍과 같았다.", "초고가 보관실에 들어왔을 때부터 구멍이 있었다.")
+tips = PackedStringArray("구멍이 인쇄 전인지 뒤인지 잘린 종이 테두리의 잉크를 살핀다.", "바뀌는 세 활자 위치와 마름모 구멍이 찍힌 자리를 비교한다.")

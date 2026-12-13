@@ -1,0 +1,28 @@
+extends Resource
+## 이 단락의 목격담과 반증. 화면 좌표는 같은 이름의 현장 씬에 있다.
+@export var headline: String
+@export var place: String
+@export var deep := false
+@export_file("*.tscn") var street: String
+@export_file("*.webp") var film: String
+@export_range(0,4,1) var focus_line:=1
+@export_group("현장 복원")
+@export var channels: PackedStringArray
+@export var effects: PackedStringArray
+@export var stations: PackedStringArray
+@export var findings: PackedStringArray
+@export var exhibits: Array[Texture2D]
+@export var devices: PackedStringArray
+@export_group("증언")
+@export_multiline var start: String
+@export_multiline var a: String
+@export_multiline var b: String
+@export_multiline var c: String
+@export_multiline var finish: String
+@export_group("추론")
+@export var question: String
+@export var claims: PackedStringArray
+@export var why: PackedStringArray
+@export var asks: PackedStringArray
+@export var cards: PackedStringArray
+@export var tips: PackedStringArray

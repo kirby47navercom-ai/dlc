@@ -1,0 +1,32 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://reconstruction/account.gd" id="script"]
+[ext_resource type="Texture2D" path="res://art/inquiry/boots.tres" id="boots"]
+[ext_resource type="Texture2D" path="res://art/inquiry/record.tres" id="record"]
+[ext_resource type="Texture2D" path="res://art/inquiry/tea.tres" id="tea"]
+
+[resource]
+script = ExtResource("script")
+exhibits = Array[Texture2D]([ExtResource("boots"), ExtResource("record"), ExtResource("tea")])
+headline = "사라진 한 사람 몫"
+place = "거울 뒤 응접실"
+deep = false
+street = "res://reconstruction/rooms/cups.tscn"
+film = "res://art/inquiry/portraits/cups.webp"
+focus_line = 3
+channels = PackedStringArray("동선 대조", "말틈 짚기")
+effects = PackedStringArray("두 동선을 같은 시각에 놓고 겹친 순간을 찾는다.", "말과 몸짓이 따로 끊긴 곳에 핀을 남긴다.")
+stations = PackedStringArray("문턱 마룻장", "클라라의 안내판", "맞은편 거울")
+findings = PackedStringArray("폭이 다른 두 걸음이 문턱에서 한순간 겹쳤다. 찻상 쪽은 따로 비어 있었다.", "뒤편으로 손을 뻗은 채 클라라는 첫인사를 되풀이했다.", "거울에 비친 상을 제외해도 맞은편에서 제각기 움직인 두 흔적이 남았다.")
+devices = PackedStringArray("step", "break", "mirror")
+start = "클라라|손님, 아까 거울 각도를 다시 보여 주셨죠? 여기 들어오니 낯설어요.\n탐정@8|괜찮아요, 천천히 보세요. …어, 손등에 적어 둔 글씨가 번졌네요.\n클라라|잊을까 봐 의자 자리까지 적어 뒀어요. …제가 잔을 둘 들었나요?\n부엉이|번진 글씨에 의자 방향이 둘이야. 마주 놓인 자리였는데."
+a = "탐정@2|문턱 나무판에 울린 발소리가 겹쳐 있어. 보폭이 전혀 다른 둘이야.\n부엉이|한쪽은 묵직한 구두 소리, 다른 한쪽은 가볍게 끄는 신발 소리네.\n탐정@3|혼자 왔다 갔다 했다면 두 발소리가 저렇게 동시에 겹칠 수 없어."
+b = "탐정@2|클라라 씨, 방금 ‘벽 뒤로 안내해 드렸…’ 하시던 곳에서 멎으셨어요.\n클라라|저도 모르게 첫인사로 돌아가 버렸어요. 그 뒤엔 아무것도 안 떠올라요.\n부엉이|깜빡한 게 아니라, 딱 문 안쪽을 본 순간부터 기억이 잘린 거야."
+c = "탐정@4|거울에 남은 빛을 봐. 같은 시각에 그림자 둘이 서로 다른 쪽으로 갔어.\n부엉이|거울에 비친 손짓도 둘 다 같은 찰나에 움직였어.\n탐정@2|한 사람이 혼자 낼 수 있는 겹침이 아니야."
+finish = "탐정@5|클라라 씨 혼자가 아니었어요. 이 방엔 다른 두 사람이 같이 있었어요.\n클라라|…그렇군요. 누구였는지, 무슨 얘길 나눴는지는 아직도 안 떠올라요.\n탐정@8|억지로 애쓰지 마세요. 손등에 적어 두신 습관이 큰 도움이 됐어요.\n클라라|고마워요, 손님. 잉크가 번져도 다시 적으면 언젠간 남겠죠.\n부엉이|그렇게 조용히 기다려 주면 나도 좀 머쓱해지잖아."
+question = "거울 뒤 방엔 정말 혼자뿐이었나?"
+claims = PackedStringArray("두 손님이 한동안 자리를 함께했다.", "클라라가 혼자 두 번 드나들었다.", "두 손님이 시간을 달리해 다녀갔다.")
+why = PackedStringArray("문턱에 다른 보폭 둘이 동시에 겹치고 거울 그림자도 따로 움직였다.", "거울 속 허상을 걸러 낸 뒤에도 두 동작이 한 시각에 잡혔다.")
+asks = PackedStringArray("같은 사람이 다녀간 건 아닌가?", "두 사람의 체류 시간이 겹친 증거는?")
+cards = PackedStringArray("왼편에는 넓은 구두, 오른편에는 끌리는 얇은 굽이 찍혔다.", "반사상을 제외한 두 손이 같은 순간에 다른 동작을 했다.", "클라라는 벽 뒤 안내 대목에서 첫인사로 되돌아갔다.", "손등 번진 메모에 마주 둔 의자 둘이 적혀 있다.", "거울 각도를 맞춰야 뒤편 숨은 방 문이 드러났다.")
+tips = PackedStringArray("문턱 나무판에 울린 발소리가 한 사람의 걸음인지 듣는다.", "거울에 남은 빛에서 두 그림자가 같은 찰나 어디로 갔는지 본다.")

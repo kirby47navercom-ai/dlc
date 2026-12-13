@@ -47,5 +47,11 @@ func _process(delta: float) -> void:
 func near(actor: CharacterBody2D) -> bool:
     if not available or not actor.is_on_floor():
         return false
-    var d := to_local(actor.global_position).abs()
+    # Measured from the paper itself: standing on its far side must still reach it.
+    var d := (to_local(actor.global_position) - Vector2(_home.x, 0)).abs()
     return d.x < reach.x and d.y < reach.y
+
+
+## Canvas point above the paper, where the press prompt belongs.
+func anchor() -> Vector2:
+    return get_global_transform_with_canvas() * Vector2(_home.x, 0)

@@ -532,7 +532,7 @@ func _process(delta: float) -> void:
     var spot := _nearest()
     var clipping: Node2D = roofs.nearby(hero)
     if clipping:
-        hud.nearby("E   " + clipping.title, clipping.get_global_transform_with_canvas().origin + Vector2(0,-225))
+        hud.nearby("E   " + clipping.title, clipping.anchor() + Vector2(0,-225))
         growth.field_tick(delta)
         return
     var label := _prompt(spot) if spot else ""

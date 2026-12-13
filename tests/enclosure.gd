@@ -97,6 +97,11 @@ func play() -> void:
     state.unlock_old(["ACH_COUNTER1"])
     city._visuals()
     check(site.get_node("Echo").visible,"vermilion reflection")
+    # Standing on the far side of the paper still reaches it; the reach is not centred left of it.
+    city.hero.global_position=Vector2(site.get_node("Paper").global_position.x+60.0,site.global_position.y-2.0)
+    for i in 12:
+        await physics_frame
+    check(city.roofs.nearby(city.hero)==site,"far side of the paper reaches the record")
     await tap(KEY_N)
     sheet.page=sheet.FILES.page("hat")
     sheet._show_review(false)

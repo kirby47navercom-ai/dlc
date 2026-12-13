@@ -58,7 +58,35 @@ $gl = @('--position','-3000,-3000','--audio-driver','Dummy','--disable-vsync',
 $capture = '--capture-dir=' + $work.Replace('\','/')
 foreach ($item in $checks.rendered.GetEnumerator() | Sort-Object Key) {
     $scene = $item.Key
-    Invoke-GameCheck "render_$scene" ($gl + @("res://$scene.gd",'--',$capture)) $item.Value
+    $renderArgs = if ($scene -eq 'tests/reconstruction_play') { $gl -replace '^15000 @("res://$scene.gd",'--',$capture)) $item.Value
+}
+$images = $checks.captures
+foreach ($set in $images.GetEnumerator()) {
+    if (@(Get-ChildItem -LiteralPath $work -Filter ($set.Key + '.png')).Count -ne $set.Value) {
+        $failed.Add('captures ' + $set.Key)
+    }
+}
+
+$checker = Join-Path $HOME '.codex/skills/godot-shaders-vfx/scripts/shader_check.py'
+if (Test-Path -LiteralPath $checker) {
+    $oldGodot = $env:GODOT_EXE
+    $oldUtf8 = $env:PYTHONUTF8
+    try {
+        $env:GODOT_EXE = (Get-Command $Godot -CommandType Application).Source
+        $env:PYTHONUTF8 = '1'
+        & python $checker --project $project 2>&1 | Tee-Object -FilePath (Join-Path $work 'shaders.log')
+        if ($LASTEXITCODE -ne 0) { $failed.Add('shaders') }
+    } finally {
+        $env:GODOT_EXE = $oldGodot
+        $env:PYTHONUTF8 = $oldUtf8
+    }
+} else { Write-Warning '외부 셰이더 검사 도구를 찾지 못해 실제 렌더링 검사만 실행했다.' }
+
+if ($failed.Count) { throw "전체 검사 미완료  $($failed -join ', ')" }
+Write-Host "자동 검사 통과  $($tests.Count)종, 동작 추가 $($motion.Count * 2)회, 실제 렌더링 $($checks.rendered.Count)종"
+Write-Host '마지막으로 대사 제안과 캡처를 장면별로 대조한다.'
+,'35000' } else { $gl }
+    Invoke-GameCheck "render_$scene" ($renderArgs + @("res://$scene.gd",'--',$capture)) $item.Value
 }
 $images = $checks.captures
 foreach ($set in $images.GetEnumerator()) {

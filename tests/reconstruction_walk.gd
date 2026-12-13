@@ -1,0 +1,143 @@
+extends RefCounted
+## 이동·재연·근거·반대신문까지 실제 키 입력만 보낸다. 정답은 수사 파일에 쓰지 않는다.
+const Routes=preload("res://tests/reconstruction_inputs.gd")
+var keys
+var game
+var host
+var director
+var render:=false
+var slow:=false
+var progress:=0
+
+
+func _tap(code:Key=KEY_E) -> void:
+    await keys.key(code)
+    if slow:await host.frames(9)
+
+
+func _hold(code:Key,down:bool) -> void:
+    var event:=InputEventKey.new()
+    event.keycode=code
+    event.physical_keycode=code
+    event.pressed=down
+    Input.parse_input_event(event)
+    Input.flush_buffered_events()
+
+
+func _shot(tag:String,delay:=22) -> void:
+    if not render:return
+    await host.frames(delay)
+    await host.snap("interior_%02d_%s"%[director.episode,tag])
+
+
+func _speak() -> void:
+    for n in 24:
+        if game.mode!=game.Mode.TALK:return
+        if render and director.part==director.Part.FILM and director.still.visible and director.still._elapsed<.5:
+            await _shot("film",76)
+            keys.expect(director.still.get_node("Art").frame>=1,"cinematic animation")
+        if slow:await host.frames(76)
+        await _tap()
+    keys.expect(false,"too many statements")
+
+
+func _reach_target() -> void:
+    var goal:Node2D=director.goal()
+    var action:int=1 if director._ready_for_kit() else goal.action
+    var to:float=goal.position.x
+    var gap:float=to-game.hero.position.x
+    var k:=KEY_D if gap>0 else KEY_A
+    var side:=signf(gap)
+    var how_far:=92.0 if action==1 else 21.0
+    if absf(gap)>how_far:
+        _hold(k,true)
+        for f in 1250:
+            if not director.active or director.part!=director.Part.WALK or goal!=director.goal():break
+            if (to-game.hero.position.x)*side<=how_far:break
+            await host.physics_frame
+        _hold(k,false)
+    await host.frames(4)
+    if director.part==director.Part.WALK and goal==director.goal():
+        keys.expect(absf(to-game.hero.position.x)<164,"walk "+str(goal.name))
+        if action==1:
+            if render and director.slot==director.journal.path(director.episode):
+                await _shot("arrival",20)
+            if slow:await host.frames(30)
+            await _tap()
+        elif action==2:
+            _hold(KEY_S,true)
+            await host.frames(8)
+            _hold(KEY_S,false)
+        else:
+            await host.frames(4)
+    if director.part==director.Part.WALK:
+        keys.expect(goal!=director.goal(),"stage "+str(goal.name))
+        if director.step==2:await _shot("route")
+    progress+=1
+
+
+func _instrument() -> void:
+    var k:int=director.slot
+    var route:=Routes.route(director.episode,k)
+    for code:Key in route:
+        keys.expect(director.part==director.Part.INSTRUMENT,"device active "+str(k))
+        await _tap(code)
+    keys.expect(director.part==director.Part.READING,"measured "+str(k))
+
+
+func _match(ordinal:int) -> void:
+    var answer=director.debate
+    var count:=0
+    while answer.choices()[answer.cursor]!=ordinal and count<5:
+        await _tap(KEY_S)
+        count+=1
+    keys.expect(answer.choices()[answer.cursor]==ordinal,"found alternative")
+    await _tap()
+
+
+func _argue() -> void:
+    var test=director.debate
+    if test.cross:
+        await _match(2)
+        keys.expect(test.cross and not test.message.is_empty(),"reply plausibility")
+        await _match(0)
+        return
+    await _match(1)
+    await _match(0)
+    await _tap()
+    if test.picks[2]<0 and test.choices()[test.cursor]==0:
+        keys.expect(not test.message.is_empty(),"duplicate")
+    else:await _tap(KEY_X)
+    await _match(1)
+    await _tap()
+    keys.expect(test.question==0 and not test.message.is_empty(),"weak theory")
+    await _match(0)
+    await _match(0)
+    await _match(1)
+    keys.expect(test.question==3,"ready")
+    await _tap()
+
+
+func run(reader,with_render:=false,with_pauses:=false) -> void:
+    keys=reader
+    host=keys.host
+    game=keys.game
+    director=game.reconstruction
+    render=with_render
+    slow=with_pauses
+    var index:int=director.episode
+    for i in 37:
+        if not director.active:break
+        match director.part:
+            director.Part.READING,director.Part.FILM:
+                if i==0:await _shot("talk",25)
+                await _speak()
+            director.Part.INVEST:
+                if index%2:await _tap(KEY_D)
+                if slow:await host.frames(49)
+                await _tap()
+                await _shot("street",23)
+            director.Part.WALK:await _reach_target()
+            director.Part.INSTRUMENT:await _instrument()
+            director.Part.CLAIM:await _argue()
+    keys.expect(not director.active and game.state.research.negatives.closed(index),"file "+str(index))

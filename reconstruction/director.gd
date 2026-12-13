@@ -1,0 +1,450 @@
+extends Node2D
+## 수첩에서 원래 현장으로. 현재 거리와 노라의 실제 이동 노드를 보존하고 재연이 끝나면 돌려준다.
+const Logbook=preload("res://reconstruction/log.gd")
+const Kit=preload("res://reconstruction/devices/kit.gd")
+const Debate=preload("res://reconstruction/argument.gd")
+enum Part { WALK, INVEST, INSTRUMENT, CLAIM, READING, FILM }
+@export_range(.1,3,.05) var autosave_delay:=.42
+@export_range(.0,1,.01) var ring_time:=.32
+@onready var game=get_parent()
+@onready var bag=$Tools/Drawer
+@onready var still=$Field/Still
+@onready var way=$Field/Way
+var active:=false
+var part:=Part.WALK
+var episode:=-1
+var account:Resource
+var room
+var marks
+var journal
+var choice:=0
+var step:=0
+var slot:=-1
+var model
+var debate
+var _return:=Callable()
+var _where:={}
+var _former:={}
+var _delay:=0.0
+var _cut:=0
+
+
+func _ready() -> void:
+    bag.command.connect(key)
+    bag.picked.connect(_point)
+
+
+func begin(page:String,back:Callable) -> void:
+    if active:return
+    episode=Logbook.PAGES.find(page)
+    if episode<0:
+        back.call()
+        return
+    account=Kit.file(episode)
+    journal=game.state.research.negatives
+    _return=back
+    active=true
+    _delay=0
+    _install()
+    var saved:Dictionary=journal.recalled(episode)
+    var route:Array=saved.get("notes",[])
+    slot=journal.next_slot(episode)
+    step=clampi(int(route[0]),0,room.stages.get_child_count()) if route.size()>0 and slot==2 else 0
+    if slot==3 or journal.flags(episode)>=Logbook.TESTED:step=room.stages.get_child_count()
+    for i in mini(step,room.stages.get_child_count()):
+        var lever=room.stages.get_child(i).get_node_or_null("Mover")
+        if lever:lever.finish()
+    _project(true)
+    if journal.path(episode)<0:
+        choice=0
+        _read(account.start,_choose)
+    elif journal.flags(episode)==Logbook.DECIDED:
+        _closing()
+    elif slot==3:
+        _argue()
+    elif int(saved.get("page",-1))==slot and _ready_for_kit():
+        _open()
+    else:
+        _walk()
+
+
+func _install() -> void:
+    var hero=game.hero
+    var camera:Camera2D=hero.get_node("Follow")
+    _where={"point":hero.position,"facing":hero.facing,"owl":game.owl.position,"wind":hero.wind,
+        "velocity":hero.velocity,"emitting":hero.get_node("Gazette").emitting,"pause":game.street.process_mode,
+        "right":camera.limit_right,"left":camera.limit_left,"top":camera.limit_top,"bottom":camera.limit_bottom,
+        "offset":camera.offset,"zoom":camera.zoom}
+    _former.clear()
+    # 거리의 양쪽 경계는 무한 평면이다. 숨기는 동안 동시에 충돌을 멈춘다.
+    game.street.process_mode=Node.PROCESS_MODE_DISABLED
+    for node in [game.street,game.get_node("Echo"),game.get_node("Effects/Rays"),game.get_node("Cable"),
+            game.growth.get_node("Overlay"),game.growth.get_node("Rifts"),game.growth.get_node("Salvage"),
+            game.growth.get_node("Postbox"),game.growth.get_node("Pulse")]:
+        _former[node]=node.visible
+        node.hide()
+    game._mode(game.Mode.INQUIRY)
+    var scene:PackedScene=load(account.street)
+    room=scene.instantiate()
+    $Set.add_child(room)
+    marks=room.get_node("Marks")
+    camera.limit_left=0
+    camera.limit_right=roundi(room.stage_width)
+    camera.limit_top=0
+    camera.limit_bottom=900
+    camera.offset=Vector2.ZERO
+    camera.zoom=Vector2.ONE
+    var from:Vector2=room.get_node("Start").position
+    var saved:Dictionary=journal.recalled(episode)
+    from.x=clampf(float(saved.get("x",from.x)),140.0,room.stage_width-140.0)
+    hero.position=from
+    hero.wind=0
+    hero.get_node("Gazette").emitting=false
+    hero.velocity=Vector2.ZERO
+    hero.arrive()
+    hero.facing=-1.0 if room.get_node("Visitor").position.x<from.x else 1.0
+    game.owl.position=hero.position+Vector2(129,-182)
+    game.owl.reset_flight()
+    camera.reset_smoothing()
+    camera.force_update_scroll()
+    room.eye(clampf(camera.get_screen_center_position().x-800,0,room.stage_width-1600))
+    room.get_node("Dust").visible=game.state.has("GFX_02")
+    game.music.cue(&"travel")
+
+
+func _uninstall() -> void:
+    active=false
+    _delay=0
+    way.hide()
+    still.clear()
+    bag.dismiss(true)
+    game.hud.clear()
+    var hero=game.hero
+    var camera:Camera2D=hero.get_node("Follow")
+    $Set.remove_child(room)
+    room.queue_free()
+    room=null
+    marks=null
+    game.street.process_mode=_where.pause
+    for item in _former:
+        if is_instance_valid(item):item.visible=_former[item]
+    _former.clear()
+    camera.limit_left=_where.left
+    camera.limit_right=_where.right
+    camera.limit_top=_where.top
+    camera.limit_bottom=_where.bottom
+    camera.offset=_where.offset
+    camera.zoom=_where.zoom
+    hero.position=_where.point
+    hero.velocity=_where.velocity
+    hero.wind=_where.wind
+    hero.facing=_where.facing
+    hero.get_node("Gazette").emitting=_where.emitting
+    hero.arrive()
+    game.owl.position=_where.owl
+    game.owl.reset_flight()
+    camera.reset_smoothing()
+    camera.force_update_scroll()
+    game._mode(game.Mode.INQUIRY)
+    account=null
+    model=null
+    debate=null
+
+
+func _leave() -> void:
+    _remember(true)
+    _return=Callable()
+    _uninstall()
+    game._field(game.goal())
+
+
+func _remember(now:=false) -> void:
+    if not active:return
+    if slot>=0 and journal.available(episode,slot):
+        var prior:Dictionary=journal.recalled(episode)
+        if part==Part.INSTRUMENT and model:prior=model.snapshot()
+        if part==Part.CLAIM and debate:prior=debate.snapshot()
+        prior.x=clampi(roundi(game.hero.position.x),0,65535)
+        prior.notes=[step]
+        journal.remember(episode,slot,prior)
+    if now:
+        _delay=0.0
+        game.save_now()
+    else:
+        _delay=autosave_delay
+
+
+func _read(lines:String,after:Callable) -> void:
+    part=Part.READING
+    way.hide()
+    if bag.visible:bag.dismiss()
+    game._say(lines,after)
+
+
+func _choose() -> void:
+    part=Part.INVEST
+    game._mode(game.Mode.INQUIRY)
+    bag.invest(account,episode,journal,choice)
+    bag.appear()
+
+
+func _invest() -> void:
+    if not journal.choose(episode,choice):return
+    slot=choice
+    game.music.cue(&"restore")
+    bag.dismiss()
+    _walk()
+    _remember(true)
+
+
+func _walk() -> void:
+    part=Part.WALK
+    slot=journal.next_slot(episode)
+    game._mode(game.Mode.INQUIRY)
+    game.hero.can_move=true
+    _project()
+    marks.visible=true
+    _show_guide(0)
+    if slot<2 and not journal.recalled(episode).has("page"):
+        game.hud.hint("%s    ·    %s"%[Logbook.CHANNELS[Logbook.BRANCHES[episode][slot]],account.channels[slot]],2.2)
+    elif slot==2 and step==0:
+        game.hud.hint(marks.intent,2.4)
+
+
+func _project(fast:=false) -> void:
+    if journal.flags(episode)>=Logbook.BOTH and room.resident:
+        room.get_node("Visitor").position=room.get_node("WitnessPlace").position
+    if episode==7:
+        room.reveal(bool(journal.flags(episode)&1) or step>0,fast)
+    if episode==8:
+        room.get_node("Horizon").material.set_shader_parameter("raised",float(step)/room.stages.get_child_count())
+
+
+func _ready_for_kit() -> bool:
+    return slot!=2 or step>=room.stages.get_child_count()
+
+
+func goal() -> Node2D:
+    if slot==2 and not _ready_for_kit():
+        return room.stages.get_child(step)
+    return room.station.get_child(slot)
+
+
+func _show_guide(delta:float) -> void:
+    var target:=goal()
+    var tool:=_ready_for_kit()
+    var caption:String=account.stations[slot] if tool else target.caption
+    var anchor:=target.get_global_transform_with_canvas().origin
+    var close:=_near(target)
+    marks.refresh(target,slot,step,game.hero,delta)
+    if not tool and close and (target.action==0 or target.action==2 and (game.hero.crouched or not game.hero.mobility)):
+        _cross()
+        return
+    if close:
+        way.hide()
+        game.hud.nearby(("S   " if not tool and target.action==2 else "E   ")+caption,anchor+Vector2(0,-289))
+    else:
+        game.hud.prompt.hide()
+        if anchor.x<117 or anchor.x>1483:
+            way.point(anchor,caption)
+        else:
+            way.hide()
+
+
+func _near(node:Node2D) -> bool:
+    var margin:float=room.reach if _ready_for_kit() or node.action!=0 else room.pass_range
+    return absf(game.hero.position.x-node.position.x)<=margin and absf(game.hero.position.y-node.position.y)<155
+
+
+func _inspect() -> void:
+    var node:=goal()
+    if not _near(node):
+        var focus:=node.get_global_transform_with_canvas().origin
+        way.point(focus,account.stations[slot] if _ready_for_kit() else node.caption)
+        return
+    if _ready_for_kit():
+        node.wind()
+        _open()
+    elif node.action!=2 or game.hero.crouched or not game.hero.mobility:
+        _cross()
+
+
+func _cross() -> void:
+    var node:=goal()
+    var mover=node.get_node_or_null("Mover")
+    if mover:mover.wind()
+    marks.punch(node.position)
+    way.hide()
+    game.hud.prompt.hide()
+    step+=1
+    _project()
+    var sound:String=["roll","water","glass","phase","pressure","wire","wake","rain","press"][episode]
+    if episode==3 and step==room.stages.get_child_count():
+        game.music.cue(&"secret")
+    $Note.play_sample(sound)
+    _remember(true)
+
+
+func _open() -> void:
+    part=Part.INSTRUMENT
+    way.hide()
+    game._mode(game.Mode.INQUIRY)
+    model=Kit.instrument(episode,slot,journal.recalled(episode))
+    bag.measure(model)
+    bag.get_node("Counter").text=_ordinal()
+    bag.appear()
+    _remember()
+    game.music.cue(&"fit")
+
+func _ordinal() -> String:
+    if slot==2:return "교차 검증"
+    return "첫 기록" if journal.path(episode)==slot else "둘째 기록"
+
+
+func _measure(code:int) -> void:
+    var tested:bool=model.input(code)
+    if not model.changed:return
+    if not $Note.play_sample(model.sound):
+        game.music.cue(&"error" if model.fault else &"select")
+    if tested:
+        var previous:=slot
+        if not journal.step(episode,slot):return
+        model=null
+        slot=journal.next_slot(episode)
+        part=Part.READING
+        _remember(true)
+        marks.punch(room.station.get_child(previous).position)
+        game.music.cue(&"restore" if journal.flags(episode) in [1,2] else &"fit")
+        _project()
+        _read(account.get(["a","b","c"][previous]),_after_measure)
+        return
+    bag.measure(model,code in [KEY_E,KEY_ENTER,KEY_KP_ENTER,KEY_SPACE])
+    bag.get_node("Counter").text=_ordinal()
+    _remember()
+
+
+func _after_measure() -> void:
+    if slot==3:_argue()
+    else:_walk()
+
+
+func _argue() -> void:
+    part=Part.CLAIM
+    slot=3
+    game._mode(game.Mode.INQUIRY)
+    debate=Debate.new()
+    debate.open(account,episode,journal.recalled(episode))
+    bag.debate(debate)
+    bag.appear()
+
+
+func _answer(code:int) -> void:
+    match code:
+        KEY_LEFT,KEY_A,KEY_W,KEY_UP:debate.move(-1)
+        KEY_RIGHT,KEY_D,KEY_S,KEY_DOWN:debate.move(1)
+        KEY_X,KEY_BACKSPACE:debate.back()
+        KEY_ENTER,KEY_KP_ENTER,KEY_E,KEY_SPACE:
+            if debate.submit():
+                if debate.challenge():
+                    _remember(true)
+                    _read(account.challenge,_argue)
+                elif journal.step(episode,3):
+                    game.save_now()
+                    _closing()
+                return
+        _:return
+    game.music.cue(&"select" if debate.message.is_empty() else &"error")
+    bag.debate(debate)
+    _remember()
+
+
+func _closing() -> void:
+    if bag.visible:bag.dismiss()
+    part=Part.FILM
+    way.hide()
+    marks.hide()
+    var lines:String=account.finish
+    _cut=account.focus_line+1
+    if account.deep and not account.reply.is_empty():
+        lines=account.reply+"\n"+lines
+        _cut+=account.reply.count("\n")+1
+    game.music.cue(&"success")
+    game._say(lines,_file)
+    _portrait()
+
+
+func _portrait() -> void:
+    if not still.visible and game.hud._line_number>=_cut:
+        game.music.cue(&"reveal")
+        still.roll(account.film,game.state.motion_stage())
+
+
+func _file() -> void:
+    journal.file(episode)
+    game.save_now()
+    var callback:=_return
+    _return=Callable()
+    _uninstall()
+    if callback.is_valid():callback.call()
+    else:game._field(game.goal())
+
+
+func tick(delta:float) -> void:
+    if _delay>0:
+        _delay=maxf(_delay-delta,0.0)
+        if _delay==0:game.save_now()
+    var cam:Camera2D=game.hero.get_node("Follow")
+    var left:=clampf(cam.get_screen_center_position().x-800.0,0.0,room.stage_width-1600.0)
+    room.tick(game,delta,left)
+    game.owl.follow(delta,game.hero,game.owl_distance,Vector2(100,room.stage_width-100),
+            game.state.owl_moving(),game.hud.talk,false)
+    if part==Part.WALK:_show_guide(delta)
+    elif part==Part.FILM:_portrait()
+
+
+func _point(i:int) -> void:
+    match part:
+        Part.INVEST:
+            choice=i
+            bag.invest(account,episode,journal,choice)
+        Part.INSTRUMENT:
+            model.cursor=clampi(i,0,model.rows().size()-1)
+            bag.measure(model)
+            bag.get_node("Counter").text=_ordinal()
+        Part.CLAIM:
+            if debate.question==3 and not debate.cross:return
+            debate.move(i-debate.cursor)
+            bag.debate(debate)
+
+
+func key(code:int) -> void:
+    if not active or part in [Part.READING,Part.FILM]:return
+    if code==KEY_ESCAPE:
+        if part==Part.INSTRUMENT:
+            _remember(true)
+            model=null
+            bag.dismiss()
+            _walk()
+        else:
+            _leave()
+        return
+    var ok:=code in [KEY_E,KEY_ENTER,KEY_KP_ENTER]
+    match part:
+        Part.WALK:
+            if ok:_inspect()
+            if code==KEY_N:_leave()
+        Part.INVEST:
+            if code in [KEY_A,KEY_D,KEY_UP,KEY_DOWN,KEY_LEFT,KEY_RIGHT,KEY_W,KEY_S]:
+                _point(1-choice)
+                game.music.cue(&"select")
+            elif ok or code==KEY_SPACE:_invest()
+        Part.INSTRUMENT:_measure(code)
+        Part.CLAIM:_answer(code)
+
+
+func handle(event:InputEvent) -> void:
+    if event is InputEventKey and event.pressed and not event.echo:
+        key(event.physical_keycode if event.physical_keycode else event.keycode)
+    if event is InputEventMouseButton and event.pressed and part!=Part.WALK:
+        if event.button_index==MOUSE_BUTTON_WHEEL_UP:key(KEY_W)
+        if event.button_index==MOUSE_BUTTON_WHEEL_DOWN:key(KEY_S)

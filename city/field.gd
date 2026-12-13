@@ -1,6 +1,6 @@
 extends Node2D
 ## 구역은 각기 독립된 편집용 씬이다. 이동할 때 배우와 수첩만 유지한다.
-enum Mode {FIELD, TALK, ASK, REPAIR, MACHINE, BOOK, CREDITS, BUSY, WORKSHOP, PROOF}
+enum Mode {FIELD, TALK, ASK, REPAIR, MACHINE, BOOK, CREDITS, BUSY, WORKSHOP, PROOF, INQUIRY}
 @export var districts: Array[PackedScene]
 @export var wire_reach := 410.0
 @export_range(.5,10,.1,"suffix:s") var replay_seconds := 3.0
@@ -24,6 +24,7 @@ var film_paused := false
 @onready var music := $Soundscape
 @onready var owl := $Owl
 @onready var growth := $Growth
+@onready var reconstruction := $Reconstruction
 var state
 var initial_growth
 var thermal_remaining := 0.0
@@ -471,6 +472,9 @@ func _prompt(spot: Node2D) -> String:
 
 func _process(delta: float) -> void:
     if not street:
+        return
+    if reconstruction.active:
+        reconstruction.tick(delta)
         return
     clock += delta
     if _street_motion:

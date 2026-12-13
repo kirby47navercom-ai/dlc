@@ -120,7 +120,7 @@ func recommend() -> int:
         var rank := 1
         if not prerequisite(page):
             if can_open(page):
-                rank = 7 if data.work.has(page.id) else 6
+                rank = 7 if data.work.has(page.id) or data.negatives.entries.has(page.id) else 6
             elif page.rooftop==zone and not exists(page.id) and unmet(page).is_empty():
                 rank = 5
             elif exists(page.id):
@@ -165,6 +165,14 @@ func advice(page: Resource) -> String:
     if not exists(page.id):
         var action := route_tip(page)
         return "현장  ·  " + location(page) + ("\n"+action if action else "")
+    if zone>=0 and data.negatives.pending(page.id):
+        var logbook=data.negatives
+        var n:int=logbook.PAGES.find(page.id)
+        var item:Resource=load("res://reconstruction/files/"+page.id+".tres")
+        var k:int=logbook.next_slot(n)
+        var action:String="관측 기능을 고른다." if logbook.path(n)<0 else ("근거를 대조한다." if k==3 else "현장 기록을 확인한다.")
+        if k in [0,1,2]:action=item.stations[k]+"    ·    관측 이어가기"
+        return item.place+"\n"+action
     if data.work.has(page.id):
         return "%d단계부터 조사를 이어간다." % (int(data.work[page.id].step)+1)
     return "수첩에 원본을 대고 직접 검증한다."

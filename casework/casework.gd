@@ -219,6 +219,14 @@ func _entry() -> void:
         _return_field(registry.location(page)+"    ·    "+registry.route_tip(page))
         registry.focus(page)
         return
+    if registry.zone>=0 and data.negatives.pending(page.id):
+        _fold()
+        game.reconstruction.begin(page.id,_enter_lab)
+        return
+    _enter_lab()
+
+
+func _enter_lab() -> void:
     if data.work.has(page.id):
         _laboratory(true)
     else:
@@ -249,7 +257,7 @@ func _show_review(recent: bool) -> void:
 
 
 func _complete() -> void:
-    if not registry.can_open(page) or not data.prove(page.id):
+    if data.negatives.pending(page.id) or not registry.can_open(page) or not data.prove(page.id):
         _index()
         return
     if registry.tracking==page.id:

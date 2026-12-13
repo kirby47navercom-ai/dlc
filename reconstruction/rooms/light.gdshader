@@ -1,0 +1,31 @@
+shader_type canvas_item;
+render_mode unshaded;
+uniform vec4 grade : source_color = vec4(1.0);
+uniform vec4 lift : source_color = vec4(1.0, 0.75, 0.33, 1.0);
+uniform float glimmer : hint_range(0.0, 0.35) = 0.11;
+uniform float mist : hint_range(0.0, 0.1) = 0.01;
+uniform float edge : hint_range(0.0, 0.4) = 0.14;
+uniform float reflect_water : hint_range(0.0, 1.0) = 0.0;
+uniform float raised : hint_range(0.0, 1.0) = 0.0;
+varying vec4 shade_color;
+void vertex() {
+    shade_color = COLOR;
+}
+void fragment() {
+    vec2 q = UV;
+    float r = smoothstep(0.82, 1.0, q.y);
+    q.x += 0.00094 * r * reflect_water * sin(q.y * 174.0 + TIME * 1.7 + q.x * 3.0);
+    vec4 base = texture(TEXTURE,q);
+    float u = q.x + q.y * 0.165 + 0.011 * sin(TIME * 0.55);
+    float shaft = max(0.0,sin(u*34.0)*0.44 + cos(u*21.0)*0.37 + cos(u*69.0)*0.18);
+    float beam = shaft * shaft * (1.0 - q.y * 0.71);
+    vec2 d = (SCREEN_UV - 0.5)*2.0;
+    float shade = smoothstep(0.24, 1.72, dot(d,d));
+    float low = smoothstep(0.43,0.91,q.y);
+    vec3 tone = base.rgb * mix(grade.rgb,vec3(1.0),raised * .56);
+    float gray = dot(tone,vec3(.25,.58,.17));
+    tone = mix(tone,vec3(gray),low * 0.19);
+    tone *= 1.0 - edge*shade - low*0.14;
+    tone += lift.rgb * (beam * glimmer + mist + raised*.025);
+    COLOR = vec4(tone,base.a) * shade_color;
+}

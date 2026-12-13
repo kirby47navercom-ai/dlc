@@ -127,6 +127,9 @@ func travel(index: int, via_lift := false, on_foot := false, freight := false) -
 func _input(event: InputEvent) -> void:
     if mode == Mode.BUSY or event.is_echo():
         return
+    if reconstruction.active and mode!=Mode.TALK:
+        reconstruction.handle(event)
+        return
     if event is InputEventKey and event.pressed and _review_input(event.physical_keycode if event.physical_keycode else event.keycode):
         return
     if growth.handle(event) or not event.is_pressed():

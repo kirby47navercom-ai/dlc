@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://reconstruction/Reconstruction.tscn" id="reconstruct"]
+
 [ext_resource type="PackedScene" path="res://interface/keys/Command.tscn" id="command"]
 [ext_resource type="AudioStream" path="res://audio/steps.wav" id="step"]
 [ext_resource type="AudioStream" path="res://audio/jump.wav" id="jump"]
@@ -365,6 +367,8 @@ keys = "E/Esc"
 caption = "마을로 돌아가기"
 light = true
 point_size = 21
+
+[node name="Reconstruction" parent="." instance=ExtResource("reconstruct")]
 
 [node name="Growth" parent="." instance=ExtResource("Growth")]
 

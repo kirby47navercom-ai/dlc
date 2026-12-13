@@ -15,6 +15,7 @@
         'tests/traversal'
         'tests/upper_routes'
         'tests/case_test'
+        'tests/reconstruction_log'
         'tests/casework_models'
         'tests/casework_layout'
         'tests/revision'

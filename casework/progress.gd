@@ -15,6 +15,7 @@ var work := {}
 var boards := {}
 var sealed := 0
 var distance := 0.0
+var negatives := preload("res://reconstruction/log.gd").new()
 
 
 func proved(id: String) -> bool:
@@ -24,6 +25,9 @@ func proved(id: String) -> bool:
 func prove(id: String) -> bool:
     if proved(id) or chapter(id) < 0:
         return false
+    if negatives.entries.has(id) and negatives.pending(id):
+        return false
+    negatives.inherit({id:true})
     facts[id] = true
     work.erase(id)
     return true
@@ -63,11 +67,13 @@ func inherit_until(limit: int) -> void:
         for id in TOPICS[ch]:
             prove(id)
         close(ch)
+    negatives.inherit(facts)
 
 
 func snapshot() -> Dictionary:
     return {"facts":facts.keys(), "records":records.keys(), "work":work.duplicate(true),
-        "boards":boards.duplicate(true), "sealed":sealed, "distance":distance}
+        "boards":boards.duplicate(true), "sealed":sealed, "distance":distance,
+        "negatives":negatives.entries.duplicate(true)}
 
 
 func _whole(value: Variant, limit: int) -> bool:
@@ -121,6 +127,16 @@ func restore(data: Variant) -> bool:
             var step=board.correction
             if not _list_valid(step,4,3) or step.size()!=4 or step[1]>2 or step[2]>2 or step[3]>1:
                 return false
+    var snapshot_facts := {}
+    for id in data.facts:
+        snapshot_facts[id]=true
+    var updated := preload("res://reconstruction/log.gd").new()
+    if data.has("negatives"):
+        if not updated.restore(data.negatives,snapshot_facts):
+            return false
+    else:
+        updated.inherit(snapshot_facts)
+    negatives = updated
     facts.clear()
     records.clear()
     for id in data.facts:

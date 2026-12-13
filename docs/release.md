@@ -15,7 +15,7 @@ Godot 4.7.2와 해당 버전의 Windows 내보내기 템플릿, PowerShell 7.2 �
 - 두 검사에서 [화면 검사 순서](../tests/render_pass.ps1)를 공유한다. 검사용 창이 바뀌면 누르고 있던 방향키가 풀릴 수 있어 실제 렌더링과 배포본 첫 실행은 차례로 진행한다. 창을 쓰지 않는 검사는 독립적으로 실행한다.
 - [Windows 빌드](../tests/windows_release.ps1)는 임시 폴더에 내보낸 뒤 원본 프로젝트 밖에서 실행 파일에 포함된 자료로 같은 기본 테스트와 GL 검사를 돌린다. 테스트용 사용자 프로필을 따로 쓴다. 실행 파일 자체를 열어 첫 화면까지 실행하고 종료 로그를 확인한다.
 - ZIP에는 `dlc.exe`, `Godot-LICENSE.txt`, `Font-LICENSES.txt`가 들어간다. 압축 안의 각 파일과 복사한 ZIP의 SHA-256이 원본과 일치해야 로컬 `exports/`에 결과가 남는다. 배포 후보에는 [글꼴 다섯 종의 고지](../interface/type/README.md)를 유지한다. 개발 문서, 영상 원본, 테스트 코드는 게임에 넣지 않는다.
-- [도보 완주](../tests/campaign_continuity.gd)와 [전차 완주](../tests/campaign_tram.gd)는 첫 의뢰부터 마지막 수리까지 진행한다. 재시작할 때 크레딧이 중복되거나 결말이 사라지지 않는지 확인한다. [고층 이동](../tests/upper_routes.gd)은 15개의 기록을 수집한 다음 최신 저장본에서 같은 자료가 돌아오는지 점검한다.
+- [도보 완주](../tests/campaign_continuity.gd)와 [전차 완주](../tests/campaign_tram.gd)는 첫 의뢰부터 마지막 수리까지 진행한다. [중간 저장 완주](../tests/campaign_resume.gd)는 물증 입증 직후 다섯 번, 사건 보고 직후 다섯 번 이어서 진행한다. 구역 입구에서 다시 출발할 때 수사 기록과 투자, 우표와 경험치가 그대로인지 대조한다. 세 경로 모두 마지막 수리 직후와 결말을 본 뒤에 다시 시작해 크레딧이 한 번만 나오는지 확인한다. [고층 이동](../tests/upper_routes.gd)은 15개의 기록을 수집한 다음 최신 저장본에서 같은 자료가 돌아오는지 점검한다.
 - 로컬의 `exports/dlc-comfyui-motion.zip`과 `exports/dlc-aerial-motion.zip`은 필드 동작 원본이다. `exports/dlc-dialogue-and-cinematics.zip`은 대화·재연·해결·재회·마지막 필름의 편집용 묶음이다. 내부의 `README.txt`와 `files.csv`에서 시트 제작 방법과 파일별 SHA-256을 확인한다. 이 세 묶음은 설치 빌드에 넣지 않는다.
 - `exports/dlc-inquiry.mp4`는 중앙역의 대화와 심문, 필름 아홉 개, 해결 연출을 모은 영상이다. `exports/dlc-glasshouse.mp4`는 한 현장의 전체 입력을 담은 검사 영상이다. 두 영상에는 사건의 단서와 조작 해답이 노출된다.
 

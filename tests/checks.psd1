@@ -5,6 +5,7 @@
         'tests/portraits'
         'tests/campaign_continuity'
         'tests/campaign_tram'
+        'tests/campaign_resume'
         'tests/growth_routes'
         'tests/growth_loop'
         'tests/growth_economy'

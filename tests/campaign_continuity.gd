@@ -28,8 +28,9 @@ func key(code: Key, pressed: bool) -> void:
 func check(ok: bool, note: String) -> void:
     if ok:
         return
-    printerr("FAIL ", phase, " ", note, " hero=", actor.position, " stamps=", book.stamps,
-            " XP=", book.xp, " case=", book.stage, " scene=", game.mode)
+    var wallet = city.state if city else book.growth
+    printerr("FAIL ", phase, " ", note, " hero=", actor.position, " stamps=", wallet.stamps,
+            " XP=", wallet.xp, " case=", book.stage, " scene=", game.mode)
     if city:
         printerr("zone=", city.zone, " mode=", city.mode, " level=", city.record.level,
                 " nearest=", city._nearest(), " missing=", city.next_feature(), " flags=", city.record.flags)
@@ -39,10 +40,12 @@ func check(ok: bool, note: String) -> void:
 func purchase(id: String, sequence: Array = []) -> void:
     for code: Key in sequence:
         await tap(code)
-    var prior: int = book.stamps
+    # After Continue, the original alley and the restored city have separate save objects.
+    var wallet = city.state if city else book.growth
+    var prior: int = wallet.stamps
     await tap()
     await frames(44)
-    check(book.growth.has(id) and prior - book.stamps == book.growth.entry(id).cost, "workshop " + id)
+    check(wallet.has(id) and prior - wallet.stamps == wallet.entry(id).cost, "workshop " + id)
 
 
 func post_office() -> void:
@@ -369,6 +372,11 @@ func equipment() -> void:
     print("Proofs ",city.state.research.facts.size()," tools ",city.state.count_branch("")," stamps ",city.state.stamps," XP ",city.state.xp," mail ",city.state.runs.get("posted",0))
 
 
+func climb_sluice() -> void:
+    await pilot.leap_to(city.street.get_node("Paths/Lost2"),true)
+    await pilot.jump("Sluice",true,true)
+
+
 func districts() -> void:
     phase="station"
     if not rail:
@@ -499,8 +507,7 @@ func districts() -> void:
     await buy_list(["ANI_06","GFX_07","ECO_ARCHIVE"])
     await investigate.prove("ledger")
     await inspect("switch0")
-    await pilot.leap_to(city.street.get_node("Paths/Lost2"),true)
-    await pilot.jump("Sluice",true,true)
+    await climb_sluice()
     await collect_proof("boots")
     await investigate.prove("bridge")
     await pilot.jump("Slip",true,false,true)
@@ -590,6 +597,11 @@ func districts() -> void:
 
 
 func resume_city() -> void:
+    await reload_city()
+    check(city.record.level == 7 and city.state.has("SYS_OWL"), "final purchase persisted")
+
+
+func reload_city() -> void:
     city.music.stop_all()
     game.queue_free()
     city = null
@@ -603,8 +615,6 @@ func resume_city() -> void:
     actor = city.hero
     pilot.bind(self,city)
     investigate.use(self,city)
-    check(city.record.level == 7 and city.state.has("SYS_OWL"), "final purchase persisted")
-
 
 
 func play() -> void:

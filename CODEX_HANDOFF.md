@@ -52,7 +52,7 @@ Godot 4.7.2, 기본 뷰포트 1600×900, GL Compatibility. [첫 사건](scenes/m
 
 ## 검증
 
-전체 검사는 [PowerShell 절차](docs/release.md)를 따른다. [검사 목록](tests/checks.psd1)에 기본 70종과 30·144fps 재검사 24회, 실제 렌더링 27종과 캡처 447장의 기대 수량을 둔다. 개별 실행은 프로젝트 루트에서 Godot 실행 파일 경로를 아래 godot 자리에 쓴다. 창 닫기와 오디오 테스트는 실제 경과 시간으로 실행한다.
+전체 검사는 [PowerShell 절차](docs/release.md)를 따른다. [검사 목록](tests/checks.psd1)에 기본 71종과 30·144fps 재검사 24회, 실제 렌더링 27종과 캡처 447장의 기대 수량을 둔다. 개별 실행은 프로젝트 루트에서 Godot 실행 파일 경로를 아래 godot 자리에 쓴다. 창 닫기와 오디오 테스트는 실제 경과 시간으로 실행한다.
 
 ```sh
 godot --headless --import
@@ -89,6 +89,7 @@ godot --audio-driver Dummy --script res://tests/pixel_layer_test.gd
 godot --audio-driver Dummy --rendering-method gl_compatibility --script res://tests/field_outline.gd
 godot --headless --fixed-fps 60 --script res://tests/upper_routes.gd
 godot --headless --fixed-fps 60 --script res://tests/campaign_tram.gd
+godot --headless --fixed-fps 60 --script res://tests/campaign_resume.gd
 godot --headless --fixed-fps 60 --script res://tests/playthrough.gd
 godot --headless --fixed-fps 60 --script res://tests/city_play.gd
 godot --headless --fixed-fps 60 --script res://tests/city_platforms.gd
@@ -102,7 +103,7 @@ godot --headless --fixed-fps 60 --script res://tests/city_revisit.gd
 - `mirrored_motion`은 같은 월드 좌표에서 걷기와 달리기를 양방향으로 실행한다. 첫 출발과 정지 후 재출발, 짧은 회전, 이동 중 반전에서 원화 번호와 접지 횟수를 물리 틱마다 대조한다.
 - `turning`은 양방향 회전 3종, 짧은 입력, 첫 틱의 실제 이동량, 9가지 중단 조건을 확인한다. `footwork`는 양방향 보폭과 기동 기관 최대 강화, 접지 시점과 발소리, 벽에 막혔을 때의 정지, 점프 정점의 눈높이, 기능 박탈과 대시를 확인한다. `--fixed-fps`에 30, 60, 144를 각각 넣어 확인한다. `companion_motion`은 세 가지 갱신 간격의 부엉이 추종, 일곱 구역 인물의 방향과 자세, 광장 대화 및 재방문을 확인한다.
 - `cast_scale`은 탐정 266컷, 양쪽 방향의 고공 착지, 주민의 대기·발화, 부엉이, 광장과 잔상 크기를 잰다. `walkers`는 행인 4명의 96프레임과 접지를, `portraits`는 초상화와 심문 삽화를 확인한다.
-- `campaign_continuity`는 새 기록에서 출발해 좌표 이동과 진행도 주입 없이 키 입력으로 7화까지 진행한다. 확대경 선구매, 조기 판독 방지, 지도를 복원하고도 전차를 타지 않는 경로, 수리 직후 재접속, 크레딧 중복 방지와 재방문을 확인한다. `campaign_tram`은 전차를 타며 동일한 목표를 검증한다. `evidence_input`과 `upper_input`은 실제 조작을 전달한다. `checkpoint_guard`는 입력 검사 도중 저장할 수 없는 순간을 오류로 잡는다. 내장 팩을 확인할 때 이 보조 스크립트는 외부 검사 폴더에 복사한다.
+- `campaign_continuity`는 새 기록에서 출발해 좌표 이동과 진행도 주입 없이 키 입력으로 7화까지 진행한다. 확대경 선구매, 조기 판독 방지, 지도를 복원하고도 전차를 타지 않는 경로, 수리 직후 재접속, 크레딧 중복 방지와 재방문을 확인한다. `campaign_tram`은 전차를 타며 동일한 목표를 검증한다. `campaign_resume`은 진행 도중 열 번 이어서 플레이한다. 수로에서는 스위치로 도트 다리를 다시 켜고 수문 위로 올라간다. 재접속 뒤 구매 비용은 도시 저장의 우표 잔액을 기준으로 확인한다. `evidence_input`과 `upper_input`은 실제 조작을 전달한다. `checkpoint_guard`는 입력 검사 도중 저장할 수 없는 순간을 오류로 잡는다. 내장 팩을 확인할 때 이 보조 스크립트는 외부 검사 폴더에 복사한다.
 - `growth_economy`는 가격, 모든 레벨 경계, 보상과 명성을 검산한다. `growth_loop`는 첫 6장을 모두 쓰고 재접속한 뒤 긴급 균열까지 이용해 점프를 회복한다. 심문과 오답 보호를 지급한 별도 중앙역 상태에서 제보 취소 및 저장을 검사한다.
 - `growth_routes`는 각 균열로 이동해 수거 입력을 검사한다. 배달 세 노선과 오버클럭은 키로 직접 플레이하며 냉각과 등급 경계 시점은 시간을 진행해 확인한다.
 - `reconstruction_play`는 아홉 현장을 직접 이동한다. `-- --study=3 --readable`은 온실 채광 회랑 한 곳을 천천히 통과한다. `survey`는 결과표가 아직 열려 있을 때 관측을 막는지 확인한다. `film_archive`는 오토의 필름을 열기 전에 설계자 일지가 필요한지, 재열람으로 우표나 진행도가 변하지 않는지 확인한다.

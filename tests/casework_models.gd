@@ -201,6 +201,15 @@ func _initialize() -> void:
                 solve(lab)
             check(state.research.prove(page.id) and not state.research.prove(page.id),"commit once")
         link_case(file,c)
+    # 거리 단서 a·b는 이름이 가리키는 물증 쪽을 열어야 한다. 반대 글자의 질문에 단서 이름이 나오면 뒤바뀐 것이다.
+    var story: Node = load("res://city/story/Story.tscn").instantiate()
+    for c in FILES.files.size():
+        for page in FILES.files[c].pages:
+            for i in 2:
+                if page.source==["b","a"][i]:
+                    prefix = page.id
+                    check(not page.question.contains(story.get_child(c).clue_names[i]),"clue source swapped")
+    story.free()
     check(kinds.size()==9 and count==83 and seen.size()==42,"activity count")
     check(restorations.size()==42,"unique rules")
     check(tools.size()==32 and not tools.has("SYS_OWL"),"all tools except final repair")

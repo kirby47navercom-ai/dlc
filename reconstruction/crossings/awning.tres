@@ -1,0 +1,23 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://reconstruction/crossings/exposure.gd" id="data"]
+
+[resource]
+script = ExtResource("data")
+title = "첫 골목의 이음새"
+district = 0
+spot = "a"
+other = "b"
+witness = ""
+offsets = Vector2(-128, 126)
+markings = PackedStringArray("천장의 햇살", "턱끈과 의뢰장")
+senses = PackedInt32Array(4, 2)
+caption = PackedStringArray("첫날부터 접혀 있던 하늘을 편다.", "덧칠이 닿지 않은 여백을 확인한다.")
+controls = PackedStringArray("구름 세 폭을 움직여 위아래 잘린 선을 잇는다. 네모난 홈은 그대로 둔다.", "턱끈을 밀고 돌려 구멍 두 곳과 잘린 귀를 의뢰장에 포갠다.")
+assistance = PackedStringArray("한 폭을 밀면 바로 옆 천이 반대로 끌려온다. 왼쪽 끝부터 차례로 잇는다.", "붉은 선이 지나간 곳을 피한다. 두 마름모 중 한쪽은 위가 잘려 있다.")
+benefits = PackedStringArray("이음새 눈금선", "덧칠 반겹 고정")
+recalls = PackedStringArray("첫 골목 위 햇살 막에서도 온실과 같은 네모 끝 반쪽 홈을 찾았다.", "의뢰장과 턱끈의 마름모 구멍 둘만 붉은 덧칠을 비껴 온전히 남았다.")
+start = "탐정@2|온실 벽을 보고 오니 첫날 이 골목이 영 다르게 보여.\n부엉이|모자랑 턱끈, 붉은 송장까지 다 챙긴 자린데 뭐가 또 남았어?\n탐정@3|그땐 맑은 아침 아래 모자만 쳐다봤거든. 위쪽이랑 모서리가 걸려."
+route_a = "탐정@4|모자 위 햇살을 살짝 밀어 내니… 네모 끝 반쪽 홈이 그대로 파였어.\n부엉이|온실이랑 주조소에 있던 그 자국이잖아. 첫날부터 우리 머리 위였네."
+route_b = "탐정@4|의뢰장과 턱끈 마름모 구멍… 바로 옆까지 붉은 덧칠이 지나갔어.\n부엉이|근데 구멍 난 모서리만 멀쩡해. 덮으려던 자국을 딱 피해 갔잖아."
+finish = "탐정@7|첫날엔 맑은 날에 모자 하나 뜬 줄만 알았어. 우스운 괴담처럼.\n부엉이|우리가 헤매던 그 아침부터, 이 골목에도 같은 칼선이 그어져 있었네.\n탐정@3|누가 덮었는진 아직 몰라. …근데 첫날 적은 ‘자작극’이 자꾸 걸려.\n부엉이|도망친 사람이 남긴 흔적이랑, 덮으려는 쪽 흔적이 서로 부딪히네.\n탐정@9|이제야 첫 골목이 제대로 보여. 호외가 찍힌 쪽으로 가자."

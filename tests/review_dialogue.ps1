@@ -31,7 +31,7 @@ $rows = @($payload | ConvertFrom-Json)
 if (!$rows.Count -or !$payload) { throw "대사 목록이 비어 있다." }
 $payload | Set-Content -LiteralPath (Join-Path $job 'inventory.json') -Encoding utf8
 # Preserve the order of the lines in each exchange. Bound the Windows command length.
-$bundles = @(0,1,2,3,4,5,6,7,8 | ForEach-Object { ,([Collections.Generic.List[object]]::new()) })
+$bundles = @(0,1,2,3,4,5,6,7,8,9 | ForEach-Object { ,([Collections.Generic.List[object]]::new()) })
 foreach ($row in $rows) {
     $group = switch -Regex ($row.id) {
         '^(First|Story|Post|Station)\.' { 0; break }
@@ -42,6 +42,7 @@ foreach ($row in $rows) {
         '^(Case|Roof)[4-6]\.' { 6; break }
         '^Investigation[0-3]\.' { 7; break }
         '^Investigation[4-8]\.' { 8; break }
+        '^Crossing[0-4]\.' { 9; break }
         default { 3 }
     }
     $bundles[$group].Add($row)

@@ -3,7 +3,8 @@ extends Node2D
 const Logbook=preload("res://reconstruction/log.gd")
 const Kit=preload("res://reconstruction/devices/kit.gd")
 const Debate=preload("res://reconstruction/argument.gd")
-enum Part { WALK, INVEST, INSTRUMENT, CLAIM, READING, FILM }
+enum Part { WALK, INVEST, INSTRUMENT, CLAIM, READING, FILM, GLIMPSE }
+@export var projection:PackedScene
 @export_range(.1,3,.05) var autosave_delay:=.42
 @export_range(.0,1,.01) var ring_time:=.32
 @onready var game=get_parent()
@@ -69,7 +70,28 @@ func begin(page:String,back:Callable) -> void:
         _walk()
 
 
-func _install() -> void:
+func glimpse(chapter:int,back:Callable) -> void:
+    if active:return
+    var data=game.state.research
+    if not data.crossings.ready(chapter,data.negatives):return
+    active=true
+    part=Part.GLIMPSE
+    episode=-1
+    _delay=0.
+    _suspend()
+    room=projection.instantiate()
+    $Set.add_child(room)
+    room.project(self,chapter,back)
+
+
+func release_glimpse(after:Callable) -> void:
+    _uninstall()
+    if after.is_valid():after.call()
+    else:game._field(game.goal())
+
+
+func _suspend() -> void:
+    game.survey.cancel()
     var hero=game.hero
     var camera:Camera2D=hero.get_node("Follow")
     _where={"point":hero.position,"facing":hero.facing,"owl":game.owl.position,"wind":hero.wind,
@@ -81,10 +103,19 @@ func _install() -> void:
     game.street.process_mode=Node.PROCESS_MODE_DISABLED
     for node in [game.street,game.get_node("Echo"),game.get_node("Effects/Rays"),game.get_node("Cable"),
             game.growth.get_node("Overlay"),game.growth.get_node("Rifts"),game.growth.get_node("Salvage"),
-            game.growth.get_node("Postbox"),game.growth.get_node("Pulse")]:
+            game.growth.get_node("Postbox"),game.growth.get_node("Pulse"),
+            game.growth.get_node("Visuals/Crowd"),game.growth.get_node("Visuals/Weather"),
+            game.growth.get_node("Visuals/Lectern"),game.growth.get_node("Visuals/Cloudbank"),
+            game.growth.get_node("Visuals/Viaduct")]:
         _former[node]=node.visible
         node.hide()
     game._mode(game.Mode.INQUIRY)
+
+
+func _install() -> void:
+    _suspend()
+    var hero=game.hero
+    var camera:Camera2D=hero.get_node("Follow")
     var scene:PackedScene=load(account.street)
     room=scene.instantiate()
     $Set.add_child(room)
@@ -391,6 +422,9 @@ func _file() -> void:
 
 
 func tick(delta:float) -> void:
+    if part==Part.GLIMPSE:
+        room.tick(delta)
+        return
     if _delay>0:
         _delay=maxf(_delay-delta,0.0)
         if _delay==0:game.save_now()
@@ -420,7 +454,7 @@ func _point(i:int) -> void:
 
 
 func key(code:int) -> void:
-    if not active or part in [Part.READING,Part.FILM]:return
+    if not active or part in [Part.READING,Part.FILM,Part.GLIMPSE]:return
     if code==KEY_ESCAPE:
         if part==Part.INSTRUMENT:
             _remember(true)
@@ -445,6 +479,9 @@ func key(code:int) -> void:
 
 
 func handle(event:InputEvent) -> void:
+    if part==Part.GLIMPSE:
+        room.handle(event)
+        return
     if event is InputEventKey and event.pressed and not event.echo:
         key(event.physical_keycode if event.physical_keycode else event.keycode)
     if event is InputEventMouseButton and event.pressed and part!=Part.WALK:

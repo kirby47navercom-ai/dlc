@@ -282,6 +282,7 @@ func blocked_device(id: String) -> bool:
 func goal() -> String:
     var index := recommend()
     if index==6:
+        if data.crossings.needed(chapter()):return "N   거리 수사    ·    되찾은 감각으로 현장을 다시 본다."
         return "N   여섯 물증을 대조해 가설 확정"
     var page: Resource = FILES.files[chapter()].pages[index]
     if can_open(page):

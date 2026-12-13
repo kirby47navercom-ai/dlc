@@ -15,6 +15,7 @@ var work := {}
 var boards := {}
 var sealed := 0
 var distance := 0.0
+var crossings := preload("res://reconstruction/crossings/ledger.gd").new()
 var negatives := preload("res://reconstruction/log.gd").new()
 
 
@@ -52,7 +53,7 @@ func closed(ch: int) -> bool:
 
 
 func close(ch: int) -> bool:
-    if closed(ch) or count(ch) < TOPICS[ch].size():
+    if closed(ch) or crossings.needed(ch) or count(ch) < TOPICS[ch].size():
         return false
     sealed |= 1 << ch
     boards.erase(str(ch))
@@ -66,6 +67,7 @@ func inherit_until(limit: int) -> void:
             continue
         for id in TOPICS[ch]:
             prove(id)
+        crossings.inherit(ch)
         close(ch)
     negatives.inherit(facts)
 
@@ -73,7 +75,7 @@ func inherit_until(limit: int) -> void:
 func snapshot() -> Dictionary:
     return {"facts":facts.keys(), "records":records.keys(), "work":work.duplicate(true),
         "boards":boards.duplicate(true), "sealed":sealed, "distance":distance,
-        "negatives":negatives.entries.duplicate(true)}
+        "negatives":negatives.entries.duplicate(true), "crossings":crossings.pages.duplicate(true)}
 
 
 func _whole(value: Variant, limit: int) -> bool:
@@ -136,6 +138,13 @@ func restore(data: Variant) -> bool:
             return false
     else:
         updated.inherit(snapshot_facts)
+    var inspected:=preload("res://reconstruction/crossings/ledger.gd").new()
+    if data.has("crossings"):
+        if not inspected.restore(data.crossings,int(data.sealed),updated):return false
+    else:
+        for ch in TOPICS.size():
+            if int(data.sealed)&(1<<ch):inspected.inherit(ch)
+    crossings=inspected
     negatives = updated
     facts.clear()
     records.clear()

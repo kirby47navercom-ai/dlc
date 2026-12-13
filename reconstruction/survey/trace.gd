@@ -41,6 +41,7 @@ func _draw() -> void:
         B.LENS:_sight()
         B.VOICE:_words()
         B.LAYER:_seam()
+    if view.side in [B.LAYER,B.LENS] and view.achieved(4,0):_optics()
 
 
 func _ink(from:Vector2,to:Vector2,color:Color,width:=3.0) -> void:
@@ -94,12 +95,23 @@ func _hear() -> void:
         elif d<best and (str(item.name) not in ["NPC","a","b","diary"]):
             wall=item
             best=d
-    if tier>=3 and wall:
+    for i in view.wave_archive.size():
+        var ref:Dictionary=view.wave_archive[i]
+        var point:Vector2=get_viewport().canvas_transform*ref.world
+        var stamp:=point.clamp(Vector2(113,167),Vector2(1487,731))
+        var span:float=50.+ref.value*6.
+        draw_set_transform(stamp,0.,Vector2(1.,.27))
+        draw_arc(Vector2.ZERO,span,0.,TAU,54,DARK,10.,true)
+        draw_arc(Vector2.ZERO,span,0.,TAU,54,Color("96e4ef"),5.,true)
+        draw_set_transform(Vector2.ZERO)
+        var label:="긴 울림" if ref.value>4 else ("빈 울림" if ref.value==0 else "짧은 울림")
+        _text(stamp+Vector2(0,-79-37*i),("%d   "%(i+1))+label,BODY,19)
+    if tier>=3 and wall and not view.quiet:
         var end:=wall.get_global_transform_with_canvas().origin
         var edge:=end.clamp(Vector2(54,170),Vector2(1546,762))
         _direction(edge+edge.direction_to(Vector2(800,450))*72,edge,ink)
         _text(edge+Vector2.UP*34,wall.caption,BODY,20)
-    if tier>=4:
+    if tier>=4 and not view.quiet:
         for x in [32,1568]:
             for i in 43:
                 var phase:=fposmod(t*1.35-i/42.,1.0)
@@ -147,6 +159,14 @@ func _time() -> void:
         var y:=13 if i%5==0 else 6
         var p:=center+Vector2(i*14,0)
         _ink(p-Vector2(0,y),p+Vector2(0,y),ink,2)
+    if view.pin>=0.:
+        var pinned:=center+Vector2(400*(view.pin-.5),0)
+        draw_line(pinned-Vector2(0,12),pinned+Vector2(0,32),Color("ffc874"),4,true)
+        draw_circle(pinned+Vector2(0,37),7,Color("ffc874"))
+        if not frames.is_empty():
+            var frame_:Dictionary=frames[roundi(view.pin*(frames.size()-1))]
+            var marker:Vector2=xf*frame_.pos
+            draw_dashed_line(marker,pinned+Vector2(0,38),Color("ffc874"),2.,12.)
     var tick:=center+Vector2(400*(fposmod(t*.43,1.0)-.5),0)
     _ink(tick-Vector2(0,21),tick+Vector2(0,21),BONE,5)
     _text(center+Vector2(0,-26),words,BODY,21)
@@ -210,6 +230,10 @@ func _seam() -> void:
             start+Vector2(-33,129),start+Vector2(0,129),start+Vector2(0,303)])
     draw_polyline(shape,Color(DARK,.7),7,true)
     draw_polyline(shape,ink,2.8,true)
+    if view.achieved(3,0):
+        for i in 31:
+            var p:=start+Vector2(16,i*10)
+            _ink(p,p+Vector2(16 if i%5==0 else 6,0),ink,1.4)
     if tier>=2:
         var k:float=101 if view.focused else 31
         for i in 4:
@@ -220,3 +244,14 @@ func _seam() -> void:
             var from:=at+Vector2(-218+j*28,-348)
             var to:=at+Vector2(-30+j*22,15)
             draw_line(from,to,Color(ink,.12+.045*sin(t+j)),7.,true)
+
+
+func _optics() -> void:
+    if not view.anchor:return
+    var spot:Vector2=view.anchor.get_global_transform_with_canvas().origin
+    var lens:=at+Vector2(136.+19.*sin(t*1.13),-54.)
+    if lens.distance_to(spot)>675.:return
+    draw_dashed_line(lens,spot,DARK,4.,10.)
+    draw_dashed_line(lens,spot,BONE,2.,10.)
+    draw_circle(lens,7,ink,false,2.4,true)
+    draw_circle(spot,9,ink,false,2.4,true)

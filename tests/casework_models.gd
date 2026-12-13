@@ -153,6 +153,9 @@ func link_case(book: Resource, chapter: int) -> void:
     edit.second=edit.right.find(book.evidence)
     edit.compare()
     check(edit.stage==edit.Stage.PAIRED and edit.supported(),"new explanation")
+    if state.research.crossings.needed(chapter):
+        check(not state.research.close(chapter),"cross-reading required before sealing")
+        state.research.crossings.file(chapter,chapter%2)
     check(state.research.close(chapter) and not state.research.close(chapter),"seal once")
     print("Proved ",book.title," · ",b.versions)
 

@@ -168,11 +168,20 @@ func _index() -> void:
     spread.contents(ch,choice)
 
 
+func _glimpse() -> void:
+    if registry.zone<0 or not data.crossings.ready(ch,data.negatives):return
+    var review:bool=not data.crossings.needed(ch)
+    _fold()
+    game.reconstruction.glimpse(ch,_index if review else _entry)
+
+
 func _entry() -> void:
     if choice==6:
         if data.count(ch)<6:
             choice = registry.recommend()
             spread.contents(ch,choice,true)
+        elif not data.closed(ch) and data.crossings.needed(ch):
+            _glimpse()
         else:
             board = Board.new()
             board.configure(FILES.files[ch],data.boards.get(str(ch),{}))
@@ -459,6 +468,8 @@ func key(input: int) -> void:
                 _navigate(ch+dx,choice+dy)
             elif code==KEY_E:
                 _entry()
+            elif code==KEY_L and choice==6 and data.count(ch)==6:
+                _glimpse()
             elif code==KEY_V:
                 _testimony()
         View.LAB:

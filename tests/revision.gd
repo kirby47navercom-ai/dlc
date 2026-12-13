@@ -33,6 +33,7 @@ func assemble(chapter: int) -> void:
     var title=sheet.FILES.files[chapter]
     for page in title.pages:
         data.prove(page.id)
+    data.crossings.inherit(chapter)
     data.sealed&=~(1<<chapter)
     var solved=sheet.Board.new()
     solved.configure(title)

@@ -206,6 +206,8 @@ func decide(id: String) -> void:
 func seal(ch: int,try_wrong := false) -> void:
     await focus(ch,6)
     await key()
+    if ch>0 and game.reconstruction.active:
+        await preload("res://tests/crossing_walk.gd").new().run(self,ch%2)
     expect(pages.view==pages.View.BOARD,"board")
     var b=pages.board
     expect(b.linked()==0,"no pins inherited from the prior district")

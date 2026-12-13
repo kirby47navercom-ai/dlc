@@ -111,6 +111,7 @@ func play() -> void:
         if part.id!="SYS_OWL":game.state.unlock_old([part.id])
     game.state.research.inherit_until(7)
     game.mark("npc")
+    game.mark("a")
     game.apply_growth()
     game.growth.refresh()
     await approach("NPC")
@@ -130,6 +131,28 @@ func play() -> void:
         if watch.side==B.LAYER:check(game.street.get_node("Decor").modulate.a<.5,"draw through")
         if watch.side==B.TIME:check(watch.frames.size()>=20,"walking record")
         await tap()
+        match watch.side:
+            B.SOUND:
+                await tap()
+                await tap()
+                await tap(KEY_F)
+                check(watch.quiet and watch.wave_archive.size()==2,"two resonances and mute")
+            B.TIME:
+                await tap(KEY_F)
+                await tap(KEY_R)
+                check(watch.pin>=0. and watch.suspended,"pin and double exposure")
+            B.LENS:
+                await tap(KEY_F)
+                check(watch.latch.is_finite(),"retain camera direction")
+            B.LAYER:
+                check(watch.transparency==1,"half exposure")
+                await tap(KEY_F)
+                var before:float=game.hero.position.x
+                hold(KEY_D,true)
+                await frames(11)
+                hold(KEY_D,false)
+                check(watch.roaming and game.hero.position.x>before+10.,"see and walk")
+        check(watch.bar.size.x<1580,"keycap width")
         await see(["sound","time","lens","speech","layer"][watch.side])
         pictures_by_side[watch.side]=true
         await tap(KEY_TAB)
@@ -140,7 +163,10 @@ func play() -> void:
     await approach("NPC")
     await frames(36)
     await tap(KEY_L)
-    check(watch.caption.visible,"known statement")
+    check(watch.caption.visible and watch.caption.get_node("Original").visible,"known statement with original")
+    await tap(KEY_F)
+    check(not watch.caption.get_node("Original").visible,"hide original")
+    await tap(KEY_F)
     await see("witness")
     await tap(KEY_TAB)
     await tap(KEY_TAB)

@@ -3,6 +3,7 @@ extends Node
 
 @export_range(0.05, 3.0, 0.05) var transition_seconds := 0.85
 @export_range(-30, 0, 0.5) var life_under_score_db := -5.0
+@export_range(-28,0,.5) var listen_under_db:=-14.0
 @export var districts := PackedStringArray([
     "Post", "Terminal", "Foundry", "Glasshouse", "Press", "Archive", "Sunloom", "Sunrise"
 ])
@@ -38,6 +39,14 @@ func visit(index: int, full: bool = true) -> void:
             elif full:
                 level = _base[track]
         _crossfade(track, level)
+
+
+func listen(isolate:bool) -> void:
+    if _index<0:return
+    # 관측 중에만 현 구역의 생활 소리를 낮춘다. 설정과 전역 버스에는 손대지 않는다.
+    var room:AudioStreamPlayer=$Life.get_node(districts[_index])
+    var level:float=_base[room]*db_to_linear(life_under_score_db if _full else 0.)
+    _crossfade(room,level*db_to_linear(listen_under_db if isolate else 0.))
 
 
 func _crossfade(track: AudioStreamPlayer, level: float) -> void:

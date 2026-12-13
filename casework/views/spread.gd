@@ -183,7 +183,24 @@ func contents(ch: int, selected: int, move := false) -> void:
                 hint = registry.route_tip(page)
                 verb = "추적 해제" if registry.tracking==page.id else "현장 추적"
             status = _names(page)
-    if ch>0 and registry.data.proved("tape"):
+    if selected==6 and n==6 and registry.zone>=0 and ch in registry.data.crossings.CHAPTERS:
+        var lens=registry.data.crossings
+        var account:Resource=load("res://reconstruction/crossings/%s.tres"%lens.SLUGS[lens.CHAPTERS.find(ch)])
+        var path:int=lens.route(ch)
+        if path<0:
+            photo.texture=preload("res://art/inquiry/lens.tres")
+            $Index/String.text="거리 수사"
+            $Index/Subhead.text="거리 수사    ·    "+account.title
+            $Index/Question.text=account.caption[0]+"\n"+account.caption[1]
+            note="되찾은 감각을 거리에서 쓴다. 두 곳 가운데 한 곳을 확인하면 가설을 검증할 수 있다."
+            status=account.markings[0]+"    /    "+account.markings[1]
+            verb="거리로"
+        else:
+            if path<2:
+                status=account.recalls[path]
+                hint=account.benefits[path]+" 복원"
+            extra="    L  재수사"
+    elif ch>0 and registry.data.proved("tape"):
         extra = "    V  증언"
     $Index/Note.text = note
     $Index/Steps.text = Paragraph.balance($Index/Steps,status)

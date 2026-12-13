@@ -1,0 +1,410 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://art/slices/cap.tres" id="cap"]
+[ext_resource type="Script" path="res://reconstruction/crossings/play.gd" id="game"]
+[ext_resource type="Script" path="res://reconstruction/crossings/reader.gd" id="reader"]
+[ext_resource type="Shader" path="res://reconstruction/crossings/slit.gdshader" id="filter"]
+[ext_resource type="Script" path="res://reconstruction/resonance.gd" id="bell"]
+[ext_resource type="PackedScene" path="res://interface/keys/Command.tscn" id="key"]
+[ext_resource type="StyleBox" path="res://interface/press/paper.tres" id="paper"]
+[ext_resource type="StyleBox" path="res://interface/press/slip.tres" id="slip"]
+[ext_resource type="Font" path="res://interface/press/tag.tres" id="tag"]
+[ext_resource type="Font" path="res://interface/press/title.tres" id="heading"]
+[ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
+[ext_resource type="Font" path="res://interface/press/memo.tres" id="memo"]
+[ext_resource type="Texture2D" path="res://art/inquiry/cabinet.webp" id="cab"]
+[ext_resource type="Texture2D" path="res://art/inquiry/rooms/backstage.webp" id="slot"]
+[ext_resource type="Texture2D" path="res://art/inquiry/rooms/parlour.webp" id="negative"]
+[ext_resource type="Texture2D" path="res://art/skyline.png" id="before"]
+[ext_resource type="Texture2D" path="res://city/book/tape.svg" id="tape"]
+[ext_resource type="Resource" path="res://reconstruction/crossings/watches.tres" id="watches"]
+[ext_resource type="Resource" path="res://reconstruction/crossings/sparks.tres" id="sparks"]
+[ext_resource type="Resource" path="res://reconstruction/crossings/awning.tres" id="awning"]
+[ext_resource type="Resource" path="res://reconstruction/crossings/byline.tres" id="byline"]
+[ext_resource type="Resource" path="res://reconstruction/crossings/rain.tres" id="rain"]
+[ext_resource type="Texture2D" path="res://art/inquiry/margins/watch.tres" id="twatch"]
+[ext_resource type="Texture2D" path="res://art/inquiry/margins/clock.tres" id="tclock"]
+[ext_resource type="Texture2D" path="res://art/inquiry/margins/wheel.tres" id="twheel"]
+[ext_resource type="Texture2D" path="res://art/inquiry/margins/bell.tres" id="tbell"]
+[ext_resource type="Texture2D" path="res://art/inquiry/margins/child.tres" id="tchild"]
+[ext_resource type="Texture2D" path="res://art/inquiry/margins/glove.tres" id="tglove"]
+[ext_resource type="Texture2D" path="res://art/inquiry/margins/lead.tres" id="tlead"]
+[ext_resource type="Texture2D" path="res://art/inquiry/margins/forms.tres" id="tforms"]
+[ext_resource type="Texture2D" path="res://art/inquiry/margins/strap.tres" id="tstrap"]
+[ext_resource type="Texture2D" path="res://art/inquiry/margins/sheet.tres" id="tsheet"]
+[ext_resource type="Texture2D" path="res://art/inquiry/margins/roller.tres" id="troller"]
+[ext_resource type="Texture2D" path="res://art/inquiry/margins/type.tres" id="ttype"]
+[ext_resource type="Texture2D" path="res://art/inquiry/margins/bird.tres" id="tbird"]
+[ext_resource type="Texture2D" path="res://art/inquiry/margins/sign.tres" id="tsign"]
+[ext_resource type="Texture2D" path="res://art/inquiry/margins/letters.tres" id="tletters"]
+
+[sub_resource type="ShaderMaterial" id="Mat"]
+shader = ExtResource("filter")
+shader_parameter/dawn = ExtResource("before")
+
+[sub_resource type="AtlasTexture" id="Grid"]
+atlas = ExtResource("cab")
+region = Rect2(0,38,1041,865)
+filter_clip = true
+
+[node name="Projection" type="Node2D"]
+script = ExtResource("game")
+accounts = Array[Resource]([ExtResource("watches"),ExtResource("sparks"),ExtResource("awning"),ExtResource("byline"),ExtResource("rain")])
+
+[node name="Street" type="Node2D" parent="."]
+
+[node name="Bell" type="AudioStreamPlayer" parent="."]
+volume_db = -5.0
+script = ExtResource("bell")
+
+[node name="Evidence" type="CanvasLayer" parent="."]
+layer = 3
+
+[node name="Light" type="ColorRect" parent="Evidence"]
+offset_left = 0
+offset_top = 0
+offset_right = 1600
+offset_bottom = 900
+mouse_filter = 2
+material = SubResource("Mat")
+
+[node name="Catch" type="CanvasLayer" parent="."]
+layer = 5
+visible = false
+
+[node name="Guide" type="Panel" parent="Catch"]
+offset_left = 414
+offset_top = 34
+offset_right = 1186
+offset_bottom = 119
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("slip")
+
+[node name="Label" type="Label" parent="Catch/Guide"]
+offset_left = 25
+offset_top = 9
+offset_right = 363
+offset_bottom = 76
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("heading")
+theme_override_font_sizes/font_size = 29
+theme_override_colors/font_color = Color(1,0.929,0.79,1)
+text = "두 시계의 빈틈"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Walk" instance=ExtResource("key") parent="Catch/Guide"]
+offset_left = 365
+offset_top = 18
+offset_right = 585
+offset_bottom = 64
+keys = "A/D"
+caption = "현장 선택"
+light = true
+clickable = false
+point_size = 20
+
+[node name="Cancel" instance=ExtResource("key") parent="Catch/Guide"]
+offset_left = 365
+offset_top = 18
+offset_right = 585
+offset_bottom = 64
+keys = "L"
+caption = "관측"
+light = true
+clickable = false
+point_size = 20
+
+[node name="Back" instance=ExtResource("key") parent="Catch/Guide"]
+offset_left = 585
+offset_top = 18
+offset_right = 739
+offset_bottom = 64
+keys = "Esc"
+caption = "복귀"
+light = true
+clickable = false
+point_size = 20
+
+[node name="Left" type="Panel" parent="Catch"]
+offset_left = 258
+offset_top = 412
+offset_right = 580
+offset_bottom = 508
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("paper")
+
+[node name="Name" type="Label" parent="Catch/Left"]
+offset_left = 8
+offset_top = 5
+offset_right = 314
+offset_bottom = 49
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("heading")
+theme_override_font_sizes/font_size = 27
+theme_override_colors/font_color = Color(0.09,0.21,0.24,1)
+text = "전광판의 시각"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Skill" type="Label" parent="Catch/Left"]
+offset_left = 8
+offset_top = 46
+offset_right = 314
+offset_bottom = 84
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.60,0.194,0.084,1)
+text = "시간    ·    시각 고정핀"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Tip" type="Polygon2D" parent="Catch/Left"]
+position = Vector2(161,106)
+color = Color(1,0.856,0.58,1)
+polygon = PackedVector2Array(-16,0,0,9,16,0,0,27)
+
+[node name="Button" instance=ExtResource("key") parent="Catch/Left"]
+offset_left = 74
+offset_top = -60
+offset_right = 244
+offset_bottom = -14
+keys = "L"
+caption = "관측"
+light = true
+clickable = true
+point_size = 20
+
+[node name="Right" type="Panel" parent="Catch"]
+offset_left = 1020
+offset_top = 412
+offset_right = 1342
+offset_bottom = 508
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("paper")
+
+[node name="Name" type="Label" parent="Catch/Right"]
+offset_left = 8
+offset_top = 5
+offset_right = 314
+offset_bottom = 49
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("heading")
+theme_override_font_sizes/font_size = 27
+theme_override_colors/font_color = Color(0.09,0.21,0.24,1)
+text = "분기기 쇠울림"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Skill" type="Label" parent="Catch/Right"]
+offset_left = 8
+offset_top = 46
+offset_right = 314
+offset_bottom = 84
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.60,0.194,0.084,1)
+text = "소리    ·    이중 파문 잔상"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Tip" type="Polygon2D" parent="Catch/Right"]
+position = Vector2(161,106)
+color = Color(1,0.856,0.58,1)
+polygon = PackedVector2Array(-16,0,0,9,16,0,0,27)
+
+[node name="Button" instance=ExtResource("key") parent="Catch/Right"]
+offset_left = 74
+offset_top = -60
+offset_right = 244
+offset_bottom = -14
+keys = "L"
+caption = "관측"
+light = true
+clickable = true
+point_size = 20
+
+[node name="Stage" type="CanvasLayer" parent="."]
+layer = 19
+
+[node name="Case" type="Control" parent="Stage"]
+offset_left = 0
+offset_top = 0
+offset_right = 1600
+offset_bottom = 900
+mouse_filter = 2
+
+[node name="Title" type="Panel" parent="Stage/Case"]
+offset_left = 283
+offset_top = 18
+offset_right = 1317
+offset_bottom = 135
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("paper")
+
+[node name="Heading" type="Label" parent="Stage/Case/Title"]
+offset_left = 28
+offset_top = 11
+offset_right = 328
+offset_bottom = 57
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("heading")
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(0.09,0.21,0.24,1)
+text = "두 시계의 빈틈"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Path" type="Label" parent="Stage/Case/Title"]
+offset_left = 322
+offset_top = 14
+offset_right = 618
+offset_bottom = 55
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.60,0.194,0.084,1)
+text = "시간   ·    전광판의 시각"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Measure" type="Label" parent="Stage/Case/Title"]
+offset_left = 604
+offset_top = 8
+offset_right = 1005
+offset_bottom = 63
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.09,0.21,0.24,1)
+text = "마지막 제동과 첫 출발"
+horizontal_alignment = 2
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Hint" type="Label" parent="Stage/Case/Title"]
+offset_left = 22
+offset_top = 55
+offset_right = 1012
+offset_bottom = 107
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.09,0.21,0.24,1)
+text = "건너뛴 두 시각을 잇는다."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Plate" type="TextureRect" parent="Stage/Case"]
+offset_left = 332
+offset_top = 140
+offset_right = 1268
+offset_bottom = 504
+mouse_filter = 2
+texture = SubResource("Grid")
+expand_mode = 1
+
+[node name="Reader" type="Control" parent="Stage/Case/Plate"]
+offset_left = 18
+offset_top = 6
+offset_right = 918
+offset_bottom = 356
+mouse_filter = 2
+script = ExtResource("reader")
+exhibits = Array[Texture2D]([ExtResource("twatch"),ExtResource("tclock"),ExtResource("twheel"),ExtResource("tbell"),ExtResource("tchild"),ExtResource("tglove"),ExtResource("tlead"),ExtResource("tforms"),ExtResource("cap"),ExtResource("tstrap"),ExtResource("tsheet"),ExtResource("troller"),ExtResource("ttype"),ExtResource("tbird"),ExtResource("tsign"),ExtResource("tletters")])
+sky = ExtResource("slot")
+negative = ExtResource("negative")
+
+[node name="Tape" type="TextureRect" parent="Stage/Case/Title"]
+offset_left = -38
+offset_top = 8
+offset_right = 106
+offset_bottom = 44
+mouse_filter = 2
+rotation = -0.39
+texture = ExtResource("tape")
+expand_mode = 1
+
+[node name="Actions" type="Panel" parent="Stage/Case"]
+offset_left = 189
+offset_top = 809
+offset_right = 1411
+offset_bottom = 878
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("slip")
+
+[node name="Line" type="HBoxContainer" parent="Stage/Case/Actions"]
+offset_left = 12
+offset_top = 10
+offset_right = 1210
+offset_bottom = 57
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 24
+
+[node name="X" instance=ExtResource("key") parent="Stage/Case/Actions/Line"]
+layout_mode = 2
+keys = "A/D"
+caption = "시각"
+light = true
+clickable = true
+point_size = 20
+
+[node name="Y" instance=ExtResource("key") parent="Stage/Case/Actions/Line"]
+layout_mode = 2
+keys = "W/S"
+caption = "높이"
+light = true
+clickable = true
+point_size = 20
+
+[node name="Turn" instance=ExtResource("key") parent="Stage/Case/Actions/Line"]
+layout_mode = 2
+keys = "F"
+caption = "회전"
+light = true
+clickable = true
+point_size = 20
+
+[node name="Pin" instance=ExtResource("key") parent="Stage/Case/Actions/Line"]
+layout_mode = 2
+keys = "E"
+caption = "박자 고정"
+light = true
+clickable = true
+point_size = 20
+
+[node name="Undo" instance=ExtResource("key") parent="Stage/Case/Actions/Line"]
+layout_mode = 2
+keys = "X"
+caption = "되돌리기"
+light = true
+clickable = true
+point_size = 20
+
+[node name="Reset" instance=ExtResource("key") parent="Stage/Case/Actions/Line"]
+layout_mode = 2
+keys = "R"
+caption = "초기화"
+light = true
+clickable = true
+point_size = 20
+
+[node name="Help" instance=ExtResource("key") parent="Stage/Case/Actions/Line"]
+layout_mode = 2
+keys = "H"
+caption = "도움"
+light = true
+clickable = true
+point_size = 20
+
+[node name="Return" instance=ExtResource("key") parent="Stage/Case/Actions/Line"]
+layout_mode = 2
+keys = "Esc"
+caption = "현장"
+light = true
+clickable = true
+point_size = 20

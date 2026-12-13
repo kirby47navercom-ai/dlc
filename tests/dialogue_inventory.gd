@@ -114,6 +114,13 @@ func _initialize() -> void:
         _resource(prefix.trim_suffix("."),account)
         for field in ["question","claims","why","asks","cards","tips","findings","options","remarks","voices","original","edited"]:
             _read(prefix+field,account.get(field),"현장 추론")
+    var crossings:=preload("res://reconstruction/crossings/ledger.gd").SLUGS
+    for i in crossings.size():
+        var scene:Resource=load("res://reconstruction/crossings/%s.tres"%crossings[i])
+        var prefix:="Crossing%d"%i
+        _resource(prefix,scene)
+        for field in ["recalls","controls","assistance","caption"]:
+            _read(prefix+"."+field,scene.get(field),"거리 수사")
     for i in LETTERS.files.size():
         _resource("Letter" + str(i+1),LETTERS.files[i])
     _resource("Print",PRESS)
@@ -132,7 +139,7 @@ func _initialize() -> void:
         _add(prefix+"hint","힌트",parts[5])
         _add(prefix+"reason","추리",parts[6])
     for name in ["Aside.crate.0","Aside.drop.0","Aside.garden.0","Aside.wire.0","Aside.rail.0",
-            "Investigation0.start.0","Investigation8.finish.0","Case0.hat.opening.0","Case6.close.0","Letter3.margin.0","Roof1.time.0"]:
+            "Crossing0.start.0","Crossing4.finish.0","Investigation0.start.0","Investigation8.finish.0","Case0.hat.opening.0","Case6.close.0","Letter3.margin.0","Roof1.time.0"]:
         if not ids.has(name):
             _error("Missing dialogue group "+name)
     if records.is_empty() or actors.get("탐정",0) <= actors.get("부엉이",0):

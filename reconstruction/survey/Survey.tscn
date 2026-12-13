@@ -176,6 +176,19 @@ horizontal_alignment = 0
 vertical_alignment = 1
 autowrap_mode = 3
 
+[node name="Original" type="Label" parent="Pane/Words"]
+offset_left = 29
+offset_top = 157
+offset_right = 711
+offset_bottom = 221
+theme_override_fonts/font = ExtResource("body")
+theme_override_colors/font_color = Color(0.46,0.19,0.06,1)
+theme_override_font_sizes/font_size = 20
+vertical_alignment = 1
+autowrap_mode = 3
+mouse_filter = 2
+visible = false
+
 [node name="Bar" type="Panel" parent="Pane"]
 offset_left = 338
 offset_top = 810
@@ -217,6 +230,22 @@ layout_mode = 2
 keys = "E"
 caption = "다시 듣기"
 light = true
+
+[node name="Use" instance=ExtResource("key") parent="Pane/Bar/Line"]
+visible = false
+layout_mode = 2
+keys = "F"
+caption = "시각 고정"
+light = true
+point_size = 20
+
+[node name="Pause" instance=ExtResource("key") parent="Pane/Bar/Line"]
+visible = false
+layout_mode = 2
+keys = "R"
+caption = "시차 정지"
+light = true
+point_size = 20
 
 [node name="Exit" instance=ExtResource("key") parent="Pane/Bar/Line"]
 layout_mode = 2

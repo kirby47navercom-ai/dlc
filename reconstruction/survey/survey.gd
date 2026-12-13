@@ -43,7 +43,15 @@ var _space_id:=0
 var _point:Vector2
 var _back:=false
 var _preferred:=-1
-var _last_pose:=0
+var pin:=-1.
+var wave_archive:Array[Dictionary]=[]
+var latch:=Vector2.INF
+var quiet:=false
+var roaming:=false
+var suspended:=false
+var transparency:=0
+var _art_phase:=0.
+var _citation:=false
 var _line:=0
 var _target:Node2D
 var _move:Tween
@@ -87,6 +95,12 @@ func handle(event:InputEvent) -> bool:
                 match k:
                     KEY_TAB:cycle(-1 if event.shift_pressed else 1)
                     KEY_ESCAPE,KEY_L:stop()
+                    KEY_F:apply_perk()
+                    KEY_R:
+                        if can_freeze():
+                            suspended=not suspended
+                            _actions()
+                            $Note.play_sample("mute")
                     KEY_ENTER,KEY_E,KEY_SPACE,KEY_KP_ENTER:listen()
         return true
     if not event is InputEventKey or not event.pressed or event.echo:return false
@@ -193,12 +207,15 @@ func _close() -> void:
     active=false
     veil.hide()
     _held=false
+    if quiet:game.music.listen(false)
+    quiet=false
+    roaming=false
     _clear()
     if _move:_move.kill()
     _target=null
     anchor=null
     game.hero.can_move=_walking()
-    if not _back:game.growth.dossier.registry.point_out()
+    if not _back and game.street and game.mode==game.Mode.FIELD:game.growth.dossier.registry.point_out()
 
 
 func _pick(which:int) -> void:
@@ -207,7 +224,13 @@ func _pick(which:int) -> void:
     rank=ranks[side]
     clock=0.0
     focused=false
-    _last_pose=maxi(0,frames.size()-1)
+    roaming=false
+    game.hero.can_move=false
+    if side==Book.LENS and latch.is_finite() and achieved(2,0):pan=latch
+    _citation=achieved(6,1)
+    _art_phase=0.
+    transparency=0
+    suspended=false
     _target=null
     caption.hide()
     $Pane/Glass.material.set_shader_parameter("hue",trace.inks[side])
@@ -236,14 +259,76 @@ func _pick(which:int) -> void:
     _move.tween_property(card,"position",_point,.22)
     _move.tween_property(card,"modulate:a",1.0,.16)
     bar.get_node("Line/Next").visible=opened.size()>1
-    bar.get_node("Line/Pan").visible=ranks[Book.LENS]>0
-    bar.get_node("Line/Height").visible=ranks[Book.LENS]>0
     _actions()
     _track()
 
 
+func achieved(ch:int,path:int) -> bool:
+    var ledger=game.state.research.crossings
+    return ledger.route(ch)==ledger.OLD or ledger.won(ch,path)
+
+
+func can_freeze() -> bool:
+    return side in [Book.TIME,Book.LAYER] and achieved(4,1)
+
+
+func _perk_title() -> String:
+    match side:
+        Book.SOUND:
+            if achieved(2,1):return "잡음 복귀" if quiet else "잡음 낮추기"
+        Book.TIME:
+            if achieved(1,0):return "핀 풀기" if pin>=0 else "시각 고정"
+        Book.LENS:
+            if achieved(2,0):return "걸쇠 풀기" if latch.is_finite() else "시점 고정"
+        Book.VOICE:
+            if achieved(6,1) and heard():return "원문 접기" if _citation else "원문 병기"
+        Book.LAYER:
+            if not _back and achieved(6,0):return "시점 이동" if roaming else "보며 걷기"
+    return ""
+
+
+func apply_perk() -> void:
+    if _perk_title().is_empty():return
+    match side:
+        Book.SOUND:
+            quiet=not quiet
+            game.music.listen(quiet)
+            if quiet:_veil(game.get_node("Effects/Rays"),.06)
+            else:_replace_light()
+        Book.TIME:pin=-1.0 if pin>=0 else fposmod(clock*.43,1.0)
+        Book.LENS:latch=Vector2.INF if latch.is_finite() else pan
+        Book.VOICE:
+            _citation=not _citation
+            _track()
+        Book.LAYER:
+            if not game.hero.is_on_floor():return
+            roaming=not roaming
+            pan=Vector2.ZERO
+            _target=null
+            game.hero.can_move=roaming
+    $Note.play_sample("glass")
+    _actions()
+
+
+func _replace_light() -> void:
+    var rays=game.get_node("Effects/Rays")
+    if _changed.has(rays):
+        rays.modulate.a=_changed[rays]
+        _changed.erase(rays)
+
+
 func _actions() -> void:
+    var name_:=_perk_title()
+    bar.get_node("Line/Use").visible=not name_.is_empty()
+    bar.get_node("Line/Use").caption=name_
+    bar.get_node("Line/Pause").visible=can_freeze()
+    bar.get_node("Line/Pause").caption="시차 재생" if suspended else "시차 정지"
+    bar.get_node("Line/Pan").visible=ranks[Book.LENS]>0
+    bar.get_node("Line/Pan").caption="걷기" if roaming else "시점"
+    bar.get_node("Line/Height").visible=ranks[Book.LENS]>0 and not roaming
     var do_it=["다시 듣기","재생" if focused else "멈추기","다음 발판","다음 증언","겹쳐 보기" if not focused else "한 겹 걷기"]
+    if achieved(3,1):do_it[Book.LAYER]=["반겹 고정","걷어 내기","겹쳐 보기"][transparency]
+    if achieved(1,1):do_it[Book.SOUND]="파문 기록"
     bar.get_node("Line/Sample").assign("E",do_it[side])
     bar.get_node("Line/Sample").visible=side!=Book.LENS or not _back
     var width:float=bar.get_node("Line").get_combined_minimum_size().x+52.0
@@ -262,6 +347,9 @@ func listen() -> void:
         Book.SOUND:
             clock=0.0
             $Note.play_sample("weight"+str(load_index(anchor)))
+            if achieved(1,1) and anchor:
+                wave_archive.append({"world":anchor.global_position,"value":load_index(anchor)})
+                if wave_archive.size()>2:wave_archive.pop_front()
         Book.TIME:
             focused=not focused
             _actions()
@@ -277,7 +365,10 @@ func listen() -> void:
             _track()
             $Note.play_sample("phase")
         Book.LAYER:
-            focused=not focused
+            if achieved(3,1):
+                transparency=posmod(transparency+1,3)
+                focused=transparency==2
+            else:focused=not focused
             _actions()
             $Note.play_sample("glass")
 
@@ -361,7 +452,16 @@ func _track() -> void:
             var united:bool=rank>=3 and game.state.research.proved(PROOFS[game.zone])
             caption.get_node("Evidence").visible=united
             if united:caption.get_node("Evidence").text=FILES.page(PROOFS[game.zone]).finding
-            caption.size.y=164 if united else 116
+            var quoted:bool=united and _citation and game.has("a")
+            var original:Label=caption.get_node("Original")
+            original.visible=quoted
+            if quoted:
+                var note:String=game.chapter.clues[0].get_slice("\n",0).get_slice("|",1)
+                if game.zone==4 and game.state.research.proved("paper"):
+                    var report:Resource=preload("res://reconstruction/files/paper.tres")
+                    note="    ·    ".join([report.original[0],report.original[2],report.original[4]])
+                original.text="원문    "+note
+            caption.size.y=225 if quoted else (164 if united else 116)
 
 
 func _record(dt:float) -> void:
@@ -385,6 +485,9 @@ func tick(dt:float) -> void:
     if source.get_instance_id()!=_space_id:
         _space_id=source.get_instance_id()
         frames.clear()
+        pin=-1.
+        wave_archive.clear()
+        latch=Vector2.INF
         _since=0.0
         _line=0
     if not active:
@@ -395,7 +498,9 @@ func tick(dt:float) -> void:
         cancel()
         return
     var axis:=Input.get_vector("left","right","up","crouch")
-    if not focused or side!=Book.TIME:clock+=dt
+    if roaming:axis=Vector2.ZERO
+    if not suspended and (not focused or side!=Book.TIME):clock+=dt
+    if not suspended:_art_phase+=dt
     var shift:Vector2=distances[ranks[Book.LENS]]
     if not axis.is_zero_approx():
         pan+=axis*slide_speed*dt
@@ -418,7 +523,10 @@ func tick(dt:float) -> void:
     if $Pane/Proof.visible:
         var mask:ShaderMaterial=$Pane/Proof.material
         mask.set_shader_parameter("at",spot)
-        mask.set_shader_parameter("weight",smoothstep(0.0,.26,clock)*(.85 if focused else .5))
+        var blend:float=.85 if focused else (.5 if transparency==1 else .36)
+        mask.set_shader_parameter("weight",smoothstep(0.0,.26,elapsed)*blend)
+        mask.set_shader_parameter("phase",_art_phase)
+        mask.set_shader_parameter("through",roaming)
         mask.set_shader_parameter("sun",rank>=4)
     trace.queue_redraw()
 

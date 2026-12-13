@@ -99,7 +99,57 @@ func get_bonus(id: String, key := KEY_E) -> void:
         await wait_frames(46)
     await tap(key)
     expect(game.has(id), "%d:%s" % [game.zone,id])
+    var reply := ""
+    if id == "diary":
+        reply = game.chapter.diary_known
+    elif id == "heat":
+        reply = game.chapter.journal_known
+    elif id == "delivery":
+        reply = game.story.delivery_signal
+    elif id == "chest" and game.zone == 0:
+        reply = game.chapter.bonus_returned
+    if reply:
+        expect(reply in game.hud._lines, "late reply in the actual conversation "+id)
     await clear_lines()
+
+
+func check_discovery_order() -> void:
+    var logbook := Record.new()
+    var story = game.story
+    var post: Node = story.get_child(0)
+    var foundry: Node = story.get_child(2)
+    var garden: Node = story.get_child(3)
+    for first in [1,2]:
+        logbook.flags.clear()
+        var second: int = 3-first
+        expect(story.collectible(logbook,first,"echo")==story.get_child(first).echo,"only one digit")
+        logbook.flags["%d:echo" % first]=true
+        var pair: String=story.collectible(logbook,second,"echo")
+        var other: Node=story.get_child(second)
+        expect(pair.get_slice("\n",0)==other.echo.get_slice("\n",0),"preserve observation")
+        expect(pair.get_slice("\n",1)==other.echo_pair and "2" in pair and "8" in pair,"both digits, either order")
+    logbook.flags.clear()
+    expect(story.collectible(logbook,0,"delivery")==story.delivery,"no early obituary")
+    expect(story.collectible(logbook,0,"diary")==post.diary,"unknown sender")
+    expect(story.collectible(logbook,2,"heat")==foundry.journal,"route not yet proved")
+    logbook.flags["2:diary"]=true
+    expect(post.diary_known in story.collectible(logbook,0,"diary"),"foundry diary before post")
+    logbook.flags.clear()
+    var evidence=logbook.growth.research
+    evidence.prove("cart")
+    evidence.prove("punch")
+    expect(foundry.journal_known in story.collectible(logbook,2,"heat"),"known destination")
+    expect(story.delivery_signal in story.collectible(logbook,0,"delivery"),"revised hypothesis before printing")
+    expect(story.collectible(logbook,2,"diary")==foundry.diary,"diary still a lead")
+    evidence.prove("diary")
+    expect(post.diary_known in story.collectible(logbook,0,"diary"),"sender proved without optional pages")
+    var reread: String=story.collectible(logbook,2,"diary")
+    expect(foundry.diary_known in reread and reread.get_slice("\n",2)==foundry.diary.get_slice("\n",2),"Nora still answers Otto")
+    expect(story.collectible(logbook,3,"diary")==garden.diary,"before the choice")
+    logbook.flags["5:won"]=true
+    expect(garden.diary_known in story.collectible(logbook,3,"diary"),"after the choice")
+    expect(story.collectible(logbook,0,"chest")==post.bonus,"before delivery")
+    logbook.free()
 
 
 func ride_lift(destination: int) -> void:
@@ -122,6 +172,7 @@ func run() -> void:
     book.close()
     await spawn()
     expect(game.zone == 1 and game.record.level == 1, "first station")
+    check_discovery_order()
     await tap(KEY_M)
     expect(game.mode == game.Mode.FIELD, "map locked")
     await unload()
@@ -162,6 +213,7 @@ func run() -> void:
             await clear_lines()
         if i in [1,2]:
             await tap(KEY_R)
+            expect((game.chapter.echo_pair in game.hud._lines)==(i==2), "second echo returns to safe")
             await clear_lines()
             expect(game.has("echo"), "safe combination")
             await get_bonus("heat")

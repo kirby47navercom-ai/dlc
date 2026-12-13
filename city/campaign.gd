@@ -228,7 +228,7 @@ func _input(event: InputEvent) -> void:
                 thermal = false
                 _replay()
                 if zone in [1, 2] and not has("echo"):
-                    _rare("echo", chapter.echo)
+                    _rare("echo")
             elif key == KEY_T and state.research.proved("bridge"):
                 pixel = not pixel
                 _visuals(hero)
@@ -240,7 +240,7 @@ func _input(event: InputEvent) -> void:
             elif key == KEY_X and state.has("SYS_REVERT"):
                 var spot := _nearest()
                 if spot and spot.name == &"chest":
-                    _rare("chest", chapter.bonus)
+                    _rare("chest")
                 else:
                     hud.hint("검열 상자 앞에서 X   봉인 해제")
             elif key == KEY_ESCAPE:
@@ -403,18 +403,16 @@ func _interact() -> void:
             _reward(id, chapter.clues[int(id == "b")])
         "Desk":
             _bench()
-        "heat":
-            _rare(id, chapter.journal)
-        "diary":
-            _rare(id, chapter.diary)
+        "heat", "diary":
+            _rare(id)
         "delivery":
             if record.has("1:asked"):
-                _rare(id, story.delivery)
+                _rare(id)
             else:
                 hud.hint("선행 조사    ·    중앙역 역장 심문")
         "safe":
             if record.has("1:echo") and record.has("2:echo"):
-                _rare(id, story.safe)
+                _rare(id)
             else:
                 hud.hint("금고 번호    ·    중앙역과 주조소에서 R로 잔상 재생")
         "chest":
@@ -450,10 +448,11 @@ func _reward(id: String, lines: String) -> void:
         hud.hint(state.bonus_notice(before[0],before[1],before[2]),2.7)
 
 
-func _rare(id: String, lines: String) -> void:
+func _rare(id: String) -> void:
     var before := [state.stamps,state.xp,state.rank()]
     if not mark(id):
         return
+    var lines: String = story.collectible(record, zone, id)
     record.save_game()
     apply_growth()
     growth.refresh()

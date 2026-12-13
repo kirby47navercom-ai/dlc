@@ -28,3 +28,14 @@ extends Node
 @export_multiline var diary: String
 @export_multiline var echo: String
 @export_multiline var journal: String
+
+@export_group("뒤늦게 찾은 수집품")
+## 원래 대화에서 달라지는 한 줄만 화자와 함께 적는다.
+## 중앙역·주조소에서 금고의 두 번째 번호를 찾았을 때.
+@export var echo_pair: String
+## 저자의 뜻을 확인한 뒤의 일지 답변. 온실은 노라의 마지막 말이다.
+@export var diary_known: String
+## 주조소 수레의 행선지나 승강장 기록의 결재를 이미 확인한 경우.
+@export var journal_known: String
+## 시민 기록을 돌려준 뒤 수취인 이름을 찾았을 때.
+@export var bonus_returned: String

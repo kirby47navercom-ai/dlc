@@ -49,7 +49,7 @@ func check_text(block: String, chapter: int) -> void:
 
 func check_story() -> void:
     check(story.get_child_count() == 7, "District count")
-    for key in ["delivery", "safe", "finale", "square", "repair", "bench"]:
+    for key in ["delivery", "delivery_signal", "safe", "finale", "square", "repair", "bench"]:
         check_text(story.get(key), 0)
     for chapter in story.get_children():
         var i := chapter.get_index()
@@ -57,6 +57,9 @@ func check_story() -> void:
             check_text(chapter.get(key), i)
         if i < 4:
             check_text(chapter.diary, i)
+        for key in ["diary_known", "echo_pair", "journal_known", "bonus_returned"]:
+            if chapter.get(key):
+                check_text(chapter.get(key), i)
         check(chapter.clues.size() == 2 and chapter.notes.size() == 2 and chapter.clue_names.size() == 2, "Clues")
         for clue in chapter.clues:
             check_text(clue, i)

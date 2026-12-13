@@ -399,6 +399,21 @@ func equipment() -> void:
     print("Proofs ",city.state.research.facts.size()," tools ",city.state.count_branch("")," stamps ",city.state.stamps," XP ",city.state.xp," mail ",city.state.runs.get("posted",0))
 
 
+func early_terminals() -> void:
+    await pilot.leap_to(city.street.get_node("Paths/Lost2"),true)
+    for i in range(1,4):
+        await inspect("switch%d" % i)
+    check(city._all("switch",4) and not city.pixel and not city.state.research.proved("bridge"),"terminals before deduction")
+    await reach("Archive")
+    await tap()
+    check(city.growth.dossier.visible and not city.has("won"),"archive waits for proof even after all four switches")
+    await tap(KEY_N)
+    for i in [3,2,1]:
+        await inspect("switch%d" % i)
+    check(city.pixel,"return to the sluice in pixel view")
+    await landing_walk(city.points.get_node("switch0").position.x)
+
+
 func climb_sluice() -> void:
     await pilot.leap_to(city.street.get_node("Paths/Lost2"),true)
     await pilot.jump("Sluice",true,true)
@@ -536,9 +551,13 @@ func districts() -> void:
     await buy_list(["ANI_06","GFX_07","ECO_ARCHIVE"])
     await investigate.prove("ledger")
     await inspect("switch0")
+    if rail:
+        await early_terminals()
     await climb_sluice()
     await collect_proof("boots")
     await investigate.prove("bridge")
+    var bridge: Resource = city.growth.dossier.registry.FILES.page("bridge")
+    check(city.points.get_node("Archive").caption in bridge.result,"deduction names the remaining archive")
     await pilot.jump("Slip",true,false,true)
     await pilot.jump("Shaft",true)
     await pilot.jump("Log",true)
@@ -548,9 +567,17 @@ func districts() -> void:
     if city.pixel:
         await tap(KEY_T)
     await landing_walk(4640)
-    for i in range(1,4):
-        await inspect("switch%d" % i)
+    if rail:
+        # 단말기는 이미 맞췄다. 추리로 되찾은 전환 기능으로 보관소까지 건넌다.
+        for i in [2,3]:
+            await reach("switch%d" % i)
+            await tap(KEY_T)
+    else:
+        for i in range(1,4):
+            await inspect("switch%d" % i)
+    check(city._all("switch",4) and not city.pixel and not city.has("won"),"terminals alone do not restore the archive")
     await inspect("Archive")
+    check(city.has("won"),"restore the family record at the archive")
     await report(5)
     await buy_list(["MOV_FLOW"])
     equipment()

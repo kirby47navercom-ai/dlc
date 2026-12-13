@@ -16,9 +16,10 @@ $realTime = $checks.realTime
 $motion = $checks.motion
 
 function Invoke-GameCheck {
-    param([string]$Name, [string[]]$Options, [string]$Expected)
+    param([string]$Name, [string[]]$Options, [string]$Expected, [switch]$Hidden)
     $path = Join-Path $work ($Name.Replace('/','_') + '.log')
-    $log = & $Godot --path $project @Options 2>&1 | ForEach-Object { "$_" }
+    $log = if ($Hidden) { Invoke-DlcHidden $Godot (@('--path',$project) + $Options) }
+        else { & $Godot --path $project @Options 2>&1 | ForEach-Object { "$_" } }
     $code = $LASTEXITCODE
     $log | Set-Content -LiteralPath $path -Encoding utf8
     if ($code -ne 0 -or ($log | Select-String 'ERROR:|WARNING:|FAIL |SCRIPT ERROR') -or
@@ -52,7 +53,7 @@ foreach ($test in $tests) {
     }
 }
 
-# Use a real offscreen-positioned GL window. The headless dummy renderer cannot check these pixels.
+# Use a real GL window on a hidden desktop. The headless dummy renderer cannot check these pixels.
 . (Join-Path $PSScriptRoot 'render_pass.ps1')
 Invoke-DlcRenderPass {
     $gl = @('--position','-3000,-3000','--audio-driver','Dummy','--disable-vsync',
@@ -64,7 +65,7 @@ Invoke-DlcRenderPass {
         if ($checks.renderFrameLimits.ContainsKey($scene)) {
             $renderArgs[$renderArgs.IndexOf('--quit-after') + 1] = $checks.renderFrameLimits[$scene]
         }
-        Invoke-GameCheck "render_$scene" ($renderArgs + @("res://$scene.gd",'--',$capture)) $item.Value
+        Invoke-GameCheck "render_$scene" ($renderArgs + @("res://$scene.gd",'--',$capture)) $item.Value -Hidden
     }
 }
 $images = $checks.captures

@@ -23,3 +23,82 @@ function Invoke-DlcRenderPass {
         $gate.Dispose()
     }
 }
+
+# Render on a separate, never-shown desktop of the same session. The GPU still draws,
+# but no window appears, takes focus or reaches the user's input.
+if (!('DlcHiddenDesktop' -as [type])) {
+    Add-Type -TypeDefinition @'
+using System;
+using System.IO;
+using System.Runtime.InteropServices;
+using Microsoft.Win32.SafeHandles;
+public static class DlcHiddenDesktop {
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    struct StartupInfo {
+        public int cb; public string reserved; public string desktop; public string title;
+        public int x, y, width, height, columns, rows, fill, flags;
+        public short show, reserved2; public IntPtr reserved3, input, output, error;
+    }
+    [StructLayout(LayoutKind.Sequential)]
+    struct ProcessInfo { public IntPtr process, thread; public int pid, tid; }
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    static extern IntPtr CreateDesktop(string name, IntPtr device, IntPtr mode, int flags, uint access, IntPtr security);
+    [DllImport("user32.dll")] static extern bool CloseDesktop(IntPtr desktop);
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    static extern bool CreateProcess(string app, string command, IntPtr pa, IntPtr ta, bool inherit, int flags,
+        IntPtr env, string dir, ref StartupInfo info, out ProcessInfo process);
+    [DllImport("kernel32.dll")] static extern uint WaitForSingleObject(IntPtr handle, uint ms);
+    [DllImport("kernel32.dll")] static extern bool GetExitCodeProcess(IntPtr handle, out int code);
+    [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr handle);
+    [DllImport("kernel32.dll")] static extern bool TerminateProcess(IntPtr handle, int code);
+    [DllImport("kernel32.dll", SetLastError = true)] static extern bool SetHandleInformation(SafeFileHandle handle, int mask, int flags);
+    const string Name = "dlc_checks";
+
+    public static int Run(string command, string directory, string log, uint timeout) {
+        IntPtr desk = CreateDesktop(Name, IntPtr.Zero, IntPtr.Zero, 0, 0x10000000, IntPtr.Zero);
+        if (desk == IntPtr.Zero) throw new InvalidOperationException("CreateDesktop " + Marshal.GetLastWin32Error());
+        try {
+            using (var file = new FileStream(log, FileMode.Create, FileAccess.Write, FileShare.Read)) {
+                SetHandleInformation(file.SafeFileHandle, 1, 1);
+                var info = new StartupInfo();
+                info.cb = Marshal.SizeOf(info);
+                info.desktop = "WinSta0\\" + Name;
+                info.flags = 0x100; // STARTF_USESTDHANDLES
+                info.output = info.error = file.SafeFileHandle.DangerousGetHandle();
+                ProcessInfo p;
+                // CREATE_NO_WINDOW: the console wrapper never shows either.
+                if (!CreateProcess(null, command, IntPtr.Zero, IntPtr.Zero, true, 0x08000000, IntPtr.Zero, directory, ref info, out p))
+                    throw new InvalidOperationException("CreateProcess " + Marshal.GetLastWin32Error());
+                int code;
+                if (WaitForSingleObject(p.process, timeout) != 0) {
+                    TerminateProcess(p.process, -1);
+                    WaitForSingleObject(p.process, 5000);
+                    code = -1;
+                } else GetExitCodeProcess(p.process, out code);
+                CloseHandle(p.thread);
+                CloseHandle(p.process);
+                return code;
+            }
+        } finally { CloseDesktop(desk); }
+    }
+}
+'@
+}
+
+# Same contract as `& $exe @args 2>&1`: returns the output lines and sets $LASTEXITCODE.
+# A process still running after -TimeoutMs is terminated and reports exit code -1.
+function Invoke-DlcHidden {
+    param([Parameter(Mandatory)][string]$File, [string[]]$Arguments, [uint32]$TimeoutMs = [uint32]::MaxValue)
+    $quoted = foreach ($a in @($File) + $Arguments) {
+        if ($a -and $a -notmatch '[\s"]') { $a; continue }
+        # Windows argv rules: double backslashes before a quote, escape the quote.
+        '"' + ($a -replace '(\\*)"','$1$1\"' -replace '(\\+)$','$1$1') + '"'
+    }
+    $log = [IO.Path]::GetTempFileName()
+    try {
+        $global:LASTEXITCODE = [DlcHiddenDesktop]::Run(($quoted -join ' '), (Get-Location).ProviderPath, $log, $TimeoutMs)
+        Get-Content -LiteralPath $log -Encoding utf8
+    } finally {
+        Remove-Item -LiteralPath $log -ErrorAction SilentlyContinue
+    }
+}

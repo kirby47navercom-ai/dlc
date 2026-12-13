@@ -20,8 +20,8 @@ $pack = Join-Path $stage 'dlc.exe'
 Write-Host "Windows 검사 폴더  $work"
 
 function Invoke-BuildCheck {
-    param([string]$Name, [string[]]$Options, [string]$Expected)
-    $log = & $engine @Options 2>&1 | ForEach-Object { "$_" }
+    param([string]$Name, [string[]]$Options, [string]$Expected, [switch]$Hidden)
+    $log = if ($Hidden) { Invoke-DlcHidden $engine $Options } else { & $engine @Options 2>&1 | ForEach-Object { "$_" } }
     $code = $LASTEXITCODE
     $file = Join-Path $work ($Name.Replace('/','_') + '.log')
     [IO.File]::WriteAllLines($file, [string[]]$log, [Text.UTF8Encoding]::new($false))
@@ -88,7 +88,7 @@ try {
             if ($checks.renderFrameLimits.ContainsKey($name)) {
                 $renderArgs[$renderArgs.IndexOf('--quit-after') + 1] = $checks.renderFrameLimits[$name]
             }
-            Invoke-BuildCheck ("render_" + $name) ($base + $renderArgs + @("$work/$name.gd",'--',('--capture-dir=' + $work.Replace('\','/')))) $item.Value
+            Invoke-BuildCheck ("render_" + $name) ($base + $renderArgs + @("$work/$name.gd",'--',('--capture-dir=' + $work.Replace('\','/')))) $item.Value -Hidden
         }
 
         foreach ($set in $checks.captures.GetEnumerator()) {
@@ -100,14 +100,11 @@ try {
         # Start the actual release template, independently of the editor binary.
         $log = Join-Path $work 'windows.log'
         $argsWin = @('--position','-3000,-3000','--audio-driver','Dummy','--max-fps','60',
-            '--quit-after','160','--log-file',('"' + $log + '"'))
-        $app = Start-Process -FilePath $pack -WorkingDirectory $stage -WindowStyle Hidden -ArgumentList $argsWin -PassThru
-        if (!$app.WaitForExit(45000)) {
-            $app.Kill()
-            throw '실행 파일이 제한 시간 안에 종료되지 않았다.'
-        }
+            '--quit-after','160','--log-file',$log)
+        Invoke-DlcHidden $pack $argsWin -TimeoutMs 45000 | Out-Null
+        if ($LASTEXITCODE -eq -1) { throw '실행 파일이 제한 시간 안에 종료되지 않았다.' }
         $run = Get-Content -LiteralPath $log -Encoding utf8
-        if ($app.ExitCode -ne 0 -or !($run | Select-String 'Godot Engine') -or ($run | Select-String 'ERROR:|WARNING:')) {
+        if ($LASTEXITCODE -ne 0 -or !($run | Select-String 'Godot Engine') -or ($run | Select-String 'ERROR:|WARNING:')) {
             throw "Windows 실행 기록을 확인한다. $log"
         }
         Write-Host 'PASS Windows x64'

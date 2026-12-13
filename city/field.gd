@@ -461,7 +461,7 @@ func _prompt(spot: Node2D) -> String:
         return ""
     if id == "scale" and not thermal and state.has("SYS_THERM") and not has("won"):
         return "Q   열감 투시"
-    if has("won") and (id in ["scale", "rail", "board", "Archive", "Vault"] or id.begins_with("prism") or id.begins_with("lens") or id.begins_with("type")):
+    if (has("won") or has(id)) and (id in ["scale", "rail", "board", "Archive", "Vault"] or id.begins_with("prism") or id.begins_with("lens") or id.begins_with("type")):
         return ""
     if id.begins_with("prism"):
         if has(id):

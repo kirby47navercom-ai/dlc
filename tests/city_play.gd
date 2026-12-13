@@ -214,6 +214,8 @@ func solve(id: String) -> void:
     await frames(36)
     check(game.mode != game.Mode.MACHINE, "complete " + id)
     await finish_lines()
+    if id != "reverse":
+        check(game._prompt(game.points.get_node(id)) == "", "solved %s offers nothing to press" % id)
 
 
 func puzzle(district: int) -> void:

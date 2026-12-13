@@ -274,7 +274,10 @@ func action(code:int) -> void:
         if code in [KEY_L,KEY_ENTER,KEY_KP_ENTER,KEY_E]:
             if nearest<0:_hints()
             if nearest>=0:look(nearest)
-            else:game.hud.hint("A / D   발밑 표식으로 이동     L   관측",2.)
+            else:
+                # The guide already names the walk keys; flash it instead of covering it with a notice.
+                var key:Control=$Catch/Guide/Walk
+                create_tween().tween_property(key,"modulate",Color.WHITE,.35).from(Color(1.6,1.35,.8))
         return
     if code==KEY_L:
         _save(false)

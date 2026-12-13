@@ -53,6 +53,9 @@ func run(keys,which:int,cap:=false,wait:=false,reenter:=false) -> void:
         reader.expect(view.phase==view.Phase.STREET,"return to original street")
         await _shot("route",25)
         if pause:await host.frames(54)
+        if view.nearest<0:
+            await _press(KEY_L)
+            reader.expect(not game.hud.notice.visible and view.get_node("Catch/Guide/Walk").visible,"far look keeps the guide uncovered")
         var to:float=view.spots[which].x
         var gap:float=to-game.hero.position.x
         var k:=KEY_D if gap>0 else KEY_A

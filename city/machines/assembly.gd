@@ -159,6 +159,10 @@ func guard() -> void:
     _shield.tween_callback($Spare.hide)
 
 
+func reflecting() -> bool:
+    return _stamp!=null and not fitting
+
+
 func signal_impact(until_middle: float, radius: float, golden: bool) -> void:
     if not _stamp or fitting:
         return

@@ -34,6 +34,7 @@ const Icons := {
 @export var false_words := PackedStringArray(["수취인", "사고사", "역에서 승차"])
 @export_group("검열 역전")
 @export_range(1.5, 6.0, 0.1) var sweep_duration := 3.0
+@export_range(0.5,1.0,0.025) var reflection_speed := 0.625
 @export_group("장치 해법")
 @export_range(0, 48, 1, "suffix:px") var stamp_lift := 33.0
 @export_range(0.1, 1.5, 0.01) var success_duration := 0.46
@@ -71,6 +72,9 @@ var _busy := false
 var _sweep := 0.0
 var _golden := false
 var _last_gold := false
+var _wing := false
+var _approaching := false
+var _queued := false
 var _animation: Tween
 var _ending: Tween
 
@@ -112,6 +116,8 @@ func open_device(id: String, initial: int = 0) -> void:
     _busy = false
     _sweep = 0.0
     _golden = false
+    _wing = false
+    _queued = false
     for section in ["Board", "Rail", "Scale", "Press", "Lens", "Reverse"]:
         console.get_node(section).visible = display == section
     show()
@@ -185,7 +191,7 @@ func _load_row(id: String, initial: int) -> void:
     $Console/Instructions/Adjust.caption = _row.adjust
     $Console/Instructions/Accept.keys = "X" if reverse else "E"
     $Console/Instructions/Accept.caption = _row.accept
-    _message(_row.clue)
+    _message("오토가 날개를 펴면 X를 눌러도 된다." if reverse and assembly.reflecting() else _row.clue)
     _redraw(false)
     if id=="load" and _ring:
         sound.emit(&"shell")
@@ -238,12 +244,19 @@ func _command(key: int) -> void:
         return
     if _device == "reverse":
         if key == KEY_X:
+            if _wing and not _golden:
+                if _approaching:
+                    _queued = true
+                    $Console/Reverse/Window.text = "준비"
+                else:
+                    _submit(true)
+                return
             if not _golden and backups > 0:
                 backups -= 1
                 assembly.guard()
                 _message("백업 사용   ·   검열 도장 무효화", BACKUP_INK)
                 sound.emit(&"reveal")
-                _sweep = sweep_duration * 0.28
+                _sweep = maxf(0.0, sweep_duration*0.5 - _gold_radius() - assembly.early_flap - .28)
                 _last_gold = true
                 _process(0.0)
             else:
@@ -362,6 +375,7 @@ func _finish_device() -> void:
         _ending.parallel().tween_property($Console/Press/Roller, "progress", 1.0, settle)
         _ending.parallel().tween_property(slug,"position:y",_press_rest,settle).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
     elif _device == "reverse":
+        $Console/Reverse/Axis/Focus.hide()
         _ending.tween_property($Console/Reverse/Seal, "rotation", TAU, success_duration)
         _ending.parallel().tween_property($Console/Reverse/Seal, "scale", Vector2.ZERO, success_duration)
         assembly.counter(_ending,success_duration)
@@ -386,6 +400,7 @@ func _close(success: bool) -> void:
         progress.runs[_seen_id]=1
     var id := _device
     _device = ""
+    _queued = false
     _busy = false
     if _animation:
         _animation.kill()
@@ -533,18 +548,45 @@ func _process(delta: float) -> void:
     if _device != "reverse" or assembly.fitting:
         return
     _sweep = fmod(_sweep + delta, sweep_duration * 2)
-    var progress := pingpong(_sweep, sweep_duration) / sweep_duration
+    # 바늘의 왕복 주기와 금색 눈금은 고정한다. 눈금 안에서만 시간이 늘어난다.
+    var half := sweep_duration*.5
+    var offset := pingpong(_sweep,sweep_duration)-half
+    var elapsed := absf(offset)
+    var radius := _gold_radius()
+    var width := _gold_width()
+    _golden = elapsed<=radius
+    var distance := width * elapsed / radius if _golden else remap(elapsed,radius,half,width,.5)
+    var progress := .5 + signf(offset)*distance
     if _motion_enabled:
         $Console/Reverse/Axis/Mechanism.progress = progress
-    var angle := (progress - 0.5) * deg_to_rad(144)
-    var width:=GOLD_FRACTION*0.5*(1.15 if assisted else 1.0)
-    _golden = absf(progress - 0.5) <= width
-    assembly.signal_impact((progress-.5)*sweep_duration,width*sweep_duration,_golden)
-    $Console/Reverse/Axis/Needle.rotation = angle
-    if _last_gold == _golden:
+    $Console/Reverse/Axis/Needle.rotation = (progress-.5)*deg_to_rad(144)
+    _approaching = offset<0.0 if _sweep<sweep_duration else offset>0.0
+    var prev_wing := _wing
+    _wing = assembly.reflecting() and elapsed<=radius+assembly.early_flap
+    assembly.signal_impact(offset,radius,_golden)
+    var focus: Line2D = $Console/Reverse/Axis/Focus
+    focus.visible = _wing
+    if _wing:
+        focus.scale = Vector2.ONE * lerpf(.54,1.16,smoothstep(0.0,radius+assembly.early_flap,elapsed))
+    if _last_gold==_golden and prev_wing==_wing:
         return
     _last_gold = _golden
     $Console/Reverse/Axis/Flash.visible = _golden
-    $Console/Reverse/Window.text = "X    반사" if _golden else "대기"
-    $Console/Reverse/Window.add_theme_color_override("font_color", Brass if _golden else Muted)
+    $Console/Reverse/Window.text = "X    반사" if _golden or _wing else "대기"
+    $Console/Reverse/Window.add_theme_color_override("font_color", Brass if _golden or _wing else Muted)
     $Console/Reverse/Beat.text = "금빛 구간" if _golden else ("백업  %d회" % backups if backups else "바늘이 중앙에 올 때")
+    if _golden and assembly.reflecting():
+        _message("지금 X를 눌러 도장을 받아친다.")
+    elif prev_wing and not _wing:
+        _message("오토가 날개를 펴면 X를 눌러도 된다.")
+    if _queued and _golden:
+        _queued = false
+        _submit(true)
+
+
+func _gold_width() -> float:
+    return GOLD_FRACTION*.5*(1.15 if assisted else 1.0)
+
+
+func _gold_radius() -> float:
+    return sweep_duration*_gold_width()/(reflection_speed if assembly.reflecting() else 1.0)

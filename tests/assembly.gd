@@ -107,6 +107,43 @@ func strike() -> void:
     await tap(KEY_ESCAPE)
 
 
+func timing() -> void:
+    city.state.runs.fitted_axis=1
+    for linked in [false,true]:
+        panel.assisted=linked
+        var span:=.96*(1.15 if linked else 1.0)
+        for direction in 2:
+            var center: float=panel.sweep_duration*(.5+direction)
+            var start:=center-span*.5
+            var end:=center+span*.5
+            panel.backups=0
+            panel.open_device("reverse")
+            panel.set_process(false)
+            panel._sweep=start-.11
+            panel._process(0.0)
+            check(not panel._golden and mechanism.owl.animation==&"answer","incoming wing")
+            panel._command(KEY_X)
+            check(panel.backups==1 and not panel._busy,"early wing press saves backup")
+            panel._process(.12)
+            check(panel._golden and panel._busy and panel.backups==1,"buffered wing strike")
+            panel._close(false)
+            panel.backups=0
+            panel.open_device("reverse")
+            panel.set_process(false)
+            panel._sweep=start+.01
+            panel._process(0.0)
+            check(panel._golden and not panel._busy,"no queued strike on reopen")
+            panel._process(span-.02)
+            check(panel._golden,"whole restored window")
+            panel._sweep=end+.08
+            panel._process(0.0)
+            panel._command(KEY_X)
+            check(panel._busy and panel.backups==1,"late wing strike")
+            panel._close(false)
+    panel.assisted=false
+    panel.backups=0
+
+
 func play() -> void:
     file="user://assembly_%d_%d.json"%[OS.get_process_id(),Time.get_ticks_usec()]
     await station()
@@ -117,6 +154,7 @@ func play() -> void:
     await lenses()
     await core()
     await strike()
+    timing()
     await unload()
     Slot.clear(file+".city")
     await drain_audio()

@@ -211,6 +211,15 @@ stretch_mode = 5
 texture = ExtResource("glow")
 visible = false
 
+[node name="Focus" type="Line2D" parent="Axis"]
+visible = false
+position = Vector2(0, -243)
+points = PackedVector2Array(46, 0, 46, 6, 44, 12, 42, 18, 40, 23, 36, 28, 33, 33, 28, 36, 23, 40, 18, 42, 12, 44, 6, 46, 0, 46, -6, 46, -12, 44, -18, 42, -23, 40, -28, 36, -33, 33, -36, 28, -40, 23, -42, 18, -44, 12, -46, 6, -46, 0, -46, -6, -44, -12, -42, -18, -40, -23, -36, -28, -33, -33, -28, -36, -23, -40, -18, -42, -12, -44, -6, -46, 0, -46, 6, -46, 12, -44, 18, -42, 23, -40, 28, -36, 33, -33, 36, -28, 40, -23, 42, -18, 44, -12, 46, -6)
+closed = true
+width = 3.6
+default_color = Color(1, 0.944, 0.758, 1)
+antialiased = true
+
 [node name="Counter" type="Panel" parent="."]
 offset_left = 34
 offset_top = 104

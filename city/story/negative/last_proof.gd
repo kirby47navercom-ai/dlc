@@ -213,6 +213,8 @@ func _refresh(event: int) -> void:
         message = _note.hints[book.hint-1]
     elif event == Result.TRY_AGAIN:
         message = _note.wrong[book.point]
+    elif book.sense() == Log.SOUND and not book.witnessed(book.point):
+        message = _note.obscured
     elif event == Result.EXPLAIN:
         message = _note.separated if book.first_pass() else _note.latent
     elif book.witnessed(book.point):

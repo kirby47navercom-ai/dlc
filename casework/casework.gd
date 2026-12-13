@@ -344,6 +344,7 @@ func _check_lab() -> void:
         return
     _cue(&"success")
     if model.slot+1<page.instruments.size():
+        _drag=Vector2.INF
         turn.begin(1,false)
         var step: int = model.slot+1
         model = Lab.new()
@@ -621,7 +622,7 @@ func handle(event: InputEvent) -> bool:
             _drag = Vector2.INF
         elif event.pressed:
             _click(event.position,event.button_index)
-    elif event is InputEventMouseMotion and _drag.is_finite() and model:
+    elif event is InputEventMouseMotion and _drag.is_finite() and view==View.LAB and model and model.kind=="overlay":
         var point: Vector2 = spread.gauge.get_global_transform_with_canvas().affine_inverse()*event.position
         var dest := ((_origin+point-_drag)/21.0).round()
         var k: int = 3*model.plate
@@ -677,10 +678,12 @@ func _click(at: Vector2, button: int) -> void:
             if not Rect2(Vector2.ZERO,gauge.size).has_point(local):
                 return
             if model.study:
-                var action: int=gauge.get_node("Tray").hit(local)
+                var tray=gauge.get_node("Tray")
+                var action: int=tray.hit(tray.get_global_transform_with_canvas().affine_inverse()*at)
                 if action!=KEY_NONE:
                     key(action)
                 else:
+                    tray.tap()
                     _memory()
                     spread.update_device(model,tips)
             elif model.network:

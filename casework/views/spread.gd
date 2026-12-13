@@ -270,9 +270,9 @@ func _inspect(study, tips: int, warning: String) -> void:
             comment="기울어진 쪽이 무겁다. 한 접시에는 시료 하나만 올린다."
             if sample.rule[1]==1:
                 labels="W / S  부품    D  올리기    F  내리기"
-                comment="같은 무게라면 저울이 수평이 된다. 왼쪽 납덩이는 고정돼 있다."
+                comment="왼쪽의 납덩이는 움직이지 않는다.\n양쪽 무게가 같으면 저울이 수평이 된다."
             elif sample.rule[1]==3:
-                comment="점 하나가 부하 한 칸이다. 오토 쪽에는 이미 한 점이 걸려 있다."
+                comment="점 하나가 부하 한 칸이다.\n오토 쪽에는 이미 한 점이 걸려 있다."
     var source: Resource=registry.FILES.page(sample.source)
     $Experiment/Frame/Caption.text="%d장에서 복원   ·   %s" % [registry.FILES.district(source.id)+1,source.restoration]
     $Experiment/Heading.text=sample.title

@@ -41,6 +41,7 @@ func display(tool) -> void:
     g=get_parent()
     if not tool or not tool.study:
         instrument=null
+        sample=null
         hide()
         set_process(false)
         return
@@ -60,6 +61,9 @@ func display(tool) -> void:
 func tap() -> void:
     if instrument:
         _stroke=1.0
+        if sample.kind=="film" and not instrument.running:
+            _projector=0.0
+        set_process(true)
         queue_redraw()
 
 
@@ -67,18 +71,26 @@ func _process(delta: float) -> void:
     if not instrument or not is_visible_in_tree(): return
     _seconds=fposmod(_seconds+delta,60.0)
     _stroke=move_toward(_stroke,0.0,delta/settle)
-    if sample.kind=="film" and instrument.running:
+    # 멈춘 필름과 손을 뗀 장치에서는 다음 조작까지 그림을 다시 그리지 않는다.
+    if sample.kind=="film":
+        if not instrument.running:
+            set_process(false)
+            return
         _projector+=delta*film_rate
-        if _projector>=1.0:
-            instrument.advance(floori(_projector))
-            _projector=fposmod(_projector,1.0)
-    else:
-        _projector=0.0
-    if sample.kind=="balance":
+        if _projector<1.0: return
+        instrument.advance(floori(_projector))
+        _projector=fposmod(_projector,1.0)
+    elif sample.kind=="balance":
         var diff:=instrument.load_on(2)-instrument.load_on(1)
-        _angle=lerpf(_angle,clampf(.053*diff,-.14,.14),1.0-exp(-delta*3.0/settle))
-    if sample.kind=="spectrum":
+        var target:=clampf(.053*diff,-.14,.14)
+        _angle=lerpf(_angle,target,1.0-exp(-delta*3.0/settle))
+        if _stroke==0 and absf(_angle-target)<.0003:
+            _angle=target
+            set_process(false)
+    elif sample.kind=="spectrum":
         _slide=_slide.lerp(Vector2(instrument.parts[0],instrument.parts[1]),1.0-exp(-delta*4.0/settle))
+    elif _stroke==0:
+        set_process(false)
     queue_redraw()
 
 

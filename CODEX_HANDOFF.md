@@ -14,6 +14,10 @@ Godot 4.7.2, 기본 뷰포트 1600×900, GL Compatibility. [첫 사건](scenes/m
 
 ## 수사와 복원의 연결
 
+- 수첩은 42건, 83단계다. [사건별 자료](casework/chapters)에서 `instruments`가 진행 순서다. 4~7화의 30단계는 [시료](casework/observations/sample.gd)의 `kind`가 같은 도구에 연결된다. `source`는 앞서 입증한 기록이고, `frames`는 필름의 여섯 순간이다. 입증 후 수첩에 쓸 `brief`가 비어 있으면 `finding`을 그대로 쓴다.
+- [실험 화면](casework/views/Experiment.tscn)의 `Gauge`에서 `specimen`, `page_index`, `step_index`로 장치 미리 보기를 바꾼다. 두 번호는 0부터 시작한다. `Gauge/Tray`에서 조명색, 영사 속도와 저울의 중심 등 배치를 편집한다. [시료 판정과 저장](casework/observations/inspection.gd)은 [그림과 입력 위치](casework/observations/tray.gd)와 분리돼 있다. 기존 저장의 `work`에 `sample`이 없으면 진행 중이던 한 단계만 기존 방식으로 작동한다.
+- [가설 보드](casework/models/board.gd)는 오른쪽 첫 줄에서 탐색을 시작한다. 다른 실을 옮기는 경우 두 번 확인한다. [의회 탑](city/machines/Reverse.tscn)은 금빛 구간 전후로 오토의 날개와 테두리 신호에 맞춰 X를 받는다. [실험 입력](tests/observations.gd), [실 연결](tests/revision.gd), [역전](tests/assembly.gd)에서 각 동작을 검사한다.
+
 - [아홉 필름](docs/reconstruction.md)은 실험이 끝날 때마다 게임의 관측 기능에 반영된다. [재연 진행](reconstruction/director.gd)이 방과 카메라를 준비하고, [진행 기록](reconstruction/log.gd)이 먼저 복원한 감각과 장치 상태를 보관한다. 결과가 나왔지만 대화를 아직 읽지 않았으면 `work.report`로 이어진다. 정상 종료하면 수사 수첩으로 제어권이 돌아간다.
 - [재연 씬](reconstruction/Reconstruction.tscn)의 `result_hold`는 결과표가 펼쳐지는 시간이다. `Field/Still`은 인물 필름을 재생한다. [거리 관측](reconstruction/survey/Survey.tscn)은 일반 필드와 실내를 함께 다룬다. [거리 재조사](reconstruction/crossings/ledger.gd)는 2·3·4·5·7화의 두 가지 경로를 따로 기억한다. 이미 보고한 구버전 사건은 다시 열 필요가 없다.
 - 마지막 작업대의 오토 수리로 [세 장의 인화](city/story/negative/LastProof.tscn)가 열린다. `lens:installed`부터 각 장면을 읽은 기록까지의 순서는 [원판 판정](city/story/negative/exposure.gd)에서 검사한다. [마지막 필름](docs/art/story.md)의 편집 위치와 이전 버전 재회 저장의 처리도 참고한다.
@@ -52,7 +56,7 @@ Godot 4.7.2, 기본 뷰포트 1600×900, GL Compatibility. [첫 사건](scenes/m
 
 ## 검증
 
-전체 검사는 [PowerShell 절차](docs/release.md)를 따른다. [검사 목록](tests/checks.psd1)에 기본 71종과 30·144fps 재검사 24회, 실제 렌더링 27종과 캡처 447장의 기대 수량을 둔다. 개별 실행은 프로젝트 루트에서 Godot 실행 파일 경로를 아래 godot 자리에 쓴다. 창 닫기와 오디오 테스트는 실제 경과 시간으로 실행한다.
+전체 검사는 [PowerShell 절차](docs/release.md)를 따른다. [검사 목록](tests/checks.psd1)에 기본 72종과 30·144fps 재검사 26회, 실제 렌더링 28종과 캡처 480장의 기대 수량을 둔다. 개별 실행은 프로젝트 루트에서 Godot 실행 파일 경로를 아래 godot 자리에 쓴다. 창 닫기와 오디오 테스트는 실제 경과 시간으로 실행한다.
 
 ```sh
 godot --headless --import

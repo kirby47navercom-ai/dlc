@@ -15,7 +15,10 @@ const Bench = preload("res://casework/models/bench.gd")
 @export var cyan := Color("7ae2e3")
 @export_range(10,24,1) var frame_rate := 12.0
 @export_group("편집기 미리 보기")
-@export var specimen: Resource = preload("res://casework/chapters/station.tres")
+@export var specimen: Resource = preload("res://casework/chapters/station.tres"):
+    set(value):
+        specimen=value
+        if is_node_ready(): _preview()
 @export_range(0,5) var page_index := 2:
     set(value):
         page_index = value
@@ -43,10 +46,15 @@ func _ready() -> void:
 
 
 func _preview() -> void:
-    if not Engine.is_editor_hint() or not specimen or specimen.pages.size()<=page_index:
+    if not Engine.is_editor_hint(): return
+    if not specimen or not "pages" in specimen or specimen.pages.size()<=page_index:
+        reset()
         return
     var preview := Bench.new()
     var page: Resource=specimen.pages[page_index]
+    if not page or not "instruments" in page or page.instruments.is_empty():
+        reset()
+        return
     preview.configure(page,mini(step_index,page.instruments.size()-1))
     display(preview,{})
 
@@ -60,7 +68,7 @@ func display(tool, facts: Dictionary) -> void:
     $Tray.display(model)
     known = facts
     _active = model!=null
-    set_process(_active)
+    set_process(_active and not model.study)
     queue_redraw()
 
 
@@ -84,8 +92,6 @@ func _process(delta: float) -> void:
     clock = fposmod(clock+delta,TAU)
     _load = move_toward(_load,0.0,delta*5.3)
     _press = move_toward(_press,0.0,delta*7.0)
-    if model.study:
-        return
     if model.kind=="film" and not model.paused:
         _reel_clock += delta*frame_rate
         if _reel_clock>=1.0:

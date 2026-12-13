@@ -41,12 +41,59 @@ func pointer(lab) -> void:
             await click_at(tray.fulcrum+Vector2(130,30))
             check(view.parts[1]==2,"pick up and put down a specimen")
         "film":
+            await click_at(tray.frame_origin+Vector2(-54,0))
+            check(view.parts[2]==5,"previous from the first frame")
+            await click_at(tray.frame_origin+Vector2(5*tray.frame_spacing+53,0))
+            check(view.parts[2]==0,"next from the last frame")
+            sheet.key(KEY_X)
+            sheet.key(KEY_X)
             await tap(KEY_R)
-            check(view.running,"play")
+            for tick in 110:
+                if view.parts[2]!=0: break
+                await frames(1)
+            check(view.running and view.parts[2]==1,"playback moves the film")
             await click_at(tray._film_at(1,4))
             check(view.parts[1]==4 and view.parts[2]==4 and not view.running,"pinning stops the two tracks")
     sheet.key(KEY_X)
     check(view.history.is_empty() or lab.kind=="stamp","undo pointer edit")
+
+
+# 같은 해법을 마우스로 조작한다. 핀, 조각, 접시를 건드릴 때마다 실제 입력 경로를 거친다.
+func point_solution(lab, moves:Array[Key]) -> void:
+    var row:=0
+    var frame:=0
+    for code in moves:
+        var dx:=int(code==KEY_D)-int(code==KEY_A)
+        var dy:=int(code==KEY_S)-int(code==KEY_W)
+        match lab.kind:
+            "stamp":
+                if dy:
+                    await click_at(Vector2(295+dy*167,38))
+                row=posmod(row+dx,6)
+                if code==KEY_F: await click_at(tray._sample_center(row))
+            "clock":
+                row=posmod(row+dy,4)
+                if not dy:
+                    await click_at(tray._joint_row(row)+Vector2(97*dx,0))
+                    row=posmod(row+dx,4)
+            "spectrum":
+                row=posmod(row+dy,2)
+                if not dy:
+                    var y:float=tray.gate_origin.y+(-103 if row==0 else 103)
+                    var center:float=tray._gate(lab.study.parts[row]).x+(8-lab.study.travel(row))*.5*tray.gate_spacing
+                    await click_at(Vector2(center+dx*55,y))
+            "film":
+                row=posmod(row+dy,2)
+                frame=posmod(frame+dx,6)
+                if dx: await click_at(tray.frame_origin+Vector2(frame*tray.frame_spacing,0))
+                if code==KEY_F: await click_at(tray._film_at(row,frame))
+            "balance":
+                row=posmod(row+dy,lab.study.rows())
+                if not dy:
+                    await click_at(tray._rack(row))
+                    await click_at(tray.fulcrum+Vector2(dx*tray.beam,109))
+    check(lab.solved(),"mouse solution "+lab.page.id+" "+lab.kind)
+    check(lab.snapshot()==sheet.data.work[lab.page.id],"mouse journal "+lab.page.id)
 
 
 func exercise(page:Resource,i:int) -> void:
@@ -72,6 +119,9 @@ func exercise(page:Resource,i:int) -> void:
     lab.configure(page,i)
     sheet.spread.experiment(lab,0)
     var moves:=Steps.keys(lab)
+    await point_solution(lab,moves)
+    lab.configure(page,i)
+    sheet.spread.experiment(lab,0)
     for j in moves.size():
         await tap(moves[j])
         if j==floori(moves.size()*.5):
@@ -82,6 +132,11 @@ func exercise(page:Resource,i:int) -> void:
             check(memory==lab.snapshot(),"reopen "+tag)
     check(lab.solved(),"solve "+tag)
     await frames(14)
+    if lab.kind!="spectrum":
+        for tick in 110:
+            if not tray.is_processing(): break
+            await frames(1)
+        check(not tray.is_processing(),"settled instrument "+tag)
     await snap("observe_"+tag)
     exercised+=1
 

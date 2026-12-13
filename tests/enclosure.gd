@@ -47,6 +47,13 @@ func slip(key_id: String, letter: bool) -> void:
     await tap(KEY_F)
     await frames(21)
     check(insert.visible and not sheet.spread.review.get_node("Effect").visible,"enclosure opens")
+    # The exported instance must stay on the right page, even with its paper tilt.
+    var review: Control=sheet.spread.review
+    var right:=Rect2(review.size.x/2.0,0.0,review.size.x/2.0,review.size.y)
+    var paper: Control=insert.get_node("Page")
+    var local: Transform2D=insert.get_transform()*paper.get_transform()
+    for corner in [Vector2.ZERO,Vector2(paper.size.x,0.0),paper.size,Vector2(0.0,paper.size.y)]:
+        check(right.has_point(local*corner),key_id+" on right page "+str(local*corner))
     for name in ["Title","Quote","Source","Detail","Tag","File"]:
         var label: Label=insert.get_node(name)
         var rows:=label.get_line_count()

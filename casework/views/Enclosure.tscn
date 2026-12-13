@@ -13,10 +13,8 @@
 [ext_resource type="Texture2D" path="res://city/book/underline.svg" id="bk_underline"]
 
 [node name="Enclosure" type="Control"]
-offset_left = 835.0
-offset_top = 59.0
-offset_right = 1466.0
-offset_bottom = 776.0
+offset_right = 631.0
+offset_bottom = 717.0
 mouse_filter = 2
 script = ExtResource("logic")
 pivot_offset = Vector2(310, 41)

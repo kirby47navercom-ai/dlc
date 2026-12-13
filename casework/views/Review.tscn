@@ -270,3 +270,7 @@ horizontal_alignment = 0
 
 [node name="Enclosure" parent="." instance=ExtResource("letter")]
 visible = false
+offset_left = 835.0
+offset_top = 59.0
+offset_right = 1466.0
+offset_bottom = 776.0

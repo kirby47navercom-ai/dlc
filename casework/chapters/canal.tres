@@ -220,7 +220,7 @@ readings = PackedInt32Array(10, 9, 9, 7)
 restoration = "황동 날개 받침"
 ability = "공중 한계에서 오토가 발밑을 받쳐 마지막으로 한 번 더 띄운다."
 shortcut = "W   공중에서    F"
-on_restore = "탐정@8|방금 공중에서 네가 내 구두 밑을 받쳐 줬어. 이젠 어떤 틈도 안 무서워.\n부엉이|설계자 명령 아니야. 네가 떨어지면 내 어깨 자리도 없어지니까 돕는 거야."
+on_restore = "탐정@8|이제 공중에서 네가 구두 밑을 받쳐 주겠네. 어떤 틈도 안 무서워.\n부엉이|설계자 명령 아니야. 네가 떨어지면 내 어깨 자리도 없어지니까 돕는 거야."
 
 [resource]
 script = ExtResource("chapter")

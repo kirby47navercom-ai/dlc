@@ -74,37 +74,40 @@ try {
         if ($test -notin $checks.realTime) { $flags += @('--fixed-fps','60') }
         Invoke-BuildCheck $test ($base + $flags) 'PASS|\b0 failures| OK |World art:'
     }
-    $gl = @('--position','-3000,-3000','--audio-driver','Dummy','--disable-vsync',
-        '--rendering-method','gl_compatibility','--fixed-fps','60','--quit-after','15000','--script')
-    foreach ($item in $checks.rendered.GetEnumerator() | Sort-Object Key) {
-        $name = $item.Key
-        $renderArgs = $gl.Clone()
-        if ($checks.renderFrameLimits.ContainsKey($name)) {
-            $renderArgs[$renderArgs.IndexOf('--quit-after') + 1] = $checks.renderFrameLimits[$name]
+    . (Join-Path $PSScriptRoot 'render_pass.ps1')
+    Invoke-DlcRenderPass {
+        $gl = @('--position','-3000,-3000','--audio-driver','Dummy','--disable-vsync',
+            '--rendering-method','gl_compatibility','--fixed-fps','60','--quit-after','15000','--script')
+        foreach ($item in $checks.rendered.GetEnumerator() | Sort-Object Key) {
+            $name = $item.Key
+            $renderArgs = $gl.Clone()
+            if ($checks.renderFrameLimits.ContainsKey($name)) {
+                $renderArgs[$renderArgs.IndexOf('--quit-after') + 1] = $checks.renderFrameLimits[$name]
+            }
+            Invoke-BuildCheck ("render_" + $name) ($base + $renderArgs + @("$work/$name.gd",'--',('--capture-dir=' + $work.Replace('\','/')))) $item.Value
         }
-        Invoke-BuildCheck ("render_" + $name) ($base + $renderArgs + @("$work/$name.gd",'--',('--capture-dir=' + $work.Replace('\','/')))) $item.Value
-    }
 
-    foreach ($set in $checks.captures.GetEnumerator()) {
-        $count = @(Get-ChildItem -LiteralPath $work -File -Filter ($set.Key + '.png')).Count
-        if ($count -ne $set.Value) { throw "캡처 수 불일치  $($set.Key)  $count / $($set.Value)" }
-    }
-    Write-Host 'PASS packaged scene captures'
+        foreach ($set in $checks.captures.GetEnumerator()) {
+            $count = @(Get-ChildItem -LiteralPath $work -File -Filter ($set.Key + '.png')).Count
+            if ($count -ne $set.Value) { throw "캡처 수 불일치  $($set.Key)  $count / $($set.Value)" }
+        }
+        Write-Host 'PASS packaged scene captures'
 
-    # Start the actual release template, independently of the editor binary.
-    $log = Join-Path $work 'windows.log'
-    $argsWin = @('--position','-3000,-3000','--audio-driver','Dummy','--max-fps','60',
-        '--quit-after','160','--log-file',('"' + $log + '"'))
-    $app = Start-Process -FilePath $pack -WorkingDirectory $stage -WindowStyle Hidden -ArgumentList $argsWin -PassThru
-    if (!$app.WaitForExit(45000)) {
-        $app.Kill()
-        throw '실행 파일이 제한 시간 안에 종료되지 않았다.'
+        # Start the actual release template, independently of the editor binary.
+        $log = Join-Path $work 'windows.log'
+        $argsWin = @('--position','-3000,-3000','--audio-driver','Dummy','--max-fps','60',
+            '--quit-after','160','--log-file',('"' + $log + '"'))
+        $app = Start-Process -FilePath $pack -WorkingDirectory $stage -WindowStyle Hidden -ArgumentList $argsWin -PassThru
+        if (!$app.WaitForExit(45000)) {
+            $app.Kill()
+            throw '실행 파일이 제한 시간 안에 종료되지 않았다.'
+        }
+        $run = Get-Content -LiteralPath $log -Encoding utf8
+        if ($app.ExitCode -ne 0 -or !($run | Select-String 'Godot Engine') -or ($run | Select-String 'ERROR:|WARNING:')) {
+            throw "Windows 실행 기록을 확인한다. $log"
+        }
+        Write-Host 'PASS Windows x64'
     }
-    $run = Get-Content -LiteralPath $log -Encoding utf8
-    if ($app.ExitCode -ne 0 -or !($run | Select-String 'Godot Engine') -or ($run | Select-String 'ERROR:|WARNING:')) {
-        throw "Windows 실행 기록을 확인한다. $log"
-    }
-    Write-Host 'PASS Windows x64'
 } finally {
     Pop-Location
     $env:APPDATA = $oldData

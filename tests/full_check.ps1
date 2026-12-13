@@ -53,16 +53,19 @@ foreach ($test in $tests) {
 }
 
 # Use a real offscreen-positioned GL window. The headless dummy renderer cannot check these pixels.
-$gl = @('--position','-3000,-3000','--audio-driver','Dummy','--disable-vsync',
-        '--rendering-method','gl_compatibility','--fixed-fps','60','--quit-after','15000','--script')
-$capture = '--capture-dir=' + $work.Replace('\','/')
-foreach ($item in $checks.rendered.GetEnumerator() | Sort-Object Key) {
-    $scene = $item.Key
-    $renderArgs = $gl.Clone()
-    if ($checks.renderFrameLimits.ContainsKey($scene)) {
-        $renderArgs[$renderArgs.IndexOf('--quit-after') + 1] = $checks.renderFrameLimits[$scene]
+. (Join-Path $PSScriptRoot 'render_pass.ps1')
+Invoke-DlcRenderPass {
+    $gl = @('--position','-3000,-3000','--audio-driver','Dummy','--disable-vsync',
+            '--rendering-method','gl_compatibility','--fixed-fps','60','--quit-after','15000','--script')
+    $capture = '--capture-dir=' + $work.Replace('\','/')
+    foreach ($item in $checks.rendered.GetEnumerator() | Sort-Object Key) {
+        $scene = $item.Key
+        $renderArgs = $gl.Clone()
+        if ($checks.renderFrameLimits.ContainsKey($scene)) {
+            $renderArgs[$renderArgs.IndexOf('--quit-after') + 1] = $checks.renderFrameLimits[$scene]
+        }
+        Invoke-GameCheck "render_$scene" ($renderArgs + @("res://$scene.gd",'--',$capture)) $item.Value
     }
-    Invoke-GameCheck "render_$scene" ($renderArgs + @("res://$scene.gd",'--',$capture)) $item.Value
 }
 $images = $checks.captures
 foreach ($set in $images.GetEnumerator()) {

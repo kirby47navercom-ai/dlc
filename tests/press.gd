@@ -246,10 +246,31 @@ func mail() -> void:
         await tap(KEY_TAB)
 
 
+# Case 1 needs the press, so a new player can post a parcel before ever seeing district 0.
+func first_parcel() -> void:
+    phase = "first parcel"
+    await station()
+    check(city.zone == 1 and city.record.level == 1 and not city.record.has("0:visited"), "Unvisited plaza")
+    city.state.earn(10, 0)
+    city.state.unlock_old(["SYS_PRESS"])
+    city.growth.refresh()
+    var growth = city.growth
+    city.hero.position = growth.get_node("Postbox").position + Vector2(0,103)
+    await frames(3)
+    await tap()
+    check(city.zone == 0 and growth._mail == 25.0, "Parcel starts in the plaza")
+    check(city.mode == city.Mode.TALK and city.hud.talk.visible, "Plaza intro plays on the first parcel")
+    await conversation()
+    check(city.mode == city.Mode.FIELD and growth._mail > 24.0, "Clock waits for the intro")
+    await unload()
+    Slot.clear(file + ".city")
+
+
 func play() -> void:
     seed(462)
     file = "user://press_%d_%d.json" % [OS.get_process_id(),Time.get_ticks_usec()]
     model_check()
+    await first_parcel()
     await origin()
     if is_instance_valid(device) and city.record.level == 7:
         await compare()

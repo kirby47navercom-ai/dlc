@@ -599,7 +599,10 @@ func _deliver() -> void:
         if state.has("ANI_02"):
             _rank_time += state.CATALOG.motion_mail_seconds
         game.travel(0)
-        game._field()
+        # A first visit opens the district intro or a pending testimony. The mail clock
+        # only runs in FIELD, so let that dialogue play instead of clearing it.
+        if game.mode in [game.Mode.BUSY, game.Mode.FIELD]:
+            game._field()
         game.hero.position.x = 600
         salvage.reset_distance_origin()
         game.get_node("Detective/Follow").reset_smoothing()

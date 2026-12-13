@@ -14,6 +14,9 @@ Godot 4.7.2, 기본 뷰포트 1600×900, GL Compatibility. [첫 사건](scenes/m
 
 ## 수사와 복원의 연결
 
+- [아홉 필름](docs/reconstruction.md)은 실험이 끝날 때마다 게임의 관측 기능에 반영된다. [재연 진행](reconstruction/director.gd)이 방과 카메라를 준비하고, [진행 기록](reconstruction/log.gd)이 먼저 복원한 감각과 장치 상태를 보관한다. 결과가 나왔지만 대화를 아직 읽지 않았으면 `work.report`로 이어진다. 정상 종료하면 수사 수첩으로 제어권이 돌아간다.
+- [재연 씬](reconstruction/Reconstruction.tscn)의 `result_hold`는 결과표가 펼쳐지는 시간이다. `Field/Still`은 인물 필름을 재생한다. [거리 관측](reconstruction/survey/Survey.tscn)은 일반 필드와 실내를 함께 다룬다. [거리 재조사](reconstruction/crossings/ledger.gd)는 2·3·4·5·7화의 두 가지 경로를 따로 기억한다. 이미 보고한 구버전 사건은 다시 열 필요가 없다.
+- 마지막 작업대의 오토 수리로 [세 장의 인화](city/story/negative/LastProof.tscn)가 열린다. `lens:installed`부터 각 장면을 읽은 기록까지의 순서는 [원판 판정](city/story/negative/exposure.gd)에서 검사한다. [마지막 필름](docs/art/story.md)의 편집 위치와 이전 버전 재회 저장의 처리도 참고한다.
 - [수사 수첩과 조사표](docs/casework.md)는 플레이 순서와 실험 조작을 설명한다. [일곱 사건](casework/files.tres)은 입증할 사실과 필요한 도구를 갖는다. [작업대](growth/ui/workshop.gd)는 `first_use`로 조사 시점을 표시한다. 여섯 조사의 배치나 도구를 바꿀 때 [우표 검산](tests/growth_economy.gd)과 [도구 표](docs/restoration.md)를 함께 확인한다.
 - [진행 기록](casework/progress.gd)의 `records`는 높은 곳에서 획득한 자료, `facts`는 영구 복원, `work`와 `boards`는 진행 중인 실험과 가설, `sealed`는 메모까지 바로잡은 사건이다. 수사 기록이 없던 구버전에서 이미 보고한 사건을 이전할 때 보상을 지급하지 않는다. 32개 도구와 일곱 사건의 검증을 마치고 의회와 광장을 거쳐야 마지막 오토 수리가 열린다.
 - [아홉 종류의 실험](casework/models/bench.gd)과 [관과 거울](casework/models/flow.gd), [결과 해석](casework/models/argument.gd), [가설](casework/models/board.gd), [메모 수정](casework/models/revision.gd)은 화면과 분리돼 있다. 연출은 [수첩 장면](casework/Casework.tscn)과 [각 페이지](casework/views)에서, 편집기 결전은 [조립 장면](city/machines/Assembly.tscn)에서 조정한다.
@@ -22,6 +25,7 @@ Godot 4.7.2, 기본 뷰포트 1600×900, GL Compatibility. [첫 사건](scenes/m
 
 ## 캐릭터 작화와 기준점
 
+- [대화지와 심문](docs/art/expressions.md)은 노라 아홉 표정과 주민 여섯 명의 세 표정을 같이 쓴다. [아홉 재연과 오토의 대화, 소품 여덟 종](docs/art/inquiry/README.md)은 독립된 필름이다. [해결과 재회](docs/art/story.md)는 연출용 시트에서 읽는다.
 - [탐정 씬](actors/detective.tscn)의 266장 모두 AtlasTexture의 region과 margin을 합친 캔버스가 1024×768이다. 발 기준점은 (512, 720), AnimatedSprite2D의 offset은 (−512, −720)이다. 동작이 커지면 그만큼 여백을 사용한다. 1600×900 화면에서 대기 키는 약 168px이다.
 - 원화 교체 시 정수리와 턱, 부츠 위치를 확인한다. 모든 자세의 배율은 0.3575다. [프레임 목록](docs/motion/clips.json)의 x는 각 셀에서 몸의 기준점, lift는 발이 들린 거리를 뜻한다. [크기 검사](tests/cast_scale.gd)는 원화별 실루엣 높이와 발 위치를 확인한다. 기동 복원 후 발판 이탈 허용 시간은 0.10초, 점프 입력 예약은 0.12초다. 착지할 때도 가로세로 배율을 유지한다. 무릎과 허리가 접히는 깊이는 원화로 표현한다.
 - [탐정의 Art](actors/detective.tscn)에서 한 걸음 길이, 프레임별 발 위치, 시작·정지·회전 시간과 점프 정점 구간의 수직 속도 범위를 조절한다. Walk와 Run의 SpriteFrames에 지정한 각 프레임 길이의 비율을 [실제 수평 이동량](actors/footwork.gd)에 대응한다. 기본 보폭은 걷기 64px, 달리기 96px다. 양방향 모두 같은 첫발로 출발하고 두 걸음의 프레임 길이를 대칭으로 맞춘다. 월드 좌표를 빼며 생기는 0.001px 미만의 오차는 속도와 시간으로 보정하고 벽에 막히면 실제 이동 거리를 쓴다. [걷기](docs/walk-cycle.jpg)는 24장, 달리기는 18장이다. Godot에서 0부터 세면 걷기 0·12, 달리기 2·11에서 발소리와 먼지가 난다. 달리기 0·9은 양발이 뜨는 자세로 대시 때도 쓴다. 오버클럭에도 같은 연출을 쓰되 발판 판정은 도전 씬이 맡는다.
@@ -48,7 +52,7 @@ Godot 4.7.2, 기본 뷰포트 1600×900, GL Compatibility. [첫 사건](scenes/m
 
 ## 검증
 
-전체 검사는 [PowerShell 절차](docs/release.md)를 따른다. [검사 목록](tests/checks.psd1)에 기본 60종과 30·144fps 재검사 20회, 실제 렌더링 20종과 캡처 244장의 기대 수량을 둔다. 개별 실행은 프로젝트 루트에서 Godot 실행 파일 경로를 아래 godot 자리에 쓴다. 창 닫기와 오디오 테스트는 실제 경과 시간으로 실행한다.
+전체 검사는 [PowerShell 절차](docs/release.md)를 따른다. [검사 목록](tests/checks.psd1)에 기본 70종과 30·144fps 재검사 24회, 실제 렌더링 27종과 캡처 447장의 기대 수량을 둔다. 개별 실행은 프로젝트 루트에서 Godot 실행 파일 경로를 아래 godot 자리에 쓴다. 창 닫기와 오디오 테스트는 실제 경과 시간으로 실행한다.
 
 ```sh
 godot --headless --import
@@ -101,6 +105,8 @@ godot --headless --fixed-fps 60 --script res://tests/city_revisit.gd
 - `campaign_continuity`는 새 기록에서 출발해 좌표 이동과 진행도 주입 없이 키 입력으로 7화까지 진행한다. 확대경 선구매, 조기 판독 방지, 지도를 복원하고도 전차를 타지 않는 경로, 수리 직후 재접속, 크레딧 중복 방지와 재방문을 확인한다. `campaign_tram`은 전차를 타며 동일한 목표를 검증한다. `evidence_input`과 `upper_input`은 실제 조작을 전달한다. `checkpoint_guard`는 입력 검사 도중 저장할 수 없는 순간을 오류로 잡는다. 내장 팩을 확인할 때 이 보조 스크립트는 외부 검사 폴더에 복사한다.
 - `growth_economy`는 가격, 모든 레벨 경계, 보상과 명성을 검산한다. `growth_loop`는 첫 6장을 모두 쓰고 재접속한 뒤 긴급 균열까지 이용해 점프를 회복한다. 심문과 오답 보호를 지급한 별도 중앙역 상태에서 제보 취소 및 저장을 검사한다.
 - `growth_routes`는 각 균열로 이동해 수거 입력을 검사한다. 배달 세 노선과 오버클럭은 키로 직접 플레이하며 냉각과 등급 경계 시점은 시간을 진행해 확인한다.
+- `reconstruction_play`는 아홉 현장을 직접 이동한다. `-- --study=3 --readable`은 온실 채광 회랑 한 곳을 천천히 통과한다. `survey`는 결과표가 아직 열려 있을 때 관측을 막는지 확인한다. `film_archive`는 오토의 필름을 열기 전에 설계자 일지가 필요한지, 재열람으로 우표나 진행도가 변하지 않는지 확인한다.
+- `crossing_play`는 거리 열 경로를 한 번씩 관측한 뒤 저장에서 다시 불러온다. `last_proof`는 얻은 관측 기능의 조합과 세 장면의 조작을 검사한다. 마지막 기능을 사면 재회 대화 전에 `last_proof_input`에서 세 장면을 조작해야 한다.
 - `playthrough`는 1화 전 구간을 직접 이동한다. `city_play`는 도시의 조사 지점 사이를 좌표로 이동하고 필요한 기능을 구매한다. 대사, 장치, 사건 보고와 엔딩은 키로 진행한다.
 - `city_platforms`는 이동 능력을 부여한 뒤 우체국, 온실, 옥상, 수로의 실제 시작 지점에서 키 입력으로 발판을 통과한다. 30, 60, 90, 120 FPS에서 확인했다.
 - `city_revisit`는 1화 완료 기록에서 도시로 넘어간다. 엔딩을 본 저장 상태를 구성한 뒤 승강기 이동, 금고, 15개 수집품, 단서 연결, 벤치, 재개와 초기화를 확인한다. 각 테스트는 별도 저장 경로를 쓴다.

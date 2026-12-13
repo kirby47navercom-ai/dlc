@@ -13,6 +13,20 @@
 | [지하 수로](../city/streets/canal.tscn) | 9,600 | 6.0 | 위층에서는 다리와 문을 바꾸며 기록 보관소로 간다. 아래층에서 우체국과 주조소로 빠질 수 있다. |
 | [중앙 의회 탑](../city/streets/tower.tscn) | 8,800 | 5.5 | 렌즈 둘을 지난 뒤 와이어로 마지막 렌즈에 오른다. 태양 편집기와 승강장 사이에 전망대가 있다. |
 
+## 수첩에서 이어지는 실내 현장
+
+거리 폭에는 [필름에서 재구성한 아홉 현장](reconstruction.md)을 넣지 않았다. 별도 공간의 합은 36,550px이다. 각 [무대](../reconstruction/rooms)의 `Floor/Right` 위치가 오른쪽 카메라 한계를 정한다. `Instruments`에서 실험 장소를, `Route`에서 두 조사 뒤에 열리는 동선을 옮긴다. 방을 나가면 원래 거리와 카메라 범위로 돌아온다.
+
+- [폐쇄 승강장](../reconstruction/rooms/pause.tscn) 3,960px
+- [지하 냉각실](../reconstruction/rooms/replace.tscn) 3,760px
+- [거울 뒤 응접실](../reconstruction/rooms/cups.tscn) 4,000px
+- [온실 채광 회랑](../reconstruction/rooms/flower.tscn) 4,340px
+- [원본 보관실](../reconstruction/rooms/punch.tscn) 3,900px
+- [윤전기 상부](../reconstruction/rooms/paper.tscn) 4,230px
+- [침수 격실](../reconstruction/rooms/boots.tscn) 4,030px
+- [물에 잠긴 골목](../reconstruction/rooms/wing.tscn) 3,880px
+- [의회 탑 무대 뒤](../reconstruction/rooms/consent.tscn) 4,450px
+
 ## 다시 걸어올 때
 
 처음 방문하면 구역의 `Spawn`에서 시작한다. 이미 방문한 곳에 표지판을 통해 걸어 돌아오면, 출발지로 이어지는 표지의 `Arrival` 옆에 선다. 이동 직후 E를 눌러도 원래 구역으로 튕기지 않도록 표지의 조사 범위와 균열의 수거 범위를 모두 피했다.

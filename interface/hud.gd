@@ -179,6 +179,8 @@ func _room(label: Control, with_picture: bool) -> void:
 
 
 func _portrait_id() -> int:
+    if _speaker in FACES:
+        return _expression if expressive else 1
     if expressive or (_growth and _growth.rank() >= 6):
         return _expression
     # 인쇄 기능만 돌아온 상태. 웃거나 우는 섬세한 표정은 6레벨 또는 표정 복원 때 되찾는다.
@@ -186,6 +188,12 @@ func _portrait_id() -> int:
 
 
 func _change_drawing() -> void:
+    if _speaker in FACES:
+        var guest: TextureRect = $Screen/Talk/Guest
+        var poses: Array = FACES[_speaker]
+        guest.texture = poses[clampi(_portrait_id()-1,0,poses.size()-1)]
+        guest.material = _cutout(guest.texture)
+        return
     var face: TextureRect = $Screen/Talk/Detective
     if face.visible and not expressions.is_empty():
         face.texture = expressions[clampi(_portrait_id() - 1, 0, expressions.size() - 1)]
@@ -193,14 +201,14 @@ func _change_drawing() -> void:
 
 
 func _react_to_line() -> void:
-    if not talk.visible or _speaker != "탐정" or not _decorated or _second_pose <= 0:
+    if not talk.visible or not _decorated or _second_pose <= 0:
         return
     var previous := _portrait_id()
     _expression = _second_pose
     _second_pose = 0
     if previous != _portrait_id() and not cinema.visible:
         _change_drawing()
-        motion.reaction(_portrait_id())
+        motion.reaction(_portrait_id(),_speaker in FACES)
 
 
 func _speech() -> void:
@@ -210,9 +218,6 @@ func _speech() -> void:
     var picture: bool = _decorated and not cinema.visible
     $Screen/Talk/Owl.visible = picture and owl
     $Screen/Talk/Guest.visible = picture and guest
-    if guest:
-        $Screen/Talk/Guest.texture = FACES[_speaker][int(expressive)]
-        $Screen/Talk/Guest.material = _cutout($Screen/Talk/Guest.texture)
     var face: TextureRect = $Screen/Talk/Detective
     face.visible = picture and not (owl or guest)
     $Screen/Talk/Wash.visible = picture and expressive
@@ -542,15 +547,17 @@ func advance() -> bool:
     var last_pose := _portrait_id()
     var who := line[0].trim_prefix("!")
     _speaker = who.get_slice("@", 0)
-    _expression = 1
-    if _speaker == "탐정" and "@" in who:
+    var guest := _speaker in FACES
+    _expression = 2 if guest else 1
+    if (guest or _speaker == "탐정") and "@" in who:
+        var capacity: int = FACES[_speaker].size() if guest else expressions.size()
         # 탐정@1>3/650 은 미소로 시작하고 650ms 뒤 의심으로 바꾼다.
         var beat := who.get_slice("@",1)
-        _expression = clampi(beat.get_slice(">",0).to_int(),1,maxi(expressions.size(),1))
+        _expression = clampi(beat.get_slice(">",0).to_int(),1,maxi(capacity,1))
         if ">" in beat and "/" in beat and _decorated:
             _second_pose = beat.get_slice(">",1).get_slice("/",0).to_int()
             var wait := beat.get_slice("/",1).to_int()
-            if _second_pose in range(1,expressions.size()+1) and wait > 0:
+            if _second_pose in range(1,capacity+1) and wait > 0:
                 $ExpressionCue.start(0.001*wait)
     _spoken = line[-1]
     _line_number += 1
@@ -561,8 +568,8 @@ func advance() -> bool:
     _speech()
     var pose := _portrait_id()
     motion.speech(not talk.visible, previous != _speaker, _decorated)
-    if _decorated and talk.visible and _speaker == "탐정" and previous == _speaker and last_pose != pose:
-        motion.reaction(pose)
+    if _decorated and talk.visible and not cinema.visible and previous == _speaker and last_pose != pose:
+        motion.reaction(pose,guest)
     talk.show()
     return true
 

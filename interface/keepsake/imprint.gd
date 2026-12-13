@@ -23,7 +23,13 @@ var active := ""
 func bind(progress, lines: String) -> void:
     _storage=progress
     # 대사 교체, 새 증언 추가, 책에서 다시 읽는 묶음은 따로 기록한다.
-    _key="read_"+lines.md5_text()
+    # 기존 읽음 기록은 연출용 주민 표정 번호가 붙기 전의 대본과 이어진다.
+    var printed:=lines.split("\n")
+    for i in printed.size():
+        var token:=printed[i].get_slice("|",0)
+        if not "@" in token or token.trim_prefix("!").begins_with("탐정@"):continue
+        printed[i]=token.get_slice("@",0)+printed[i].substr(token.length())
+    _key="read_"+"\n".join(printed).md5_text()
     _seen=_storage!=null and _storage.runs.has(_key)
 
 

@@ -74,9 +74,10 @@
     captures = @{
         'reopen_*'=8; 'margin_*'=7; 'assembly_*'=8; 'lab_*'=22; 'memory_*'=8; 'map_*'=5;
         'scale_*'=6; 'trace_*'=14; 'aside_*'=6; 'quiet_*'=2;
-        'cross_*'=55; 'survey_*'=9; 'apparatus_*'=42; 'interior_*'=45;
+        'cross_*'=55; 'survey_*'=9; 'apparatus_*'=42; 'interior_*'=54; 'cast_cels'=1;
         'route_*'=12; 'fx_*'=18; '*_study'=14; 'leaf_*'=38; 'insight_*'=12; 'post_*'=16; 'keys_*'=12; 'gear_*'=18; 'street_*'=16; 'jump_HookLanding'=1; 'jump_Roof0'=1}
     rendered = @{
+        'tests/portraits' = 'PASS dialogue and interview portraits, 6 guests x 3 poses'
         'tests/crossing_play' = 'Street readings · 10 observations, 55 captures, both solutions retained · 0 failures'
         'tests/survey' = 'Survey · 18 ranks, 9 compositions, interruption, focus, field and recall · 0 failures'
         'tests/reconstruction_play' = 'Investigations · 56 stops, 54 images'

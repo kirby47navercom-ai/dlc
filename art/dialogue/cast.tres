@@ -2,123 +2,169 @@
 
 [ext_resource type="Script" path="res://art/dialogue/cast.gd" id="script"]
 [ext_resource type="Texture2D" path="res://art/dialogue/detective_expressions.png" id="expressions"]
-[ext_resource type="Texture2D" path="res://art/city/residents.png" id="residents"]
-[ext_resource type="Texture2D" path="res://art/city/speaking.png" id="speaking"]
+[ext_resource type="Texture2D" path="res://art/dialogue/greenhouse.png" id="north"]
+[ext_resource type="Texture2D" path="res://art/dialogue/post.png" id="south"]
 [ext_resource type="AtlasTexture" path="res://art/dialogue/calm.tres" id="expression1"]
 [ext_resource type="AtlasTexture" path="res://art/dialogue/station.tres" id="portrait_0_idle"]
 
 [sub_resource type="AtlasTexture" id="expression2"]
 resource_name = "설명"
 atlas = ExtResource("expressions")
-region = Rect2(418, 0, 418, 408)
+region = Rect2(418, 2, 418, 406)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="expression3"]
 resource_name = "의심"
 atlas = ExtResource("expressions")
-region = Rect2(836, 0, 418, 408)
+region = Rect2(836, 2, 418, 406)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="expression4"]
 resource_name = "놀람"
 atlas = ExtResource("expressions")
-region = Rect2(0, 418, 418, 407)
+region = Rect2(0, 420, 418, 406)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="expression5"]
 resource_name = "웃음"
 atlas = ExtResource("expressions")
-region = Rect2(418, 418, 418, 407)
+region = Rect2(418, 421, 418, 405)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="expression6"]
 resource_name = "윙크"
 atlas = ExtResource("expressions")
-region = Rect2(836, 418, 418, 407)
+region = Rect2(836, 420, 418, 406)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="expression7"]
 resource_name = "토라짐"
 atlas = ExtResource("expressions")
-region = Rect2(0, 836, 418, 408)
+region = Rect2(0, 838, 418, 406)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="expression8"]
 resource_name = "울먹임"
 atlas = ExtResource("expressions")
-region = Rect2(418, 836, 418, 407)
+region = Rect2(418, 838, 418, 406)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="expression9"]
 resource_name = "결의"
 atlas = ExtResource("expressions")
-region = Rect2(836, 836, 418, 408)
+region = Rect2(836, 838, 418, 406)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="portrait_0_pose"]
-atlas = ExtResource("speaking")
-region = Rect2(136, 6, 249, 233)
+resource_name = "마르코 · 긴장"
+atlas = ExtResource("north")
+region = Rect2(418, 0, 418, 411)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="portrait_0_quiet"]
+resource_name = "마르코 · 회복"
+atlas = ExtResource("north")
+region = Rect2(836, 1, 418, 410)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="portrait_1_idle"]
-atlas = ExtResource("residents")
-region = Rect2(641, 5, 249, 234)
+resource_name = "그레타 · 평상"
+atlas = ExtResource("north")
+region = Rect2(0, 422, 418, 406)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="portrait_1_pose"]
-atlas = ExtResource("speaking")
-region = Rect2(656, 4, 233, 219)
+resource_name = "그레타 · 긴장"
+atlas = ExtResource("north")
+region = Rect2(418, 421, 418, 407)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="portrait_1_quiet"]
+resource_name = "그레타 · 회복"
+atlas = ExtResource("north")
+region = Rect2(836, 421, 418, 407)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="portrait_2_idle"]
-atlas = ExtResource("residents")
-region = Rect2(1159, 4, 211, 198)
+resource_name = "클라라 · 평상"
+atlas = ExtResource("north")
+region = Rect2(0, 841, 418, 405)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="portrait_2_pose"]
-atlas = ExtResource("speaking")
-region = Rect2(1152, 6, 219, 206)
+resource_name = "클라라 · 긴장"
+atlas = ExtResource("north")
+region = Rect2(418, 840, 418, 406)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="portrait_2_quiet"]
+resource_name = "클라라 · 회복"
+atlas = ExtResource("north")
+region = Rect2(836, 841, 418, 406)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="portrait_3_idle"]
-atlas = ExtResource("residents")
-region = Rect2(148, 512, 226, 212)
+resource_name = "레오 · 평상"
+atlas = ExtResource("south")
+region = Rect2(0, 0, 418, 414)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="portrait_3_pose"]
-atlas = ExtResource("speaking")
-region = Rect2(160, 513, 225, 211)
+resource_name = "레오 · 긴장"
+atlas = ExtResource("south")
+region = Rect2(418, 0, 418, 413)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="portrait_3_quiet"]
+resource_name = "레오 · 회복"
+atlas = ExtResource("south")
+region = Rect2(836, 0, 418, 413)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="portrait_4_idle"]
-atlas = ExtResource("residents")
-region = Rect2(647, 512, 221, 208)
+resource_name = "토비 · 평상"
+atlas = ExtResource("south")
+region = Rect2(0, 418, 418, 414)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="portrait_4_pose"]
-atlas = ExtResource("speaking")
-region = Rect2(624, 546, 243, 228)
+resource_name = "토비 · 긴장"
+atlas = ExtResource("south")
+region = Rect2(418, 419, 418, 413)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="portrait_4_quiet"]
+resource_name = "토비 · 회복"
+atlas = ExtResource("south")
+region = Rect2(836, 418, 418, 414)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="portrait_5_idle"]
-atlas = ExtResource("residents")
-region = Rect2(1150, 512, 234, 220)
+resource_name = "베르너 · 평상"
+atlas = ExtResource("south")
+region = Rect2(0, 838, 418, 413)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="portrait_5_pose"]
-atlas = ExtResource("speaking")
-region = Rect2(1156, 512, 219, 206)
+resource_name = "베르너 · 긴장"
+atlas = ExtResource("south")
+region = Rect2(418, 839, 418, 411)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="portrait_5_quiet"]
+resource_name = "베르너 · 회복"
+atlas = ExtResource("south")
+region = Rect2(836, 838, 418, 413)
 filter_clip = true
 
 [resource]
 script = ExtResource("script")
 expressions = Array[Texture2D]([ExtResource("expression1"), SubResource("expression2"), SubResource("expression3"), SubResource("expression4"), SubResource("expression5"), SubResource("expression6"), SubResource("expression7"), SubResource("expression8"), SubResource("expression9")])
-wide_poses = Array[Texture2D]([SubResource("portrait_3_pose"), SubResource("portrait_5_pose")])
 guests = {
-"마르코": [ExtResource("portrait_0_idle"), SubResource("portrait_0_pose")],
-"그레타": [SubResource("portrait_1_idle"), SubResource("portrait_1_pose")],
-"클라라": [SubResource("portrait_2_idle"), SubResource("portrait_2_pose")],
-"레오": [SubResource("portrait_3_idle"), SubResource("portrait_3_pose")],
-"토비": [SubResource("portrait_4_idle"), SubResource("portrait_4_pose")],
-"베르너": [SubResource("portrait_5_idle"), SubResource("portrait_5_pose")]
+"마르코": [ExtResource("portrait_0_idle"), SubResource("portrait_0_pose"), SubResource("portrait_0_quiet")],
+"그레타": [SubResource("portrait_1_idle"), SubResource("portrait_1_pose"), SubResource("portrait_1_quiet")],
+"클라라": [SubResource("portrait_2_idle"), SubResource("portrait_2_pose"), SubResource("portrait_2_quiet")],
+"레오": [SubResource("portrait_3_idle"), SubResource("portrait_3_pose"), SubResource("portrait_3_quiet")],
+"토비": [SubResource("portrait_4_idle"), SubResource("portrait_4_pose"), SubResource("portrait_4_quiet")],
+"베르너": [SubResource("portrait_5_idle"), SubResource("portrait_5_pose"), SubResource("portrait_5_quiet")]
 }

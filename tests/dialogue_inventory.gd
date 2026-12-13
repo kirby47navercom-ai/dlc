@@ -93,7 +93,7 @@ func _resource(prefix: String, source: Resource) -> void:
 
 
 func _initialize() -> void:
-    tag.compile("^탐정@[1-9](>[1-9]/[1-9][0-9]{1,3})?$")
+    tag.compile("^(탐정@[1-9](>[1-9]/[1-9][0-9]{1,3})?|(마르코|그레타|클라라|레오|토비|베르너)@[1-3](>[1-3]/[1-9][0-9]{1,3})?)$")
     _scene(preload("res://case/dialogue.tscn"),"First")
     _scene(preload("res://city/story/Story.tscn"),"Story")
     _scene(preload("res://city/campaign.tscn"),"City")

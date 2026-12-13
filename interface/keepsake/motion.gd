@@ -95,12 +95,12 @@ func _ease() -> Tween:
     return create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
-func reaction(pose: int) -> void:
+func reaction(pose: int,guest := false) -> void:
     var i := pose - 1
     if not enabled or i < 0 or i >= mini(reaction_angles.size(), reaction_seconds.size()):
         return
     _reset_cut()
-    _current = _talk.get_node("Detective")
+    _current = _talk.get_node("Guest" if guest else "Detective")
     var duration := maxf(0.05, reaction_seconds[i])
     _cut = create_tween().set_trans(Tween.TRANS_SINE)
     _cut.tween_property(_current, "rotation_degrees", reaction_angles[i], duration * 0.45)

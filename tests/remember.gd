@@ -67,8 +67,16 @@ func test_lines() -> void:
     archive.prove("diary")
     await cue(6,"journal",2,"diary","copy")
     var restored:=Growth.new()
-    check(restored.restore(JSON.parse_string(JSON.stringify(city.state.snapshot()))) and restored.runs.has("read_"+talk.md5_text()),"reread survives")
-    check(not restored.runs.has("read_"+(talk+"\n"+extra).md5_text()),"unfinished book is not read")
+    check(restored.restore(JSON.parse_string(JSON.stringify(city.state.snapshot()))),"reload reading states")
+    ink.bind(restored,talk)
+    check(ink.may_skip(),"reread survives")
+    var former:=RegEx.new()
+    former.compile("마르코@[1-3](>[1-3]/[0-9]+)?[|]")
+    ink.bind(restored,former.sub(talk,"마르코|",true))
+    check(ink.may_skip(),"old dialogue survives cue changes")
+    ink.bind(restored,talk+"\n"+extra)
+    check(not ink.may_skip(),"unfinished book is not read")
+    ink.reset()
 
 
 func test_scrub() -> void:

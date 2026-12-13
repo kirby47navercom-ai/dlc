@@ -1,8 +1,9 @@
 [gd_resource type="AtlasTexture" format=3]
 
-[ext_resource type="Texture2D" path="res://art/city/speaking.png" id="1_sheet"]
+[ext_resource type="Texture2D" path="res://art/dialogue/post.png" id="sheet"]
 
 [resource]
-atlas = ExtResource("1_sheet")
-region = Rect2(601, 512, 334, 256)
+resource_name = "토비 · 긴장"
+atlas = ExtResource("sheet")
+region = Rect2(418, 419, 418, 413)
 filter_clip = true

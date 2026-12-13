@@ -1,8 +1,9 @@
 [gd_resource type="AtlasTexture" format=3]
 
-[ext_resource type="Texture2D" path="res://art/city/residents.png" id="residents"]
+[ext_resource type="Texture2D" path="res://art/dialogue/greenhouse.png" id="sheet"]
 
 [resource]
-atlas = ExtResource("residents")
-region = Rect2(148, 0, 225, 211)
+resource_name = "마르코 · 평상"
+atlas = ExtResource("sheet")
+region = Rect2(0, 0, 418, 411)
 filter_clip = true

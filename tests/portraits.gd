@@ -132,6 +132,43 @@ func timed_expressions() -> void:
     script.free()
 
 
+func print_cast(directory:String) -> void:
+    hud.apply_growth(null)
+    var page:=Control.new()
+    root.add_child(page)
+    var backing:=ColorRect.new()
+    backing.size=Vector2(1600,900)
+    backing.color=Color("193746")
+    page.add_child(backing)
+    for i in 27:
+        var shot:TextureRect
+        if i<9:
+            hud.say("탐정@%d|..."%(i+1))
+            shot=hud.talk.get_node("Detective")
+        else:
+            hud.say(hud.FACES.keys()[(i-9)/3]+"@%d|..."%(i%3+1))
+            shot=hud.talk.get_node("Guest")
+        var sample:=shot.duplicate() as TextureRect
+        sample.position=Vector2(14+176*(i%9),74+277*(i/9))
+        sample.pivot_offset=Vector2.ZERO
+        sample.rotation=0.
+        sample.scale=Vector2(.60,.60)
+        sample.modulate=Color.WHITE
+        page.add_child(sample)
+        var tag:=Label.new()
+        tag.position=Vector2(-1+(i%9)*176,246+277*(i/9))
+        tag.size=Vector2(191,32)
+        tag.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+        tag.theme=hud.screen.theme
+        tag.add_theme_font_size_override("font_size",20)
+        tag.text=shot.texture.resource_name
+        page.add_child(tag)
+    hud.hide()
+    await RenderingServer.frame_post_draw
+    check(root.get_texture().get_image().save_png(directory.path_join("cast_cels.png"))==OK,"Contact sheet")
+    page.queue_free()
+
+
 func run() -> void:
     root.add_child(hud)
     root.add_child(board)
@@ -181,6 +218,37 @@ func run() -> void:
             check(absf(inset.size.y - 184.0) < 5 and absf(inset.end.y - 291.0) < 1.0, "Interview framing " + who)
             if "metrics" in OS.get_cmdline_user_args():
                 print(who, " ", pose, " | ", area, " | ", inset)
+    for who in hud.FACES:
+        var pictures: Array=hud.FACES[who]
+        check(pictures.size()==3,"three attitudes "+who)
+        var guest:=hud.talk.get_node("Guest") as TextureRect
+        var neutral := preload("res://growth/state.gd").new()
+        neutral.unlock_old(["UI_GUIDE"])
+        hud.apply_growth(neutral)
+        hud.say(who+"@3|...")
+        check(guest.texture==pictures[0],"lost detail "+who)
+        hud.apply_growth(state)
+        for n in 3:
+            hud.say(who+"@%d|..."%(n+1))
+            var area:=measure(guest)
+            check(guest.texture==pictures[n] and pictures.count(pictures[n])==1,"coded attitude "+who)
+            check(absf(area.end.y-177)<1 and absf(measured[who]-area.size.y)<5,"scale "+who)
+            check(guest.material!=hud.talk.get_node("Detective").material,"own print "+who)
+            check(guest.material.get_shader_parameter("crop").z<.4,"clip adjacent cells")
+    var first:String="클라라@1>2/580|..."
+    hud.say(first+"\n클라라@3|...")
+    var portrait:=hud.talk.get_node("Guest") as TextureRect
+    check(portrait.texture==hud.FACES["클라라"][0],"Clara greets")
+    await create_timer(.66).timeout
+    check(portrait.texture==hud.FACES["클라라"][1] and hud._spoken=="...","Clara forgets")
+    hud.say(first+"\n클라라@3|...")
+    hud.advance()
+    await create_timer(.66).timeout
+    check(portrait.texture==hud.FACES["클라라"][2],"cue cancelled")
+    hud.say("!토비@1|...")
+    check(hud._lie and hud.talk.get_node("Speaker").text=="토비","testimony still recognized")
+    hud.imprint.bind(null,"탐정@1|...\n!토비@1>3/700|...")
+    check(hud.imprint._key=="read_"+"탐정@1|...\n!토비|...".md5_text(),"old read markers")
     var speech := "그 기사 제 이름으로 나갔죠? 제발 믿지 마요. 내가 쓴 게 아니에요."
     hud.say("레오|" + speech)
     var balanced: String = hud.talk.get_node("Body").get_parsed_text()
@@ -196,6 +264,10 @@ func run() -> void:
     if DisplayServer.get_name() != "headless" and "capture" in OS.get_cmdline_user_args():
         await RenderingServer.frame_post_draw
         root.get_texture().get_image().save_png("user://portraits_after.png")
+    for arg in OS.get_cmdline_user_args():
+        if DisplayServer.get_name()!="headless" and arg.begins_with("--capture-dir="):
+            board.hide()
+            await print_cast(arg.trim_prefix("--capture-dir="))
     if not errors:
-        print("PASS dialogue and interview portraits, 6 guests x 2 poses, 9 detective expressions, owl, censorship")
+        print("PASS dialogue and interview portraits, 6 guests x 3 poses, 9 detective expressions, owl, censorship")
     quit(errors)

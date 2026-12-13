@@ -5,7 +5,6 @@ const LIME:=Color("b3fff1")
 const NIGHT:=Color("194657")
 const SIGNAL:=Color("ec7554")
 const SHADOWS:=[preload("res://art/city/person1.tres"),preload("res://art/city/person5.tres")]
-const BELT:=preload("res://art/slices/strap.tres")
 const PARCEL:=preload("res://art/slices/letter.tres")
 const PAPER := preload("res://art/city/paper.tres")
 @export var intent:String
@@ -23,6 +22,7 @@ var point:=Vector2.ZERO
 var reached:=false
 var trail:=0.0
 var _cool:=0.0
+var _wake:=0.0
 @onready var room=get_parent()
 @onready var y:float=room.get_node("Start").position.y
 
@@ -36,6 +36,8 @@ func refresh(target:Node2D,current:int,past:int,hero:Node2D,delta:float) -> void
     aim=target.global_position
     t+=delta
     x=hero.position.x
+    if room.episode==6:
+        _wake=0.0 if past!=step and past in [1,2] else _wake+delta
     step=past
     reached=absf(x-aim.x)<room.reach
     in_trial=current==2
@@ -187,22 +189,62 @@ func _type() -> void:
 
 
 func _footsteps() -> void:
-    for i in 10:
-        var at:=_at(0).lerp(_at(2),i*.1)+Vector2(0,(i%2)*18-6)
-        var heavy:=i>=5
-        _oval(at,33 if heavy else 21,.3,Color("472f27dc"),9)
-        if step>0:
-            var age:=fmod(t*1.7+i*.56,1.0)
-            _oval(at,28+35*age,.4,Color(LIME,1-age),4.5)
-    if step>1:_prop(BELT,_at(2)+Vector2(0,-45),88)
+    var prints:Node2D=room.get_node("Tracks")
+    for i in prints.get_child_count():
+        var print_at:Sprite2D=prints.get_child(i)
+        var at:=print_at.position
+        var heavy:bool=print_at.texture==prints.get_child(-1).texture
+        if step<1:continue
+        var distance:=absf(at.x-x)
+        var water:=clampf(1.0-distance/475.0,0,1)
+        if water<=0:continue
+        # The boot splashes first. The shoe hits one tick later.
+        var delay:=.36 if heavy else 0.0
+        var phase:=fposmod(_wake-delay-absi(i-5 if not heavy else i-6)*.16,2.24)
+        if phase<1.28:
+            var wave:=phase/1.28
+            var ring:=Color(LIME,(1.0-wave)*water*.86)
+            _oval(at,29+77*wave,.31,ring,4)
+            if wave>.16:_oval(at,16+68*wave,.29,Color(ring,ring.a*.62),2.5)
+            if phase<.54:
+                for j in 6:
+                    var u:=phase/.54
+                    var start:=at+Vector2(12*j-32,0)
+                    var d:=(-1 if j%2 else 1)*(24+j*9)
+                    var height:float=(62.0 if heavy else 36.0)*(.6+.41*sin(j*4.2))
+                    var pos:=start+Vector2(d*u,-4*height*u*(1.0-u))
+                    draw_circle(pos,(1.0-u)*3.6,ring,true,-1,true)
+        if i<4:
+            for j in 6:
+                var p:=at+Vector2(42+j*5,7.0*cos(j*1.6))
+                draw_circle(p,2.7-float(j)*.24,Color("54301ffc"),true,-1,true)
+    if step>1:
+        var end:=_at(2)+Vector2(-62,-24)
+        for i in 8:
+            var a:=end+Vector2(61,13+1.6*i)
+            var b:=a+Vector2(29+5*i,5*sin(i*3.8+t)+i)
+            _line(a,b,Color("ffce86"),1.3)
 
 
 func _threshold() -> void:
     if not step:return
     var pos:=_at(2)
-    _line(pos-Vector2(135,0),pos+Vector2(135,0),BRASS,3.5)
-    if step>2:
-        var claw:=_at(3)+Vector2(0,-151)
-        for i in 3:
-            var offset:=Vector2(11*i,-13*int(i==1))
-            _line(claw+offset,claw+offset+Vector2(-12,33),LIME,3)
+    for i in 14:
+        var p:=pos+Vector2(-608+95*i,-3.0+31.0*sin(i*7.6))
+        var age:=fmod(t*1.23+i*.268,1.0)
+        _oval(p,7+38*age,.22,Color("c3eaff",.61*(1.0-age)),3)
+    if step<3:
+        var beam:=Color(BRASS,.82+.12*sin(t*3.))
+        _line(pos-Vector2(132,0),pos+Vector2(132,0),beam,2.5)
+        for side in [-1,1]:
+            var offset:=pos+Vector2(132*side,0)
+            draw_circle(offset,5.0,beam,true,-1,true)
+    else:
+        var echo:=room.get_node("Reflections")
+        if echo.trailing>0.0:
+            var claw:Vector2=echo.get_node("Shade").global_position
+            for i in 3:
+                var offset:=Vector2(i*5-5,3*int(i!=1))
+                var strength:float=echo.get_node("Shade").modulate.a
+                var toe:=claw+offset
+                draw_line(toe,toe+Vector2(-3.0,11.0),Color("ffecab",strength),1.7,true)

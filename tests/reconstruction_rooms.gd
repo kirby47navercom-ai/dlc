@@ -36,6 +36,19 @@ func _test() -> void:
         for point in room.stages.get_children():
             parts+=1
             check(point.caption.length()>0 and point.position.y==goal,file.place+" route")
+        if i==6:
+            room.arrange(false,0,true)
+            check(not room.get_node("Tracks").visible and not room.station.get_child(2).visible, "No early tracks or belt")
+            room.arrange(true,2,true)
+            check(room.get_node("Tracks").get_child_count()==10 and room.station.get_child(2).visible, "One torn belt")
+        if i==7:
+            var glimpse:Node2D=room.get_node("Reflections")
+            glimpse.mark(3,true)
+            check(glimpse.clock<0.0 and not glimpse.crossing,"No blink when reloading")
+            glimpse.mark(0,false)
+            glimpse.mark(3,false)
+            check(glimpse.clock==0.0 and glimpse.crossing,"Blink at the threshold")
+            check(room.memory.material!=room.get_node("Horizon").material and room.memory.material.get_shader_parameter("rainfall")>0,"Rain inside the print")
         if i in [3,8]:
             check(room.projectors.size()==4,file.place+" four shutters")
             for k in 4:

@@ -29,6 +29,7 @@ func _ready() -> void:
         memory.modulate.a=0.0
     for stop in stages.get_children():
         if stop.has_node("Projector"): projectors.append(stop.get_node("Projector"))
+    if has_node("Tracks"): $Tracks.hide()
     $Marks.visible=false
 
 
@@ -48,6 +49,9 @@ func reveal(opened:bool,fast:=false) -> void:
 
 
 func arrange(on_route:bool, step:int, fast:bool) -> void:
+    if has_node("Tracks"):
+        $Tracks.visible=on_route
+        $Instruments/Meeting.visible=step>=2
     if awning: awning.pull(step>0,fast)
     for mount in projectors:
         mount.focus(on_route and (episode!=8 or step>0),step>mount.get_parent().get_index(),fast)

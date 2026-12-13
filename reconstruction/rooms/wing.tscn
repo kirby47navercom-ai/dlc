@@ -14,6 +14,19 @@
 [ext_resource type="Texture2D" path="res://art/inquiry/reels/lens.webp" id="item_lens"]
 [ext_resource type="Texture2D" path="res://art/inquiry/reels/film.webp" id="item_film"]
 
+[ext_resource type="Script" path="res://reconstruction/rooms/fittings/afterglow.gd" id="reflect"]
+[ext_resource type="Texture2D" path="res://reconstruction/rooms/fittings/rain.svg" id="star"]
+
+[sub_resource type="ShaderMaterial" id="Rain"]
+shader = ExtResource("light")
+shader_parameter/grade = Color(0.79,0.83,0.97,1)
+shader_parameter/lift = Color(0.87,0.93,1,1)
+shader_parameter/glimmer = 0.084
+shader_parameter/mist = 0.009
+shader_parameter/edge = 0.17
+shader_parameter/rainfall = 0.88
+shader_parameter/reflect_water = 0.52
+
 [sub_resource type="ShaderMaterial" id="Weather"]
 shader = ExtResource("light")
 shader_parameter/grade = Color(0.63,0.76,0.9,1)
@@ -46,7 +59,7 @@ scale = Vector2(1.198,1.198)
 position = Vector2(706, -5)
 modulate = Color(1,1,1,0)
 z_index = -7
-material = SubResource("Weather")
+material = SubResource("Rain")
 texture = ExtResource("door")
 centered = false
 scale = Vector2(1.198,1.198)
@@ -180,6 +193,25 @@ caption = "문 너머에서 돌아보기"
 z_index = 2
 script = ExtResource("marks")
 intent = "비 오던 날 오토가 남긴 흔적을 따라간다"
+
+[node name="Reflections" type="Node2D" parent="."]
+script = ExtResource("reflect")
+z_index = 6
+
+[node name="Halo" type="Sprite2D" parent="Reflections"]
+texture = ExtResource("glow")
+modulate = Color(0.64, 0.88, 1, 0.9)
+scale = Vector2(0.25, 0.25)
+
+[node name="Flecks" type="Sprite2D" parent="Reflections"]
+texture = ExtResource("star")
+texture_filter = 4
+scale = Vector2(0.55, 0.55)
+
+[node name="Shade" type="Sprite2D" parent="Reflections"]
+texture = ExtResource("shade")
+scale = Vector2(0.16, 0.085)
+modulate = Color(0.26, 0.3, 0.39, 0.6)
 
 [node name="Dust" type="CPUParticles2D" parent="."]
 position = Vector2(1940,410)

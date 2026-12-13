@@ -17,6 +17,9 @@
 [ext_resource type="Texture2D" path="res://art/inquiry/reels/horn.webp" id="item_horn"]
 [ext_resource type="Texture2D" path="res://art/slices/strap.tres" id="item_strap"]
 
+[ext_resource type="Texture2D" path="res://reconstruction/rooms/fittings/small_boot.svg" id="shallow"]
+[ext_resource type="Texture2D" path="res://reconstruction/rooms/fittings/deep_shoe.svg" id="deep"]
+
 [sub_resource type="ShaderMaterial" id="Weather"]
 shader = ExtResource("light")
 shader_parameter/grade = Color(0.87,0.98,1,1)
@@ -167,6 +170,80 @@ position = Vector2(2110, 815)
 script = ExtResource("marker")
 action = 0
 caption = "보풀 끝 살피기"
+
+[node name="Tracks" type="Node2D" parent="."]
+z_index = -1
+texture_filter = 4
+
+[node name="Boot1" type="Sprite2D" parent="Tracks"]
+position = Vector2(1002, 794)
+rotation = 0.065
+scale = Vector2(0.74, 0.47)
+texture = ExtResource("shallow")
+flip_v = false
+
+[node name="Boot2" type="Sprite2D" parent="Tracks"]
+position = Vector2(1108, 827)
+rotation = -0.088
+scale = Vector2(0.74, 0.47)
+texture = ExtResource("shallow")
+flip_v = true
+
+[node name="Boot3" type="Sprite2D" parent="Tracks"]
+position = Vector2(1217, 800)
+rotation = 0.043
+scale = Vector2(0.74, 0.47)
+texture = ExtResource("shallow")
+flip_v = false
+
+[node name="Boot4" type="Sprite2D" parent="Tracks"]
+position = Vector2(1308, 835)
+rotation = -0.14
+scale = Vector2(0.74, 0.47)
+texture = ExtResource("shallow")
+flip_v = true
+
+[node name="Boot5" type="Sprite2D" parent="Tracks"]
+position = Vector2(1424, 804)
+rotation = 0.11
+scale = Vector2(0.74, 0.47)
+texture = ExtResource("shallow")
+flip_v = false
+
+[node name="Boot6" type="Sprite2D" parent="Tracks"]
+position = Vector2(1530, 839)
+rotation = -0.03
+scale = Vector2(0.74, 0.47)
+texture = ExtResource("shallow")
+flip_v = true
+
+[node name="Shoe7" type="Sprite2D" parent="Tracks"]
+position = Vector2(1664, 792)
+rotation = 0.083
+scale = Vector2(0.86, 0.54)
+texture = ExtResource("deep")
+flip_v = false
+
+[node name="Shoe8" type="Sprite2D" parent="Tracks"]
+position = Vector2(1796, 825)
+rotation = -0.055
+scale = Vector2(0.86, 0.54)
+texture = ExtResource("deep")
+flip_v = true
+
+[node name="Shoe9" type="Sprite2D" parent="Tracks"]
+position = Vector2(1935, 792)
+rotation = 0.1
+scale = Vector2(0.86, 0.54)
+texture = ExtResource("deep")
+flip_v = false
+
+[node name="Shoe10" type="Sprite2D" parent="Tracks"]
+position = Vector2(2050, 827)
+rotation = 0.007
+scale = Vector2(0.86, 0.54)
+texture = ExtResource("deep")
+flip_v = true
 
 [node name="Marks" type="Node2D" parent="."]
 z_index = 2

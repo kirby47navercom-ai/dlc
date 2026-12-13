@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="152" height="64" viewBox="0 0 152 64">
+<defs><linearGradient id="shell" x2="0.15" y2="1"><stop stop-color="#171720"/><stop offset=".6" stop-color="#46302b"/><stop offset="1" stop-color="#936149"/></linearGradient></defs>
+<path d="M4 31Q7 6 45 3Q60 2 82 14L108 12Q148 8 147 31T108 57L80 54Q43 65 27 57Q0 48 4 31Z" fill="#302729" opacity=".78" stroke="#62402d" stroke-width="3"/>
+<g fill="url(#shell)" stroke="#342632" stroke-width="4">
+<path d="M8 29 Q9 14 30 9Q59 1 80 20L75 48Q36 66 14 47Q5 42 8 29Z"/>
+<path d="M94 19L112 15Q141 15 141 34T105 53L91 50Z"/>
+</g>
+<path d="M24 47 Q42 55 74 44 M98 43 L110 44Q129 45 131 34L129 27 M15 32Q18 13 44 13" fill="none" stroke="#e5b16f" opacity=".6" stroke-width="2" stroke-linecap="round"/>
+<path d="M23 42Q45 54 72 38 M107 19L104 46 M101 28L135 31" fill="none" stroke="#2f2220" stroke-width="3"/>
+<g fill="#c69562"><circle cx="122" cy="21" r="2"/><circle cx="131" cy="29" r="2"/><circle cx="121" cy="40" r="2"/><circle cx="25" cy="41" r="1.8"/></g>
+<path d="M11 45Q28 64 67 52Q34 69 11 45Z M103 54Q134 58 140 42Q136 58 103 54Z" fill="#efd2a0"/></svg>

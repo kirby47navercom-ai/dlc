@@ -6,10 +6,21 @@ uniform float glimmer : hint_range(0.0, 0.35) = 0.11;
 uniform float mist : hint_range(0.0, 0.1) = 0.01;
 uniform float edge : hint_range(0.0, 0.4) = 0.14;
 uniform float reflect_water : hint_range(0.0, 1.0) = 0.0;
+uniform float rainfall : hint_range(0.0, 1.0) = 0.0;
 uniform float raised : hint_range(0.0, 1.0) = 0.0;
 varying vec4 shade_color;
 void vertex() {
     shade_color = COLOR;
+}
+float rain(vec2 uv,float rate) {
+    vec2 q = vec2(uv.x+uv.y*.073,uv.y-TIME*rate);
+    vec2 lanes = q*vec2(129.,6.);
+    vec2 id = floor(lanes);
+    float k = fract(sin(dot(id,vec2(37.13,101.74)))*1687.36);
+    vec2 p = fract(lanes);
+    float stem = 1.-smoothstep(.012,.067,abs(p.x-.14-.72*k));
+    float drop = smoothstep(.18,.35,p.y)*(1.-smoothstep(.35,.37,p.y));
+    return stem*drop*smoothstep(.38,1.,k);
 }
 void fragment() {
     vec2 q = UV;
@@ -27,5 +38,11 @@ void fragment() {
     tone = mix(tone,vec3(gray),low * 0.19);
     tone *= 1.0 - edge*shade - low*0.14;
     tone += lift.rgb * (beam * glimmer + mist + raised*.025);
+    if (rainfall>0.001) {
+        float veil = rain(q,.91)*.26+rain(q*1.56+vec2(.7,.4),.99)*.19;
+        float puddle = smoothstep(.79,.905,q.y);
+        float luster = smoothstep(.57,.91,sin(q.y*530.+TIME*3.+sin(q.x*50.))*cos(q.x*61.+TIME));
+        tone += (veil*(1.-puddle)+.09*puddle*luster)*rainfall*vec3(.68,.86,1.);
+    }
     COLOR = vec4(tone,base.a) * shade_color;
 }

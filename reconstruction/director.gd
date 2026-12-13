@@ -58,8 +58,8 @@ func begin(page:String,back:Callable) -> void:
     for i in mini(step,room.stages.get_child_count()):
         var lever=room.stages.get_child(i).get_node_or_null("Mover")
         if lever:lever.finish()
-    _project(true)
     _report=int(saved.get("report",-1))
+    _project(true)
     if _report>=0:
         _observation()
     elif journal.path(episode)<0:
@@ -178,6 +178,7 @@ func _uninstall() -> void:
     hero.facing=_where.facing
     hero.get_node("Gazette").emitting=_where.emitting
     hero.arrive()
+    if episode==7:game.owl.perch_time=0.0
     game.owl.position=_where.owl
     game.owl.reset_flight()
     camera.reset_smoothing()
@@ -255,7 +256,8 @@ func _project(fast:=false) -> void:
     if journal.flags(episode)>=Logbook.BOTH and room.resident:
         room.get_node("Visitor").position=room.get_node("WitnessPlace").position
     if episode==7:
-        room.reveal(bool(journal.flags(episode)&1) or step>0,fast)
+        room.reveal(_report==0 or step>0,fast)
+        room.get_node("Reflections").mark(step,fast)
     if episode==8:
         room.get_node("Horizon").material.set_shader_parameter("raised",float(step)/room.stages.get_child_count())
 
@@ -448,6 +450,7 @@ func tick(delta:float) -> void:
     room.tick(game,delta,left)
     game.owl.follow(delta,game.hero,game.owl_distance,Vector2(100,room.stage_width-100),
             game.state.owl_moving(),game.hud.talk,false)
+    if episode==7: room.get_node("Reflections").illuminate(game.owl,game.hero,delta)
     if part==Part.WALK and not game.survey.active:_show_guide(delta)
     elif part==Part.FILM:_portrait()
     elif part==Part.RESULT:

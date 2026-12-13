@@ -12,6 +12,17 @@ func _fail(msg:String) -> void:
 
 
 func _initialize() -> void:
+    # 기준 음을 두 번째에 수집하고 긴 시행착오를 거친 상태도 빈 통을 다시 요구하지 않는다.
+    var cart=Kit.instrument(0,0)
+    cart.input(KEY_D)
+    cart.input(KEY_E)
+    cart.input(KEY_D)
+    cart.input(KEY_E)
+    cart.input(KEY_D)
+    for n in 65:cart.input(KEY_E)
+    var again=Kit.instrument(0,0,cart.snapshot())
+    if again.phase!=1 or again.samples.size()!=32 or again.weight()!=2:
+        _fail("lost empty control in a long test")
     for i in 9:
         var book=Kit.file(i)
         if book.instructions.size()!=3 or book.hints.size()!=6:

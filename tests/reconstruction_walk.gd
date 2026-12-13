@@ -82,6 +82,14 @@ func _instrument() -> void:
     for code:Key in route:
         keys.expect(director.part==director.Part.INSTRUMENT,"device active "+str(k))
         await _tap(code)
+    keys.expect(director.part==director.Part.RESULT,"solved chart "+str(k))
+    var check=director.journal.recalled(director.episode)
+    keys.expect(check.get("report")==k,"preserve unread observation")
+    if render and k==2:await _shot("result",14)
+    if slow or (render and k==0):
+        await host.frames(ceili(director.result_hold*Engine.physics_ticks_per_second)+6)
+    elif director.part==director.Part.RESULT:
+        await _tap()
     keys.expect(director.part==director.Part.READING,"measured "+str(k))
 
 

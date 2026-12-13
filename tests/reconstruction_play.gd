@@ -22,6 +22,7 @@ func play() -> void:
     for part in game.state.upgrades:
         if part.id!="SYS_OWL":game.state.unlock_old([part.id])
     game.apply_growth()
+    game.growth.refresh()
     var duration:=Time.get_ticks_msec()
     var walk=Walker.new()
     var chosen:=-1

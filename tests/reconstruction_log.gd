@@ -34,6 +34,12 @@ func _initialize() -> void:
                 expect(not logbook.file(index),"no early archive")
                 expect(logbook.step(index,slot) and not logbook.step(index,slot),"no duplicate")
                 expect(logbook.recalled(index).is_empty(),"wipe scratch")
+                if slot<3:
+                    logbook.remember(index,logbook.next_slot(index),{"report":slot,"x":431})
+                    var recovering=Logbook.new()
+                    expect(recovering.restore(JSON.parse_string(JSON.stringify(logbook.entries)),{}),"recover observation")
+                    expect(recovering.recalled(index).report==slot,"right observation")
+                    logbook.remember(index,logbook.next_slot(index),{})
             expect(logbook.pending(id),"cinema must conclude")
             expect(logbook.file(index) and not logbook.pending(id),"record")
             expect(not logbook.file(index),"no double record")
@@ -53,7 +59,8 @@ func _initialize() -> void:
     partial.inherit_until(3)
     expect(partial.negatives.closed(0) and partial.negatives.closed(1) and not partial.negatives.closed(2),"legacy chapter boundary")
     for damaged in [null, [], {"meg":{}},{"pause":{"first":0,"bits":2}},{"pause":{"first":2,"bits":15}},
-            {"pause":{"first":0,"bits":0,"work":{"values":[2,-1]}}},{"pause":{"first":1,"bits":4}}]:
+            {"pause":{"first":0,"bits":0,"work":{"values":[2,-1]}}},{"pause":{"first":1,"bits":4}},
+            {"pause":{"first":0,"bits":1,"work":{"report":1}}},{"pause":{"first":1,"bits":3,"work":{"report":4}}}]:
         expect(not Logbook.new().restore(damaged,{}),"invalid state")
     print("Restoration negatives · 18 orders, 72 checkpoints, legacy, bad data · ", errors," failures")
     quit(1 if errors else 0)

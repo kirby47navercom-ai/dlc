@@ -11,6 +11,17 @@
 [ext_resource type="PackedScene" path="res://reconstruction/view/Option.tscn" id="row"]
 [ext_resource type="Texture2D" path="res://art/inquiry/horn.tres" id="horn"]
 
+[sub_resource type="Gradient" id="Exposure"]
+offsets = PackedFloat32Array(0,0.36,0.83,0.88,1)
+colors = PackedColorArray(0.4,0.83,0.79,0,0.45,0.84,0.86,0.029,0.56,1,0.95,0.23,1,0.93,0.74,0.91,0.98,0.79,0.44,0)
+
+[sub_resource type="GradientTexture2D" id="Glow"]
+gradient = SubResource("Exposure")
+fill_from = Vector2(0.5,0)
+fill_to = Vector2(0.5,1)
+width = 16
+height = 80
+
 [node name="Drawer" type="Control"]
 offset_left = 0
 offset_top = 0
@@ -70,6 +81,16 @@ offset_right = 916
 offset_bottom = 404
 mouse_filter = 2
 script = ExtResource("plot")
+
+[node name="Expose" type="TextureRect" parent="."]
+offset_left = 96
+offset_top = 159
+offset_right = 916
+offset_bottom = 209
+visible = false
+expand_mode = 1
+texture = SubResource("Glow")
+mouse_filter = 2
 
 [node name="Choices" type="Control" parent="."]
 offset_left = 95

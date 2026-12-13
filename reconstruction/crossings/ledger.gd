@@ -46,6 +46,7 @@ func remember(ch:int,work:Dictionary) -> void:
 func file(ch:int,path:int) -> void:
     if not ch in CHAPTERS or not path in [0,1]:return
     var row:Dictionary=pages.get(str(ch),{"both":0})
+    if int(row.get("route",-1))==OLD:row.both=3
     row.route=path
     row.both=int(row.both)|(1<<path)
     row.progress={}

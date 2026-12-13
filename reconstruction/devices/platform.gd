@@ -12,7 +12,7 @@ func initial() -> Array:
 
 func valid() -> bool:
     if slot==0:
-        return within(values,1) and within(samples,14) and phase==int(0 in samples)
+        return within(values,1) and samples.size()<=32 and within(samples,14) and phase==int(0 in samples)
     return permutation(4) if slot==1 else within(values,1)
 
 
@@ -78,7 +78,8 @@ func verify() -> bool:
     if slot==0:
         var kg:=weight()
         if samples.size()>=32:
-            samples.remove_at(1)
+            # 빈 통을 뒤늦게 검사한 경우에도 기준 시료는 한 개 보존한다.
+            samples.remove_at(1 if samples[0]==0 else 0)
         samples.append(kg)
         sound="weight"+str(kg)
         if kg==0:

@@ -79,7 +79,7 @@
     rendered = @{
         'tests/crossing_play' = 'Street readings · 10 observations, 55 captures, both solutions retained · 0 failures'
         'tests/survey' = 'Survey · 18 ranks, 9 compositions, interruption, focus, field and recall · 0 failures'
-        'tests/reconstruction_play' = 'Investigations · 56 stops, 45 images'
+        'tests/reconstruction_play' = 'Investigations · 56 stops, 54 images'
         'tests/reconstruction_drawer' = 'Investigation kit · 42 compositions, 0 failures'
         'tests/enclosure' = 'Enclosures · 18 reports and 3 recovered letters · 0 failures'
         'tests/revision' = 'Correction · 7 original notes, mouse pairing, save and archive · 0 failures'

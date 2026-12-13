@@ -49,6 +49,8 @@ func _initialize() -> void:
                     n+=1
             check(model.won,"solve "+page.title+str(side)+str(model.snapshot())+model.warning)
             journal.crossings.file(ch,side)
+            if not side:
+                check(journal.crossings.won(ch,1),"reopening a legacy page preserves both abilities")
             check(not journal.crossings.needed(ch) and journal.crossings.won(ch,side),"retained")
         var copy=Research.new()
         check(copy.restore(journal.snapshot()) and copy.crossings.route(ch)==1 and copy.crossings.won(ch,0),"both routes")

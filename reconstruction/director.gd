@@ -3,10 +3,10 @@ extends Node2D
 const Logbook=preload("res://reconstruction/log.gd")
 const Kit=preload("res://reconstruction/devices/kit.gd")
 const Debate=preload("res://reconstruction/argument.gd")
-enum Part { WALK, INVEST, INSTRUMENT, CLAIM, READING, FILM, GLIMPSE }
+enum Part { WALK, INVEST, INSTRUMENT, CLAIM, READING, FILM, GLIMPSE, RESULT }
 @export var projection:PackedScene
 @export_range(.1,3,.05) var autosave_delay:=.42
-@export_range(.0,1,.01) var ring_time:=.32
+@export_range(.15,4.0,.05,"suffix:s") var result_hold:=1.25
 @onready var game=get_parent()
 @onready var bag=$Tools/Drawer
 @onready var still=$Field/Still
@@ -28,6 +28,8 @@ var _where:={}
 var _former:={}
 var _delay:=0.0
 var _cut:=0
+var _result_left:=0.
+var _report:=-1
 
 
 func _ready() -> void:
@@ -57,7 +59,10 @@ func begin(page:String,back:Callable) -> void:
         var lever=room.stages.get_child(i).get_node_or_null("Mover")
         if lever:lever.finish()
     _project(true)
-    if journal.path(episode)<0:
+    _report=int(saved.get("report",-1))
+    if _report>=0:
+        _observation()
+    elif journal.path(episode)<0:
         choice=0
         _read(account.start,_choose)
     elif journal.flags(episode)==Logbook.DECIDED:
@@ -198,6 +203,8 @@ func _remember(now:=false) -> void:
         if part==Part.CLAIM and debate:prior=debate.snapshot()
         prior.x=clampi(roundi(game.hero.position.x),0,65535)
         prior.stops=step
+        if _report>=0:prior.report=_report
+        else:prior.erase("report")
         journal.remember(episode,slot,prior)
     if now:
         _delay=0.0
@@ -339,23 +346,30 @@ func _measure(code:int) -> void:
     if not $Note.play_sample(model.sound):
         game.music.cue(&"error" if model.fault else &"select")
     if tested:
-        var previous:=slot
         if not journal.step(episode,slot):return
+        _report=slot
+        part=Part.RESULT
+        _result_left=result_hold
+        bag.develop(model,_ordinal(),result_hold)
         model=null
         slot=journal.next_slot(episode)
-        part=Part.READING
         _remember(true)
-        marks.punch(room.station.get_child(previous).position)
         game.music.cue(&"restore" if journal.flags(episode) in [1,2] else &"fit")
         _project()
-        _read(account.get(["a","b","c"][previous]),_after_measure)
         return
     bag.measure(model,code in [KEY_E,KEY_ENTER,KEY_KP_ENTER,KEY_SPACE])
     bag.get_node("Counter").text=_ordinal()
     _remember()
 
 
+func _observation() -> void:
+    marks.punch(room.station.get_child(_report).position)
+    _read(account.get(["a","b","c"][_report]),_after_measure)
+
+
 func _after_measure() -> void:
+    _report=-1
+    _remember()
     if slot==3:_argue()
     else:_walk()
 
@@ -435,6 +449,9 @@ func tick(delta:float) -> void:
             game.state.owl_moving(),game.hud.talk,false)
     if part==Part.WALK and not game.survey.active:_show_guide(delta)
     elif part==Part.FILM:_portrait()
+    elif part==Part.RESULT:
+        _result_left-=delta
+        if _result_left<=0.0:_observation()
 
 
 func _point(i:int) -> void:
@@ -455,6 +472,9 @@ func _point(i:int) -> void:
 
 func key(code:int) -> void:
     if not active or part in [Part.READING,Part.FILM,Part.GLIMPSE]:return
+    if part==Part.RESULT:
+        if code in [KEY_E,KEY_ENTER,KEY_KP_ENTER,KEY_SPACE,KEY_ESCAPE]:_observation()
+        return
     if code==KEY_ESCAPE:
         if part==Part.INSTRUMENT:
             _remember(true)

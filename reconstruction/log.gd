@@ -141,7 +141,7 @@ func restore(saved: Variant, facts: Dictionary) -> bool:
         var clean := {}
         for k in work:
             var value = work[k]
-            if k not in ["values","visited","cursor","samples","pins","focus","page","ink","notes","round","x","stops"]:
+            if k not in ["values","visited","cursor","samples","pins","focus","page","ink","notes","round","x","stops","report"]:
                 return false
             if k in ["values","samples","pins","notes"]:
                 if not value is Array or value.size()>64:
@@ -154,6 +154,13 @@ func restore(saved: Variant, facts: Dictionary) -> bool:
             elif _number(value,65535):
                 clean[k]=int(value)
             else:
+                return false
+        if clean.has("report"):
+            # 한 관측을 마치고 설명을 읽던 중 종료한 경우 그 관측만 다시 읽는다.
+            var report: int = clean.report
+            if bits not in [1,2,BOTH,TESTED] or report < 0 or report > 2:
+                return false
+            if report != (2 if bits==TESTED else (1-first if bits==BOTH else first)):
                 return false
         checked[id] = {"bits":bits,"first":first,"work":clean}
     for id in PAGES:

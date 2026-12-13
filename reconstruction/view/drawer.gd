@@ -22,6 +22,7 @@ const LABELS:=["첫 기록","둘째 기록","교차 검증"]
 var origin:=Vector2.ZERO
 var _motion:Tween
 var _flap:Tween
+var _print:Tween
 var _texture:AtlasTexture
 var _art:Texture2D
 var _frames:=0.0
@@ -97,6 +98,8 @@ func appear(immediate:=false) -> void:
 
 func dismiss(immediate:=false) -> void:
     _active=false
+    if _print:_print.kill()
+    $Expose.hide()
     if _motion:_motion.kill()
     if immediate or not visible:
         hide()
@@ -162,6 +165,8 @@ func _lines(label:Label,words:String,maximum:int,height:int) -> void:
 
 
 func _heading(left:String,right:String,top:String,title:String) -> void:
+    $Expose.hide()
+    $Commands/Close.show()
     $Title.text=left
     $Counter.text=right
     $Page/Place.text=top
@@ -223,6 +228,27 @@ func invest(book:Resource,index:int,logbook,choice:int) -> void:
     _lines($Page/Observation,book.effects[choice],23,134)
     $Page/Note.text="현장에 남은 의문"
     _lines($Page/Message,book.question,23,125)
+
+
+func develop(item,ordinal:String,seconds:float) -> void:
+    measure(item,true)
+    $Counter.text=ordinal
+    _list(item.rows(),-1,false)
+    _commands("","계속")
+    $Commands/Move.hide()
+    $Commands/Close.hide()
+    $Page/Note.text="수첩에 남길 관측"
+    _lines($Page/Message,item.manual.findings[item.slot],23,130)
+    if _print:_print.kill()
+    $Expose.show()
+    $Expose.position=$Chart.position
+    $Expose.modulate.a=0.
+    var length:=minf(seconds,.87)
+    _print=create_tween().set_parallel()
+    _print.tween_property($Expose,"position:y",$Chart.position.y+$Chart.size.y-$Expose.size.y,length).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+    _print.tween_property($Expose,"modulate:a",1.,.16*length)
+    _print.tween_property($Expose,"modulate:a",0.,.29*length).set_delay(length*.71)
+    _print.chain().tween_callback($Expose.hide)
 
 
 func measure(item,strike:=false) -> void:

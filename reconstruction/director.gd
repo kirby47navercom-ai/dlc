@@ -251,6 +251,7 @@ func _walk() -> void:
 
 
 func _project(fast:=false) -> void:
+    room.arrange(slot==2,step,fast)
     if journal.flags(episode)>=Logbook.BOTH and room.resident:
         room.get_node("Visitor").position=room.get_node("WitnessPlace").position
     if episode==7:

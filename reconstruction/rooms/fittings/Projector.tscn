@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://reconstruction/rooms/fittings/projector.gd" id="project"]
+[ext_resource type="Texture2D" path="res://reconstruction/rooms/fittings/case.svg" id="box"]
+[ext_resource type="Texture2D" path="res://reconstruction/rooms/fittings/plate.svg" id="glass"]
+[ext_resource type="Texture2D" path="res://reconstruction/rooms/fittings/hem.svg" id="brass"]
+[ext_resource type="Texture2D" path="res://reconstruction/rooms/fittings/shutter.svg" id="shade"]
+[ext_resource type="Texture2D" path="res://art/city/watch.tres" id="watch"]
+[ext_resource type="Texture2D" path="res://reconstruction/rooms/fittings/cut.svg" id="trace"]
+[ext_resource type="Texture2D" path="res://art/shine.tres" id="shine"]
+
+[node name="Projector" type="Node2D"]
+texture_filter = 4
+z_index = -7
+script = ExtResource("project")
+fragment = ExtResource("watch")
+
+[node name="Screen" type="Sprite2D" parent="."]
+texture = ExtResource("box")
+
+[node name="Glass" type="Sprite2D" parent="."]
+texture = ExtResource("glass")
+
+[node name="Fragment" type="Sprite2D" parent="."]
+position = Vector2(0,-3)
+texture = ExtResource("watch")
+
+[node name="Cut" type="Sprite2D" parent="."]
+texture = ExtResource("trace")
+
+[node name="Blind" type="Sprite2D" parent="."]
+texture = ExtResource("shade")
+centered = false
+position = Vector2(-100,-63)
+region_enabled = true
+region_rect = Rect2(0,0,200,126)
+region_filter_clip_enabled = true
+
+[node name="Weight" type="Sprite2D" parent="."]
+texture = ExtResource("brass")
+position = Vector2(0,62)
+
+[node name="Pilot" type="Sprite2D" parent="."]
+position = Vector2(0,-79)
+scale = Vector2(0.14,0.14)
+modulate = Color(1.0,0.83,0.52,0.9)
+texture = ExtResource("shine")

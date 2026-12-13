@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="196" height="122">
+<defs><radialGradient id="fog" r=".68"><stop stop-color="#fff5ca"/><stop offset=".68" stop-color="#f3ce91"/><stop offset="1" stop-color="#aa7041"/></radialGradient></defs>
+<rect width="196" height="122" rx="3" fill="url(#fog)"/>
+<g opacity=".64" fill="none" stroke="#965d32" stroke-width="1.1">
+<path d="M7 34 V7 H38 M158 7 H189 V34 M7 88 V115 H38 M158 115 H189 V88"/>
+<circle cx="98" cy="61" r="52"/>
+<path d="M12 61 H26 M184 61 H170 M19 54 V68 M177 54 V68"/>
+</g>
+<path d="M11 93 L71 1 H96 L17 122 H11Z M34 122 L114 0 H119 L39 122Z" opacity=".28" fill="#fff8d5"/></svg>

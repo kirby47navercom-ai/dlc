@@ -13,6 +13,12 @@
 [ext_resource type="Texture2D" path="res://art/inquiry/veil.tres" id="item_veil"]
 [ext_resource type="Texture2D" path="res://art/inquiry/reels/film.webp" id="item_film"]
 
+[ext_resource type="PackedScene" path="res://reconstruction/rooms/fittings/Projector.tscn" id="mount"]
+[ext_resource type="Texture2D" path="res://art/inquiry/margins/hat.tres" id="slide0"]
+[ext_resource type="Texture2D" path="res://art/inquiry/margins/watch.tres" id="slide1"]
+[ext_resource type="Texture2D" path="res://art/inquiry/margins/lead.tres" id="slide2"]
+[ext_resource type="Texture2D" path="res://art/city/flowers.tres" id="slide3"]
+
 [sub_resource type="ShaderMaterial" id="Weather"]
 shader = ExtResource("light")
 shader_parameter/grade = Color(0.78,0.90,0.96,1)
@@ -148,11 +154,19 @@ script = ExtResource("marker")
 action = 1
 caption = "하역장 필름 걸기"
 
+[node name="Projector" parent="Route/Point1" instance=ExtResource("mount")]
+position = Vector2(0, -434)
+fragment = ExtResource("slide0")
+
 [node name="Point2" type="Marker2D" parent="Route"]
 position = Vector2(1610, 807)
 script = ExtResource("marker")
 action = 0
 caption = "역의 파형 잇기"
+
+[node name="Projector" parent="Route/Point2" instance=ExtResource("mount")]
+position = Vector2(0, -434)
+fragment = ExtResource("slide1")
 
 [node name="Point3" type="Marker2D" parent="Route"]
 position = Vector2(2020, 807)
@@ -160,11 +174,19 @@ script = ExtResource("marker")
 action = 0
 caption = "주조소 모서리 맞추기"
 
+[node name="Projector" parent="Route/Point3" instance=ExtResource("mount")]
+position = Vector2(0, -434)
+fragment = ExtResource("slide2")
+
 [node name="Point4" type="Marker2D" parent="Route"]
 position = Vector2(2450, 807)
 script = ExtResource("marker")
 action = 0
 caption = "온실의 홈 포개기"
+
+[node name="Projector" parent="Route/Point4" instance=ExtResource("mount")]
+position = Vector2(0, -434)
+fragment = ExtResource("slide3")
 
 [node name="Marks" type="Node2D" parent="."]
 z_index = 2

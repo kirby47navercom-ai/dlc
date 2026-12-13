@@ -10,8 +10,10 @@ extends Node2D
 @onready var station:Node2D=$Instruments
 @onready var resident:Sprite2D=get_node_or_null("Visitor/Icon")
 @onready var memory:Sprite2D=get_node_or_null("Memory")
+@onready var awning:Sprite2D=get_node_or_null("PaintedSky")
 @onready var stage_width:float=$Floor/Right.position.x
 var time:=0.0
+var projectors: Array[Node2D] = []
 var showing:=false
 var _last:=""
 var _turn:=1.0
@@ -25,6 +27,8 @@ func _ready() -> void:
     if memory:
         memory.material=memory.material.duplicate()
         memory.modulate.a=0.0
+    for stop in stages.get_children():
+        if stop.has_node("Projector"): projectors.append(stop.get_node("Projector"))
     $Marks.visible=false
 
 
@@ -34,12 +38,19 @@ func eye(left:float) -> void:
     var x:=left-pan*distance
     $Horizon.position.x=x
     if memory:memory.position.x=x
+    if awning:awning.position.x=x
     $Dust.position.x=left+800
 
 
 func reveal(opened:bool,fast:=false) -> void:
     showing=opened
     if fast:_memory_weight=float(opened)
+
+
+func arrange(on_route:bool, step:int, fast:bool) -> void:
+    if awning: awning.pull(step>0,fast)
+    for mount in projectors:
+        mount.focus(on_route and (episode!=8 or step>0),step>mount.get_parent().get_index(),fast)
 
 
 func _pose(actor,delta:float) -> void:

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="214" height="20">
+<defs>
+<linearGradient id="gold" x1="0%" x2="31%" y1="0%" y2="100%">
+<stop stop-color="#ffeeab"/><stop offset=".37" stop-color="#c58139"/><stop offset=".65" stop-color="#ffe399"/><stop offset="1" stop-color="#91502a"/></linearGradient>
+<linearGradient id="metal" x1="0%" x2="0%" y1="0%" y2="100%">
+<stop stop-color="#6b472e"/><stop offset=".055" stop-color="#ffecaf"/><stop offset=".16" stop-color="#b97439"/><stop offset=".4" stop-color="#e3af61"/><stop offset=".63" stop-color="#815733"/><stop offset=".77" stop-color="#f4c87c"/><stop offset="1" stop-color="#4d301f"/></linearGradient>
+<linearGradient id="hue" x2=".2" y2="1"><stop stop-color="#45646a"/><stop offset=".42" stop-color="#1f3d43"/><stop offset="1" stop-color="#122530"/></linearGradient></defs>
+<rect x="4" y="4.5" width="206" height="10" rx="3" fill="url(#metal)" stroke="#45261c" stroke-width="1.8"/>
+<rect x="1" y="2" width="12" height="16" rx="3" fill="url(#metal)" stroke="#532e1c" stroke-width="1.5"/><rect x="201" y="2" width="12" height="16" rx="3" fill="url(#metal)" stroke="#532e1c" stroke-width="1.5"/>
+<path d="M99 11 L107 18 115 11 V5 H99Z" fill="url(#gold)" stroke="#553522" stroke-width="2"/>
+</svg>

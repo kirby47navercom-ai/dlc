@@ -36,6 +36,24 @@ func _test() -> void:
         for point in room.stages.get_children():
             parts+=1
             check(point.caption.length()>0 and point.position.y==goal,file.place+" route")
+        if i in [3,8]:
+            check(room.projectors.size()==4,file.place+" four shutters")
+            for k in 4:
+                var aperture:Node2D=room.projectors[k]
+                check(not aperture.visible,file.place+" no early reveal")
+                check(aperture.fragment!=null and aperture.comparison==(i==3),file.place+" order")
+            for n in room.stages.get_child_count()+1:
+                room.arrange(true,n,true)
+                if i==8:
+                    check(room.awning.visible==(n==0) and room.awning.lifted==(n>0),file.place+" pulley")
+                    check(room.awning.z_index>room.projectors[0].z_index,file.place+" paper behind cloth")
+                for k in 4:
+                    var aperture:Node2D=room.projectors[k]
+                    var showing:bool=n>k+int(i==8)
+                    check(aperture.visible==(i==3 or n>0),file.place+" stage "+str(n))
+                    check(aperture.lifted==showing and aperture.get_node("Blind").visible!=showing,file.place+" shutter "+str(k))
+            room.arrange(false,room.stages.get_child_count(),true)
+            for aperture in room.projectors:check(not aperture.visible,file.place+" no dangling films")
         for left in [0,room.stage_width*.5-800,room.stage_width-1600]:
             room.eye(left)
             var sky:Sprite2D=room.get_node("Horizon")

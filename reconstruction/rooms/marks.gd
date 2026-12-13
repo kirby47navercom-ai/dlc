@@ -7,12 +7,7 @@ const SIGNAL:=Color("ec7554")
 const SHADOWS:=[preload("res://art/city/person1.tres"),preload("res://art/city/person5.tres")]
 const BELT:=preload("res://art/slices/strap.tres")
 const PARCEL:=preload("res://art/slices/letter.tres")
-const CLIPS:=[
-    preload("res://art/slices/plate.tres"),preload("res://art/city/watch.tres"),
-    preload("res://art/city/mould.tres"),preload("res://art/city/flowers.tres")]
-const LETTERS:=[
-    preload("res://art/city/watch.tres"),preload("res://art/city/paper.tres"),
-    preload("res://art/city/diary.tres"),preload("res://art/inquiry/bundle.tres")]
+const PAPER := preload("res://art/city/paper.tres")
 @export var intent:String
 @export_range(0,1) var trace_opacity:=.85
 @export_range(20,200) var grip_distance:=113.0
@@ -159,25 +154,20 @@ func _glass() -> void:
 
 
 func _photos() -> void:
-    var sky:bool=room.episode==8
-    var start:int=1 if sky else 0
-    for i in 4:
-        var at:=_at(i+start)+Vector2(0,-378)
-        var open:=step>i+start
-        var offset:=maxf(0.0,1.0-trail*room.stages.get_child_count()+i+start)
-        var rise:=minf(1.0,offset)
-        if i<3:
-            _line(at,Vector2(_at(i+start+1).x,at.y),Color("f3cb89"),2)
-        draw_rect(Rect2(at.x-106,at.y-75,212,150),Color("142936e8"))
-        draw_rect(Rect2(at.x-105,at.y-74,210,148),BRASS,false,2.5,true)
-        if open:_prop(LETTERS[i] if sky else CLIPS[i],at,64)
-        if rise>0:
-            for j in 10:
-                draw_rect(Rect2(at.x-99+j*20,at.y-68,20,136*rise),Color("315979") if j%2 else Color("416b86"))
-        if not sky and open:
-            _line(at+Vector2(0,-57),at+Vector2(0,57),LIME,2)
-            _line(at+Vector2(-93,29),at+Vector2(93,29),LIME,2)
-            _oval(at+Vector2(0,29),10,1.0,BRASS)
+    for i in room.projectors.size():
+        var frame:Node2D=room.projectors[i]
+        if not frame.visible:continue
+        var mount:=to_local(frame.global_position)
+        if room.awning and room.awning.position_on_rail<0.43:continue
+        if i>0:
+            var prev:Node2D=room.projectors[i-1]
+            var other:=to_local(prev.global_position)
+            var l:=other+Vector2(117,28)
+            var r:=mount-Vector2(117,-28)
+            _line(l,r,BRASS if frame.lifted else Color("996846"),3)
+            if frame.lifted and prev.lifted:
+                var source:=l.lerp(r,fmod(t*.61,1.))
+                draw_circle(source,3.8,Color("fff7c9"),true,-1,true)
 
 
 func _type() -> void:
@@ -193,7 +183,7 @@ func _type() -> void:
         _line(a,a+Vector2(53,101),SIGNAL,5)
         for j in range(1,3):
             _oval(b+Vector2(-77+j*61,70),26,.86,BRASS,4)
-        if step>=2:_prop(LETTERS[1],b+Vector2(0,130+sin(t*2)*7),62)
+        if step>=2:_prop(PAPER,b+Vector2(0,130+sin(t*2)*7),62)
 
 
 func _footsteps() -> void:

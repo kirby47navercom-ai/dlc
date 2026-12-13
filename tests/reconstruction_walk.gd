@@ -8,6 +8,7 @@ var director
 var render:=false
 var slow:=false
 var progress:=0
+var extended:=false
 
 
 func _tap(code:Key=KEY_E) -> void:
@@ -73,6 +74,14 @@ func _reach_target() -> void:
     if director.part==director.Part.WALK:
         keys.expect(goal!=director.goal(),"stage "+str(goal.name))
         if director.step==2:await _shot("route")
+        if extended and director.slot==2:
+            var step:int=director.step
+            await _shot("step%d"%step,17)
+            if step==1 and director.episode==8:
+                await _shot("half",15)
+                await _shot("complete1",44)
+            elif step==1 or step==director.room.stages.get_child_count():
+                await _shot("complete%d"%step,59)
     progress+=1
 
 
@@ -133,6 +142,7 @@ func run(reader,with_render:=false,with_pauses:=false) -> void:
     director=game.reconstruction
     render=with_render
     slow=with_pauses
+    extended="--extended" in OS.get_cmdline_user_args()
     var index:int=director.episode
     for i in 37:
         if not director.active:break

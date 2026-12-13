@@ -59,8 +59,8 @@ $capture = '--capture-dir=' + $work.Replace('\','/')
 foreach ($item in $checks.rendered.GetEnumerator() | Sort-Object Key) {
     $scene = $item.Key
     $renderArgs = $gl.Clone()
-    if ($scene -eq 'tests/reconstruction_play') {
-        $renderArgs[$renderArgs.IndexOf('--quit-after') + 1] = '35000'
+    if ($checks.renderFrameLimits.ContainsKey($scene)) {
+        $renderArgs[$renderArgs.IndexOf('--quit-after') + 1] = $checks.renderFrameLimits[$scene]
     }
     Invoke-GameCheck "render_$scene" ($renderArgs + @("res://$scene.gd",'--',$capture)) $item.Value
 }

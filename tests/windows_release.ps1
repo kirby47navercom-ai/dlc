@@ -78,7 +78,11 @@ try {
         '--rendering-method','gl_compatibility','--fixed-fps','60','--quit-after','15000','--script')
     foreach ($item in $checks.rendered.GetEnumerator() | Sort-Object Key) {
         $name = $item.Key
-        Invoke-BuildCheck ("render_" + $name) ($base + $gl + @("$work/$name.gd",'--',('--capture-dir=' + $work.Replace('\','/')))) $item.Value
+        $renderArgs = $gl.Clone()
+        if ($checks.renderFrameLimits.ContainsKey($name)) {
+            $renderArgs[$renderArgs.IndexOf('--quit-after') + 1] = $checks.renderFrameLimits[$name]
+        }
+        Invoke-BuildCheck ("render_" + $name) ($base + $renderArgs + @("$work/$name.gd",'--',('--capture-dir=' + $work.Replace('\','/')))) $item.Value
     }
 
     foreach ($set in $checks.captures.GetEnumerator()) {

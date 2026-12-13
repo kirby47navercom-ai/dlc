@@ -73,6 +73,8 @@
     )
     realTime = @('tests/window_close','audio/city/test_soundscape','city/book/test_book','city/machines/test_record')
     motion = @('tests/last_proof','tests/survey','tests/assembly','tests/traversal','tests/upper_routes','tests/mirrored_motion','tests/transitions','tests/turning','tests/footwork','tests/motion_feel','tests/insight','tests/mechanisms')
+    # Nine complete walks with two experiments, a route, a hearing and a roll each.
+    renderFrameLimits = @{ 'tests/reconstruction_play' = '35000' }
     captures = @{
         'reopen_*'=8; 'margin_*'=7; 'assembly_*'=8; 'lab_*'=22; 'memory_*'=8; 'map_*'=5;
         'scale_*'=6; 'trace_*'=14; 'aside_*'=6; 'quiet_*'=2;

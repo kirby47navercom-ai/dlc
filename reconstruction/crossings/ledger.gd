@@ -19,6 +19,10 @@ func won(ch:int,path:int) -> bool:
     return bool(int(pages.get(str(ch),{}).get("both",0)) & (1<<path))
 
 
+func restored(ch:int,path:int) -> bool:
+    return route(ch)==OLD or won(ch,path)
+
+
 func ready(ch:int,negatives) -> bool:
     if not ch in CHAPTERS:return false
     var ranks:Array=PREREQUISITES[CHAPTERS.find(ch)]

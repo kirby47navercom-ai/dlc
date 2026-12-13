@@ -22,6 +22,7 @@ var _flight: Tween
 var _status: Tween
 var _twist: Tween
 var _note: Resource
+var _filtering := false
 
 
 func _ready() -> void:
@@ -57,7 +58,14 @@ func _print() -> void:
     _pipe.play_sample("spool")
 
 
+func _filter_noise(on: bool) -> void:
+    if _filtering == on: return
+    _filtering = on
+    _owner.music.listen(on)
+
+
 func _reset_plate() -> void:
+    _filter_noise(false)
     if _status: _status.kill()
     if _flight: _flight.kill()
     $Trail.hide()
@@ -182,6 +190,7 @@ func _refresh(event: int) -> void:
     var glow := event in [Result.FOUND,Result.HEARD]
     plate.refresh(book,glow)
     _meter.read(book)
+    _filter_noise(not book.found and book.sense() == Log.SOUND and book.has_aid(Model.Aid.FILTER))
     var sense: String = Log.CHANNELS[book.sense()]
     if sense != _dial.get_node("Sense").text:
         if _twist: _twist.kill()

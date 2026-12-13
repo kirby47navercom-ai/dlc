@@ -164,6 +164,51 @@ text = "노라 린덴"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="Gloss" type="Control" parent="Docket"]
+visible = false
+offset_right = 478
+offset_bottom = 530
+mouse_filter = 2
+
+[node name="Witness0" type="Label" parent="Docket/Gloss"]
+offset_left = 203
+offset_top = 169
+offset_right = 384
+offset_bottom = 200
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.39,0.20,0.12,1)
+text = "문턱 전달 완료"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Witness1" type="Label" parent="Docket/Gloss"]
+offset_left = 203
+offset_top = 253
+offset_right = 384
+offset_bottom = 284
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.39,0.20,0.12,1)
+text = "시민 기록 원본"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Witness2" type="Label" parent="Docket/Gloss"]
+offset_left = 203
+offset_top = 337
+offset_right = 384
+offset_bottom = 368
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.39,0.20,0.12,1)
+text = "배달처만 기입"
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="Shadow" type="ColorRect" parent="Docket"]
 offset_left = 208
 offset_top = 376

@@ -96,6 +96,37 @@ func start() -> void:
     check(shot.visible and not city.hero.can_move,"Film owns input")
 
 
+func verify_routes() -> void:
+    const Paths=preload("res://reconstruction/crossings/ledger.gd")
+    const Routine=preload("res://tests/last_proof_input.gd")
+    for mask in 1<<Model.Aid.size():
+        var ledger=Paths.new()
+        for i in 5:
+            for path in 2:
+                if mask & (1<<(i*2+path)):
+                    ledger.file(Paths.CHAPTERS[i],path)
+        var model=Model.new()
+        model.collect(ledger)
+        check(model.aids==mask,"Only the restored senses")
+        model.key(KEY_D)
+        check(model.key(KEY_L)==Model.Result.EXPLAIN and model.isolated<0,"Silence before the door")
+        model.key(KEY_L)
+        model.key(KEY_W)
+        check(model.pinned==bool(mask & 1),"Hold the time mark")
+        model.key(KEY_L)
+        model.key(KEY_A)
+        check(model.previous_sound==(1 if mask&2 else -1),"Compare only heard events")
+        model.key(KEY_L)
+        model.key(KEY_S)
+        for i in Routine.STEPS.size():
+            for keycode in Routine.STEPS[i]:
+                model.key(keycode)
+            check(model.found and model.sheet==i,"Projection uses player input "+str(i))
+            if i==1: check(model.aimed==bool(mask&4),"Focus remembers the reticle")
+            model.key(KEY_E)
+        check(model.sheet==3,"Path does not bar the ending "+str(mask))
+
+
 func verify_roll() -> void:
     var tags := [Model.INSTALLED,"lens:begin","lens:seen0","lens:read0",
             "lens:seen1","lens:read1","lens:seen2","lens:read2"]
@@ -118,6 +149,7 @@ func verify_roll() -> void:
 func play() -> void:
     file = "user://negative_%d_%d.json" % [OS.get_process_id(),Time.get_ticks_usec()]
     playback = "--readable" in OS.get_cmdline_user_args()
+    verify_routes()
     await start()
     if not shot.visible:
         await unload()
@@ -137,6 +169,7 @@ func play() -> void:
     await tap(KEY_W)
     await tap(KEY_L)
     await photo("04_stop")
+    check(shot.book.pinned and shot._filtering,"Time pin and room sound isolated")
     await tap(KEY_E)
     check(shot.book.attempts==2,"Not the threshold")
     await tap(KEY_D)
@@ -145,9 +178,10 @@ func play() -> void:
     await tap(KEY_L)
     await tap(KEY_W)
     await tap(KEY_L)
+    check(shot.book.previous_sound==1 and shot.book.last_sound==2,"Compare claw taps against the quiet step")
     await photo("05_claws",24)
     await tap()
-    check(shot.book.found,"First trace")
+    check(shot.book.found and not shot._filtering,"First trace, ambience returns")
     await photo("06_first",49)
     if not playback:
         await reload_film()
@@ -158,6 +192,7 @@ func play() -> void:
     check(not shot.book.found and shot.book.attempts==1,"Capsule alone is a trap")
     await tap(KEY_W)
     await tap(KEY_W)
+    check(shot.plate.film.material.get_shader_parameter("selvage") and shot.plate.film.material.get_shader_parameter("overlay"),"Both traces visible at half-lift")
     await photo("08_half")
     await tap(KEY_W)
     await tap(KEY_W)
@@ -193,6 +228,11 @@ func play() -> void:
         await click(Vector2(767,y))
         check(not shot.book.found,"Reject earlier name")
     check(shot.book.voices==7,"Three records")
+    var docket:Control=shot.plate.get_node("Docket")
+    check(docket.get_node("Gloss").visible,"Archived testimony")
+    for line:Label in docket.get_node("Gloss").get_children():
+        var width:=line.get_theme_font("font").get_string_size(line.text,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x
+        check(line.visible and width<=line.size.x,"Original testimony fits")
     await photo("14_notes")
     await click(Vector2(841,548))
     await click(Vector2(841,548))
@@ -202,6 +242,9 @@ func play() -> void:
     check(shot.book.side==1,"Clickable lens key")
     for i in 4:
         await click(held,MOUSE_BUTTON_WHEEL_UP)
+    var still:int=shot.plate._frame
+    await frames(9)
+    check(shot.plate.holding and shot.plate._frame==still and docket.get_node("Shadow").modulate.a<1.0,"Layer stop and window")
     await photo("15_blank")
     await click(Vector2(841,548))
     check(shot.book.found,"Take the blank")

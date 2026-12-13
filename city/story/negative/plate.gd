@@ -11,6 +11,7 @@ var _frame := -1
 var _screen := 1.0
 var _flash := 0.0
 var _still := false
+var holding := false
 var _aim := 0
 var _tick := 0.0
 
@@ -40,6 +41,7 @@ func _process(delta: float) -> void:
     var sweep: float = film.material.get_shader_parameter("screen")
     if not is_equal_approx(sweep, _screen):
         film.material.set_shader_parameter("screen", move_toward(sweep, _screen, 1.35*delta))
+    if holding: return
     if _still:
         _tick = move_toward(_tick, _aim, delta*fps*1.45)
         _frame_at(roundi(_tick))
@@ -74,6 +76,10 @@ func refresh(reading, effect: bool) -> void:
     if reading.sheet == 0:
         _still = reading.side == 0 and not reading.found
         _aim = [0,8,20][reading.time]
+    if reading.sheet == 1:
+        film.material.set_shader_parameter("selvage", reading.has_aid(reading.Aid.SEAM))
+        film.material.set_shader_parameter("overlay", reading.has_aid(reading.Aid.HALFWAY) and reading.raised==2)
     if has_node("Docket"):
+        holding = reading.has_aid(reading.Aid.HOLD) and reading.side==1 and reading.raised>0 and not reading.found
         $Docket.apply(reading)
     $Trace.observe(reading, effect)

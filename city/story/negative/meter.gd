@@ -22,6 +22,21 @@ func _process(delta:float) -> void:
     if _second>1.45:set_process(false)
 
 
+func _track_sample(which: int, at_y: float, scale_y: float, previous: bool) -> void:
+    if which<0:
+        draw_dashed_line(Vector2(0,at_y),Vector2(length,at_y),INK,1.5,6)
+        return
+    var peaks:Array = [[.04,.24,.44,.64,.84],[.0],[.24,.32,.52]][which]
+    for i in 89:
+        var t:=i/88.
+        var a:=.0
+        for hit in peaks:
+            a+=exp(-absf(t-hit)*42.)
+        var h:=1.0+scale_y*a*(.8+.2*sin(i*7.))
+        var shade:=Color(RED,.78) if previous else (TONE if t<_second else INK)
+        draw_line(Vector2(length*t,at_y-h),Vector2(length*t,at_y+h),shade,2.)
+
+
 func _draw() -> void:
     if not _reading or _reading.sheet >= 3 or _reading.found:
         return
@@ -29,14 +44,9 @@ func _draw() -> void:
     var index:int=_reading.time
     match _reading.sense():
         Log.SOUND:
-            var peaks:Array = [[.04,.24,.44,.64,.84],[],[.24,.32,.52]][_reading.point]
-            for i in 89:
-                var t:=i/88.
-                var a:=.0
-                for hit in peaks:
-                    a+=exp(-absf(t-hit)*42.)
-                var h:=1.0+18.0*a*(.8+.2*sin(i*7.))
-                draw_line(Vector2(length*t,-h),Vector2(length*t,h),TONE if t<_second else INK,2.)
+            var paired:bool = _reading.previous_sound>=0 and _reading.isolated>=0
+            if paired: _track_sample(_reading.previous_sound,-11.5,9.0,true)
+            _track_sample(_reading.isolated,11.5 if paired else 0.,9.0 if paired else 18.0,false)
             return
         Log.LAYER:
             n=_reading.COATS+1
@@ -52,5 +62,8 @@ func _draw() -> void:
         var lit:bool = _reading.witnessed(i) if _reading.sense()==Log.VOICE else i==index
         draw_circle(pos,9 if lit else 6,INK,true,-1.,true)
         draw_circle(pos,7 if lit else 4,TONE if lit else Color("ffefc2"),true,-1.,true)
+        if i==1 and _reading.pinned:
+            draw_line(pos+Vector2(0,8),pos+Vector2(0,18),RED,3,true)
+            draw_line(pos+Vector2(-5,18),pos+Vector2(5,18),RED,2,true)
         if index==i:
             draw_colored_polygon(PackedVector2Array([pos+Vector2(-6,-19),pos+Vector2(6,-19),pos+Vector2(0,-11)]),RED)

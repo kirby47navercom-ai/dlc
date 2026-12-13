@@ -5,7 +5,15 @@ const PAIRS := [[Log.TIME, Log.SOUND], [Log.LAYER, Log.LENS], [Log.VOICE, Log.LA
 const INSTALLED := "lens:installed"
 enum Result { QUIET, MOVED, TURNED, ADJUSTED, HEARD, EXPLAIN, TRY_AGAIN, FOUND, NEXT, FINISHED }
 const COUNT := 3
+# Matching street chapters, then the two possible paths in each chapter.
+enum Aid { TIME_PIN, ECHO, RETICLE, FILTER, SEAM, HALFWAY, THREAD, HOLD, WINDOW, GLOSS }
+const Grants = preload("res://reconstruction/crossings/ledger.gd")
 const COATS := 4
+var aids := 0
+var previous_sound := -1
+var last_sound := -1
+var pinned := false
+var aimed := false
 const TILT := 3
 var sheet := 0
 var side := 0
@@ -37,12 +45,25 @@ static func valid_roll(flags: Dictionary, level: int, pending: bool) -> bool:
 
 
 func begin(record: Node) -> void:
+    collect(record.growth.research.crossings)
     var index := 0
     while index < COUNT and record.has("lens:read%d" % index):
         index += 1
     _load(index)
     if sheet < COUNT and record.has("lens:seen%d" % sheet):
         _restore_observation()
+
+
+func collect(ledger: RefCounted) -> void:
+    aids = 0
+    for i in Grants.CHAPTERS.size():
+        for path in 2:
+            if ledger.restored(Grants.CHAPTERS[i],path):
+                aids |= 1 << (i*2+path)
+
+
+func has_aid(which: Aid) -> bool:
+    return (aids & (1 << which)) != 0
 
 
 func _load(index: int) -> void:
@@ -53,6 +74,10 @@ func _load(index: int) -> void:
     raised = 0
     point = 0
     isolated = -1
+    previous_sound = -1
+    last_sound = -1
+    aimed = false
+    pinned = false
     voices = 0
     found = false
     attempts = 0
@@ -116,7 +141,12 @@ func select(index: int) -> Result:
 
 func _listen() -> Result:
     isolated = point if point <= time else -1
-    return Result.HEARD if isolated >= 0 else Result.EXPLAIN
+    if isolated < 0:
+        return Result.EXPLAIN
+    if has_aid(Aid.ECHO) and last_sound!=isolated:
+        previous_sound = last_sound
+        last_sound = isolated
+    return Result.HEARD
 
 
 func shift(direction: int) -> Result:
@@ -125,6 +155,8 @@ func shift(direction: int) -> Result:
         Log.TIME:
             time = clampi(time + direction, 0, 2)
             point = time
+            if time == 1 and has_aid(Aid.TIME_PIN):
+                pinned = true
             isolated = -1
         Log.SOUND:
             return _listen()
@@ -132,6 +164,7 @@ func shift(direction: int) -> Result:
             raised = clampi(raised + direction, 0, COATS)
         Log.LENS:
             angle = clampi(angle + direction, -TILT, TILT)
+            aimed = has_aid(Aid.RETICLE)
         Log.VOICE:
             if point == last():
                 return Result.EXPLAIN
@@ -170,7 +203,7 @@ func key(code: int) -> Result:
                 return shift(1)
             if point != last():
                 attempts += 1
-                return Result.TRY_AGAIN
+                return Result.TRY_AGAIN if witnessed(point) else Result.EXPLAIN
             if not clear_to_print():
                 return Result.EXPLAIN
             found = true

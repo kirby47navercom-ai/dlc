@@ -3,6 +3,8 @@ render_mode unshaded;
 uniform int shot : hint_range(0,2) = 0;
 uniform float develop : hint_range(0.0,1.0) = 1.0;
 uniform float screen : hint_range(0.0,1.0) = 1.0;
+uniform bool selvage = false;
+uniform bool overlay = false;
 uniform float flare : hint_range(0.0,1.0) = 0.0;
 uniform vec2 chosen = vec2(0.5,0.5);
 uniform vec4 street = vec4(0.08,0.342,0.08,0.71);
@@ -23,8 +25,14 @@ void fragment() {
     vec2 cell = floor(pos);
     float tooth = speck(floor(q*vec2(1600.,900.)));
     float grade = 1.;
+    float seam = 0.;
     if (shot == 1) {
         float sweep = q.x - q.y*.14 - .044*speck(floor(q*vec2(49.,40.)));
+        if (selvage) {
+            float rule = abs(q.x-q.y*.14-(-.225+screen*1.44));
+            float hatch = step(.91,fract(q.y*36.0));
+            seam = (1.-smoothstep(.0008,.0027+hatch*.008,rule)) * .86;
+        }
         grade = 1.-smoothstep(-.30 + screen*1.44,-.19 + screen*1.44,sweep);
     }
     float pitch = 1.+9.*(1.-grade);
@@ -34,6 +42,11 @@ void fragment() {
     vec3 c = texture(TEXTURE, (cell+uv)/3.).rgb;
     float grey = dot(c,vec3(.29,.58,.13));
     c = mix(vec3(.13,.20,.26)*.64+vec3(.63,.67,.73)*grey,c,grade);
+    if (shot==1 && overlay) {
+        vec3 raw = texture(TEXTURE, (cell+clamp(q,.5/film,1.-.5/film))/3.).rgb;
+        c = mix(c,raw,.48*(1.-grade));
+    }
+    c = mix(c,vec3(1.,.87,.54),seam);
     if (shot == 0 && q.x > street.x && q.x < street.y && q.y > street.z && q.y < street.w) {
         c += vec3(.46,.67,.86)*rain(q)*.50;
     }

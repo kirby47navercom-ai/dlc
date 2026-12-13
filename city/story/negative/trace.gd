@@ -38,6 +38,7 @@ func observe(data: RefCounted, effect: bool) -> void:
 
 
 func _process(delta: float) -> void:
+    if plate.holding: return
     _clock += delta
     if _data:
         queue_redraw()
@@ -76,6 +77,14 @@ func _thread() -> void:
                 draw_line(last,now,INK,4.4,true)
                 draw_line(last,now,c,1.85,true)
             last = now
+    if _data.pinned and not _data.found:
+        var pin:Vector2 = plate.at(1)
+        for sign_y in [-1,1]:
+            var a := pin + Vector2(0,sign_y*39)
+            var b := pin + Vector2(0,sign_y*52)
+            draw_line(a,b,INK,6.,true)
+            draw_line(a,b,TEA,3.,true)
+            draw_line(b-Vector2(8,0),b+Vector2(8,0),TEA,2.,true)
     if _data.side == 1 and _data.isolated >= 0:
         var at:Vector2 = plate.at(_data.isolated)
         for j in 3:
@@ -105,7 +114,7 @@ func _diamond(p: Vector2, size: float, clipped: bool, col: Color, open: bool) ->
 func _holes() -> void:
     var letter:Vector2 = plate.get_node("Letter").position
     var strap:Vector2 = plate.get_node("Strap").position
-    var active:bool = _data.side == 1
+    var active:bool = _data.side == 1 or _data.aimed
     var col := MINT if active and absf(_swing) < .07 else TEA
     var fade := smoothstep(.81,.98,float(plate.film.material.get_shader_parameter("screen")))
     if fade < .12:
@@ -118,8 +127,12 @@ func _holes() -> void:
             continue
         var turn := _swing*0.18
         var lifted := letter+Vector2(_swing*10,_swing*19)+dx.rotated(turn)
-        draw_dashed_line(strap+dx,lifted,Color(INK,.88),3.7,8.0)
-        draw_dashed_line(strap+dx,lifted,Color(MINT,.91),1.8,8.0)
+        if _data.has_aid(Model.Aid.THREAD):
+            draw_dashed_line(strap+dx,lifted,Color(INK,.88),3.7,8.0)
+            draw_dashed_line(strap+dx,lifted,Color(MINT,.91),1.8,8.0)
+            if absf(_swing)>.07:
+                draw_line(lifted,letter+dx,INK,5.,true)
+                draw_line(lifted,letter+dx,TEA,2.,true)
         _diamond(lifted,notch,bool(i),MINT,true)
     if active and absf(_swing) < .07:
         _ring(letter,70+sin(_clock*2.)*3.,Color(MINT,.76),2.2)

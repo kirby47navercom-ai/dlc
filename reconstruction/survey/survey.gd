@@ -265,7 +265,7 @@ func _pick(which:int) -> void:
 
 func achieved(ch:int,path:int) -> bool:
     var ledger=game.state.research.crossings
-    return ledger.route(ch)==ledger.OLD or ledger.won(ch,path)
+    return ledger.restored(ch,path)
 
 
 func can_freeze() -> bool:

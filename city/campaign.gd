@@ -8,6 +8,8 @@ const ORDER := [[], ["board","rail"], ["scale"], ["prism0","prism1","prism2","Va
 @export var ask_question: String
 @export var station_question: String
 @export var repeat_question: String
+@export var recall_ask: String
+@export var recall_first: String
 @export_multiline var complete_lines: String
 var _after: Callable
 var _dawn_pending := false
@@ -177,8 +179,8 @@ func _input(event: InputEvent) -> void:
                     _proof = 0
                     _request_proof()
                 elif _choice == 0:
-                    mark("asked")
-                    record.save_game()
+                    if mark("asked"):
+                        record.save_game()
                     _say(chapter.ask)
                 else:
                     _say(chapter.after if record.level == 7 else chapter.talk)
@@ -323,7 +325,11 @@ func _submit_proof() -> void:
 func _ask() -> void:
     _mode(Mode.ASK)
     var questions := [station_question if zone == 1 else ask_question, repeat_question]
-    if zone == 5 and not has("asked"):
+    if has("asked"):
+        questions[0] = recall_ask
+        if record.level < 7:
+            questions[1] = recall_first
+    elif zone == 5:
         questions[0] = story.proof_prompt
     for i in questions.size():
         questions[i] = ("[color=#9c2e1b][b]›   " + questions[i] + "[/b][/color]") if _choice == i else ("     " + questions[i])

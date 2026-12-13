@@ -158,6 +158,18 @@ func canal() -> void:
     check(city.has("asked") and city.mode == city.Mode.FIELD and not post.visible,"witness verified")
     check(Vector2i(city.state.stamps,city.state.xp) == balance,"no penalty or farming")
     await recall(2)
+    var original: Dictionary = city.record.flags.duplicate()
+    for i in 2:
+        await tap()
+        check(city.mode == city.Mode.ASK and city.recall_ask in h._body and city.recall_first in h._body,"label past testimony")
+        if i == 1:
+            await tap(KEY_D)
+        await tap()
+        var source: String = city.chapter.ask if i == 0 else city.chapter.talk
+        check(city.mode == city.Mode.TALK and h._spoken == source.get_slice("\n",0).get_slice("|",1),"replay selected exchange")
+        check(not h.insight.visible and not post.visible,"no second answer animation")
+        await advance_city()
+    check(original == city.record.flags and balance == Vector2i(city.state.stamps,city.state.xp),"replay is read-only")
     await unload()
     await station()
     check(city.has("asked") and city.zone == 5 and city.story.conclusion(city.record) == 2,"reload verified account")

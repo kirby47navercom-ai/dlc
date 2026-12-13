@@ -255,13 +255,25 @@ func leap(dash := false) -> void:
 func expect_missing(id: String, clue: String) -> void:
     var guide = city.growth.dossier.registry
     var page: Resource = guide.FILES.page(id)
-    var label: String = city.story.get_child(city.zone).clue_names[int(clue=="b")]
-    check(not guide.exists(id) and not guide.can_open(page),id+" needs physical evidence")
+    var interview := clue=="NPC"
+    var label: String = city.chapter.speaker+"의 증언" if interview else city.chapter.clue_names[int(clue=="b")]
+    check(not guide.exists(id) and not guide.can_open(page),id+" needs both sources")
     check(guide.location(page)==label and guide.target(page)==city.points.get_node(clue),id+" tracks missing clue")
-    check(not guide.route_tip(page).contains("주민"),id+" no repeated interview")
+    check(guide.route_tip(page).contains("주민")==interview,id+" asks only when testimony is missing")
+    if id=="key" and not city.thermal:
+        check("Q" in guide.route_tip(page),"show thermal control before inspection")
 
 
 func gather() -> void:
+    # 전차 경로는 열쇠와 가방을 먼저 줍고, 도보 경로는 대화와 벽부터 조사한다.
+    if rail and city.zone == 3:
+        await inspect("b", KEY_Q)
+        if city.thermal:
+            await tap(KEY_Q)
+        expect_missing("key","a")
+    if rail and city.zone == 5:
+        await inspect("a")
+        expect_missing("toby","NPC")
     await inspect("NPC")
     check(city.has("npc"), "interview")
     if city.state.has("SYS_INTER"):
@@ -274,17 +286,19 @@ func gather() -> void:
             await tap()
         await dialogue()
         check(city.has("asked"), "question recorded")
-    if city.zone == 5:
-        expect_missing("toby","a")
-    await inspect("a", KEY_Q if city.zone in [3, 6] else KEY_NONE)
-    if city.zone == 3:
+    if not city.has("a"):
+        if city.zone == 5:
+            expect_missing("toby","a")
+        await inspect("a", KEY_Q if city.zone in [3, 6] else KEY_NONE)
+    if city.zone == 3 and not city.has("b"):
         expect_missing("key","b")
     if city.zone == 4:
         await walk(platform_x("RoofStart") - 220)
         await leap()
         await walk(platform_x("RoofStart") + 140)
         await leap(true)
-    await inspect("b", KEY_R if city.zone in [4, 6] else KEY_NONE)
+    if not city.has("b"):
+        await inspect("b", KEY_R if city.zone in [4, 6] else KEY_NONE)
     check(city.has("a") and city.has("b"), "evidence")
 
 

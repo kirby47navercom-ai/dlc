@@ -224,8 +224,14 @@ func route_tip(page: Resource) -> String:
         return "S   몸을 낮추고 배수구에서 발자국 조사"
     if page.source=="READ":
         return "Tab   단서 가방    E   송장 판독"
-    if _missing_source(page,FILES.district(page.id))=="asked":
+    var ch := FILES.district(page.id)
+    var source := _missing_source(page,ch)
+    if source=="asked":
         return "E   주민에게 한 번 더 묻기"
+    if ch==zone and source in ["a","b"]:
+        var sense: String = game._needs(source)
+        if sense:
+            return sense + "    E   조사"
     return "E   조사"
 
 

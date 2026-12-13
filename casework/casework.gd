@@ -29,6 +29,7 @@ var _origin := Vector2.INF
 var _recent := false
 var _ink := 0
 var _arrived := false
+var _preview_id := ""
 
 
 func _ready() -> void:
@@ -56,6 +57,17 @@ func _cue(id: StringName = &"select") -> void:
 
 
 func _process(delta: float) -> void:
+    if registry.zone >= 0:
+        var item: Resource
+        if view == View.INDEX and choice < 6:
+            item = FILES.files[ch].pages[choice]
+        elif view == View.REVIEW:
+            item = page
+        var id: String = item.id if item else ""
+        if id != _preview_id:
+            _preview_id = id
+            var eligible: bool = item != null and (data.proved(id) or registry.can_open(item))
+            game.reconstruction.prepare_page(id if eligible else "")
     if _dirty:
         _save_delay -= delta
         if _save_delay <= 0.0:
@@ -107,7 +119,10 @@ func _unfold(next: View, step := 1) -> void:
         turn.refresh()
 
 
-func _fold() -> void:
+func _fold(enter_film := false) -> void:
+    if registry.zone >= 0 and not enter_film:
+        game.reconstruction.prepare_page("")
+    _preview_id = ""
     save()
     turn.release()
     spread.gauge.reset()
@@ -230,7 +245,7 @@ func _entry() -> void:
         registry.focus(page)
         return
     if registry.zone>=0 and data.negatives.pending(page.id):
-        _fold()
+        _fold(true)
         game.reconstruction.begin(page.id,_enter_lab)
         return
     _enter_lab()
@@ -242,7 +257,7 @@ func _screen_film(from_index: bool) -> void:
     var item:Resource = FILES.files[ch].pages[choice] if from_index else page
     if not registry.film(item.id) or game.reconstruction.active:
         return
-    _fold()
+    _fold(true)
     game.reconstruction.replay(item.id,_index if from_index else _show_review.bind(false))
 
 

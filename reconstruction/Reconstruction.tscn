@@ -6,6 +6,7 @@
 [ext_resource type="Font" path="res://interface/press/title.tres" id="title"]
 [ext_resource type="Font" path="res://interface/press/memo.tres" id="memo"]
 [ext_resource type="Script" path="res://reconstruction/director.gd" id="dir"]
+[ext_resource type="Script" path="res://reconstruction/film_loader.gd" id="loader"]
 [ext_resource type="PackedScene" path="res://reconstruction/view/Drawer.tscn" id="cabinet"]
 [ext_resource type="PackedScene" path="res://interface/keys/Command.tscn" id="key"]
 [ext_resource type="Script" path="res://reconstruction/view/guide.gd" id="guide"]
@@ -32,6 +33,9 @@ projection = ExtResource("exposure")
 [node name="Note" type="AudioStreamPlayer" parent="."]
 volume_db = -4.8
 script = ExtResource("sound")
+
+[node name="FilmLoader" type="Node" parent="."]
+script = ExtResource("loader")
 
 [node name="Set" type="Node2D" parent="."]
 

@@ -9,6 +9,7 @@ enum Part { WALK, INVEST, INSTRUMENT, CLAIM, READING, FILM, GLIMPSE, RESULT }
 @export_range(.15,4.0,.05,"suffix:s") var result_hold:=1.25
 @onready var game=get_parent()
 @onready var bag=$Tools/Drawer
+@onready var loader=$FilmLoader
 @onready var still=$Field/Still
 @onready var way=$Field/Way
 var active:=false
@@ -36,6 +37,17 @@ var _report:=-1
 func _ready() -> void:
     bag.command.connect(key)
     bag.picked.connect(_point)
+
+
+func prepare_page(page:String) -> void:
+    if active:return
+    var index:=Logbook.PAGES.find(page)
+    if index<0:
+        loader.prepare()
+        return
+    var entry:=Kit.file(index)
+    var finished:bool=game.state.research.negatives.closed(index)
+    loader.prepare(entry.street,entry.film if finished else "")
 
 
 func begin(page:String,back:Callable) -> void:
@@ -143,7 +155,7 @@ func _install() -> void:
     _suspend()
     var hero=game.hero
     var camera:Camera2D=hero.get_node("Follow")
-    var scene:PackedScene=load(account.street)
+    var scene:PackedScene=loader.take(account.street)
     room=scene.instantiate()
     $Set.add_child(room)
     marks=room.get_node("Marks")
@@ -177,6 +189,7 @@ func _uninstall() -> void:
     _delay=0
     way.hide()
     still.clear()
+    loader.prepare()
     bag.dismiss(true)
     game.hud.clear()
     var hero=game.hero
@@ -402,6 +415,7 @@ func _after_measure() -> void:
 
 func _argue() -> void:
     part=Part.CLAIM
+    loader.prepare("",account.film)
     slot=3
     game._mode(game.Mode.INQUIRY)
     debate=Debate.new()
@@ -451,7 +465,7 @@ func _closing() -> void:
 func _portrait() -> void:
     if not still.visible and game.hud._line_number>=_cut:
         game.music.cue(&"reveal")
-        still.roll(account.film,game.state.motion_stage())
+        still.roll(loader.take(account.film),game.state.motion_stage())
 
 
 func _file() -> void:

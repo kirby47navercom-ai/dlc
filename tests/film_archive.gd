@@ -42,6 +42,41 @@ func layout() -> void:
             check(piece.get_global_rect().end.x<1540.0,"Command fits "+piece.keys)
 
 
+func prepared(id: String) -> void:
+    var file: Resource = cinema.Kit.file(Ledger.PAGES.find(id))
+    var time_limit := Time.get_ticks_msec() + 4500
+    while cinema.loader.is_processing() and Time.get_ticks_msec() < time_limit:
+        OS.delay_msec(2)
+        await process_frame
+    check(cinema.loader.prepared(file.street) and cinema.loader.prepared(file.film), id + " staged on selection")
+
+
+func change_selection() -> void:
+    var former: Resource = cinema.Kit.file(0)
+    dossier.open("pause")
+    await frames(10)
+    await tap(KEY_D)
+    await tap(KEY_W)
+    await frames(16)
+    check(dossier.ch == 2 and dossier.choice == 4, "Rapidly switch films")
+    await prepared("replace")
+    check(not cinema.loader.prepared(former.street) and not cinema.loader.prepared(former.film),
+            "Previous room dropped")
+    await tap(KEY_N)
+    await frames(7)
+    check(not cinema.loader.is_processing() and cinema.loader._textures.is_empty(), "No work after closing")
+    # Cancel an in-flight request as well.
+    dossier.open("wing")
+    await frames(8)
+    await tap(KEY_N)
+    var time_limit := Time.get_ticks_msec() + 4500
+    while cinema.loader.is_processing() and Time.get_ticks_msec() < time_limit:
+        OS.delay_msec(2)
+        await process_frame
+    check(not cinema.loader.is_processing() and cinema.loader._textures.is_empty(),
+            "Cancelled background preparation released")
+
+
 func screen(id:String) -> void:
     var flag_snapshot:Dictionary=city.record.flags.duplicate(true)
     var log_snapshot:Dictionary=city.state.research.snapshot()
@@ -51,6 +86,7 @@ func screen(id:String) -> void:
     var edge:=camera.limit_right
     dossier.open(id)
     await frames(30)
+    await prepared(id)
     check(command("L")!=null and dossier.view==dossier.View.INDEX,id+" listed")
     if id=="pause":
         await press_cap("L")
@@ -135,6 +171,7 @@ func play() -> void:
     for i in city.state.CATALOG.report_pages.size():city.state.keep_report(i)
     city.apply_growth()
     city.growth.refresh()
+    await change_selection()
     for id in Ledger.PAGES:
         await screen(id)
     check(links==7 and films==9,"Complete archive")

@@ -2,6 +2,7 @@ extends "res://tests/scene_soak.gd"
 ## Run a longer circuit with --script res://tests/reel_soak.gd -- --loops=10.
 ## The first circuit warms up the renderer. Each remaining one loads all nine sheets.
 const Book = preload("res://reconstruction/log.gd")
+var primed := 0
 var screenings := 0
 var complete := 0
 
@@ -19,8 +20,15 @@ func visit(zone: int, turn: int) -> void:
         var id: String = Book.PAGES[i]
         var finish := (turn + i) % Book.PAGES.size() == 0
         var progress: Dictionary = city.state.research.snapshot()
+        phase = "read record"
+        var page: Resource = cinema.Kit.file(i)
+        var dossier = city.growth.dossier
+        dossier.open(id)
+        await frames(30)
+        if cinema.loader.prepared(page.street) and cinema.loader.prepared(page.film):
+            primed += 1
         phase = "open film"
-        city.reconstruction.replay(id, city._field)
+        await tap(KEY_L)
         check(cinema.active and cinema.replaying and cinema.still.visible, "replay " + id)
         if failures: return
         var former_room: WeakRef = weakref(cinema.room)
@@ -36,7 +44,11 @@ func visit(zone: int, turn: int) -> void:
         else:
             await frames(3 + (turn + i) % 4 * 15)
             await tap(KEY_ESCAPE)
+        check(dossier.visible and dossier.view == dossier.View.INDEX, id + " saved index")
+        await tap(KEY_N)
         await frames(6)
+        check(not cinema.loader.prepared(page.street) and not cinema.loader.prepared(page.film),
+                id + " no retained preview")
         check(not cinema.active and not cinema.replaying and not cinema.still.is_processing(),
                 id + " no live screening")
         check(not former_room.get_ref() and not cinema.room and not art.texture,
@@ -59,4 +71,5 @@ func visit(zone: int, turn: int) -> void:
     if zone == 6:
         check(screenings == (turn + 1) * Book.PAGES.size() and complete == turn + 1,
                 "one full projection and eight interruptions per circuit")
-        print("Archive screens ", screenings, " full ", complete, " interruptions ", screenings - complete)
+        print("Archive screens ", screenings, " full ", complete,
+                " interruptions ", screenings - complete, " ready before L ", primed)

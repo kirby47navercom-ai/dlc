@@ -17,12 +17,12 @@ func _ready() -> void:
     clear()
 
 
-func roll(path:String,stage:int) -> void:
+func roll(sheet:Texture2D,stage:int) -> void:
     if _ran:return
     _ran=true
     _depth=stage
     if _motion:_motion.kill()
-    $Art.texture=load(path)
+    $Art.texture=sheet
     $Art.frame=0
     $Art.material.set_shader_parameter("unveil",0.0)
     _elapsed=0

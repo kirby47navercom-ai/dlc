@@ -113,6 +113,17 @@ func play() -> void:
     check(not dossier.registry.film("pause") and not dossier.registry.related("pause"),"No future answer")
     cinema.replay("pause",Callable())
     check(not cinema.active,"Cannot project unopened films")
+    # 오토가 일지를 언급하는 필름은 일지를 해독한 뒤에만 볼 수 있다.
+    city.record.level=5
+    city.record.mark("5:asked")
+    dossier.open("wing")
+    await frames(30)
+    check(dossier.ch==5 and dossier.choice==5 and not command("L"),"No access to the wing film yet")
+    await tap()
+    await frames(32)
+    check(dossier.visible and dossier.choice==4 and dossier.ch==5 and not cinema.active,"Wing leads to the diary first")
+    await tap(KEY_N)
+    check(city.mode==city.Mode.FIELD and not dossier.visible,"Leave without recording the film")
     city.record.level=6
     city.state.research.inherit_until(7)
     for district in range(1,6):

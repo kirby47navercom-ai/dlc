@@ -704,6 +704,9 @@ func goal() -> String:
     if record.level == 6 and not state.has("SYS_REVERT"):
         return _need("SYS_REVERT")
     if zone != record.level:
+        var here: Resource = lead.waiting_here()
+        if here:
+            return lead.location(here)+"    ·    "+lead.route_tip(here)
         var dest: String = story.get_child(record.level).region
         return ("M   노선도에서 " + dest + " 선택") if state.has("UI_MAP") else ("다음 목적지    ·    " + dest)
     if has("won"):

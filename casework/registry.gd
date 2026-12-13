@@ -250,6 +250,16 @@ func tracked_district() -> int:
     return item.rooftop if item.rooftop>=0 else FILES.district(item.id)
 
 
+## A rooftop record of the current case that can be reached on this street right now.
+func waiting_here() -> Resource:
+    if zone<0:
+        return null
+    for page: Resource in FILES.files[chapter()].pages:
+        if page.rooftop==zone and not data.proved(page.id) and not exists(page.id) and not prerequisite(page) and unmet(page).is_empty():
+            return page
+    return null
+
+
 func untrack() -> void:
     tracking=""
     _last_point=null

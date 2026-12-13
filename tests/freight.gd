@@ -101,6 +101,15 @@ func play() -> void:
         for tag in city.record.REWARDS:
             city.record.flags["%d:%s" % [i,tag]]=true
     city.record.flags["2:visited"]=true
+    city.record.level=2
+    city.state.research.prove("cool")
+    city.state.research.prove("replace")
+    city.state.unlock_old(["MOV_DASH"])
+    await destination(1)
+    await tap()
+    await frames(8)
+    check(city.zone==1 and city.goal().begins_with(register.FILES.files[1].region) and not "노선도" in city.goal(),"rooftop record ahead of the case street: "+city.goal())
+    city.record.level=5
     await destination(2)
     await tap(KEY_F)
     check(map.visible and not map.get_node("Route/Freight").visible,"before cart")

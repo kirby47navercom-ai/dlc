@@ -93,6 +93,9 @@ func run() -> void:
     await pilot.leap_to(game.street.get_node("Paths/Awning"))
     await pilot.walk_to(868)
     await pilot.jump("PunchLoft",true,true)
+    var site: Node = game.roofs.get_node("Records/punch")
+    var proof: Resource = game.growth.dossier.registry.FILES.page("punch")
+    check(site.description==proof.exhibit and site.get_node("Paper").texture==proof.art,"same punch sample in the loft and notebook")
     await pilot.pick("punch")
 
     data.unlock_old(["SYS_REVERT","GFX_07","ANI_06"])

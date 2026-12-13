@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://city/streets/upper/upper.gd" id="upper"]
 [ext_resource type="PackedScene" path="res://city/streets/upper/Deck.tscn" id="deck"]
 [ext_resource type="PackedScene" path="res://city/streets/upper/Clipping.tscn" id="clue"]
-[ext_resource type="Texture2D" path="res://art/slices/stamp.tres" id="paper_punch"]
+[ext_resource type="Texture2D" path="res://case/post/punch_slip.svg" id="paper_punch"]
 
 [node name="Upper" type="Node2D"]
 script = ExtResource("upper")

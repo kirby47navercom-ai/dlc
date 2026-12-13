@@ -14,6 +14,7 @@
 [ext_resource type="Texture2D" path="res://art/mechanisms/tube.webp" id="reel_tube"]
 [ext_resource type="Texture2D" path="res://art/city/press.tres" id="city_press"]
 [ext_resource type="Texture2D" path="res://art/slices/stamp.tres" id="slices_stamp"]
+[ext_resource type="Texture2D" path="res://case/post/punch_slip.svg" id="paper_punch"]
 [ext_resource type="Texture2D" path="res://art/slices/strap.tres" id="slices_strap"]
 
 [sub_resource type="Resource" id="type_stamp"]
@@ -208,7 +209,7 @@ hint = "부엉이|첫 골목 의뢰장 구멍도 똑같지 않았어?"
 basis = PackedStringArray("strap", "type", "wall")
 joint = "초고 구멍을 하역 골목 의뢰장·턱끈 자국과 대조해 도주 위장이 아닌 의도적 신호로 바로잡았다."
 title = "세 장의 마름모"
-art = ExtResource("slices_stamp")
+art = ExtResource("paper_punch")
 other = ExtResource("slices_strap")
 reel = ExtResource("reel_press")
 cells = Vector2i(6, 4)

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="544" height="400" viewBox="0 0 136 100">
+  <defs>
+    <linearGradient id="rag" x1=".25" y1="0" x2=".55" y2="1">
+      <stop stop-color="#cd9556"/><stop offset=".056" stop-color="#ffedc2"/>
+      <stop offset=".32" stop-color="#fff4d4"/><stop offset=".8" stop-color="#f6dfaf"/>
+      <stop offset=".98" stop-color="#ddb06e"/><stop offset="1" stop-color="#ae7743"/>
+    </linearGradient>
+    <linearGradient id="fold" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#b77339" stop-opacity="0"/><stop offset=".46" stop-color="#be7f36" stop-opacity=".38"/>
+      <stop offset=".53" stop-color="#fff7e3" stop-opacity=".94"/><stop offset="1" stop-color="#fff6d9" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <!-- The two cutouts use the die dimensions from punch.gdshaderinc. -->
+  <path fill="url(#rag)" stroke="#5b361d" stroke-width="1.8" fill-rule="evenodd" stroke-linejoin="round"
+        d="M5 6L40 5L43 7L46 5L66 6L68 11L70 6L97 5L130 7L129 32L131 34L130 49L125 52L130 53L130 74L114 94L71 94L68 92L63 95L21 93L17 95L5 92L6 72L4 68L5 63L5 25L7 23L5 22Z
+           M24 49L40 65L56 49L40 33Z M80 49L96 65L112 49L103.5 40.5H88.5Z"/>
+  <path d="M7 8L65 8M71 8L128 9M7 11L7 21M7 26L7 62M8 71L7 90L66 92L72 91L113 92" fill="none" stroke="#fff7e4" stroke-width="1.6"/>
+  <path d="M59 7L66 7L68 11L70 7L76 7L77 93L71 93L68 91L63 94L59 93Z" fill="url(#fold)"/>
+  <path d="M114 93L114 78Q118 72 130 74Z" fill="#dda96a" stroke="#895326" stroke-width="1.2"/>
+  <path d="M114 91L115 76L128 75Z" fill="#fff3d6"/>
+  <path d="M11 16V11H62M74 11H124V35M124 60V68M11 63V87H108" stroke="#a87744" fill="none"/>
+  <g fill="#9d392b">
+    <path d="M11 14H20L15 21H6ZM44 14H53L48 21H39ZM77 14H86L81 21H72ZM110 14H119L114 21H105Z"/>
+  </g>
+  <path d="M27 14H36L31 21H22ZM60 14H69L64 21H55ZM93 14H102L97 21H88Z" fill="#225361"/>
+  <path fill="none" stroke="#a16a36" stroke-width="1.1" d="M12 25H124M12 73H110M15 29V41M15 57V69M120 29V41M120 57V69"/>
+  <path fill="none" stroke="#b37242" stroke-width="1" stroke-dasharray="1.6 1.5" d="M15 81H105"/>
+  <path fill="#3b6666" d="M10 48H19V50H10ZM117 48H126V50H117ZM39 27H41V31H39ZM95 27H97V31H95ZM39 67H41V71H39ZM95 67H97V71H95Z"/>
+  <path fill="none" stroke="#bc874f" stroke-width="1.6" d="M22 50L40 31L58 50M78 50L88 38.5H104L114 50"/>
+  <path fill="none" stroke="#fff9df" stroke-width="1.8" d="M22 50L40 68L58 50M78 50L96 68L114 50"/>
+  <path fill="none" stroke="#60361e" stroke-width="1.2" d="M23 49L40 66L57 49M79 49L96 66L113 49"/>
+  <path fill="#ba803c" opacity=".62" d="M33 87L40 92L37 87ZM75 8L72 12L75 10ZM119 54L125 52L130 53L127 55Z"/>
+</svg>

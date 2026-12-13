@@ -20,6 +20,7 @@
         'tests/reconstruction_devices'
         'tests/reconstruction_rooms'
         'tests/reconstruction_play'
+        'tests/survey'
         'tests/casework_models'
         'tests/casework_layout'
         'tests/revision'
@@ -67,13 +68,14 @@
         'tests/scene_soak'
     )
     realTime = @('tests/window_close','audio/city/test_soundscape','city/book/test_book','city/machines/test_record')
-    motion = @('tests/assembly','tests/traversal','tests/upper_routes','tests/mirrored_motion','tests/transitions','tests/turning','tests/footwork','tests/motion_feel','tests/insight','tests/mechanisms')
+    motion = @('tests/survey','tests/assembly','tests/traversal','tests/upper_routes','tests/mirrored_motion','tests/transitions','tests/turning','tests/footwork','tests/motion_feel','tests/insight','tests/mechanisms')
     captures = @{
         'reopen_*'=8; 'margin_*'=7; 'assembly_*'=8; 'lab_*'=22; 'memory_*'=8; 'map_*'=5;
         'scale_*'=6; 'trace_*'=14; 'aside_*'=6; 'quiet_*'=2;
-        'apparatus_*'=42; 'interior_*'=45;
+        'survey_*'=9; 'apparatus_*'=42; 'interior_*'=45;
         'route_*'=12; 'fx_*'=18; '*_study'=14; 'leaf_*'=38; 'insight_*'=12; 'post_*'=16; 'keys_*'=12; 'gear_*'=18; 'street_*'=16; 'jump_HookLanding'=1; 'jump_Roof0'=1}
     rendered = @{
+        'tests/survey' = 'Survey · 18 ranks, 9 compositions, interruption, focus, field and recall · 0 failures'
         'tests/reconstruction_play' = 'Investigations · 56 stops, 45 images'
         'tests/reconstruction_drawer' = 'Investigation kit · 42 compositions, 0 failures'
         'tests/enclosure' = 'Enclosures · 18 reports and 3 recovered letters · 0 failures'

@@ -25,6 +25,7 @@ var film_paused := false
 @onready var owl := $Owl
 @onready var growth := $Growth
 @onready var reconstruction := $Reconstruction
+@onready var survey := $Survey
 var state
 var initial_growth
 var thermal_remaining := 0.0
@@ -164,6 +165,7 @@ func mark(id: String) -> bool:
 
 
 func _mode(next: Mode, film := false) -> void:
+    survey.cancel()
     duet.stop()
     if next != Mode.FIELD:
         film_paused=false
@@ -473,6 +475,7 @@ func _prompt(spot: Node2D) -> String:
 func _process(delta: float) -> void:
     if not street:
         return
+    survey.tick(delta)
     if reconstruction.active:
         reconstruction.tick(delta)
         return
@@ -493,7 +496,7 @@ func _process(delta: float) -> void:
         $Cable.points = PackedVector2Array([start, start.lerp(end,0.5)+Vector2(arc*sin(clock*19),arc),end])
     var actors_moving: bool = state.has("GFX_03") or state.has("ANI_04")
     _residents_tick(delta, actors_moving and hero.mobility, not state.people_restored())
-    if mode != Mode.FIELD:
+    if mode != Mode.FIELD or survey.active:
         return
     if thermal and not state.has("ACH_FORGE"):
         thermal_remaining -= delta

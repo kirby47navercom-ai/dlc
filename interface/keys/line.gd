@@ -1,7 +1,7 @@
 extends BoxContainer
 ## 단서 이름과 조사 문장은 살리고, 문장 속 실제 조작 키만 그림으로 바꾼다.
 ## 예: "기송관 앞에서 S로 몸을 낮춘 뒤 E를 누른다."
-const KEYS := r"(?<!\S)(?<!배달 )(?<!등급 )(A\s*/\s*D|W\s*/\s*S|Tab|Space|Shift|Esc|F1|F2|[ADEFCBVGHMNPQRTWXSZ])(?=$|\s|으?로|[를을])"
+const KEYS := r"(?<!\S)(?<!배달 )(?<!등급 )(A\s*/\s*D|W\s*/\s*S|Tab|Space|Shift|Esc|F1|F2|[ADEFCBVGHLMNPQRTWXSZ])(?=$|\s|으?로|[를을])"
 var _key := RegEx.create_from_string(KEYS)
 
 

@@ -127,6 +127,8 @@ func travel(index: int, via_lift := false, on_foot := false, freight := false) -
 func _input(event: InputEvent) -> void:
     if mode == Mode.BUSY or event.is_echo():
         return
+    if survey.handle(event):
+        return
     if reconstruction.active and mode!=Mode.TALK:
         reconstruction.handle(event)
         return

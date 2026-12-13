@@ -49,7 +49,8 @@ func begin(page:String,back:Callable) -> void:
     var saved:Dictionary=journal.recalled(episode)
     var route:Array=saved.get("notes",[])
     slot=journal.next_slot(episode)
-    step=clampi(int(route[0]),0,room.stages.get_child_count()) if route.size()>0 and slot==2 else 0
+    var visits:=int(saved.get("stops",route[0] if not route.is_empty() else 0))
+    step=clampi(visits,0,room.stages.get_child_count()) if slot==2 else 0
     if slot==3 or journal.flags(episode)>=Logbook.TESTED:step=room.stages.get_child_count()
     for i in mini(step,room.stages.get_child_count()):
         var lever=room.stages.get_child(i).get_node_or_null("Mover")
@@ -165,7 +166,7 @@ func _remember(now:=false) -> void:
         if part==Part.INSTRUMENT and model:prior=model.snapshot()
         if part==Part.CLAIM and debate:prior=debate.snapshot()
         prior.x=clampi(roundi(game.hero.position.x),0,65535)
-        prior.notes=[step]
+        prior.stops=step
         journal.remember(episode,slot,prior)
     if now:
         _delay=0.0
@@ -206,7 +207,7 @@ func _walk() -> void:
     marks.visible=true
     _show_guide(0)
     if slot<2 and not journal.recalled(episode).has("page"):
-        game.hud.hint("%s    ·    %s"%[Logbook.CHANNELS[Logbook.BRANCHES[episode][slot]],account.channels[slot]],2.2)
+        game.hud.hint("%s    ·    %s     L   관측"%[Logbook.CHANNELS[Logbook.BRANCHES[episode][slot]],account.channels[slot]],3.4)
     elif slot==2 and step==0:
         game.hud.hint(marks.intent,2.4)
 
@@ -398,7 +399,7 @@ func tick(delta:float) -> void:
     room.tick(game,delta,left)
     game.owl.follow(delta,game.hero,game.owl_distance,Vector2(100,room.stage_width-100),
             game.state.owl_moving(),game.hud.talk,false)
-    if part==Part.WALK:_show_guide(delta)
+    if part==Part.WALK and not game.survey.active:_show_guide(delta)
     elif part==Part.FILM:_portrait()
 
 
@@ -409,6 +410,7 @@ func _point(i:int) -> void:
             bag.invest(account,episode,journal,choice)
         Part.INSTRUMENT:
             model.cursor=clampi(i,0,model.rows().size()-1)
+            _remember()
             bag.measure(model)
             bag.get_node("Counter").text=_ordinal()
         Part.CLAIM:

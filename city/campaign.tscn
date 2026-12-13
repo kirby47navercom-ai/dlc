@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://reconstruction/survey/Survey.tscn" id="lens"]
 [ext_resource type="PackedScene" path="res://reconstruction/Reconstruction.tscn" id="reconstruct"]
 
 [ext_resource type="PackedScene" path="res://interface/keys/Command.tscn" id="command"]
@@ -369,6 +370,8 @@ light = true
 point_size = 21
 
 [node name="Reconstruction" parent="." instance=ExtResource("reconstruct")]
+
+[node name="Survey" parent="." instance=ExtResource("lens")]
 
 [node name="Growth" parent="." instance=ExtResource("Growth")]
 

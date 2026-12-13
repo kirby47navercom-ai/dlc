@@ -1,0 +1,430 @@
+extends Node
+## L은 조사 필름에서 고친 감각만 부른다. 도시와 재연 모두 같은 카메라와 인물을 쓴다.
+const Book=preload("res://reconstruction/log.gd")
+const FILES=preload("res://casework/files.tres")
+const RECALL:=[-1,0,1,2,5,7,8]
+const PROOFS:=["hat","pause","replace","cups","paper","boots","consent"]
+const NEEDLES:=["모자","서지 않았어요","어제","벽 뒤","세 군데","혼자","모두"]
+@export_group("관측 범위")
+@export_range(.06,.8,.01,"suffix:s") var hold_time:=.28
+@export_range(80,1200,10,"suffix:px/s") var slide_speed:=800.0
+@export_range(.04,.65,.01,"suffix:s") var refocus_time:=.18
+@export var distances:=PackedVector2Array([Vector2.ZERO,Vector2(382,436),Vector2(875,930),Vector2(1470,2160)])
+@export_group("시간과 배면")
+@export_range(1,6,.1,"suffix:s") var seconds:=3.0
+@export_range(.06,.5,.01,"suffix:s") var interval:=.125
+@export var plates:Array[Texture2D]
+@export var event_marks:PackedStringArray
+@onready var game=get_parent()
+@onready var veil=$Pane
+@onready var trace=$Pane/Traces
+@onready var card=$Pane/Ticket
+@onready var bar=$Pane/Bar
+@onready var caption=$Pane/Words
+@onready var camera:Camera2D=game.get_node("Detective/Follow")
+var active:=false
+var side:=0
+var rank:=0
+var opened:Array[int]=[]
+var ranks:=[0,0,0,0,0]
+var anchor:Node2D
+var base:=Vector2.ZERO
+var pan:=Vector2.ZERO
+var clock:=0.0
+var focused:=false
+var elapsed:=0.0
+var frames:Array[Dictionary]=[]
+var home:Vector2
+var _since:=0.0
+var _restore:Tween
+var _held:=false
+var _changed:={}
+var _space_id:=0
+var _point:Vector2
+var _back:=false
+var _preferred:=-1
+var _last_pose:=0
+var _line:=0
+var _target:Node2D
+var _move:Tween
+
+
+func _ready() -> void:
+    veil.hide()
+    _point=card.position
+    trace.view=self
+    trace.mouse_filter=Control.MOUSE_FILTER_IGNORE
+    $Pane/Glass.material=$Pane/Glass.material.duplicate()
+    $Pane/Proof.material=$Pane/Proof.material.duplicate()
+
+
+func _notification(what:int) -> void:
+    if what==NOTIFICATION_APPLICATION_FOCUS_OUT and active:
+        cancel()
+
+
+func _walking() -> bool:
+    var investigation=game.reconstruction
+    return (investigation.active and investigation.part==investigation.Part.WALK
+        and game.mode==game.Mode.INQUIRY) or (not investigation.active and game.mode==game.Mode.FIELD
+        and game.growth._mail<=0.0 and not game.film_paused)
+
+
+func handle(event:InputEvent) -> bool:
+    if active:
+        if event is InputEventMouseButton and event.pressed:
+            if event.button_index==MOUSE_BUTTON_WHEEL_UP:cycle(-1)
+            elif event.button_index==MOUSE_BUTTON_WHEEL_DOWN:cycle(1)
+            elif event.button_index==MOUSE_BUTTON_RIGHT:stop()
+            elif event.button_index==MOUSE_BUTTON_LEFT:listen()
+        if event is InputEventKey:
+            var k:int=event.physical_keycode if event.physical_keycode else event.keycode
+            if not event.pressed:
+                if k==KEY_L and _held:
+                    if elapsed>=hold_time:stop()
+                    _held=false
+            elif not event.echo:
+                match k:
+                    KEY_TAB:cycle(-1 if event.shift_pressed else 1)
+                    KEY_ESCAPE,KEY_L:stop()
+                    KEY_ENTER,KEY_E,KEY_SPACE,KEY_KP_ENTER:listen()
+        return true
+    if not event is InputEventKey or not event.pressed or event.echo:return false
+    var key:int=event.physical_keycode if event.physical_keycode else event.keycode
+    if key!=KEY_L or not _walking() or not game.hero.can_move:return false
+    if game.state.research.negatives.entries.is_empty():return false
+    if not game.hero.is_on_floor():
+        return false
+    start()
+    return active
+
+
+func start() -> void:
+    opened.clear()
+    var data=game.state.research.negatives
+    for i in ranks.size():
+        ranks[i]=data.rank(i)
+        if ranks[i]>0:opened.append(i)
+    if opened.is_empty():return
+    _cancel_pan()
+    base=camera.offset
+    home=camera.get_screen_center_position()
+    pan=Vector2.ZERO
+    clock=0
+    elapsed=0
+    _held=true
+    active=true
+    _back=game.reconstruction.active
+    game.hero.can_move=false
+    game.hud.prompt.hide()
+    game.hud.notice.hide()
+    for item in [game.growth.get_node("Overlay"),game.growth.get_node("Pulse"),game.reconstruction.way]:
+        _veil(item,0.0)
+    if not _back:game.growth.get_node("Guide").cancel()
+    veil.show()
+    if heard():
+        _line=mini(_phrases().size()-1,[0,1,0,1,1,1,1][game.zone])
+    if _back:
+        var slot:int=game.reconstruction.slot
+        if slot<2:_preferred=Book.BRANCHES[game.reconstruction.episode][slot]
+    elif game._nearest() and game._nearest().name==&"NPC" and heard():
+        _preferred=Book.VOICE
+    if _preferred not in opened:_preferred=opened[0]
+    _pick(_preferred)
+    $Note.play_sample("blink")
+
+
+func _veil(item,alpha:float) -> void:
+    if not item or _changed.has(item):return
+    if item is CanvasLayer or item==game.reconstruction.way:
+        _changed[item]=item.visible
+        item.hide()
+        return
+    _changed[item]=item.modulate.a
+    item.modulate.a*=alpha
+
+
+func _clear() -> void:
+    for item in _changed:
+        if not is_instance_valid(item):continue
+        if item is CanvasLayer or item==game.reconstruction.way:item.visible=_changed[item]
+        else:item.modulate.a=_changed[item]
+    _changed.clear()
+
+
+func stop() -> void:
+    if not active:return
+    _close()
+    _restore=create_tween()
+    _restore.tween_method(_return_offset,camera.offset,base,refocus_time).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+    _restore.tween_callback(_settled)
+
+
+func _return_offset(value:Vector2) -> void:
+    var half:=get_viewport().get_visible_rect().size*.5/camera.zoom
+    var origin:=camera.get_screen_center_position()-camera.offset
+    var corner:=Vector2(camera.limit_left,camera.limit_top)+half
+    var far:=Vector2(camera.limit_right,camera.limit_bottom)-half
+    camera.offset=(origin+value).clamp(corner,far.max(corner))-origin
+
+
+func _settled() -> void:
+    camera.offset=base
+    _restore=null
+
+
+func _cancel_pan() -> void:
+    if not _restore:return
+    _restore.kill()
+    _restore=null
+    camera.offset=base
+    camera.force_update_scroll()
+
+
+func cancel() -> void:
+    if active:
+        _close()
+        camera.offset=base
+        camera.force_update_scroll()
+    _cancel_pan()
+
+
+func _close() -> void:
+    active=false
+    veil.hide()
+    _held=false
+    _clear()
+    if _move:_move.kill()
+    _target=null
+    anchor=null
+    game.hero.can_move=_walking()
+    if not _back:game.growth.dossier.registry.point_out()
+
+
+func _pick(which:int) -> void:
+    side=which
+    _preferred=side
+    rank=ranks[side]
+    clock=0.0
+    focused=false
+    _last_pose=maxi(0,frames.size()-1)
+    _target=null
+    caption.hide()
+    $Pane/Glass.material.set_shader_parameter("hue",trace.inks[side])
+    $Pane/Proof.hide()
+    if not _back:
+        var decor:=game.street.get_node_or_null("Decor") as CanvasItem
+        if decor:
+            if side==Book.LAYER and rank>=2:
+                _veil(decor,.32)
+            elif _changed.has(decor):
+                decor.modulate.a=_changed[decor]
+                _changed.erase(decor)
+        if side==Book.LAYER and rank>=3 and game.zone<plates.size():
+            var episode:int=RECALL[game.zone]
+            if episode<0 or game.state.research.negatives.closed(episode):
+                $Pane/Proof.texture=plates[game.zone]
+                $Pane/Proof.show()
+    card.get_node("Title").text=Book.CHANNELS[side]
+    card.get_node("Effect").text=trace.names[side][rank-1]
+    card.get_node("Level").text="Ⅰ Ⅱ Ⅲ Ⅳ".split(" ")[rank-1]
+    card.get_node("Medal").texture=trace.medals[which]
+    if _move:_move.kill()
+    card.position=_point-Vector2(13,0)
+    card.modulate.a=.35
+    _move=create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+    _move.tween_property(card,"position",_point,.22)
+    _move.tween_property(card,"modulate:a",1.0,.16)
+    bar.get_node("Line/Next").visible=opened.size()>1
+    bar.get_node("Line/Pan").visible=ranks[Book.LENS]>0
+    bar.get_node("Line/Height").visible=ranks[Book.LENS]>0
+    _actions()
+    _track()
+
+
+func _actions() -> void:
+    var do_it=["다시 듣기","재생" if focused else "멈추기","다음 발판","다음 증언","겹쳐 보기" if not focused else "한 겹 걷기"]
+    bar.get_node("Line/Sample").assign("E",do_it[side])
+    bar.get_node("Line/Sample").visible=side!=Book.LENS or not _back
+    var width:float=bar.get_node("Line").get_combined_minimum_size().x+52.0
+    bar.size.x=width
+    bar.position.x=800-width*.5
+
+
+func cycle(by:int) -> void:
+    if opened.size()<2:return
+    _pick(opened[posmod(opened.find(side)+by,opened.size())])
+    game.music.cue(&"select")
+
+
+func listen() -> void:
+    match side:
+        Book.SOUND:
+            clock=0.0
+            $Note.play_sample("weight"+str(load_index(anchor)))
+        Book.TIME:
+            focused=not focused
+            _actions()
+            $Note.play_sample("mute" if focused else "spool")
+        Book.LENS:
+            if _back:return
+            var target:=next_waypoint()
+            if target:
+                _target=target
+                game.music.cue(&"select")
+        Book.VOICE:
+            _line=(_line+1)%maxi(1,_phrases().size())
+            _track()
+            $Note.play_sample("phase")
+        Book.LAYER:
+            focused=not focused
+            _actions()
+            $Note.play_sample("glass")
+
+
+func next_waypoint() -> Node2D:
+    var nearest:Node2D
+    var best:=INF
+    for record in game.roofs.get_node("Records").get_children():
+        if not record.available:continue
+        var d:float=record.global_position.distance_to(game.hero.position)
+        if game.growth.dossier.registry.tracking==record.id:d=0.0
+        if d<best:
+            best=d
+            nearest=game.roofs.toward(record.id,game.hero)
+    if nearest:return nearest
+    for deck in game.roofs.get_node("Decks").get_children():
+        var d:float=deck.global_position.distance_to(game.hero.position)
+        if d<best and d>80.0:
+            best=d
+            nearest=deck
+    return nearest
+
+
+func load_index(item:Node2D) -> int:
+    if rank<2 or not item:return 1
+    if _back:
+        return 8 if item.get_index()==2 else 0
+    if str(item.name) in ["rail","scale","reverse","Archive","Lift","chest"]:return 8
+    if item.name==&"a" and game.zone in [2,6]:return 0 if game.zone==2 else 8
+    return 0 if item.name==&"b" else 3
+
+
+func candidates() -> Array:
+    if _back:
+        return game.reconstruction.room.station.get_children()
+    return game.points.get_children()
+
+
+func allowed(item:Node2D) -> bool:
+    if not item.visible:return false
+    if _back:return true
+    return item.destination<0 and item.name!=&"Seat" and (game._needs(str(item.name)).is_empty()
+            or game.has(str(item.name).to_lower()))
+
+
+func heard() -> bool:
+    return not _back and game.has("npc") and game.zone>0
+
+
+func _phrases() -> PackedStringArray:
+    if _back or not heard():return []
+    var lines:=PackedStringArray()
+    var source:String=game.chapter.talk
+    for line in source.split("\n",false):
+        var who:=line.get_slice("|",0).trim_prefix("!").get_slice("@",0)
+        if who==game.chapter.speaker:lines.append(line.get_slice("|",1))
+    return lines
+
+
+func _track() -> void:
+    var best:=INF
+    anchor=null
+    var center:=camera.get_screen_center_position()
+    for item:Node2D in candidates():
+        if not allowed(item):continue
+        var d:=item.global_position.distance_to(center+Vector2(0,225))
+        if side==Book.VOICE and item.name==&"NPC" and d<880.0:d-=900.0
+        if d<best:
+            best=d
+            anchor=item
+    if side==Book.VOICE:
+        var speeches:=_phrases()
+        caption.visible=not speeches.is_empty() and anchor!=null and anchor.name==&"NPC"
+        if caption.visible:
+            var line:=speeches[posmod(_line,speeches.size())]
+            caption.get_node("Speaker").text=game.chapter.speaker
+            caption.get_node("Claim").text=line
+            if rank>=2:
+                var phrase:String=NEEDLES[game.zone]
+                caption.get_node("Claim").text=line.replace(phrase,"[color=#a3301a][b]"+phrase+"[/b][/color]")
+            var united:bool=rank>=3 and game.state.research.proved(PROOFS[game.zone])
+            caption.get_node("Evidence").visible=united
+            if united:caption.get_node("Evidence").text=FILES.page(PROOFS[game.zone]).finding
+            caption.size.y=164 if united else 116
+
+
+func _record(dt:float) -> void:
+    _since+=dt
+    if _since<interval:return
+    _since=fmod(_since,interval)
+    var sprite:AnimatedSprite2D=game.hero.clip
+    var owl:Sprite2D=game.owl
+    var art:=sprite.sprite_frames.get_frame_texture(sprite.animation,sprite.frame)
+    var rect:=Rect2(sprite.offset-art.get_size()*.5 if sprite.centered else sprite.offset,art.get_size())
+    if sprite.flip_h:rect.size.x*=-1
+    frames.append({"pos":game.hero.global_position,"texture":art,
+        "xf":sprite.global_transform,"rect":rect,"owl":owl.global_position,"eye":owl.texture,
+        "bird":owl.global_transform,"shape":owl.get_rect(),"flick":owl.flip_h})
+    while frames.size()>ceili(seconds/interval):frames.pop_front()
+
+
+func tick(dt:float) -> void:
+    var source:Node=game.reconstruction.room if game.reconstruction.active else game.street
+    if not source:return
+    if source.get_instance_id()!=_space_id:
+        _space_id=source.get_instance_id()
+        frames.clear()
+        _since=0.0
+        _line=0
+    if not active:
+        if _walking() and game.state.research.negatives.entries.size()>0:_record(dt)
+        return
+    elapsed+=dt
+    if not _walking():
+        cancel()
+        return
+    var axis:=Input.get_vector("left","right","up","crouch")
+    if not focused or side!=Book.TIME:clock+=dt
+    var shift:Vector2=distances[ranks[Book.LENS]]
+    if not axis.is_zero_approx():
+        pan+=axis*slide_speed*dt
+        _target=null
+    if _target:
+        pan=pan.move_toward(_target.global_position-home,dt*slide_speed*1.3)
+    var still:=camera.get_screen_center_position()-camera.offset+base
+    var half:=get_viewport().get_visible_rect().size*.5/camera.zoom
+    var corner:=Vector2(camera.limit_left,camera.limit_top)+half
+    var far:=Vector2(camera.limit_right,camera.limit_bottom)-half
+    pan=pan.clamp(-shift,shift)
+    pan=(still+pan).clamp(corner,far.max(corner))-still
+    camera.offset=base+pan
+    camera.force_update_scroll()
+    _track()
+    var spot:=focus()
+    var shade:ShaderMaterial=$Pane/Glass.material
+    shade.set_shader_parameter("at",spot)
+    shade.set_shader_parameter("weight",smoothstep(0.0,.25,elapsed))
+    if $Pane/Proof.visible:
+        var mask:ShaderMaterial=$Pane/Proof.material
+        mask.set_shader_parameter("at",spot)
+        mask.set_shader_parameter("weight",smoothstep(0.0,.26,clock)*(.85 if focused else .5))
+        mask.set_shader_parameter("sun",rank>=4)
+    trace.queue_redraw()
+
+
+func focus() -> Vector2:
+    var at:=anchor.get_global_transform_with_canvas().origin+Vector2.UP*130 if anchor else Vector2(800,430)
+    if not Rect2(-30,-20,1660,940).has_point(at):at=Vector2(800,440)
+    if side==Book.LENS:at=Vector2(800,440)
+    return at.clamp(Vector2(182,155),Vector2(1418,663))

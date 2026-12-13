@@ -141,7 +141,7 @@ func restore(saved: Variant, facts: Dictionary) -> bool:
         var clean := {}
         for k in work:
             var value = work[k]
-            if k not in ["values","visited","cursor","samples","pins","focus","page","ink","notes","round","x"]:
+            if k not in ["values","visited","cursor","samples","pins","focus","page","ink","notes","round","x","stops"]:
                 return false
             if k in ["values","samples","pins","notes"]:
                 if not value is Array or value.size()>64:

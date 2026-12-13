@@ -10,6 +10,7 @@ const NAMES := ["탐정","부엉이","토비","마르코","그레타","클라라
 const MACHINE := ["question","clue","correction","result"]
 const REPLIES := ["ask_question","station_question","repeat_question"]
 var records: Array[Dictionary] = []
+var chapters := {"First":0}
 var ids := {}
 var actors := {}
 var beats := 0
@@ -26,8 +27,15 @@ func _add(key: String, actor: String, line: String) -> void:
     if ids.has(key) or line.strip_edges().is_empty() or "|" in line or "\n" in line:
         _error("Invalid line at " + key)
         return
-    ids[key] = true
-    records.append({"id":key,"speaker":actor,"line":line})
+    var group := key.get_slice(".",0)
+    var chapter: int = chapters.get(group,-1)
+    if group.begins_with("Roof"):
+        # 지붕이 있는 거리와 그 물증으로 입증하는 사건은 다를 수 있다.
+        chapter = FILES.district(key.get_slice(".",1))
+        if chapter < 0:
+            _error("Unknown rooftop record "+key)
+    ids[key] = chapter
+    records.append({"id":key,"speaker":actor,"line":line,"chapter":chapter})
 
 
 func _dialogue(key: String, words: String) -> void:
@@ -63,6 +71,8 @@ func _scene(scene: PackedScene, group: String) -> void:
     var s := scene.get_state()
     for i in s.get_node_count():
         var node := String(s.get_node_name(i))
+        if group=="Story" and i>0:
+            chapters[node] = i-1
         for j in s.get_node_property_count(i):
             var prop := String(s.get_node_property_name(i,j))
             var value: Variant = s.get_node_property_value(i,j)
@@ -82,6 +92,9 @@ func _scene(scene: PackedScene, group: String) -> void:
                     _read(key,value)
             elif group == "First" and prop == "hints":
                 _read(key,value,"조작 안내")
+            elif group=="Story" and (prop=="notes" or (prop=="link" and node!="Post")):
+                # 우체국의 연결 문구는 첫 가설의 정정 단계에 따라 findings에서 가져온다.
+                _read(key,value,"수첩 기록")
             elif group == "Story" and prop in ["proof_prompt","proof_question","hypothesis","findings"]:
                 _read(key,value,"탐정 질문" if prop == "proof_prompt" else "수첩과 증거 대조")
             else:
@@ -103,23 +116,28 @@ func _initialize() -> void:
     _scene(preload("res://growth/asides/Aside.tscn"),"Aside")
     for i in FILES.files.size():
         var folder: Resource=FILES.files[i]
+        chapters["Case%d"%i] = i
         var prefix:="Case%d."%i
         _scene(load("res://city/streets/upper/"+UPPER[i]+".tscn"),"Roof"+str(i))
         for page in folder.pages:
             for field in ["opening","result","on_restore","hint"]:
                 _read(prefix+page.id+"."+field,page.get(field))
         _read(prefix+"close",folder.conclusion)
-    var scenes := preload("res://reconstruction/log.gd").PAGES
+    const LogBook = preload("res://reconstruction/log.gd")
+    var scenes := LogBook.PAGES
     for i in scenes.size():
         var account: Resource = load("res://reconstruction/files/%s.tres"%scenes[i])
+        chapters["Investigation%d"%i] = LogBook.DISTRICTS[i]
         var prefix := "Investigation%d."%i
         _resource(prefix.trim_suffix("."),account)
         for field in ["question","claims","why","asks","cards","tips","findings","options","remarks","voices","original","edited"]:
             _read(prefix+field,account.get(field),"현장 추론")
-    var crossings:=preload("res://reconstruction/crossings/ledger.gd").SLUGS
+    const Ledger = preload("res://reconstruction/crossings/ledger.gd")
+    var crossings:=Ledger.SLUGS
     for i in crossings.size():
         var scene:Resource=load("res://reconstruction/crossings/%s.tres"%crossings[i])
         var prefix:="Crossing%d"%i
+        chapters[prefix] = Ledger.CHAPTERS[i]
         _resource(prefix,scene)
         for field in ["recalls","controls","assistance","caption"]:
             _read(prefix+"."+field,scene.get(field),"거리 수사")
@@ -147,9 +165,13 @@ func _initialize() -> void:
         _add(prefix+"hint","힌트",parts[5])
         _add(prefix+"reason","추리",parts[6])
     for name in ["Aside.crate.0","Aside.drop.0","Aside.garden.0","Aside.wire.0","Aside.rail.0",
-            "Crossing0.start.0","Crossing4.finish.0","Investigation0.start.0","Investigation8.finish.0","Case0.hat.opening.0","Case6.close.0","Letter3.margin.0","Roof1.time.0"]:
+            "Crossing0.start.0","Crossing4.finish.0","Investigation0.start.0","Investigation8.finish.0","Case0.hat.opening.0","Case6.close.0","Letter3.margin.0","Roof1.time.0",
+            "Post.notes.0","Press.notes.0","Tower.link"]:
         if not ids.has(name):
             _error("Missing dialogue group "+name)
+    for id in ["Press.notes.0","Press.clues.0.0","Roof0.punch.0","Case4.punch.result.0","Investigation4.start.0","Crossing3.finish.0"]:
+        if ids.get(id,-1)!=4:
+            _error("Missing press context "+id)
     if records.is_empty() or actors.get("탐정",0) <= actors.get("부엉이",0):
         _error("Check the detective role")
     if "--json" in OS.get_cmdline_user_args():

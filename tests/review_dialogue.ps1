@@ -30,21 +30,16 @@ $payload = ($inventory | Where-Object { $_ -like 'DIALOGUE_JSON=*' }) -replace '
 $rows = @($payload | ConvertFrom-Json)
 if (!$rows.Count -or !$payload) { throw "대사 목록이 비어 있다." }
 $payload | Set-Content -LiteralPath (Join-Path $job 'inventory.json') -Encoding utf8
-# Preserve the order of the lines in each exchange. Bound the Windows command length.
-$bundles = @(0,1,2,3,4,5,6,7,8,9 | ForEach-Object { ,([Collections.Generic.List[object]]::new()) })
+# 현장 단서와 수첩 추리, 재연을 같은 사건 안에서 읽는다. 대화 안의 순서는 유지한다.
+$bundles = @(0..9 | ForEach-Object { ,([Collections.Generic.List[object]]::new()) })
 foreach ($row in $rows) {
-    $group = switch -Regex ($row.id) {
-        '^(First|Story|Post|Station)\.' { 0; break }
-        '^(Foundry|Greenhouse|Press|Canal|Tower|City)\.' { 1; break }
-        '^(Machine|Letter\d+)\.' { 2; break }
-        '^(Case|Roof)[0-1]\.' { 4; break }
-        '^(Case|Roof)[2-3]\.' { 5; break }
-        '^(Case|Roof)[4-6]\.' { 6; break }
-        '^Investigation[0-3]\.' { 7; break }
-        '^Investigation[4-8]\.' { 8; break }
-        '^(Crossing[0-4]|Backup)\.' { 9; break }
-        default { 3 }
+    if ($null -eq $row.chapter -or $row.chapter -lt -1 -or $row.chapter -gt 6) {
+        throw "대사의 사건 번호를 확인한다. $($row.id)"
     }
+    $group = if ($row.chapter -ge 0) { [int]$row.chapter }
+        elseif ($row.id -match '^(Story|Backup)\.') { 7 }
+        elseif ($row.id -match '^(Machine|Letter\d+)\.') { 8 }
+        else { 9 }
     $bundles[$group].Add($row)
 }
 $total = 0

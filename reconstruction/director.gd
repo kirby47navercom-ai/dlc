@@ -131,6 +131,7 @@ func release_glimpse(after:Callable) -> void:
 
 func _suspend() -> void:
     game.survey.cancel()
+    game._resolution(null)
     var hero=game.hero
     var camera:Camera2D=hero.get_node("Follow")
     _where={"point":hero.position,"facing":hero.facing,"owl":game.owl.position,"wind":hero.wind,
@@ -199,6 +200,7 @@ func _uninstall() -> void:
     room=null
     marks=null
     game.street.process_mode=_where.pause
+    game._resolution(null)
     for item in _former:
         if is_instance_valid(item):item.visible=_former[item]
     _former.clear()

@@ -194,7 +194,8 @@ func _field(line := "") -> void:
 func _resolution(source: Node2D) -> void:
     var filter: ShaderMaterial = $PixelLayer/Resolution.material
     var previous: float = filter.get_shader_parameter("block_size")
-    var target: float = maxi(13, state.pixels() + 2) if pixel else state.pixels()
+    # 도트 겹은 수로 필드에만 걸린다. 재구성 방은 복원한 해상도로 그린다.
+    var target: float = maxi(13, state.pixels() + 2) if pixel and not reconstruction.active else state.pixels()
     if _wave:
         _wave.kill()
     filter.set_shader_parameter("block_size", target)

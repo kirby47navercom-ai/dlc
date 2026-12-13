@@ -35,11 +35,20 @@ func play() -> void:
         var camera:Camera2D=game.hero.get_node("Follow")
         var limit:=camera.limit_right
         var funds:int=game.state.stamps
+        # 수로의 도트 겹은 필드에만 걸린다. 재구성 방에서는 복원한 해상도로 보여야 한다.
+        var filter:ShaderMaterial=game.get_node("PixelLayer/Resolution").material
+        game.pixel=i==0
+        game._resolution(null)
+        var field_block:float=filter.get_shader_parameter("block_size")
         game.reconstruction.begin(checkpoint,game._field)
         await frames(4)
+        check(is_equal_approx(filter.get_shader_parameter("block_size"),game.state.pixels()),"room resolution")
         await walk.run(reader,not evidence_dir.is_empty(),readable)
         await frames(5)
         check(game.mode==game.Mode.FIELD and game.hero.can_move,"return")
+        check(is_equal_approx(filter.get_shader_parameter("block_size"),field_block),"field resolution")
+        game.pixel=false
+        game._resolution(null)
         check(game.state.stamps==funds,"no extra postage")
         check(camera.limit_right==limit and game.street.visible and game.hero.position.distance_to(position)<3.5,"position")
         check(not game.reconstruction.bag.visible and game.reconstruction.get_node("Set").get_child_count()==0,"clean scene")

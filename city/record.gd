@@ -3,6 +3,7 @@ extends Node
 signal save_failed
 
 const Slot := preload("res://case/save_slot.gd")
+const LastProof := preload("res://city/story/negative/exposure.gd")
 var _slot := Slot.new()
 var restored_from_backup: bool:
     get: return _slot.restored_from_backup
@@ -175,6 +176,8 @@ func _decode(data: Dictionary) -> Dictionary:
     elif not restored.restore(data.get("growth")):
         return {}
     if not restored.has("SYS_PRESS") or (step == 7 and not restored.has("SYS_OWL")):
+        return {}
+    if not LastProof.valid_roll(data.flags, step, restored.runs.get("epilogue_pending", false)):
         return {}
     if data.version==1 or not data.growth.has("research") or restored.research.facts.is_empty():
         restored.research.inherit_until(step + int(data.flags.has("%d:won" % step)))

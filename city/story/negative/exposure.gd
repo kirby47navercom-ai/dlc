@@ -20,6 +20,22 @@ var hint := 0
 var attempts := 0
 
 
+# Pre-film saves have no lens markers. A new roll is always a contiguous prefix,
+# including each result that was printed but not read before leaving the game.
+static func valid_roll(flags: Dictionary, level: int, pending: bool) -> bool:
+    var progress := [INSTALLED, "lens:begin"]
+    for i in COUNT:
+        progress.append("lens:seen%d" % i)
+        progress.append("lens:read%d" % i)
+    var gap := false
+    for tag in progress:
+        if not flags.has(tag):
+            gap = true
+        elif gap or level != 7:
+            return false
+    return not flags.has(INSTALLED) or pending or not gap
+
+
 func begin(record: Node) -> void:
     var index := 0
     while index < COUNT and record.has("lens:read%d" % index):

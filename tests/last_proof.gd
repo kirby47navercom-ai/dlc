@@ -96,6 +96,25 @@ func start() -> void:
     check(shot.visible and not city.hero.can_move,"Film owns input")
 
 
+func verify_roll() -> void:
+    var tags := [Model.INSTALLED,"lens:begin","lens:seen0","lens:read0",
+            "lens:seen1","lens:read1","lens:seen2","lens:read2"]
+    for mask in 1<<tags.size():
+        var set_flags := {"0:visited":true}
+        for i in tags.size():
+            if mask & (1<<i):
+                set_flags[tags[i]] = true
+        var aligned := (mask & (mask+1))==0
+        check(Model.valid_roll(set_flags,7,true)==aligned, "No skipped plates "+str(mask))
+        check(Model.valid_roll(set_flags,7,false)==(mask in [0,255]),"Pending restoration "+str(mask))
+        check(Model.valid_roll(set_flags,6,true)==(mask==0),"Final campaign only "+str(mask))
+    var snapshot: Dictionary = JSON.parse_string(JSON.stringify({"version":Slot.VERSION,
+            "level":city.record.level,"zone":city.record.zone,"growth":city.state.snapshot(),"flags":city.record.flags}))
+    check(not city.record._decode(snapshot).is_empty(),"Final roll decodes")
+    snapshot.flags.erase("lens:read1")
+    check(city.record._decode(snapshot).is_empty(),"An interrupted roll cannot skip the second memory")
+
+
 func play() -> void:
     file = "user://negative_%d_%d.json" % [OS.get_process_id(),Time.get_ticks_usec()]
     playback = "--readable" in OS.get_cmdline_user_args()
@@ -190,6 +209,7 @@ func play() -> void:
     await click(Vector2(1152,512))
     check(city.mode==city.Mode.TALK and city.hud._scene==&"repair","Same conversation")
     check(before==Vector2i(city.state.stamps,city.state.xp),"No extra charge")
+    verify_roll()
     if not playback:
         await reload_film()
         check(not shot.visible and city.hud._scene==&"repair","Skip reviewed reels")

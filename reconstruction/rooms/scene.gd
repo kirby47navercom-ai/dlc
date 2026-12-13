@@ -10,6 +10,7 @@ extends Node2D
 @onready var station:Node2D=$Instruments
 @onready var resident:Sprite2D=get_node_or_null("Visitor/Icon")
 @onready var memory:Sprite2D=get_node_or_null("Memory")
+@onready var feed:Node2D=get_node_or_null("Route/Point1/Feed")
 @onready var awning:Sprite2D=get_node_or_null("PaintedSky")
 @onready var stage_width:float=$Floor/Right.position.x
 var time:=0.0
@@ -52,6 +53,7 @@ func arrange(on_route:bool, step:int, fast:bool) -> void:
     if has_node("Tracks"):
         $Tracks.visible=on_route
         $Instruments/Meeting.visible=step>=2
+    if feed: feed.operate(on_route,step,fast)
     if awning: awning.pull(step>0,fast)
     for mount in projectors:
         mount.focus(on_route and (episode!=8 or step>0),step>mount.get_parent().get_index(),fast)

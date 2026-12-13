@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="158" height="64" viewBox="0 0 158 64">
+<defs>
+<linearGradient id="gold" x1="0%" x2="31%" y1="0%" y2="100%">
+<stop stop-color="#ffeeab"/><stop offset=".37" stop-color="#c58139"/><stop offset=".65" stop-color="#ffe399"/><stop offset="1" stop-color="#91502a"/></linearGradient>
+<linearGradient id="metal" x1="0%" x2="0%" y1="0%" y2="100%">
+<stop stop-color="#6b472e"/><stop offset=".055" stop-color="#ffecaf"/><stop offset=".16" stop-color="#b97439"/><stop offset=".4" stop-color="#e3af61"/><stop offset=".63" stop-color="#815733"/><stop offset=".77" stop-color="#f4c87c"/><stop offset="1" stop-color="#4d301f"/></linearGradient>
+<linearGradient id="hue" x2=".2" y2="1"><stop stop-color="#45646a"/><stop offset=".42" stop-color="#1f3d43"/><stop offset="1" stop-color="#122530"/></linearGradient></defs>
+<g stroke="#34241e" stroke-width="2">
+<rect x="3" y="10" width="152" height="45" rx="19" fill="url(#metal)"/>
+<rect x="26" y="9" width="106" height="46" rx="3" fill="url(#hue)"/>
+<rect x="37" y="14" width="84" height="36" rx="11" fill="#ebd7a0"/>
+<path d="M42 17 L79 38 L116 17 M43 46 L63 32 M94 32 L115 46" fill="none" stroke="#a45a3b"/>
+<rect x="17" y="5" width="13" height="54" rx="6" fill="url(#metal)"/><rect x="128" y="5" width="13" height="54" rx="6" fill="url(#metal)"/>
+<path d="M60 22 H95" stroke="#fff7d2" opacity=".76" stroke-width="4" stroke-linecap="round"/>
+</g>
+</svg>

@@ -36,6 +36,18 @@ func _test() -> void:
         for point in room.stages.get_children():
             parts+=1
             check(point.caption.length()>0 and point.position.y==goal,file.place+" route")
+        if i in [4,5]:
+            var feed:Node2D=room.feed
+            check(not feed.visible,file.place+" no premature overprint")
+            for n in 3:
+                room.arrange(true,n,true)
+                check(feed.phase==float(n),file.place+" direct checkpoint")
+                var overprint:Sprite2D=feed.get_node("Plate/Slip/Print")
+                check(feed.get_node("Plate/Old").visible==(i==5 and n>0),"Old impression kept on second feed")
+                var marked:bool=n==2 if i==4 else n==0
+                check((overprint.modulate.a>.5)==marked, file.place+" ink order")
+            room.arrange(false,2,true)
+            check(not feed.visible,file.place+" no extra handout")
         if i==6:
             room.arrange(false,0,true)
             check(not room.get_node("Tracks").visible and not room.station.get_child(2).visible, "No early tracks or belt")

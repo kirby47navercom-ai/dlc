@@ -1,0 +1,67 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://reconstruction/rooms/fittings/feed.gd" id="track"]
+[ext_resource type="Texture2D" path="res://art/inquiry/margins/roller.tres" id="roll"]
+[ext_resource type="Texture2D" path="res://reconstruction/rooms/fittings/insulator.svg" id="hub"]
+[ext_resource type="Texture2D" path="res://reconstruction/rooms/fittings/tube.svg" id="letter"]
+[ext_resource type="Texture2D" path="res://reconstruction/rooms/fittings/matrix.svg" id="paper"]
+[ext_resource type="Texture2D" path="res://reconstruction/rooms/fittings/overprint.svg" id="stamp"]
+[ext_resource type="Texture2D" path="res://art/shine.tres" id="spark"]
+[ext_resource type="Texture2D" path="res://art/inquiry/margins/wheel.tres" id="wire"]
+
+[node name="Feed" type="Node2D"]
+script = ExtResource("track")
+z_index = -1
+texture_filter = 4
+
+[node name="Intake" type="Marker2D" parent="."]
+position = Vector2(0,0)
+
+[node name="Plate" type="Marker2D" parent="."]
+position = Vector2(1020,0)
+
+[node name="Pipe" type="Sprite2D" parent="."]
+position = Vector2(83,0)
+texture = ExtResource("letter")
+scale = Vector2(0.87,0.87)
+
+[node name="Joint" type="Sprite2D" parent="Intake"]
+texture = ExtResource("hub")
+
+[node name="Drum" type="Sprite2D" parent="Intake"]
+position = Vector2(-3,1)
+scale = Vector2(0.31,0.31)
+texture = ExtResource("wire")
+visible = false
+
+[node name="Old" type="Sprite2D" parent="Plate"]
+visible = false
+texture = ExtResource("paper")
+position = Vector2(-214,104)
+rotation = -0.075
+
+[node name="Print" type="Sprite2D" parent="Plate/Old"]
+position = Vector2(-17,-14)
+texture = ExtResource("stamp")
+
+[node name="Slip" type="Sprite2D" parent="Plate"]
+position = Vector2(0,76)
+texture = ExtResource("paper")
+
+[node name="Print" type="Sprite2D" parent="Plate/Slip"]
+position = Vector2(-17,-14)
+texture = ExtResource("stamp")
+
+[node name="Press" type="Sprite2D" parent="Plate"]
+position = Vector2(0,-12)
+texture = ExtResource("roll")
+scale = Vector2(0.49,0.49)
+
+[node name="Trace" type="Sprite2D" parent="Plate"]
+texture = ExtResource("spark")
+modulate = Color(1.0,0.41,0.2,0.76)
+scale = Vector2(0.5,0.22)
+
+[node name="Joint" type="Sprite2D" parent="Plate"]
+texture = ExtResource("hub")
+visible = false

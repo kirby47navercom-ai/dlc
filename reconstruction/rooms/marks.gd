@@ -4,9 +4,8 @@ const BRASS:=Color("ffdf85")
 const LIME:=Color("b3fff1")
 const NIGHT:=Color("194657")
 const SIGNAL:=Color("ec7554")
-const SHADOWS:=[preload("res://art/city/person1.tres"),preload("res://art/city/person5.tres")]
-const PARCEL:=preload("res://art/slices/letter.tres")
-const PAPER := preload("res://art/city/paper.tres")
+const CHAIR:=preload("res://art/inquiry/seat.tres")
+const GLOVE:=preload("res://art/inquiry/margins/glove.tres")
 @export var intent:String
 @export_range(0,1) var trace_opacity:=.85
 @export_range(20,200) var grip_distance:=113.0
@@ -25,6 +24,10 @@ var _cool:=0.0
 var _wake:=0.0
 @onready var room=get_parent()
 @onready var y:float=room.get_node("Start").position.y
+
+
+func _ready() -> void:
+    texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 
 
 func punch(at:Vector2) -> void:
@@ -87,14 +90,14 @@ func _draw() -> void:
             1: _basin()
             2: _glass()
             3,8: _photos()
-            4,5: _type()
             6: _footsteps()
             7: _threshold()
     if aim!=Vector2.ZERO:
         var intensity:=.5+.5*cos(t*4.0)
         var glow:=Color(BRASS,trace_opacity*(.66+intensity*.34))
         if not reached:
-            var bob:=aim+Vector2(0,-302+sin(t*3.0)*5.0)
+            var height:float=-625.0 if in_trial and room.feed and step==1 else -302.0
+            var bob:=aim+Vector2(0,height+sin(t*3.0)*5.0)
             draw_circle(bob,21,Color(NIGHT,.82),true,-1,true)
             draw_arc(bob,20,0,TAU,32,glow,2.5,true)
             draw_line(bob+Vector2(-9,-3),bob+Vector2(0,7),glow,3.5,true)
@@ -114,13 +117,21 @@ func _junction() -> void:
     var end:float=room.station.get_child(2).position.x
     for n in [0,14]:
         _line(_at(0)+Vector2(-122,n),Vector2(end,y+n),Color("e8b976"),2)
+    var cart:Node2D=room.stages.get_child(0).get_node("Mover")
+    var rim:=cart.global_position+Vector2(-64,-10)
     for i in range(1,3):
         var pit:=_at(i)
         for j in range(-2,3):
             _line(pit+Vector2(12*j,-6),pit+Vector2(12*j+14,21),BRASS if step>i else Color("dbe2ec"),4)
         if i<step:
+            var fade:=1.0-clampf(absf(rim.x-pit.x)/242.0,0,1)
             for j in range(3):
-                _oval(pit,61+j*21+5*sin(t*6-j),.35,Color(LIME,.64-j*.13),5)
+                _oval(pit,61+j*21+5*sin(t*6-j),.35,Color(LIME,(.64-j*.13)*fade),5)
+            if fade>0.05 and cart.playing:
+                for j in 9:
+                    var age:=fmod(t*1.7+j*.119,1.0)
+                    var src:=rim-Vector2((1.0+j%3)*27*age,(17.0+44*sin(j*1.7))*sin(age*PI))
+                    draw_line(src,src+Vector2(3+age*10,-5+age*10),Color(BRASS,fade*(1-age)),2.6,true)
     if step>=3:
         for i in 7:
             var center:=_at(2)+Vector2(72+38*i,1)
@@ -130,29 +141,74 @@ func _junction() -> void:
 func _basin() -> void:
     if step<1:return
     var start:=_at(1)
+    var active:=1.0-clampf(absf(x-start.x-114)/535.0,0,1)
     for i in 2:
         var at:=start+Vector2(227*i,0)
-        _oval(at,91-i*47,.31+float(i)*.23,Color("302119"),15)
-        _oval(at,89-i*47,.31+float(i)*.23,LIME,5)
-        for j in 6:
+        var w:=91.0-i*47
+        var h:=.31+float(i)*.23
+        draw_set_transform(at,0,Vector2(1,h))
+        draw_circle(Vector2.ZERO,w,Color("552e1bc1" if i==0 else "1e242ce3"),true,-1,true)
+        draw_set_transform(Vector2.ZERO,0)
+        _oval(at,w,h,Color("382019"),15)
+        _oval(at,w-1,h,Color("f1bc76"),4)
+        var phase:=fposmod(t-i*.27,2.4)
+        for j in 2:
+            var pulse:=phase-j*.45
+            if pulse<0 or pulse>1.31:continue
+            var progress:=pulse/1.31
+            _oval(at,w+progress*68.0,h*.8,Color(LIME,active*(1.0-progress)),4.5)
+        for j in 7:
             var value:=fmod(t*.42+j*.179,1.0)
-            var pos:=at+Vector2(48*sin(j*13.0+t),-141*value)
-            draw_circle(pos,7+7*value,Color(LIME,.45*(1-value)),false,2.0,true)
+            var pos:=at+Vector2(37*sin(j*13.0+t),-117*value)
+            draw_circle(pos,5+7*value,Color(LIME,.59*(1-value)),false,2.0,true)
+        var spot:=at+Vector2(w*0.28,-5)
+        for side in [-1,1]:
+            var tooth:=spot+Vector2(side*w*.48,-4)
+            _line(tooth,tooth+Vector2(8,20),Color("d08e52"),4)
+        for j in 14:
+            var fleck:=at+Vector2(.76*w*cos(j*1.6),15*sin(j*4.3))
+            var glint:=maxf(.0,cos(t*3+j*.33))
+            draw_line(fleck,fleck+Vector2(3.8,-1.4),Color(BRASS,.44+.56*glint*active),2.7,true)
 
 
 func _glass() -> void:
     if step<1:return
-    var center:=_at(1)+Vector2(0,-122)
-    for i in [-1,1]:
-        var pos:=center+Vector2(i*(138+59*sin(t*.81)),0)
-        var c:=Color(LIME,.91) if i==1 else Color(BRASS,.91)
-        _oval(pos+Vector2(0,116),58,.22,c,7.0)
-        var silhouette:Texture2D=SHADOWS[int(i==1)]
-        draw_set_transform(pos+Vector2(0,16),0,Vector2(i,1))
-        _prop(silhouette,Vector2.ZERO,116,Color("11263bf2"))
+    var center:=_at(1)
+    var angle:=clampf((x-center.x)/415.0,-1.0,1.0)
+    for i:int in [-1,1]:
+        var source:=_at(0 if i<0 else 2)+Vector2(0,-145)
+        var at:=center+Vector2(i*(141.0+35.0*angle),-13)
+        var ray:=Color(LIME,.6) if i==1 else Color(BRASS,.6)
+        var tip:=center+Vector2(-i*84+angle*56,-252)
+        draw_colored_polygon(PackedVector2Array([source,tip+Vector2(-17,-62),tip+Vector2(26,104)]),Color(ray,.19))
+        draw_line(source,tip,Color(ray,.5),2,true)
+        var shadow:=at+Vector2(-i*34*angle,-37)
+        draw_set_transform(shadow,i*.085,Vector2(i,.42))
+        _prop(CHAIR,Vector2.ZERO,99,Color("12233772"))
+        draw_set_transform(at-Vector2(0,80),0,Vector2(-i,1))
+        _prop(CHAIR,Vector2.ZERO,94,Color("fff3dfda"))
         draw_set_transform(Vector2.ZERO,0)
+        _oval(at+Vector2(0,5),56,.22,ray,4)
         if step<3:
-            _prop(silhouette,center+Vector2(-i*47,16),116,Color("85afc884"))
+            var reflected:=center+Vector2(i*(49+117*angle),-93)
+            _prop(CHAIR,reflected,88,Color("83e5ef52"))
+        # The actual hand trails depart together. The mirror light responds to the viewpoint.
+        var phase:=fmod(t*.45,1.)
+        var start:=at-Vector2(i*6,180)
+        var target:=start+Vector2(i*143,-57 if i>0 else 45)
+        var drift:=.5-.5*cos(phase*TAU)
+        var hand:=start.lerp(target,drift)-Vector2(0,sin(drift*PI)*43)
+        var previous:=start
+        for n in range(1,13):
+            var u:=drift*n/12.
+            var edge:=start.lerp(target,u)-Vector2(0,sin(u*PI)*43)
+            draw_line(previous,edge,Color(ray,u*.87),2.4,true)
+            previous=edge
+        _oval(hand,41,1.,Color(ray,.47),2.3)
+        draw_set_transform(hand,i*0.26,Vector2(i,1))
+        _prop(GLOVE,Vector2.ZERO,36,Color("9ebfd9b0"))
+        draw_set_transform(Vector2.ZERO,0)
+        draw_circle(hand,4,Color(ray,.85),true,-1,true)
 
 
 func _photos() -> void:
@@ -170,22 +226,6 @@ func _photos() -> void:
             if frame.lifted and prev.lifted:
                 var source:=l.lerp(r,fmod(t*.61,1.))
                 draw_circle(source,3.8,Color("fff7c9"),true,-1,true)
-
-
-func _type() -> void:
-    var a:=_at(0)+Vector2(0,-303)
-    var b:=_at(1)+Vector2(0,-303)
-    var duct:bool=room.episode==4
-    for h in [0,16]:_line(a+Vector2(0,h),b+Vector2(0,h),BRASS if duct or not step else NIGHT,6)
-    if duct and step:
-        var station:=a.lerp(b,minf(1.0,trail*2))
-        _prop(PARCEL,station,51)
-        for i in range(3):draw_rect(Rect2(b.x+i*47-68,b.y+67,42,39),Color("b54c3ce5"))
-    if not duct and step:
-        _line(a,a+Vector2(53,101),SIGNAL,5)
-        for j in range(1,3):
-            _oval(b+Vector2(-77+j*61,70),26,.86,BRASS,4)
-        if step>=2:_prop(PAPER,b+Vector2(0,130+sin(t*2)*7),62)
 
 
 func _footsteps() -> void:

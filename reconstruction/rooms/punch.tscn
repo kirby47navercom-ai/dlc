@@ -18,6 +18,8 @@
 [ext_resource type="Texture2D" path="res://art/city/type.tres" id="item_type"]
 [ext_resource type="Texture2D" path="res://art/mechanisms/toggle.webp" id="item_toggle"]
 
+[ext_resource type="PackedScene" path="res://reconstruction/rooms/fittings/Feed.tscn" id="feed"]
+
 [sub_resource type="ShaderMaterial" id="Weather"]
 shader = ExtResource("light")
 shader_parameter/grade = Color(1,0.88,0.8,1)
@@ -181,6 +183,10 @@ scale = Vector2(0.71,0.71)
 hframes = 5
 vframes = 4
 
+[node name="Feed" parent="Route/Point1" instance=ExtResource("feed")]
+position = Vector2(0, -495)
+kind = 0
+
 [node name="Point2" type="Marker2D" parent="Route"]
 position = Vector2(2140, 801)
 script = ExtResource("marker")
@@ -210,3 +216,5 @@ initial_velocity_max = 39.0
 scale_amount_min = 0.03
 scale_amount_max = 0.116
 color = Color(1,0.89,0.39,0.73)
+
+[editable path="Route/Point1/Feed"]

@@ -1,5 +1,7 @@
 extends RefCounted
 ## 물증의 조작 상태. 화면과 저장은 이 모델을 함께 쓰고, 시간 제한은 두지 않는다.
+const Inspection=preload("res://casework/observations/inspection.gd")
+var study: Inspection
 const Flow = preload("res://casework/models/flow.gd")
 const TYPES := ["stamp","overlay","spectrum","order","pipe","balance","clock","film","mirror"]
 var page: Resource
@@ -17,8 +19,9 @@ var paused := false
 var laps := 0
 
 
-func configure(data: Resource, index: int) -> void:
+func configure(data: Resource, index: int, legacy := false) -> void:
     page = data
+    study = null
     network = null
     focus = 0
     plate = 0
@@ -31,6 +34,11 @@ func configure(data: Resource, index: int) -> void:
     laps = 0
     slot = index
     kind = page.instruments[slot]
+    if not legacy:
+        for sample in page.samples:
+            if sample.kind==kind:
+                study=Inspection.new(sample)
+                return
     var random := RandomNumberGenerator.new()
     random.seed = page.variation * 199 + 31 * slot + 91
     if kind in ["pipe","mirror"]:
@@ -78,6 +86,9 @@ func _turn(delta: int) -> void:
 
 
 func adjust(dx: int, dy: int) -> void:
+    if study:
+        study.move(dx,dy)
+        return
     if network:
         var cell: Vector2i = network.cell(focus)
         focus = posmod(cell.x + dx,network.columns) + posmod(cell.y + dy,network.rows)*network.columns
@@ -100,6 +111,9 @@ func adjust(dx: int, dy: int) -> void:
 
 
 func action(step := 1) -> void:
+    if study:
+        study.mark()
+        return
     if network:
         _turn(step)
     elif kind == "overlay":
@@ -112,6 +126,9 @@ func action(step := 1) -> void:
 
 
 func undo() -> void:
+    if study:
+        study.undo()
+        return
     if history.is_empty():
         return
     var last: Vector2i = history.pop_back()
@@ -145,6 +162,8 @@ func next_layer() -> bool:
 ## 표준추는 차례로 둘씩 달고, 끝 쌍 대신 단독 추 하나를 재어 풀 수 있다.
 ## 시각 기록은 첫 기준점에서 시작해 인접한 사건 사이의 실제 간격을 맞춘다.
 func reading(index: int, original := false) -> int:
+    if study and kind=="balance":
+        return study.load_on(1 if original else 2)
     var x := reference if original else values
     match kind:
         "balance":
@@ -171,6 +190,8 @@ func impression(lane: int, sample_index: int) -> int:
 
 
 func solved() -> bool:
+    if study:
+        return study.solved()
     if network:
         return network.solved()
     if kind in ["order","overlay"]:
@@ -182,6 +203,8 @@ func solved() -> bool:
 
 
 func snapshot() -> Dictionary:
+    if study:
+        return study.snapshot(slot)
     var saved: Array = Array(network.rotations if network else values)
     var snapshot_data := {"step":slot,"values":saved,"plate":plate,"focus":focus}
     if kind=="film":
@@ -194,6 +217,15 @@ func resume(saved: Dictionary) -> bool:
         return false
     if saved.get("step") != slot:
         return false
+    if saved.has("sample"):
+        return study!=null and study.restore(saved)
+    if study:
+        # 이미 조작한 옛 계측기는 그 단계까지만 보존한다.
+        var old=get_script().new()
+        old.configure(page,slot,true)
+        if not old.resume(saved):
+            return false
+        configure(page,slot,true)
     var vals = saved.get("values")
     var size: int = network.rotations.size() if network else values.size()
     if not vals is Array or vals.size() != size:

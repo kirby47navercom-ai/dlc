@@ -1,0 +1,119 @@
+extends "res://tests/automation.gd"
+## 같은 수첩에서 수치 계측 → 현물 → 계측으로 오갈 때도 상태가 서로 섞이지 않아야 한다.
+const Steps=preload("res://tests/observation_steps.gd")
+var sheet
+var tray
+var exercised:=0
+
+
+func readable(label:Label,topic:String) -> void:
+    check(label.get_line_count()==label.get_visible_line_count(),topic+" hidden line "+label.text)
+    var face:=label.get_theme_font("font")
+    var px:=label.get_theme_font_size("font_size")
+    for row in label.text.split("\n"):
+        check(face.get_string_size(row,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x<=label.size.x+1,topic+" oversized "+row)
+
+
+func click_at(p:Vector2) -> void:
+    var event:=InputEventMouseButton.new()
+    event.position=tray.get_global_transform_with_canvas()*p
+    event.button_index=MOUSE_BUTTON_LEFT
+    event.pressed=true
+    sheet.handle(event)
+    await frames(1)
+
+
+func pointer(lab) -> void:
+    var view=lab.study
+    match lab.kind:
+        "stamp":
+            await click_at(Vector2(127,38))
+            await click_at(tray._sample_center(2))
+            check(view.parts[0]==1 and view.parts[1]==4,"oblique light and pin")
+        "spectrum":
+            await click_at(Vector2(551,93))
+            check(view.parts[0]==1,"slide the top mask")
+        "clock":
+            await click_at(tray._joint_row(2))
+            check(view.parts[2]==6,"turn the third piece")
+        "balance":
+            await click_at(tray._rack(1))
+            await click_at(tray.fulcrum+Vector2(130,30))
+            check(view.parts[1]==2,"pick up and put down a specimen")
+        "film":
+            await tap(KEY_R)
+            check(view.running,"play")
+            await click_at(tray._film_at(1,4))
+            check(view.parts[1]==4 and view.parts[2]==4 and not view.running,"pinning stops the two tracks")
+    sheet.key(KEY_X)
+    check(view.history.is_empty() or lab.kind=="stamp","undo pointer edit")
+
+
+func exercise(page:Resource,i:int) -> void:
+    var lab=sheet.Lab.new()
+    lab.configure(page,i)
+    if not lab.study: return
+    var tag:String=page.id+"_"+lab.kind
+    sheet.page=page
+    sheet.model=lab
+    sheet.tips=0
+    sheet.spread.experiment(lab,0)
+    check(tray.visible and tray.instrument==lab.study,"tray "+tag)
+    await frames(2)
+    await tap()
+    check(sheet.model==lab and not sheet.data.proved(page.id),"reject blank "+tag)
+    check(sheet.spread.lab.get_node("Comment").text!="","wrong answer without losing work")
+    for n in 3:
+        sheet.key(KEY_H)
+        await frames(1)
+        for field in ["Question","Count","Frame/Caption","Heading","Memo","Rule","Comment"]:
+            readable(sheet.spread.lab.get_node(field),tag)
+    await pointer(lab)
+    lab.configure(page,i)
+    sheet.spread.experiment(lab,0)
+    var moves:=Steps.keys(lab)
+    for j in moves.size():
+        await tap(moves[j])
+        if j==floori(moves.size()*.5):
+            var memory:Dictionary=lab.snapshot()
+            check(memory==sheet.data.work[page.id],"journal autosave "+tag)
+            sheet._laboratory(true)
+            lab=sheet.model
+            check(memory==lab.snapshot(),"reopen "+tag)
+    check(lab.solved(),"solve "+tag)
+    await frames(14)
+    await snap("observe_"+tag)
+    exercised+=1
+
+
+func play() -> void:
+    file="user://observation_%d_%d.json"%[OS.get_process_id(),Time.get_ticks_usec()]
+    await station()
+    city.state.research.inherit_until(3)
+    sheet=city.growth.dossier
+    tray=sheet.spread.gauge.get_node("Tray")
+    await tap(KEY_N)
+    sheet._unfold(sheet.View.LAB)
+    await frames(28)
+    for index in range(3,7):
+        for page in sheet.FILES.files[index].pages:
+            for step in page.instruments.size():
+                await exercise(page,step)
+    check(exercised==30,"30 advanced experiments")
+    sheet.page=sheet.FILES.page("loop")
+    var legacy=sheet.Lab.new()
+    legacy.configure(sheet.page,0,true)
+    legacy.adjust(1,0)
+    sheet.data.work.loop=legacy.snapshot()
+    sheet._laboratory(true)
+    check(not tray.visible and not sheet.model.study and sheet.model.values==legacy.values,"old film intact")
+    await tap(KEY_R)
+    check(sheet.model.paused,"old film controls")
+    await tap(KEY_ESCAPE)
+    await tap(KEY_ESCAPE)
+    check(not tray.visible and not tray.is_processing(),"no running instrument after close")
+    await unload()
+    Slot.clear(file+".city")
+    await drain_audio()
+    print("Observations · %d experiments, pointer, pause and resume · %d failures"%[exercised,failures])
+    quit(int(failures>0))

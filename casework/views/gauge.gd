@@ -21,6 +21,10 @@ const Bench = preload("res://casework/models/bench.gd")
         page_index = value
         if is_node_ready():
             _preview()
+@export_range(0,2) var step_index:=0:
+    set(value):
+        step_index=value
+        if is_node_ready(): _preview()
 var model
 var clock := 0.0
 var _reel_clock := 0.0
@@ -42,7 +46,8 @@ func _preview() -> void:
     if not Engine.is_editor_hint() or not specimen or specimen.pages.size()<=page_index:
         return
     var preview := Bench.new()
-    preview.configure(specimen.pages[page_index],0)
+    var page: Resource=specimen.pages[page_index]
+    preview.configure(page,mini(step_index,page.instruments.size()-1))
     display(preview,{})
 
 
@@ -52,6 +57,7 @@ func display(tool, facts: Dictionary) -> void:
         _press = 0.0
         _reel_clock = 0.0
     model = tool
+    $Tray.display(model)
     known = facts
     _active = model!=null
     set_process(_active)
@@ -60,6 +66,7 @@ func display(tool, facts: Dictionary) -> void:
 
 func reset() -> void:
     model = null
+    $Tray.display(null)
     _active = false
     set_process(false)
     queue_redraw()
@@ -67,6 +74,7 @@ func reset() -> void:
 
 func mark_turn() -> void:
     _press = 1.0
+    $Tray.tap()
     queue_redraw()
 
 
@@ -76,6 +84,8 @@ func _process(delta: float) -> void:
     clock = fposmod(clock+delta,TAU)
     _load = move_toward(_load,0.0,delta*5.3)
     _press = move_toward(_press,0.0,delta*7.0)
+    if model.study:
+        return
     if model.kind=="film" and not model.paused:
         _reel_clock += delta*frame_rate
         if _reel_clock>=1.0:
@@ -118,7 +128,9 @@ func _bed() -> void:
 func _draw() -> void:
     if not model or not brush:
         return
-    if model.network:
+    if model.study:
+        _bed()
+    elif model.network:
         _bed()
         _network()
     elif model.kind=="overlay":

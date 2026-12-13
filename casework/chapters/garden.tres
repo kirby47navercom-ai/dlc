@@ -2,6 +2,13 @@
 
 [ext_resource type="Script" path="res://casework/file.gd" id="chapter"]
 [ext_resource type="Script" path="res://casework/page.gd" id="page"]
+[ext_resource type="Script" path="res://casework/observations/sample.gd" id="sample"]
+[ext_resource type="Texture2D" path="res://art/inquiry/tank.tres" id="shot_inquiry_tank"]
+[ext_resource type="Texture2D" path="res://art/inquiry/margins/glove.tres" id="shot_inquiry_margins_glove"]
+[ext_resource type="Texture2D" path="res://art/city/shrub.tres" id="shot_city_shrub"]
+[ext_resource type="Texture2D" path="res://art/inquiry/horn.tres" id="shot_inquiry_horn"]
+[ext_resource type="Texture2D" path="res://art/slices/crate.tres" id="shot_slices_crate"]
+[ext_resource type="Texture2D" path="res://art/slices/letter.tres" id="shot_slices_letter"]
 [ext_resource type="Texture2D" path="res://art/city/flowers.tres" id="city_flowers"]
 [ext_resource type="Texture2D" path="res://art/city/watch.tres" id="city_watch"]
 [ext_resource type="Texture2D" path="res://art/mechanisms/glass.webp" id="reel_glass"]
@@ -12,9 +19,36 @@
 [ext_resource type="Texture2D" path="res://art/mechanisms/doors.webp" id="reel_doors"]
 [ext_resource type="Texture2D" path="res://art/city/paper.tres" id="city_paper"]
 
+[sub_resource type="Resource" id="loop_clock"]
+script = ExtResource("sample")
+kind = "clock"
+title = "되감긴 인사"
+source = "time"
+task = "위쪽 홈부터 시계 방향으로 잇는다. 조각 양끝의 짝을 맞춘다."
+memo = "화분은 이미 젖었다. 벽으로 향하던 시선이 멎고 첫인사로 돌아간다."
+tip = "왼쪽 표식은 들어오는 쪽, 오른쪽은 나가는 쪽이다. F로 조각을 뒤집는다."
+hint = "둥근 홈에서 물주기로 시작한다. 벽을 짚은 다음에는 시선이 멎는다."
+labels = PackedStringArray("시선 멎음", "다시 인사", "물주기", "벽을 짚음")
+marks = PackedInt32Array(2, 3, 3, 4, 0, 1, 2, 1)
+rule = PackedInt32Array(0, 4)
+
+[sub_resource type="Resource" id="loop_film"]
+script = ExtResource("sample")
+kind = "film"
+title = "끊긴 인사"
+source = "time"
+task = "벽을 가리킨 마지막 손짓과 그 직후 되풀이된 인사에 핀을 꽂는다."
+memo = "말은 처음으로 돌아갔는데 클라라의 손은 아직 화단 뒤를 향한다."
+tip = "같은 세로줄은 같은 순간이다. 손이 벽을 떠나기 직전의 칸을 찾는다."
+hint = "위쪽 ‘벽’ 두 칸 중 뒤쪽에 꽂는다. 아래쪽은 그다음 인사다."
+labels = PackedStringArray("손짓", "목소리", "물통", "화분", "벽", "벽", "화분", "물통", "인사", "안내", "안내", "…", "인사", "인사")
+marks = PackedInt32Array(3, 4)
+frames = Array[Texture2D]([ExtResource("shot_inquiry_tank"), ExtResource("city_flowers"), ExtResource("shot_inquiry_margins_glove"), ExtResource("shot_city_shrub"), ExtResource("city_flowers"), ExtResource("shot_inquiry_horn")])
+
 [sub_resource type="Resource" id="loop"]
 script = ExtResource("page")
 id = "loop"
+samples = Array[Resource]([SubResource("loop_clock"), SubResource("loop_film")])
 title = "세 번의 첫인사"
 art = ExtResource("city_flowers")
 other = ExtResource("city_watch")
@@ -44,9 +78,36 @@ ability = "지워진 구간을 다시 물을 때 수첩에 공백 시점이 자�
 shortcut = ""
 on_restore = ""
 
+[sub_resource type="Resource" id="key_stamp"]
+script = ExtResource("sample")
+kind = "stamp"
+title = "열쇠의 흠집"
+source = "ink"
+task = "왼쪽 빛에 두 줄로 파인 흠집 중 각도가 새겨진 세 곳을 뜬다."
+memo = "흙을 닦아도 사라지지 않은 눈금이 있다. 모래알에 긁혔다면 각도가 새겨질 리 없다."
+tip = "W로 홈의 모양을 보고 S로 홈 속 글자를 본다. F로 탁본을 뜬다."
+hint = "두 줄 홈이 있어도 각도가 없으면 흙에 긁힌 자리다."
+labels = PackedStringArray("45°", "흙", "90°", "모래", "얼룩", "135°")
+marks = PackedInt32Array(1, 1, 1, 2, 3, 1)
+rule = PackedInt32Array(37)
+
+[sub_resource type="Resource" id="key_spectrum"]
+script = ExtResource("sample")
+kind = "spectrum"
+title = "끊긴 햇살"
+source = "mold"
+task = "두 빛이 겹치는 곳을 벽의 마름모 홈에만 남긴다."
+memo = "화단 아래에는 햇빛이 닿는다. 같은 높이의 벽에서만 빛이 끊긴다."
+tip = "두 판의 구멍을 모두 지나면 빛이 겹친다. 세 홈을 모두 밝힌다."
+hint = "위 판의 세 빛을 홈에 먼저 걸고 아래 판을 민다. 뒤집지 않아도 된다."
+labels = PackedStringArray("천창", "바닥")
+marks = PackedInt32Array(11, 23, 44)
+rule = PackedInt32Array(0)
+
 [sub_resource type="Resource" id="key"]
 script = ExtResource("page")
 id = "key"
+samples = Array[Resource]([SubResource("key_stamp"), SubResource("key_spectrum")])
 title = "흙 속에 남은 빛"
 art = ExtResource("slices_key")
 other = ExtResource("city_prism")
@@ -76,9 +137,23 @@ ability = "창문 빛과 어긋나게 잘린 가짜 조명이나 숨은 틈새�
 shortcut = ""
 on_restore = ""
 
+[sub_resource type="Resource" id="glass_spectrum"]
+script = ExtResource("sample")
+kind = "spectrum"
+title = "문틀의 네 귀"
+source = "key"
+task = "양쪽 빛이 만나는 네 곳을 문틀의 네 홈에 모은다."
+memo = "거울 세 개가 비춘 곳에서 벽면을 따라 문틀이 끊겨 있다."
+tip = "필요하면 F로 판의 앞뒤를 바꾼 뒤 두 판을 포갠다."
+hint = "아래 판의 구멍을 먼저 맞춘 뒤, 위 판의 앞뒤를 바꿔 네 귀를 겹친다."
+labels = PackedStringArray("거울", "벽면")
+marks = PackedInt32Array(23, 59, 116)
+rule = PackedInt32Array(0)
+
 [sub_resource type="Resource" id="glass"]
 script = ExtResource("page")
 id = "glass"
+samples = Array[Resource]([SubResource("glass_spectrum")])
 title = "거울 세 개"
 art = ExtResource("city_prism")
 other = ExtResource("city_flowers")
@@ -147,9 +222,36 @@ ability = "가짜 벽이나 덮인 장막 너머의 숨은 방과 통로 윤곽�
 shortcut = ""
 on_restore = ""
 
+[sub_resource type="Resource" id="cups_clock"]
+script = ExtResource("sample")
+kind = "clock"
+title = "두 잔의 온기"
+source = "time"
+task = "첫 잔부터 냉각 과정을 잇는다. 같은 홈을 이어 두 잔의 시차를 읽는다."
+memo = "두 잔의 온기가 빠지기 시작한 때를 찾는다. 첫 잔이 식은 뒤 맞은편 잔을 따랐을까?"
+tip = "첫 잔과 맞은편 잔은 식기 전이다. 도형 순서가 반대면 조각을 뒤집는다."
+hint = "네모 홈에서 시작한다. 첫 잔과 맞은편 잔 뒤에 식는 과정이 온다."
+labels = PackedStringArray("식기 시작", "첫 잔", "온기 확인", "맞은편 잔")
+marks = PackedInt32Array(0, 3, 4, 1, 2, 3, 4, 0)
+rule = PackedInt32Array(1, 2)
+
+[sub_resource type="Resource" id="cups_balance"]
+script = ExtResource("sample")
+kind = "balance"
+title = "식지 않은 두 잔"
+source = "replace"
+task = "같은 온기가 남은 두 자국을 양쪽에 하나씩 건다."
+memo = "한 사람 몫의 계산서가 남았다. 같은 온기의 자국 둘이 나오면 한 잔씩 마신 시간이 겹친다."
+tip = "시료를 고르고 왼쪽이나 오른쪽에 건다. 수평이면 두 시료의 온기가 같다."
+hint = "가운데 물방울과 주전자 자국은 서로 온기가 다르다. 마주 보는 찻잔을 비교한다."
+labels = PackedStringArray("창가 잔", "물방울", "주전자", "맞은편 잔")
+marks = PackedInt32Array(3, 1, 5, 3)
+rule = PackedInt32Array(0, 2)
+
 [sub_resource type="Resource" id="cups"]
 script = ExtResource("page")
 id = "cups"
+samples = Array[Resource]([SubResource("cups_clock"), SubResource("cups_balance")])
 title = "한 사람 몫"
 art = ExtResource("city_paper")
 other = ExtResource("city_flowers")
@@ -179,9 +281,23 @@ ability = "두 흔적의 남은 온기와 시간을 나란히 재어 동시 발�
 shortcut = ""
 on_restore = ""
 
+[sub_resource type="Resource" id="flower_film"]
+script = ExtResource("sample")
+kind = "film"
+title = "남겨 둔 꽃"
+source = "time"
+task = "위에는 상자가 손을 떠난 순간, 아래에는 그 뒤 회수한 물건을 표시한다."
+memo = "꽃은 처음 자리에 그대로다. 회수원의 두 손이 언제 다시 찼는지 살핀다."
+tip = "인계 뒤에 회수원이 지시서를 읽는다. 가져간 것은 종이 한 장이다."
+hint = "위쪽 인계와 아래쪽 호외를 짚는다. 꽃은 사라지지 않았다."
+labels = PackedStringArray("회수원", "탁자", "상자", "인계", "빈손", "지시서", "손 뻗음", "쥠", "꽃", "꽃", "꽃", "꽃", "꽃", "호외")
+marks = PackedInt32Array(1, 5)
+frames = Array[Texture2D]([ExtResource("shot_slices_crate"), ExtResource("shot_inquiry_margins_glove"), ExtResource("city_flowers"), ExtResource("shot_slices_letter"), ExtResource("shot_inquiry_margins_glove"), ExtResource("city_paper")])
+
 [sub_resource type="Resource" id="flower"]
 script = ExtResource("page")
 id = "flower"
+samples = Array[Resource]([SubResource("flower_film")])
 observation = "포장된 꽃다발이 탁자에 남았고 뒷방엔 상자 자국과 젖은 호외 잉크가 번져 있었다."
 consistent = "꽃은 구실이었고 뒷방 거래 끝에 젖은 호외를 챙겼다."
 alternative = "회수원이 혼자 꽃을 사다 쉬면서 호외만 읽고 나갔다."

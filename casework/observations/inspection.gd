@@ -1,0 +1,240 @@
+@tool
+extends RefCounted
+## 장치는 수첩과 독립적으로 움직인다. 시간에 맞춰 눌러야 하는 단계는 없다.
+const Sample=preload("res://casework/observations/sample.gd")
+const COLUMNS=9
+const FRAMES=6
+var sample: Sample
+var focus:=0
+var parts:=PackedInt32Array()
+var running:=false
+var history: Array[PackedInt32Array]=[]
+
+
+func _init(spec: Sample) -> void:
+    sample=spec
+    match sample.kind:
+        "stamp": parts=PackedInt32Array([0,0,0]) # 비추는 방향, 핀, 관찰한 면
+        "spectrum": parts=PackedInt32Array([0,travel(1),0])
+        "clock": parts=PackedInt32Array([0,1,2,3]) # 아래 두 비트는 조각, 셋째는 반전
+        "film": parts=PackedInt32Array([FRAMES,FRAMES,0]) # 왼쪽부터 두 압정과 영사 위치
+        "balance": parts.resize(sample.labels.size())
+
+
+func rows() -> int:
+    match sample.kind:
+        "stamp": return 6
+        "spectrum","film": return 2
+    return sample.labels.size()
+
+
+func snapshot(slot: int) -> Dictionary:
+    return {"step":slot,"plate":0,"focus":focus,"values":Array(parts),"sample":sample.kind,"paused":not running}
+
+
+func restore(saved: Dictionary) -> bool:
+    if saved.get("sample")!=sample.kind or saved.get("plate")!=0 or not saved.get("paused") is bool:
+        return false
+    var raw=saved.get("values")
+    if not raw is Array or raw.size()!=parts.size() or typeof(saved.get("focus")) not in [TYPE_INT,TYPE_FLOAT]:
+        return false
+    if saved.focus<0 or saved.focus>=rows() or saved.focus!=int(saved.focus):
+        return false
+    if not saved.paused and sample.kind!="film":
+        return false
+    for v in raw:
+        if typeof(v) not in [TYPE_INT,TYPE_FLOAT] or v<0 or v>63 or v!=int(v):
+            return false
+    var p:=PackedInt32Array(raw)
+    match sample.kind:
+        "stamp":
+            if p[0]>2 or p[2]>3 or (p[0]==0 and (p[2]!=0 or p[1]!=0)) or (p[0]!=0 and (p[0]&p[2])==0):
+                return false
+        "spectrum":
+            if p[0]>travel(0) or p[1]>travel(1) or p[2]>3:
+                return false
+        "clock":
+            var all_pieces:=0
+            for item in p:
+                if item>7: return false
+                all_pieces|=1<<(item&3)
+            if all_pieces!=15: return false
+        "film":
+            if p[0]>FRAMES or p[1]>FRAMES or p[2]>=FRAMES: return false
+        "balance":
+            for side in p:
+                if side>2: return false
+            if sample.rule[1]==1 and (p.has(1) or p.count(2)>1): return false
+            if sample.rule[1]==2 and (p.count(1)>1 or p.count(2)>1): return false
+    parts=p
+    running=not saved.paused
+    focus=int(saved.focus)
+    history.clear()
+    return true
+
+
+func _keep() -> void:
+    var before:=parts.duplicate()
+    before.append(focus)
+    history.append(before)
+    if history.size()>128:
+        history.pop_front()
+
+
+func undo() -> void:
+    running=false
+    if not history.is_empty():
+        parts=history.pop_back()
+        focus=parts[-1]
+        parts.resize(parts.size()-1)
+
+
+func move(dx: int,dy: int) -> void:
+    if sample.kind=="stamp":
+        focus=posmod(focus+dx,6)
+        if dy!=0:
+            var lamp:=1 if dy<0 else 2
+            if parts[0]!=lamp:
+                _keep()
+                parts[0]=lamp
+                parts[2]|=lamp
+        return
+    focus=posmod(focus+dy,rows())
+    if dx==0: return
+    match sample.kind:
+        "spectrum":
+            var next:=clampi(parts[focus]+dx,0,travel(focus))
+            if next!=parts[focus]:
+                _keep()
+                parts[focus]=next
+        "clock":
+            _keep()
+            var to:=posmod(focus+dx,4)
+            var temp:=parts[to]
+            parts[to]=parts[focus]
+            parts[focus]=temp
+            focus=to
+        "film":
+            running=false
+            _keep()
+            advance(dx)
+        "balance":
+            place(1 if dx<0 else 2)
+
+
+func mark() -> void:
+    if sample.kind=="balance":
+        place(0)
+        return
+    if sample.kind=="stamp" and parts[0]==0:
+        move(0,-1)
+        return
+    _keep()
+    match sample.kind:
+        "stamp": parts[1]^=1<<focus
+        "spectrum": parts[2]^=1<<focus
+        "clock": parts[focus]^=4
+        "film":
+            running=false
+            parts[focus]=FRAMES if parts[focus]==parts[2] else parts[2]
+
+
+func advance(step: int) -> void:
+    parts[2]=posmod(parts[2]+step,FRAMES)
+
+
+func pins() -> int:
+    var count:=0
+    for i in 6:
+        count+=int((parts[1]&(1<<i))!=0)
+    return count
+
+
+func travel(row: int) -> int:
+    var mask:=sample.marks[row]
+    var room:=COLUMNS
+    while mask>0:
+        room-=1
+        mask>>=1
+    return room
+
+
+func holes(row: int) -> int:
+    var mask:=sample.marks[row]
+    if parts[2]&(1<<row):
+        var flipped:=0
+        for i in COLUMNS-travel(row):
+            flipped=(flipped<<1)|((mask>>i)&1)
+        mask=flipped
+    return mask<<parts[row]
+
+
+func exposed() -> int:
+    var first:=holes(0)
+    var second:=holes(1)
+    match sample.rule[0]:
+        1: return first^second
+        2: return first&~second
+    return first&second
+
+
+func joint(i: int, right: bool) -> int:
+    var piece:=parts[i]
+    var flip: bool=(piece&4)!=0
+    return sample.marks[(piece&3)*2+int(flip!=right)]
+
+
+func aligned(seam: int) -> bool:
+    var incoming:=sample.rule[0] if seam==0 else joint(seam-1,true)
+    var outgoing:=sample.rule[1] if seam==4 else joint(seam,false)
+    return incoming==outgoing
+
+
+func place(side: int) -> void:
+    if parts[focus]==side or (sample.rule[1]==1 and side==1): return
+    _keep()
+    if side!=0 and sample.rule[1]<3:
+        var old:=parts.find(side)
+        if old>=0:
+            parts[old]=0
+    parts[focus]=side
+
+
+func load_on(side: int) -> int:
+    var total:=sample.rule[0] if side==1 else 0
+    for i in parts.size():
+        if parts[i]==side: total+=sample.marks[i]
+    return total
+
+
+func solved() -> bool:
+    match sample.kind:
+        "stamp": return parts[1]==sample.rule[0] and parts[2]==3
+        "spectrum": return exposed()==sample.marks[2]
+        "clock":
+            for i in 5:
+                if not aligned(i): return false
+            return true
+        "film": return parts[0]==sample.marks[0] and parts[1]==sample.marks[1]
+        "balance": return parts.size()-parts.count(0)==sample.rule[1] and load_on(1)==load_on(2)
+    return false
+
+
+func feedback() -> String:
+    match sample.kind:
+        "stamp":
+            if parts[2]!=3: return "빛을 양쪽에서 비춰 홈과 밑글자를 모두 살핀다."
+            return "다른 종류의 흔적이 섞였거나 빠진 칸이 있다."
+        "spectrum":
+            if exposed()&~sample.marks[2]: return "홈 밖에도 빛이 샌다. 두 판의 끝을 살핀다."
+            return "아직 어두운 홈이 있다. 판을 뒤집어 구멍의 간격을 본다."
+        "clock":
+            if not aligned(0): return "시작 홈에 첫 조각이 맞지 않는다."
+            return "엇갈린 이음새가 있다. 조각의 양끝을 대조한다."
+        "film":
+            if parts[0]==FRAMES or parts[1]==FRAMES: return "두 필름에 핀을 하나씩 꽂는다."
+            return "두 핀이 가리킨 순간과 현장 기록이 맞지 않는다."
+        "balance":
+            if parts.size()-parts.count(0)!=sample.rule[1]: return "아직 접시에 올릴 시료가 남아 있다."
+            return "기울어진 쪽이 무겁다. 접시에 놓인 시료를 바꾼다."
+    return ""

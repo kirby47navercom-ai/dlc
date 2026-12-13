@@ -2,6 +2,10 @@
 
 [ext_resource type="Script" path="res://casework/file.gd" id="chapter"]
 [ext_resource type="Script" path="res://casework/page.gd" id="page"]
+[ext_resource type="Script" path="res://casework/observations/sample.gd" id="sample"]
+[ext_resource type="Texture2D" path="res://art/city/lamp.tres" id="shot_city_lamp"]
+[ext_resource type="Texture2D" path="res://art/inquiry/lens.tres" id="shot_inquiry_lens"]
+[ext_resource type="Texture2D" path="res://art/slices/plate.tres" id="shot_slices_plate"]
 [ext_resource type="Texture2D" path="res://art/city/solar.tres" id="city_solar"]
 [ext_resource type="Texture2D" path="res://art/city/prism.tres" id="city_prism"]
 [ext_resource type="Texture2D" path="res://art/mechanisms/solar.webp" id="reel_solar"]
@@ -17,9 +21,23 @@
 [ext_resource type="Texture2D" path="res://art/city/circuit.tres" id="city_circuit"]
 [ext_resource type="Texture2D" path="res://art/mechanisms/circuit.webp" id="reel_circuit"]
 
+[sub_resource type="Resource" id="sun_spectrum"]
+script = ExtResource("sample")
+kind = "spectrum"
+title = "움직이지 않는 하늘"
+source = "key"
+task = "돔 안팎에서 한쪽 빛만 남는 곳을 구름의 이음새에 모은다."
+memo = "돔 바깥과 안쪽의 햇빛이 같은 각도라면 서로 지워져야 한다."
+tip = "두 판이 다르기만 하면 빛이 남는다. 표시 없는 곳은 둘 다 비거나 함께 밝아야 한다."
+hint = "두 판 모두 뒤집는다. 위 판이 아래 판보다 왼쪽에서 시작한다."
+labels = PackedStringArray("돔 바깥", "돔 안")
+marks = PackedInt32Array(29, 57, 356)
+rule = PackedInt32Array(1)
+
 [sub_resource type="Resource" id="sun"]
 script = ExtResource("page")
 id = "sun"
+samples = Array[Resource]([SubResource("sun_spectrum")])
 title = "움직이지 않는 구름"
 art = ExtResource("city_solar")
 other = ExtResource("city_prism")
@@ -89,9 +107,36 @@ ability = "세 사건의 증거를 한 번에 묶어 편집기의 세 축을 차
 shortcut = ""
 on_restore = ""
 
+[sub_resource type="Resource" id="consent_stamp"]
+script = ExtResource("sample")
+kind = "stamp"
+title = "폐기된 청원"
+source = "ink"
+task = "두 겹 인주 아래에서 주민이 직접 요구한 안전 대책 두 가지를 뜬다."
+memo = "가려진 청원과 나중에 얹힌 문구가 섞여 있다. 폐기 도장이 한 번만 찍힌 표는 제외한다."
+tip = "W로 두 겹 마름모를 가려내고 S로 청원의 내용을 읽는다."
+hint = "날씨와 동의 문구는 안전 대책이 아니다. 연기와 선로를 살핀다."
+labels = PackedStringArray("동의", "매연 대책", "맑은 날", "폐기", "날씨", "안전 철로")
+marks = PackedInt32Array(4, 4, 4, 2, 2, 4)
+rule = PackedInt32Array(34)
+
+[sub_resource type="Resource" id="consent_spectrum"]
+script = ExtResource("sample")
+kind = "spectrum"
+title = "지워진 서명"
+source = "key"
+task = "폐기 도장이 가리지 못한 위 판의 빛만 세 홈에 남긴다."
+memo = "청원과 폐기 장부를 겹친다. 지운 줄을 빼면 서명이 사라진 자리가 드러난다."
+tip = "위 판에서 아래 판을 뺀다. 아래에만 있는 구멍은 빛나지 않는다."
+hint = "두 판의 앞뒤를 바꾼 뒤 청원 빛을 홈에 맞추고 나머지는 폐기 판으로 가린다."
+labels = PackedStringArray("청원", "폐기")
+marks = PackedInt32Array(47, 19, 392)
+rule = PackedInt32Array(2)
+
 [sub_resource type="Resource" id="consent"]
 script = ExtResource("page")
 id = "consent"
+samples = Array[Resource]([SubResource("consent_stamp"), SubResource("consent_spectrum")])
 title = "모두의 동의"
 art = ExtResource("city_paper")
 other = ExtResource("slices_letter")
@@ -121,9 +166,36 @@ ability = "되찾은 시민 기록이 모일수록 오토의 잔류 파편 회�
 shortcut = ""
 on_restore = ""
 
+[sub_resource type="Resource" id="double_clock"]
+script = ExtResource("sample")
+kind = "clock"
+title = "거꾸로 끼운 축"
+source = "time"
+task = "원래 도면의 홈을 따라 네 축을 잇는다. 거꾸로 돌아가는 축을 바로잡는다."
+memo = "원래 태엽심은 기록을 보존한다. 맞물리지 않는 축을 먼저 찾는다."
+tip = "처음과 마지막 표식을 확인한다. 나머지 두 축을 올바른 방향으로 잇는다."
+hint = "삼각 홈에서 감기축으로 시작한다. 거꾸로 물린 축 하나를 뒤집어 잇는다."
+labels = PackedStringArray("기록축", "보관판", "감기축", "태엽심")
+marks = PackedInt32Array(2, 1, 1, 4, 3, 0, 2, 0)
+rule = PackedInt32Array(3, 4)
+
+[sub_resource type="Resource" id="double_balance"]
+script = ExtResource("sample")
+kind = "balance"
+title = "무게가 같은 부품"
+source = "replace"
+task = "왼쪽 8kg 납덩이와 균형을 이루는 부품 하나를 오른쪽에 올린다."
+memo = "주조소의 납덩이는 속을 바꿔치기하려고 만든 추다. 본래의 화물과 무게가 같다."
+tip = "기울어진 쪽이 더 무겁다. 다른 부품을 걸면 앞의 부품은 내려간다."
+hint = "가벼운 빈 통도 무거운 고정대도 아니다. 거꾸로 끼운 부품을 달아 본다."
+labels = PackedStringArray("빈 통", "고정대", "태엽심", "유리판")
+marks = PackedInt32Array(2, 11, 8, 6)
+rule = PackedInt32Array(8, 1)
+
 [sub_resource type="Resource" id="double"]
 script = ExtResource("page")
 id = "double"
+samples = Array[Resource]([SubResource("double_clock"), SubResource("double_balance")])
 observation = "태양 편집기 한가운데 8kg 원본 태엽심이 거꾸로 꽂혀 기억을 지우며 돌고 있었다."
 consistent = "이 8kg 태엽심이 주인에게 돌려줄 의뢰장의 화물이다."
 alternative = "이 태엽심은 의뢰장 화물과 무관한 편집기 전용 부품이다."
@@ -160,9 +232,23 @@ ability = "거꾸로 도는 회전축을 멈춰 반사할 방향을 고정한다
 shortcut = ""
 on_restore = ""
 
+[sub_resource type="Resource" id="spare_balance"]
+script = ExtResource("sample")
+kind = "balance"
+title = "두 곳에 남긴 기록"
+source = "replace"
+task = "기록 조각을 빠짐없이 나눠 양쪽 회로의 부하를 같게 한다."
+memo = "오토 쪽에 이미 첫 조각이 걸려 있다. 나머지 셋을 옮겨 어느 한쪽도 기울지 않게 한다."
+tip = "시료의 점 개수가 회로에 걸리는 부하다. 왼쪽 한 점은 고정이다."
+hint = "왼쪽 고정 한 점을 더해 양쪽이 다섯 점씩 되도록 조각을 나눈다."
+labels = PackedStringArray("기억", "필름", "음성")
+marks = PackedInt32Array(2, 4, 3)
+rule = PackedInt32Array(1, 3)
+
 [sub_resource type="Resource" id="spare"]
 script = ExtResource("page")
 id = "spare"
+samples = Array[Resource]([SubResource("spare_balance")])
 title = "오토가 남긴 몫"
 art = ExtResource("city_circuit")
 other = ExtResource("city_core")
@@ -192,9 +278,36 @@ ability = "검열 반격 때도 편집기에서 마지막으로 맞춘 축을 �
 shortcut = ""
 on_restore = ""
 
+[sub_resource type="Resource" id="reverse_clock"]
+script = ExtResource("sample")
+kind = "clock"
+title = "반사의 한 주기"
+source = "time"
+task = "도장이 떨어지는 한 주기를 잇고 압력판이 열리는 순서를 확인한다."
+memo = "빛이 켜지고 나서 압력판이 열린다. 도장이 먼저 닿으면 기록은 돌아오지 않는다."
+tip = "위의 네모 홈부터 순서대로 잇는다. 한 조각을 뒤집으면 두 끝이 바뀐다."
+hint = "네모 홈에서 렌즈 점등으로 시작한다. 압력판은 도장이 닿기 직전에 열린다."
+labels = PackedStringArray("도장 반사", "렌즈 점등", "원본 복귀", "압력판 개방")
+marks = PackedInt32Array(2, 4, 3, 1, 0, 2, 4, 3)
+rule = PackedInt32Array(1, 0)
+
+[sub_resource type="Resource" id="reverse_film"]
+script = ExtResource("sample")
+kind = "film"
+title = "겹치는 찰나"
+source = "time"
+task = "금빛 렌즈와 열린 압력판이 동시에 남은 순간을 두 띠에 표시한다."
+memo = "도장이 다 내려온 뒤에는 압력판이 닫힌다. 빛만 보고 고르면 한 박자 이르다."
+tip = "두 띠를 함께 넘기며 금빛이 사라지는 순간과 압력판이 열린 때를 대조한다."
+hint = "처음 열린 칸에서는 아직 렌즈가 금빛이다."
+labels = PackedStringArray("렌즈", "압력판", "어둠", "점등", "점등", "금빛", "금빛", "잔광", "잠김", "잠김", "잠김", "잠김", "열림", "닫힘")
+marks = PackedInt32Array(4, 4)
+frames = Array[Texture2D]([ExtResource("slices_stamp"), ExtResource("shot_city_lamp"), ExtResource("shot_inquiry_lens"), ExtResource("city_prism"), ExtResource("shot_slices_plate"), ExtResource("slices_stamp")])
+
 [sub_resource type="Resource" id="reverse"]
 script = ExtResource("page")
 id = "reverse"
+samples = Array[Resource]([SubResource("reverse_clock"), SubResource("reverse_film")])
 observation = "검열 도장이 내려치기 직전 렌즈가 금빛으로 빛날 때만 반사 압력판이 열렸다."
 consistent = "금빛 찰나에 받아치면 기록을 지킨 채 도장을 반사한다."
 alternative = "도장을 받아쳐도 편집기 반격에 되찾은 기록이 소거된다."

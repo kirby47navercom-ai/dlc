@@ -14,6 +14,11 @@
 [ext_resource type="Font" path="res://interface/press/number.tres" id="face_number"]
 [ext_resource type="Texture2D" path="res://city/book/stroke.svg" id="marks"]
 
+[ext_resource type="Script" path="res://casework/observations/tray.gd" id="tray"]
+[ext_resource type="Texture2D" path="res://city/book/pin.svg" id="pin"]
+[ext_resource type="Texture2D" path="res://city/machines/drafting/dial.svg" id="wheel"]
+[ext_resource type="Texture2D" path="res://art/shine.tres" id="shine"]
+
 [node name="Experiment" type="Control"]
 offset_left = 0.0
 offset_top = 0.0
@@ -268,6 +273,18 @@ small = ExtResource("face_number")
 face = ExtResource("face_body")
 pen = ExtResource("face_tag")
 brush = ExtResource("marks")
+
+[node name="Tray" type="Control" parent="Gauge"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("tray")
+paper = ExtResource("bk_scrap")
+pin = ExtResource("pin")
+wheel = ExtResource("wheel")
+shine = ExtResource("shine")
 
 [node name="Lower" type="TextureRect" parent="."]
 offset_left = 847.0

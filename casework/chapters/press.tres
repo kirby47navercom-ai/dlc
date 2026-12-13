@@ -2,6 +2,11 @@
 
 [ext_resource type="Script" path="res://casework/file.gd" id="chapter"]
 [ext_resource type="Script" path="res://casework/page.gd" id="page"]
+[ext_resource type="Script" path="res://casework/observations/sample.gd" id="sample"]
+[ext_resource type="Texture2D" path="res://art/slices/capsule.tres" id="shot_slices_capsule"]
+[ext_resource type="Texture2D" path="res://art/slices/pipe.tres" id="shot_slices_pipe"]
+[ext_resource type="Texture2D" path="res://art/inquiry/margins/type.tres" id="shot_inquiry_margins_type"]
+[ext_resource type="Texture2D" path="res://art/inquiry/margins/roller.tres" id="shot_inquiry_margins_roller"]
 [ext_resource type="Texture2D" path="res://art/city/type.tres" id="city_type"]
 [ext_resource type="Texture2D" path="res://art/city/paper.tres" id="city_paper"]
 [ext_resource type="Texture2D" path="res://art/mechanisms/press.webp" id="reel_press"]
@@ -11,9 +16,36 @@
 [ext_resource type="Texture2D" path="res://art/slices/stamp.tres" id="slices_stamp"]
 [ext_resource type="Texture2D" path="res://art/slices/strap.tres" id="slices_strap"]
 
+[sub_resource type="Resource" id="type_stamp"]
+script = ExtResource("sample")
+kind = "stamp"
+title = "덧찍은 활자"
+source = "ink"
+task = "두 번 찍혀 테두리가 겹친 본문 세 칸을 뜬다."
+memo = "레오의 서명과 호외 제목을 빼고 본문만 대조한다."
+tip = "W로 테두리를 비춘다. 안쪽에 마름모가 하나 더 있으면 두 번 찍힌 활자다."
+hint = "S로 읽은 서명은 본문에서 제외한다. 대상과 사건, 장소가 바뀌었다."
+labels = PackedStringArray("제목", "수취인", "서명", "사고사", "역 승차", "발행호")
+marks = PackedInt32Array(2, 4, 4, 4, 4, 2)
+rule = PackedInt32Array(26)
+
+[sub_resource type="Resource" id="type_spectrum"]
+script = ExtResource("sample")
+kind = "spectrum"
+title = "활자 반사판"
+source = "key"
+task = "한쪽 빛만 남는 자리를 덧인쇄 홈 세 개로 좁힌다."
+memo = "둘 다 밝은 자리는 두 판본에서 같은 활자다. 한쪽만 밝아야 바꾼 곳이 드러난다."
+tip = "겹친 두 빛은 서로 지운다. 홈 밖에 남은 빛도 없애야 한다."
+hint = "위 판을 뒤집어 본다. 두 판이 같은 곳에서 시작하면 왼쪽 홈이 어둡다."
+labels = PackedStringArray("본문", "덧인쇄")
+marks = PackedInt32Array(19, 23, 74)
+rule = PackedInt32Array(1)
+
 [sub_resource type="Resource" id="type"]
 script = ExtResource("page")
 id = "type"
+samples = Array[Resource]([SubResource("type_stamp"), SubResource("type_spectrum")])
 title = "붉은 세 활자"
 art = ExtResource("city_type")
 other = ExtResource("city_paper")
@@ -43,9 +75,23 @@ ability = "문서나 대사에서 검열로 덧씌워진 핵심 어구만 또렷
 shortcut = ""
 on_restore = ""
 
+[sub_resource type="Resource" id="draft_film"]
+script = ExtResource("sample")
+kind = "film"
+title = "기송관과 판면"
+source = "time"
+task = "초고가 발사된 칸과 활자가 처음 바뀐 칸을 각각 표시한다."
+memo = "지붕 도착 시각만 대조하면 초고를 나중에 썼다고 오해하기 쉽다."
+tip = "옆 칸으로 한 장씩 넘긴다. 발사 시각과 도착 시각을 구분한다."
+hint = "통이 솟은 직후에 판면이 바뀐다. 호외가 찍힐 때까지 기다리지 않는다."
+labels = PackedStringArray("기송관", "윤전기", "투입", "밀봉", "발사", "상승", "옥상", "보관", "원본", "원본", "원본", "교체", "인쇄", "호외")
+marks = PackedInt32Array(2, 3)
+frames = Array[Texture2D]([ExtResource("slices_letter"), ExtResource("shot_slices_capsule"), ExtResource("shot_slices_pipe"), ExtResource("city_type"), ExtResource("city_press"), ExtResource("city_paper")])
+
 [sub_resource type="Resource" id="draft"]
 script = ExtResource("page")
 id = "draft"
+samples = Array[Resource]([SubResource("draft_film")])
 title = "통을 떠난 초고"
 art = ExtResource("city_paper")
 other = ExtResource("slices_letter")
@@ -75,9 +121,36 @@ ability = "비슷한 두 기록의 잉크 건조와 소인으로 어느 쪽이 �
 shortcut = ""
 on_restore = ""
 
+[sub_resource type="Resource" id="roller_clock"]
+script = ExtResource("sample")
+kind = "clock"
+title = "윤전기의 한 바퀴"
+source = "time"
+task = "잉크가 묻은 활자부터 한 바퀴를 잇는다. 반대인 조각은 뒤집는다."
+memo = "덧찍기 전의 판면만 초고와 같다. 도장이 닿기 전까지 종이가 어디에 있었는지 살핀다."
+tip = "양끝이 같은 표식끼리 잇는다. 종이가 들어온 뒤에만 원본을 찍을 수 있다."
+hint = "별 홈에서 인주가 묻는 단계로 시작한다. 종이가 들어온 뒤에야 인쇄가 이어진다."
+labels = PackedStringArray("원본 인쇄", "급지", "덧인쇄", "인주 묻음")
+marks = PackedInt32Array(0, 1, 1, 3, 0, 2, 3, 4)
+rule = PackedInt32Array(4, 2)
+
+[sub_resource type="Resource" id="roller_film"]
+script = ExtResource("sample")
+kind = "film"
+title = "마지막 원본"
+source = "time"
+task = "세 활자가 온전한 마지막 순간을 찾고, 같은 칸의 두 띠를 고정한다."
+memo = "윗줄에 인물이 남아 있어도 아랫줄이 덮이면 원문 전체를 읽을 수 없다."
+tip = "배달부의 생사와 도주 경로가 함께 남은 칸을 훑는다."
+hint = "‘생존’과 ‘수로 탈출’이 겹치는 마지막 칸이다."
+labels = PackedStringArray("인물", "행선지", "배달부", "생존", "생존", "생존", "사고사", "사고사", "번짐", "수로 탈출", "수로 탈출", "덧인쇄", "역 승차", "역 승차")
+marks = PackedInt32Array(2, 2)
+frames = Array[Texture2D]([ExtResource("city_type"), ExtResource("shot_inquiry_margins_type"), ExtResource("city_paper"), ExtResource("shot_inquiry_margins_roller"), ExtResource("city_press"), ExtResource("city_paper")])
+
 [sub_resource type="Resource" id="roller"]
 script = ExtResource("page")
 id = "roller"
+samples = Array[Resource]([SubResource("roller_clock"), SubResource("roller_film")])
 title = "윤전기가 삼킨 말"
 art = ExtResource("city_press")
 other = ExtResource("city_type")
@@ -107,9 +180,23 @@ ability = "공중에서 위아래와 대각선으로 증기를 뿜어 짧게 치
 shortcut = "W / S   공중에서    Shift"
 on_restore = "탐정@5|공중에서도 원하는 쪽으로 증기를 한 번 더 터뜨려 방향을 틀 수 있어.\n부엉이|옥상 꼭대기나 비스듬한 수문도 이제 한 호흡에 파고들겠는걸."
 
+[sub_resource type="Resource" id="punch_stamp"]
+script = ExtResource("sample")
+kind = "stamp"
+title = "반송 펀치"
+source = "ink"
+task = "옛 펀치처럼 위쪽 귀만 잘린 구멍 세 곳을 뜬다."
+memo = "붉은 도장 자국은 잉크만 남긴다. 펀치가 뚫은 자리에는 빈 모서리가 있다."
+tip = "W로 비춘 마름모의 꼭짓점을 본다. 종이를 돌려서 맞추지 않는다."
+hint = "오른쪽 귀가 잘린 자국과 위쪽 귀가 잘린 자국을 구별한다."
+labels = PackedStringArray("의뢰장", "붉은 인", "잉크 얼룩", "턱끈", "도장", "초고")
+marks = PackedInt32Array(5, 4, 6, 5, 2, 5)
+rule = PackedInt32Array(41)
+
 [sub_resource type="Resource" id="punch"]
 script = ExtResource("page")
 id = "punch"
+samples = Array[Resource]([SubResource("punch_stamp")])
 observation = "옛 부국장실 펀치와 옥상 초고의 구멍이 오른쪽 윗귀가 빠진 자국까지 겹쳐 맞았다."
 consistent = "세 곳의 같은 펀치 자국은 탐정을 부른 신호였다."
 alternative = "모자와 턱끈 흔적은 추적을 따돌릴 도주 위장이었다."
@@ -146,9 +233,23 @@ ability = "같은 표식이 남은 이전 구역 단서가 노선 지도에 은�
 shortcut = "M   노선도에서 마름모 확인"
 on_restore = ""
 
+[sub_resource type="Resource" id="edit_spectrum"]
+script = ExtResource("sample")
+kind = "spectrum"
+title = "공통 각인"
+source = "key"
+task = "송장과 기사에 공통으로 남은 빛을 각인 홈에만 모은다."
+memo = "서로 다른 날에 지운 문서다. 같은 모양이 찍혔다면 지운 기계도 같다."
+tip = "두 판의 빛이 겹쳐야 각인이 드러난다. 필요하면 F로 판을 뒤집는다."
+hint = "위 판과 아래 판은 같은 칸에서 시작한다. 뒤집은 뒤 함께 옮긴다."
+labels = PackedStringArray("송장", "기사")
+marks = PackedInt32Array(59, 57, 156)
+rule = PackedInt32Array(0)
+
 [sub_resource type="Resource" id="edit"]
 script = ExtResource("page")
 id = "edit"
+samples = Array[Resource]([SubResource("edit_spectrum")])
 title = "끝줄의 각인"
 art = ExtResource("city_type")
 other = ExtResource("slices_stamp")
@@ -178,9 +279,23 @@ ability = "태양 편집기가 손댄 기계와 문서에 미세한 각인 반�
 shortcut = ""
 on_restore = ""
 
+[sub_resource type="Resource" id="paper_clock"]
+script = ExtResource("sample")
+kind = "clock"
+title = "첫 부고의 판면"
+source = "time"
+task = "발송부터 정정 차단까지 인쇄기의 회전 흔적을 잇는다."
+memo = "인쇄 시각은 남았지만 연결축이 빠졌다. 먼저 복원한 순서를 따라 톱니를 끼운다."
+tip = "위쪽 마름모부터 표식이 같은 끝을 잇는다. 순서만 맞고 톱니가 뒤집히면 돌지 않는다."
+hint = "마름모 홈에서 초고 발송으로 시작한다. 활자가 바뀐 뒤에야 부고가 찍힌다."
+labels = PackedStringArray("정정 차단", "초고 발송", "부고 인쇄", "활자 교체")
+marks = PackedInt32Array(1, 3, 0, 2, 3, 4, 0, 4)
+rule = PackedInt32Array(2, 1)
+
 [sub_resource type="Resource" id="paper"]
 script = ExtResource("page")
 id = "paper"
+samples = Array[Resource]([SubResource("paper_clock")])
 observation = "윤전기 옆에 정정 기사 다발이 노끈에 묶인 채 인쇄소 출고 통로가 막혀 있었다."
 consistent = "거짓 부고를 뿌린 뒤 정정 보도까지 일부러 틀어막았다."
 alternative = "오보를 고쳐 찍어 냈으나 인쇄소 배송만 늦어진 셈이다."

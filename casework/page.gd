@@ -25,6 +25,8 @@ extends Resource
 @export var exhibit: String
 ## 각 단계는 직전 실험 결과에 이어진다. 종류별로 다른 수사 도구를 쓴다.
 @export var instruments: PackedStringArray
+## 기초 조작을 익힌 뒤 같은 도구에 장착하는 현물. 종류가 맞는 단계에만 적용한다.
+@export var samples: Array[Resource] = []
 @export_range(1,4) var difficulty := 1
 @export var variation := 0
 ## 간선은 인접한 칸 번호를 왼쪽부터 읽는다. 첫 칸은 맨 왼쪽, 마지막 칸은 맨 오른쪽이다.

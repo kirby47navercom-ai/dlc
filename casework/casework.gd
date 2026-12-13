@@ -287,7 +287,7 @@ func _laboratory(resume: bool) -> void:
     model = Lab.new()
     model.configure(page,step)
     if resume and model.resume(prior) and prior.has("claim") and not page.observation.is_empty():
-        if model.solved() and model.slot+1==page.instruments.size() and (model.kind!="film" or model.paused):
+        if model.solved() and model.slot+1==page.instruments.size() and (model.study or model.kind!="film" or model.paused):
             _interpret(prior)
             return
     tips = 0
@@ -328,7 +328,11 @@ func _check_lab() -> void:
         spread.gauge.mark_turn()
         spread.experiment(model,tips)
         return
-    if not model.solved() or (model.kind=="film" and not model.paused):
+    if model.study and not model.solved():
+        spread.update_device(model,tips,model.study.feedback())
+        _cue(&"select")
+        return
+    if not model.solved() or (model.kind=="film" and not model.study and not model.paused):
         var warning := "아직 맞지 않는 부분이 있다. 맞춘 자국은 그대로 남는다."
         match model.kind:
             "order": warning = "앞뒤 기록이 이어지지 않는다. 단서의 시간을 다시 살핀다."
@@ -523,6 +527,10 @@ func key(input: int) -> void:
                 model.undo()
             elif code==KEY_H:
                 tips = (tips+1)%3
+            elif code==KEY_R and model.study and model.kind=="film":
+                model.study.running=not model.study.running
+            elif code==KEY_F and model.study:
+                model.action()
             elif code==KEY_R and model.kind=="film":
                 model.action()
                 spread.experiment(model,tips)
@@ -630,6 +638,8 @@ func _click(at: Vector2, button: int) -> void:
     if button in [MOUSE_BUTTON_WHEEL_DOWN,MOUSE_BUTTON_WHEEL_UP]:
         if view==View.REASON and at.x<805:
             key(KEY_D if button==MOUSE_BUTTON_WHEEL_DOWN else KEY_A)
+        elif view==View.LAB and model.study and model.kind in ["stamp","film"]:
+            key(KEY_D if button==MOUSE_BUTTON_WHEEL_DOWN else KEY_A)
         elif view==View.LAB and (model.network or model.kind=="overlay"):
             model.action(1 if button==MOUSE_BUTTON_WHEEL_DOWN else -1)
             _memory()
@@ -666,7 +676,14 @@ func _click(at: Vector2, button: int) -> void:
             var local: Vector2 = gauge.get_global_transform_with_canvas().affine_inverse()*at
             if not Rect2(Vector2.ZERO,gauge.size).has_point(local):
                 return
-            if model.network:
+            if model.study:
+                var action: int=gauge.get_node("Tray").hit(local)
+                if action!=KEY_NONE:
+                    key(action)
+                else:
+                    _memory()
+                    spread.update_device(model,tips)
+            elif model.network:
                 var cell: int = gauge.pick_cell(local)
                 if cell>=0:
                     model.focus = cell

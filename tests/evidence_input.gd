@@ -96,7 +96,10 @@ func open_proof(id: String) -> void:
 
 func solve_device(lab) -> void:
     trials+=1
-    if lab.network:
+    if lab.study:
+        for command in preload("res://tests/observation_steps.gd").keys(lab):
+            await key(command)
+    elif lab.network:
         var board=lab.network
         for i in board.path.size():
             var cell: int=board.path[i]

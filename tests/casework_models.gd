@@ -3,6 +3,8 @@ extends SceneTree
 const FILES = preload("res://casework/files.tres")
 const State = preload("res://growth/state.gd")
 const Lab = preload("res://casework/models/bench.gd")
+const Steps=preload("res://tests/observation_steps.gd")
+var studies:=0
 const Board = preload("res://casework/models/board.gd")
 var errors := 0
 var count := 0
@@ -32,8 +34,96 @@ func replay(model) -> void:
     samples+=1
 
 
+## 네 조각의 순서와 뒤집기, 한 시료의 대기·좌·우를 각각 모두 확인한다.
+func count_arrangements(s, index:=0, used:=0) -> int:
+    if index==s.parts.size():
+        return int(s.solved())
+    var total:=0
+    if s.sample.kind=="clock":
+        for piece in 4:
+            if used&(1<<piece): continue
+            for flip in [0,4]:
+                s.parts[index]=piece|flip
+                total+=count_arrangements(s,index+1,used|(1<<piece))
+    else:
+        for side in 3:
+            if s.sample.rule[1]==1 and side==1: continue
+            s.parts[index]=side
+            total+=count_arrangements(s,index+1)
+    return total
+
+
+func inspect(lab) -> void:
+    studies+=1
+    var s=lab.study
+    var source: String=s.sample.source
+    check(state.research.proved(source) and (FILES.district(source)<FILES.district(lab.page.id) or source in lab.page.prior),"unrestored sense")
+    if lab.kind=="film":
+        check(s.sample.labels.size()==14 and s.sample.frames.size()==6 and not s.sample.frames.has(null),"six illustrated moments on both strips")
+    var legacy=Lab.new()
+    legacy.configure(lab.page,lab.slot,true)
+    legacy.adjust(1,0)
+    var original: Dictionary=legacy.snapshot()
+    var loaded=Lab.new()
+    loaded.configure(lab.page,lab.slot)
+    check(loaded.resume(JSON.parse_string(JSON.stringify(original))) and not loaded.study,"old experiment in progress")
+    check(loaded.snapshot()==original,"do not change the old dials")
+    check(not s.feedback().is_empty(),"concrete retry hint")
+    for key in Steps.keys(lab):
+        var old: Dictionary=lab.snapshot()
+        var n:int=s.history.size()
+        Steps.press(lab,key)
+        if n<s.history.size():
+            lab.undo()
+            check(lab.snapshot()==old,"undo")
+            Steps.press(lab,key)
+        replay(lab)
+    check(lab.solved(),"no physical solution")
+    var full: Dictionary=lab.snapshot()
+    var bad:=full.duplicate(true)
+    bad.values[0]=63 if lab.kind!="stamp" else 3
+    check(not lab.resume(bad) and lab.snapshot()==full,"reject out of range samples")
+    bad=full.duplicate(true)
+    bad.focus=s.rows()
+    check(not lab.resume(bad) and lab.snapshot()==full,"reject out of bounds focus")
+    bad=full.duplicate(true)
+    bad.sample="wrong"
+    check(not lab.resume(bad) and lab.snapshot()==full,"reject another instrument")
+    if lab.kind=="spectrum":
+        var matches:=0
+        for a in s.travel(0)+1:
+            for b in s.travel(1)+1:
+                for flip in 4:
+                    s.parts=PackedInt32Array([a,b,flip])
+                    matches+=int(lab.solved())
+        check(matches==1,"unique light projection")
+        check(lab.resume(full),"restore after enumerating light")
+    elif lab.kind in ["balance","clock"]:
+        var count_allowed:=2 if lab.kind=="balance" and s.sample.rule[1]==2 else 1
+        check(count_arrangements(s)==count_allowed,"unambiguous reconstruction except mirrored cups")
+        check(lab.resume(full),"restore after enumerating combinations")
+    elif lab.kind=="stamp":
+        var valid:=0
+        for lamps in [0,1,2,3]:
+            for pin_mask in 64:
+                s.parts=PackedInt32Array([1 if lamps==3 else lamps,pin_mask,lamps])
+                valid+=int(lab.solved())
+        check(valid==1,"no rubbing without both lamp directions")
+        check(lab.resume(full),"restore after enumerating rubbings")
+    elif lab.kind=="film":
+        var valid:=0
+        for top in 7:
+            for bottom in 7:
+                s.parts=PackedInt32Array([top,bottom,0])
+                valid+=int(lab.solved())
+        check(valid==1,"unique frame pair independent of playback")
+        check(lab.resume(full),"restore after enumerating film pins")
+
+
 func solve(lab) -> void:
-    if lab.network:
+    if lab.study:
+        inspect(lab)
+    elif lab.network:
         var board = lab.network
         for i in board.path.size():
             var cell: int = board.path[i]
@@ -232,6 +322,7 @@ func _initialize() -> void:
                     if found.get_string(2).begins_with(page.captions[i]):
                         check(page.readings[i]==found.get_string(1).to_int(),"balance weight "+page.captions[i])
     check(kinds.size()==9 and count==83 and seen.size()==42,"activity count")
+    check(studies==30 and Steps.STEPS.size()==studies,"30 advanced observations")
     check(restorations.size()==42,"unique rules")
     check(tools.size()==32 and not tools.has("SYS_OWL"),"all tools except final repair")
     for gear in state.upgrades:

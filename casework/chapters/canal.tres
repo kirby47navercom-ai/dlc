@@ -2,6 +2,12 @@
 
 [ext_resource type="Script" path="res://casework/file.gd" id="chapter"]
 [ext_resource type="Script" path="res://casework/page.gd" id="page"]
+[ext_resource type="Script" path="res://casework/observations/sample.gd" id="sample"]
+[ext_resource type="Texture2D" path="res://art/inquiry/boots.tres" id="shot_inquiry_boots"]
+[ext_resource type="Texture2D" path="res://art/slices/capsule.tres" id="shot_slices_capsule"]
+[ext_resource type="Texture2D" path="res://art/slices/gate.tres" id="shot_slices_gate"]
+[ext_resource type="Texture2D" path="res://art/city/lamp.tres" id="shot_city_lamp"]
+[ext_resource type="Texture2D" path="res://art/inquiry/film.tres" id="shot_inquiry_film"]
 [ext_resource type="Texture2D" path="res://art/city/bag.tres" id="city_bag"]
 [ext_resource type="Texture2D" path="res://art/slices/letter.tres" id="slices_letter"]
 [ext_resource type="Texture2D" path="res://art/mechanisms/toggle.webp" id="reel_toggle"]
@@ -15,9 +21,23 @@
 [ext_resource type="Texture2D" path="res://art/slices/owl.tres" id="slices_owl"]
 [ext_resource type="Texture2D" path="res://art/city/core.tres" id="city_core"]
 
+[sub_resource type="Resource" id="toby_stamp"]
+script = ExtResource("sample")
+kind = "stamp"
+title = "안주머니의 주소"
+source = "ink"
+task = "옛 펀치가 찍힌 것 중 보낸 표와 받을 곳을 한 쌍으로 묶는다."
+memo = "훔친 물건이라면 왜 도착할 곳까지 적었을까. 반송표와 안주머니 쪽지를 대조한다."
+tip = "W로 펀치의 윗귀를 본 뒤 S로 밑글자를 읽는다."
+hint = "윗귀가 잘린 셋 중 글씨가 비어 있는 표는 제외한다."
+labels = PackedStringArray("검수표", "반송표", "주조소", "창고", "신문사", "빈 표")
+marks = PackedInt32Array(6, 5, 2, 6, 5, 5)
+rule = PackedInt32Array(18)
+
 [sub_resource type="Resource" id="toby"]
 script = ExtResource("page")
 id = "toby"
+samples = Array[Resource]([SubResource("toby_stamp")])
 observation = "수로에 숨은 토비는 화물을 혼자 훔쳤다고 자백하면서도 신문사 얘기는 입을 닫았다."
 consistent = "의뢰인 토비는 레오를 지키려 죄를 혼자 뒤집어썼다."
 alternative = "토비는 화물을 훔쳐 수로로 숨어든 단독 절도범이었다."
@@ -54,9 +74,36 @@ ability = "누군가 타인을 감싸려 거짓 자백할 때 숨긴 대상이 �
 shortcut = ""
 on_restore = ""
 
+[sub_resource type="Resource" id="boots_stamp"]
+script = ExtResource("sample")
+kind = "stamp"
+title = "두 사람의 보폭"
+source = "ink"
+task = "엇갈린 두 자국을 뜬다. 작은 부츠는 뒤로 밀리고 큰 구두는 앞으로 뻗었다."
+memo = "물가를 지나온 발이 모두 같은 방향으로 움직인 건 아니다."
+tip = "W로 보이는 화살촉은 밀린 방향이다. 오른쪽이 앞이다. S로 신발을 구분한다."
+hint = "멈춘 발은 선만 남았다. 작은 부츠는 왼쪽, 큰 구두는 오른쪽을 향한다."
+labels = PackedStringArray("부츠", "구두", "부츠", "구두", "구두", "부츠")
+marks = PackedInt32Array(7, 8, 8, 1, 7, 1)
+rule = PackedInt32Array(20)
+
+[sub_resource type="Resource" id="boots_film"]
+script = ExtResource("sample")
+kind = "film"
+title = "물가의 추격"
+source = "time"
+task = "부츠가 처음 물러난 칸과 뒤쫓은 구두가 가방에 닿은 칸을 표시한다."
+memo = "가방을 들고 먼저 들어온 쪽과 나중에 화물을 꺼내 간 쪽의 발이 다르다."
+tip = "부츠가 두 번 밀렸다. 첫 뒷걸음을 찾고 아래에서 손이 가방에 닿은 때를 짚는다."
+hint = "첫 뒷걸음 직후 큰 구두가 접근한다. 가방에서 통이 나오기 전이다."
+labels = PackedStringArray("작은 부츠", "큰 구두", "진입", "멈춤", "후퇴", "후퇴", "버팀", "빈손", "…", "…", "진입", "추격", "가방", "통")
+marks = PackedInt32Array(2, 4)
+frames = Array[Texture2D]([ExtResource("shot_inquiry_boots"), ExtResource("slices_print"), ExtResource("shot_inquiry_boots"), ExtResource("slices_print"), ExtResource("city_bag"), ExtResource("shot_slices_capsule")])
+
 [sub_resource type="Resource" id="boots"]
 script = ExtResource("page")
 id = "boots"
+samples = Array[Resource]([SubResource("boots_stamp"), SubResource("boots_film")])
 title = "물가에서 바뀐 보폭"
 art = ExtResource("slices_print")
 other = ExtResource("city_bag")
@@ -86,9 +133,36 @@ ability = "두 사람의 보폭이 교차한 자리에서 습격과 이동 방�
 shortcut = ""
 on_restore = ""
 
+[sub_resource type="Resource" id="ledger_stamp"]
+script = ExtResource("sample")
+kind = "stamp"
+title = "맑음 아래의 획"
+source = "ink"
+task = "‘맑음’ 밑에서 날씨와 무관한 원문 세 줄을 뜬다."
+memo = "장부를 빛에 댄다. 같은 도장이 찍힌 날마다 한 줄씩 다른 획이 남는다."
+tip = "S로 밑글자를 읽는다. 기온과 강수 기록은 날씨에 속한다."
+hint = "겹친 도장 아래서 날씨와 무관한 기록 세 줄만 고른다."
+labels = PackedStringArray("사고", "기온", "비", "매연", "항의", "바람")
+marks = PackedInt32Array(4, 2, 4, 4, 4, 2)
+rule = PackedInt32Array(25)
+
+[sub_resource type="Resource" id="ledger_spectrum"]
+script = ExtResource("sample")
+kind = "spectrum"
+title = "가린 장부"
+source = "key"
+task = "위에서 비춘 글자 중 ‘맑음’에 가려지지 않은 두 줄만 홈에 남긴다."
+memo = "겹친 자리의 글자가 먹에 묻힌다. 밑판의 구멍은 윗줄을 지운다."
+tip = "아래 빛이 닿는 곳은 읽지 못한다. 위 판에만 뚫린 곳을 찾는다."
+hint = "위 판을 뒤집어 두 홈에 빛을 맞추고, 남는 빛은 아래 판으로 가린다."
+labels = PackedStringArray("장부", "맑음")
+marks = PackedInt32Array(39, 55, 66)
+rule = PackedInt32Array(2)
+
 [sub_resource type="Resource" id="ledger"]
 script = ExtResource("page")
 id = "ledger"
+samples = Array[Resource]([SubResource("ledger_stamp"), SubResource("ledger_spectrum")])
 title = "모두 맑음"
 art = ExtResource("city_diary")
 other = ExtResource("city_paper")
@@ -183,9 +257,23 @@ ability = "도시 곳곳에 숨은 하인리히의 톱니 각인과 이중 백�
 shortcut = ""
 on_restore = ""
 
+[sub_resource type="Resource" id="wing_film"]
+script = ExtResource("sample")
+kind = "film"
+title = "두 눈의 잔상"
+source = "time"
+task = "한쪽 눈의 기록이 처음 끊긴 순간, 반대편에 남은 장면과 짝을 짓는다."
+memo = "양쪽 눈을 따로 읽는다. 끊긴 쪽에 다시 눈을 뜬 장면을 붙이면 중요한 사이가 사라진다."
+tip = "첫 공백에서 아래로 내려간다. 다른 한쪽은 같은 순간을 따로 보관했다."
+hint = "윗줄의 첫 공백과 그 바로 아래에 핀을 꽂는다."
+labels = PackedStringArray("맨눈", "테이프 눈", "입구", "문턱", "점등", "공백", "공백", "출구", "입구", "문턱", "점등", "기록", "기록", "출구")
+marks = PackedInt32Array(3, 3)
+frames = Array[Texture2D]([ExtResource("shot_slices_gate"), ExtResource("slices_owl"), ExtResource("shot_city_lamp"), ExtResource("city_circuit"), ExtResource("shot_inquiry_film"), ExtResource("slices_owl")])
+
 [sub_resource type="Resource" id="wing"]
 script = ExtResource("page")
 id = "wing"
+samples = Array[Resource]([SubResource("wing_film")])
 observation = "테이프 붙은 눈에서 백업 회로가 깨어났으나 곁을 지키라는 명령 줄은 보이지 않았다."
 consistent = "눈은 백업 회로였고 곁을 지킨 건 오토의 선택이었다."
 alternative = "오토가 곁을 지킨 까닭은 설계자가 심은 복종 명령이다."

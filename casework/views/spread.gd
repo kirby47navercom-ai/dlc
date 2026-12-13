@@ -85,7 +85,11 @@ func _tag(node: Label, message: String, color: Color) -> void:
 func _names(page: Resource) -> String:
     var names := PackedStringArray()
     for id in page.instruments:
-        names.append(Manual.names[Manual.ids.find(id)])
+        var title: String=Manual.names[Manual.ids.find(id)]
+        for sample in page.samples:
+            if sample.kind==id:
+                title=sample.title
+        names.append(title)
     return "   ·   ".join(names)
 
 
@@ -227,13 +231,63 @@ func experiment(model, tips: int) -> void:
     $Experiment/Rule.text = Paragraph.balance($Experiment/Rule,Manual.rules[index_kind])
     gauge.display(model,registry.data.facts)
     update_device(model,tips)
+    if model.study:
+        return
     var keys: String = Manual.keys[index_kind]
     if model.kind=="film" and model.paused:
         keys = keys.replace("정지","재생")
     commands_for(keys+"    E  검증    X  취소    H  도움    Esc  보관")
 
 
+func _inspect(study, tips: int, warning: String) -> void:
+    var sample: Resource=study.sample
+    var rule: String=sample.task
+    var labels: String
+    var count: String
+    var comment: String
+    match sample.kind:
+        "stamp":
+            labels="A / D  표본    W / S  조명    F  탁본"
+            count="채취   %d" % study.pins()
+            comment=["왼쪽 빛은 홈을, 오른쪽 빛은 밑글자를 비춘다.","오른쪽에서 비추면 밑글자가 드러난다.","왼쪽에서 비추면 홈의 모양이 드러난다.","핀을 뽑으려면 같은 자리에 다시 꽂는다."][study.parts[2]]
+        "spectrum":
+            labels="W / S  광원    A / D  이동    F  뒤집기"
+            count="위 판" if study.focus==0 else "아래 판"
+            comment=["두 빛이 겹치면 켜진다. 홈 밖의 빛은 ×로 남는다.","한쪽 빛만 켜진다. 겹치는 곳은 어두워진다.","아래 판의 빛이 닿으면 위쪽 빛이 사라진다."][sample.rule[0]]
+        "clock":
+            labels="W / S  조각    A / D  자리 이동    F  뒤집기"
+            count="조각   %d / 4" % (study.focus+1)
+            comment="시작 홈부터 같은 모양끼리 잇는다. 조각을 뒤집으면 양끝이 바뀐다."
+        "film":
+            labels="A / D  한 장    W / S  띠    F  핀    R  "+("정지" if study.running else "재생")
+            count="고정   %d / 2" % (int(study.parts[0]!=6)+int(study.parts[1]!=6))
+            comment="두 줄의 같은 칸은 같은 순간이다. 멈춘 채 한 장씩 넘길 수 있다."
+        "balance":
+            labels="W / S  시료    A / D  접시    F  내리기"
+            count="시료   %d / %d" % [study.parts.size()-study.parts.count(0),sample.rule[1]]
+            comment="기울어진 쪽이 무겁다. 한 접시에는 시료 하나만 올린다."
+            if sample.rule[1]==1:
+                labels="W / S  부품    D  올리기    F  내리기"
+                comment="같은 무게라면 저울이 수평이 된다. 왼쪽 납덩이는 고정돼 있다."
+            elif sample.rule[1]==3:
+                comment="점 하나가 부하 한 칸이다. 오토 쪽에는 이미 한 점이 걸려 있다."
+    var source: Resource=registry.FILES.page(sample.source)
+    $Experiment/Frame/Caption.text="%d장에서 복원   ·   %s" % [registry.FILES.district(source.id)+1,source.restoration]
+    $Experiment/Heading.text=sample.title
+    $Experiment/Rule.text=Paragraph.balance($Experiment/Rule,rule)
+    $Experiment/Count.text=count
+    $Experiment/Pen.text="조사 요령" if tips else "노라의 메모"
+    var note: String=sample.memo if not tips else sample.tip if tips==1 else sample.hint
+    $Experiment/Memo.text=Paragraph.balance($Experiment/Memo,note)
+    _tag($Experiment/Comment,warning if warning else comment,RED if warning else INK)
+    commands_for(labels+"    E  검증    X  취소    H  도움    Esc  보관")
+    gauge.queue_redraw()
+
+
 func update_device(model, tips: int, warning := "") -> void:
+    if model.study:
+        _inspect(model.study,tips,warning)
+        return
     var kind: String = model.kind
     var page: Resource = model.page
     var j := Manual.ids.find(kind)

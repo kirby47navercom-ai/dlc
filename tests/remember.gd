@@ -79,6 +79,28 @@ func test_lines() -> void:
     ink.reset()
 
 
+func check_mass(lines: String, restored: bool, capture := false) -> void:
+    var body:RichTextLabel=city.hud.get_node("Screen/Talk/Body")
+    var found:=false
+    city._say(lines)
+    for i in lines.get_slice_count("\n"):
+        if i>0:
+            await tap()
+        var spoken:=lines.get_slice("\n",i).get_slice("|",1)
+        check(city.mode==city.Mode.TALK and city.hud._spoken==spoken,"foundry dialogue order")
+        var has_weight:="8kg" in spoken
+        check(("[u]8kg[/u]" in body.text)==(restored and has_weight),"scale only marks recovered measurements")
+        if has_weight:
+            await frames(16)
+            check(body.get_parsed_text().replace("\n"," ")==spoken,"weight remains readable")
+            check(body.get_content_height()<=body.size.y+2,"scale label fits")
+            if capture and not found:
+                await snap("memory_mass")
+            found=true
+    check(found,"foundry measurement is present")
+    city._field()
+
+
 func measurements() -> void:
     var pages=city.growth.dossier.FILES
     var body:RichTextLabel=city.hud.get_node("Screen/Talk/Body")
@@ -89,15 +111,13 @@ func measurements() -> void:
     check("[u]10시 30분[/u]" in body.text and "[u]열 분[/u]" in body.text,"the missing interval")
     check(body.get_parsed_text().replace("\n"," ")==city.hud._spoken,"no changes to testimony")
     city._field()
-    city._say(pages.page("lead").opening)
-    check("[u]8kg" not in body.text,"weight not yet restored")
-    city._field()
+    var field: String=city.story.get_child(2).clues[0]
+    var notebook: String=pages.page("lead").opening
+    await check_mass(field,false)
+    await check_mass(notebook,false)
     archive.prove("replace")
-    city._say(pages.page("lead").opening)
-    await frames(16)
-    check("[u]8kg[/u]" in body.text and body.get_content_height()<=body.size.y+2,"scale marks the weight")
-    await snap("memory_mass")
-    city._field()
+    await check_mass(field,true)
+    await check_mass(notebook,true,true)
 
 
 func test_scrub() -> void:

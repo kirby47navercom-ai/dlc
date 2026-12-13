@@ -184,6 +184,7 @@ func solve(id: String) -> void:
     else:
         await approach(id)
     if id in ["lens0", "scale"] and not game.thermal:
+        check("Q   " in game.goal(), "%s guide names the heat sight: %s" % [id, game.goal()])
         await tap(KEY_Q)
     elif id == "lens1":
         await tap(KEY_R)

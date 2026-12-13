@@ -745,4 +745,5 @@ func goal() -> String:
                 return "태양 편집기    ·    E   태엽심 정렬"
             return "태양 편집기    ·    X   금빛일 때 역전"
         "Vault": return "테라스 오른쪽 아래    ·    비밀 거래실 조사"
+        "scale": return "Q   열감 투시    ·    " + points.get_node(id).caption + " 조사하기"
     return points.get_node(id).caption + "    ·    E   조사"

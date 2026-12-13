@@ -17,6 +17,7 @@
         'tests/case_test'
         'tests/reconstruction_log'
         'tests/reconstruction_proofs'
+        'tests/reconstruction_devices'
         'tests/casework_models'
         'tests/casework_layout'
         'tests/revision'

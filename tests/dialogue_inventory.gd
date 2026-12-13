@@ -112,7 +112,7 @@ func _initialize() -> void:
         var account: Resource = load("res://reconstruction/files/%s.tres"%scenes[i])
         var prefix := "Investigation%d."%i
         _resource(prefix.trim_suffix("."),account)
-        for field in ["question","claims","why","asks","cards","tips","findings"]:
+        for field in ["question","claims","why","asks","cards","tips","findings","options","remarks","voices","original","edited"]:
             _read(prefix+field,account.get(field),"현장 추론")
     for i in LETTERS.files.size():
         _resource("Letter" + str(i+1),LETTERS.files[i])

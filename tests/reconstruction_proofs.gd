@@ -49,6 +49,16 @@ func _initialize() -> void:
                     check(valid==(theory==0 and first==0 and second==1),id+" outcome")
                     if valid:
                         wins+=1
+                        check(model.challenge()==file.deep,id+" no extra objection")
+                        if file.deep:
+                            for answer in 3:
+                                model.move(model.responses.find(answer)-model.cursor)
+                                var renewed:Dictionary=JSON.parse_string(JSON.stringify(model.snapshot()))
+                                model.open(file,index,renewed)
+                                check(model.cross and model.submit()==(answer==0),id+" cross-examination")
+                                if answer>0:
+                                    check(not model.message.is_empty(),id+" incomplete response")
+                            model.back()
                     else:
                         check(not model.message.is_empty() and model.question==model.error,id+" contradiction")
                     model.back()

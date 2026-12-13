@@ -13,6 +13,8 @@ extends Resource
 @export var findings: PackedStringArray
 @export var exhibits: Array[Texture2D]
 @export var devices: PackedStringArray
+@export var instructions: PackedStringArray
+@export var hints: PackedStringArray
 @export_group("증언")
 @export_multiline var start: String
 @export_multiline var a: String
@@ -26,3 +28,12 @@ extends Resource
 @export var asks: PackedStringArray
 @export var cards: PackedStringArray
 @export var tips: PackedStringArray
+@export_group("반대신문")
+@export var challenge: String
+@export var options: PackedStringArray
+@export var remarks: PackedStringArray
+@export_multiline var reply: String
+@export_group("장치 원본")
+@export var voices: PackedStringArray
+@export var original: PackedStringArray
+@export var edited: PackedStringArray

@@ -1,0 +1,64 @@
+extends SceneTree
+const Kit = preload("res://reconstruction/devices/kit.gd")
+const Logbook = preload("res://reconstruction/log.gd")
+const Actions = preload("res://tests/reconstruction_inputs.gd")
+var faults:=0
+var steps:=0
+
+
+func _fail(msg:String) -> void:
+    faults+=1
+    push_error("FAIL "+msg)
+
+
+func _initialize() -> void:
+    for i in 9:
+        var book=Kit.file(i)
+        if book.instructions.size()!=3 or book.hints.size()!=6:
+            _fail(book.place+" directions")
+        if book.deep and (not book.challenge or not book.reply or book.options.size()!=3 or book.remarks.size()!=2):
+            _fail(book.place+" objection")
+        for slot in 3:
+            var id: String=book.devices[slot]
+            var item=Kit.instrument(i,slot)
+            if item.input(KEY_E):
+                _fail("free pass "+id)
+            item.input(KEY_R)
+            var unused=item.snapshot()
+            for k in [KEY_H,KEY_H,KEY_H]:
+                item.input(k)
+                if item.hint>0 and item.clue().is_empty():
+                    _fail(id+" empty hint")
+            if item.snapshot()!=unused:
+                _fail(id+" hint changes solution")
+            var keys:=Actions.route(i,slot)
+            var logbook:=Logbook.new()
+            logbook.choose(i,0)
+            for prev in slot:
+                logbook.step(i,prev)
+            for n in keys.size():
+                var before=item.snapshot()
+                logbook.remember(i,slot,before)
+                var copy=Logbook.new()
+                if not copy.restore(JSON.parse_string(JSON.stringify(logbook.entries)),{}):
+                    _fail(id+" archive")
+                item=Kit.instrument(i,slot,copy.recalled(i))
+                if item.snapshot()!=before:
+                    _fail(id+" lost measure "+str(n))
+                var chart:Dictionary=item.chart()
+                if not chart.has("kind") or not chart.has("footer") or item.rows().is_empty() or item.instruction().is_empty():
+                    _fail(id+" display")
+                var correct:bool=item.input(keys[n])
+                steps+=1
+                if correct!=(n==keys.size()-1):
+                    _fail("%s key #%d %s %s"%[id,n,item.message,item.snapshot()])
+            if not item.solved:
+                _fail(book.place+" "+id)
+            if item.input(KEY_E):
+                _fail(id+" duplicate")
+            var bad=Kit.instrument(i,slot,{"page":slot,"cursor":900,"values":unused.values.map(func(_n):return 65535),
+                    "visited":65535,"samples":[555],"round":3,"focus":5000})
+            if bad.cursor>=bad.rows().size() or bad.chart().is_empty():
+                _fail("unsafe bookmark "+id)
+    print("Field devices · 27 instruments, %d restored actions, %d failures"%[steps,faults])
+    quit(1 if faults else 0)

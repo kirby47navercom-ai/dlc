@@ -8,6 +8,8 @@ var cursor := 0
 var question := 0
 var error := -1
 var checks := 0
+var cross := false
+var responses: Array
 var message := ""
 
 
@@ -31,6 +33,8 @@ func open(source: Resource, episode: int, snapshot: Dictionary = {}) -> void:
     rng.seed=991+episode*17
     claims=_order(3,rng)
     cards=_order(5,rng)
+    responses=_order(3,rng)
+    cross=false
     var saved=snapshot.get("pins",[])
     if saved.size()==3:
         for i in 3:
@@ -42,15 +46,16 @@ func open(source: Resource, episode: int, snapshot: Dictionary = {}) -> void:
         if picks[i]<0:
             question=i
             break
+    cross=account.deep and question==3 and picks==[0,0,1] and snapshot.get("round",0)==1
     cursor=clampi(int(snapshot.get("cursor",0)),0,choices().size()-1)
 
 
 func snapshot() -> Dictionary:
-    return {"pins":[picks[0]+1,picks[1]+1,picks[2]+1],"page":question,"cursor":cursor}
+    return {"round":int(cross),"pins":[picks[0]+1,picks[1]+1,picks[2]+1],"page":question,"cursor":cursor}
 
 
 func choices() -> Array:
-    return claims if question==0 else cards
+    return responses if cross else (claims if question==0 else cards)
 
 
 func current_text(i: int) -> String:
@@ -60,6 +65,7 @@ func current_text(i: int) -> String:
 
 
 func select(n: int) -> void:
+    cross=false
     question=clampi(n,0,3)
     cursor=0
     if question<3 and picks[question]>=0:
@@ -69,16 +75,32 @@ func select(n: int) -> void:
 
 
 func move(direction: int) -> void:
-    if question<3:
+    if question<3 or cross:
         cursor=posmod(cursor+direction,choices().size())
     message=""
 
 
 func back() -> void:
-    select(maxi(0,question-1))
+    select(question if cross else maxi(0,question-1))
+
+
+func challenge() -> bool:
+    if not account.deep or cross or question!=3 or picks!=[0,0,1]:
+        return false
+    cursor=0
+    message=""
+    cross=true
+    return true
 
 
 func submit() -> bool:
+    if cross:
+        var reply:int=responses[cursor]
+        if reply==0:
+            return true
+        message=account.remarks[reply-1]
+        checks+=1
+        return false
     if question<3:
         var picked: int=choices()[cursor]
         if question==2 and picked==picks[1]:

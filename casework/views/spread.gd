@@ -204,7 +204,8 @@ func contents(ch: int, selected: int, move := false) -> void:
         extra = "    V  증언"
     if selected<6 and registry.film(page.id):
         extra += "    L  필름 다시 보기"
-    $Index/Note.text = note
+    $Index/Note.text = Paragraph.balance($Index/Note,note)
+    $Index/Question.text = Paragraph.balance($Index/Question,$Index/Question.text)
     $Index/Steps.text = Paragraph.balance($Index/Steps,status)
     var key_width: float = $Index/Hint.display(hint,19,540)
     $Index/Alternative.visible = key_width<=0
@@ -223,7 +224,7 @@ func experiment(model, tips: int) -> void:
     $Experiment/Frame/First.texture = page.art
     $Experiment/Frame/Second.texture = page.other
     $Experiment/Heading.text = Manual.names[index_kind]
-    $Experiment/Rule.text = Manual.rules[index_kind]
+    $Experiment/Rule.text = Paragraph.balance($Experiment/Rule,Manual.rules[index_kind])
     gauge.display(model,registry.data.facts)
     update_device(model,tips)
     var keys: String = Manual.keys[index_kind]
@@ -287,7 +288,7 @@ func update_device(model, tips: int, warning := "") -> void:
     $Experiment/Count.text = tally
     $Experiment/Frame/Caption.text = caption
     $Experiment/Pen.text = "조사 요령" if hint else "관찰 기록" if kind=="order" else "노라의 메모"
-    $Experiment/Memo.text = hint if hint else base
+    $Experiment/Memo.text = Paragraph.balance($Experiment/Memo,hint if hint else base)
     _tag($Experiment/Comment,warning if warning else comment,RED if warning else INK)
     gauge.queue_redraw()
 
@@ -409,7 +410,7 @@ func reward(page: Resource, recent: bool) -> void:
     if other and not recent:
         var source: Resource = registry.film(registry.review_origin if registry.review_origin else page.id)
         goal = source.comparison
-    $Review/Hint.text = goal
+    $Review/Hint.text = Paragraph.balance($Review/Hint,goal)
     $Review/Hint.visible = $Review/NextKeys.display(goal,21,553)<=0
     $Review/Next.text = "다음에 확인할 일" if registry.needs_board() else "수사 수첩"
     if other and not recent:

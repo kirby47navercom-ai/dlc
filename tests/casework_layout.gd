@@ -74,6 +74,25 @@ func play() -> void:
                 var line: Label=screen.spread.reason.get_node(lane)
                 check(line.get_visible_line_count()==line.get_line_count(),"clipped "+record.id+" "+lane)
     check(reasons==15,"all key decisions")
+    # Hangul may wrap between syllables, so index notes keep their own word breaks.
+    screen._unfold(screen.View.INDEX)
+    for ch in screen.FILES.files.size():
+        for i in 7:
+            screen.spread.contents(ch,i)
+            await frames(1)
+            for lane in ["Note","Question"]:
+                var line: Label=screen.spread.get_node("Index/"+lane)
+                check(line.get_line_count()==line.text.count("\n")+1,"word split %d/%d %s: %s" % [ch,i,lane,line.text])
+    screen._unfold(screen.View.LAB)
+    for chapter in screen.FILES.files:
+        for page in chapter.pages:
+            for i in page.instruments.size():
+                var model = screen.Lab.new()
+                model.configure(page,i)
+                screen.spread.experiment(model,0)
+                for lane in ["Memo","Rule","Question"]:
+                    var line: Label=screen.spread.get_node("Experiment/"+lane)
+                    check(line.get_line_count()==line.text.count("\n")+1,"word split %s %s: %s" % [page.id,lane,line.text])
     screen.page=screen.FILES.page("weight")
     screen._show_review(true)
     await frames(35)

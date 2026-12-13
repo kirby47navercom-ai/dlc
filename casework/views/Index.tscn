@@ -643,9 +643,9 @@ autowrap_mode = 3
 
 [node name="Hint" type="HBoxContainer" parent="."]
 offset_left = 874.0
-offset_top = 682.0
+offset_top = 702.0
 offset_right = 1425.0
-offset_bottom = 735.0
+offset_bottom = 755.0
 mouse_filter = 2
 alignment = 0
 theme_override_constants/separation = 15
@@ -672,9 +672,9 @@ light = false
 
 [node name="Alternative" type="Label" parent="."]
 offset_left = 870.0
-offset_top = 673.0
+offset_top = 693.0
 offset_right = 1415.0
-offset_bottom = 737.0
+offset_bottom = 757.0
 mouse_filter = 2
 text = "원본을 찾아 수첩에 기록한다."
 theme_override_fonts/font = ExtResource("face_body")

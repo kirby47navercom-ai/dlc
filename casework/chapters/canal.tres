@@ -60,6 +60,7 @@ disputed = "토비는 돈벌이 욕심에 화물을 훔쳤고 신문사와 무�
 tools = PackedStringArray("SYS_REVERT")
 prior = PackedStringArray("punch")
 source = "asked"
+corroboration = "a"
 rooftop = -1
 approach = ""
 exhibit = ""

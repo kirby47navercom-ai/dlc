@@ -252,6 +252,15 @@ func leap(dash := false) -> void:
     check(actor.is_on_floor() and actor.position.y < 750, "upper platform")
 
 
+func expect_missing(id: String, clue: String) -> void:
+    var guide = city.growth.dossier.registry
+    var page: Resource = guide.FILES.page(id)
+    var label: String = city.story.get_child(city.zone).clue_names[int(clue=="b")]
+    check(not guide.exists(id) and not guide.can_open(page),id+" needs physical evidence")
+    check(guide.location(page)==label and guide.target(page)==city.points.get_node(clue),id+" tracks missing clue")
+    check(not guide.route_tip(page).contains("주민"),id+" no repeated interview")
+
+
 func gather() -> void:
     await inspect("NPC")
     check(city.has("npc"), "interview")
@@ -265,7 +274,11 @@ func gather() -> void:
             await tap()
         await dialogue()
         check(city.has("asked"), "question recorded")
+    if city.zone == 5:
+        expect_missing("toby","a")
     await inspect("a", KEY_Q if city.zone in [3, 6] else KEY_NONE)
+    if city.zone == 3:
+        expect_missing("key","b")
     if city.zone == 4:
         await walk(platform_x("RoofStart") - 220)
         await leap()
@@ -482,7 +495,9 @@ func districts() -> void:
     await pilot.leap_to(city.street.get_node("Paths/Awning"))
     await pilot.walk_to(868)
     await pilot.jump("PunchLoft",true,true)
+    check(city.story.conclusion(city.record)==0,"hypothesis pending comparison")
     await collect_proof("punch")
+    check(city.story.conclusion(city.record)==1,"revise the first hypothesis before publication")
     await investigate.prove("paper")
     await investigate.seal(4)
     await landing_walk(3410)

@@ -126,6 +126,7 @@ disputed = "화분 흙 속 열쇠는 각도 표시 없는 평범한 창고 열�
 tools = PackedStringArray("GFX_04")
 prior = PackedStringArray("mold")
 source = "a"
+corroboration = "b"
 rooftop = -1
 approach = ""
 exhibit = ""

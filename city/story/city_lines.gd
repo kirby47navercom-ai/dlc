@@ -29,4 +29,4 @@ func conclusion(record: Node) -> int:
         return 3
     if record.has("5:asked"):
         return 2
-    return 1 if record.has("4:won") else 0
+    return 1 if record.has("4:won") or record.growth.research.proved("punch") else 0

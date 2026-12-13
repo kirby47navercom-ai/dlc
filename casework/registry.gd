@@ -83,7 +83,18 @@ func exists(id: String) -> bool:
         if id=="ink" and zone<0 and game.book.stage<game.Stage.DETAIL:
             return false
         return zone>=0 or game.book.found(SOURCE[proof.source])
-    return zone>=0 and game.record.has("%d:%s" % [c,proof.source])
+    return zone>=0 and _missing_source(proof,c).is_empty()
+
+
+## 수첩의 개방 조건과 안내 문구, 현장 화살표가 같은 물증을 가리켜야 한다.
+func _missing_source(page: Resource, ch: int) -> String:
+    if ch<=0 or zone<0:
+        return page.source
+    if page.source and not game.record.has("%d:%s" % [ch,page.source]):
+        return page.source
+    if page.corroboration and not game.record.has("%d:%s" % [ch,page.corroboration]):
+        return page.corroboration
+    return ""
 
 
 func prerequisite(page: Resource) -> Resource:
@@ -163,10 +174,11 @@ func location(page: Resource) -> String:
         return ENTRIES.get(page.source,"하역 골목")
     if zone>=0:
         var episode: Node = game.story.get_child(ch)
-        if page.source=="asked":
+        var source := _missing_source(page,ch)
+        if source=="asked":
             return episode.speaker+"의 증언"
-        if page.source in ["a","b"]:
-            return episode.clue_names[int(page.source=="b")]
+        if source in ["a","b"]:
+            return episode.clue_names[int(source=="b")]
     return FILES.files[ch].region
 
 
@@ -212,7 +224,7 @@ func route_tip(page: Resource) -> String:
         return "S   몸을 낮추고 배수구에서 발자국 조사"
     if page.source=="READ":
         return "Tab   단서 가방    E   송장 판독"
-    if page.source=="asked":
+    if _missing_source(page,FILES.district(page.id))=="asked":
         return "E   주민에게 한 번 더 묻기"
     return "E   조사"
 
@@ -228,10 +240,11 @@ func target(page: Resource) -> Node2D:
         if page.source in PLACES:
             return game.world.get_node("Spots/"+PLACES[page.source])
     elif FILES.district(page.id)==zone:
-        if page.source=="asked":
+        var source := _missing_source(page,zone)
+        if source=="asked":
             return game.points.get_node("NPC")
-        if page.source in ["a","b"]:
-            return game.points.get_node(page.source)
+        if source in ["a","b"]:
+            return game.points.get_node(source)
     return null
 
 

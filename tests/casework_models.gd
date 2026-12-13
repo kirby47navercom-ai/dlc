@@ -305,8 +305,12 @@ func _initialize() -> void:
     var story: Node = load("res://city/story/Story.tscn").instantiate()
     for c in FILES.files.size():
         for page in FILES.files[c].pages:
+            if page.corroboration:
+                prefix = page.id
+                check(c>0 and page.rooftop<0 and page.source in ["a","b","asked"],"primary field evidence")
+                check(page.corroboration in ["a","b"] and page.corroboration!=page.source,"additional field evidence")
             for i in 2:
-                if page.source==["b","a"][i]:
+                if page.source==["b","a"][i] and page.corroboration!=["a","b"][i]:
                     prefix = page.id
                     check(not page.question.contains(story.get_child(c).clue_names[i]),"clue source swapped")
     story.free()

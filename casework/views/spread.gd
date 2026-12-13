@@ -113,7 +113,7 @@ func _thumbnail(item: Control, page: Resource, which: bool) -> void:
         var notes:=Enclosure.attachments(registry.state,page.id)
         if not notes.is_empty():
             caption="친전 첨부" if "주홍 친전" in notes else "제보 첨부"
-    elif registry.data.work.has(page.id):
+    elif enabled and registry.data.work.has(page.id):
         caption = "진행 중"
     _tag(item.get_node("State"),caption,GREEN if done else RED if which or enabled else BROWN)
     item.get_node("Wash").modulate = Color("f3bf67b5") if which else Color("fff4d943")
@@ -175,7 +175,7 @@ func contents(ch: int, selected: int, move := false) -> void:
             var prior: Resource = registry.prerequisite(page)
             var part: String = registry.unmet(page)
             var available: bool = registry.can_open(page)
-            $Index/Subhead.text = "이어서 검증" if registry.data.work.has(page.id) else "검증 준비" if available else "앞선 물증" if prior else "도구 복원" if part else "물증의 행방"
+            $Index/Subhead.text = "이어서 검증" if available and registry.data.work.has(page.id) else "검증 준비" if available else "앞선 물증" if prior else "도구 복원" if part else "물증의 행방"
             if prior:
                 verb = "앞선 물증"
             elif part:

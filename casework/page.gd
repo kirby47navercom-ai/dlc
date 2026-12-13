@@ -22,6 +22,8 @@ extends Resource
 @export var prior: PackedStringArray
 ## 현장 플래그(원본 소지), 고지대 자료라면 해당 거리 번호.
 @export var source: String
+## 두 자료를 함께 대조하는 쪽은 아직 찾지 못한 현장 단서도 추적한다.
+@export var corroboration: String
 @export_range(-1,6) var rooftop := -1
 @export var approach: String
 @export var exhibit: String

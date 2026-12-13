@@ -21,9 +21,10 @@ class Street:
     enum Mode { FIELD, TALK }
     var mode := Mode.TALK
     var shaded := false
+    var won := false
 
     func has(feature: String) -> bool:
-        return feature == "GFX_03" and shaded
+        return (feature == "GFX_03" and shaded) or (feature == "won" and won)
 
 
 func _initialize() -> void:
@@ -240,6 +241,15 @@ func run() -> void:
             check_step(world, person)
     check(by_actor.size() == 4, "missing walker")
     check_motion(world, group, hero)
+    # 행인의 의심은 그 구역 사건을 풀기 전까지만 한다. 풀린 뒤에는 같은 의심을 띄우지 않는다.
+    var street := Street.new()
+    world._game = street
+    world._state = preload("res://growth/state.gd").new()
+    world._zone = 2
+    world._index = 2
+    check(world._passerby_line() == world._state.chatter[2], "passerby before the case")
+    street.won = true
+    check(world._passerby_line().is_empty(), "passerby repeats a solved doubt")
     if not sheet.is_empty() and DisplayServer.get_name() != "headless":
         await process_frame
         await RenderingServer.frame_post_draw

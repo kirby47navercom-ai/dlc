@@ -428,6 +428,13 @@ func _wake(delta: float) -> void:
     echo.show()
 
 
+# 행인은 구역 사건이 풀리기 전의 의심만 말한다. 사건이 끝난 거리에서는 말풍선을 띄우지 않는다.
+func _passerby_line() -> String:
+    if _zone >= 0 and _game.has("won"):
+        return ""
+    return _state.chatter[_index]
+
+
 func _town(delta: float) -> void:
     var speaker: Node2D
     var best := 202.0
@@ -470,7 +477,10 @@ func _town(delta: float) -> void:
         $Voices.hide()
         return
     var memo: bool = speaker == $Lectern
-    var line: String = _state.comments[_index] if memo else _state.chatter[_index]
+    var line: String = _state.comments[_index] if memo else _passerby_line()
+    if line.is_empty():
+        $Voices.hide()
+        return
     var bubble: PanelContainer = $Voices/Bubble
     var label: Label = $Voices/Bubble/Line
     if _last_line != line:

@@ -80,6 +80,10 @@ func track() -> void:
                 check(high.has_node(path),"marker "+path)
             var final=high.get_node(paper.waypoints[-1])
             check(final.position==paper.position,"right landing "+paper.id)
+            # 안내문이 "도트 발판으로만"이라 하면 기록이 놓인 발판도 도트 발판이어야 한다.
+            for kind in [["도트",1],["선화",2]]:
+                if paper.description.contains(kind[0]+" 발판으로만"):
+                    check(final.layer==kind[1],"landing layer "+paper.id)
         street.free()
 
 

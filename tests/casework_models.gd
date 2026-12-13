@@ -210,6 +210,17 @@ func _initialize() -> void:
                     prefix = page.id
                     check(not page.question.contains(story.get_child(c).clue_names[i]),"clue source swapped")
     story.free()
+    # 저울 칸의 값은 기록이 그 물건에 붙인 무게와 같아야 한다. "8kg 원본 태엽심"을 0으로 달면 안 된다.
+    var weight := RegEx.create_from_string("(\\d+)kg (\\S+ ?\\S*)")
+    for file in FILES.files:
+        for page in file.pages:
+            if not page.instruments.has("balance"):
+                continue
+            prefix = page.id
+            for found in weight.search_all(page.observation+" "+page.finding):
+                for i in 4:
+                    if found.get_string(2).begins_with(page.captions[i]):
+                        check(page.readings[i]==found.get_string(1).to_int(),"balance weight "+page.captions[i])
     check(kinds.size()==9 and count==83 and seen.size()==42,"activity count")
     check(restorations.size()==42,"unique rules")
     check(tools.size()==32 and not tools.has("SYS_OWL"),"all tools except final repair")

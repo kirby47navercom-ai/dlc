@@ -172,6 +172,10 @@ func _initialize() -> void:
         for page in file.pages:
             prefix = page.id
             check(page.captions.size()==4 and page.readings.size()==4 and page.instruments.size()>0,"instrument content")
+            # 시간순 재구성과 같은 쪽의 시계는 그 순서대로 '나중'을 가리켜야 한다.
+            if "order" in page.instruments and "clock" in page.instruments:
+                for i in range(1,4):
+                    check(page.readings[i]>=page.readings[i-1],"clock contradicts order")
             check(not page.question.is_empty() and not page.opening.is_empty() and not page.result.is_empty(),"story")
             check(page.art!=null and page.other!=null and page.reel!=null,"art")
             check(not seen.has(page.id) and FILES.page(page.id)==page,"unique")

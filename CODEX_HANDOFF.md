@@ -14,6 +14,10 @@ Godot 4.7.2, 기본 뷰포트 1600×900, GL Compatibility. [첫 사건](scenes/m
 
 ## 수사와 복원의 연결
 
+- [수첩의 현장 조건](casework/page.gd)에서 `source`는 첫 자료, `corroboration`은 함께 필요한 두 번째 자료다. 유리 온실의 벽과 열쇠, 수로의 증언과 가방은 순서와 무관하게 둘 다 필요하다. [수첩 안내](casework/registry.gd)가 아직 없는 쪽으로 바뀐다. 예전 저장의 입증 기록은 유지하며, 진행 중인 실험은 빠진 자료를 찾고 같은 단계부터 이어 간다.
+- [우체국 첫 가설](city/story/city_lines.gd)은 `punch` 입증 때 고친다. 창턱에는 시험 삼아 구멍을 낸 종이만 있고 펀치는 토비가 갖고 있다. 토비가 의뢰인이라는 사실은 `5:asked` 때 드러난다. 누구를 감쌌는지는 가방 주소와 말을 대조한 뒤에 밝힌다. 선택 수집 일지를 읽지 않아도 수로 격실의 서명으로 하인리히를 알 수 있다.
+- [도보](tests/campaign_continuity.gd)와 [전차](tests/campaign_tram.gd)는 온실과 수로에서 반대 순서로 조사한다. [반송 의뢰](tests/return_mail.gd)에서는 추리 정정과 증언 다시 듣기, [이어하기](tests/campaign_resume.gd)에서는 펀치 대조 직후의 저장과 마지막 수리를 확인한다.
+
 - 수첩은 42건, 83단계다. [사건별 자료](casework/chapters)에서 `instruments`가 진행 순서다. 4~7화의 30단계는 [시료](casework/observations/sample.gd)의 `kind`가 같은 도구에 연결된다. `source`는 앞서 입증한 기록이고, `frames`는 필름의 여섯 순간이다. 입증 후 수첩에 쓸 `brief`가 비어 있으면 `finding`을 그대로 쓴다.
 - [실험 화면](casework/views/Experiment.tscn)의 `Gauge`에서 `specimen`, `page_index`, `step_index`로 장치 미리 보기를 바꾼다. 두 번호는 0부터 시작한다. `Gauge/Tray`에서 조명색, 영사 속도와 저울의 중심 등 배치를 편집한다. [시료 판정과 저장](casework/observations/inspection.gd)은 [그림과 입력 위치](casework/observations/tray.gd)와 분리돼 있다. 기존 저장의 `work`에 `sample`이 없으면 진행 중이던 한 단계만 기존 방식으로 작동한다.
 - [가설 보드](casework/models/board.gd)는 오른쪽 첫 줄에서 탐색을 시작한다. 다른 실을 옮기는 경우 두 번 확인한다. [의회 탑](city/machines/Reverse.tscn)은 금빛 구간 전후로 오토의 날개와 테두리 신호에 맞춰 X를 받는다. [실험 입력](tests/observations.gd), [실 연결](tests/revision.gd), [역전](tests/assembly.gd)에서 각 동작을 검사한다.

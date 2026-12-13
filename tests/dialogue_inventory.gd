@@ -8,7 +8,7 @@ const LETTERS = preload("res://growth/redaction/archive.tres")
 const PRESS = preload("res://growth/press/editions.tres")
 const NAMES := ["탐정","부엉이","토비","마르코","그레타","클라라","레오","베르너"]
 const MACHINE := ["question","clue","correction","result"]
-const REPLIES := ["ask_question","station_question","repeat_question","recall_ask","recall_first"]
+const REPLIES := ["ask_question","station_question","repeat_question"]
 var records: Array[Dictionary] = []
 var ids := {}
 var actors := {}
@@ -76,6 +76,8 @@ func _scene(scene: PackedScene, group: String) -> void:
             elif group == "City":
                 if prop in REPLIES:
                     _read(key,value,"탐정 질문")
+                elif prop in ["recall_ask","recall_first"]:
+                    _read(key,value,"조작 안내")
                 elif prop == "complete_lines":
                     _read(key,value)
             elif group == "First" and prop == "hints":

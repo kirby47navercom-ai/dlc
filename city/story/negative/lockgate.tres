@@ -1,0 +1,18 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://city/story/negative/caption.gd" id="cap"]
+
+[resource]
+script = ExtResource("cap")
+picture = "res://city/story/negative/lockgate.tscn"
+place = "지하 수로, 반송 송장"
+question = "기록은 돌려줬어. 오토 주인 칸엔 뭘 적어야 할까?"
+names = PackedStringArray("설계자 음성", "8kg 태엽심", "배달처 칸", "빈 주인 칸")
+observations = PackedStringArray("문턱까지만 적고 다음은 비워 두었다.", "지워진 기록의 주인은 시민 모두다.", "주인 없는 우편을 맡아 찾는 곳이다.", "아무 이름도 적히지 않은 채 비어 있다.")
+verbs = PackedStringArray("증언 꺼내기", "그림자 걷기")
+hints = PackedStringArray("증언으로 각 흔적이 누구의 몫인지 먼저 확인한다.", "배경으로 그림자를 걷고 비어 있는 주인 칸을 고른다.")
+wrong = PackedStringArray("하인리히 씨도 문턱까지만 맡겼어. 오토 주인으로 적어 둘 순 없지.", "태엽심 속 기록은 시민 모두의 몫이야. 오토의 주인 칸과는 달라.", "내 이름은 배달처 칸에 있잖아. 주인 칸까지 내가 채우면 반칙이지.")
+solved = "그래, 아무 이름도 안 적는 게 맞네. 네 자리는 네가 정해야지."
+latent = "흔적 옆 기록 칸이 아직 빈 줄로 남아 있다."
+obscured = "주인 칸에 짙은 그림자가 아직 남아 있다."
+separated = "세 기록은 열렸으나 주인 칸 그림자가 남았다."

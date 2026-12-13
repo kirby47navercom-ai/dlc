@@ -1,0 +1,79 @@
+extends Control
+## 움직이는 원화와 조사 지점은 같은 좌표계를 쓴다. 다른 컷은 동시에 적재하지 않는다.
+@export var reels: Array[Texture2D]
+@export_range(6, 24, 1) var fps := 12
+@export_range(0.1, 2.0, 0.01) var aperture := 0.48
+@export_range(0.1, 5.0, 0.05) var pause := 1.85
+@export_range(6, 100, 1) var pointer_size := 67
+@onready var film := $Picture
+var _t := 0.0
+var _frame := -1
+var _screen := 1.0
+var _flash := 0.0
+var _still := false
+var _aim := 0
+var _tick := 0.0
+
+
+func _ready() -> void:
+    film.material = film.material.duplicate()
+    film.material.set_shader_parameter("develop", 0.0)
+    _screen = film.material.get_shader_parameter("screen")
+    _frame_at(0)
+
+
+func _frame_at(i: int) -> void:
+    if _frame == i:
+        return
+    _frame = i
+    film.texture = reels[i / 9]
+    film.frame = i % 9
+
+
+func _process(delta: float) -> void:
+    _t += delta
+    if _t < aperture + delta:
+        film.material.set_shader_parameter("develop", smoothstep(0.0, aperture, _t))
+    if _flash > 0.0:
+        _flash = maxf(_flash-delta*1.7, 0.0)
+        film.material.set_shader_parameter("flare", 1.0-_flash)
+    var sweep: float = film.material.get_shader_parameter("screen")
+    if not is_equal_approx(sweep, _screen):
+        film.material.set_shader_parameter("screen", move_toward(sweep, _screen, 1.35*delta))
+    if _still:
+        _tick = move_toward(_tick, _aim, delta*fps*1.45)
+        _frame_at(roundi(_tick))
+    else:
+        _tick = fmod(_tick + delta * fps, 27.0 + pause*fps)
+        _frame_at(mini(26, int(_tick)))
+
+
+func at(i: int) -> Vector2:
+    return $Pins.get_child(i).position
+
+
+func nearest(p: Vector2) -> int:
+    for i in $Pins.get_child_count():
+        var pin := $Pins.get_child(i) as Node2D
+        if (p-pin.position).length() <= pointer_size*pin.scale.x:
+            return i
+    if has_node("Docket") and $Docket.get_rect().has_point(p):
+        for i in 4:
+            if absf(p.y-at(i).y) < 41.0: return i
+    if has_node("Strap") and (p.distance_to($Strap.position) < 99 or p.distance_to($Letter.position) < 100):
+        return 2
+    return -1
+
+
+func refresh(reading, effect: bool) -> void:
+    var p := at(reading.point)
+    film.material.set_shader_parameter("chosen", (p - film.position) / size)
+    if effect:
+        _flash = 1.0
+    _screen = reading.raised / float(reading.COATS) if reading.sheet == 1 else 1.0
+    if reading.sheet == 0:
+        _still = reading.side == 0 and not reading.found
+        _aim = [0,8,20][reading.time]
+    if has_node("Docket"):
+        $Docket.apply(reading)
+    $Trace.observe(reading, effect)

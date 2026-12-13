@@ -190,6 +190,7 @@ func _buy(id: String) -> void:
         game.book.sync()
     elif id == "SYS_OWL":
         if game.record.repair():
+            game.record.mark(preload("res://city/story/negative/exposure.gd").INSTALLED)
             state.runs.epilogue_pending = true
     _update()
     var feedback := ""

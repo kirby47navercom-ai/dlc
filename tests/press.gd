@@ -66,6 +66,7 @@ func origin() -> void:
     city.growth._buy("SYS_OWL")
     check(city.state.runs.get("album",0) == Growth.Album.WAITING, "Pending while owl is being repaired")
     await tap(KEY_ESCAPE)
+    await preload("res://tests/last_proof_input.gd").run(self,city)
     check(city.mode == city.Mode.TALK and city.hud._spoken == city.story.repair.get_slice("\n",0).get_slice("|",1), "Repair first")
     await conversation()
     check(city.mode == city.Mode.CREDITS, "Credits before album")

@@ -1,0 +1,195 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://city/story/negative/plate.gd" id="motion"]
+[ext_resource type="Script" path="res://city/story/negative/trace.gd" id="line"]
+[ext_resource type="Shader" path="res://city/story/negative/aperture.gdshader" id="pass"]
+[ext_resource type="Texture2D" path="res://art/story/lockgate0.webp" id="A"]
+[ext_resource type="Texture2D" path="res://art/story/lockgate1.webp" id="B"]
+[ext_resource type="Texture2D" path="res://art/story/lockgate2.webp" id="C"]
+[ext_resource type="Texture2D" path="res://city/story/negative/docket.svg" id="receipt"]
+[ext_resource type="Script" path="res://city/story/negative/docket.gd" id="writing"]
+[ext_resource type="Font" path="res://interface/press/title.tres" id="heading"]
+[ext_resource type="Font" path="res://interface/press/memo.tres" id="memo"]
+[ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
+
+[sub_resource type="ShaderMaterial" id="scope"]
+shader = ExtResource("pass")
+shader_parameter/shot = 2
+shader_parameter/screen = 1.0
+
+[node name="Plate" type="Control"]
+offset_left = 0
+offset_top = 0
+offset_right = 1600
+offset_bottom = 900
+mouse_filter = 2
+script = ExtResource("motion")
+reels = Array[Texture2D]([ExtResource("A"), ExtResource("B"), ExtResource("C")])
+
+[node name="Picture" type="Sprite2D" parent="."]
+material = SubResource("scope")
+position = Vector2(0,-48)
+centered = false
+texture = ExtResource("A")
+texture_filter = 2
+scale = Vector2(1.25,1.25)
+hframes = 3
+vframes = 3
+
+[node name="Docket" type="Control" parent="."]
+offset_left = 622
+offset_top = 136
+offset_right = 1100
+offset_bottom = 666
+mouse_filter = 2
+script = ExtResource("writing")
+
+[node name="Paper" type="TextureRect" parent="Docket"]
+offset_left = 0
+offset_top = 0
+offset_right = 478
+offset_bottom = 530
+mouse_filter = 2
+texture = ExtResource("receipt")
+expand_mode = 1
+
+[node name="Title" type="Label" parent="Docket"]
+offset_left = 33
+offset_top = 50
+offset_right = 443
+offset_bottom = 112
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("heading")
+theme_override_font_sizes/font_size = 33
+theme_override_colors/font_color = Color(0.055,0.246,0.30,1)
+text = "반송 송장"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Column0" type="Label" parent="Docket"]
+offset_left = 29
+offset_top = 128
+offset_right = 201
+offset_bottom = 192
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("heading")
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.23,0.25,0.25,1)
+text = "설계자"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Column1" type="Label" parent="Docket"]
+offset_left = 29
+offset_top = 212
+offset_right = 201
+offset_bottom = 276
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("heading")
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.23,0.25,0.25,1)
+text = "8kg 기록"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Column2" type="Label" parent="Docket"]
+offset_left = 29
+offset_top = 296
+offset_right = 201
+offset_bottom = 360
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("heading")
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.23,0.25,0.25,1)
+text = "배달처"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Column3" type="Label" parent="Docket"]
+offset_left = 29
+offset_top = 380
+offset_right = 201
+offset_bottom = 444
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("heading")
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.23,0.25,0.25,1)
+text = "주인"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Names" type="Control" parent="Docket"]
+offset_left = 0
+offset_top = 0
+offset_right = 478
+offset_bottom = 530
+mouse_filter = 2
+
+[node name="Name0" type="Label" parent="Docket/Names"]
+offset_left = 209
+offset_top = 129
+offset_right = 374
+offset_bottom = 194
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("memo")
+theme_override_font_sizes/font_size = 37
+theme_override_colors/font_color = Color(0.055,0.246,0.30,1)
+text = "하인리히"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Name1" type="Label" parent="Docket/Names"]
+offset_left = 209
+offset_top = 213
+offset_right = 374
+offset_bottom = 278
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("memo")
+theme_override_font_sizes/font_size = 37
+theme_override_colors/font_color = Color(0.055,0.246,0.30,1)
+text = "시민"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Name2" type="Label" parent="Docket/Names"]
+offset_left = 209
+offset_top = 297
+offset_right = 374
+offset_bottom = 362
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("memo")
+theme_override_font_sizes/font_size = 37
+theme_override_colors/font_color = Color(0.055,0.246,0.30,1)
+text = "노라 린덴"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Shadow" type="ColorRect" parent="Docket"]
+offset_left = 208
+offset_top = 376
+offset_right = 381
+offset_bottom = 445
+mouse_filter = 2
+color = Color(0.12,0.17,0.19,0.84)
+
+[node name="Pins" type="Node2D" parent="."]
+
+[node name="Sound" type="Marker2D" parent="Pins"]
+position = Vector2(1042,296)
+scale = Vector2(1,1)
+
+[node name="Core" type="Marker2D" parent="Pins"]
+position = Vector2(1042,380)
+scale = Vector2(1,1)
+
+[node name="Address" type="Marker2D" parent="Pins"]
+position = Vector2(1042,464)
+scale = Vector2(1,1)
+
+[node name="Owner" type="Marker2D" parent="Pins"]
+position = Vector2(1042,548)
+scale = Vector2(1,1)
+
+[node name="Trace" type="Node2D" parent="."]
+script = ExtResource("line")
+radius = 23

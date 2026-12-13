@@ -4,6 +4,9 @@ extends AudioStreamPlayer
 @export_range(.05,.6,.01) var beat:=.22
 const RATE:=22050
 const CUES:={
+    "escapement":[[.04,722.,.053,.71],[.24,930.,.047,.73],[.44,722.,.053,.71],[.64,930.,.047,.73],[.84,722.,.053,.71]],
+    "stop":[[.0,205.,.12,.72]],
+    "claws":[[.24,1407.,.066,.76],[.32,1157.,.059,.67],[.52,807.,.095,.52]],
     "steps":[[0.0,173.,.22,.84],[.18,296.,.16,.75],[.37,173.,.22,.76],[.37,296.,.16,.6]],
     "spool":[[0.,339.,.08,.6],[.084,474.,.06,.4],[.24,212.,.2,.7],[.34,212.,.17,.66],[.58,975.,.66,.48]],
     "roll":[[0.,187.,.16,.7],[.11,187.,.2,.68],[.39,184.,.25,.68]],
@@ -58,7 +61,7 @@ func synthesize(id:String) -> AudioStreamWAV:
             var bell:=sin(phi)+.31*sin(2.514*phi+.3)+.14*sin(4.1*phi)
             z=lerpf(z,rng.randf_range(-1.0,1.0),.63)
             var noise:=exp(-35.0*t)*z*1.3
-            if id in ["pressure","water","wake","steps","press"]:
+            if id in ["pressure","water","wake","steps","press","claws","stop","escapement"]:
                 noise+=z*.8
                 bell*=.64
             raw[first+i]+=env*(impact*noise+bell*.32)*power

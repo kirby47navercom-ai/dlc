@@ -121,6 +121,12 @@ func _initialize() -> void:
         _resource(prefix,scene)
         for field in ["recalls","controls","assistance","caption"]:
             _read(prefix+"."+field,scene.get(field),"거리 수사")
+    _scene(preload("res://city/story/negative/LastProof.tscn"), "Backup")
+    for scene in ["doorstep", "wharf", "lockgate"]:
+        var layer: Resource = load("res://city/story/negative/" + scene + ".tres")
+        for field in ["question", "wrong", "solved", "names", "observations", "hints", "verbs", "latent", "obscured", "separated"]:
+            _read("Backup." + scene + "." + field, layer.get(field),
+                    "탐정" if field in ["question", "wrong", "solved"] else "복원 안내")
     for i in LETTERS.files.size():
         _resource("Letter" + str(i+1),LETTERS.files[i])
     _resource("Print",PRESS)

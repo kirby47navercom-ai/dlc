@@ -180,6 +180,7 @@ func friends() -> void:
     await frames(52)
     check(city.state.has("SYS_OWL") and city.record.level == 7,"restore Otto at the desk")
     await tap(KEY_ESCAPE)
+    await preload("res://tests/last_proof_input.gd").run(self,city)
     var h = city.hud
     check(city.mode == city.Mode.TALK and h._scene == &"repair","repair conversation begins")
     for n in 6:

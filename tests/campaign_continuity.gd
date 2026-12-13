@@ -559,6 +559,7 @@ func districts() -> void:
     await purchase("SYS_OWL")
     check(city.state.runs.get("epilogue_pending",false),"ending saved during final purchase")
     await resume_city()
+    await preload("res://tests/last_proof_input.gd").run(self,city)
     await dialogue()
     check(city.mode==city.Mode.CREDITS,"credits")
     await tap()

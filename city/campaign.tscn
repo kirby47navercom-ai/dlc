@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://city/story/negative/LastProof.tscn" id="last_proof"]
+
 [ext_resource type="PackedScene" path="res://reconstruction/survey/Survey.tscn" id="lens"]
 [ext_resource type="PackedScene" path="res://reconstruction/Reconstruction.tscn" id="reconstruct"]
 
@@ -374,6 +376,9 @@ point_size = 21
 [node name="Survey" parent="." instance=ExtResource("lens")]
 
 [node name="Growth" parent="." instance=ExtResource("Growth")]
+
+[node name="LastProof" parent="." instance=ExtResource("last_proof")]
+visible = false
 
 [node name="Step" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("step")

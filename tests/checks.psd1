@@ -66,15 +66,16 @@
         'tests/insight'
         'tests/mechanisms'
         'tests/return_mail'
+        'tests/last_proof'
         'tests/command_keys'
         'tests/scene_soak'
     )
     realTime = @('tests/window_close','audio/city/test_soundscape','city/book/test_book','city/machines/test_record')
-    motion = @('tests/survey','tests/assembly','tests/traversal','tests/upper_routes','tests/mirrored_motion','tests/transitions','tests/turning','tests/footwork','tests/motion_feel','tests/insight','tests/mechanisms')
+    motion = @('tests/last_proof','tests/survey','tests/assembly','tests/traversal','tests/upper_routes','tests/mirrored_motion','tests/transitions','tests/turning','tests/footwork','tests/motion_feel','tests/insight','tests/mechanisms')
     captures = @{
         'reopen_*'=8; 'margin_*'=7; 'assembly_*'=8; 'lab_*'=22; 'memory_*'=8; 'map_*'=5;
         'scale_*'=6; 'trace_*'=14; 'aside_*'=6; 'quiet_*'=2;
-        'cross_*'=55; 'survey_*'=9; 'apparatus_*'=42; 'interior_*'=54; 'cast_cels'=1;
+        'cross_*'=55; 'survey_*'=9; 'apparatus_*'=42; 'interior_*'=54; 'cast_cels'=1; 'develop_*'=17;
         'route_*'=12; 'fx_*'=18; '*_study'=14; 'leaf_*'=38; 'insight_*'=12; 'post_*'=16; 'keys_*'=12; 'gear_*'=18; 'street_*'=16; 'jump_HookLanding'=1; 'jump_Roof0'=1}
     rendered = @{
         'tests/portraits' = 'PASS dialogue and interview portraits, 6 guests x 3 poses'
@@ -100,6 +101,7 @@
         'tests/page_turn' = '38 rendered frames, 0 failures'
         'tests/insight' = '12 rendered frames, 0 failures'
         'tests/mechanisms' = '18 rendered frames, 0 failures'
+        'tests/last_proof' = 'Last proof · 3 scenes, 5 senses, 17 prints, 0 failures'
         'tests/return_mail' = '16 rendered frames, 0 failures'
         'tests/command_keys' = '12 rendered frames, 0 failures'
     }

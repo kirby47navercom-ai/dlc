@@ -37,7 +37,7 @@ func _ready() -> void:
     else:
         travel(record.zone)
         if record.level == 7 and state.runs.get("epilogue_pending",false):
-            _say(story.repair, _roll, duet.get_node("Repair"))
+            _restore_lens()
     hud.save_status(record)
 
 
@@ -126,6 +126,9 @@ func travel(index: int, via_lift := false, on_foot := false, freight := false) -
 
 func _input(event: InputEvent) -> void:
     if mode == Mode.BUSY or event.is_echo():
+        return
+    if mode == Mode.NEGATIVE:
+        $LastProof.handle(event)
         return
     if survey.handle(event):
         return
@@ -584,7 +587,7 @@ func save_now() -> void:
 
 func close_growth(previous: int) -> void:
     if previous < 7 and record.level == 7:
-        _say(story.repair, _roll, duet.get_node("Repair"))
+        _restore_lens()
     else:
         _field(goal())
 
@@ -639,6 +642,26 @@ func _dawn() -> void:
 func _leave_square() -> void:
     record.mark("square")
     travel(0)
+
+
+func _restore_lens() -> void:
+    # An old save made during the final conversation resumes at the same conversation.
+    if not record.has(preload("res://city/story/negative/exposure.gd").INSTALLED) or record.has("lens:read2"):
+        _reunion()
+    elif record.has("lens:begin"):
+        _project()
+    else:
+        _say($LastProof.introduction, _project)
+
+
+func _project() -> void:
+    if record.mark("lens:begin"):
+        record.save_game()
+    $LastProof.open(self, _reunion)
+
+
+func _reunion() -> void:
+    _say(story.repair, _roll, duet.get_node("Repair"))
 
 
 func _roll() -> void:

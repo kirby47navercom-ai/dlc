@@ -1,6 +1,6 @@
 extends Node2D
 ## 구역은 각기 독립된 편집용 씬이다. 이동할 때 배우와 수첩만 유지한다.
-enum Mode {FIELD, TALK, ASK, REPAIR, MACHINE, BOOK, CREDITS, BUSY, WORKSHOP, PROOF, INQUIRY}
+enum Mode {FIELD, TALK, ASK, REPAIR, MACHINE, BOOK, CREDITS, BUSY, WORKSHOP, PROOF, INQUIRY, NEGATIVE}
 @export var districts: Array[PackedScene]
 @export var wire_reach := 410.0
 @export_range(.5,10,.1,"suffix:s") var replay_seconds := 3.0

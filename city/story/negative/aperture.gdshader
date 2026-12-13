@@ -1,0 +1,54 @@
+shader_type canvas_item;
+render_mode unshaded;
+uniform int shot : hint_range(0,2) = 0;
+uniform float develop : hint_range(0.0,1.0) = 1.0;
+uniform float screen : hint_range(0.0,1.0) = 1.0;
+uniform float flare : hint_range(0.0,1.0) = 0.0;
+uniform vec2 chosen = vec2(0.5,0.5);
+uniform vec4 street = vec4(0.08,0.342,0.08,0.71);
+
+float speck(vec2 p) {
+    return fract(51.967*fract(dot(p,vec2(.06711,.005837))));
+}
+float rain(vec2 p) {
+    vec2 a = vec2(p.x+.045*p.y, p.y + TIME*-.56)*vec2(141.,4.);
+    float seed = speck(floor(a));
+    vec2 at = fract(a)-.5;
+    return smoothstep(.79,.99,seed) * (1.-smoothstep(.0,.12,abs(at.x))) * (1.-smoothstep(.0,.072,abs(at.y)));
+}
+
+void fragment() {
+    vec2 pos = UV*3.;
+    vec2 q = fract(pos);
+    vec2 cell = floor(pos);
+    float tooth = speck(floor(q*vec2(1600.,900.)));
+    float grade = 1.;
+    if (shot == 1) {
+        float sweep = q.x - q.y*.14 - .044*speck(floor(q*vec2(49.,40.)));
+        grade = 1.-smoothstep(-.30 + screen*1.44,-.19 + screen*1.44,sweep);
+    }
+    float pitch = 1.+9.*(1.-grade);
+    vec2 film = vec2(1280.,720.);
+    vec2 uv = grade>.992 ? q : ((floor(q*film/pitch)+.5)*pitch/film);
+    uv = clamp(uv,.5/film,1.-.5/film);
+    vec3 c = texture(TEXTURE, (cell+uv)/3.).rgb;
+    float grey = dot(c,vec3(.29,.58,.13));
+    c = mix(vec3(.13,.20,.26)*.64+vec3(.63,.67,.73)*grey,c,grade);
+    if (shot == 0 && q.x > street.x && q.x < street.y && q.y > street.z && q.y < street.w) {
+        c += vec3(.46,.67,.86)*rain(q)*.50;
+    }
+    vec2 d = (q-.5)*vec2(1.32,1.);
+    c *= 1.-.28*smoothstep(.37,.84,length(d));
+    // The top edge is part of the projector hood, with the title printed on it.
+    float hood = .86*(1.-smoothstep(.018,.175,q.y));
+    c = mix(c,vec3(.032,.075,.102),hood);
+    c += (tooth-.5)*.022;
+    float radius=length((q-chosen)*vec2(1.78,1.));
+    float sweep = abs(radius-.58*flare);
+    c += vec3(.56,.32,.105)*(1.-smoothstep(.0,.032,sweep))*sin(flare*PI);
+    c += vec3(.12,.09,.05)*(1.-smoothstep(0.,.42,radius))*sin(flare*PI);
+    // The image travels through the gate without sliding the drawing.
+    float edge = length((q-.5)*vec2(1.3,1.));
+    float reveal = 1.-smoothstep(-.16+develop*1.05,develop*1.05,edge);
+    COLOR = vec4(mix(vec3(.035,.095,.118),c,reveal),1.);
+}

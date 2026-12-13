@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://city/story/negative/plate.gd" id="motion"]
+[ext_resource type="Script" path="res://city/story/negative/trace.gd" id="line"]
+[ext_resource type="Shader" path="res://city/story/negative/aperture.gdshader" id="pass"]
+[ext_resource type="Texture2D" path="res://art/story/wharf0.webp" id="A"]
+[ext_resource type="Texture2D" path="res://art/story/wharf1.webp" id="B"]
+[ext_resource type="Texture2D" path="res://art/story/wharf2.webp" id="C"]
+
+[sub_resource type="ShaderMaterial" id="scope"]
+shader = ExtResource("pass")
+shader_parameter/shot = 1
+shader_parameter/screen = 0.0
+
+[node name="Plate" type="Control"]
+offset_left = 0
+offset_top = 0
+offset_right = 1600
+offset_bottom = 900
+mouse_filter = 2
+script = ExtResource("motion")
+reels = Array[Texture2D]([ExtResource("A"), ExtResource("B"), ExtResource("C")])
+
+[node name="Picture" type="Sprite2D" parent="."]
+material = SubResource("scope")
+position = Vector2(0,-48)
+centered = false
+texture = ExtResource("A")
+texture_filter = 2
+scale = Vector2(1.25,1.25)
+hframes = 3
+vframes = 3
+
+[node name="Letter" type="Marker2D" parent="."]
+position = Vector2(1360,398)
+
+[node name="Strap" type="Marker2D" parent="."]
+position = Vector2(1360,549)
+
+[node name="Pins" type="Node2D" parent="."]
+
+[node name="Wax" type="Marker2D" parent="Pins"]
+position = Vector2(342,420)
+scale = Vector2(1.8,1.8)
+
+[node name="Brim" type="Marker2D" parent="Pins"]
+position = Vector2(763,456)
+scale = Vector2(1.7,1.7)
+
+[node name="Strap" type="Marker2D" parent="Pins"]
+position = Vector2(1228,405)
+scale = Vector2(1.5,1.5)
+
+[node name="Trace" type="Node2D" parent="."]
+script = ExtResource("line")

@@ -27,3 +27,23 @@ node docs/art/story/pack.cjs gaze notes duet
 ```
 
 [변환기](story/pack.cjs)는 시트 다섯 장과 비교용 이미지, 제거한 배경의 픽셀 수를 `docs/art/story/packed/`에 쓴다. 머리카락 사이와 날개 안쪽은 원화에 따라 마스크 범위가 달라진다. 비교 이미지의 짙은 바탕에서 눈·리본·깃털이 잘리거나 흰 잔상이 남지 않는지 보고 [게임 원본](../../art/story)에 적용한다.
+
+## 마지막 백업
+
+마지막 기능을 구매하면 재회 대화에 앞서 세 컷을 플레이한다. [작업대에서 이어지는 장면](../../city/story/negative/LastProof.tscn)에서 렌즈, 종이 띠, 키캡, 손글씨, 효과음과 전환 시간을 함께 조절할 수 있다. 각 컷의 `Pins` 마커는 조사 위치와 클릭 범위, 화면에 그려지는 선을 함께 옮긴다. 감각은 현장 조사와 같은 이름과 순서를 쓴다.
+
+| 원판 | 편집할 씬과 글 | 원화와 ComfyUI 그래프 |
+| --- | --- | --- |
+| 문턱 | [장면](../../city/story/negative/doorstep.tscn) · [독백과 관찰](../../city/story/negative/doorstep.tres) | [원화](story/input/doorstep.png) · [doorstep](story/doorstep.json) |
+| 운송구 | [장면](../../city/story/negative/wharf.tscn) · [독백과 관찰](../../city/story/negative/wharf.tres) | [원화](story/input/wharf.png) · [wharf](story/wharf.json) |
+| 수로 | [장면](../../city/story/negative/lockgate.tscn) · [독백과 관찰](../../city/story/negative/lockgate.tres) | [원화](story/input/lockgate.png) · [lockgate](story/lockgate.json) |
+
+- 세 컷은 배경과 인물이 같은 필름에 찍혀 있다. 카메라는 고정했다. 운송구는 금속 조각과 우편물의 구멍이 움직이지 않게 물결만 재생한다. 마름모 위치는 `Letter`와 `Strap`에서 조절한다. 수로 장면의 실제 손글씨는 `Docket/Names`에 있다.
+- 1280×736 원화에서 위아래 8px을 잘라낸 1280×720 프레임을 3×3장씩 묶는다. 56장 중 1~53번 홀수 27장을 12fps로 재생하며 다음 컷을 열 때 이전 필름을 놓는다. 장면 전체를 인스턴스화하지 않고, 열어 본 컷만 불러온다.
+- 같은 파일 이름으로 ComfyUI의 번호별 PNG를 받아 `clips/doorstep`, `clips/wharf`, `clips/lockgate`에 둔다. 아래 명령으로 [시트](../../art/story)를 별도 출력해 비교한다.
+
+```powershell
+node docs/art/story/proof.cjs clips packed doorstep wharf lockgate
+```
+
+[마지막 추리 검사](../../tests/last_proof.gd)는 각 장면의 오답, 이미 맞췄지만 아직 읽지 않은 문장, 읽은 필름 뒤의 재개, 종전 재회 저장을 구분한다. `--window-click`을 사용자 인수로 주면 실제 창 배율과 레터박스를 적용한 좌표로 마우스를 누른다.

@@ -42,7 +42,7 @@ foreach ($row in $rows) {
         '^(Case|Roof)[4-6]\.' { 6; break }
         '^Investigation[0-3]\.' { 7; break }
         '^Investigation[4-8]\.' { 8; break }
-        '^Crossing[0-4]\.' { 9; break }
+        '^(Crossing[0-4]|Backup)\.' { 9; break }
         default { 3 }
     }
     $bundles[$group].Add($row)

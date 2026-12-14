@@ -123,7 +123,9 @@ func travel(index: int, via_lift := false, on_foot := false, freight := false) -
         _say(chapter.intro)
         hud.chapter(index + 1, chapter.title, chapter.region)
     else:
-        _field(chapter.region + "     ·     " + goal())
+        var line := goal()
+        # A tracked lead already names its district; naming the street twice crowds the line.
+        _field(line if line.begins_with(chapter.region) else chapter.region + "     ·     " + line)
     record.save_game()
 
 
@@ -768,5 +770,5 @@ func goal() -> String:
                 return "태양 편집기    ·    E   태엽심 정렬"
             return "태양 편집기    ·    X   금빛일 때 역전"
         "Vault": return "테라스 오른쪽 아래    ·    비밀 거래실 조사"
-        "scale": return "Q   열감 투시    ·    " + points.get_node(id).caption + " 조사하기"
-    return points.get_node(id).caption + "    ·    E   조사"
+        "scale": return _toward(id) + "Q   열감 투시    ·    " + points.get_node(id).caption + " 조사하기"
+    return _toward(id) + points.get_node(id).caption + "    ·    E   조사"

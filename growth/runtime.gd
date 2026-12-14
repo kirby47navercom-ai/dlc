@@ -249,6 +249,11 @@ func handle(event: InputEvent) -> bool:
             game.get_node("Book").hide()
         open(true)
         return true
+    # The notebook's next-lead card names N, so N opens the casebook from there too.
+    if code == KEY_N and zone >= 0 and game.mode == game.Mode.BOOK and dossier.registry.accessible():
+        game.get_node("Book").hide()
+        dossier.open()
+        return true
     if game.mode != game.Mode.FIELD:
         return false
     if code == KEY_N and dossier.registry.accessible():

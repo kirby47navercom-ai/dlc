@@ -296,11 +296,6 @@ func handle(event: InputEvent) -> bool:
     if code == KEY_V and state.has("ACH_FINAL"):
         game.replay_stamp()
         return true
-    if code == KEY_T and zone == 5 and state.has("ACH_DEEP"):
-        game.pixel = not game.pixel
-        game._visuals(game.hero)
-        _cue(&"reveal")
-        return true
     if code == KEY_H and state.has("ACH_TRAIN"):
         game.hud.hint(game.goal(),4.5)
         return true

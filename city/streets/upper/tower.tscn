@@ -10,6 +10,7 @@
 
 [node name="Upper" type="Node2D"]
 script = ExtResource("upper")
+climb_record = NodePath("Records/sun")
 
 [node name="SkyLimit" type="Marker2D" parent="."]
 position = Vector2(3580, -3454)
@@ -22,16 +23,19 @@ width = 413.0
 layer = 1
 
 [node name="Beam" parent="Decks" instance=ExtResource("deck")]
+climb_moves = 1
 position = Vector2(4040, -170)
 width = 398.0
 layer = 2
 
 [node name="Aurora" parent="Decks" instance=ExtResource("deck")]
+climb_moves = 1
 position = Vector2(4630, -724)
 width = 404.0
 layer = 1
 
 [node name="Dome" parent="Decks" instance=ExtResource("deck")]
+climb_moves = 1
 position = Vector2(5180, -1280)
 width = 458.0
 layer = 2

@@ -8,6 +8,7 @@
 
 [node name="Upper" type="Node2D"]
 script = ExtResource("upper")
+climb_record = NodePath("Records/diary")
 
 [node name="SkyLimit" type="Marker2D" parent="."]
 position = Vector2(3810, -2980)
@@ -24,11 +25,13 @@ width = 420.0
 layer = 1
 
 [node name="Shaft" parent="Decks" instance=ExtResource("deck")]
+climb_moves = 1
 position = Vector2(5620, -463)
 width = 396.0
 layer = 2
 
 [node name="Log" parent="Decks" instance=ExtResource("deck")]
+climb_moves = 1
 position = Vector2(6110, -1050)
 width = 462.0
 layer = 1
@@ -51,7 +54,7 @@ texture = ExtResource("paper_boots")
 
 [node name="diary" parent="Records" instance=ExtResource("clue")]
 position = Vector2(6110, -1050)
-waypoints = PackedStringArray("Starts/diary", "Decks/Slip", "Decks/Shaft", "Decks/Log")
+waypoints = PackedStringArray("Starts/diary", "../Paths/Control2", "Decks/Slip", "Decks/Shaft", "Decks/Log")
 id = "diary"
 title = "설계자 일지 묶음"
 location = "수로 도트 격실"
@@ -73,7 +76,7 @@ texture = ExtResource("paper_diary")
 position = Vector2(4080, 405)
 
 [node name="diary" type="Marker2D" parent="Starts"]
-position = Vector2(5300, 630)
+position = Vector2(5300, 772)
 
 [editable path="Records/boots"]
 [editable path="Records/diary"]

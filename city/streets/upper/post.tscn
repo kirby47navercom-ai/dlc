@@ -7,6 +7,7 @@
 
 [node name="Upper" type="Node2D"]
 script = ExtResource("upper")
+climb_record = NodePath("Records/punch")
 
 [node name="SkyLimit" type="Marker2D" parent="."]
 position = Vector2(1430, -2325)
@@ -14,6 +15,7 @@ position = Vector2(1430, -2325)
 [node name="Decks" type="Node2D" parent="."]
 
 [node name="PunchLoft" parent="Decks" instance=ExtResource("deck")]
+climb_moves = 2
 position = Vector2(1430, -395)
 width = 454.0
 
@@ -21,7 +23,7 @@ width = 454.0
 
 [node name="punch" parent="Records" instance=ExtResource("clue")]
 position = Vector2(1430, -395)
-waypoints = PackedStringArray("Starts/punch", "Decks/PunchLoft")
+waypoints = PackedStringArray("Starts/punch", "../Paths/Awning", "Decks/PunchLoft")
 id = "punch"
 title = "부국장실 펀치 자국"
 location = "우체국 2층 펀치대"
@@ -40,6 +42,6 @@ texture = ExtResource("paper_punch")
 [node name="Starts" type="Node2D" parent="."]
 
 [node name="punch" type="Marker2D" parent="Starts"]
-position = Vector2(868, 435)
+position = Vector2(868, 772)
 
 [editable path="Records/punch"]

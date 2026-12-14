@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://city/streets/upper/ClimbNote.tscn" id="climb_note"]
+
 [ext_resource type="PackedScene" path="res://city/story/negative/LastProof.tscn" id="last_proof"]
 
 [ext_resource type="PackedScene" path="res://reconstruction/survey/Survey.tscn" id="lens"]
@@ -179,6 +181,8 @@ mouse_filter = 2
 color = Color(0.09,0.35,0.56,0)
 
 [node name="HUD" parent="." instance=ExtResource("HUD")]
+
+[node name="ClimbNote" parent="HUD" instance=ExtResource("climb_note")]
 
 [node name="Book" parent="." instance=ExtResource("Book")]
 visible = false

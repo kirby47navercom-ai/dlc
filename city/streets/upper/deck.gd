@@ -13,6 +13,8 @@ enum Layer { BOTH, GRID, INK }
         if is_node_ready():
             _layout()
 var available := true
+## 가는 길을 알려 줄 때만 쓴다. 점프와 충돌은 원래의 물리 판정으로 결정한다.
+@export_enum("모아 뛰기","공중 딛기까지","위 대시까지") var climb_moves:=0
 var _shift: Tween
 
 

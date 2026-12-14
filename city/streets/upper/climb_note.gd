@@ -1,0 +1,123 @@
+extends PanelContainer
+## 수첩 추적과 같은 발판을 읽는다. 입력을 소비하거나 발판의 상태를 바꾸지 않는다.
+const Deck=preload("res://city/streets/upper/deck.gd")
+@export_range(2,12,.25,"suffix:s") var read_time:=5.5
+@export_range(1,6,.25,"suffix:s") var retry_time:=3.0
+@export_range(.05,.4,.01,"suffix:s") var unfold_time:=.18
+@onready var charge=$Margin/Notes/Charge
+@onready var swap=$Margin/Notes/ShiftLayer
+@onready var step_key=$Margin/Notes/Step
+@onready var jet=$Margin/Notes/Jet
+@onready var title:Label=$Margin/Notes/Heading/Title
+@onready var arrow:Polygon2D=$Margin/Notes/Heading/Bearing/Arrow
+var _home:Vector2
+var _opening:Tween
+var _at:=-1
+var _remaining:=0.0
+var _retry:=0.0
+var _next:Node2D
+
+
+func _ready() -> void:
+    _home=position
+    hide()
+
+
+func clear() -> void:
+    hide()
+    _at=-1
+    _next=null
+    _retry=0.0
+    _remaining=0.0
+
+
+func _open(game) -> void:
+    reset_size()
+    if visible:return
+    if _opening:_opening.kill()
+    position=_home
+    modulate.a=1.0
+    show()
+    if game.hud.motion.enabled:
+        _opening=create_tween().set_parallel().set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
+        _opening.tween_property(self,"position:x",_home.x,unfold_time).from(_home.x-24.0)
+        _opening.tween_property(self,"modulate:a",1.0,unfold_time).from(.0)
+
+
+func before_switch(game) -> void:
+    var site=game.roofs.climb
+    if not site or not site.available or not game.hero.is_on_floor():return
+    var step:int=game.roofs.foothold(site,game.hero)
+    if step<0 or step>=site.waypoints.size()-1:return
+    var support=game.roofs.get_node(site.waypoints[step])
+    if support is Deck and support.layer!=Deck.Layer.BOTH and support.available:
+        clear()
+        _retry=retry_time
+        title.text=site.location
+        arrow.rotation=-PI*.5
+        charge.hide()
+        swap.show()
+        swap.modulate.a=1.0
+        swap.caption="발판을 떠난 뒤 공중에서 전환"
+        step_key.hide()
+        jet.hide()
+        _open(game)
+
+
+func _landmark(game,site:Node2D,index:int) -> void:
+    _at=index
+    _next=game.roofs.get_node(site.waypoints[index+1])
+    _remaining=read_time
+    title.text=site.location
+    var moves:int=_next.climb_moves if _next is Deck else 0
+    if (moves>0 and not game.hero.traversal.unlocked("rails")) or (moves>1 and not game.hero.boost):
+        clear()
+        return
+    charge.show()
+    step_key.visible=moves>=1
+    jet.visible=moves>=2
+    swap.visible=_next is Deck and not _next.available
+    if _next is Deck and _next.layer!=Deck.Layer.BOTH:
+        swap.caption="뛴 직후 도트로 전환" if _next.layer==Deck.Layer.GRID else "뛴 직후 선화로 전환"
+    _open(game)
+
+
+func guide(game,delta:float) -> void:
+    var site=game.roofs.climb
+    var hero=game.hero
+    if not site or not site.available or not hero.mobility or not hero.traversal.unlocked("weight"):
+        if visible or _at>=0:clear()
+        return
+    if _retry>0:
+        _retry-=delta
+        if _retry>0 and not hero.crouched:return
+        clear()
+    var grounded:bool=hero.is_on_floor()
+    if grounded:
+        var index:int=game.roofs.foothold(site,hero)
+        if index<0 or index>=site.waypoints.size()-1:
+            clear()
+            return
+        if index!=_at:
+            _landmark(game,site,index)
+            if _at<0:return
+        if hero.crouched:
+            _remaining=read_time
+            if not visible:_open(game)
+        _remaining-=delta
+        if _remaining<=0:
+            hide()
+            return
+    if not visible or not is_instance_valid(_next):return
+    var vector:Vector2=_next.global_position-hero.global_position
+    arrow.rotation=vector.angle() if vector.length()>24.0 else -PI*.5
+    var flight=hero.traversal
+    charge.modulate.a=1.0 if grounded else .58
+    charge.get_node("Jump").modulate.a=.78 if grounded and flight.reserve<=0.0 else 1.0
+    if _next is Deck and _next.layer!=Deck.Layer.BOTH:
+        if grounded and swap.visible==_next.available:
+            swap.visible=not _next.available
+            reset_size()
+        swap.modulate.a=.58 if _next.available else 1.0
+    step_key.modulate.a=.58 if flight.stepped else 1.0
+    jet.modulate.a=.58 if flight.aimed else 1.0

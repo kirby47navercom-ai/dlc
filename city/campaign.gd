@@ -235,7 +235,8 @@ func _input(event: InputEvent) -> void:
                 _replay()
                 if zone in [1, 2] and not has("echo"):
                     _rare("echo")
-            elif key == KEY_T and state.research.proved("bridge"):
+            elif key == KEY_T and (state.research.proved("bridge") or (zone == 5 and state.has("ACH_DEEP"))):
+                $HUD/ClimbNote.before_switch(self)
                 pixel = not pixel
                 _visuals(hero)
                 music.cue(&"reveal")

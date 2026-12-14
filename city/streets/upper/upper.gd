@@ -1,5 +1,8 @@
 extends Node2D
 ## 씬에서 고가 난간과 출발점, 기류의 끝을 편집한다. 카메라는 세계 좌표를 따른다.
+## 이동을 처음 조합하는 길에만 붙이는 안내. 수첩과 같은 발판을 읽는다.
+@export_node_path("Node2D") var climb_record:NodePath
+@onready var climb:Node2D=get_node_or_null(climb_record) if not climb_record.is_empty() else null
 
 
 func refresh(state, visited: int, pixel: bool) -> void:
@@ -39,8 +42,13 @@ func toward(id: String, actor: CharacterBody2D) -> Node2D:
     var spot: Node2D=$Records.get_node_or_null(NodePath(id))
     if not spot or not spot.visible:
         return null
+    var next:=foothold(spot,actor)+1
+    if next>=spot.waypoints.size():return spot
+    return get_node_or_null(NodePath(spot.waypoints[next]))
+
+
+func foothold(spot:Node2D,actor:CharacterBody2D) -> int:
     var steps: PackedStringArray=spot.waypoints
-    var next: Node2D=spot
     for i in range(steps.size()-1,-1,-1):
         var part: Node2D=get_node_or_null(NodePath(steps[i]))
         if not part:
@@ -48,8 +56,10 @@ func toward(id: String, actor: CharacterBody2D) -> Node2D:
         var dx:=absf(actor.global_position.x-part.global_position.x)
         var dy:=absf(actor.global_position.y-part.global_position.y)
         var marker:=part is Marker2D
-        var span:=126.0 if marker else float(part.width)*.5+16.0
+        var span:=126.0
+        if not marker:
+            var surface:CollisionShape2D=part.get_node("Surface")
+            span=surface.shape.get_rect().size.x*.5+16.0
         if dx<=span and dy<=(202.0 if marker else 23.0):
-            return next
-        next=part
-    return next
+            return i
+    return -1

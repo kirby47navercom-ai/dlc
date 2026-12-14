@@ -170,6 +170,7 @@ func _mode(next: Mode, film := false) -> void:
     survey.cancel()
     duet.stop()
     if next != Mode.FIELD:
+        $HUD/ClimbNote.clear()
         film_paused=false
         $Growth/Guide.cancel()
     $Growth/Visuals/Discovery.cancel()
@@ -503,7 +504,9 @@ func _process(delta: float) -> void:
     var actors_moving: bool = state.has("GFX_03") or state.has("ANI_04")
     _residents_tick(delta, actors_moving and hero.mobility, not state.people_restored())
     if mode != Mode.FIELD or survey.active:
+        $HUD/ClimbNote.clear()
         return
+    $HUD/ClimbNote.guide(self,delta)
     if thermal and not state.has("ACH_FORGE"):
         thermal_remaining -= delta
         if thermal_remaining <= 0:

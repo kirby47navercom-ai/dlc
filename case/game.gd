@@ -588,6 +588,12 @@ func _continue_city() -> void:
 func pause_on_escape() -> bool:
     # Esc belongs to the topmost investigation view first. F10 is available
     # during timed experiments and scenes with their own cancel action.
+    if city and city.mode == city.Mode.FIELD and not city.growth.dossier.registry.tracking.is_empty():
+        return false
+    return _field_available()
+
+
+func _field_available() -> bool:
     var scene: Node = city if city else self
     if not city and mode == Mode.END:
         return true
@@ -620,7 +626,7 @@ func resume_input() -> void:
 
 func save_reason() -> String:
     var scene: Node = city if city else self
-    if scene.mode != scene.Mode.FIELD or not pause_on_escape() or _holding > 0:
+    if scene.mode != scene.Mode.FIELD or not _field_available() or _holding > 0:
         return "대화나 조사를 마치고 거리로 돌아오면 저장할 수 있다."
     if not scene.hero.is_on_floor():
         return "발판에 내려선 뒤 저장할 수 있다."

@@ -51,6 +51,24 @@ func reload_city() -> void:
     investigate.use(self,city)
 
 
+func buy_list(parts: Array) -> void:
+    await super.buy_list(parts)
+    if not "UI_MAP" in parts:
+        return
+    await investigate.focus(1, city.state.research.TOPICS[1].find("time"))
+    await tap()
+    check(city.growth.dossier.registry.tracking=="time", "follow a notebook lead")
+    await tap(KEY_F10)
+    check(paused and game.save_reason().is_empty(), "tracking permits pause and manual saves")
+    await tap(KEY_ESCAPE)
+    check(not paused and city.growth.dossier.registry.tracking=="time", "resume preserves route")
+    await tap(KEY_ESCAPE)
+    check(not paused and city.growth.dossier.registry.tracking.is_empty(), "fold route before pause")
+    await tap(KEY_ESCAPE)
+    check(paused, "field escape after route")
+    await tap(KEY_ESCAPE)
+
+
 func districts() -> void:
     await super.districts()
     check(starts == 13 and menu.journal.current.city.level == 7, "new game and twelve title returns")

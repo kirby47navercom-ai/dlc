@@ -1,0 +1,306 @@
+extends "res://tests/playthrough.gd"
+## Input and desktop lifecycle at the shipping entry. Use disposable storage
+## even when run alone from a developer profile.
+const Application := preload("res://scenes/application.tscn")
+const Menu := preload("res://interface/front/front.gd")
+const Journal := preload("res://case/journal.gd")
+var folder := "user://desktop_%d_%d" % [OS.get_process_id(), Time.get_ticks_usec()]
+var app: Node
+var menu: Node
+var prefs: Node
+var shots := 0
+var checks := 0
+var failures := 0
+
+
+func check(ok: bool, note: String) -> void:
+    checks += 1
+    if not ok:
+        failures += 1
+        var focus := root.gui_get_focus_owner()
+        printerr("FAIL ", note," frame ",Engine.get_process_frames()," focus ", focus.get_path() if focus else "-")
+
+
+func boot() -> void:
+    app = Application.instantiate()
+    menu = app.get_node("Menu")
+    menu.directory = folder
+    prefs = app.get_node("Preferences")
+    prefs.storage = folder.path_join("prefs.json")
+    prefs.use_window = false
+    root.add_child(app)
+    await frames(18)
+
+
+func sync_game() -> void:
+    game = menu.game
+    book = game.book
+    actor = game.hero
+
+
+func capture(label: String) -> void:
+    await frames(18)
+    if evidence_dir.is_empty():
+        return
+    await RenderingServer.frame_post_draw
+    check(root.get_texture().get_image().save_png(evidence_dir.path_join("front_" + label + ".png")) == OK, "capture " + label)
+    shots += 1
+
+
+func click(control: Control, x := 0.50) -> void:
+    await frames(18)
+    var at := control.get_global_rect().position + control.size * Vector2(x,0.5)
+    var hover := InputEventMouseMotion.new()
+    hover.position = at
+    hover.relative = Vector2(10,0)
+    root.push_input(hover,true)
+    await frames(2)
+    for down in [true,false]:
+        var press := InputEventMouseButton.new()
+        press.button_index = MOUSE_BUTTON_LEFT
+        press.pressed = down
+        press.position = at
+        root.push_input(press,true)
+        await frames(2)
+
+
+func choose(command: String) -> void:
+    var target: Button = menu.rail.get_node(command if command=="Notices" else "Items/"+command)
+    for step in 9:
+        if target.has_focus():
+            await tap()
+            return
+        await tap(KEY_DOWN)
+    check(false,"cannot select "+command)
+
+
+func accept() -> void:
+    check(menu.dialog.visible and menu.get_node("Dialog/Page/Cancel").has_focus(),"cancel is the default")
+    await tap(KEY_RIGHT)
+    await tap()
+
+
+func menus() -> void:
+    check(menu.page == Menu.Page.TITLE and menu.items.get_node("New").has_focus(), "first launch")
+    check(not menu.game and not menu.items.get_node("Continue").visible, "no false continue")
+    await capture("01_first")
+    await choose("Notices")
+    check("Godot" in menu.notices.get_node("Text").text,"engine text")
+    for i in 5:
+        await tap(KEY_S)
+        await tap()
+        check("OPEN FONT LICENSE" in menu.notices.get_node("Text").text.to_upper(),"font " + str(i))
+    await tap(KEY_PAGEDOWN)
+    await frames(3)
+    check(menu.notices.get_node("Text").get_v_scroll_bar().value > 0, "page down")
+    await capture("02_font")
+    await tap(KEY_S)
+    await tap()
+    check(menu.notices.get_node("Text").text.length() > 10000,"bundled notices")
+    await tap(KEY_ESCAPE)
+    await choose("Controls")
+    await capture("03_guide")
+    await tap(KEY_TAB)
+    check(menu.controls.page == 1,"Tab to notebook keys")
+    await capture("04_notes")
+    await tap(KEY_D)
+    check(menu.controls.page == 2, "next control category")
+    await capture("05_keys")
+    await tap(KEY_ESCAPE)
+    await choose("Options")
+    check(menu.options.visible and menu.options.page == 0, "settings")
+    await capture("06_display")
+    await tap(KEY_RIGHT)
+    check(prefs.values.mode == 1,"borderless")
+    await tap(KEY_F11)
+    check(prefs.values.mode == 2 and menu.options.get_node("Display/size").disabled,"fullscreen disables window size")
+    await tap(KEY_F11)
+    check(prefs.values.mode == 1 and not menu.options.get_node("Display/size").disabled, "restore mode")
+    await tap(KEY_TAB)
+    await tap(KEY_LEFT)
+    check(prefs.values.volume == 95, "keyboard volume step")
+    await click(menu.options.get_node("Mixer/music/Level"), 0.46)
+    check(prefs.values.music in range(41,52), "click volume slider")
+    await capture("07_mixer")
+    await tap(KEY_TAB)
+    await tap(KEY_S)
+    await tap(KEY_D)
+    check(prefs.values.motion == 1,"reduce motion")
+    await capture("08_play")
+    await click(menu.options.get_node("Defaults"))
+    await tap(KEY_ESCAPE)
+    check(prefs.values.motion == 1 and not menu.dialog.visible,"cancel restore defaults")
+    await tap()
+    await accept()
+    check(prefs.values == prefs.DEFAULTS, "restore defaults")
+    await click(menu.folio.get_node("Back"))
+    check(menu.page == Menu.Page.TITLE,"click close")
+
+
+func intro() -> void:
+    await click(menu.items.get_node("New"))
+    check(menu.page == Menu.Page.PLAY,"click new")
+    sync_game()
+    check(game.mode==Mode.TALK and game.hud._line_number==1,"opening untouched by menu click")
+    await frames(22)
+    await tap(KEY_ESCAPE)
+    check(paused and menu.page == Menu.Page.PAUSE, "pause during dialogue")
+    await choose("Save")
+    check(menu.dialog.visible and not menu.get_node("Dialog/Page/Accept").visible, "cannot save unfinished line")
+    await capture("09_wait")
+    await tap()
+    await tap(KEY_ESCAPE)
+    check(not paused and game.hud._line_number==1,"dialogue stays put")
+    await finish_lines()
+    await frames(12)
+    check(book.stage == Stage.NORMAL and game.mode==Mode.FIELD, "walk in prologue")
+    await tap(KEY_TAB)
+    await tap(KEY_ESCAPE)
+    check(not paused and game.mode==Mode.FIELD,"inventory gets Esc first")
+    await tap(KEY_SPACE)
+    await tap(KEY_F10)
+    var position: Vector2 = actor.position
+    var time: float = menu.journal.seconds
+    await frames(75)
+    check(paused and position==actor.position and time==menu.journal.seconds,"freeze movement and playtime")
+    check(not game.save_reason().is_empty(),"no midair manual")
+    await tap(KEY_ESCAPE)
+    await frames(75)
+    await tap(KEY_ESCAPE)
+    check(game.save_reason().is_empty(),"ground save")
+    await choose("Save")
+    check(menu.saves.selected==1 and menu.saves.writing, "first manual")
+    await tap()
+    check(menu.journal.inspect(1).state.first.stage==0,"save after first conversation")
+    await tap()
+    check(menu.dialog.visible,"overwrite asks")
+    await tap(KEY_ESCAPE)
+    await tap(KEY_ESCAPE)
+    await tap(KEY_ESCAPE)
+    check(not paused, "return from ledger")
+    await go(930, false)
+    await tap(KEY_SPACE)
+    await go(alley_x("Capsule") - 30)
+    await frames(32)
+    await tap()
+    check(game.mode == Mode.BUSY,"start censor")
+    await tap(KEY_F10)
+    var before: int = book.stage
+    await frames(100)
+    check(paused and book.stage == before and game.mode==Mode.BUSY,"pause the censor timer")
+    await tap(KEY_F10)
+    await frames(90)
+    await finish_lines()
+    await frames(12)
+    check(book.stage == Stage.CENSORED, "lost all features")
+    await tap(KEY_ESCAPE)
+    check(paused and menu.page == Menu.Page.PAUSE,"Esc during first stripped stage")
+    await capture("10_pause")
+    await choose("Save")
+    check(menu.saves.selected==2 and not menu.saves.cards[0].has_focus(),"another empty position")
+    await tap()
+    check(menu.journal.inspect(2).state.first.stage == Stage.CENSORED,"second independent record")
+    await frames(122)
+    await capture("11_slots")
+    await tap()
+    await capture("12_overwrite")
+    await accept()
+    check(not menu.dialog.visible and menu.journal.inspect(2).status == Journal.Status.READY,"confirm overwrite")
+
+
+func load_and_resume() -> void:
+    await tap(KEY_ESCAPE)
+    await choose("Load")
+    check(menu.saves.selected==0 and not menu.saves.writing,"auto in load view")
+    await tap(KEY_DOWN)
+    check(menu.saves.selected==1,"down from automatic targets first manual")
+    await tap()
+    await tap(KEY_ESCAPE)
+    check(menu.page==Menu.Page.LOAD and book.stage==Stage.CENSORED,"cancel load retains state")
+    await tap()
+    await accept()
+    await frames(26)
+    sync_game()
+    check(not paused and book.stage==Stage.NORMAL and game.mode==Mode.FIELD,"rewind to prologue without duplicating intro")
+    check(menu.journal.inspect(2).state.first.stage==Stage.CENSORED,"other manual untouched")
+    root.focus_exited.emit()
+    await frames(4)
+    check(paused and AudioServer.is_bus_mute(0),"focus loss pauses and mutes")
+    root.focus_entered.emit()
+    await frames(4)
+    check(paused and not AudioServer.is_bus_mute(0),"no automatic unpause")
+    await choose("Return")
+    await accept()
+    await frames(24)
+    check(not paused and not menu.game and menu.items.get_node("Continue").has_focus(), "return title")
+    await capture("13_continue")
+    await choose("New")
+    await capture("14_restart")
+    await tap()
+    check(menu.page==Menu.Page.TITLE and menu.journal.inspect(0).state.first.stage==0,"cancel new game")
+    await choose("Load")
+    await click(menu.saves.cards[2])
+    await accept()
+    await frames(28)
+    sync_game()
+    check(book.stage == Stage.CENSORED and game.mode==Mode.FIELD,"manual town access from title")
+    await tap(KEY_ESCAPE)
+    await choose("Options")
+    await tap(KEY_TAB)
+    await tap(KEY_LEFT)
+    await tap(KEY_ESCAPE)
+    await choose("Return")
+    await accept()
+    await frames(25)
+    menu.get_node("Postcard/Score").stop()
+    app.free()
+    await frames(10)
+    await boot()
+    check(prefs.values.volume==95,"preferences independent of progress")
+    await tap()
+    await frames(25)
+    sync_game()
+    check(book.stage==Stage.CENSORED and game.mode==Mode.FIELD,"direct continue after process-style restart")
+    await tap(KEY_ESCAPE)
+    await choose("Load")
+    await tap(KEY_DOWN)
+    await tap(KEY_DELETE)
+    await tap(KEY_ESCAPE)
+    check(not menu.journal.inspect(1).state.is_empty(),"cancel erase")
+    await tap(KEY_DELETE)
+    await accept()
+    check(menu.journal.inspect(1).status==Journal.Status.EMPTY and not menu.journal.inspect(2).state.is_empty(),"erase selected only")
+    await tap(KEY_ESCAPE)
+    await choose("Quit")
+    check(menu.dialog.visible,"confirm quit")
+    await tap(KEY_ESCAPE)
+    check(paused and not menu.dialog.visible,"cancel quit")
+    await tap(KEY_ESCAPE)
+
+
+func play() -> void:
+    if DirAccess.make_dir_absolute(folder)!=OK:
+        quit(1)
+        return
+    await boot()
+    await menus()
+    await intro()
+    await load_and_resume()
+    print("Desktop · %d checks, %d captures, %d failures" % [checks,shots,failures])
+    if failures:
+        quit(1)
+        return
+    root.close_requested.emit()
+    var deadline := Time.get_ticks_msec() + 2500
+    while Time.get_ticks_msec() < deadline:
+        OS.delay_msec(1)
+        await process_frame
+    push_error("Window did not close")
+    quit(1)
+
+
+func _finalize() -> void:
+    if DirAccess.dir_exists_absolute(folder):
+        for name in DirAccess.get_files_at(folder):
+            DirAccess.remove_absolute(folder.path_join(name))
+        DirAccess.remove_absolute(folder)

@@ -102,7 +102,7 @@ func stand_at(marker: Node2D) -> void:
     if facing < 0.0:
         facing = 1.0
         if film_stage() >= 2:
-            await get_tree().create_timer(art.turn_time, true, true).timeout
+            await get_tree().create_timer(art.turn_time, false, true).timeout
     _stand_x = NAN
 
 

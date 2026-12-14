@@ -1,0 +1,113 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://interface/front/postcard.gd" id="postcard"]
+[ext_resource type="Texture2D" path="res://art/skyline.png" id="sky"]
+[ext_resource type="Texture2D" path="res://art/dialogue/nora.png" id="nora"]
+[ext_resource type="Texture2D" path="res://art/dialogue/otto.tres" id="otto"]
+[ext_resource type="Script" path="res://interface/keepsake/otto.gd" id="flap"]
+[ext_resource type="Texture2D" path="res://art/shine.tres" id="glow"]
+[ext_resource type="Shader" path="res://interface/keepsake/papercut.gdshader" id="cut"]
+[ext_resource type="Shader" path="res://interface/front/distance.gdshader" id="view"]
+[ext_resource type="AudioStream" path="res://audio/city/score/post.ogg" id="score"]
+
+[sub_resource type="ShaderMaterial" id="vista"]
+shader = ExtResource("view")
+
+[sub_resource type="ShaderMaterial" id="ink"]
+shader = ExtResource("cut")
+shader_parameter/width = 0.0022
+
+[sub_resource type="ShaderMaterial" id="sticker"]
+resource_local_to_scene = true
+shader = ExtResource("cut")
+shader_parameter/crop = Vector4(0, 0, 0.142857, 0.25)
+shader_parameter/width = 0.008
+
+[sub_resource type="Gradient" id="dust"]
+offsets = PackedFloat32Array(0, 0.16, 0.7, 1)
+colors = PackedColorArray(1, 1, 0.96, 0, 1, 0.98, 0.7, 0.93, 1, 0.85, 0.57, 0.7, 1, 0.72, 0.27, 0)
+
+[node name="Postcard" type="Control"]
+offset_left = 0
+offset_top = 0
+offset_right = 1600
+offset_bottom = 900
+clip_contents = true
+mouse_filter = 2
+script = ExtResource("postcard")
+
+[node name="Return" type="TextureRect" parent="."]
+offset_left = -2177
+offset_top = -20
+offset_right = 174
+offset_bottom = 920
+flip_h = true
+mouse_filter = 2
+texture = ExtResource("sky")
+expand_mode = 1
+material = SubResource("vista")
+
+[node name="Solbridge" type="TextureRect" parent="."]
+offset_left = 174
+offset_top = -20
+offset_right = 2525
+offset_bottom = 920
+mouse_filter = 2
+texture = ExtResource("sky")
+expand_mode = 1
+material = SubResource("vista")
+
+[node name="Haze" type="TextureRect" parent="."]
+offset_left = -10
+offset_top = -180
+offset_right = 2010
+offset_bottom = 1300
+mouse_filter = 2
+texture = ExtResource("glow")
+expand_mode = 1
+modulate = Color(1, 0.9412, 0.8824, 0.5333)
+
+[node name="Dust" type="CPUParticles2D" parent="."]
+position = Vector2(1040, 495)
+amount = 57
+lifetime = 11.0
+preprocess = 9.0
+texture = ExtResource("glow")
+emission_shape = 3
+emission_rect_extents = Vector2(570, 435)
+direction = Vector2(1, -0.45)
+spread = 42.0
+gravity = Vector2(0, -1)
+initial_velocity_min = 10.0
+initial_velocity_max = 29.0
+scale_amount_min = 0.046
+scale_amount_max = 0.18
+color_ramp = SubResource("dust")
+
+[node name="Nora" type="TextureRect" parent="."]
+offset_left = 749
+offset_top = 23
+offset_right = 1724
+offset_bottom = 998
+mouse_filter = 2
+texture = ExtResource("nora")
+expand_mode = 1
+material = SubResource("ink")
+flip_h = true
+
+[node name="Otto" type="TextureRect" parent="."]
+offset_left = 573
+offset_top = 396
+offset_right = 879
+offset_bottom = 622
+mouse_filter = 2
+texture = ExtResource("otto")
+expand_mode = 1
+material = SubResource("sticker")
+script = ExtResource("flap")
+fps = 11
+
+[node name="Score" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("score")
+bus = &"Music"
+volume_db = -14

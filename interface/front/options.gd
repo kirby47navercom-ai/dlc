@@ -1,0 +1,118 @@
+extends Control
+signal defaults_requested
+signal audition
+
+const Player := preload("res://interface/front/preferences.gd")
+const NOTES := {
+    "mode":"전체 화면은 모니터 크기에 맞춰 게임의 가로세로 비율을 유지한다.",
+    "size":"모니터에 들어가는 창 크기만 고를 수 있다.",
+    "sync":"화면을 그리는 시점을 모니터에 맞춰 화면 갈라짐을 줄인다.",
+    "volume":"모든 소리의 크기를 함께 조절한다.",
+    "music":"메뉴와 각 거리에서 흐르는 음악의 크기를 조절한다.",
+    "effects":"발소리, 도시의 소음, 장치와 메뉴의 효과음을 조절한다.",
+    "mute":"게임 창을 벗어나면 소리를 끈다. 돌아오면 원래 음량을 되찾는다.",
+    "pace":"대사가 나타나는 중에 한 번 누르면 그 줄을 끝까지 보여 준다.",
+    "motion":"메뉴와 대화창의 등장 효과를 줄인다. 획득한 동작은 그대로 둔다.",
+    "soft_light":"구역을 옮기거나 기능을 복원할 때 화면을 덮는 빛을 줄인다.",
+    "focus_pause":"다른 창으로 전환하면 게임을 멈춘다. 계속하기를 눌러 돌아온다."
+}
+@onready var groups := [$Display, $Mixer, $Play]
+var player: Node
+var page := 0
+var _refreshing := false
+
+
+func _ready() -> void:
+    for i in groups.size():
+        $Tabs.get_child(i).pressed.connect(switch.bind(i))
+        for row in groups[i].get_children():
+            row.pressed.connect(step.bind(row,1))
+            row.focus_entered.connect(_describe.bind(row))
+            row.get_node("Less").pressed.connect(step.bind(row,-1))
+            row.get_node("More").pressed.connect(step.bind(row,1))
+            var slider: HSlider = row.get_node("Level")
+            slider.value_changed.connect(_preview.bind(row))
+            slider.drag_ended.connect(_release.bind(row))
+    $Defaults.pressed.connect(defaults_requested.emit)
+
+
+func configure(prefs: Node) -> void:
+    player = prefs
+    player.changed.connect(refresh)
+
+
+func switch(index: int) -> void:
+    player.flush()
+    page = posmod(index, groups.size())
+    for i in groups.size():
+        $Tabs.get_child(i).theme_type_variation = &"Seal" if page == i else &""
+        groups[i].visible = i == page
+    refresh()
+    groups[page].get_child(0).grab_focus()
+
+
+func _describe(row: Button) -> void:
+    $Detail.text = NOTES[row.setting]
+
+
+func refresh() -> void:
+    _refreshing = true
+    for row in groups[page].get_children():
+        var key: String = row.setting
+        var value: int = player.values[key]
+        var output: Label = row.get_node("Value")
+        match key:
+            "mode": output.text = Player.MODES[value]
+            "size":
+                var screen: Vector2i = Player.SIZES[value]
+                var locked: bool = player.values.mode == 2
+                output.text = "화면에 맞춤" if locked else "%d × %d" % [screen.x,screen.y]
+                row.disabled = locked
+                row.focus_mode = Control.FOCUS_NONE if locked else Control.FOCUS_ALL
+                row.get_node("Less").visible = not locked
+                row.get_node("More").visible = not locked
+                row.modulate.a = 0.64 if locked else 1.0
+            "pace": output.text = Player.SPEEDS[value]
+            "volume","music","effects":
+                row.get_node("Level").set_value_no_signal(value)
+                row.get_node("Percent").text = "%d%%" % value
+            _: output.text = "켜기" if value else "끄기"
+    _refreshing = false
+
+
+func step(row: Button, direction: int) -> void:
+    if row.disabled:
+        return
+    row.grab_focus()
+    var key: String = row.setting
+    var value: int = player.values[key]
+    if key in Player.BUS:
+        player.change(key, clampi(value + direction * 5, 0, 100))
+        if key != "music":
+            audition.emit()
+        return
+    var high: int = player.largest_size(player.values.mode) if key == "size" else Player.LIMITS.get(key,1)
+    player.change(key, posmod(value + direction, high + 1))
+
+
+func _preview(value: float, row: Button) -> void:
+    if not _refreshing:
+        row.grab_focus()
+        player.change(row.setting, roundi(value), false)
+
+
+func _release(changed: bool, row: Button) -> void:
+    if changed:
+        player.flush()
+        if row.setting != "music":
+            audition.emit()
+
+
+func handle(code: int, focused: Control) -> bool:
+    if code == KEY_TAB:
+        switch(page + 1)
+        return true
+    if code in [KEY_A,KEY_D,KEY_LEFT,KEY_RIGHT] and focused and focused.get_parent() == groups[page]:
+        step(focused, -1 if code in [KEY_A,KEY_LEFT] else 1)
+        return true
+    return false

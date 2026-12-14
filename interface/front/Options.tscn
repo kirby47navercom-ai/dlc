@@ -1,0 +1,241 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://interface/front/front.tres" id="theme"]
+[ext_resource type="Font" path="res://interface/press/title.tres" id="title"]
+[ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
+[ext_resource type="PackedScene" path="res://interface/keys/Keycap.tscn" id="key"]
+[ext_resource type="Script" path="res://interface/front/options.gd" id="logic"]
+[ext_resource type="PackedScene" path="res://interface/front/Setting.tscn" id="row"]
+
+[node name="Options" type="Control"]
+offset_left = 0
+offset_top = 0
+offset_right = 1090
+offset_bottom = 592
+theme = ExtResource("theme")
+script = ExtResource("logic")
+mouse_filter = 2
+
+[node name="Tabs" type="HBoxContainer" parent="."]
+offset_left = 7
+offset_top = 3
+offset_right = 1083
+offset_bottom = 60
+alignment = 1
+theme_override_constants/separation = 15
+
+[node name="Screen" type="Button" parent="Tabs"]
+custom_minimum_size = Vector2(321, 54)
+mouse_default_cursor_shape = 2
+text = "화면"
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 28
+
+[node name="Sound" type="Button" parent="Tabs"]
+custom_minimum_size = Vector2(321, 54)
+mouse_default_cursor_shape = 2
+text = "소리"
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 28
+
+[node name="Play" type="Button" parent="Tabs"]
+custom_minimum_size = Vector2(321, 54)
+mouse_default_cursor_shape = 2
+text = "플레이"
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 28
+
+[node name="Bar" type="ColorRect" parent="."]
+offset_left = 3
+offset_top = 75
+offset_right = 1086
+offset_bottom = 76
+mouse_filter = 2
+color = Color(0.5922, 0.3412, 0.2314, 0.4902)
+
+[node name="Display" type="Control" parent="."]
+offset_left = 24
+offset_top = 91
+offset_right = 1064
+offset_bottom = 452
+mouse_filter = 2
+
+[node name="mode" parent="Display" instance=ExtResource("row")]
+offset_left = 0
+offset_top = 0
+offset_right = 1040
+offset_bottom = 87
+caption = "화면 모드"
+setting = "mode"
+
+[node name="size" parent="Display" instance=ExtResource("row")]
+offset_left = 0
+offset_top = 90
+offset_right = 1040
+offset_bottom = 177
+caption = "창 크기"
+setting = "size"
+
+[node name="sync" parent="Display" instance=ExtResource("row")]
+offset_left = 0
+offset_top = 180
+offset_right = 1040
+offset_bottom = 267
+caption = "수직 동기화"
+setting = "sync"
+
+[node name="Mixer" type="Control" parent="."]
+offset_left = 24
+offset_top = 91
+offset_right = 1064
+offset_bottom = 452
+visible = false
+mouse_filter = 2
+
+[node name="volume" parent="Mixer" instance=ExtResource("row")]
+offset_left = 0
+offset_top = 0
+offset_right = 1040
+offset_bottom = 87
+caption = "전체 음량"
+setting = "volume"
+
+[node name="music" parent="Mixer" instance=ExtResource("row")]
+offset_left = 0
+offset_top = 90
+offset_right = 1040
+offset_bottom = 177
+caption = "배경음"
+setting = "music"
+
+[node name="effects" parent="Mixer" instance=ExtResource("row")]
+offset_left = 0
+offset_top = 180
+offset_right = 1040
+offset_bottom = 267
+caption = "효과음"
+setting = "effects"
+
+[node name="mute" parent="Mixer" instance=ExtResource("row")]
+offset_left = 0
+offset_top = 270
+offset_right = 1040
+offset_bottom = 357
+caption = "다른 창을 쓰는 동안 음소거"
+setting = "mute"
+
+[node name="Play" type="Control" parent="."]
+offset_left = 24
+offset_top = 91
+offset_right = 1064
+offset_bottom = 452
+visible = false
+mouse_filter = 2
+
+[node name="pace" parent="Play" instance=ExtResource("row")]
+offset_left = 0
+offset_top = 0
+offset_right = 1040
+offset_bottom = 87
+caption = "대사 표시 속도"
+setting = "pace"
+
+[node name="motion" parent="Play" instance=ExtResource("row")]
+offset_left = 0
+offset_top = 90
+offset_right = 1040
+offset_bottom = 177
+caption = "메뉴·대화창 움직임 줄이기"
+setting = "motion"
+
+[node name="soft_light" parent="Play" instance=ExtResource("row")]
+offset_left = 0
+offset_top = 180
+offset_right = 1040
+offset_bottom = 267
+caption = "이동·복원 시 섬광 줄이기"
+setting = "soft_light"
+
+[node name="focus_pause" parent="Play" instance=ExtResource("row")]
+offset_left = 0
+offset_top = 270
+offset_right = 1040
+offset_bottom = 357
+caption = "다른 창을 쓰는 동안 일시정지"
+setting = "focus_pause"
+
+[node name="Detail" type="Label" parent="."]
+offset_left = 24
+offset_top = 457
+offset_right = 1064
+offset_bottom = 512
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 23
+theme_override_colors/font_color = Color(0.4627, 0.2549, 0.1451, 1)
+text = "화면을 창으로 보거나 전체 화면으로 전환한다."
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Rule" type="ColorRect" parent="."]
+offset_left = 2
+offset_top = 528
+offset_right = 1088
+offset_bottom = 529
+mouse_filter = 2
+color = Color(0.6902, 0.4941, 0.3176, 0.6314)
+
+[node name="Hints" type="HBoxContainer" parent="."]
+offset_left = 6
+offset_top = 538
+offset_right = 773
+offset_bottom = 592
+theme_override_constants/separation = 10
+
+[node name="Tab" parent="Hints" instance=ExtResource("key")]
+legend = "Tab"
+
+[node name="Change" type="Label" parent="Hints"]
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.349, 0.2235, 0.1333, 1)
+text = "항목 전환     "
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="A" parent="Hints" instance=ExtResource("key")]
+legend = "A"
+
+[node name="D" parent="Hints" instance=ExtResource("key")]
+legend = "D"
+
+[node name="Modify" type="Label" parent="Hints"]
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.349, 0.2235, 0.1333, 1)
+text = "조절     "
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="F11" parent="Hints" instance=ExtResource("key")]
+legend = "F11"
+
+[node name="Full" type="Label" parent="Hints"]
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.349, 0.2235, 0.1333, 1)
+text = "전체 화면"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Defaults" type="Button" parent="."]
+offset_left = 841
+offset_top = 540
+offset_right = 1086
+offset_bottom = 594
+mouse_default_cursor_shape = 2
+theme_type_variation = "Seal"
+text = "기본값으로"

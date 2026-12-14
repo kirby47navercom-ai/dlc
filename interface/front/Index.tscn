@@ -1,0 +1,204 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://interface/front/front.tres" id="theme"]
+[ext_resource type="Font" path="res://interface/press/title.tres" id="title"]
+[ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
+[ext_resource type="Font" path="res://interface/press/tag.tres" id="tag"]
+[ext_resource type="PackedScene" path="res://interface/keys/Keycap.tscn" id="key"]
+[ext_resource type="Texture2D" path="res://interface/front/stationery.svg" id="stationery"]
+[ext_resource type="Texture2D" path="res://interface/front/lettering.svg" id="lettering"]
+[ext_resource type="Texture2D" path="res://interface/front/rule.svg" id="rule"]
+
+[node name="Rail" type="Control"]
+offset_left = 0
+offset_top = 0
+offset_right = 570
+offset_bottom = 900
+theme = ExtResource("theme")
+mouse_filter = 2
+
+[node name="Paper" type="TextureRect" parent="."]
+offset_left = 0
+offset_top = 0
+offset_right = 570
+offset_bottom = 900
+mouse_filter = 2
+texture = ExtResource("stationery")
+expand_mode = 1
+
+[node name="Lettering" type="TextureRect" parent="."]
+offset_left = 99
+offset_top = 43
+offset_right = 416
+offset_bottom = 210
+mouse_filter = 2
+texture = ExtResource("lettering")
+expand_mode = 1
+
+[node name="Divider" type="TextureRect" parent="."]
+offset_left = 95
+offset_top = 235
+offset_right = 418
+offset_bottom = 255
+mouse_filter = 2
+texture = ExtResource("rule")
+expand_mode = 1
+
+[node name="Place" type="Label" parent="."]
+offset_left = 74
+offset_top = 190
+offset_right = 440
+offset_bottom = 238
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(0.502, 0.2235, 0.1333, 1)
+text = "솔브릿지"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Stopped" type="Control" parent="."]
+visible = false
+offset_left = 0
+offset_top = 0
+offset_right = 520
+offset_bottom = 248
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="Stopped"]
+offset_left = 55
+offset_top = 42
+offset_right = 457
+offset_bottom = 118
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 55
+theme_override_colors/font_color = Color(0.0745, 0.2392, 0.2824, 1)
+text = "일시정지"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Street" type="Label" parent="Stopped"]
+offset_left = 54
+offset_top = 122
+offset_right = 458
+offset_bottom = 168
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 25
+theme_override_colors/font_color = Color(0.5098, 0.2667, 0.1725, 1)
+text = "1장   ·   우체국 하역 골목"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Progress" type="Label" parent="Stopped"]
+offset_left = 54
+offset_top = 168
+offset_right = 458
+offset_bottom = 210
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 23
+theme_override_colors/font_color = Color(0.149, 0.2863, 0.2941, 1)
+text = "게임 Lv. 1     복원  0 / 33"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Items" type="VBoxContainer" parent="."]
+offset_left = 71
+offset_top = 258
+offset_right = 448
+offset_bottom = 753
+alignment = 1
+theme_override_constants/separation = 4
+
+[node name="Continue" type="Button" parent="Items"]
+custom_minimum_size = Vector2(370, 65)
+visible = false
+mouse_default_cursor_shape = 2
+theme_type_variation = "Directory"
+text = "이어하기"
+
+[node name="New" type="Button" parent="Items"]
+custom_minimum_size = Vector2(370, 65)
+mouse_default_cursor_shape = 2
+theme_type_variation = "Directory"
+text = "새로 시작"
+
+[node name="Save" type="Button" parent="Items"]
+custom_minimum_size = Vector2(370, 65)
+visible = false
+mouse_default_cursor_shape = 2
+theme_type_variation = "Directory"
+text = "저장하기"
+
+[node name="Load" type="Button" parent="Items"]
+custom_minimum_size = Vector2(370, 65)
+mouse_default_cursor_shape = 2
+theme_type_variation = "Directory"
+text = "불러오기"
+
+[node name="Options" type="Button" parent="Items"]
+custom_minimum_size = Vector2(370, 65)
+mouse_default_cursor_shape = 2
+theme_type_variation = "Directory"
+text = "설정"
+
+[node name="Controls" type="Button" parent="Items"]
+custom_minimum_size = Vector2(370, 65)
+mouse_default_cursor_shape = 2
+theme_type_variation = "Directory"
+text = "조작 안내"
+
+[node name="Return" type="Button" parent="Items"]
+custom_minimum_size = Vector2(370, 65)
+visible = false
+mouse_default_cursor_shape = 2
+theme_type_variation = "Directory"
+text = "메인 메뉴로"
+
+[node name="Quit" type="Button" parent="Items"]
+custom_minimum_size = Vector2(370, 65)
+mouse_default_cursor_shape = 2
+theme_type_variation = "Directory"
+text = "게임 종료"
+
+[node name="Base" type="TextureRect" parent="."]
+offset_left = 95
+offset_top = 758
+offset_right = 418
+offset_bottom = 778
+mouse_filter = 2
+texture = ExtResource("rule")
+expand_mode = 1
+
+[node name="Notices" type="Button" parent="."]
+offset_left = 164
+offset_top = 799
+offset_right = 349
+offset_bottom = 850
+mouse_default_cursor_shape = 2
+text = "라이선스"
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 24
+
+[node name="Resume" type="HBoxContainer" parent="."]
+visible = false
+offset_left = 64
+offset_top = 792
+offset_right = 459
+offset_bottom = 854
+alignment = 1
+theme_override_constants/separation = 14
+
+[node name="Esc" parent="Resume" instance=ExtResource("key")]
+legend = "Esc"
+
+[node name="Hint" type="Label" parent="Resume"]
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.2824, 0.2039, 0.1412, 1)
+text = "돌아가기"
+horizontal_alignment = 0
+vertical_alignment = 1

@@ -1,0 +1,578 @@
+extends CanvasLayer
+## This layer handles the desktop and menus. A paused child cannot consume a
+## menu command. The running investigation still owns all gameplay and evidence.
+const Journal := preload("res://case/journal.gd")
+const Status := Journal.Status
+const GAME := "res://scenes/main.tscn"
+enum Page { TITLE, PLAY, PAUSE, SAVE, LOAD, OPTIONS, GUIDE, NOTICES }
+
+@export_group("종이와 잉크")
+@export_range(0.05, 0.65, 0.01) var reveal_time := 0.22
+@export_range(0.05, 0.65, 0.01) var transition_time := 0.24
+@export_range(0, 96, 1) var slide := 36.0
+@export_range(0.4, 3.0, 0.1) var notice_time := 1.6
+@onready var prefs := $"../Preferences"
+@onready var session := $"../Session"
+@onready var rail := $Rail
+@onready var items := $Rail/Items
+@onready var folio := $Folio
+@onready var saves := $Folio/Saves
+@onready var options := $Folio/Options
+@onready var controls := $Folio/Controls
+@onready var notices := $Folio/Notices
+@onready var dialog := $Dialog
+@onready var story := $Locations
+@onready var _rail_home: Vector2 = $Rail.position
+@onready var _folio_home: Vector2 = $Folio.position
+@onready var _dialog_home: Vector2 = $Dialog/Page.position
+
+var directory := "user://"
+var journal: RefCounted
+var game: Node
+var page := Page.TITLE
+var _action: Callable
+var _before_dialog: Control
+var _before_page: Control
+var _motion: Tween
+var _prompt: Tween
+var _notice: Tween
+var _fade: Tween
+var _closing := false
+var _last_notice := -60.0
+var _mouse_at := -1
+var _changing := false
+var _quiet := true
+
+
+func _ready() -> void:
+    get_tree().auto_accept_quit = false
+    get_window().close_requested.connect(_request_close)
+    get_window().focus_exited.connect(_lost_focus, CONNECT_DEFERRED)
+    journal = Journal.new(directory)
+    journal.saved.connect(_auto_saved)
+    journal.failed.connect(_save_failed)
+    options.configure(prefs)
+    prefs.changed.connect(_preferences)
+    prefs.write_failed.connect(_setting_failed)
+    for button in find_children("*", "Button", true, false):
+        if button.focus_mode != Control.FOCUS_NONE:
+            button.mouse_entered.connect(_hover.bind(button))
+            button.focus_entered.connect(_focus_sound.bind(button))
+    $Rail/Items/Continue.pressed.connect(_continue_run)
+    $Rail/Items/New.pressed.connect(_new_game)
+    $Rail/Items/Save.pressed.connect(_show_page.bind(Page.SAVE))
+    $Rail/Items/Load.pressed.connect(_show_page.bind(Page.LOAD))
+    $Rail/Items/Options.pressed.connect(_show_page.bind(Page.OPTIONS))
+    $Rail/Items/Controls.pressed.connect(_show_page.bind(Page.GUIDE))
+    $Rail/Notices.pressed.connect(_show_page.bind(Page.NOTICES))
+    $Rail/Items/Return.pressed.connect(_ask_exit.bind(false))
+    $Rail/Items/Quit.pressed.connect(_ask_exit.bind(true))
+    $Folio/Back.pressed.connect(_back)
+    saves.picked.connect(_picked)
+    saves.removal.connect(_remove)
+    options.defaults_requested.connect(_ask_defaults)
+    options.audition.connect(_sound.bind($Action))
+    $Dialog/Page/Cancel.pressed.connect(_dismiss)
+    $Dialog/Page/Accept.pressed.connect(_confirm)
+    $Toast.hide()
+    $Fade.hide()
+    dialog.hide()
+    _index()
+    if prefs.slot.save_blocked or not prefs.slot.invalid_path.is_empty():
+        _toast("설정 백업을 불러왔다." if prefs.slot.restored_from_backup else "설정 파일을 확인할 수 없다.")
+    _quiet = false
+
+
+func _preferences() -> void:
+    $Postcard.moving(not prefs.values.motion)
+    if prefs.values.motion:
+        _end_reveal()
+
+
+func _hover(button: Button) -> void:
+    if _mouse_at < 0 or Engine.get_process_frames() - _mouse_at > 1 or button.disabled:
+        return
+    if button.is_visible_in_tree() and (not dialog.visible or dialog.is_ancestor_of(button)):
+        button.grab_focus()
+
+
+func _focus_sound(button: Button) -> void:
+    if button.has_focus() and not _quiet and not _changing:
+        _sound($Tick)
+
+
+func _sound(player: AudioStreamPlayer) -> void:
+    if game and not game.city and game.book.stage != game.Stage.NORMAL and game.book.growth.rank() < 2:
+        return
+    player.play()
+
+
+func _process(delta: float) -> void:
+    if game and page == Page.PLAY and not get_tree().paused and not _closing:
+        journal.seconds += delta
+
+
+func _lost_focus() -> void:
+    if prefs.values.focus_pause and page == Page.PLAY and not _closing and not _changing:
+        pause_game()
+
+
+func _index(focus: Control = null) -> void:
+    _changing = true
+    _mouse_at = -1
+    var playing := is_instance_valid(game)
+    page = Page.PAUSE if playing else Page.TITLE
+    folio.hide()
+    $Shade.visible = playing
+    $Shade.color.a = 0.39
+    $Postcard.visible = not playing
+    $Rail/Lettering.visible = not playing
+    $Rail/Place.visible = not playing
+    $Rail/Stopped.visible = playing
+    $Rail/Resume.visible = playing
+    $Rail/Notices.visible = not playing
+    $Rail/Items/New.visible = not playing
+    $Rail/Items/Return.visible = playing
+    $Rail/Items/Save.visible = playing
+    $Rail/Items/Continue.text = "계속하기" if playing else "이어하기"
+    rail.show()
+    if playing:
+        var zone: int = game.city.zone if game.city else 0
+        var chapter: int = mini(game.city.record.level + 1, 7) if game.city else 1
+        var progress = game.city.state if game.city else game.book.growth
+        $Rail/Stopped/Street.text = "%d장   ·   %s" % [chapter, story.get_child(zone).region]
+        $Rail/Stopped/Progress.text = "게임 Lv. %d     복원  %d / %d" % [
+            progress.rank(), progress.count_branch(""), progress.upgrades.size()]
+        $Rail/Items/Continue.show()
+    else:
+        var entry: Dictionary = journal.inspect(0)
+        $Rail/Items/Continue.visible = not entry.state.is_empty()
+        $Rail/Place.text = "솔브릿지"
+        if entry.status == Status.BLOCKED:
+            $Rail/Place.text = "자동 저장 기록 보호 중"
+        elif entry.status == Status.DAMAGED:
+            $Rail/Place.text = "자동 저장 기록 손상"
+        elif entry.status == Status.BACKUP:
+            $Rail/Place.text = "이전 백업으로 이어하기"
+        elif not entry.state.is_empty():
+            var info: Dictionary = journal.summary(entry)
+            $Rail/Place.text = "%d장   ·   %s" % [info.chapter, story.get_child(info.zone).region]
+        if not $Postcard/Score.playing:
+            $Postcard/Score.play()
+        $Postcard.moving(not prefs.values.motion)
+    if not focus or not focus.is_visible_in_tree():
+        focus = $Rail/Items/Continue if $Rail/Items/Continue.visible else $Rail/Items/New
+    focus.grab_focus()
+    _reveal(rail, _rail_home, Vector2.LEFT)
+    _changing = false
+
+
+func _show_page(next: Page) -> void:
+    if next == Page.SAVE:
+        var reason: String = game.save_reason()
+        if not reason.is_empty():
+            _tell("저장하기", reason)
+            return
+    _changing = true
+    _mouse_at = -1
+    _before_page = get_viewport().gui_get_focus_owner()
+    page = next
+    rail.hide()
+    $Shade.show()
+    $Shade.color.a = 0.68
+    $Folio/Heading.text = {Page.SAVE:"저장하기", Page.LOAD:"불러오기", Page.OPTIONS:"설정",
+            Page.GUIDE:"조작 안내", Page.NOTICES:"라이선스"}[page]
+    saves.visible = next in [Page.SAVE, Page.LOAD]
+    options.visible = next == Page.OPTIONS
+    controls.visible = next == Page.GUIDE
+    notices.visible = next == Page.NOTICES
+    folio.show()
+    match page:
+        Page.SAVE, Page.LOAD: saves.populate(journal, story, page == Page.SAVE)
+        Page.OPTIONS: options.switch(0)
+        Page.GUIDE: controls.switch(0)
+        Page.NOTICES: notices.read(0)
+    _reveal(folio, _folio_home, Vector2.DOWN)
+    _changing = false
+
+
+func _back() -> void:
+    if dialog.visible:
+        _dismiss()
+    elif page == Page.PAUSE:
+        _unpause()
+    elif page == Page.TITLE:
+        _ask_exit(true)
+    elif page != Page.PLAY:
+        prefs.flush()
+        _index(_before_page)
+
+
+func pause_game() -> void:
+    if page != Page.PLAY or get_tree().paused or not game or _closing:
+        return
+    _hide_toast()
+    get_tree().paused = true
+    _index()
+
+
+func _unpause() -> void:
+    _end_reveal()
+    rail.hide()
+    $Shade.hide()
+    _hide_toast()
+    page = Page.PLAY
+    get_tree().paused = false
+
+
+func _continue_run() -> void:
+    if game:
+        _unpause()
+    else:
+        _start(0)
+
+
+func _new_game() -> void:
+    var status: int = journal.inspect(0).status
+    if status == Status.BLOCKED:
+        _tell("기록 보호", "새 버전의 기록이거나 저장 폴더에 접근할 수 없다.\n자동 저장 기록을 보호하기 위해 시작을 멈췄다.")
+    elif status == Status.EMPTY:
+        _start(-1)
+    else:
+        _ask("새로 시작", "지금까지의 자동 저장 기록을 바꾼다.\n수동으로 저장한 기록은 그대로 남는다.", "처음부터", _start.bind(-1))
+
+
+func _start(index: int) -> void:
+    if _closing or _changing:
+        return
+    var main := load(GAME) as PackedScene
+    if not main:
+        _tell("게임을 열 수 없다", "게임 파일을 확인해야 한다.")
+        return
+    var ok: bool = journal.begin() if index < 0 else journal.resume(index)
+    if not ok:
+        _tell("기록을 열 수 없다", "기록의 버전과 저장 폴더를 확인해야 한다.\n현재 진행은 그대로 유지한다.")
+        return
+    _changing = true
+    prefs.flush()
+    _hide_toast()
+    _end_reveal()
+    _release_game()
+    $Postcard/Score.stop()
+    $Postcard.hide()
+    rail.hide()
+    $Shade.hide()
+    folio.hide()
+    page = Page.PLAY
+    game = main.instantiate()
+    game.get_node("Investigation").journal = journal
+    _last_notice = journal.seconds
+    session.add_child(game)
+    _changing = false
+    _transition()
+    if journal.recovered:
+        _toast("이전 백업에서 복구했다.")
+
+
+func _release_game() -> void:
+    if game:
+        game.stop_audio()
+        session.remove_child(game)
+        game.queue_free()
+        game = null
+    get_tree().paused = false
+
+
+func _picked(index: int) -> void:
+    var record: Dictionary = journal.inspect(index)
+    if page == Page.SAVE:
+        if record.status == Status.EMPTY:
+            _save_as(index)
+        else:
+            _ask("%02d번 기록에 덮어쓰기" % index, "이 칸에 있던 조사 내용을 현재 진행으로 바꾼다.",
+                    "덮어쓰기", _save_as.bind(index))
+    elif page == Page.LOAD:
+        if index == 0 and not game:
+            _start(0)
+            return
+        var label := "자동 저장" if index == 0 else "%02d번 기록" % index
+        var message := "현재 조사를 닫고 선택한 시점으로 돌아간다." if game else "선택한 시점부터 조사를 이어 간다."
+        if index > 0:
+            message += "\n자동 저장 기록은 이 시점으로 바뀐다."
+        else:
+            message += "\n마지막 저장 이후의 진행은 사라진다."
+        _ask(label + " 불러오기", message, "불러오기", _start.bind(index))
+
+
+func _save_as(index: int) -> void:
+    if not game.save_reason().is_empty() or not game.checkpoint() or not journal.store(index):
+        _tell("저장하지 못했다", "저장 폴더와 남은 공간을 확인한 뒤 다시 시도한다.")
+        return
+    saves.populate(journal, story, true, index)
+    _toast("%02d번에 저장했다." % index)
+
+
+func _remove(index: int) -> void:
+    _ask("%02d번 기록 지우기" % index, "이 칸과 예비 기록을 함께 지운다.\n지운 기록은 되돌릴 수 없다.",
+            "지우기", _erase.bind(index))
+
+
+func _erase(index: int) -> void:
+    var removed: bool = journal.erase(index)
+    saves.populate(journal, story, page == Page.SAVE, index)
+    if removed:
+        _toast("%02d번 기록을 지웠다." % index)
+    else:
+        _tell("지울 수 없다", "기록이 보호되어 있거나 저장 폴더에 접근할 수 없다.")
+
+
+func _ask_defaults() -> void:
+    _ask("기본 설정으로", "화면과 소리, 플레이 설정을 처음 값으로 되돌린다.\n조사 기록은 그대로 남는다.",
+            "되돌리기", prefs.reset_defaults)
+
+
+func _ask_exit(quit: bool) -> void:
+    var label := "게임 종료" if quit else "메인 메뉴로"
+    var body := "게임을 종료한다."
+    if game:
+        body = "현재 진행을 자동으로 저장한다."
+        if not game.save_reason().is_empty():
+            body += "\n대화나 장치 조작은 중간부터 이어지지 않는다."
+    _ask(label, body, "종료" if quit else "돌아가기", _leave.bind(quit))
+
+
+func _request_close() -> void:
+    if _closing:
+        return
+    if dialog.visible:
+        _dismiss()
+    _leave(true)
+
+
+func _leave(quit: bool, without_save := false) -> void:
+    if _closing:
+        return
+    if game and not without_save and not game.checkpoint():
+        if page == Page.PLAY:
+            pause_game()
+        _ask("저장하지 못했다", "마지막 기록 이후 진행이 사라진다.\n취소하면 게임으로 돌아갈 수 있다.",
+                "저장 없이 종료" if quit else "저장 없이 이동", _leave.bind(quit, true))
+        return
+    prefs.flush()
+    _hide_toast()
+    _release_game()
+    if not quit:
+        _index()
+        _transition()
+        return
+    _closing = true
+    $Postcard/Score.stop()
+    $Action.stop()
+    $Tick.stop()
+    var deadline := Time.get_ticks_msec() + 110
+    while Time.get_ticks_msec() < deadline:
+        await get_tree().process_frame
+    get_tree().quit()
+
+
+func _tell(heading: String, body: String) -> void:
+    _ask(heading, body, "", Callable())
+
+
+func _ask(heading: String, body: String, yes: String, action: Callable) -> void:
+    _before_dialog = get_viewport().gui_get_focus_owner()
+    _action = action
+    _mouse_at = -1
+    _hide_toast()
+    $Dialog/Page/Title.text = heading
+    $Dialog/Page/Body.text = body
+    $Dialog/Page/Accept.visible = action.is_valid()
+    $Dialog/Page/Accept.text = yes
+    $Dialog/Page/Cancel.text = "취소" if action.is_valid() else "확인"
+    $Dialog/Page/Cancel.position.x = 113.0 if action.is_valid() else 276.0
+    dialog.show()
+    $Dialog/Page/Cancel.grab_focus()
+    if _prompt:
+        _prompt.kill()
+    $Dialog/Page.position = _dialog_home
+    $Dialog/Page.modulate.a = 1.0
+    if not prefs.values.motion:
+        _prompt = create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+        _prompt.tween_property($Dialog/Page,"position",_dialog_home,reveal_time).from(_dialog_home + Vector2(0,slide))
+        _prompt.tween_property($Dialog/Page,"modulate:a",1.0,reveal_time * 0.8).from(0.1)
+
+
+func _dismiss() -> void:
+    _action = Callable()
+    dialog.hide()
+    if is_instance_valid(_before_dialog) and _before_dialog.is_visible_in_tree():
+        _before_dialog.grab_focus()
+
+
+func _confirm() -> void:
+    var action := _action
+    _dismiss()
+    if action.is_valid():
+        action.call()
+
+
+func _setting_failed() -> void:
+    _toast("설정을 저장할 수 없다.")
+
+
+func _save_failed() -> void:
+    if page == Page.PLAY:
+        _toast("자동 저장에 실패했다.")
+
+
+func _auto_saved() -> void:
+    if _changing or page != Page.PLAY or not game or journal.seconds - _last_notice < 20:
+        return
+    _last_notice = journal.seconds
+    _toast("자동 저장")
+
+
+func _hide_toast() -> void:
+    if _notice:
+        _notice.kill()
+    $Toast.hide()
+
+
+func _toast(line: String) -> void:
+    _hide_toast()
+    $Toast/Text.text = line
+    var width := maxf(242.0, $Toast/Text.get_minimum_size().x + 119.0)
+    $Toast.size.x = width
+    $Toast.position.x = 1558.0 - width
+    $Toast/Text.size.x = width - 117
+    $Toast.show()
+    $Toast.modulate.a = 1.0
+    _notice = create_tween()
+    _notice.tween_interval(notice_time)
+    _notice.tween_property($Toast, "modulate:a", 0.0, 0.16)
+    _notice.tween_callback($Toast.hide)
+
+
+func _end_reveal() -> void:
+    if _motion:
+        _motion.kill()
+    rail.position = _rail_home
+    folio.position = _folio_home
+    rail.modulate.a = 1.0
+    folio.modulate.a = 1.0
+
+
+func _reveal(panel: Control, home: Vector2, way: Vector2) -> void:
+    _end_reveal()
+    if prefs.values.motion:
+        return
+    _motion = create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+    _motion.tween_property(panel,"position",home,reveal_time).from(home + way * slide)
+    _motion.tween_property(panel,"modulate:a",1.0,reveal_time * 0.75).from(0.3)
+
+
+func _transition() -> void:
+    if _fade:
+        _fade.kill()
+    if prefs.values.motion:
+        $Fade.hide()
+        return
+    $Fade.show()
+    _fade = create_tween()
+    _fade.tween_property($Fade,"modulate:a",0.0,transition_time).from(0.95)
+    _fade.tween_callback($Fade.hide)
+
+
+func _input(event: InputEvent) -> void:
+    if _closing:
+        get_viewport().set_input_as_handled()
+        return
+    if event is InputEventMouseMotion:
+        _mouse_at = Engine.get_process_frames()
+        return
+    if not event.is_pressed():
+        return
+    if event is InputEventMouseButton:
+        if page != Page.PLAY and event.button_index == MOUSE_BUTTON_RIGHT:
+            get_viewport().set_input_as_handled()
+            _back()
+        return
+    if not event is InputEventKey:
+        return
+    var code: int = event.physical_keycode if event.physical_keycode else event.keycode
+    if code == KEY_F11 or (event.alt_pressed and code in [KEY_ENTER, KEY_KP_ENTER]):
+        if not event.echo:
+            prefs.toggle_fullscreen()
+        get_viewport().set_input_as_handled()
+        return
+    if page == Page.PLAY:
+        if not get_tree().paused and not event.echo and (code == KEY_F10 or
+                (code == KEY_ESCAPE and game.pause_on_escape())):
+            get_viewport().set_input_as_handled()
+            pause_game()
+        return
+    var move := code in [KEY_W, KEY_UP, KEY_S, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_A, KEY_D]
+    if not move and code not in [KEY_ENTER, KEY_KP_ENTER, KEY_E, KEY_SPACE, KEY_ESCAPE,
+            KEY_F10, KEY_TAB, KEY_DELETE, KEY_HOME, KEY_END, KEY_PAGEDOWN, KEY_PAGEUP]:
+        return
+    get_viewport().set_input_as_handled()
+    if event.echo and not move and code not in [KEY_PAGEUP, KEY_PAGEDOWN]:
+        return
+    if code == KEY_ESCAPE or (page == Page.PAUSE and code == KEY_F10):
+        _back()
+        return
+    var focus := get_viewport().gui_get_focus_owner()
+    if dialog.visible:
+        if not focus or not dialog.is_ancestor_of(focus):
+            $Dialog/Page/Cancel.grab_focus()
+            return
+        if move or code == KEY_TAB:
+            if focus == $Dialog/Page/Cancel and $Dialog/Page/Accept.visible:
+                $Dialog/Page/Accept.grab_focus()
+            else:
+                $Dialog/Page/Cancel.grab_focus()
+            return
+    elif page == Page.OPTIONS and options.handle(code, focus):
+        return
+    elif page == Page.GUIDE and controls.handle(code):
+        return
+    elif page == Page.NOTICES and notices.handle(code):
+        return
+    elif page in [Page.SAVE,Page.LOAD] and code == KEY_DELETE:
+        saves.remove_selected()
+        return
+    if not focus:
+        if rail.visible:
+            ($Rail/Items/Continue if $Rail/Items/Continue.visible else $Rail/Items/New).grab_focus()
+        else:
+            $Folio/Back.grab_focus()
+        return
+    if code in [KEY_ENTER,KEY_KP_ENTER,KEY_E,KEY_SPACE]:
+        if focus is Button and not focus.disabled:
+            focus.pressed.emit()
+        return
+    if move or code == KEY_TAB:
+        _navigate(code, focus)
+
+
+func _navigate(code: int, focus: Control) -> void:
+    var next: Control
+    if code == KEY_TAB:
+        next = focus.find_next_valid_focus()
+    elif code in [KEY_W, KEY_S, KEY_UP, KEY_DOWN] and rail.visible:
+        var rows: Array = items.get_children().filter(func(button: Button) -> bool: return button.visible)
+        if $Rail/Notices.visible:
+            rows.append($Rail/Notices)
+        var step := 1 if code in [KEY_S,KEY_DOWN] else -1
+        next = rows[posmod(rows.find(focus) + step, rows.size())]
+    else:
+        var side := SIDE_LEFT
+        if code in [KEY_W,KEY_UP]:
+            side = SIDE_TOP
+        elif code in [KEY_S,KEY_DOWN]:
+            side = SIDE_BOTTOM
+        elif code in [KEY_D,KEY_RIGHT]:
+            side = SIDE_RIGHT
+        next = focus.find_valid_focus_neighbor(side)
+    if next and next.is_visible_in_tree():
+        next.grab_focus()

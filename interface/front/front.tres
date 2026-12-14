@@ -1,0 +1,96 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="Font" path="res://interface/press/title.tres" id="title"]
+[ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
+[ext_resource type="Font" path="res://interface/press/memo.tres" id="memo"]
+[ext_resource type="Texture2D" path="res://interface/front/selection.svg" id="ink"]
+[ext_resource type="StyleBox" path="res://interface/press/label.tres" id="slip"]
+
+[sub_resource type="StyleBoxEmpty" id="bare"]
+
+[sub_resource type="StyleBoxTexture" id="brush"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("ink")
+texture_margin_left = 48.0
+texture_margin_top = 12.0
+texture_margin_right = 48.0
+texture_margin_bottom = 12.0
+modulate_color = Color(1, 1, 1, 1)
+
+[sub_resource type="StyleBoxTexture" id="copper"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("ink")
+texture_margin_left = 48.0
+texture_margin_top = 12.0
+texture_margin_right = 48.0
+texture_margin_bottom = 12.0
+modulate_color = Color(0.949, 0.7843, 0.4627, 1)
+
+[sub_resource type="StyleBoxTexture" id="down"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("ink")
+texture_margin_left = 48.0
+texture_margin_top = 12.0
+texture_margin_right = 48.0
+texture_margin_bottom = 12.0
+modulate_color = Color(0.8431, 0.5922, 0.3882, 1)
+
+[sub_resource type="StyleBoxFlat" id="wash"]
+content_margin_left = 2.0
+content_margin_top = 0.0
+content_margin_right = 2.0
+content_margin_bottom = 0.0
+bg_color = Color(0.9216, 0.7922, 0.5412, 0.5686)
+border_width_bottom = 2
+border_color = Color(0.6157, 0.3373, 0.1843, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 4
+
+[resource]
+default_font = ExtResource("body")
+default_font_size = 24
+Label/colors/font_color = Color(0.1255, 0.2471, 0.2745, 1)
+Button/colors/font_color = Color(0.098, 0.2353, 0.2627, 1)
+Button/colors/font_hover_color = Color(0.5608, 0.1961, 0.1176, 1)
+Button/colors/font_focus_color = Color(0.5608, 0.1961, 0.1176, 1)
+Button/colors/font_pressed_color = Color(0.6627, 0.2745, 0.1608, 1)
+Button/colors/font_hover_pressed_color = Color(0.6627, 0.2745, 0.1608, 1)
+Button/colors/font_disabled_color = Color(0.5294, 0.4706, 0.4157, 1)
+Button/styles/normal = SubResource("bare")
+Button/styles/hover = SubResource("wash")
+Button/styles/focus = SubResource("wash")
+Button/styles/disabled = SubResource("bare")
+Button/styles/pressed = SubResource("wash")
+Button/styles/hover_pressed = SubResource("wash")
+Directory/base_type = &"Button"
+Directory/fonts/font = ExtResource("title")
+Directory/font_sizes/font_size = 34
+Directory/colors/font_color = Color(0.0902, 0.1843, 0.2157, 1)
+Directory/colors/font_focus_color = Color(1, 0.9412, 0.7686, 1)
+Directory/colors/font_hover_color = Color(1, 0.9412, 0.7686, 1)
+Directory/colors/font_pressed_color = Color(1, 0.9412, 0.7686, 1)
+Directory/colors/font_hover_pressed_color = Color(1, 0.9412, 0.7686, 1)
+Directory/styles/focus = SubResource("brush")
+Directory/styles/hover = SubResource("brush")
+Directory/styles/pressed = SubResource("down")
+Directory/styles/hover_pressed = SubResource("down")
+Seal/base_type = &"Directory"
+Seal/fonts/font = ExtResource("body")
+Seal/font_sizes/font_size = 25
+Seal/colors/font_color = Color(1, 0.9569, 0.8157, 1)
+Seal/colors/font_focus_color = Color(1, 0.9647, 0.8235, 1)
+Seal/colors/font_hover_color = Color(1, 0.9647, 0.8235, 1)
+Seal/styles/normal = SubResource("brush")
+Seal/styles/focus = SubResource("copper")
+Seal/styles/hover = SubResource("copper")

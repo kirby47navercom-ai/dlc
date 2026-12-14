@@ -1,0 +1,125 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://interface/front/front.tres" id="theme"]
+[ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
+[ext_resource type="PackedScene" path="res://interface/keys/Keycap.tscn" id="key"]
+[ext_resource type="Script" path="res://interface/front/notices.gd" id="logic"]
+
+[node name="Notices" type="Control"]
+offset_left = 0
+offset_top = 0
+offset_right = 1090
+offset_bottom = 592
+theme = ExtResource("theme")
+mouse_filter = 2
+script = ExtResource("logic")
+
+[node name="Sources" type="VBoxContainer" parent="."]
+offset_left = 0
+offset_top = 11
+offset_right = 290
+offset_bottom = 514
+theme_override_constants/separation = 6
+
+[node name="Engine" type="Button" parent="Sources"]
+custom_minimum_size = Vector2(277, 64)
+mouse_default_cursor_shape = 2
+text = "Godot Engine"
+
+[node name="Gowun" type="Button" parent="Sources"]
+custom_minimum_size = Vector2(277, 64)
+mouse_default_cursor_shape = 2
+text = "고운돋움"
+
+[node name="Batang" type="Button" parent="Sources"]
+custom_minimum_size = Vector2(277, 64)
+mouse_default_cursor_shape = 2
+text = "고운바탕"
+
+[node name="Pen" type="Button" parent="Sources"]
+custom_minimum_size = Vector2(277, 64)
+mouse_default_cursor_shape = 2
+text = "나눔손글씨 펜"
+
+[node name="Gaegu" type="Button" parent="Sources"]
+custom_minimum_size = Vector2(277, 64)
+mouse_default_cursor_shape = 2
+text = "개구쟁이"
+
+[node name="Jetbrains" type="Button" parent="Sources"]
+custom_minimum_size = Vector2(277, 64)
+mouse_default_cursor_shape = 2
+text = "JetBrains Mono"
+
+[node name="Third" type="Button" parent="Sources"]
+custom_minimum_size = Vector2(277, 64)
+mouse_default_cursor_shape = 2
+text = "외부 구성 요소"
+
+[node name="Separator" type="ColorRect" parent="."]
+offset_left = 306
+offset_top = 10
+offset_right = 307
+offset_bottom = 509
+mouse_filter = 2
+color = Color(0.6824, 0.5098, 0.3098, 0.502)
+
+[node name="Text" type="RichTextLabel" parent="."]
+offset_left = 336
+offset_top = 16
+offset_right = 1080
+offset_bottom = 503
+selection_enabled = true
+theme_override_fonts/normal_font = ExtResource("body")
+theme_override_colors/default_color = Color(0.1451, 0.2118, 0.2392, 1)
+theme_override_font_sizes/normal_font_size = 21
+theme_override_constants/line_separation = 4
+context_menu_enabled = false
+
+[node name="Bar" type="ColorRect" parent="."]
+offset_left = 0
+offset_top = 528
+offset_right = 1088
+offset_bottom = 529
+mouse_filter = 2
+color = Color(0.7451, 0.6039, 0.3843, 0.6314)
+
+[node name="Up" parent="." instance=ExtResource("key")]
+offset_left = 0
+offset_top = 544
+offset_right = 97
+offset_bottom = 588
+legend = "PageUp"
+
+[node name="Down" parent="." instance=ExtResource("key")]
+offset_left = 108
+offset_top = 544
+offset_right = 226
+offset_bottom = 588
+legend = "PageDown"
+
+[node name="Help" type="Label" parent="."]
+offset_left = 250
+offset_top = 539
+offset_right = 580
+offset_bottom = 593
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.3804, 0.2431, 0.1686, 1)
+text = "본문 넘기기"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Version" type="Label" parent="."]
+offset_left = 602
+offset_top = 540
+offset_right = 1081
+offset_bottom = 592
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 23
+theme_override_colors/font_color = Color(0.502, 0.2706, 0.1686, 1)
+text = "Godot Engine"
+horizontal_alignment = 2
+vertical_alignment = 1

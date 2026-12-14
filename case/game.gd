@@ -38,12 +38,16 @@ var _retry_mode := Mode.RESUME
 
 
 func _ready() -> void:
-    get_tree().auto_accept_quit = false
-    get_window().close_requested.connect(_close, CONNECT_ONE_SHOT)
+    if not book.journal:
+        get_tree().auto_accept_quit = false
+        get_window().close_requested.connect(_close, CONNECT_ONE_SHOT)
     $Epilogue.hide()
     hud.insight.finished.connect(_focus_line)
     book.save_failed.connect(hud.save_warning, CONNECT_DEFERRED)
     if book.restore():
+        if book.stage == Stage.NORMAL:
+            _start(true)
+            return
         if book.original_street:
             book.resume_x = world.from_original_street(book.resume_x)
             if book.growth.runs.has("offer_x"):
@@ -51,20 +55,31 @@ func _ready() -> void:
         world.reset_position(book.resume_x)
         growth.bind(book.growth,-1)
         world.apply_stage()
-        _menu(Mode.END if book.stage == Stage.SOLVED else Mode.RESUME)
+        if not book.journal:
+            _menu(Mode.END if book.stage == Stage.SOLVED else Mode.RESUME)
+        elif book.stage == Stage.SOLVED:
+            if book.journal.current.city.is_empty():
+                _menu(Mode.END)
+            else:
+                _continue_city()
+        else:
+            _field(_hint())
     else:
         _start()
     hud.save_status(book)
 
 
-func _start() -> void:
+func _start(resuming := false) -> void:
     growth.active = false
     growth.hide()
     growth.get_node("Visuals").bind(self,null,-1)
     growth.get_node("Prototype").bind(self,null,-1)
     $Epilogue.hide()
-    world.reset_position(0)
+    world.reset_position(book.resume_x if resuming else 0.0)
     world.apply_stage()
+    if resuming:
+        _field(text.controls)
+        return
     _say(text.opening, text.controls, false, &"arrival")
     hud.chapter(1, "공중에 뜬 배달 모자", "3번 운송구")
 
@@ -100,14 +115,14 @@ func _say(words: String, next_tip := "", deduction := false, scene := &"") -> vo
 func _menu(which: Mode) -> void:
     _set_mode(which)
     if which == Mode.END:
-        if FileAccess.file_exists(book.save_path + ".city") or FileAccess.file_exists(book.save_path + ".city.bak"):
+        if not book.journal and (FileAccess.file_exists(book.save_path + ".city") or FileAccess.file_exists(book.save_path + ".city.bak")):
             hud.panel("전차 노선도     /     이어하기", "도시 탐사 기록",
                 "마지막 방문 구역에서 조사를 재개한다.\nTab   사건 수첩에서 다음 목표 확인",
                 "E   이어하기          R   처음부터", COMPANION)
             return
         hud.panel("제1화     /     사건 해결", "공중에 뜬 배달 모자",
             "위장 실종 사건 종결\n다음 단서   ·   화물 열차의 검열인",
-            "E   중앙역으로          R   다시 시작", KEY)
+            "E   중앙역으로" if book.journal else "E   중앙역으로          R   다시 시작", KEY)
     elif which == Mode.CONFIRM:
         hud.panel("제1화     /     다시 시작", "조사 기록 초기화",
             "모든 구역의 수집품과 복원 기록을 삭제한다.\n이 작업은 되돌릴 수 없다.",
@@ -139,7 +154,7 @@ func _input(event: InputEvent) -> void:
     var accept: bool = e or click or (event is InputEventKey and event.keycode == KEY_ENTER)
     var cancel := event.is_action_pressed(&"ui_cancel")
     var tab := event.is_action_pressed(&"satchel")
-    var restart: bool = event is InputEventKey and event.physical_keycode == KEY_R
+    var restart: bool = not book.journal and event is InputEventKey and event.physical_keycode == KEY_R
     var step := int(event.is_action_pressed(&"right")) - int(event.is_action_pressed(&"left"))
     match mode:
         Mode.TALK:
@@ -155,6 +170,8 @@ func _input(event: InputEvent) -> void:
                         _menu(Mode.END)
                     else:
                         _field(_tip_after)
+                        if book.journal and book.stage == Stage.NORMAL:
+                            _save()
         Mode.RESUME, Mode.END:
             if restart:
                 _retry_mode = mode
@@ -347,7 +364,7 @@ func _save() -> void:
 func _censor() -> void:
     _set_mode(Mode.BUSY)
     var impact: float = hud.stamp_in()
-    await get_tree().create_timer(impact).timeout
+    await get_tree().create_timer(impact, false).timeout
     hud.stamp_hit()
     audio.get_node("Hit").play()
     book.stage = Stage.CENSORED
@@ -355,7 +372,7 @@ func _censor() -> void:
     growth.bind(book.growth,-1)
     world.apply_stage()
     _save()
-    await get_tree().create_timer(0.76).timeout
+    await get_tree().create_timer(0.76, false).timeout
     _say(text.censored, "A / D   걷기          E   조사")
 
 
@@ -493,7 +510,7 @@ func _exit_gate() -> void:
     _save()
     world.open_gate()
     audio.get_node("Gate").play()
-    await get_tree().create_timer(0.92).timeout
+    await get_tree().create_timer(0.92, false).timeout
     _ending()
 
 
@@ -564,7 +581,50 @@ func _continue_city() -> void:
     city = preload("res://city/campaign.tscn").instantiate()
     city.initial_growth = book.growth
     city.save_path = book.save_path + ".city"
+    city.get_node("Record").journal = book.journal
     add_child(city)
+
+
+func pause_on_escape() -> bool:
+    # Esc belongs to the topmost investigation view first. F10 is available
+    # during timed experiments and scenes with their own cancel action.
+    var scene: Node = city if city else self
+    if not city and mode == Mode.END:
+        return true
+    if scene.mode not in [scene.Mode.FIELD, scene.Mode.TALK]:
+        return false
+    if city and (city.survey.active or city.reconstruction.active or city.echo_left > 0):
+        return false
+    var tools: Node = scene.growth
+    return not (tools.dossier.visible or tools.games.visible or tools.shop.visible or
+            tools.press.visible or tools.redaction.visible)
+
+
+func save_reason() -> String:
+    var scene: Node = city if city else self
+    if scene.mode != scene.Mode.FIELD or not pause_on_escape() or _holding > 0:
+        return "대화나 조사를 마치고 거리로 돌아오면 저장할 수 있다."
+    if not scene.hero.is_on_floor():
+        return "발판에 내려선 뒤 저장할 수 있다."
+    if scene.growth.delivery_active():
+        return "배달을 마친 뒤 저장할 수 있다."
+    return ""
+
+
+func checkpoint() -> bool:
+    if city:
+        return city.record.save_game()
+    if book.stage == Stage.NORMAL and mode != Mode.FIELD:
+        # Before the first conversation is finished the opening must replay.
+        return true
+    return book.save_at(hero.position.x)
+
+
+func stop_audio() -> void:
+    if city:
+        city.music.stop_all()
+    for player in find_children("*", "AudioStreamPlayer", true, false):
+        player.stop()
 
 
 func _close() -> void:

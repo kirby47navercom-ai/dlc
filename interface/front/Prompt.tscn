@@ -1,0 +1,99 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://interface/front/front.tres" id="theme"]
+[ext_resource type="Font" path="res://interface/press/title.tres" id="title"]
+[ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
+[ext_resource type="StyleBox" path="res://interface/press/paper.tres" id="paper"]
+[ext_resource type="Texture2D" path="res://interface/keepsake/pin.svg" id="pin"]
+[ext_resource type="Texture2D" path="res://interface/front/rule.svg" id="rule"]
+
+[node name="Prompt" type="Control"]
+offset_left = 0
+offset_top = 0
+offset_right = 1600
+offset_bottom = 900
+theme = ExtResource("theme")
+mouse_filter = 0
+
+[node name="Shade" type="ColorRect" parent="."]
+offset_left = 0
+offset_top = 0
+offset_right = 1600
+offset_bottom = 900
+mouse_filter = 2
+color = Color(0.0667, 0.1137, 0.1412, 0.6706)
+
+[node name="Page" type="Panel" parent="."]
+offset_left = 400
+offset_top = 270
+offset_right = 1200
+offset_bottom = 630
+pivot_offset = Vector2(400, 180)
+theme_override_styles/panel = ExtResource("paper")
+
+[node name="Pin" type="TextureRect" parent="Page"]
+offset_left = 367
+offset_top = -10
+offset_right = 427
+offset_bottom = 55
+mouse_filter = 2
+texture = ExtResource("pin")
+expand_mode = 1
+
+[node name="Title" type="Label" parent="Page"]
+offset_left = 50
+offset_top = 50
+offset_right = 750
+offset_bottom = 114
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 39
+theme_override_colors/font_color = Color(0.098, 0.2392, 0.2627, 1)
+text = "새로 시작"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Rule" type="TextureRect" parent="Page"]
+offset_left = 109
+offset_top = 111
+offset_right = 691
+offset_bottom = 129
+mouse_filter = 2
+texture = ExtResource("rule")
+expand_mode = 1
+
+[node name="Body" type="Label" parent="Page"]
+offset_left = 42
+offset_top = 139
+offset_right = 758
+offset_bottom = 226
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.2275, 0.1882, 0.1569, 1)
+text = "자동 저장 기록이 바뀐다.\n수동으로 저장한 기록은 그대로 남는다."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="Cancel" type="Button" parent="Page"]
+offset_left = 113
+offset_top = 252
+offset_right = 360
+offset_bottom = 318
+mouse_default_cursor_shape = 2
+theme_type_variation = "Directory"
+text = "취소"
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 27
+
+[node name="Accept" type="Button" parent="Page"]
+offset_left = 398
+offset_top = 252
+offset_right = 687
+offset_bottom = 318
+mouse_default_cursor_shape = 2
+theme_type_variation = "Directory"
+text = "처음부터"
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 27

@@ -156,6 +156,10 @@ func workbench_hint() -> String:
     return ("A" if feet.x > desk.global_position.x else "D") + "   검수 작업대"
 
 
+func delivery_active() -> bool:
+    return _mail > 0
+
+
 func near_offer() -> bool:
     if zone != -1 or not active or state.runs.get("desk_used",false) or not state.runs.has("offer_x"):
         return false

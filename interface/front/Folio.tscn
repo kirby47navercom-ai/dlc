@@ -1,0 +1,100 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://interface/front/front.tres" id="theme"]
+[ext_resource type="Font" path="res://interface/press/title.tres" id="title"]
+[ext_resource type="PackedScene" path="res://interface/keys/Keycap.tscn" id="key"]
+[ext_resource type="Texture2D" path="res://interface/front/folio.svg" id="folio"]
+[ext_resource type="Texture2D" path="res://interface/front/post.svg" id="post"]
+[ext_resource type="PackedScene" path="res://interface/front/Saves.tscn" id="Saves"]
+[ext_resource type="PackedScene" path="res://interface/front/Options.tscn" id="Options"]
+[ext_resource type="PackedScene" path="res://interface/front/Controls.tscn" id="Controls"]
+[ext_resource type="PackedScene" path="res://interface/front/Notices.tscn" id="Notices"]
+
+[node name="Folio" type="Control"]
+offset_left = 0
+offset_top = 0
+offset_right = 1240
+offset_bottom = 816
+theme = ExtResource("theme")
+mouse_filter = 0
+
+[node name="Letter" type="TextureRect" parent="."]
+offset_left = 0
+offset_top = 0
+offset_right = 1240
+offset_bottom = 816
+mouse_filter = 2
+texture = ExtResource("folio")
+expand_mode = 1
+
+[node name="Stamp" type="TextureRect" parent="."]
+offset_left = 74
+offset_top = 65
+offset_right = 153
+offset_bottom = 123
+mouse_filter = 2
+texture = ExtResource("post")
+expand_mode = 1
+
+[node name="Heading" type="Label" parent="."]
+offset_left = 166
+offset_top = 56
+offset_right = 866
+offset_bottom = 125
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 42
+theme_override_colors/font_color = Color(0.102, 0.2431, 0.2667, 1)
+text = "설정"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Back" type="Button" parent="."]
+offset_left = 963
+offset_top = 65
+offset_right = 1150
+offset_bottom = 121
+mouse_default_cursor_shape = 2
+text = "        뒤로"
+
+[node name="Esc" parent="Back" instance=ExtResource("key")]
+offset_left = 19
+offset_top = 6
+offset_right = 84
+offset_bottom = 50
+legend = "Esc"
+
+[node name="Rule" type="ColorRect" parent="."]
+offset_left = 72
+offset_top = 132
+offset_right = 1167
+offset_bottom = 134
+mouse_filter = 2
+color = Color(0.5725, 0.3294, 0.2078, 0.5961)
+
+[node name="Saves" parent="." instance=ExtResource("Saves")]
+offset_left = 75
+offset_top = 151
+offset_right = 1165
+offset_bottom = 743
+visible = false
+
+[node name="Options" parent="." instance=ExtResource("Options")]
+offset_left = 75
+offset_top = 151
+offset_right = 1165
+offset_bottom = 743
+
+[node name="Controls" parent="." instance=ExtResource("Controls")]
+offset_left = 75
+offset_top = 151
+offset_right = 1165
+offset_bottom = 743
+visible = false
+
+[node name="Notices" parent="." instance=ExtResource("Notices")]
+offset_left = 75
+offset_top = 151
+offset_right = 1165
+offset_bottom = 743
+visible = false

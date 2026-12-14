@@ -34,7 +34,7 @@ func _start(activity: String, panel: Control) -> void:
     _activity = activity
     _restore_artwork()
     _current.show()
-    process_mode = Node.PROCESS_MODE_ALWAYS
+    process_mode = Node.PROCESS_MODE_PAUSABLE
     show()
 
 

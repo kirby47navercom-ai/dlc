@@ -1,0 +1,104 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://interface/front/preferences.gd" id="prefs"]
+[ext_resource type="Script" path="res://interface/front/front.gd" id="host"]
+[ext_resource type="PackedScene" path="res://interface/front/Index.tscn" id="Index"]
+[ext_resource type="PackedScene" path="res://interface/front/Postcard.tscn" id="Postcard"]
+[ext_resource type="PackedScene" path="res://interface/front/Folio.tscn" id="Folio"]
+[ext_resource type="PackedScene" path="res://interface/front/Prompt.tscn" id="Prompt"]
+[ext_resource type="PackedScene" path="res://city/story/Story.tscn" id="lines"]
+[ext_resource type="Texture2D" path="res://interface/front/post.svg" id="letter"]
+[ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
+[ext_resource type="StyleBox" path="res://interface/press/cover.tres" id="ink"]
+[ext_resource type="AudioStream" path="res://audio/tick.wav" id="select"]
+[ext_resource type="AudioStream" path="res://audio/feedback/fit.wav" id="confirm"]
+
+[node name="Application" type="Node"]
+
+[node name="Session" type="Node" parent="."]
+process_mode = 1
+
+[node name="Preferences" type="Node" parent="."]
+process_mode = 3
+script = ExtResource("prefs")
+
+[node name="Menu" type="CanvasLayer" parent="."]
+process_mode = 3
+layer = 98
+script = ExtResource("host")
+
+[node name="Locations" parent="Menu" instance=ExtResource("lines")]
+
+[node name="Postcard" parent="Menu" instance=ExtResource("Postcard")]
+
+[node name="Shade" type="ColorRect" parent="Menu"]
+offset_left = 0
+offset_top = 0
+offset_right = 1600
+offset_bottom = 900
+mouse_filter = 0
+color = Color(0.051, 0.1451, 0.2039, 0.6667)
+visible = false
+
+[node name="Rail" parent="Menu" instance=ExtResource("Index")]
+
+[node name="Folio" parent="Menu" instance=ExtResource("Folio")]
+visible = false
+offset_left = 180
+offset_top = 42
+offset_right = 1420
+offset_bottom = 858
+pivot_offset = Vector2(620, 408)
+
+[node name="Dialog" parent="Menu" instance=ExtResource("Prompt")]
+visible = false
+
+[node name="Toast" type="Panel" parent="Menu"]
+visible = false
+offset_left = 1050
+offset_top = 26
+offset_right = 1558
+offset_bottom = 104
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("ink")
+
+[node name="Mail" type="TextureRect" parent="Menu/Toast"]
+offset_left = 17
+offset_top = 12
+offset_right = 84
+offset_bottom = 61
+mouse_filter = 2
+texture = ExtResource("letter")
+expand_mode = 1
+
+[node name="Text" type="Label" parent="Menu/Toast"]
+offset_left = 92
+offset_top = 8
+offset_right = 483
+offset_bottom = 69
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 23
+theme_override_colors/font_color = Color(1, 0.9451, 0.7922, 1)
+text = "자동 저장"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Fade" type="ColorRect" parent="Menu"]
+offset_left = 0
+offset_top = 0
+offset_right = 1600
+offset_bottom = 900
+mouse_filter = 0
+color = Color(0.0902, 0.1804, 0.2196, 1)
+visible = false
+
+[node name="Tick" type="AudioStreamPlayer" parent="Menu"]
+bus = &"Effects"
+volume_db = -14
+stream = ExtResource("select")
+
+[node name="Action" type="AudioStreamPlayer" parent="Menu"]
+bus = &"Effects"
+volume_db = -11
+stream = ExtResource("confirm")

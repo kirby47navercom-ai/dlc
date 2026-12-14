@@ -1,10 +1,10 @@
-; Godot project for the PC prototype.
+; Godot project for Windows PC.
 config_version=5
 
 [application]
 
 config/name="dlc"
-run/main_scene="res://scenes/main.tscn"
+run/main_scene="res://scenes/application.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [display]

@@ -8,7 +8,9 @@ func _initialize() -> void:
         push_error("Expected an isolated user directory")
         quit(1)
         return
-    if not ResourceLoader.exists("res://scenes/main.tscn") or DirAccess.dir_exists_absolute("res://tests") \
+    if ProjectSettings.get_setting("application/run/main_scene") != "res://scenes/application.tscn" \
+            or not ResourceLoader.exists("res://scenes/application.tscn") \
+            or not ResourceLoader.exists("res://scenes/main.tscn") or DirAccess.dir_exists_absolute("res://tests") \
             or DirAccess.dir_exists_absolute("res://docs") or ResourceLoader.exists("res://city/book/test_book.gd"):
         push_error("Wrong pack or test resources leaked into export")
         quit(1)

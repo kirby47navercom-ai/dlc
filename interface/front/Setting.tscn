@@ -1,0 +1,137 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://interface/front/setting.gd" id="row"]
+
+[ext_resource type="Theme" path="res://interface/front/front.tres" id="theme"]
+[ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
+[ext_resource type="Font" path="res://interface/press/number.tres" id="number"]
+[ext_resource type="Texture2D" path="res://city/book/arrow.svg" id="arrow"]
+[ext_resource type="Texture2D" path="res://interface/keepsake/pin.svg" id="pin"]
+
+[sub_resource type="StyleBoxFlat" id="rail"]
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+bg_color = Color(0.7176, 0.5804, 0.4078, 0.2667)
+border_width_bottom = 1
+border_color = Color(0.7176, 0.5804, 0.4078, 1)
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+
+[sub_resource type="StyleBoxFlat" id="fill"]
+bg_color = Color(0.1529, 0.3961, 0.4157, 1)
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+
+[node name="Setting" type="Button"]
+script = ExtResource("row")
+offset_left = 0
+offset_top = 0
+offset_right = 1040
+offset_bottom = 87
+theme = ExtResource("theme")
+mouse_default_cursor_shape = 2
+
+[node name="Name" type="Label" parent="."]
+offset_left = 19
+offset_top = 0
+offset_right = 513
+offset_bottom = 86
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 29
+theme_override_colors/font_color = Color(0.0824, 0.2471, 0.2667, 1)
+text = "창 크기"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Value" type="Label" parent="."]
+offset_left = 582
+offset_top = 0
+offset_right = 941
+offset_bottom = 86
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(0.4627, 0.1843, 0.1255, 1)
+text = "1280 × 720"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Less" type="Button" parent="."]
+offset_left = 520
+offset_top = 13
+offset_right = 583
+offset_bottom = 73
+mouse_default_cursor_shape = 2
+text = ""
+focus_mode = 0
+
+[node name="Mark" type="TextureRect" parent="Less"]
+offset_left = 4
+offset_top = 7
+offset_right = 56
+offset_bottom = 53
+mouse_filter = 2
+texture = ExtResource("arrow")
+expand_mode = 1
+flip_h = true
+
+[node name="More" type="Button" parent="."]
+offset_left = 938
+offset_top = 13
+offset_right = 1001
+offset_bottom = 73
+mouse_default_cursor_shape = 2
+text = ""
+focus_mode = 0
+
+[node name="Mark" type="TextureRect" parent="More"]
+offset_left = 6
+offset_top = 7
+offset_right = 58
+offset_bottom = 53
+mouse_filter = 2
+texture = ExtResource("arrow")
+expand_mode = 1
+
+[node name="Level" type="HSlider" parent="."]
+visible = false
+offset_left = 465
+offset_top = 20
+offset_right = 889
+offset_bottom = 68
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_icons/grabber = ExtResource("pin")
+theme_override_icons/grabber_highlight = ExtResource("pin")
+theme_override_styles/slider = SubResource("rail")
+theme_override_styles/grabber_area = SubResource("fill")
+theme_override_styles/grabber_area_highlight = SubResource("fill")
+value = 100
+scrollable = false
+
+[node name="Percent" type="Label" parent="."]
+offset_left = 895
+offset_top = 0
+offset_right = 1005
+offset_bottom = 86
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("number")
+theme_override_font_sizes/font_size = 27
+theme_override_colors/font_color = Color(0.502, 0.2157, 0.1294, 1)
+text = "100%"
+horizontal_alignment = 2
+vertical_alignment = 1
+visible = false
+
+[node name="Line" type="ColorRect" parent="."]
+offset_left = 4
+offset_top = 86
+offset_right = 1033
+offset_bottom = 87
+mouse_filter = 2
+color = Color(0.5843, 0.3882, 0.2471, 0.3137)

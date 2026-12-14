@@ -345,7 +345,7 @@ func _ride_lift(spot: Node2D) -> void:
     var gate := spot.get_node("Icon")
     var opening: float = gate.reopen()
     music.cue(&"fit")
-    await get_tree().create_timer(opening + 0.045).timeout
+    await get_tree().create_timer(opening + 0.045, false).timeout
     if is_instance_valid(spot) and points == spot.get_parent() and mode == Mode.BUSY:
         travel(spot.destination, true)
 

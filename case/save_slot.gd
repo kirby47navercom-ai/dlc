@@ -1,6 +1,7 @@
 extends RefCounted
 ## Only the primary and .bak are committed. A leftover .tmp is never a checkpoint.
 const VERSION := 2
+enum Status { EMPTY, READY, BACKUP, DAMAGED, BLOCKED }
 const SUFFIXES := [".tmp", ".bak.tmp", ".bak", ""]
 
 var restored_from_backup := false
@@ -23,6 +24,27 @@ static func clear(path: String, include_city := false) -> bool:
         if DirAccess.remove_absolute(file) != OK:
             return false
     return true
+
+
+# Browsing a menu must never promote, rename or delete a file. Check both
+# generations so even a newer backup is protected from explicit replacement.
+static func inspect(path: String, decode: Callable) -> Dictionary:
+    var reader := new()
+    var primary := reader._read(path, decode, true)
+    var backup := reader._read(path + ".bak", decode, true)
+    var present := FileAccess.file_exists(path) or FileAccess.file_exists(path + ".bak")
+    var result := {"status":Status.DAMAGED if present else Status.EMPTY, "state":{}, "time":0}
+    if reader.save_blocked or DirAccess.dir_exists_absolute(path) or DirAccess.dir_exists_absolute(path + ".bak"):
+        result.status = Status.BLOCKED
+    elif not primary.is_empty():
+        result.status = Status.READY
+        result.state = primary.state
+        result.time = FileAccess.get_modified_time(path)
+    elif not backup.is_empty():
+        result.status = Status.BACKUP
+        result.state = backup.state
+        result.time = FileAccess.get_modified_time(path + ".bak")
+    return result
 
 
 func restore(path: String, decode: Callable) -> Dictionary:
@@ -50,11 +72,11 @@ func save(path: String, data: Dictionary, decode: Callable) -> bool:
     var previous := _read(path, decode)
     if save_blocked:
         return false
-    if previous.is_empty():
-        return _replace(path, bytes)
     var backup := _read(path + ".bak", decode)
     if save_blocked:
         return false
+    if previous.is_empty():
+        return _replace(path, bytes)
     if previous.bytes == bytes:
         # Repeated autosaves repair a missing backup without rotating a good one.
         return not backup.is_empty() or _replace(path + ".bak", bytes)
@@ -69,7 +91,7 @@ func save(path: String, data: Dictionary, decode: Callable) -> bool:
     return _commit(path)
 
 
-func _read(path: String, decode: Callable) -> Dictionary:
+func _read(path: String, decode: Callable, preview := false) -> Dictionary:
     if not FileAccess.file_exists(path):
         return {}
     var file := FileAccess.open(path, FileAccess.READ)
@@ -92,6 +114,8 @@ func _read(path: String, decode: Callable) -> Dictionary:
         var state: Dictionary = decode.call(json.data)
         if not state.is_empty():
             return {"bytes":bytes, "state":state}
+    if preview:
+        return {}
     var archive := path + ".invalid-%d-%d" % [int(Time.get_unix_time_from_system()), Time.get_ticks_usec()]
     if FileAccess.file_exists(archive) or DirAccess.rename_absolute(path, archive) != OK:
         save_blocked = true

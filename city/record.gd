@@ -24,6 +24,7 @@ const POST_OFFICE := ["0:npc", "0:a", "0:b", "0:won"]
 var zone := 1
 var level := 1
 var save_path := "user://postal_case_01.json.city"
+var journal: RefCounted
 var flags := {}
 
 
@@ -119,14 +120,15 @@ func repair() -> bool:
 
 func save_game() -> bool:
     var data := {"version": Slot.VERSION, "growth":growth.snapshot(), "zone":zone, "level":level, "flags":flags}
-    if not _slot.save(save_path, data, _decode):
+    var committed: bool = journal.checkpoint(data, true) if journal else _slot.save(save_path, data, _decode)
+    if not committed:
         save_failed.emit()
         return false
     return true
 
 
 func restore() -> bool:
-    var state := _slot.restore(save_path, _decode)
+    var state := _decode(journal.current.city) if journal else _slot.restore(save_path, _decode)
     if state.is_empty():
         zone = 1
         level = 1

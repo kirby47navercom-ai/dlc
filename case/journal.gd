@@ -1,0 +1,170 @@
+extends RefCounted
+## The two halves of a run travel together. Browsing an old pair never changes
+## either original. The first successful import commits one complete new file.
+signal saved
+signal failed
+
+const Book := preload("res://case/investigation.gd")
+const City := preload("res://city/record.gd")
+const Slot := preload("res://case/save_slot.gd")
+const Status := Slot.Status
+const AUTO := 0
+const COUNT := 6
+const FORMAT := "dlc.journal"
+const LEGACY := "postal_case_01.json"
+
+var folder: String
+var current: Dictionary = {}
+var seconds := 0.0
+var recovered := false
+
+
+func _init(directory := "user://") -> void:
+    folder = directory
+
+
+func path(index: int) -> String:
+    assert(index in range(COUNT + 1))
+    return folder.path_join("auto.json" if index == AUTO else "manual_%02d.json" % index)
+
+
+func _whole(value: Variant) -> bool:
+    return typeof(value) in [TYPE_FLOAT, TYPE_INT] and is_finite(value) and value >= 0 and value == int(value)
+
+
+func _decode(data: Dictionary) -> Dictionary:
+    if data.get("version") != Slot.VERSION or data.get("format") != FORMAT or not _whole(data.get("time")) \
+            or not _whole(data.get("seconds")) or not data.get("first") is Dictionary or not data.get("city") is Dictionary:
+        return {}
+    if data.first.is_empty():
+        return data if data.city.is_empty() and data.get("opening") == true else {}
+    var book := Book.new()
+    var first: Dictionary = book._decode(data.first, true)
+    book.free()
+    if first.is_empty():
+        return {}
+    if not data.city.is_empty():
+        if first.stage != Book.Stage.SOLVED:
+            return {}
+        var city := City.new()
+        var district: Dictionary = city._decode(data.city)
+        city.free()
+        if district.is_empty():
+            return {}
+    return data
+
+
+func _make(first: Dictionary, city: Dictionary, elapsed: int, stamp: int) -> Dictionary:
+    return {"format":FORMAT, "version":Slot.VERSION, "time":stamp, "seconds":elapsed,
+        "first":first, "city":city, "opening":first.is_empty()}
+
+
+func _legacy() -> Dictionary:
+    var old := folder.path_join(LEGACY)
+    var book := Book.new()
+    var district := City.new()
+    var first := Slot.inspect(old, func(data: Dictionary) -> Dictionary:
+        return data if not book._decode(data).is_empty() else {})
+    var city := Slot.inspect(old + ".city", func(data: Dictionary) -> Dictionary:
+        return data if not district._decode(data).is_empty() else {})
+    book.free()
+    district.free()
+    if Status.BLOCKED in [first.status, city.status]:
+        return {"status":Status.BLOCKED, "state":{}}
+    if first.status == Status.EMPTY and city.status == Status.EMPTY:
+        return first
+    if first.state.is_empty() or city.status == Status.DAMAGED:
+        return {"status":Status.DAMAGED, "state":{}}
+    # Old profiles may retain a stale city after restarting chapter one.
+    if first.state.stage != Book.Stage.SOLVED:
+        city = {"status":Status.EMPTY, "state":{}, "time":0}
+    var recovered_pair := Status.BACKUP in [first.status, city.status]
+    var state := _make(first.state, city.state, 0, maxi(first.time, city.time))
+    return {"status":Status.BACKUP if recovered_pair else Status.READY, "state":state, "legacy":true}
+
+
+func inspect(index: int) -> Dictionary:
+    var entry := Slot.inspect(path(index), _decode)
+    if index == AUTO and entry.status == Status.EMPTY:
+        return _legacy()
+    return entry
+
+
+func summary(entry: Dictionary) -> Dictionary:
+    if entry.state.is_empty():
+        return {}
+    var data: Dictionary = entry.state
+    var zone := 0
+    var chapter := 1
+    var growth := Book.Growth.new()
+    if not data.city.is_empty():
+        var record := City.new()
+        var town: Dictionary = record._decode(data.city)
+        record.free()
+        growth = town.growth
+        zone = town.zone
+        chapter = mini(town.level + 1, 7)
+    elif not data.first.is_empty():
+        var book := Book.new()
+        var first := book._decode(data.first, true)
+        book.free()
+        growth = first.growth
+    var local_time := int(data.time) + int(Time.get_time_zone_from_system().bias) * 60
+    var date := Time.get_datetime_string_from_unix_time(local_time, true).left(16)
+    return {"zone":zone, "chapter":chapter, "rank":growth.rank(), "date":date,
+        "features":growth.count_branch(""), "total":growth.upgrades.size(), "seconds":int(data.seconds)}
+
+
+# Call only after confirmation. Commit BEFORE discarding the running scene.
+# Never change the active checkpoint on a failed write or a failed load.
+func begin() -> bool:
+    var data := _make({}, {}, 0, int(Time.get_unix_time_from_system()))
+    return _activate(data, true, false)
+
+
+func resume(index: int) -> bool:
+    var entry := inspect(index)
+    if entry.state.is_empty():
+        return false
+    var repair: bool = entry.status == Status.BACKUP
+    var write: bool = index != AUTO or repair or entry.get("legacy", false)
+    return _activate(entry.state, write, repair)
+
+
+func _activate(data: Dictionary, write: bool, repair: bool) -> bool:
+    if write and (inspect(AUTO).status == Status.BLOCKED or not _write(AUTO, data)):
+        return false
+    current = data
+    seconds = data.seconds
+    recovered = repair
+    return true
+
+
+func checkpoint(part: Dictionary, town: bool) -> bool:
+    if current.is_empty():
+        return false
+    var first: Dictionary = current.first if town else part
+    var data := _make(first, part if town else {}, int(seconds), int(Time.get_unix_time_from_system()))
+    if not _write(AUTO, data):
+        failed.emit()
+        return false
+    # snapshot() includes live dictionaries. Keep the last commit independent of play.
+    current = data.duplicate(true)
+    saved.emit()
+    return true
+
+
+func store(index: int) -> bool:
+    if index < 1 or index > COUNT or current.is_empty():
+        return false
+    return _write(index, current)
+
+
+func _write(index: int, data: Dictionary) -> bool:
+    return Slot.new().save(path(index), data, _decode)
+
+
+func erase(index: int) -> bool:
+    if index < 1 or index > COUNT or inspect(index).status == Status.BLOCKED:
+        return false
+    return Slot.clear(path(index))

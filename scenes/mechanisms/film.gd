@@ -4,8 +4,18 @@ extends Sprite2D
 ## 주변 장치만 사용하는 대기 시간. 복원 시 서로 다른 박자로 다시 가동한다.
 @export_range(0.0, 12.0, 0.05, "suffix:s") var rest_time := 0.0
 @export_range(0.0, 1.0, 0.01) var phase := 0.0
+## 탐정과 겹치는 큰 장치만 흐리게 한다. 접지 그림자와 조사 상태의 색은 유지한다.
+@export_range(0.3, 1.0, 0.01) var crossing_opacity := 1.0
 var _playback: Tween
 var _idle := 0.0
+
+
+func clear_silhouette(body: Vector2) -> void:
+    if crossing_opacity >= 1.0:
+        return
+    var bounds := get_rect()
+    var gap := (to_local(body) - bounds.get_center()).abs() / (bounds.size * 0.5)
+    self_modulate.a = lerpf(crossing_opacity, 1.0, smoothstep(0.55, 1.2, maxf(gap.x, gap.y)))
 
 
 func wind_clock(elapsed: float) -> void:

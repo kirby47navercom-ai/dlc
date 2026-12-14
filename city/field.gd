@@ -496,10 +496,11 @@ func _process(delta: float) -> void:
         reconstruction.tick(delta)
         return
     clock += delta
-    if _street_motion:
-        for device in _clockwork:
-            if absf(device.global_position.x - hero.global_position.x) < 1380.0:
-                device.wind_clock(delta)
+    var body: Vector2 = $Detective/Body.global_position
+    for device in _clockwork:
+        device.clear_silhouette(body)
+        if _street_motion and absf(device.global_position.x - hero.global_position.x) < 1380.0:
+            device.wind_clock(delta)
     var resting: bool = record.has("6:won") and record.level < 7
     var limits := Vector2(street.get_node("Street/West").position.x + 40,
             street.get_node("Street/East").position.x - 40)

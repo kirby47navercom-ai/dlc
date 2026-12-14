@@ -320,6 +320,7 @@ script = ExtResource("device_film")
 duration = 1.6
 rest_time = 4.35
 phase = 0.21
+crossing_opacity = 0.62
 
 [node name="Glint" type="Sprite2D" parent="Points/lens0" ]
 position = Vector2(0, -335)
@@ -348,6 +349,7 @@ script = ExtResource("device_film")
 duration = 1.6
 rest_time = 4.35
 phase = 0.42
+crossing_opacity = 0.62
 
 [node name="Glint" type="Sprite2D" parent="Points/lens1" ]
 position = Vector2(0, -335)
@@ -421,6 +423,7 @@ script = ExtResource("device_film")
 duration = 1.6
 rest_time = 4.35
 phase = 0.63
+crossing_opacity = 0.62
 
 [node name="Glint" type="Sprite2D" parent="Points/lens2" ]
 position = Vector2(0, -243)
@@ -449,6 +452,7 @@ script = ExtResource("device_film")
 duration = 1.6
 rest_time = 4.35
 phase = 0.84
+crossing_opacity = 0.62
 
 [node name="Glint" type="Sprite2D" parent="Points/reverse" ]
 position = Vector2(0, -556)

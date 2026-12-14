@@ -45,6 +45,8 @@ var angles := [0, 0, 0]
 var _echo_start: Vector2
 var _echo_end: Vector2
 var _old_wind := false
+## 돌풍 안내는 거리에 들어올 때 한 번만 띄운다. 이후 돌풍은 날리는 종이로 보인다.
+var _wind_told := false
 var _shine: Tween
 var _wave: Tween
 var _clockwork: Array[Node] = []
@@ -513,7 +515,8 @@ func _process(delta: float) -> void:
                 and hero.position.x < street.get_node("WindEnd").position.x)
         hero.wind = -245 if gust else 0
         $Detective/Gazette.amount = 24 if gust else 6
-        if gust and not _old_wind and hero.position.y < 620:
+        if gust and not _old_wind and not _wind_told and hero.position.y < 620:
+            _wind_told = true
             hud.hint("맞바람    ·    잦아들 때 점프", 1.65)
         _old_wind = gust
     if echo_left > 0:

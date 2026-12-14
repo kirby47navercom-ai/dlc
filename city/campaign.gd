@@ -58,6 +58,7 @@ func travel(index: int, via_lift := false, on_foot := false, freight := false) -
         street.queue_free()
         music.cue(&"travel")
     _last_goal = ""
+    _wind_told = false
     var previous := zone
     zone = index
     record.zone = index
@@ -758,7 +759,7 @@ func goal() -> String:
     if id.is_empty():
         return "E   조사하기"
     if id.begins_with("prism"):
-        return "테라스 거울 정렬    ·    왼쪽부터 45°, 90°, 135°"
+        return _toward(id) + "테라스 거울 정렬    ·    왼쪽부터 45°, 90°, 135°"
     if id.begins_with("switch") or id == "Archive":
         return "다리   도트    /    문   선화    ·    다음 목표   " + points.get_node(id).caption
     match id:

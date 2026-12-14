@@ -1,5 +1,12 @@
 # dlc 개발 기록
 
+## 12월 플레이테스트 후속 점검
+
+- [11개 항목의 확인 결과](docs/playtest-2026-12.md)에 동선과 재현 조건을 정리했다. [현장 가독성 검사](tests/field_readability.gd)는 촬영을 위해 위치를 고정한다. [고가 동선 검사](tests/upper_routes.gd)는 시작점에서 입력으로 직접 오른다.
+- [등반 쪽지](city/streets/upper/ClimbNote.tscn)의 위치, 유지 시간, 잘못 전환했을 때의 안내 시간과 키 글씨 크기를 씬에서 조절한다. `Upper.climb_record`가 가리키는 기록의 `waypoints`는 수첩과 공유한다. 도착할 발판의 `climb_moves`로 필요한 동작을 고른다. 출발점, 차양과 단말기처럼 거리 씬에 딸린 발판도 순서에 넣는다.
+- [재구성](reconstruction/Reconstruction.tscn)의 `Field/Way`가 거리와 방향을 보여 준다. 거리는 작업대와 같은 40px 단위로, 조사 범위까지의 수평 거리를 올림한다. 소품을 옮길 때는 조사 지점을 유지하고 `Icon`, `Shade`, `Bench`의 가로 기준을 함께 옮긴다. 거리의 큰 장치는 [장치 필름](scenes/mechanisms/film.gd)의 `crossing_opacity`로 겹칠 때만 옅어진다.
+- 도트 전환과 검열 파동은 [도시](city/campaign.tscn)의 `Detective/MemoryGrid`에서 배경에 적용한다. 게임이 복원한 해상도는 `PixelLayer/Resolution`이 담당한다. 재구성 방을 열 때는 전자만 숨긴다. 노라와 오토는 복원한 수준으로 남아야 한다.
+
 ## 실행 구조
 
 Godot 4.7.2, 기본 뷰포트 1600×900, GL Compatibility. F5와 Windows 실행 파일은 [시작 씬](scenes/application.tscn)의 메뉴를 연다. 새로 시작하거나 저장을 고르면 `Session` 아래에 [첫 사건](scenes/main.tscn)을 한 번만 붙인다. 1화 완료 화면에서 E를 누르면 기존 월드와 카메라를 해제하고 [도시](city/campaign.tscn)를 연다. 스태프롤 뒤에도 도시가 유지된다. 편집 위치는 [README](README.md)에서 확인한다.

@@ -1,3 +1,9 @@
+# 12월 입력과 길 안내 재현
+
+- 대화 직후 재구성의 감각·가설·심층 반론에 들어갈 때 `E`를 연타한다. [확인 유예](reconstruction/director.gd)의 `choice_pause`는 마지막 확정 입력부터 기본 0.35초다. 이동과 취소는 계속 받는다. 키캡 클릭, Enter와 Space를 섞은 검사는 [관측 검사](tests/survey.gd)에 있다.
+- 현장의 작업대와 오토가 내민 작업대는 `growth.use_desk()`로 연다. [EntryGuard](growth/ui/Workshop.tscn)는 확정 키를 연타하면 0.3초를 다시 센다. 다른 부품을 직접 고르면 즉시 해제한다. `C`로 연 휴대 작업대는 기다리지 않는다. 첫 항목의 구매를 검사할 때는 `ResearchInput.read_offer(shop)`로 읽는 시간을 둔다. 마지막 수리도 같은 조건을 쓴다. [마지막 필름](tests/last_proof.gd)과 [반송 우편](tests/return_mail.gd)에서 연타를 구매로 전제하면 필름이 시작되지 않는다.
+- 수로에서 원격 전환 업적을 얻었을 때도 본편과 같은 `T` 입력 처리를 거친다. 도트 발판에 선 채 전환해 떨어졌을 때의 안내와 착지 뒤 재시도를 [고가 동선 검사](tests/upper_routes.gd)로 확인한다.
+
 # 종료 시 오디오 점검
 
 Windows 빌드를 `--quit-after`로 재생 중 강제 종료하면 가끔 `station.wav`와 `AudioStreamPlaybackWAV`가 남는다는 로그가 발생했다. 화면은 정상적으로 시작했고 프로세스는 코드 0으로 종료했다. 재현에는 렌더러 종류나 프레임 수보다 오디오가 재생 중인지가 중요했다.

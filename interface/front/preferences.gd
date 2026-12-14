@@ -11,7 +11,7 @@ const MODES := ["창 모드", "테두리 없는 창", "전체 화면"]
 const SPEEDS := ["한 번에", "느리게", "보통", "빠르게"]
 const LETTERS := [0, 24, 43, 72]
 const BUS := {"volume":"Master", "music":"Music", "effects":"Effects"}
-const DEFAULTS := {"mode":0, "size":1, "sync":1, "volume":100, "music":100, "effects":100,
+const DEFAULTS := {"mode":0, "windowed":0, "size":1, "sync":1, "volume":100, "music":100, "effects":100,
         "mute":1, "focus_pause":1, "pace":0, "motion":0, "soft_light":0}
 const LIMITS := {"mode":2, "size":5, "pace":3, "volume":100, "music":100, "effects":100}
 
@@ -21,7 +21,6 @@ var slot := Slot.new()
 var use_window := true
 var _unfocused := false
 var _dirty := false
-var _windowed_mode := 0
 
 
 func _ready() -> void:
@@ -78,7 +77,7 @@ func largest_size(mode: int) -> int:
 
 func _display() -> void:
     if values.mode != 2:
-        _windowed_mode = values.mode
+        values.windowed = values.mode
         values.size = mini(values.size, largest_size(values.mode))
     if not use_window:
         return
@@ -109,7 +108,7 @@ func _apply_all() -> void:
 
 
 func toggle_fullscreen() -> void:
-    change("mode", _windowed_mode if values.mode == 2 else 2)
+    change("mode", values.windowed if values.mode == 2 else 2)
 
 
 func reset_defaults() -> void:

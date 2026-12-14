@@ -67,6 +67,8 @@ func refresh() -> void:
                 var screen: Vector2i = Player.SIZES[value]
                 var locked: bool = player.values.mode == 2
                 output.text = "화면에 맞춤" if locked else "%d × %d" % [screen.x,screen.y]
+                if locked and row.has_focus():
+                    $Display/mode.grab_focus()
                 row.disabled = locked
                 row.focus_mode = Control.FOCUS_NONE if locked else Control.FOCUS_ALL
                 row.get_node("Less").visible = not locked

@@ -78,6 +78,12 @@ func _run() -> void:
     options.free()
     options = make_options()
     check(options.values == saved, "persistent settings")
+    options.toggle_fullscreen()
+    options.free()
+    options = make_options()
+    check(options.values.mode == 2 and options.values.windowed == 1, "fullscreen remembers borderless across boots")
+    options.toggle_fullscreen()
+    check(options.values == saved, "fullscreen restores previous window style after relaunch")
     options.reset_defaults()
     check(options.values == Options.DEFAULTS and not AudioServer.is_bus_mute(effects), "reset")
     var path: String = options.storage

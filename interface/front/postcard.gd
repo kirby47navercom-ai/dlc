@@ -17,6 +17,8 @@ func _ready() -> void:
 
 
 func moving(enabled: bool) -> void:
+    if _moving == enabled:
+        return
     _moving = enabled
     _sync()
 

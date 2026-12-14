@@ -66,6 +66,8 @@ func alley() -> void:
     await snap("owl_desk")
     await tap()
     check(game.growth.shop.visible and actor.position.x < 1300, "no desk walk")
+    await tap()
+    check(book.stamps == 6, "opening the portable desk cannot buy the highlighted part")
     for i in 3:
         await tap(KEY_D)
     await tap()

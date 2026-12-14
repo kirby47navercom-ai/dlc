@@ -642,7 +642,7 @@ func _bench() -> void:
             "사건을 보고하면 다음 노선이 열린다.\n보고 비용 무료    ·    보유 우표 %d장" % state.stamps,
             "E   무료 보고      C   기능 복원      Esc   취소",BENCH)
     else:
-        growth.open()
+        growth.use_desk()
 
 
 func _repair() -> void:

@@ -31,6 +31,7 @@ const TUNING_TAB := 6
 @onready var _tabs := $Desk/Invest/Branches.get_children()
 @onready var _layouts := $Desk/Invest/Layouts.get_children()
 @onready var _handle = $Desk/Invest/Choice/Restore/Handle
+@onready var _buy_key := $Desk/Invest/Choice/Restore/Guide/Caps/First
 @onready var _rows := $Desk/Invest/List.get_children()
 @onready var _choice := $Desk/Invest/Choice
 @onready var _graphics := $Desk/Invest/Choice/Graphics
@@ -75,6 +76,7 @@ func _ready() -> void:
     $Desk/Switch.pressed.connect(_switch)
     $Desk/Close.pressed.connect(_close)
     $Desk/Invest/Choice/Restore.pressed.connect(_buy)
+    $EntryGuard.timeout.connect(_arm_purchase)
 
 
 func frame_field(background: Texture2D, shade: Color, sun: Color, flags: Dictionary, petals: bool) -> void:
@@ -118,6 +120,17 @@ func open(state: RefCounted, recommended: String = "", badges: bool = false) -> 
     $Motion.present(_show_badges, true)
 
 
+# E로 연 작업대에서 같은 연타가 첫 부품까지 사지 않도록 한다.
+func guard_entry() -> void:
+    $EntryGuard.start()
+    _buy_key.modulate.a = 0.45
+
+
+func _arm_purchase() -> void:
+    $EntryGuard.stop()
+    _buy_key.modulate.a = 1.0
+
+
 func _close() -> void:
     if visible:
         preview.emit("")
@@ -141,6 +154,7 @@ func _switch() -> void:
 
 
 func _reset_effects() -> void:
+    _arm_purchase()
     _graphics.stop()
     _faces.compare(false,_state)
     _choice.get_node("Film").hide()
@@ -171,7 +185,9 @@ func _command(key: int) -> void:
         KEY_S, KEY_DOWN:
             _move(0, 1)
         KEY_ENTER, KEY_KP_ENTER, KEY_E, KEY_SPACE:
-            if not _show_badges:
+            if not $EntryGuard.is_stopped():
+                $EntryGuard.start()
+            elif not _show_badges:
                 _buy()
             elif _option >= 0:
                 _change(_option)
@@ -216,6 +232,7 @@ func _pick_branch(index: int) -> void:
 
 
 func _pick_row(index: int, branch_changed := false) -> void:
+    _arm_purchase()
     _row = index
     _reset_world()
     sound.emit(&"select")
@@ -234,6 +251,7 @@ func _pick_badge(index: int) -> void:
 func _buy() -> void:
     if _read_only or _show_badges or not _pending.is_empty():
         return
+    _arm_purchase()
     $Motion.finish_entry()
     var id: String = _groups[_branch][_row].id
     if _branch != TUNING_TAB and _state.has(id) and _world and _world.is_running():
@@ -242,7 +260,7 @@ func _buy() -> void:
         sound.emit(&"error")
         _invest()
         return
-    _choice.get_node("Restore/Guide/Caps/First").press()
+    _buy_key.press()
     _pending = id
     _pending_tune = _state.tune(id) if _branch == TUNING_TAB else 0
     _pending_fame = _state.fame

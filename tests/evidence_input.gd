@@ -43,6 +43,13 @@ func read_lines() -> void:
     expect(false,"dialogue stalled")
 
 
+static func read_offer(shop: CanvasLayer) -> void:
+    var guard: Timer = shop.get_node("EntryGuard")
+    if not guard.is_stopped():
+        for frame in ceili(guard.wait_time * Engine.physics_ticks_per_second) + 2:
+            await shop.get_tree().physics_frame
+
+
 func purchase(id: String) -> void:
     var shop = game.growth.shop
     expect(shop.visible,"open shop to buy "+id)
@@ -58,6 +65,7 @@ func purchase(id: String) -> void:
         await key(KEY_S)
     var prior: int=state.stamps
     expect(shop._groups[shop._branch][shop._row].id==id and state.reason(id).is_empty(),id+" "+state.reason(id))
+    await read_offer(shop)
     await key()
     await host.frames(44)
     expect(state.has(id) and prior-state.stamps==state.entry(id).cost,"cost "+id)

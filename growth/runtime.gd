@@ -165,6 +165,12 @@ func near_offer() -> bool:
     return absf(game.hero.position.x - state.runs.offer_x) <= offer_reach and nearest() < 0
 
 
+func use_desk() -> void:
+    open()
+    if shop.visible:
+        shop.guard_entry()
+
+
 func open(badges := false) -> void:
     if not active or _mail > 0:
         return
@@ -272,7 +278,7 @@ func handle(event: InputEvent) -> bool:
             return true
         if near_offer():
             if _grace <= 0:
-                open()
+                use_desk()
             return true
         if salvage.near_shard() and not _story_priority():
             salvage.collect()

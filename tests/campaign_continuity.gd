@@ -40,6 +40,7 @@ func check(ok: bool, note: String) -> void:
 func purchase(id: String, sequence: Array = []) -> void:
     for code: Key in sequence:
         await tap(code)
+    await ResearchInput.read_offer((city if city else game).growth.shop)
     # After Continue, the original alley and the restored city have separate save objects.
     var wallet = city.state if city else book.growth
     var prior: int = wallet.stamps

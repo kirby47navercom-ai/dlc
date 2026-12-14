@@ -395,7 +395,7 @@ func _bench() -> void:
     if book.stage == Stage.NORMAL:
         hud.hint(_hint())
     else:
-        growth.open()
+        growth.use_desk()
 
 
 func lock_growth() -> void:

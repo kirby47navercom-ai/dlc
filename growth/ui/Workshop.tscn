@@ -266,6 +266,11 @@ colored = SubResource("color")
 draft_page = SubResource("draft_page")
 draft_cover = SubResource("draft_cover")
 
+[node name="EntryGuard" type="Timer" parent="."]
+process_callback = 0
+wait_time = 0.3
+one_shot = true
+
 [node name="Motion" type="Node" parent="."]
 script = ExtResource("motion")
 shine = SubResource("seal_shine")

@@ -29,6 +29,11 @@ func _test() -> void:
         for k in 3:
             stations+=1
             var node=room.station.get_child(k)
+            var offset:float=node.get_node("Icon").position.x
+            check(absf(offset)>=140.0 and absf(offset)<=room.reach,file.place+" separate stand and prop")
+            for child in node.get_children():
+                if child.name in [&"Shade",&"Bench"]:
+                    check(is_equal_approx(child.position.x,offset),file.place+" contact shadow")
             check(node.position.y==goal and node.position.x<room.stage_width-200,file.place+" anchors")
             for j in range(k+1,3):
                 check(absf(node.position.x-room.station.get_child(j).position.x)>2.0*room.reach,file.place+" collision")

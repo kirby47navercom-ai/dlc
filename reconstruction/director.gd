@@ -338,21 +338,25 @@ func _show_guide(delta:float) -> void:
     else:
         game.hud.prompt.hide()
         if anchor.x<117 or anchor.x>1483:
-            way.point(anchor,caption)
+            way.point(anchor,caption,_approach(target))
         else:
             way.hide()
 
 
-func _near(node:Node2D) -> bool:
+func _approach(node:Node2D) -> float:
     var margin:float=room.reach if _ready_for_kit() or node.action!=0 else room.pass_range
-    return absf(game.hero.position.x-node.position.x)<=margin and absf(game.hero.position.y-node.position.y)<155
+    return absf(game.hero.position.x-node.position.x)-margin
+
+
+func _near(node:Node2D) -> bool:
+    return _approach(node)<=0 and absf(game.hero.position.y-node.position.y)<155
 
 
 func _inspect() -> void:
     var node:=goal()
     if not _near(node):
         var focus:=node.get_global_transform_with_canvas().origin
-        way.point(focus,account.stations[slot] if _ready_for_kit() else node.caption)
+        way.point(focus,account.stations[slot] if _ready_for_kit() else node.caption,_approach(node))
         return
     if _ready_for_kit():
         node.wind()
@@ -507,7 +511,7 @@ func tick(delta:float) -> void:
     var cam:Camera2D=game.hero.get_node("Follow")
     var left:=clampf(cam.get_screen_center_position().x-800.0,0.0,room.stage_width-1600.0)
     room.tick(game,delta,left)
-    game.owl.follow(delta,game.hero,game.owl_distance,Vector2(100,room.stage_width-100),
+    game.owl.follow(delta,game.hero,room.companion_offset(game),Vector2(100,room.stage_width-100),
             game.state.owl_moving(),game.hud.talk,false)
     if episode==7: room.get_node("Reflections").illuminate(game.owl,game.hero,delta)
     if part==Part.WALK and not game.survey.active:_show_guide(delta)

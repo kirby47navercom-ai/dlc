@@ -1,0 +1,107 @@
+extends "res://tests/city_play.gd"
+## 고정된 발 위치로 도트, 켜진 장치, 재연 도구의 겹침을 비교한다. 실제 등반은 upper_routes가 맡는다.
+var drawn:=0
+
+
+func photo(tag:String) -> void:
+    if evidence_dir.is_empty():return
+    await RenderingServer.frame_post_draw
+    var picture:=root.get_texture().get_image()
+    check(picture.save_png(evidence_dir.path_join("sight_"+tag+".png"))==OK,tag)
+    drawn+=1
+
+
+func stand(at:Vector2) -> void:
+    game.hero.position=at+Vector2.UP*2
+    game.hero.velocity=Vector2.ZERO
+    game.hero.arrive()
+    game.owl.position=at+Vector2(130,-182)
+    game.owl.reset_flight()
+    var cam:Camera2D=game.hero.get_node("Follow")
+    cam.reset_smoothing()
+    cam.force_update_scroll()
+    await frames(36)
+    check(game.hero.is_on_floor(),"land at "+str(at))
+
+
+func room_sample(page:String,first:int) -> void:
+    var film=game.reconstruction
+    film.begin(page,game._field)
+    await finish_lines()
+    await frames(25)
+    if first==1:await tap(KEY_D)
+    await tap()
+    check(film.part==film.Part.WALK,"start walk "+page)
+    await frames(42)
+    var way:Control=film.way
+    var distance:Label=way.get_node("Distance")
+    var expected:=ceili(film._approach(film.goal())/preload("res://growth/catalog.gd").METRE)
+    check(way.visible and distance.text=="%d m"%expected,"distance in metres")
+    check(way.get_node("Tip").scale.x==(-1 if first==0 else 1),"edge arrow")
+    check(not distance.get_rect().intersects(way.get_node("Label").get_rect()),"caption fits")
+    await photo(page+"_far")
+    var at:Vector2=film.goal().global_position
+    await stand(game.hero.position.move_toward(at,180))
+    check(way.visible and distance.text.trim_suffix(" m").to_int()<expected,"distance updates "+page)
+    await stand(at)
+    check(not way.visible and game.hud.prompt.visible,"one nearby prompt")
+    check(is_equal_approx(film.goal().modulate.a,1.0),"clear beside prop")
+    check(absf(game.owl.position.x-film.goal().get_node("Icon").global_position.x)>120.0,"Otto beside tool")
+    await photo(page+"_near")
+    await stand(Vector2(film.goal().get_node("Icon").global_position.x,at.y))
+    check(film.goal().modulate.a<.65 and game.hud.prompt.visible,"walk through "+page)
+    await photo(page+"_cross")
+    await tap(KEY_ESCAPE)
+    await frames(4)
+    check(not film.active and game.mode==game.Mode.FIELD,"leave "+page)
+
+
+func play() -> void:
+    await spawn()
+    game.record.level=6
+    for i in 7:
+        for mark in ["visited","npc","a","b","asked"]:
+            game.record.mark("%d:%s"%[i,mark])
+        if i>0 and i<6:game.record.mark("%d:won"%i)
+    for item in game.state.upgrades:
+        game.state.unlock_old([item.id])
+    game.state.badge("ACH_FORGE")
+    for proof in ["weight","rails","cool","glass","roller","bridge"]:
+        game.state.research.prove(proof)
+    game.apply_growth()
+    await enter(0)
+    await stand(game.street.get_node("Paths/Awning").global_position)
+    await photo("loft")
+    await enter(5)
+    await stand(Vector2(5300,game.street.get_node("Street/Ground").position.y))
+    await photo("canal")
+    await tap(KEY_T)
+    await frames(40)
+    await stand(game.roofs.get_node("Decks/Slip").global_position)
+    await photo("dot")
+    await enter(6)
+    await stand(Vector2(3580,game.street.get_node("Street/Ground").position.y))
+    await photo("tower")
+    await tap(KEY_T)
+    await frames(40)
+    await stand(game.roofs.get_node("Decks/Tint").global_position)
+    await photo("tint")
+    await tap(KEY_T)
+    await frames(40)
+    await approach("lens0",true)
+    await tap(KEY_Q)
+    await frames(25)
+    await photo("heat")
+    await enter(4)
+    await room_sample("punch",1)
+    await room_sample("paper",0)
+    await enter(5)
+    await room_sample("boots",1)
+    await room_sample("wing",0)
+    game.music.stop_all()
+    game.queue_free()
+    await frames(6)
+    await create_timer(.4).timeout
+    preload("res://case/save_slot.gd").clear(file)
+    print("Field visibility · %d captures, 0 failures"%drawn)
+    quit()

@@ -4,6 +4,8 @@ extends Node2D
 @export_range(20,220,1) var pass_range:=91.0
 @export_range(.0,2,.01) var memory_time:=1.05
 @export_range(1,20,.1) var look_speed:=8.0
+## 도구를 지나칠 때만 윤곽을 연하게 한다. 발판, 단서, 황동 조사 원은 그대로 둔다.
+@export_range(0.25,1.0,.01) var crossing_opacity:=.46
 @export var visitor:String
 @export var episode:=0
 @onready var stages:Node2D=$Route
@@ -15,6 +17,7 @@ extends Node2D
 @onready var stage_width:float=$Floor/Right.position.x
 var time:=0.0
 var projectors: Array[Node2D] = []
+var _props: Array[Node2D] = []
 var showing:=false
 var _last:=""
 var _turn:=1.0
@@ -28,8 +31,11 @@ func _ready() -> void:
     if memory:
         memory.material=memory.material.duplicate()
         memory.modulate.a=0.0
+    for item in station.get_children():
+        _props.append(item)
     for stop in stages.get_children():
         if stop.has_node("Projector"): projectors.append(stop.get_node("Projector"))
+        if stop.has_node("Mover") and episode!=0:_props.append(stop.get_node("Mover"))
     if has_node("Tracks"): $Tracks.hide()
     $Marks.visible=false
 
@@ -59,6 +65,19 @@ func arrange(on_route:bool, step:int, fast:bool) -> void:
         mount.focus(on_route and (episode!=8 or step>0),step>mount.get_parent().get_index(),fast)
 
 
+func companion_offset(actor) -> Vector2:
+    var offset:Vector2=actor.owl_distance
+    var facing:float=actor.hero.facing if actor.hero.mobility else 1.0
+    var perch:Vector2=actor.hero.global_position+Vector2(-offset.x*facing,offset.y)
+    for prop in _props:
+        if not prop.visible:continue
+        var gap:Vector2=perch-prop.get_node("Icon").global_position
+        if absf(gap.x)<134.0 and absf(gap.y)<132.0:
+            offset.x=-offset.x
+            break
+    return offset
+
+
 func _pose(actor,delta:float) -> void:
     if not resident:return
     if not actor.state.people_restored() and not actor.state.has("ANI_04") and not actor.state.has("GFX_03"):
@@ -78,6 +97,10 @@ func tick(actor,delta:float,left:float) -> void:
     time+=delta
     eye(left)
     _pose(actor,delta)
+    for prop in _props:
+        var offset:Vector2=actor.hero.global_position-prop.get_node("Icon").global_position
+        var gap:=maxf(absf(offset.x),absf(offset.y-90.0)-62.0)
+        prop.modulate.a=lerpf(crossing_opacity,1.0,smoothstep(40.0,148.0,gap))
     if memory:
         _memory_weight=move_toward(_memory_weight,float(showing),delta/maxf(.01,memory_time))
         memory.modulate.a=smoothstep(0.0,1.0,_memory_weight)

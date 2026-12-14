@@ -82,17 +82,17 @@ hold_last = false
 length = 1.62
 
 [node name="Shade" type="Sprite2D" parent="Instruments/First"]
-position = Vector2(0, 0)
+position = Vector2(-154, 0)
 scale = Vector2(1.9, 0.12)
 texture = ExtResource("shade")
 
 [node name="Bench" type="Sprite2D" parent="Instruments/First"]
-position = Vector2(0, -50)
+position = Vector2(-154, -50)
 texture = ExtResource("plank")
 scale = Vector2(0.62,0.56)
 
 [node name="Icon" type="Sprite2D" parent="Instruments/First"]
-position = Vector2(0, -178.88)
+position = Vector2(-154, -178.88)
 texture = ExtResource("item_horn")
 scale = Vector2(0.76,0.76)
 hframes = 5
@@ -106,17 +106,17 @@ hold_last = false
 length = 1.62
 
 [node name="Shade" type="Sprite2D" parent="Instruments/Second"]
-position = Vector2(0, 0)
+position = Vector2(154, 0)
 scale = Vector2(1.9, 0.12)
 texture = ExtResource("shade")
 
 [node name="Bench" type="Sprite2D" parent="Instruments/Second"]
-position = Vector2(0, -50)
+position = Vector2(154, -50)
 texture = ExtResource("plank")
 scale = Vector2(0.62,0.56)
 
 [node name="Icon" type="Sprite2D" parent="Instruments/Second"]
-position = Vector2(0, -163.56)
+position = Vector2(154, -163.56)
 texture = ExtResource("item_veil")
 scale = Vector2(0.56,0.56)
 hframes = 1
@@ -130,17 +130,17 @@ hold_last = false
 length = 1.62
 
 [node name="Shade" type="Sprite2D" parent="Instruments/Meeting"]
-position = Vector2(0, 0)
+position = Vector2(-154, 0)
 scale = Vector2(1.9, 0.12)
 texture = ExtResource("shade")
 
 [node name="Bench" type="Sprite2D" parent="Instruments/Meeting"]
-position = Vector2(0, -50)
+position = Vector2(-154, -50)
 texture = ExtResource("plank")
 scale = Vector2(0.62,0.56)
 
 [node name="Icon" type="Sprite2D" parent="Instruments/Meeting"]
-position = Vector2(0, -178.88)
+position = Vector2(-154, -178.88)
 texture = ExtResource("item_film")
 scale = Vector2(0.76,0.76)
 hframes = 5

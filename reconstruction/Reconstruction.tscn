@@ -45,35 +45,55 @@ layer = 5
 
 [node name="Way" type="Control" parent="Field"]
 offset_left = 30
-offset_top = 98
-offset_right = 373
-offset_bottom = 169
+offset_top = 115
+offset_right = 432
+offset_bottom = 186
 mouse_filter = 2
 script = ExtResource("guide")
 
 [node name="Varnish" type="Panel" parent="Field/Way"]
 offset_left = 0
 offset_top = 0
-offset_right = 343
+offset_right = 402
 offset_bottom = 71
 mouse_filter = 2
 theme_override_styles/panel = ExtResource("slip")
 
 [node name="Tip" type="Polygon2D" parent="Field/Way"]
-position = Vector2(308,36)
+position = Vector2(369,36)
 color = Color(1,0.789,0.413,1)
 polygon = PackedVector2Array(-12,-12,8,0,-12,12,-6,0)
 
 [node name="Label" type="Label" parent="Field/Way"]
-offset_left = 20
+offset_left = 18
 offset_top = 0
-offset_right = 287
+offset_right = 270
 offset_bottom = 70
 mouse_filter = 2
 theme_override_fonts/font = ExtResource("body")
 theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(1,0.939,0.819,1)
 text = "운송구 앞으로"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Rule" type="ColorRect" parent="Field/Way"]
+offset_left = 274.0
+offset_top = 20.0
+offset_right = 276.0
+offset_bottom = 51.0
+mouse_filter = 2
+color = Color(1, 0.85, 0.59, 0.47)
+
+[node name="Distance" type="Label" parent="Field/Way"]
+offset_left = 282.0
+offset_right = 350.0
+offset_bottom = 70.0
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(1, 0.825, 0.477, 1)
+text = "32 m"
 horizontal_alignment = 1
 vertical_alignment = 1
 

@@ -95,12 +95,12 @@ hold_last = false
 length = 1.62
 
 [node name="Shade" type="Sprite2D" parent="Instruments/First"]
-position = Vector2(0, 0)
+position = Vector2(-154, 0)
 scale = Vector2(1.41, 0.12)
 texture = ExtResource("shade")
 
 [node name="Icon" type="Sprite2D" parent="Instruments/First"]
-position = Vector2(0, -134)
+position = Vector2(-154, -134)
 texture = ExtResource("item_tank")
 scale = Vector2(1.18,1.18)
 hframes = 5
@@ -114,17 +114,17 @@ hold_last = false
 length = 1.62
 
 [node name="Shade" type="Sprite2D" parent="Instruments/Second"]
-position = Vector2(0, 0)
+position = Vector2(154, 0)
 scale = Vector2(1.9, 0.12)
 texture = ExtResource("shade")
 
 [node name="Bench" type="Sprite2D" parent="Instruments/Second"]
-position = Vector2(0, -50)
+position = Vector2(154, -50)
 texture = ExtResource("plank")
 scale = Vector2(0.62,0.56)
 
 [node name="Icon" type="Sprite2D" parent="Instruments/Second"]
-position = Vector2(0, -178.88)
+position = Vector2(154, -178.88)
 texture = ExtResource("item_meter")
 scale = Vector2(0.76,0.76)
 hframes = 5
@@ -138,12 +138,12 @@ hold_last = false
 length = 1.62
 
 [node name="Shade" type="Sprite2D" parent="Instruments/Meeting"]
-position = Vector2(0, 0)
+position = Vector2(-154, 0)
 scale = Vector2(1.41, 0.12)
 texture = ExtResource("shade")
 
 [node name="Icon" type="Sprite2D" parent="Instruments/Meeting"]
-position = Vector2(0, -104)
+position = Vector2(-154, -104)
 texture = ExtResource("item_balance")
 scale = Vector2(0.59,0.59)
 hframes = 1
@@ -158,7 +158,7 @@ action = 1
 caption = "배수 밸브 돌리기"
 
 [node name="Mover" type="Node2D" parent="Route/Point1"]
-position = Vector2(0, 0)
+position = Vector2(-135, 0)
 script = ExtResource("prop")
 auto = false
 hold_last = true

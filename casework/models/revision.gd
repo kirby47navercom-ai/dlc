@@ -56,7 +56,7 @@ func move(dx: int, dy: int) -> void:
         return
     note=""
     if dx:
-        side=1-side
+        side=int(dx>0)
     elif side==0:
         first=posmod(first+dy,left.size())
     else:

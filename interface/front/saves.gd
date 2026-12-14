@@ -70,10 +70,17 @@ func _fill(card: Button, entry: Dictionary, index: int) -> void:
         site.text = {Status.EMPTY:"빈 기록",Status.DAMAGED:"손상된 기록",Status.BLOCKED:"보호된 기록"}[entry.status]
         return
     var info: Dictionary = journal.summary(entry)
-    card.get_node("Photo/Image").texture = views[info.zone]
+    var photo: TextureRect = card.get_node("Photo/Image")
+    photo.texture = views[info.zone]
+    photo.material.set_shader_parameter("block",float(info.block))
+    photo.material.set_shader_parameter("color_ink",info.color)
     site.text = "%d장   %s" % [info.chapter,story.get_child(info.zone).region]
-    card.get_node("Progress").text = "게임 Lv. %d     복원  %d / %d%s" % [info.rank,info.features,info.total,
-            "    ·    백업" if entry.status == Status.BACKUP else ""]
+    var progress := "게임 Lv. %d     복원  %d / %d" % [info.rank,info.features,info.total]
+    if info.prologue:
+        progress = "첫 의뢰   ·   검열 전"
+    elif info.features == 0:
+        progress = "검열 후   ·   복원  0 / %d" % info.total
+    card.get_node("Progress").text = progress + ("   ·   백업" if entry.status == Status.BACKUP else "")
     card.get_node("Date").text = info.date.replace(" ", "  ")
 
 
@@ -96,9 +103,15 @@ func _focus(index: int) -> void:
             if writing:
                 $Foot.text = "이 칸에 덮어쓰려면 한 번 더 확인한다."
             elif not entry.state.city.is_empty():
-                $Foot.text = duration(int(entry.state.seconds)) + "   ·   이 구역 입구에서 이어 간다."
+                var clock := duration(int(entry.state.seconds)) + "   ·   " if entry.state.seconds else ""
+                $Foot.text = clock + "이 구역 입구에서 이어 간다."
             else:
-                $Foot.text = "처음 받은 의뢰부터 이어 간다." if entry.state.first.is_empty() else "우체국 골목에서 이어 간다."
+                if entry.state.first.is_empty():
+                    $Foot.text = "처음 받은 의뢰부터 이어 간다."
+                elif entry.state.first.stage == Journal.Book.Stage.SOLVED:
+                    $Foot.text = "첫 사건을 마치고 중앙역으로 향한다."
+                else:
+                    $Foot.text = "우체국 골목에서 이어 간다."
 
 
 func _pick(index: int) -> void:

@@ -109,10 +109,13 @@ func summary(entry: Dictionary) -> Dictionary:
         var first := book._decode(data.first, true)
         book.free()
         growth = first.growth
+    var prologue: bool = data.first.is_empty() or data.first.stage == Book.Stage.NORMAL
     var local_time := int(data.time) + int(Time.get_time_zone_from_system().bias) * 60
-    var date := Time.get_datetime_string_from_unix_time(local_time, true).left(16)
+    var date := Time.get_datetime_string_from_unix_time(local_time, true)
     return {"zone":zone, "chapter":chapter, "rank":growth.rank(), "date":date,
-        "features":growth.count_branch(""), "total":growth.upgrades.size(), "seconds":int(data.seconds)}
+        "features":growth.count_branch(""), "total":growth.upgrades.size(), "seconds":int(data.seconds),
+        "prologue":prologue, "block":1 if prologue else growth.pixels(),
+        "color":1.0 if prologue else clampf(growth.count_branch("GFX") / 5.0, 0.0, 1.0)}
 
 
 # Call only after confirmation. Commit BEFORE discarding the running scene.

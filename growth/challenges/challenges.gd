@@ -59,6 +59,12 @@ func _restore_artwork() -> void:
         $Overclock/Pulse/Glare.modulate.a = 0.64 if reflection else 0.38
 
 
+func release_directions() -> void:
+    if _current == $Overclock:
+        for key in [KEY_A, KEY_LEFT, KEY_D, KEY_RIGHT]:
+            _current.handle_key(key, false)
+
+
 func handle_key(event: InputEventKey) -> void:
     if not _current or event.echo:
         return

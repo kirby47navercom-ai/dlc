@@ -593,11 +593,29 @@ func pause_on_escape() -> bool:
         return true
     if scene.mode not in [scene.Mode.FIELD, scene.Mode.TALK]:
         return false
-    if city and (city.survey.active or city.reconstruction.active or city.echo_left > 0):
+    if city and (city.survey.active or city.reconstruction.active or city.film_paused):
         return false
     var tools: Node = scene.growth
     return not (tools.dossier.visible or tools.games.visible or tools.shop.visible or
             tools.press.visible or tools.redaction.visible)
+
+
+func interrupt_input() -> void:
+    var scene: Node = city if city else self
+    scene.growth.games.release_directions()
+    scene.growth.dossier.release_drag()
+    if not city and _holding > 0:
+        _holding = 0.0
+        hud.hold_progress(0)
+
+
+func resume_input() -> void:
+    # A menu press must not jump or submit a clue on behalf of the player.
+    var scene: Node = city if city else self
+    if Input.is_action_pressed(&"jump") or Input.is_action_just_pressed(&"jump"):
+        scene.hero._clear_jump()
+    if not city and mode == Mode.RING and not Input.is_action_pressed(&"inspect"):
+        _field(_hint())
 
 
 func save_reason() -> String:

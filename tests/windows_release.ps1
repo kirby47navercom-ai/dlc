@@ -100,8 +100,9 @@ try {
         # Start the actual release template, independently of the editor binary.
         $log = Join-Path $work 'windows.log'
         $argsWin = @('--position','-3000,-3000','--audio-driver','Dummy','--max-fps','60',
-            '--quit-after','160','--log-file',$log)
-        Invoke-DlcHidden $pack $argsWin -TimeoutMs 45000 | Out-Null
+            '--log-file',$log)
+        Invoke-DlcHidden $pack $argsWin -TimeoutMs 30000 -CloseGame | Out-Null
+        if ($LASTEXITCODE -eq -2) { throw '실행한 dlc 창에 정상 종료 요청을 보낼 수 없다.' }
         if ($LASTEXITCODE -eq -1) { throw '실행 파일이 제한 시간 안에 종료되지 않았다.' }
         $run = Get-Content -LiteralPath $log -Encoding utf8
         if ($LASTEXITCODE -ne 0 -or !($run | Select-String 'Godot Engine') -or ($run | Select-String 'ERROR:|WARNING:')) {

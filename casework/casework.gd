@@ -611,6 +611,10 @@ func key(input: int) -> void:
                 _say(page.opening+"\n"+page.result,_show_review.bind(false))
 
 
+func release_drag() -> void:
+    _drag = Vector2.INF
+
+
 func handle(event: InputEvent) -> bool:
     if not visible:
         return false

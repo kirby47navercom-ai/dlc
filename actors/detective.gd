@@ -98,7 +98,8 @@ func stand_at(marker: Node2D) -> void:
     var wait := absf(global_position.x - _stand_x) / run_speed + 2.0 * jump_speed / gravity
     while (absf(global_position.x - _stand_x) > 0.3 or not is_on_floor()) and wait > 0.0:
         await get_tree().physics_frame
-        wait -= get_physics_process_delta_time()
+        if can_process():
+            wait -= get_physics_process_delta_time()
     if facing < 0.0:
         facing = 1.0
         if film_stage() >= 2:

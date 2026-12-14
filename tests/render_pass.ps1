@@ -52,9 +52,35 @@ public static class DlcHiddenDesktop {
     [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr handle);
     [DllImport("kernel32.dll")] static extern bool TerminateProcess(IntPtr handle, int code);
     [DllImport("kernel32.dll", SetLastError = true)] static extern bool SetHandleInformation(SafeFileHandle handle, int mask, int flags);
+    private delegate bool Callback(IntPtr window, IntPtr argument);
+    [DllImport("user32.dll")] private static extern bool EnumDesktopWindows(IntPtr desk, Callback callback, IntPtr argument);
+    [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr window, out int pid);
+    [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr window);
+    [DllImport("user32.dll",CharSet=CharSet.Unicode)] private static extern int GetWindowText(IntPtr window,System.Text.StringBuilder text,int count);
+    [DllImport("user32.dll",CharSet=CharSet.Unicode)] private static extern bool PostMessage(IntPtr w,int msg,IntPtr arg,IntPtr lparam);
     const string Name = "dlc_checks";
 
-    public static int Run(string command, string directory, string log, uint timeout) {
+    // Exercise the release template's normal close path with its title music
+    // still playing. Only the child launched on this hidden desktop is eligible.
+    static bool CloseGameWindow(IntPtr desk, ProcessInfo child) {
+        bool sent = false;
+        for (int i = 0; i < 40 && !sent; i++) {
+            EnumDesktopWindows(desk, delegate(IntPtr window, IntPtr data) {
+                int owner;
+                GetWindowThreadProcessId(window, out owner);
+                if (owner != child.pid || !IsWindowVisible(window)) return true;
+                var title = new System.Text.StringBuilder(260);
+                GetWindowText(window, title, title.Capacity);
+                if (title.ToString() == "dlc")
+                    sent = PostMessage(window, 0x0010, IntPtr.Zero, IntPtr.Zero); // WM_CLOSE
+                return !sent;
+            }, IntPtr.Zero);
+            if (!sent && WaitForSingleObject(child.process, 250) != 258) break;
+        }
+        return sent;
+    }
+
+    public static int Run(string command, string directory, string log, uint timeout, bool closeGame) {
         IntPtr desk = CreateDesktop(Name, IntPtr.Zero, IntPtr.Zero, 0, 0x10000000, IntPtr.Zero);
         if (desk == IntPtr.Zero) throw new InvalidOperationException("CreateDesktop " + Marshal.GetLastWin32Error());
         try {
@@ -70,10 +96,12 @@ public static class DlcHiddenDesktop {
                 if (!CreateProcess(null, command, IntPtr.Zero, IntPtr.Zero, true, 0x08000000, IntPtr.Zero, directory, ref info, out p))
                     throw new InvalidOperationException("CreateProcess " + Marshal.GetLastWin32Error());
                 int code;
-                if (WaitForSingleObject(p.process, timeout) != 0) {
+                bool requested = !closeGame ||
+                    (WaitForSingleObject(p.process, 5600) == 258 && CloseGameWindow(desk, p));
+                if (!requested || WaitForSingleObject(p.process, timeout) != 0) {
                     TerminateProcess(p.process, -1);
                     WaitForSingleObject(p.process, 5000);
-                    code = -1;
+                    code = requested ? -1 : -2;
                 } else GetExitCodeProcess(p.process, out code);
                 CloseHandle(p.thread);
                 CloseHandle(p.process);
@@ -88,7 +116,7 @@ public static class DlcHiddenDesktop {
 # Same contract as `& $exe @args 2>&1`: returns the output lines and sets $LASTEXITCODE.
 # A process still running after -TimeoutMs is terminated and reports exit code -1.
 function Invoke-DlcHidden {
-    param([Parameter(Mandatory)][string]$File, [string[]]$Arguments, [uint32]$TimeoutMs = [uint32]::MaxValue)
+    param([Parameter(Mandatory)][string]$File, [string[]]$Arguments, [uint32]$TimeoutMs = [uint32]::MaxValue, [switch]$CloseGame)
     $quoted = foreach ($a in @($File) + $Arguments) {
         if ($a -and $a -notmatch '[\s"]') { $a; continue }
         # Windows argv rules: double backslashes before a quote, escape the quote.
@@ -96,7 +124,7 @@ function Invoke-DlcHidden {
     }
     $log = [IO.Path]::GetTempFileName()
     try {
-        $global:LASTEXITCODE = [DlcHiddenDesktop]::Run(($quoted -join ' '), (Get-Location).ProviderPath, $log, $TimeoutMs)
+        $global:LASTEXITCODE = [DlcHiddenDesktop]::Run(($quoted -join ' '), (Get-Location).ProviderPath, $log, $TimeoutMs, $CloseGame.IsPresent)
         Get-Content -LiteralPath $log -Encoding utf8
     } finally {
         Remove-Item -LiteralPath $log -ErrorAction SilentlyContinue

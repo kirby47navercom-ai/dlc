@@ -143,6 +143,8 @@ func _index(focus: Control = null) -> void:
         $Rail/Stopped/Street.text = "%d장   ·   %s" % [chapter, story.get_child(zone).region]
         $Rail/Stopped/Progress.text = "게임 Lv. %d     복원  %d / %d" % [
             progress.rank(), progress.count_branch(""), progress.upgrades.size()]
+        if not game.city and game.book.stage == game.Stage.NORMAL:
+            $Rail/Stopped/Progress.text = "첫 의뢰   ·   3번 운송구"
         $Rail/Items/Continue.show()
     else:
         var entry: Dictionary = journal.inspect(0)
@@ -212,6 +214,7 @@ func pause_game() -> void:
     if page != Page.PLAY or get_tree().paused or not game or _closing:
         return
     _hide_toast()
+    game.interrupt_input()
     get_tree().paused = true
     _index()
 
@@ -223,6 +226,7 @@ func _unpause() -> void:
     _hide_toast()
     page = Page.PLAY
     get_tree().paused = false
+    game.resume_input()
 
 
 func _continue_run() -> void:
@@ -239,7 +243,7 @@ func _new_game() -> void:
     elif status == Status.EMPTY:
         _start(-1)
     else:
-        _ask("새로 시작", "지금까지의 자동 저장 기록을 바꾼다.\n수동으로 저장한 기록은 그대로 남는다.", "처음부터", _start.bind(-1))
+        _ask("새로 시작", "기존 자동 저장 기록을 덮어쓰고 처음부터 시작한다.\n수동 저장 기록은 그대로 남는다.", "처음부터", _start.bind(-1))
 
 
 func _start(index: int) -> void:
@@ -313,7 +317,7 @@ func _save_as(index: int) -> void:
 
 
 func _remove(index: int) -> void:
-    _ask("%02d번 기록 지우기" % index, "이 칸과 예비 기록을 함께 지운다.\n지운 기록은 되돌릴 수 없다.",
+    _ask("%02d번 기록 지우기" % index, "이 칸의 기록과 백업을 함께 지운다.\n지운 기록은 되돌릴 수 없다.",
             "지우기", _erase.bind(index))
 
 
@@ -338,7 +342,7 @@ func _ask_exit(quit: bool) -> void:
         body = "현재 진행을 자동으로 저장한다."
         if not game.save_reason().is_empty():
             body += "\n대화나 장치 조작은 중간부터 이어지지 않는다."
-    _ask(label, body, "종료" if quit else "돌아가기", _leave.bind(quit))
+    _ask(label, body, "종료" if quit else "메인 메뉴로", _leave.bind(quit))
 
 
 func _request_close() -> void:

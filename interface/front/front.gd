@@ -3,7 +3,7 @@ extends CanvasLayer
 ## menu command. The running investigation still owns all gameplay and evidence.
 const Journal := preload("res://case/journal.gd")
 const Status := Journal.Status
-const GAME := "res://scenes/main.tscn"
+const NOT_WAITING := -2
 enum Page { TITLE, PLAY, PAUSE, SAVE, LOAD, OPTIONS, GUIDE, NOTICES }
 
 @export_group("종이와 잉크")
@@ -41,6 +41,8 @@ var _closing := false
 var _last_notice := -60.0
 var _mouse_at := -1
 var _changing := false
+var _requested := NOT_WAITING
+var _before_wait: Control
 var _quiet := true
 
 
@@ -51,6 +53,8 @@ func _ready() -> void:
     journal = Journal.new(directory)
     journal.saved.connect(_auto_saved)
     journal.failed.connect(_save_failed)
+    $Arrival.finished.connect(_ready_to_start)
+    $Transit/Card/Cancel.pressed.connect(_cancel_start)
     options.configure(prefs)
     prefs.changed.connect(_preferences)
     prefs.write_failed.connect(_setting_failed)
@@ -108,6 +112,12 @@ func _sound(player: AudioStreamPlayer) -> void:
 
 
 func _process(delta: float) -> void:
+    if _requested != NOT_WAITING:
+        var way: ColorRect = $Transit/Card/Way
+        var route: ColorRect = $Transit/Card/Route
+        var letter: TextureRect = $Transit/Card/Letter
+        route.size.x = way.size.x * $Arrival.fraction
+        letter.position.x = way.position.x + route.size.x - letter.size.x * 0.5
     if game and page == Page.PLAY and not get_tree().paused and not _closing:
         journal.seconds += delta
 
@@ -246,10 +256,30 @@ func _new_game() -> void:
         _ask("새로 시작", "기존 자동 저장 기록을 덮어쓰고 처음부터 시작한다.\n수동 저장 기록은 그대로 남는다.", "처음부터", _start.bind(-1))
 
 
+func _cancel_start() -> void:
+    _requested = NOT_WAITING
+    $Transit.hide()
+    if is_instance_valid(_before_wait) and _before_wait.is_visible_in_tree():
+        _before_wait.grab_focus()
+
+
+func _ready_to_start() -> void:
+    if _requested != NOT_WAITING:
+        var index := _requested
+        _cancel_start()
+        _start(index)
+
+
 func _start(index: int) -> void:
     if _closing or _changing:
         return
-    var main := load(GAME) as PackedScene
+    if not $Arrival.done:
+        _requested = index
+        _before_wait = get_viewport().gui_get_focus_owner()
+        $Transit.show()
+        $Transit/Card/Cancel.grab_focus()
+        return
+    var main: PackedScene = $Arrival.scene
     if not main:
         _tell("게임을 열 수 없다", "게임 파일을 확인해야 한다.")
         return
@@ -348,6 +378,8 @@ func _ask_exit(quit: bool) -> void:
 func _request_close() -> void:
     if _closing:
         return
+    if _requested != NOT_WAITING:
+        _cancel_start()
     if dialog.visible:
         _dismiss()
     _leave(true)
@@ -490,6 +522,15 @@ func _transition() -> void:
 func _input(event: InputEvent) -> void:
     if _closing:
         get_viewport().set_input_as_handled()
+        return
+    if _requested != NOT_WAITING:
+        if event is InputEventKey:
+            if event.is_action_pressed(&"ui_cancel"):
+                _cancel_start()
+            get_viewport().set_input_as_handled()
+        elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
+            _cancel_start()
+            get_viewport().set_input_as_handled()
         return
     if event is InputEventMouseMotion:
         _mouse_at = Engine.get_process_frames()

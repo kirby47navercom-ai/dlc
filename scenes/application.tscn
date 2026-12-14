@@ -13,6 +13,9 @@
 [ext_resource type="AudioStream" path="res://audio/tick.wav" id="select"]
 [ext_resource type="AudioStream" path="res://audio/feedback/fit.wav" id="confirm"]
 
+[ext_resource type="Script" path="res://interface/front/arrival.gd" id="arrival"]
+[ext_resource type="PackedScene" path="res://interface/front/Transit.tscn" id="transit"]
+
 [node name="Application" type="Node"]
 
 [node name="Session" type="Node" parent="."]
@@ -26,6 +29,9 @@ script = ExtResource("prefs")
 process_mode = 3
 layer = 98
 script = ExtResource("host")
+
+[node name="Arrival" type="Node" parent="Menu"]
+script = ExtResource("arrival")
 
 [node name="Locations" parent="Menu" instance=ExtResource("lines")]
 
@@ -83,6 +89,9 @@ theme_override_colors/font_color = Color(1, 0.9451, 0.7922, 1)
 text = "자동 저장"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Transit" parent="Menu" instance=ExtResource("transit")]
+visible = false
 
 [node name="Fade" type="ColorRect" parent="Menu"]
 offset_left = 0

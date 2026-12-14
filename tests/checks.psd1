@@ -6,6 +6,7 @@
         'tests/campaign_continuity'
         'tests/campaign_tram'
         'tests/campaign_resume'
+        'tests/title_boot'
         'tests/front_campaign'
         'tests/front_end'
         'tests/growth_routes'
@@ -88,6 +89,8 @@
         'cross_*'=55; 'survey_*'=9; 'apparatus_*'=42; 'interior_*'=54; 'cast_cels'=1; 'develop_*'=17; 'rewatch_*'=25;
         'route_*'=12; 'fx_*'=18; '*_study'=14; 'leaf_*'=38; 'insight_*'=12; 'post_*'=16; 'keys_*'=12; 'gear_*'=18; 'street_*'=16; 'jump_HookLanding'=1; 'jump_Roof0'=1}
     rendered = @{
+        'tests/title_boot' = 'Cold title .*0 failures'
+        'tests/front_display' = 'Desktop display .*0 failures'
         'tests/front_end' = '14 captures, 0 failures'
         'tests/portraits' = 'PASS dialogue and interview portraits, 6 guests x 3 poses'
         'tests/crossing_play' = 'Street readings · 10 observations, 55 captures, both solutions retained · 0 failures'

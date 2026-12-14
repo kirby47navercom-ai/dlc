@@ -1,0 +1,83 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://interface/front/front.tres" id="theme"]
+[ext_resource type="Font" path="res://interface/press/title.tres" id="title"]
+[ext_resource type="PackedScene" path="res://interface/keys/Keycap.tscn" id="key"]
+[ext_resource type="StyleBox" path="res://interface/press/paper.tres" id="paper"]
+[ext_resource type="Texture2D" path="res://interface/front/post.svg" id="mail"]
+
+[node name="Transit" type="Control"]
+offset_left = 0
+offset_top = 0
+offset_right = 1600
+offset_bottom = 900
+theme = ExtResource("theme")
+mouse_filter = 0
+
+[node name="Glass" type="ColorRect" parent="."]
+offset_left = 0
+offset_top = 0
+offset_right = 1600
+offset_bottom = 900
+mouse_filter = 2
+color = Color(0.0941, 0.1804, 0.2667, 0.5098)
+
+[node name="Card" type="Panel" parent="."]
+offset_left = 645
+offset_top = 606
+offset_right = 1357
+offset_bottom = 822
+theme_override_styles/panel = ExtResource("paper")
+
+[node name="Caption" type="Label" parent="Card"]
+offset_left = 51
+offset_top = 35
+offset_right = 489
+offset_bottom = 93
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 34
+theme_override_colors/font_color = Color(0.0902, 0.2353, 0.2588, 1)
+text = "수사 기록을 펼치는 중"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Cancel" type="Button" parent="Card"]
+offset_left = 477
+offset_top = 37
+offset_right = 663
+offset_bottom = 92
+mouse_default_cursor_shape = 2
+text = "         취소"
+
+[node name="Esc" parent="Card/Cancel" instance=ExtResource("key")]
+offset_left = 23
+offset_top = 6
+offset_right = 86
+offset_bottom = 50
+legend = "Esc"
+
+[node name="Way" type="ColorRect" parent="Card"]
+offset_left = 76
+offset_top = 144
+offset_right = 633
+offset_bottom = 148
+mouse_filter = 2
+color = Color(0.7333, 0.5922, 0.3961, 1)
+
+[node name="Route" type="ColorRect" parent="Card"]
+offset_left = 76
+offset_top = 144
+offset_right = 80
+offset_bottom = 149
+mouse_filter = 2
+color = Color(0.1333, 0.4, 0.4235, 1)
+
+[node name="Letter" type="TextureRect" parent="Card"]
+offset_left = 35
+offset_top = 116
+offset_right = 118
+offset_bottom = 176
+mouse_filter = 2
+texture = ExtResource("mail")
+expand_mode = 1

@@ -2,7 +2,7 @@ extends CanvasLayer
 ## 기록과 게임 규칙은 건드리지 않는다. P를 잡은 동안 보이는 노드와 셰이더만 교체한다.
 @export var hide_in_city := PackedStringArray([
     "HUD","Effects","Echo","Owl","Cable","Detective/Shadow","Detective/Trail","Detective/Air",
-    "Detective/Gazette","Detective/Dust","Detective/Wake","Detective/DashSteam",
+    "Detective/Gazette","Detective/Dust","Detective/Wake","Detective/DashSteam","Detective/MemoryGrid",
     "Growth/Rifts","Growth/Postbox","Growth/Salvage","Growth/Pulse","Growth/Visuals",
     "Growth/Visuals/Light","Growth/Visuals/Voices","Growth/Overlay","Growth/Guide"])
 @export var hide_in_street := PackedStringArray(["Vista","Quay","Daylight","Decor","RedLetter","Square"])

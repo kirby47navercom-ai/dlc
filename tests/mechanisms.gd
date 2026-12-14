@@ -231,7 +231,8 @@ func district() -> void:
     check(terminal.frame in range(1,19) and city.pixel, "canal handle moves")
     await picture("toggle")
     await frames(11)
-    var effect: ShaderMaterial = city.get_node("PixelLayer/Resolution").material
+    var grid:ColorRect=city.get_node("Detective/MemoryGrid")
+    var effect: ShaderMaterial = grid.material
     check(effect.get_shader_parameter("memory_radius") > 0.0, "wave follows handle")
     await picture("wave")
     await tap()
@@ -239,6 +240,7 @@ func district() -> void:
     await tap()
     await frames(38)
     check(terminal.frame == 0 and not city.pixel and effect.get_shader_parameter("memory_radius") < 0, "reverse without stale filter")
+    check(not grid.visible,"no offscreen copy after returning to ink")
     await arrive(6,"Lift")
     await tap()
     await frames(12)

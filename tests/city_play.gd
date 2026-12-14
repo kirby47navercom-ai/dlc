@@ -190,6 +190,11 @@ func solve(id: String) -> void:
         await tap(KEY_R)
     await tap()
     check(game.mode == game.Mode.MACHINE, "open " + id)
+    if id == "lens0":
+        await tap(KEY_ESCAPE)
+        check(game.mode==game.Mode.FIELD and game.thermal and not game.has(id),"cancel keeps heat for retry")
+        await tap()
+        check(game.mode==game.Mode.MACHINE,"reopen the unaligned lens")
     if id == "board":
         await tap()
         check(game.mode == game.Mode.MACHINE, "retry wrong arrival")
@@ -214,6 +219,8 @@ func solve(id: String) -> void:
         await tap(code)
     await frames(36)
     check(game.mode != game.Mode.MACHINE, "complete " + id)
+    if id == "lens0":
+        check(not game.thermal and game.get_node("Effects/Light").color.a==0,"successful lens clears heat")
     await finish_lines()
     if id != "reverse":
         check(game._prompt(game.points.get_node(id)) == "", "solved %s offers nothing to press" % id)

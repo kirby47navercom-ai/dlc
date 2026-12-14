@@ -549,6 +549,9 @@ func _finish_machine(id: String, success: bool) -> void:
         if id.begins_with("type"):
             street.get_node("Decor/press%d" % (11 + id.right(1).to_int())).play_once()
         elif id.begins_with("lens") or id == "reverse":
+            # 렌즈가 맞물릴 때만 끈다. 다시 맞추는 중이거나 취소했다면 Q를 유지한다.
+            thermal = false
+            thermal_remaining = 0.0
             points.get_node(id + "/Icon").play_once(1.4)
         if _next_device().is_empty():
             _reward("won", chapter.solved)

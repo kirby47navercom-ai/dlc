@@ -333,6 +333,8 @@ func solve(id: String) -> void:
     await dialogue()
     if id != "reverse":
         check(city.has(id), "complete " + id)
+    if id=="lens0":
+        check(not city.thermal and city.state.has("ACH_FORGE"),"clear heat overlay, keep unlimited toggle")
 
 
 func report(zone: int) -> void:

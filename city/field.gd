@@ -8,6 +8,9 @@ enum Mode {FIELD, TALK, ASK, REPAIR, MACHINE, BOOK, CREDITS, BUSY, WORKSHOP, PRO
 var film_paused := false
 @export_group("기억 운하")
 @export_range(0.15, 0.65, 0.01, "suffix:s") var wave_time := 0.32
+@export_range(12,24,1,"suffix:px") var memory_block:=13
+@export_group("열감 투시")
+@export var thermal_tint:=Color(0.014,0.2,0.38,0.27)
 @export_group("동행과 주민")
 @export var owl_distance := Vector2(127, -191)
 @export_range(1.5, 5, 0.1, "suffix:s") var breath_time := 2.8
@@ -195,16 +198,21 @@ func _field(line := "") -> void:
 
 
 func _resolution(source: Node2D) -> void:
-    var filter: ShaderMaterial = $PixelLayer/Resolution.material
+    # 난간과 풍경을 먼저 찍고(z=3), 노라와 오토(z=4,5)를 더한 뒤 복원한 필터를 한 번 입힌다.
+    $PixelLayer/Resolution.material.set_shader_parameter("block_size",float(state.pixels()))
+    var backdrop:ColorRect=$Detective/MemoryGrid
+    var filter:ShaderMaterial=backdrop.material
     var previous: float = filter.get_shader_parameter("block_size")
-    # 도트 겹은 수로 필드에만 걸린다. 재구성 방은 복원한 해상도로 그린다.
-    var target: float = maxi(13, state.pixels() + 2) if pixel and not reconstruction.active else state.pixels()
+    var layered:bool=pixel and not reconstruction.active
+    var target:float=memory_block if layered else 1.0
     if _wave:
         _wave.kill()
     filter.set_shader_parameter("block_size", target)
     filter.set_shader_parameter("memory_radius", -1.0)
     if not source or is_equal_approx(previous, target):
+        backdrop.visible=layered
         return
+    backdrop.show()
     # 충돌과 이동은 즉시 갱신한다. 단말기의 램프에서 화면 해상도만 퍼진다.
     var origin := source.get_global_transform_with_canvas().origin / get_viewport_rect().size
     var extent := origin.max(Vector2.ONE - origin)
@@ -217,6 +225,7 @@ func _resolution(source: Node2D) -> void:
         _wave.tween_interval(source.get_node("../Icon").shift_time * 0.72)
     _wave.tween_property(filter, "shader_parameter/memory_radius", extent.length() + 0.05, wave_time)
     _wave.tween_callback(filter.set_shader_parameter.bind("memory_radius", -1.0))
+    if not layered:_wave.tween_callback(backdrop.hide)
 
 
 func _visuals(switch_light: Node2D = null) -> void:
@@ -293,7 +302,7 @@ func _visuals(switch_light: Node2D = null) -> void:
             path.modulate.a = 1.0 if active else 0.14
             path.get_node("Surface").set_deferred("disabled", not active)
     _resolution(switch_light)
-    _light = Color(0.014,0.2,0.38,0.43) if thermal else Color.TRANSPARENT
+    _light = thermal_tint if thermal else Color.TRANSPARENT
     if echo_left > 0:
         _light = Color(0.09,0.48,0.60,0.28)
     if not _shine or not _shine.is_running():

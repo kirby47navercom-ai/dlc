@@ -48,6 +48,12 @@
 [ext_resource type="Texture2D" path="res://city/book/underline.svg" id="underline"]
 
 [ext_resource type="Shader" path="res://city/sunlight.gdshader" id="sun"]
+[ext_resource type="Shader" path="res://scenes/effects/pixelate.gdshader" id="screen_grid"]
+
+[sub_resource type="ShaderMaterial" id="CanalGrid"]
+resource_local_to_scene = true
+shader = ExtResource("screen_grid")
+shader_parameter/block_size = 1.0
 
 [sub_resource type="ShaderMaterial" id="Rays"]
 shader = ExtResource("sun")
@@ -72,6 +78,22 @@ script = ExtResource("save")
 [node name="Detective" parent="." instance=ExtResource("Detective")]
 position = Vector2(570, 772)
 z_index = 4
+
+[node name="MemoryGrid" type="ColorRect" parent="Detective"]
+visible = false
+z_as_relative = false
+z_index = 3
+material = SubResource("CanalGrid")
+offset_left = -2000.0
+offset_top = -1300.0
+offset_right = 2000.0
+offset_bottom = 1300.0
+mouse_filter = 2
+
+[node name="WithCast" type="BackBufferCopy" parent="Detective/MemoryGrid"]
+z_as_relative = false
+z_index = 4096
+copy_mode = 2
 
 [node name="Duet" parent="Detective" instance=ExtResource("Duet")]
 

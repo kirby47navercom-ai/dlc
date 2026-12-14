@@ -178,7 +178,10 @@ func toggle(index: int) -> void:
     check(game.has(id) and game.pixel == expected, "pixel switch " + id)
     var layer := game.get_node("PixelLayer/Resolution") as ColorRect
     var block: float = layer.material.get_shader_parameter("block_size")
-    check(block == (13 if expected else game.state.pixels()), "pixel rendering " + id)
+    var street:ColorRect=game.get_node("Detective/MemoryGrid")
+    check(block==game.state.pixels(),"keep restored actor resolution "+id)
+    check(street.material.get_shader_parameter("block_size")== (13 if expected else 1),"street pixel rendering "+id)
+    check(street.visible and street.z_index<hero.z_index,"wave under detective "+id)
     for path in game.street.get_node("Paths").get_children():
         if path.has_meta("mode"):
             check(path.get_node("Surface").disabled != expected, "collision " + str(path.name))

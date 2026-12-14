@@ -39,14 +39,18 @@ func play() -> void:
         var filter:ShaderMaterial=game.get_node("PixelLayer/Resolution").material
         game.pixel=i==0
         game._resolution(null)
+        var memory:ColorRect=game.get_node("Detective/MemoryGrid")
+        check(memory.visible==game.pixel,"field grid enabled only in dot mode")
         var field_block:float=filter.get_shader_parameter("block_size")
         game.reconstruction.begin(checkpoint,game._field)
         await frames(4)
         check(is_equal_approx(filter.get_shader_parameter("block_size"),game.state.pixels()),"room resolution")
+        check(not memory.visible,"street grid cannot enter the room")
         await walk.run(reader,not evidence_dir.is_empty(),readable)
         await frames(5)
         check(game.mode==game.Mode.FIELD and game.hero.can_move,"return")
         check(is_equal_approx(filter.get_shader_parameter("block_size"),field_block),"field resolution")
+        check(memory.visible==game.pixel,"restore street grid on exit")
         game.pixel=false
         game._resolution(null)
         check(game.state.stamps==funds,"no extra postage")

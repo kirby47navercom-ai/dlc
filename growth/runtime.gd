@@ -134,8 +134,7 @@ func _preview(id: String) -> void:
     var pixels: int = state.pixels()
     if id.begins_with("GFX") and state.rank() >= 3 and not state.has(id):
         pixels = state.CATALOG.pixels[id.right(2).to_int()]
-    game.get_node("PixelLayer/Resolution").material.set_shader_parameter("block_size",
-        pixels if zone < 0 or not game.pixel else maxi(13,pixels+2))
+    game.get_node("PixelLayer/Resolution").material.set_shader_parameter("block_size",float(pixels))
 
 
 func offer_desk() -> void:

@@ -3,10 +3,30 @@ extends "res://tests/city_play.gd"
 var drawn:=0
 
 
+func detail(frame:Image,center:Vector2i,half:Vector2i) -> int:
+    # 큰 도트 한 칸 안에 남은 강한 경계만 센다. 칸 사이의 경계와 잔광은 제외한다.
+    var count:=0
+    for x in range(center.x-half.x,center.x+half.x):
+        if x%game.memory_block==0:continue
+        for y in range(center.y-half.y,center.y+half.y,2):
+            var diff:=frame.get_pixel(x,y)-frame.get_pixel(x-1,y)
+            if absf(diff.r)+absf(diff.g)+absf(diff.b)>.38:count+=1
+    return count
+
+
 func photo(tag:String) -> void:
     if evidence_dir.is_empty():return
     await RenderingServer.frame_post_draw
     var picture:=root.get_texture().get_image()
+    if tag in ["dot","tint"]:
+        var feet:=Vector2i(game.hero.get_global_transform_with_canvas().origin)
+        var perch:=Vector2i(game.owl.get_global_transform_with_canvas().origin)
+        var band:=Vector2i(80,76)
+        var actor:=detail(picture,feet-Vector2i(0,85),band)
+        var bird:=detail(picture,perch,Vector2i(62,48))
+        var world:=detail(picture,feet+Vector2i(430,-160),band)
+        check(actor>400 and bird>170 and world<120,"two restored actors against coarse street "+tag)
+        print("Within-grid edges · ",tag," Nora ",actor," Otto ",bird," street ",world)
     check(picture.save_png(evidence_dir.path_join("sight_"+tag+".png"))==OK,tag)
     drawn+=1
 
@@ -103,8 +123,12 @@ func play() -> void:
     await frames(40)
     await approach("lens0",true)
     await tap(KEY_Q)
-    await frames(25)
+    await frames(500)
+    check(game.thermal and game.get_node("Effects/Light").color==game.thermal_tint,"permanent Q after eight seconds")
     await photo("heat")
+    await tap(KEY_Q)
+    check(not game.thermal and game.get_node("Effects/Light").color.a==0,"manual Q still toggles")
+    await photo("clear")
     await enter(4)
     await room_sample("punch",1)
     await room_sample("paper",0)

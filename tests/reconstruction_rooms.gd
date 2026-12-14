@@ -15,7 +15,17 @@ func _initialize() -> void:
     _test.call_deferred()
 
 
+func fits(label:Label,caption:String) -> void:
+    var font:=label.get_theme_font("font")
+    var width:=font.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,label.get_theme_font_size("font_size")).x
+    check(width<=label.size.x,"wayfinding text exceeds its column: "+caption)
+
+
 func _test() -> void:
+    var scene_guide:=preload("res://reconstruction/Reconstruction.tscn").instantiate()
+    root.add_child(scene_guide)
+    var title:Label=scene_guide.get_node("Field/Way/Label")
+    var metres:Label=scene_guide.get_node("Field/Way/Distance")
     for i in 9:
         var file:Resource=Kit.file(i)
         var scene:PackedScene=load(file.street)
@@ -26,8 +36,10 @@ func _test() -> void:
         if room.resident:check(room.resident.poses!=null and room.resident.texture!=null,file.place+" actor")
         var goal:float=room.get_node("Start").position.y
         check(goal==room.get_node("Floor/Ground").position.y-75,file.place+" floor")
+        fits(metres,"%d m"%ceili(room.stage_width/preload("res://growth/catalog.gd").METRE))
         for k in 3:
             stations+=1
+            fits(title,file.stations[k])
             var node=room.station.get_child(k)
             var offset:float=node.get_node("Icon").position.x
             check(absf(offset)>=140.0 and absf(offset)<=room.reach,file.place+" separate stand and prop")
@@ -40,6 +52,7 @@ func _test() -> void:
             node.wind()
         for point in room.stages.get_children():
             parts+=1
+            fits(title,point.caption)
             check(point.caption.length()>0 and point.position.y==goal,file.place+" route")
         if i in [4,5]:
             var feed:Node2D=room.feed
@@ -90,5 +103,6 @@ func _test() -> void:
             check(sky.position.x<=left+.1 and sky.position.x+sky.texture.get_width()*sky.scale.x>=left+1599.9,file.place+" horizon")
         room.queue_free()
         await process_frame
+    scene_guide.free()
     print("Investigation rooms · %d stations, %d steps, %d failures"%[stations,parts,faults])
     quit(1 if faults else 0)

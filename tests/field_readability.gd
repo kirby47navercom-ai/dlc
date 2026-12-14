@@ -94,6 +94,10 @@ func play() -> void:
     await stand(game.street.get_node("Paths/Awning").global_position)
     var note=game.get_node("HUD/ClimbNote")
     check(note.visible and note.jet.visible,"upward dash on the awning")
+    for command in [note.charge.get_node("Jump"),note.step_key,note.jet.get_node("Dash")]:
+        var glyph:Label=command.get_node("Caps/First/Top/Glyph")
+        check(glyph.get_theme_font_size("font_size")*.6>=12 and command.modulate.a==1.0,"readable first instruction at 960 x 540")
+    check(not note.get_rect().intersects(game.hud.notice.get_rect()),"keep the top notice clear")
     await photo("loft")
     await frames(ceili(note.read_time*Engine.physics_ticks_per_second)+2)
     check(not note.visible,"close the note while idle")

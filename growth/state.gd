@@ -480,7 +480,7 @@ func _reward(kind: String, errors: int, special: bool, chapter: int, precise: bo
     var first: String = label[kind] + combo
     if not job.is_empty():
         first += "   ·   " + job
-    return first + "     " + bonus_notice(before[0],before[1],before[2])
+    return first + "   ·   " + bonus_notice(before[0],before[1],before[2])
 
 
 func tick(delta: float) -> void:

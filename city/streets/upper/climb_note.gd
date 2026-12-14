@@ -4,6 +4,7 @@ const Deck=preload("res://city/streets/upper/deck.gd")
 @export_range(2,12,.25,"suffix:s") var read_time:=5.5
 @export_range(1,6,.25,"suffix:s") var retry_time:=3.0
 @export_range(.05,.4,.01,"suffix:s") var unfold_time:=.18
+@export_range(.72,1.0,.01) var completed_opacity:=.76
 @onready var charge=$Margin/Notes/Charge
 @onready var swap=$Margin/Notes/ShiftLayer
 @onready var step_key=$Margin/Notes/Step
@@ -112,12 +113,12 @@ func guide(game,delta:float) -> void:
     var vector:Vector2=_next.global_position-hero.global_position
     arrow.rotation=vector.angle() if vector.length()>24.0 else -PI*.5
     var flight=hero.traversal
-    charge.modulate.a=1.0 if grounded else .58
-    charge.get_node("Jump").modulate.a=.78 if grounded and flight.reserve<=0.0 else 1.0
+    charge.modulate.a=1.0 if grounded else completed_opacity
+    charge.get_node("Jump").modulate=Color("ffdf96") if grounded and flight.reserve>0.0 else Color.WHITE
     if _next is Deck and _next.layer!=Deck.Layer.BOTH:
         if grounded and swap.visible==_next.available:
             swap.visible=not _next.available
             reset_size()
-        swap.modulate.a=.58 if _next.available else 1.0
-    step_key.modulate.a=.58 if flight.stepped else 1.0
-    jet.modulate.a=.58 if flight.aimed else 1.0
+        swap.modulate.a=completed_opacity if _next.available else 1.0
+    step_key.modulate.a=completed_opacity if flight.stepped else 1.0
+    jet.modulate.a=completed_opacity if flight.aimed else 1.0

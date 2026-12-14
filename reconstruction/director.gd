@@ -296,7 +296,7 @@ func _walk() -> void:
     marks.visible=true
     _show_guide(0)
     if slot<2 and not journal.recalled(episode).has("page"):
-        game.hud.hint("%s    ·    %s     L   관측"%[Logbook.CHANNELS[Logbook.BRANCHES[episode][slot]],account.channels[slot]],3.4)
+        game.hud.hint("%s    ·    %s     L   관측 열기"%[Logbook.CHANNELS[Logbook.BRANCHES[episode][slot]],account.channels[slot]],3.4)
     elif slot==2 and step==0:
         game.hud.hint(marks.intent,2.4)
 

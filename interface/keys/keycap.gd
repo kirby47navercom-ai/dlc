@@ -50,6 +50,8 @@ func _label() -> void:
     $Top/Glyph.text = code
     var glyph: Label = $Top/Glyph
     var font_size := 21 if code.length() < 3 else 18
+    if code.length() >= 3 and has_theme_font_size(&"wide_key", &"Keycap"):
+        font_size = get_theme_font_size(&"wide_key", &"Keycap")
     glyph.add_theme_font_size_override("font_size",font_size)
     var width := glyph.get_theme_font("font").get_string_size(code,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x
     var show_arrow := _alias != 0

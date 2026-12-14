@@ -188,6 +188,7 @@ func friends() -> void:
     await frames(10)
     await tap()
     check(city.state.can_fix_owl,"at the repair desk")
+    await ResearchInput.read_offer(city.growth.shop)
     await tap()
     await frames(52)
     check(city.state.has("SYS_OWL") and city.record.level == 7,"restore Otto at the desk")

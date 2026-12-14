@@ -72,7 +72,7 @@ Godot 4.7.2, 기본 뷰포트 1600×900, GL Compatibility. F5와 Windows 실행 
 
 ## 검증
 
-전체 검사는 [PowerShell 절차](docs/release.md)를 따른다. [검사 목록](tests/checks.psd1)에 기본 78종과 30·144fps 재검사 26회, 실제 렌더링 31종과 캡처 494장의 기대 수량을 둔다. 개별 실행은 프로젝트 루트에서 Godot 실행 파일 경로를 아래 godot 자리에 쓴다. 창 닫기와 오디오 테스트는 실제 경과 시간으로 실행한다.
+전체 검사는 [PowerShell 절차](docs/release.md)를 따른다. [검사 목록](tests/checks.psd1)의 기준은 기본 79종, 30·144fps 재검사 26회, 실제 렌더링 32종과 필수 캡처 517장이다. 작업대 전체 화면 14장은 별도로 저장된다. 개별 실행은 프로젝트 루트에서 Godot 실행 파일 경로를 아래 godot 자리에 쓴다. 창 닫기와 오디오 테스트는 실제 경과 시간으로 실행한다.
 
 ```sh
 godot --headless --import
@@ -107,6 +107,7 @@ godot --headless --fixed-fps 60 --script res://city/machines/test_devices.gd
 godot --headless --script res://audio/city/test_soundscape.gd
 godot --audio-driver Dummy --script res://tests/pixel_layer_test.gd
 godot --audio-driver Dummy --rendering-method gl_compatibility --script res://tests/field_outline.gd
+godot --headless --fixed-fps 60 --script res://tests/field_readability.gd
 godot --headless --fixed-fps 60 --script res://tests/upper_routes.gd
 godot --headless --fixed-fps 60 --script res://tests/campaign_tram.gd
 godot --headless --fixed-fps 60 --script res://tests/campaign_resume.gd

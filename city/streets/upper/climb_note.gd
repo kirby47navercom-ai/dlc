@@ -5,7 +5,9 @@ const Deck=preload("res://city/streets/upper/deck.gd")
 @export_range(1,6,.25,"suffix:s") var retry_time:=3.0
 @export_range(.05,.4,.01,"suffix:s") var unfold_time:=.18
 @export_range(.72,1.0,.01) var completed_opacity:=.76
+@export_range(.05,.35,.01,"suffix:s") var release_delay:=.12
 @onready var charge=$Margin/Notes/Charge
+@onready var release_key=$Margin/Notes/Release
 @onready var swap=$Margin/Notes/ShiftLayer
 @onready var step_key=$Margin/Notes/Step
 @onready var jet=$Margin/Notes/Jet
@@ -16,6 +18,7 @@ var _opening:Tween
 var _at:=-1
 var _remaining:=0.0
 var _retry:=0.0
+var _held_in_air:=0.0
 var _next:Node2D
 
 
@@ -29,6 +32,8 @@ func clear() -> void:
     _at=-1
     _next=null
     _retry=0.0
+    _held_in_air=0.0
+    release_key.hide()
     _remaining=0.0
 
 
@@ -75,6 +80,7 @@ func _landmark(game,site:Node2D,index:int) -> void:
         clear()
         return
     charge.show()
+    release_key.hide()
     step_key.visible=moves>=1
     jet.visible=moves>=2
     swap.visible=_next is Deck and not _next.available
@@ -113,6 +119,10 @@ func guide(game,delta:float) -> void:
     var vector:Vector2=_next.global_position-hero.global_position
     arrow.rotation=vector.angle() if vector.length()>24.0 else -PI*.5
     var flight=hero.traversal
+    # S가 남아 있으면 W와 상쇄돼 위쪽 대시를 할 수 없다. 바로 뗐다면 안내를 바꾸지 않는다.
+    _held_in_air=_held_in_air+delta if not grounded and Input.is_action_pressed(&"crouch") else 0.0
+    release_key.visible=_held_in_air>=release_delay
+    charge.visible=not release_key.visible
     charge.modulate.a=1.0 if grounded else completed_opacity
     charge.get_node("Jump").modulate=Color("ffdf96") if grounded and flight.reserve>0.0 else Color.WHITE
     if _next is Deck and _next.layer!=Deck.Layer.BOTH:

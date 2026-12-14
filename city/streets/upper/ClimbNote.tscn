@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://city/streets/upper/climb_note.gd" id="note"]
 [ext_resource type="PackedScene" path="res://interface/keys/Command.tscn" id="key"]
 [ext_resource type="StyleBox" path="res://interface/press/slip.tres" id="ink"]
-[ext_resource type="Font" path="res://interface/press/tag.tres" id="pen"]
+[ext_resource type="Font" path="res://interface/press/title.tres" id="heading"]
 
 [sub_resource type="Theme" id="FieldKeys"]
 Keycap/font_sizes/wide_key = 21
@@ -50,8 +50,8 @@ polygon = PackedVector2Array(-12, -9, 13, 0, -12, 9, -6, 0)
 [node name="Title" type="Label" parent="Margin/Notes/Heading"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_fonts/font = ExtResource("pen")
-theme_override_font_sizes/font_size = 30
+theme_override_fonts/font = ExtResource("heading")
+theme_override_font_sizes/font_size = 26
 theme_override_colors/font_color = Color(1, 0.825, 0.477, 1)
 text = "우체국 2층 펀치대"
 
@@ -76,6 +76,14 @@ light = true
 layout_mode = 2
 keys = "Space"
 caption = "점프"
+light = true
+
+[node name="Release" parent="Margin/Notes" instance=ExtResource("key")]
+visible = false
+layout_mode = 2
+alignment = 0
+keys = "S"
+caption = "뛰어오른 뒤에는 키 놓기"
 light = true
 
 [node name="ShiftLayer" parent="Margin/Notes" instance=ExtResource("key")]

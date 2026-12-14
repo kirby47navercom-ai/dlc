@@ -96,6 +96,18 @@ func run() -> void:
     await pilot.walk_to(868)
     await pause(3)
     check(note.visible and note.step_key.visible and note.jet.visible and not note.swap.visible,"loft combo")
+    key(KEY_S,true)
+    await pause(26)
+    await tap(KEY_SPACE)
+    await pause(ceili(note.release_delay*Engine.physics_ticks_per_second)+4)
+    check(not hero.is_on_floor() and note.release_key.visible and not note.charge.visible,"release down before aiming up")
+    key(KEY_S,false)
+    await pause(4)
+    check(not note.release_key.visible and note.charge.visible,"release replaces only the charge row")
+    for tick in 150:
+        if hero.is_on_floor():break
+        await physics_frame
+    check(hero.is_on_floor() and note.visible,"rehearse the launch without leaving the awning")
     await pilot.jump("PunchLoft",true,true)
     check(not note.visible,"no extra prompt on the record")
     var site: Node = game.roofs.get_node("Records/punch")

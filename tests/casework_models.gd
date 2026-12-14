@@ -325,6 +325,25 @@ func _initialize() -> void:
                 for i in 4:
                     if found.get_string(2).begins_with(page.captions[i]):
                         check(page.readings[i]==found.get_string(1).to_int(),"balance weight "+page.captions[i])
+    # 시계 칸이 "10시 20분" 같은 실제 시각을 달면, 앞 칸과의 차이가 그 분 차이와 같아야 한다.
+    var minute := RegEx.create_from_string("^(\\d+)시 (\\d+)분$")
+    for file in FILES.files:
+        for page in file.pages:
+            if not page.instruments.has("clock"):
+                continue
+            prefix = page.id
+            var lab := Lab.new()
+            lab.configure(page,page.instruments.find("clock"))
+            var clock := -1
+            for i in 4:
+                var found := minute.search(page.captions[i])
+                if found:
+                    var at := found.get_string(1).to_int()*60+found.get_string(2).to_int()
+                    if clock>=0:
+                        check(lab.reading(i,true)==at-clock,"clock gap "+page.captions[i])
+                    clock = at
+                elif clock>=0 and page.captions[i].contains("열 분"):
+                    check(absi(lab.reading(i,true))==10,"missing minutes "+page.captions[i])
     check(kinds.size()==9 and count==83 and seen.size()==42,"activity count")
     check(studies==30 and Steps.STEPS.size()==studies,"30 advanced observations")
     check(restorations.size()==42,"unique rules")

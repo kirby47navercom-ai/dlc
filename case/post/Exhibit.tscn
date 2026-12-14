@@ -161,13 +161,16 @@ caption = "접기"
 point_size = 23
 
 [node name="Fold" type="AudioStreamPlayer" parent="."]
+bus = &"Effects"
 stream = ExtResource("leaf")
 volume_db = -7.5
 
 [node name="Click" type="AudioStreamPlayer" parent="."]
+bus = &"Effects"
 stream = ExtResource("fit")
 volume_db = -5.5
 
 [node name="Stamp" type="AudioStreamPlayer" parent="."]
+bus = &"Effects"
 stream = ExtResource("press")
 volume_db = -14.0

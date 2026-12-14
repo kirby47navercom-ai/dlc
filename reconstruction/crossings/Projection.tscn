@@ -54,6 +54,7 @@ accounts = Array[Resource]([ExtResource("watches"),ExtResource("sparks"),ExtReso
 [node name="Street" type="Node2D" parent="."]
 
 [node name="Bell" type="AudioStreamPlayer" parent="."]
+bus = &"Effects"
 volume_db = -5.0
 script = ExtResource("bell")
 

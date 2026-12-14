@@ -154,6 +154,8 @@ func _input(event: InputEvent) -> void:
     var ok := key in [KEY_E, KEY_ENTER, KEY_KP_ENTER]
     match mode:
         Mode.TALK:
+            if ok and hud.finish_line():
+                return
             if ok or hud.skip_read(key):
                 if hud.insight.visible:
                     hud.insight.finish()

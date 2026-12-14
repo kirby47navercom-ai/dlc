@@ -79,6 +79,10 @@ func restore(id: String) -> void:
 func _flash(tier: Tier, old_rate := 0) -> void:
     if _scan:
         _scan.kill()
+    var preferences := get_tree().get_first_node_in_group(&"player_preferences")
+    if preferences and preferences.values.soft_light:
+        _finish_scan()
+        return
     var material: ShaderMaterial = $Scan.material
     material.set_shader_parameter("tier", tier)
     material.set_shader_parameter("phase", 0.0)

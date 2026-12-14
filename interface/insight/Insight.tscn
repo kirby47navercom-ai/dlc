@@ -60,13 +60,16 @@ pivot_offset = Vector2(144,144)
 mouse_filter = 2
 
 [node name="Aperture" type="AudioStreamPlayer" parent="."]
+bus = &"Effects"
 stream = ExtResource("focus")
 volume_db = -10.0
 
 [node name="LeftKnock" type="AudioStreamPlayer" parent="."]
+bus = &"Effects"
 stream = ExtResource("first")
 volume_db = -5.5
 
 [node name="RightLock" type="AudioStreamPlayer" parent="."]
+bus = &"Effects"
 stream = ExtResource("last")
 volume_db = -4.0

@@ -73,9 +73,16 @@ var _timer: Tween
 var _lines := PackedStringArray()
 var _scene := &""
 var _line_number := 0
+var preferences: Node
+var _letters: Tween
+var _pace := 0
 
 
 func _ready() -> void:
+    preferences = get_tree().get_first_node_in_group(&"player_preferences")
+    if preferences:
+        preferences.changed.connect(_apply_reading)
+        _apply_reading()
     for panel_node in [talk, notice, prompt, card]:
         _styles[panel_node] = panel_node.get_theme_stylebox("panel")
     for label in [$Screen/Card/Category, $Screen/Card/Body, $Screen/Card/Title, $Screen/Card/Item,
@@ -109,10 +116,23 @@ func _has(id: String) -> bool:
 
 func apply_growth(state: RefCounted) -> void:
     _growth = state
-    var animate := state == null or _has("UI_GUIDE")
+    _apply_reading()
+    _apply_art(state)
+
+
+func _apply_reading() -> void:
+    var state := _growth
+    var animate: bool = (state == null or _has("UI_GUIDE")) and (not preferences or not preferences.values.motion)
     if motion.enabled != animate:
         motion.stop()
     motion.enabled = animate
+    var next_pace: int = preferences.LETTERS[preferences.values.pace] if preferences else 0
+    if _pace != next_pace:
+        finish_line()
+        _pace = next_pace
+
+
+func _apply_art(state: RefCounted) -> void:
     _decorated = state == null or _has("UI_GUIDE") or _has("GFX_03") or _has("SYS_INTER")
     # UI restores the function. Paint, edging and taped portraits return with the art.
     _painted = state == null or _has("GFX_01")
@@ -231,6 +251,7 @@ func _speech() -> void:
     var next := "계속" if _lines.size() else "닫기"
     $Screen/Talk/Next.text = next
     var body := $Screen/Talk/Body
+    finish_line()
     body.material = null
     var phrasing := _dialogue_lines(body, _spoken)
     phrasing = imprint.read(_speaker,_spoken,phrasing,$Screen/Talk/Guest,_lie,not _lines.is_empty())
@@ -330,6 +351,7 @@ func _input(event: InputEvent) -> void:
 
 
 func clear() -> void:
+    finish_line()
     imprint.reset()
     _scene = &""
     _line_number = 0
@@ -522,9 +544,22 @@ func _read_after_cut() -> void:
     advance()
 
 
+# A press during printing finishes this line only. The actor, reel and next
+# line all wait for a second press, including dialogue with an owl duet.
+func finish_line() -> bool:
+    var body: RichTextLabel = $Screen/Talk/Body
+    var printing := _letters and _letters.is_valid() and body.visible_ratio < 1.0
+    if _letters:
+        _letters.kill()
+        _letters = null
+    body.visible_characters = -1
+    return printing
+
+
 func skip_read(key: int) -> bool:
     if key!=KEY_SHIFT or not talk.visible or insight.visible or not imprint.may_skip():
         return false
+    finish_line()
     _lines.clear()
     return true
 
@@ -567,6 +602,13 @@ func advance() -> bool:
     if exhibit.visible:
         $Screen/Chapter.hide()
     _speech()
+    if _pace > 0:
+        var body: RichTextLabel = $Screen/Talk/Body
+        var count := body.get_total_character_count()
+        if count > 1:
+            body.visible_characters = 1
+            _letters = create_tween()
+            _letters.tween_property(body, "visible_characters", count, float(count - 1) / _pace)
     var pose := _portrait_id()
     motion.speech(not talk.visible, previous != _speaker, _decorated)
     if _decorated and talk.visible and not cinema.visible and previous == _speaker and last_pose != pose:

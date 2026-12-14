@@ -36,6 +36,7 @@ plates = Array[Texture2D]([ExtResource("pdoorstep"),ExtResource("pplatform"),Ext
 event_marks = PackedStringArray("10:15    운송구", "10:20    제동      ·      10:30    출발", "출발 종 전      ·      출발 종 후", "첫인사      ·      되풀이된 인사", "발송      ·      두 번째 인쇄", "빼앗긴 순간      ·      물결", "마지막 기록      ·      첫 공백")
 
 [node name="Note" type="AudioStreamPlayer" parent="."]
+bus = &"Effects"
 volume_db = -6.0
 script = ExtResource("note")
 

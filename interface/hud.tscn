@@ -1046,5 +1046,6 @@ one_shot = true
 script = ExtResource("motion")
 
 [node name="Fit" type="AudioStreamPlayer" parent="."]
+bus = &"Effects"
 stream = ExtResource("fitting")
 volume_db = -7.5

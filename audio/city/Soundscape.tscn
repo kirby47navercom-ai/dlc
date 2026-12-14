@@ -34,109 +34,135 @@ script = ExtResource("soundscape")
 [node name="Score" type="Node" parent="."]
 
 [node name="Post" type="AudioStreamPlayer" parent="Score"]
+bus = &"Music"
 stream = ExtResource("score_post")
 volume_db = -9.0
 
 [node name="Terminal" type="AudioStreamPlayer" parent="Score"]
+bus = &"Music"
 stream = ExtResource("score_terminal")
 volume_db = -9.0
 
 [node name="Foundry" type="AudioStreamPlayer" parent="Score"]
+bus = &"Music"
 stream = ExtResource("score_foundry")
 volume_db = -9.0
 
 [node name="Glasshouse" type="AudioStreamPlayer" parent="Score"]
+bus = &"Music"
 stream = ExtResource("score_glasshouse")
 volume_db = -9.0
 
 [node name="Press" type="AudioStreamPlayer" parent="Score"]
+bus = &"Music"
 stream = ExtResource("score_press")
 volume_db = -9.0
 
 [node name="Archive" type="AudioStreamPlayer" parent="Score"]
+bus = &"Music"
 stream = ExtResource("score_archive")
 volume_db = -9.0
 
 [node name="Sunloom" type="AudioStreamPlayer" parent="Score"]
+bus = &"Music"
 stream = ExtResource("score_sunloom")
 volume_db = -9.0
 
 [node name="Sunrise" type="AudioStreamPlayer" parent="Score"]
+bus = &"Music"
 stream = ExtResource("score_sunrise")
 volume_db = -9.0
 
 [node name="Life" type="Node" parent="."]
 
 [node name="Post" type="AudioStreamPlayer" parent="Life"]
+bus = &"Effects"
 stream = ExtResource("life_post")
 volume_db = -12.0
 
 [node name="Terminal" type="AudioStreamPlayer" parent="Life"]
+bus = &"Effects"
 stream = ExtResource("life_terminal")
 volume_db = -12.0
 
 [node name="Foundry" type="AudioStreamPlayer" parent="Life"]
+bus = &"Effects"
 stream = ExtResource("life_foundry")
 volume_db = -12.0
 
 [node name="Glasshouse" type="AudioStreamPlayer" parent="Life"]
+bus = &"Effects"
 stream = ExtResource("life_glasshouse")
 volume_db = -12.0
 
 [node name="Press" type="AudioStreamPlayer" parent="Life"]
+bus = &"Effects"
 stream = ExtResource("life_press")
 volume_db = -12.0
 
 [node name="Archive" type="AudioStreamPlayer" parent="Life"]
+bus = &"Effects"
 stream = ExtResource("life_archive")
 volume_db = -12.0
 
 [node name="Sunloom" type="AudioStreamPlayer" parent="Life"]
+bus = &"Effects"
 stream = ExtResource("life_sunloom")
 volume_db = -12.0
 
 [node name="Sunrise" type="AudioStreamPlayer" parent="Life"]
+bus = &"Effects"
 stream = ExtResource("life_sunrise")
 volume_db = -12.0
 
 [node name="Cues" type="Node" parent="."]
 
 [node name="travel" type="AudioStreamPlayer" parent="Cues"]
+bus = &"Effects"
 stream = ExtResource("cues_travel")
 volume_db = -8.0
 
 [node name="success" type="AudioStreamPlayer" parent="Cues"]
+bus = &"Effects"
 stream = ExtResource("cues_success")
 volume_db = -8.0
 
 [node name="fit" type="AudioStreamPlayer" parent="Cues"]
+bus = &"Effects"
 stream = ExtResource("fitting")
 volume_db = -8.5
 
 [node name="error" type="AudioStreamPlayer" parent="Cues"]
+bus = &"Effects"
 stream = ExtResource("cues_error")
 volume_db = -10.0
 
 [node name="reveal" type="AudioStreamPlayer" parent="Cues"]
+bus = &"Effects"
 stream = ExtResource("cues_reveal")
 volume_db = -9.0
 
 [node name="restore" type="AudioStreamPlayer" parent="Cues"]
+bus = &"Effects"
 stream = ExtResource("cues_restore")
 volume_db = -8.0
 
 [node name="select" type="AudioStreamPlayer" parent="Cues"]
+bus = &"Effects"
 stream = ExtResource("cues_select")
 volume_db = -13.0
 
 [node name="secret" type="AudioStreamPlayer" parent="Cues"]
+bus = &"Effects"
 stream = ExtResource("cues_secret")
 volume_db = -9.0
 
 [node name="finale" type="AudioStreamPlayer" parent="Cues"]
+bus = &"Effects"
 stream = ExtResource("cues_finale")
 volume_db = -9.0
 
 [node name="Resonance" type="AudioStreamPlayer" parent="."]
+bus = &"Effects"
 volume_db = -11.5
 script = ExtResource("resonance")

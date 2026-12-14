@@ -250,5 +250,6 @@ gradient = SubResource("gold")
 antialiased = true
 
 [node name="Resonance" type="AudioStreamPlayer" parent="."]
+bus = &"Effects"
 volume_db = -4.0
 script = ExtResource("sonic")

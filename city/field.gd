@@ -304,6 +304,9 @@ func entry_lit() -> bool:
 func _shine_in(tint := Color(1,0.85,0.44,0.6), duration := 0.53) -> void:
     if _shine:
         _shine.kill()
+    if hud.preferences and hud.preferences.values.soft_light:
+        $Effects/Light.color = _light
+        return
     $Effects/Light.color = tint
     _shine = create_tween()
     _shine.tween_property($Effects/Light, "color", _light, duration)

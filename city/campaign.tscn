@@ -383,9 +383,11 @@ point_size = 21
 visible = false
 
 [node name="Step" type="AudioStreamPlayer" parent="."]
+bus = &"Effects"
 stream = ExtResource("step")
 volume_db = -18
 
 [node name="Jump" type="AudioStreamPlayer" parent="."]
+bus = &"Effects"
 stream = ExtResource("jump")
 volume_db = -18

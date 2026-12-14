@@ -123,26 +123,32 @@ rotation = 0.155
 [node name="Sound" type="Node" parent="."]
 
 [node name="Windup" type="AudioStreamPlayer" parent="Sound"]
+bus = &"Effects"
 stream = ExtResource("note")
 volume_db = -10.0
 
 [node name="Bloom" type="AudioStreamPlayer" parent="Sound"]
+bus = &"Effects"
 stream = ExtResource("chord")
 volume_db = -10.0
 
 [node name="Chime" type="AudioStreamPlayer" parent="Sound"]
+bus = &"Effects"
 stream = ExtResource("chime")
 volume_db = -10.0
 
 [node name="Tick" type="AudioStreamPlayer" parent="Sound"]
+bus = &"Effects"
 stream = ExtResource("tock")
 volume_db = -14.0
 
 [node name="Latch" type="AudioStreamPlayer" parent="Sound"]
+bus = &"Effects"
 stream = ExtResource("click")
 volume_db = -6.0
 pitch_scale = 1.18
 
 [node name="Steam" type="AudioStreamPlayer" parent="Sound"]
+bus = &"Effects"
 stream = ExtResource("steam")
 volume_db = -16.0

@@ -31,6 +31,7 @@ script = ExtResource("dir")
 projection = ExtResource("exposure")
 
 [node name="Note" type="AudioStreamPlayer" parent="."]
+bus = &"Effects"
 volume_db = -4.8
 script = ExtResource("sound")
 

@@ -48,6 +48,7 @@
         'tests/automation'
         'tests/save_recovery'
         'tests/journal'
+        'tests/preferences'
         'tests/chain_fx'
         'tests/motion_feel'
         'tests/world_art'

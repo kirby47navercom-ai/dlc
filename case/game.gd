@@ -421,10 +421,15 @@ func save_now() -> void:
 
 
 func next_feature() -> String:
-    var main: String = book.next_feature()
-    if main or not growth.active:
-        return main
-    return growth.dossier.registry.next_tool()
+    if not growth.active:
+        return book.next_feature()
+    var tool: String = growth.dossier.registry.next_tool()
+    return tool if tool else book.next_feature()
+
+
+## The tool the field story is blocked on right now; the casebook defers to it.
+func main_tool() -> String:
+    return book.next_feature() if book.can_repair() else ""
 
 
 func _can_read_invoice() -> bool:

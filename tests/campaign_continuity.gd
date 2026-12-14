@@ -100,8 +100,10 @@ func post_office() -> void:
     await go(alley_x("Bench") - 61)
     await tap()
     investigate.use(self,game)
-    await purchase("UI_RING")
-    await purchase("SYS_PRESS", [KEY_A])
+    # The workbench and the casebook point at the same next tool.
+    check(game.next_feature() == game.growth.dossier.registry.next_tool(), "one next tool " + game.next_feature())
+    await investigate.purchase("UI_RING")
+    await investigate.purchase("SYS_PRESS")
     await investigate.purchase("GFX_01")
     await tap(KEY_ESCAPE)
     check(book.stage == Stage.DETAIL, "purchase cannot skip the invoice")

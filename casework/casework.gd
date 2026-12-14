@@ -420,7 +420,7 @@ func _correct(code: int, dx: int, dy: int) -> void:
             _record()
         return
     if edit.stage==Revision.Stage.OLD:
-        if code!=KEY_X:
+        if code not in [KEY_X,KEY_E]:
             return
         edit.stage=Revision.Stage.CUT
         _cue(&"latch")

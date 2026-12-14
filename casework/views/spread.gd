@@ -304,7 +304,7 @@ func update_device(model, tips: int, warning := "") -> void:
         if tips>0:
             hint = "세 검수점은 번호 순으로 지난다. 출구가 막혔다면 가장 먼저 끊긴 곳을 살핀다."
     elif kind=="order":
-        tally = "기록   %d / 4" % (model.focus+1)
+        tally = "선택 칸   %d / 4" % (model.focus+1)
         caption = page.captions[model.values[model.focus]]
         base = page.relationship
         if not page.observations.is_empty():

@@ -582,6 +582,10 @@ func _main_feature() -> String:
     return ""
 
 
+func main_tool() -> String:
+    return _main_feature()
+
+
 func next_feature() -> String:
     var main := _main_feature()
     if main or not growth.active:

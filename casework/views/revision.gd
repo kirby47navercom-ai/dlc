@@ -93,7 +93,7 @@ func display(value: Revision, complete: bool) -> String:
     if old:
         _notice($Caption,"처음 쓴 메모에 맞지 않는 증거가 있다.",INK)
         _notice($Finding,"두 압정을 이은 붉은 실을 끊는다.",RED)
-        return "X  실 끊기    Esc  보관"
+        return "E / X  실 끊기    Esc  보관"
     if done:
         _notice($Caption,proof.folder.contrast,INK)
         _notice($Finding,proof.folder.restored+"    ·    "+("기록 보관" if complete else "사건 정리"),TEAL)

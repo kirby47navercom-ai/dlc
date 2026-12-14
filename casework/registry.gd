@@ -124,9 +124,21 @@ func can_open(page: Resource) -> bool:
     return not data.proved(page.id) and exists(page.id) and not prerequisite(page) and unmet(page).is_empty()
 
 
+func _lead() -> String:
+    return game.main_tool() if game and game.has_method("main_tool") else ""
+
+
 func next_tool() -> String:
     if not needs_board():
         return ""
+    var first := _lead()
+    if first:
+        return first
+    var index := recommend()
+    if index<6:
+        var wanted := unmet(FILES.files[chapter()].pages[index])
+        if wanted:
+            return wanted
     var fallback := ""
     for page in FILES.files[chapter()].pages:
         if data.proved(page.id):
@@ -329,6 +341,9 @@ func blocked_device(id: String) -> bool:
 
 
 func goal() -> String:
+    var first := _lead()
+    if first:
+        return "작업대    ·    " + state.entry(first).title + " 복원"
     var index := recommend()
     if index==6:
         if data.crossings.needed(chapter()):return "N   거리 수사    ·    되찾은 감각으로 현장을 다시 본다."

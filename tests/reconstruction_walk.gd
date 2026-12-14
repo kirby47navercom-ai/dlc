@@ -33,7 +33,15 @@ func _shot(tag:String,delay:=22) -> void:
 
 func _speak() -> void:
     for n in 24:
-        if game.mode!=game.Mode.TALK:return
+        if game.mode!=game.Mode.TALK:
+            if director.active and director.part in [director.Part.INVEST,director.Part.CLAIM]:
+                if director.part==director.Part.CLAIM and not slow:
+                    var unanswered:Dictionary=director.debate.snapshot().duplicate(true)
+                    await _tap()
+                    keys.expect(director.part==director.Part.CLAIM and director.debate.snapshot()==unanswered,
+                            "last line cannot pick an answer")
+                await host.frames(ceili(director.choice_pause*Engine.physics_ticks_per_second)+3)
+            return
         if render and director.part==director.Part.FILM and director.still.visible and director.still._elapsed<.5:
             await _shot("film",76)
             keys.expect(director.still.get_node("Art").frame>=1,"cinematic animation")

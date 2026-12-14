@@ -7,6 +7,7 @@ enum Part { WALK, INVEST, INSTRUMENT, CLAIM, READING, FILM, GLIMPSE, RESULT }
 @export var projection:PackedScene
 @export_range(.1,3,.05) var autosave_delay:=.42
 @export_range(.15,4.0,.05,"suffix:s") var result_hold:=1.25
+@export_range(.1,.6,.01,"suffix:s") var choice_pause:=.35
 @onready var game=get_parent()
 @onready var bag=$Tools/Drawer
 @onready var loader=$FilmLoader
@@ -32,6 +33,7 @@ var _delay:=0.0
 var _cut:=0
 var _result_left:=0.
 var _report:=-1
+var _confirm_left:=0.0
 
 
 func _ready() -> void:
@@ -187,6 +189,9 @@ func _install() -> void:
 func _uninstall() -> void:
     active=false
     replaying=false
+    part=Part.WALK
+    _confirm_left=0.0
+    bag.show_confirm_ready(1.0)
     _delay=0
     way.hide()
     still.clear()
@@ -260,10 +265,17 @@ func _read(lines:String,after:Callable) -> void:
 
 
 func _choose() -> void:
+    _protect_choice()
     part=Part.INVEST
     game._mode(game.Mode.INQUIRY)
     bag.invest(account,episode,journal,choice)
     bag.appear()
+
+
+func _protect_choice() -> void:
+    # 마지막 대사를 넘긴 연타가 끊겨야 인장을 쓴다. 이동과 취소는 계속 받는다.
+    _confirm_left=choice_pause
+    bag.show_confirm_ready(0.0)
 
 
 func _invest() -> void:
@@ -416,6 +428,7 @@ func _after_measure() -> void:
 
 
 func _argue() -> void:
+    if part==Part.READING:_protect_choice()
     part=Part.CLAIM
     loader.prepare("",account.film)
     slot=3
@@ -485,6 +498,9 @@ func tick(delta:float) -> void:
     if part==Part.GLIMPSE:
         room.tick(delta)
         return
+    if _confirm_left>0:
+        _confirm_left=maxf(0.0,_confirm_left-delta)
+        bag.show_confirm_ready(1.0-_confirm_left/choice_pause)
     if _delay>0:
         _delay=maxf(_delay-delta,0.0)
         if _delay==0:game.save_now()
@@ -532,6 +548,9 @@ func key(code:int) -> void:
             _leave()
         return
     var ok:=code in [KEY_E,KEY_ENTER,KEY_KP_ENTER]
+    if _confirm_left>0 and part in [Part.INVEST,Part.CLAIM] and (ok or code==KEY_SPACE):
+        _protect_choice()
+        return
     match part:
         Part.WALK:
             if ok:_inspect()

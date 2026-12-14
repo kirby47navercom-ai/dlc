@@ -26,6 +26,16 @@ func _resume() -> void:
     branch.begin("pause",game._field)
     await finish_lines()
     check(branch.part==branch.Part.INVEST,"two channels")
+    # 대사 직후 확정키를 계속 보내도 선택만 움직이고 인장은 남아 있어야 한다.
+    for code in [KEY_E,KEY_ENTER,KEY_SPACE,KEY_KP_ENTER,KEY_E,KEY_E,KEY_E]:
+        await tap(code)
+        check(branch.part==branch.Part.INVEST and branch.journal.path(0)<0,"ignore carried confirmation")
+    await tap(KEY_D)
+    check(branch.choice==1,"immediate selection during entry")
+    branch.bag.get_node("Commands/Submit").activated.emit(KEY_E)
+    check(branch.journal.path(0)<0,"same protection on illustrated command")
+    await tap(KEY_A)
+    await frames(ceili(branch.choice_pause*Engine.physics_ticks_per_second)+3)
     await tap()
     await frames(14)
     check(branch.slot==0 and branch.journal.rank(B.SOUND)==1,"first choice is permanent")

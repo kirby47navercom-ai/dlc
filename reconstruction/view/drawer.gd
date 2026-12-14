@@ -57,6 +57,10 @@ func _command(code:int) -> void:
     if _active:command.emit(code)
 
 
+func show_confirm_ready(progress:float) -> void:
+    $Commands/Submit.modulate.a=lerpf(.42,1.0,smoothstep(.55,1.0,progress))
+
+
 func _point(index:int) -> void:
     if _active and index!=_target:picked.emit(index)
 

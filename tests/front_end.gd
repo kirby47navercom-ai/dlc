@@ -137,6 +137,16 @@ func menus() -> void:
     check(menu.page == Menu.Page.TITLE,"click close")
 
 
+func walk_slots() -> void:
+    # The wide automatic slot is closer to both first-row cards than the
+    # opposite card. Horizontal keys must stay on the manual row.
+    for step in [[KEY_RIGHT,2],[KEY_LEFT,1],[KEY_S,3],[KEY_D,4],[KEY_DOWN,6],
+            [KEY_A,5],[KEY_RIGHT,6],[KEY_UP,4],[KEY_LEFT,3],[KEY_W,1]]:
+        await tap(step[0])
+        check(menu.saves.cards[step[1]].has_focus() and menu.saves.selected==step[1],
+                "manual navigation to " + str(step[1]))
+
+
 func intro() -> void:
     await click(menu.items.get_node("New"))
     check(menu.page == Menu.Page.PLAY,"click new")
@@ -170,6 +180,7 @@ func intro() -> void:
     check(game.save_reason().is_empty(),"ground save")
     await choose("Save")
     check(menu.saves.selected==1 and menu.saves.writing, "first manual")
+    await walk_slots()
     await tap()
     check(menu.journal.inspect(1).state.first.stage==0,"save after first conversation")
     await tap()
@@ -214,6 +225,7 @@ func load_and_resume() -> void:
     check(menu.saves.selected==0 and not menu.saves.writing,"auto in load view")
     await tap(KEY_DOWN)
     check(menu.saves.selected==1,"down from automatic targets first manual")
+    await walk_slots()
     await tap()
     await tap(KEY_ESCAPE)
     check(menu.page==Menu.Page.LOAD and book.stage==Stage.CENSORED,"cancel load retains state")

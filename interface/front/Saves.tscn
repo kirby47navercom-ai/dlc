@@ -73,16 +73,22 @@ theme_override_constants/h_separation = 20
 theme_override_constants/v_separation = 12
 
 [node name="Manual1" parent="List" instance=ExtResource("entry")]
+focus_neighbor_right = NodePath("../Manual2")
 
 [node name="Manual2" parent="List" instance=ExtResource("entry")]
+focus_neighbor_left = NodePath("../Manual1")
 
 [node name="Manual3" parent="List" instance=ExtResource("entry")]
+focus_neighbor_right = NodePath("../Manual4")
 
 [node name="Manual4" parent="List" instance=ExtResource("entry")]
+focus_neighbor_left = NodePath("../Manual3")
 
 [node name="Manual5" parent="List" instance=ExtResource("entry")]
+focus_neighbor_right = NodePath("../Manual6")
 
 [node name="Manual6" parent="List" instance=ExtResource("entry")]
+focus_neighbor_left = NodePath("../Manual5")
 
 [node name="Rule" type="ColorRect" parent="."]
 offset_left = 1

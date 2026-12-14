@@ -571,6 +571,14 @@ func _need(id: String) -> String:
     return "%s   ·   %s    우표 %d장 필요 / 보유 %d장" % [help,target.title,target.cost,state.stamps]
 
 
+## Arrow toward a clue spot that is still off to one side.
+func _toward(id: String) -> String:
+    var spot: Node2D = points.get_node_or_null(id)
+    if spot == null or absf(spot.global_position.x - hero.global_position.x) < 160.0:
+        return ""
+    return ("A" if hero.global_position.x > spot.global_position.x else "D") + "   "
+
+
 func _main_feature() -> String:
     var gates := [[], ["SYS_INTER"], ["MOV_DASH","SYS_THERM"], ["SYS_ECHO"], ["MOV_WIRE"], [], ["SYS_REVERT"], []]
     for id in gates[record.level]:
@@ -730,15 +738,18 @@ func goal() -> String:
     if zone >= 1 and not has("asked"):
         return "E   %s에게 다시 말 걸어 심문" % chapter.speaker
     if not has("a"):
-        return ("Q   열감 투시    ·    " if zone in [3, 6] else "") + chapter.clue_names[0] + " 조사하기"
+        return _toward("a") + ("Q   열감 투시    ·    " if zone in [3, 6] else "") + chapter.clue_names[0] + " 조사하기"
     if not has("b"):
         if zone == 4:
             return "첫 차양 끝에서 점프    ·    Shift   대시    ·    R   옥상에서 호외 추적"
         if zone == 6:
             return "R   검열 명령서의 잔상 추적"
-        return ("Q   열감 투시    ·    " if zone == 3 else "") + chapter.clue_names[1] + " 조사하기"
+        return _toward("b") + ("Q   열감 투시    ·    " if zone == 3 else "") + chapter.clue_names[1] + " 조사하기"
     if growth.dossier.registry.needs_board():
-        return growth.dossier.registry.goal()
+        var board: String = growth.dossier.registry.goal()
+        var gear: String = growth.dossier.registry.next_tool()
+        # A workbench step carries the direction and stamp count like every other tool step.
+        return _need(gear) if gear and board.begins_with("작업대") else board
     if next_feature() != "":
         return _need(next_feature())
     var id := _next_device()

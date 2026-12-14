@@ -41,9 +41,9 @@ func _ready() -> void:
     if not book.journal:
         get_tree().auto_accept_quit = false
         get_window().close_requested.connect(_close, CONNECT_ONE_SHOT)
+        book.save_failed.connect(hud.save_warning, CONNECT_DEFERRED)
     $Epilogue.hide()
     hud.insight.finished.connect(_focus_line)
-    book.save_failed.connect(hud.save_warning, CONNECT_DEFERRED)
     if book.restore():
         if book.stage == Stage.NORMAL:
             _start(true)

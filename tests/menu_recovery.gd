@@ -1,0 +1,127 @@
+extends "res://tests/front_end.gd"
+## Deliberately block staging files. This test owns its SceneTree and handles
+## expected save_failed signals itself, unlike ordinary playthroughs.
+var auto: String
+var manual: String
+var failed_writes := 0
+
+
+func _initialize() -> void:
+    play.call_deferred()
+
+
+func put(path: String, value: String) -> void:
+    var file := FileAccess.open(path, FileAccess.WRITE)
+    check(file != null and file.store_string(value), "fixture " + path)
+    file.close()
+
+
+func deny(path: String, block: bool) -> void:
+    var temp := path + ".tmp"
+    var result := DirAccess.make_dir_absolute(temp) if block else DirAccess.remove_absolute(temp)
+    check(result == OK, "change staging access")
+
+
+func play() -> void:
+    if DirAccess.make_dir_absolute(folder) != OK:
+        quit(1)
+        return
+    auto = folder.path_join("auto.json")
+    manual = folder.path_join("manual_01.json")
+    var future := '{"version":99}'
+    var first := '{"version":1,"stage":1,"evidence":1,"solved":0,"x":750}'
+    var old := folder.path_join(Journal.LEGACY)
+    put(old,first)
+    put(old + ".city","{stale")
+    put(auto + ".bak",future)
+    await boot()
+    check(not menu.items.get_node("Continue").visible, "no downgrade to old city")
+    await choose("New")
+    check(menu.dialog.visible and not menu.get_node("Dialog/Page/Accept").visible, "no overwrite of a newer backup")
+    await tap()
+    check(not menu.game and FileAccess.get_file_as_string(auto+".bak")==future, "protection is not a confirmation")
+    check(DirAccess.remove_absolute(auto + ".bak")==OK, "remove future fixture")
+    await choose("Load")
+    check(menu.saves.entries[0].legacy and menu.saves.selected == 0, "stale district ignored on an unfinished case")
+    deny(auto,true)
+    await tap()
+    check(not menu.game and menu.dialog.visible and not FileAccess.file_exists(auto), "import must land before playing")
+    await tap()
+    deny(auto,false)
+    await tap()
+    await frames(30)
+    sync_game()
+    check(book.stage==Stage.CENSORED and book.evidence==1, "old evidence restored through menus")
+    check(menu.journal.current.city.is_empty() and FileAccess.get_file_as_string(old)==first and
+            FileAccess.get_file_as_string(old + ".city")=="{stale","never overwrite either source")
+    menu.journal.failed.connect(func() -> void: failed_writes += 1)
+    await tap(KEY_F10)
+    await choose("Save")
+    deny(manual,true)
+    await tap()
+    check(menu.dialog.visible and paused and not FileAccess.file_exists(manual),"failed manual reported")
+    await tap()
+    deny(manual,false)
+    await tap()
+    check(not menu.dialog.visible and menu.journal.inspect(1).status==Journal.Status.READY,"retry manual")
+    var copy := FileAccess.get_sha256(manual)
+    await tap(KEY_ESCAPE)
+    await tap(KEY_ESCAPE)
+    await frames(130)
+    var previous := FileAccess.get_sha256(auto)
+    deny(auto,true)
+    check(not game.checkpoint() and menu.get_node("Toast").visible and failed_writes==1,"one automatic failure notice")
+    root.close_requested.emit()
+    await frames(10)
+    check(not menu._closing and paused and menu.dialog.visible and menu.get_node("Dialog/Page/Cancel").has_focus(),
+            "window close stops on a failed write")
+    await tap()
+    check(paused and menu.game==game and not menu.dialog.visible, "keep unsaved session by default")
+    await choose("Return")
+    await accept()
+    check(menu.dialog.visible and menu.game==game and menu.get_node("Dialog/Page/Cancel").has_focus(),
+            "failed return cannot destroy the run")
+    await tap(KEY_ESCAPE)
+    check(failed_writes==3 and FileAccess.get_sha256(auto)==previous and FileAccess.get_sha256(manual)==copy,
+            "disk full preserves both generations")
+    deny(auto,false)
+    await choose("Return")
+    await accept()
+    await frames(22)
+    check(menu.page==Menu.Page.TITLE and menu.game==null and FileAccess.get_sha256(auto)!=previous, "retry after freeing storage")
+    check(FileAccess.get_sha256(manual)==copy, "manual remains unchanged")
+    var backup := FileAccess.get_sha256(auto+".bak")
+    var before: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(auto+".bak"))
+    put(auto,"{broken")
+    await choose("Load")
+    check(menu.saves.entries[0].status==Journal.Status.BACKUP and FileAccess.get_file_as_string(auto)=="{broken",
+            "preview never repairs without permission")
+    await tap()
+    await frames(10)
+    sync_game()
+    check(book.evidence==1 and menu.journal.recovered and menu.get_node("Toast").visible, "announce recovery")
+    check(menu.journal.inspect(0).state==before and FileAccess.get_sha256(auto+".bak")==backup,
+            "restore from previous complete generation")
+    await frames(96)
+    deny(auto,true)
+    root.close_requested.emit()
+    await frames(12)
+    check(menu.dialog.visible and not menu._closing, "explicit override required")
+    print("Menu recovery · %d checks, %d failures" % [checks,failures])
+    if failures:
+        quit(1)
+        return
+    await accept()
+    var deadline := Time.get_ticks_msec() + 2500
+    while Time.get_ticks_msec() < deadline:
+        OS.delay_msec(1)
+        await process_frame
+    push_error("Confirmed close without saving timed out")
+    quit(1)
+
+
+func _finalize() -> void:
+    for path in [auto,manual]:
+        if not path.is_empty() and DirAccess.dir_exists_absolute(path + ".tmp"):
+            DirAccess.remove_absolute(path + ".tmp")
+    super._finalize()

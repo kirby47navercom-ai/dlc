@@ -9,6 +9,7 @@
         'tests/title_boot'
         'tests/front_campaign'
         'tests/front_end'
+        'tests/menu_recovery'
         'tests/growth_routes'
         'tests/growth_loop'
         'tests/growth_economy'

@@ -73,11 +73,13 @@ func _legacy() -> Dictionary:
         return {"status":Status.BLOCKED, "state":{}}
     if first.status == Status.EMPTY and city.status == Status.EMPTY:
         return first
-    if first.state.is_empty() or city.status == Status.DAMAGED:
+    if first.state.is_empty():
         return {"status":Status.DAMAGED, "state":{}}
     # Old profiles may retain a stale city after restarting chapter one.
     if first.state.stage != Book.Stage.SOLVED:
         city = {"status":Status.EMPTY, "state":{}, "time":0}
+    elif city.status == Status.DAMAGED:
+        return {"status":Status.DAMAGED, "state":{}}
     var recovered_pair := Status.BACKUP in [first.status, city.status]
     var state := _make(first.state, city.state, 0, maxi(first.time, city.time))
     return {"status":Status.BACKUP if recovered_pair else Status.READY, "state":state, "legacy":true}

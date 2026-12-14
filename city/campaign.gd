@@ -29,7 +29,8 @@ func _ready() -> void:
     record.save_path = save_path
     if initial_growth:
         record.growth = initial_growth
-    record.save_failed.connect(hud.save_warning, CONNECT_DEFERRED)
+    if not record.journal:
+        record.save_failed.connect(hud.save_warning, CONNECT_DEFERRED)
     record.restore()
     state = record.growth
     hero.stepped.connect(_foot.bind("Step"))

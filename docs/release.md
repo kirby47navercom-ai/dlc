@@ -18,8 +18,9 @@ Godot 4.7.2와 해당 버전의 Windows 내보내기 템플릿, PowerShell 7.2 �
 - [배치 비교](../tests/pack_layout.gd)는 작업 폴더와 Windows 실행 파일에서 같은 장면을 각각 연다. 겹쳐 넣은 장면까지 `Control`의 네 방향 여백과 앵커, 회전 기준점을 대조한다. 수첩의 제보지와 친전은 [실제 수첩 검사](../tests/enclosure.gd)에서도 펼친 종이의 네 모서리가 모두 오른쪽 지면 안에 있는지 확인한다.
 - ZIP에는 `dlc.exe`, `Godot-LICENSE.txt`, `Font-LICENSES.txt`가 들어간다. 압축 안의 각 파일과 복사한 ZIP의 SHA-256이 원본과 일치해야 로컬 `exports/`에 결과가 남는다. 배포 후보에는 [글꼴 다섯 종의 고지](../interface/type/README.md)를 유지한다. 개발 문서, 영상 원본, 테스트 코드는 게임에 넣지 않는다.
 - [도보 완주](../tests/campaign_continuity.gd)와 [전차 완주](../tests/campaign_tram.gd)는 첫 의뢰부터 마지막 수리까지 진행한다. [중간 저장 완주](../tests/campaign_resume.gd)는 물증 입증 직후 다섯 번, 사건 보고 직후 다섯 번 이어서 진행한다. 구역 입구에서 다시 출발할 때 수사 기록과 투자, 우표와 경험치가 그대로인지 대조한다. 세 경로 모두 마지막 수리 직후와 결말을 본 뒤에 다시 시작해 크레딧이 한 번만 나오는지 확인한다. [고층 이동](../tests/upper_routes.gd)은 15개의 기록을 수집한 다음 최신 저장본에서 같은 자료가 돌아오는지 점검한다.
-- 로컬의 `exports/dlc-comfyui-motion.zip`과 `exports/dlc-aerial-motion.zip`은 필드 동작 원본이다. `exports/dlc-dialogue-and-cinematics.zip`은 대화·재연·해결·재회·마지막 필름의 편집용 묶음이다. 내부의 `README.txt`와 `files.csv`에서 시트 제작 방법과 파일별 SHA-256을 확인한다. 이 세 묶음은 설치 빌드에 넣지 않는다.
-- `exports/dlc-inquiry.mp4`는 중앙역의 대화와 심문, 필름 아홉 개, 해결 연출을 모은 영상이다. `exports/dlc-glasshouse.mp4`는 한 현장의 전체 입력을 담은 검사 영상이다. 두 영상에는 사건의 단서와 조작 해답이 노출된다.
+- 로컬의 `exports/dlc-evidence.mp4`는 수첩에서 재연한 아홉 현장을 담은 약 39초짜리 영상이다. 첫 장면에서 청원서와 도장만 보이는지 확인한다. 10~22초에는 대화지가 올라가고 필드에서 토비가 노라에게 펀치를 건넨다. 후반 단서와 대사가 나온다.
+- [현재 재연 원화와 ComfyUI 그래프](art/inquiry/README.md)로 물증 여덟 점과 펀치 인계 동작을 편집한다. [첫 조사](../tests/reconstruction_walk.gd)와 [수첩 재연](../tests/film_archive.gd)의 캡처를 대조한다. [인계 검사](../tests/exchange.gd)는 동작 복원 다섯 단계에서 손이 맞닿는 자세와 대화를 중단한 뒤의 복귀를 확인한다.
+- `exports/dlc-comfyui-motion.zip`과 `exports/dlc-aerial-motion.zip`은 필드 동작 원본이다. `exports/dlc-dialogue-and-cinematics.zip`은 대화·해결·재회·마지막 필름의 편집용 묶음이다. 내부의 `README.txt`와 `files.csv`에서 제작 방법과 파일별 SHA-256을 확인한다. 이 묶음의 `actor0`~`actor8`은 교체 전 재연 삽화다. 예전 검사 영상 `dlc-inquiry.mp4`와 `dlc-glasshouse.mp4`에도 교체 전 장면이 나온다. 편집용 묶음과 검사 영상은 설치 빌드에서 제외한다.
 
 ## 저장과 업데이트
 

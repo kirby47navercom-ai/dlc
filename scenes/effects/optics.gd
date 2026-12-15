@@ -214,6 +214,13 @@ func _process(delta: float) -> void:
 
 
 func _preview() -> void:
+    # 원본 재질은 인스펙터가 편집한다. 촬영용 복제본에 손으로 조절하는 값만 옮긴다.
+    # 셰이더의 개별 파라미터를 고치거나 되돌릴 때는 changed 신호가 오지 않을 수 있다.
+    var original: ShaderMaterial = $Plate.material
+    for key in [&"bloom", &"cast", &"droplets", &"puddles", &"halide"]:
+        var value = original.get_shader_parameter(key)
+        if plate.get_shader_parameter(key) != value:
+            plate.set_shader_parameter(key,value)
     var index: int = example if example<7 else [5,1,4][example-7]
     var path: String = $Skylights.get_child(index).example
     if example==7: path = "res://art/inquiry/rooms/doorstep.webp"

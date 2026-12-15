@@ -1,8 +1,14 @@
 @tool
 extends Marker2D
 ## 마커는 초점을 둘 물체의 위치다. screen_y는 화면 속에서 같은 물체를 놓을 높이다.
-@export_range(1.,2.6,.01,"suffix:×") var zoom := 1.25
-@export_range(540,740,1,"suffix:px") var screen_y := 670
+@export_range(1.,2.6,.01,"suffix:×") var zoom := 1.25:
+    set(value):
+        zoom = value
+        if guide: queue_redraw()
+@export_range(540,740,1,"suffix:px") var screen_y := 670:
+    set(value):
+        screen_y = value
+        if guide: queue_redraw()
 @export_range(.12,2.,.01,"suffix:s") var duration := .75
 @export_range(.0,.6,.01,"suffix:s") var linger := .0
 @export_range(.0,1.,.01) var depth := .24

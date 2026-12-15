@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dawunxt0f6y86"
-path="res://.godot/imported/boots.webp-840d41a820585bf68db12835ddb96b00.ctex"
+uid="uid://bfst5s82n48rd"
+path="res://.godot/imported/boots.webp-41f45a88af1e0244ac292ef67be1b520.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/inquiry/portraits/boots.webp"
-dest_files=["res://.godot/imported/boots.webp-840d41a820585bf68db12835ddb96b00.ctex"]
+source_file="res://art/inquiry/field/boots.webp"
+dest_files=["res://.godot/imported/boots.webp-41f45a88af1e0244ac292ef67be1b520.ctex"]
 
 [params]
 

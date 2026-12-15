@@ -13,6 +13,8 @@
 [ext_resource type="Texture2D" path="res://city/streets/residents/post_rest.tres" id="rest"]
 [ext_resource type="SpriteFrames" path="res://city/streets/residents/post.tres" id="poses"]
 [ext_resource type="Material" path="res://art/field_ink.tres" id="ink"]
+[ext_resource type="Script" path="res://reconstruction/rooms/exchange.gd" id="exchange"]
+[ext_resource type="Resource" path="res://reconstruction/files/boots.tres" id="page"]
 [ext_resource type="Texture2D" path="res://art/inquiry/boots.tres" id="item_boots"]
 [ext_resource type="Texture2D" path="res://art/inquiry/reels/horn.webp" id="item_horn"]
 [ext_resource type="Texture2D" path="res://art/slices/strap.tres" id="item_strap"]
@@ -71,6 +73,22 @@ z_index = 1
 
 [node name="WitnessPlace" type="Marker2D" parent="."]
 position = Vector2(3071, 815)
+
+[node name="Exchange" type="Sprite2D" parent="WitnessPlace"]
+z_index = 2
+scale = Vector2(0.736, 0.736)
+texture_filter = 4
+material = ExtResource("ink")
+centered = false
+offset = Vector2(-300, -242)
+hframes = 8
+vframes = 10
+frame = 59
+script = ExtResource("exchange")
+page = ExtResource("page")
+
+[node name="Nora" type="Marker2D" parent="WitnessPlace/Exchange"]
+position = Vector2(-135, 0)
 
 [node name="Contact" type="Sprite2D" parent="Visitor"]
 position = Vector2(0, 0)

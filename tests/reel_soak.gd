@@ -29,16 +29,20 @@ func visit(zone: int, turn: int) -> void:
             primed += 1
         phase = "open film"
         await tap(KEY_L)
-        check(cinema.active and cinema.replaying and cinema.still.visible, "replay " + id)
+        check(cinema.active and cinema.replaying and cinema.still.visible == (id != "boots"), "replay " + id)
         if failures: return
         var former_room: WeakRef = weakref(cinema.room)
-        var art: Sprite2D = cinema.still.get_node("Art")
-        check(art.texture != null and art.frame == 0, id + " first frame")
+        var art: Sprite2D = cinema.room.exchange if id == "boots" else cinema.still.get_node("Art")
+        check(art.visible and art.texture != null and art.frame == 0, id + " first frame")
         await frames(2)
         phase = "film"
         if finish:
+            if id == "boots":
+                for n in 10:
+                    if city.hud._line_number == 5: break
+                    await tap()
             await frames(204)
-            check(art.frame == 35 and not cinema.still.is_processing(), id + " final frame")
+            check(art.frame == (79 if id == "boots" else 35) and not cinema.still.is_processing(), id + " final frame")
             await settle()
             complete += 1
         else:
@@ -51,7 +55,8 @@ func visit(zone: int, turn: int) -> void:
                 id + " no retained preview")
         check(not cinema.active and not cinema.replaying and not cinema.still.is_processing(),
                 id + " no live screening")
-        check(not former_room.get_ref() and not cinema.room and not art.texture,
+        check(not former_room.get_ref() and not cinema.room and (not is_instance_valid(art) or not art.texture)
+                and city.hero.art.visible,
                 id + " release room and spritesheet")
         check(camera.limit_right == edge and city.hero.position.distance_to(origin) < 2.0,
                 id + " back on the street")

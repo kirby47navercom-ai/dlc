@@ -22,7 +22,7 @@
 | 노라와 소리 나팔 | [PNG](input/actor3.png) | [actor3](graphs/actor3.json) | [flower](../../../art/inquiry/portraits/flower.webp) |
 | 첫 줄을 남긴 노라 | [PNG](input/actor4.png) | [actor4](graphs/actor4.json) | [punch](../../../art/inquiry/portraits/punch.webp) |
 | 레오와 정정판 | [PNG](input/actor5.png) | [actor5](graphs/actor5.json) | [paper](../../../art/inquiry/portraits/paper.webp) |
-| 토비의 펀치 | [PNG](input/actor6.png) | [actor6](graphs/actor6.json) | [boots](../../../art/inquiry/portraits/boots.webp) |
+| 토비가 펀치를 건네는 동작 | [준비](input/guard.png) · [꺼냄](input/offer.png) · [맞잡음](input/contact.png) · [받음](input/receive.png) | [대기](graphs/wait.json) · [꺼내기](graphs/draw.json) · [내밀기](graphs/extend.json) · [놓기](graphs/release.json) | [필드 SD](../../../art/inquiry/field/boots.webp) |
 | 노라의 오른쪽 어깨 | [PNG](input/actor7.png) | [actor7](graphs/actor7.json) | [wing](../../../art/inquiry/portraits/wing.webp) |
 | 베르너와 청원서 | [PNG](input/actor8.png) | [actor8](graphs/actor8.json) | [consent](../../../art/inquiry/portraits/consent.webp) |
 | 오토의 대답 | [PNG](input/ottoTalk.png) | [ottoTalk](graphs/ottoTalk.json) | [otto](../../../art/dialogue/otto.webp) |
@@ -35,6 +35,12 @@
 | 펀치 | [PNG](input/obj_punch.png) | [obj_punch](graphs/obj_punch.json) | [punch](../../../art/inquiry/reels/punch.webp) |
 | 해와 구름 | [PNG](input/obj_sun.png) | [obj_sun](graphs/obj_sun.json) | [sun](../../../art/inquiry/reels/sun.webp) |
 
+## 침수 격실의 펀치
+
+[침수 격실](../../../reconstruction/rooms/boots.tscn)의 `WitnessPlace/Exchange`에서 프레임을 바꿔 두 사람과 펀치를 확인한다. 59번이 손이 만나는 순간이다. 노라의 발 위치는 자식 마커 `Nora`에 맞춘다. [대화 모션](../../../interface/keepsake/motion.gd)의 `exchange_y`가 이때만 대화지를 올린다. 대사 줄을 넘기면 직전 동작의 끝 자세부터 잇고, 수첩 재연에서는 같은 동작을 다시 본다.
+
+[원화 기록](exchange-keys.json)의 네 자세를 양 끝에 써서 896×512, 39장씩 네 구간을 만들었다. `wait`, `draw`, `extend`, `release`의 홀수 장을 골라 양 끝은 정확한 원화로 맞춘 다음 448×256씩 8×10칸에 담는다. 흰 바탕을 걷고 필드의 테두리를 그대로 쓴다. [동작 검사](../../../tests/exchange.gd)는 게임의 동작 복원 단계에 따라 각 구간에서 보이는 1·5·6·11·20장과 대화 중단을 확인한다.
+
 ## 원본을 다시 시트로 묶기
 
 1. 필요한 PNG만 ComfyUI 입력 폴더에 둔다. 그래프는 API의 `prompt`에 쓰는 JSON이다. 모델, 시드, 첫 포즈와 끝 포즈를 확인한다. 동일한 설정이라도 환경에 따라 결과는 달라질 수 있다.
@@ -42,7 +48,7 @@
 3. Node.js와 FFmpeg를 사용할 수 있는 곳에서 아래와 같이 [변환기](pack.cjs)를 실행한다. 마지막 인수는 필요한 장면만 남겨도 된다. 출력은 직접 확인한 후 게임 시트 경로에 옮긴다.
 
 ```powershell
-node docs/art/inquiry/pack.cjs clips packed actor0 actor1 actor2 actor3 actor4 actor5 actor6 actor7 actor8 ottoTalk obj_horn obj_tank obj_meter obj_lens obj_cart obj_film obj_punch obj_sun
+node docs/art/inquiry/pack.cjs clips packed actor0 actor1 actor2 actor3 actor4 actor5 exchange actor7 actor8 ottoTalk obj_horn obj_tank obj_meter obj_lens obj_cart obj_film obj_punch obj_sun
 ```
 
 [현장 진행 검사](../../../tests/reconstruction_play.gd)의 `interior_*_film.png`에서 대화지와 필름의 인물, 시선, 의상과 소품 방향을 확인한다. [초상 검사](../../../tests/portraits.gd)는 오토의 날개 끝, 오림선 범위, 화자 변경과 건너뛰기도 검사한다.

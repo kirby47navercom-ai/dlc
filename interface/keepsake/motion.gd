@@ -3,6 +3,8 @@ extends Node
 @export_group("대화창과 오려 붙인 삽화")
 @export_range(0.06, 0.40, 0.01, "suffix:s") var letter_time := 0.14
 @export_range(0, 48, 1, "suffix:px") var rise := 18.0
+## 두 인물이 필드에서 소품을 건넬 때만 대화지를 위쪽에 건다.
+@export_range(112, 340, 1, "suffix:px") var exchange_y := 164.0
 @export_range(0, 0.12, 0.01, "suffix:s") var portrait_delay := 0.04
 @export_range(0, 7, 0.25, "suffix:°") var portrait_tilt := 3.5
 @export_range(0.6, 4.0, 0.1, "suffix:s") var arrow_period := 1.2
@@ -109,10 +111,14 @@ func reaction(pose: int,guest := false) -> void:
     _cut.tween_property(_current, "rotation_degrees", 0.0, duration)
 
 
-func speech(opening: bool, changed: bool, printed: bool) -> void:
+func speech(opening: bool, changed: bool, printed: bool, exchange := false) -> void:
     var y := _baseline if printed else 752.0
-    if not enabled:
+    _talk.get_node("Veil").visible = printed and not exchange
+    if exchange:
+        y = exchange_y
+    if not enabled or (not opening and (not _entry or not _entry.is_running())):
         _talk.position.y = y
+    if not enabled:
         return
     if opening:
         _entry = _ease()

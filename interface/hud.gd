@@ -125,6 +125,8 @@ func _apply_reading() -> void:
     var animate: bool = (state == null or _has("UI_GUIDE")) and (not preferences or not preferences.values.motion)
     if motion.enabled != animate:
         motion.stop()
+        if talk.visible:
+            motion.speech(false, false, _decorated, _scene == &"exchange")
     motion.enabled = animate
     var next_pace: int = preferences.LETTERS[preferences.values.pace] if preferences else 0
     if _pace != next_pace:
@@ -187,7 +189,7 @@ func _apply_art(state: RefCounted) -> void:
     _prompt_value = ""
     if talk.visible:
         _speech()
-        motion.speech(false, false, _decorated)
+        motion.speech(false, false, _decorated, _scene == &"exchange")
     if card.visible:
         _paper()
 
@@ -610,7 +612,7 @@ func advance() -> bool:
             _letters = create_tween()
             _letters.tween_property(body, "visible_characters", count, float(count - 1) / _pace)
     var pose := _portrait_id()
-    motion.speech(not talk.visible, previous != _speaker, _decorated)
+    motion.speech(not talk.visible, previous != _speaker, _decorated, _scene == &"exchange")
     if _decorated and talk.visible and not cinema.visible and previous == _speaker and last_pose != pose:
         motion.reaction(pose,guest)
     talk.show()

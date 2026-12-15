@@ -32,6 +32,7 @@ func _shot(tag:String,delay:=22) -> void:
 
 
 func _speak() -> void:
+    var observed:=0
     for n in 24:
         if game.mode!=game.Mode.TALK:
             if director.active and director.part in [director.Part.INVEST,director.Part.CLAIM]:
@@ -42,7 +43,26 @@ func _speak() -> void:
                             "last line cannot pick an answer")
                 await host.frames(ceili(director.choice_pause*Engine.physics_ticks_per_second)+3)
             return
-        if render and director.part==director.Part.FILM and director.still.visible and director.still._elapsed<.5:
+        if director.part==director.Part.FILM and director.episode==6:
+            var pair=director.room.exchange
+            var line:int=game.hud._line_number
+            keys.expect(pair and pair.visible and not director.still.visible,"punch stays on the dock")
+            keys.expect(not game.hero.art.visible and not director.room.resident.visible,"single pair of actors")
+            keys.expect(pair.beat==maxi(0,line-2),"punch follows dialogue "+str(line))
+            if render and line!=observed:
+                observed=line
+                match line:
+                    1:await _shot("guard",32)
+                    3:await _shot("draw",104)
+                    4:
+                        await _shot("extend",49)
+                        keys.expect(pair.frame>40 and pair.frame<59,"Toby extends his hand")
+                        await _shot("film",56)
+                        keys.expect(pair.frame==59,"both hands hold the punch")
+                    5:
+                        await _shot("received",104)
+                        keys.expect(pair.frame==79,"Nora takes the punch")
+        elif render and director.part==director.Part.FILM and director.still.visible and director.still._elapsed<.5:
             await _shot("film",76)
             keys.expect(director.still.get_node("Art").frame>=1,"cinematic animation")
         if slow:await host.frames(76)

@@ -11,6 +11,7 @@ extends Node2D
 @onready var stages:Node2D=$Route
 @onready var station:Node2D=$Instruments
 @onready var resident:Sprite2D=get_node_or_null("Visitor/Icon")
+@onready var exchange=get_node_or_null("WitnessPlace/Exchange")
 @onready var memory:Sprite2D=get_node_or_null("Memory")
 @onready var feed:Node2D=get_node_or_null("Route/Point1/Feed")
 @onready var awning:Sprite2D=get_node_or_null("PaintedSky")
@@ -79,7 +80,7 @@ func companion_offset(actor) -> Vector2:
 
 
 func _pose(actor,delta:float) -> void:
-    if not resident:return
+    if not resident or not resident.visible:return
     if not actor.state.people_restored() and not actor.state.has("ANI_04") and not actor.state.has("GFX_03"):
         return
     var talk:Control=actor.hud.talk

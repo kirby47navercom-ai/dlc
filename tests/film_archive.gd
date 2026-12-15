@@ -77,6 +77,33 @@ func change_selection() -> void:
             "Cancelled background preparation released")
 
 
+func to_line(index:int) -> void:
+    for i in 12:
+        if not cinema.active or city.hud._line_number>=index:break
+        await tap()
+    check(cinema.active and city.hud._line_number==index,"step to dialogue "+str(index))
+
+
+func replay_exchange() -> void:
+    var pair=cinema.room.exchange
+    var pose:Vector2=city.hero.global_position
+    var camera:Camera2D=city.hero.get_node("Follow")
+    var view:=camera.get_screen_center_position()
+    check(pair.visible and not cinema.still.visible and not cinema.still.get_node("Art").texture,"no centered handout")
+    check(not city.hero.art.visible and not cinema.room.resident.visible,"no doubled characters")
+    check(pose.distance_to(pair.get_node("Nora").global_position)<1,"Nora's feet anchored")
+    check(pair.global_position==cinema.room.resident.global_position,"Toby's feet anchored")
+    check(pair.frame<20 and not city.hud.talk.get_node("Veil").visible,"concealed before Otto speaks")
+    check(city.hud.talk.get_global_rect().end.y<pair.get_global_transform_with_canvas().origin.y-245,"clear of hands")
+    await to_line(3)
+    check(pair.frame>=20 and pair.frame<40,"draw from coat")
+    await to_line(4)
+    await frames(106)
+    check(pair.frame==59,"hold the contact pose for the reply")
+    check(camera.get_screen_center_position().distance_to(view)<1 and city.hero.global_position.distance_to(pose)<1,
+            "fixed camera during the handoff")
+
+
 func screen(id:String) -> void:
     var flag_snapshot:Dictionary=city.record.flags.duplicate(true)
     var log_snapshot:Dictionary=city.state.research.snapshot()
@@ -123,14 +150,27 @@ func screen(id:String) -> void:
     check(city.mode==city.Mode.TALK and cinema.replaying and not dossier.visible,id+" read only")
     if not cinema.active:return
     await frames(32)
-    check(cinema.still.visible and cinema.account.film.ends_with("/"+id+".webp"),id+" film")
+    check(cinema.account.film.ends_with("/"+id+".webp"),id+" film")
+    if id=="boots":
+        await replay_exchange()
+    else:
+        check(cinema.still.visible and not cinema.room.exchange,id+" paper")
     await snap("rewatch_"+id+"_frame")
+    if id=="boots":
+        await tap(KEY_ESCAPE)
+        await frames(8)
+        check(dossier.visible and not cinema.active and city.hero.art.visible,"interrupt at hand contact")
+        await tap(KEY_L)
+        check(cinema.active and cinema.room.exchange.frame<20,"replay starts with empty glove")
+        await to_line(5)
+        await frames(106)
+        check(cinema.room.exchange.frame==79 and not cinema.still.visible,"transfer complete after fast advance")
     for i in 10:
         if not cinema.active: break
         await tap()
     await frames(12)
     check(dossier.visible and dossier.view==dossier.View.REVIEW and dossier.page.id==id,"Return to "+id)
-    check(not cinema.replaying and not cinema.active and not cinema.still.visible,"Released film")
+    check(not cinema.replaying and not cinema.active and not cinema.still.visible and city.hero.art.visible,"Released film")
     check(city.hero.position.distance_to(before)<2 and edge==camera.limit_right,"Restored camera")
     check(city.state.research.snapshot()==log_snapshot and city.record.flags==flag_snapshot,id+" proof unchanged")
     check(Vector2i(city.state.stamps,city.state.xp)==funds,id+" no replay payment")

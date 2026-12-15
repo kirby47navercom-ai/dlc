@@ -34,6 +34,7 @@
         'tests/revision'
         'tests/enclosure'
         'tests/film_archive'
+        'tests/exchange'
         'tests/asides'
         'tests/remember'
         'tests/freight'
@@ -81,14 +82,14 @@
         'tests/scene_soak'
     )
     realTime = @('tests/window_close','audio/city/test_soundscape','city/book/test_book','city/machines/test_record')
-    motion = @('tests/last_proof','tests/survey','tests/observations','tests/assembly','tests/traversal','tests/upper_routes','tests/mirrored_motion','tests/transitions','tests/turning','tests/footwork','tests/motion_feel','tests/insight','tests/mechanisms')
+    motion = @('tests/last_proof','tests/exchange','tests/survey','tests/observations','tests/assembly','tests/traversal','tests/upper_routes','tests/mirrored_motion','tests/transitions','tests/turning','tests/footwork','tests/motion_feel','tests/insight','tests/mechanisms')
     # Nine complete walks with two experiments, a route, a hearing and a roll each.
     renderFrameLimits = @{ 'tests/reconstruction_play' = '35000' }
     captures = @{
         'front_*'=14; 'sight_*'=23;
         'reopen_*'=8; 'margin_*'=7; 'assembly_*'=8; 'lab_*'=24; 'observe_*'=30; 'memory_*'=9; 'map_*'=5;
         'scale_*'=6; 'trace_*'=14; 'aside_*'=6; 'quiet_*'=2;
-        'cross_*'=55; 'survey_*'=9; 'apparatus_*'=42; 'interior_*'=54; 'cast_cels'=1; 'develop_*'=17; 'rewatch_*'=25;
+        'cross_*'=55; 'survey_*'=9; 'apparatus_*'=42; 'interior_*'=58; 'cast_cels'=1; 'develop_*'=17; 'rewatch_*'=25;
         'route_*'=12; 'fx_*'=18; '*_study'=14; 'leaf_*'=38; 'insight_*'=12; 'post_*'=16; 'keys_*'=12; 'gear_*'=18; 'street_*'=16; 'jump_HookLanding'=1; 'jump_Roof0'=1}
     rendered = @{
         'tests/title_boot' = 'Cold title .*0 failures'
@@ -98,7 +99,7 @@
         'tests/portraits' = 'PASS dialogue and interview portraits, 6 guests x 3 poses'
         'tests/crossing_play' = 'Street readings · 10 observations, 55 captures, both solutions retained · 0 failures'
         'tests/survey' = 'Survey · 18 ranks, 9 compositions, interruption, focus, field and recall · 0 failures'
-        'tests/reconstruction_play' = 'Investigations · 56 stops, 54 images'
+        'tests/reconstruction_play' = 'Investigations · 56 stops, 58 images'
         'tests/reconstruction_drawer' = 'Investigation kit · 42 compositions, 0 failures'
         'tests/film_archive' = 'Film archive · 9 films, 7 comparisons, 0 failures'
         'tests/enclosure' = 'Enclosures · 18 reports and 3 recovered letters · 0 failures'

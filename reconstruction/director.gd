@@ -473,16 +473,25 @@ func _closing() -> void:
     if not replaying and account.deep and not account.reply.is_empty():
         lines=account.reply+"\n"+lines
         _cut+=account.reply.count("\n")+1
-    if replaying:
-        _cut=1
-    else:
+    if not replaying:
         game.music.cue(&"success")
-    game._say(lines,_file)
-    _portrait()
+    if room.exchange:
+        _former[game.hero.art]=game.hero.art.visible
+        game.hero.art.hide()
+        room.resident.hide()
+        room.exchange.stage(game,loader.take(account.film))
+        game._say(lines,_file,null,false,&"exchange")
+    else:
+        if replaying:_cut=1
+        game._say(lines,_file)
+    _perform(0.0)
 
 
-func _portrait() -> void:
-    if not still.visible and game.hud._line_number>=_cut:
+func _perform(delta:float) -> void:
+    if room.exchange:
+        if room.exchange.follow_line(game.hud._line_number-_cut,delta):
+            game.music.cue(&"reveal")
+    elif not still.visible and game.hud._line_number>=_cut:
         game.music.cue(&"reveal")
         still.roll(loader.take(account.film),game.state.motion_stage())
 
@@ -515,7 +524,7 @@ func tick(delta:float) -> void:
             game.state.owl_moving(),game.hud.talk,false)
     if episode==7: room.get_node("Reflections").illuminate(game.owl,game.hero,delta)
     if part==Part.WALK and not game.survey.active:_show_guide(delta)
-    elif part==Part.FILM:_portrait()
+    elif part==Part.FILM:_perform(delta)
     elif part==Part.RESULT:
         _result_left-=delta
         if _result_left<=0.0:_observation()

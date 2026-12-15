@@ -7,7 +7,7 @@ const source = process.argv[2]
 const destination = process.argv[3]
 if (!destination || !process.argv[4]) throw Error('node pack.cjs clips packed obj_horn actor0 ...')
 fs.mkdirSync(destination, {recursive:true})
-const names = ['pause','replace','cups','flower','punch','paper','boots','wing','consent']
+const names = ['pause','replace','cups','flower','punch','paper',null,'wing','consent']
 function ffmpeg(args,input) {
   return execFileSync('ffmpeg',['-v','error','-nostdin','-y','-threads','1','-filter_threads','1',...args],{input,maxBuffer:120e6})
 }
@@ -16,7 +16,7 @@ function matte(pixels, w, h, shot) {
   const area = w * h
   const bg = new Uint8Array(area)
   const queue = new Int32Array(area)
-  const threshold = 232
+  const threshold = shot === 'exchange' ? 227 : 232
   for (let i = 0, p = 0; i < area; i++, p += 4) {
     if (Math.min(pixels[p], pixels[p + 1], pixels[p + 2]) >= threshold) bg[i] = 1
   }
@@ -44,7 +44,8 @@ function matte(pixels, w, h, shot) {
     }
     const edge = left === 0 || top === 0 || right === w - 1 || bottom === h - 1
     // Only open the two loops of Otto's key, never his eye reflections.
-    const gap = shot === 'ottoTalk' ? n > 38 && right < w*.49 && bottom < h*.44
+    const gap = shot === 'exchange' ? n > 35 && (right < w*.31 || left > w*.43 && right < w*.62)
+      : shot === 'ottoTalk' ? n > 38 && right < w*.49 && bottom < h*.44
       : n > (shot === 'cart' ? 9 : 86) && (shot !== 'meter' || top < h * .12)
     if (!edge && !gap) {
       for (let j = 0; j < n; j++) bg[queue[j]] = 0
@@ -73,13 +74,55 @@ function matte(pixels, w, h, shot) {
   // Keep a sub-pixel white edge at display size. Avoid erasing highlights on brass.
   for (let i = 0, p = 0; i < area; i++, p += 4) {
     if (shot === 'film' && i%w>=212 && i>=w*185) { pixels[p+3]=0; continue }
+    // The field material supplies its own outline. Remove white spill before downsampling.
+    if (shot === 'exchange') {
+      if (bg[i]) pixels.fill(0,p,p+4)
+      else if (bg[i-1] || bg[i+1] || bg[i-w] || bg[i+w]) {
+        const a = Math.min(1,(255-Math.min(pixels[p],pixels[p+1],pixels[p+2]))/225)
+        for (let c=p;c<p+3;c++) pixels[c]=Math.max(0,Math.round(255-(255-pixels[c])/a))
+        pixels[p+3]=Math.round(255*a)
+      }
+      continue
+    }
     if (!bg[i]) continue
     const edge = !bg[i - 1] || !bg[i + 1] || !bg[i - w] || !bg[i + w]
     pixels[p+3] = edge && i>w && i<area-w && i%w>0 && i%w<w-1 ? 144 : 0
   }
 }
 
+function exchange() {
+  const w=896, h=512, step=w*h*4
+  const clips=[['wait','guard','guard'],['draw','guard','offer'],
+    ['extend','offer','contact'],['release','contact','receive']]
+  const rows=[]
+  for (const [id,first,last] of clips) {
+    const pixels=ffmpeg(['-start_number','1','-i',path.join(source,id,'f_%05d_.png'),
+      '-vf',"select='not(mod(n,2))',format=rgba",'-fps_mode','passthrough','-f','rawvideo','-'])
+    if (pixels.length!==step*20) throw Error('Expected 39 frames in '+id)
+    // Reuse the original cels at both ends. Adjacent clips meet at exactly the same pose.
+    for (const [i,key] of [[0,first],[19,last]]) {
+      const pose=ffmpeg(['-i',path.join(__dirname,'input',key+'.png'),'-pix_fmt','rgba','-f','rawvideo','-'])
+      if (pose.length!==step) throw Error('Wrong canvas: '+key)
+      pose.copy(pixels,i*step)
+    }
+    for (let i=0;i<20;i++) matte(pixels.subarray(i*step,(i+1)*step),w,h,'exchange')
+    rows.push(ffmpeg(['-f','rawvideo','-pix_fmt','rgba','-s','896x512','-i','-',
+      '-vf','scale=448:256:flags=lanczos,format=rgba','-f','rawvideo','-'],pixels))
+  }
+  const dir=path.join(destination,'field')
+  fs.mkdirSync(dir,{recursive:true})
+  const file=path.join(dir,'boots.webp')
+  ffmpeg(['-f','rawvideo','-pix_fmt','rgba','-s','448x256','-i','-',
+    '-vf','tile=8x10:color=black@0.0','-frames:v','1','-c:v','libwebp',
+    '-compression_level','5','-q:v','96','-pix_fmt','yuva420p',file],Buffer.concat(rows))
+  console.log('exchange',fs.statSync(file).size)
+}
+
 for (const id of process.argv.slice(4)) {
+  if (id === 'exchange') {
+    exchange()
+    continue
+  }
   if (id === 'ottoTalk') {
     // FL2V emits 56 frames at this duration. Preserve one fixed canvas, even
     // when the wing moves beyond the silhouette of the reference pose.
@@ -96,7 +139,7 @@ for (const id of process.argv.slice(4)) {
     console.log(id,fs.statSync(file).size)
     continue
   }
-  const portrait = /^actor[0-8][A-Z]?$/.test(id)
+  const portrait = /^actor[0-578][A-Z]?$/.test(id)
   if (!portrait && !/^obj_[a-z]+[A-Z]?$/.test(id)) throw Error('Unknown shot')
   const seq = path.join(source,id,'f_%05d_.png')
   const name = portrait ? names[Number(id[5])] : id.substring(4).replace(/[A-Z]$/,'')

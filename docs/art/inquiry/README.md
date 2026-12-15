@@ -47,7 +47,7 @@
 
 ## 침수 격실의 펀치
 
-[침수 격실](../../../reconstruction/rooms/boots.tscn)의 `WitnessPlace/Exchange`에서 프레임을 바꿔 두 사람과 펀치를 확인한다. 59번이 손이 만나는 순간이다. 노라의 발 위치는 자식 마커 `Nora`에 맞춘다. [대화 모션](../../../interface/keepsake/motion.gd)의 `exchange_y`가 이때만 대화지를 올린다. 대사 줄을 넘기면 직전 동작의 끝 자세부터 잇고, 수첩 재연에서는 같은 동작을 다시 본다.
+[침수 격실](../../../reconstruction/rooms/boots.tscn)의 `WitnessPlace/Exchange`에서 프레임을 바꿔 두 사람과 펀치를 확인한다. 80장 중 50번에서 손이 닿고 59번에서 맞잡은 자세가 끝난다. 내미는 동작의 `touch_cell`이 첫 접점으로, 기본값은 10이다. [인계 구도](../../../VISUAL_DESIGN.md)의 네 마커는 `WitnessPlace/Framing` 아래에 있다. 노라의 발 위치는 자식 마커 `Nora`에 맞춘다. [대화 모션](../../../interface/keepsake/motion.gd)의 `exchange_y`가 이때만 대화지를 올린다. 대사 줄을 넘기면 직전 동작의 끝 자세부터 잇고, 수첩 재연에서는 같은 동작을 다시 본다.
 
 [원화 기록](exchange-keys.json)의 네 자세를 양 끝에 써서 896×512, 39장씩 네 구간을 만들었다. `wait`, `draw`, `extend`, `release`의 홀수 장을 골라 양 끝은 정확한 원화로 맞춘 다음 448×256씩 8×10칸에 담는다. 흰 바탕을 걷고 필드의 테두리를 그대로 쓴다. [동작 검사](../../../tests/exchange.gd)는 게임의 동작 복원 단계에 따라 각 구간에서 보이는 1·5·6·11·20장과 대화 중단을 확인한다.
 

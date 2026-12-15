@@ -35,7 +35,7 @@ Godot 4.7.2, 기본 뷰포트 1600×900, GL Compatibility. F5와 Windows 실행 
 - [가설 보드](casework/models/board.gd)는 오른쪽 첫 줄에서 탐색을 시작한다. 다른 실을 옮기는 경우 두 번 확인한다. [의회 탑](city/machines/Reverse.tscn)은 금빛 구간 전후로 오토의 날개와 테두리 신호에 맞춰 X를 받는다. [실험 입력](tests/observations.gd), [실 연결](tests/revision.gd), [역전](tests/assembly.gd)에서 각 동작을 검사한다.
 
 - [아홉 필름](docs/reconstruction.md)은 실험이 끝날 때마다 게임의 관측 기능에 반영된다. [재연 진행](reconstruction/director.gd)이 방과 카메라를 준비하고, [진행 기록](reconstruction/log.gd)이 먼저 복원한 감각과 장치 상태를 보관한다. 결과가 나왔지만 대화를 아직 읽지 않았으면 `work.report`로 이어진다. 정상 종료하면 수사 수첩으로 제어권이 돌아간다.
-- [재연 씬](reconstruction/Reconstruction.tscn)의 `result_hold`는 결과표가 펼쳐지는 시간이다. `Field/Still`의 중앙에는 여덟 현장의 물증만 나온다. [인쇄 씬](reconstruction/view/Imprints.tscn)의 `Example`과 `Cell`로 그림과 시침, 절단선, 배달표와 인장을 함께 편집한다. [펀치 인계](reconstruction/rooms/boots.tscn)는 대화지를 위로 올리고 `WitnessPlace/Exchange`의 두 SD가 필드에서 연기한다. 접점은 59번 프레임이다. [거리 관측](reconstruction/survey/Survey.tscn)은 일반 필드와 실내를 함께 다룬다. [거리 재조사](reconstruction/crossings/ledger.gd)는 2·3·4·5·7화의 두 가지 경로를 따로 기억한다. 이미 보고한 구버전 사건은 다시 열 필요가 없다.
+- [재연 씬](reconstruction/Reconstruction.tscn)의 `result_hold`는 결과표가 펼쳐지는 시간이다. `Field/Still`의 중앙에는 여덟 현장의 물증만 나온다. [인쇄 씬](reconstruction/view/Imprints.tscn)의 `Example`과 `Cell`로 그림과 시침, 절단선, 배달표와 인장을 함께 편집한다. [펀치 인계](reconstruction/rooms/boots.tscn)는 대화지를 위로 올리고 `WitnessPlace/Exchange`의 두 SD가 필드에서 연기한다. 두 손은 50번 프레임에서 만나 59번까지 맞잡는다. [거리 관측](reconstruction/survey/Survey.tscn)은 일반 필드와 실내를 함께 다룬다. [거리 재조사](reconstruction/crossings/ledger.gd)는 2·3·4·5·7화의 두 가지 경로를 따로 기억한다. 이미 보고한 구버전 사건은 다시 열 필요가 없다.
 - 마지막 작업대의 오토 수리로 [세 장의 인화](city/story/negative/LastProof.tscn)가 열린다. `lens:installed`부터 각 장면을 읽은 기록까지의 순서는 [원판 판정](city/story/negative/exposure.gd)에서 검사한다. [마지막 필름](docs/art/story.md)의 편집 위치와 이전 버전 재회 저장의 처리도 참고한다.
 - [수사 수첩과 조사표](docs/casework.md)는 플레이 순서와 실험 조작을 설명한다. [일곱 사건](casework/files.tres)은 입증할 사실과 필요한 도구를 갖는다. [작업대](growth/ui/workshop.gd)는 `first_use`로 조사 시점을 표시한다. 여섯 조사의 배치나 도구를 바꿀 때 [우표 검산](tests/growth_economy.gd)과 [도구 표](docs/restoration.md)를 함께 확인한다.
 - [진행 기록](casework/progress.gd)의 `records`는 높은 곳에서 획득한 자료, `facts`는 영구 복원, `work`와 `boards`는 진행 중인 실험과 가설, `sealed`는 메모까지 바로잡은 사건이다. 수사 기록이 없던 구버전에서 이미 보고한 사건을 이전할 때 보상을 지급하지 않는다. 32개 도구와 일곱 사건의 검증을 마치고 의회와 광장을 거쳐야 마지막 오토 수리가 열린다.
@@ -61,6 +61,7 @@ Godot 4.7.2, 기본 뷰포트 1600×900, GL Compatibility. F5와 Windows 실행 
 
 ## 화면 편집과 연출
 
+- [거리의 빛과 회상 편집](VISUAL_DESIGN.md)에서 열 가지 뷰포트 예시와 인계 구도를 확인한다. [Optics](scenes/effects/Optics.tscn)의 `Skylights`로 일곱 광원을, [문턱 재연](reconstruction/rooms/wing.tscn)의 `Instruments/Meeting/Lens`로 빗속 회상이 열리는 위치를 조절한다.
 - [HUD](interface/hud.tscn)의 `Screen/Talk`, `Card`, `Ring`, `Chapter`를 하나씩 표시해 편집한다. 대화창은 말하는 사람의 이름과 삽화를 분리한다. `Draft`는 검열 직후에 쓰는 흑백 서식이다. [수채화 장식](interface/keepsake)에서 테이프와 리본, 도장, 말풍선을 수정한다. `Prompt`는 근접 조작을, `Duration`은 투시와 잔상 시간을 표시한다. `hint`의 세 번째 인수로 true를 주면 근접 조작이 나타날 때 길 안내만 걷힌다.
 - [복원 작업대](growth/ui/Workshop.tscn)의 `Desk/Invest`와 `Desk/Badges`, [사건 수첩](city/book/Book.tscn)의 `Notes`와 `Route`는 같은 위치에 겹쳐 있다. 편집할 쪽만 켠다. 청사진은 `Desk/Invest/Blueprint`, 단서 카드는 `Notes/Case/First`와 `Second`, 목표와 삽화는 `Notes/Record`에 있다. F1로 여는 조작 별지는 `Notes/Curtain`과 `Notes/Insert`를 함께 켠다. [엔딩](city/campaign.tscn)의 `Credits/Roll/Leaf`도 같은 제본과 삽화를 쓴다.
 - [글꼴 목록과 출처](interface/type/README.md)에서 제목, 설명, 필기, 표찰, 계측기를 나눠 확인한다. [공용 서식](interface/press)의 SVG와 StyleBoxTexture로 종이 모서리와 키 안내를 조절한다.
@@ -72,7 +73,7 @@ Godot 4.7.2, 기본 뷰포트 1600×900, GL Compatibility. F5와 Windows 실행 
 
 ## 검증
 
-전체 검사는 [PowerShell 절차](docs/release.md)를 따른다. [검사 목록](tests/checks.psd1)의 기준은 기본 79종, 30·144fps 재검사 26회, 실제 렌더링 32종과 필수 캡처 517장이다. 작업대 전체 화면 14장은 별도로 저장된다. 개별 실행은 프로젝트 루트에서 Godot 실행 파일 경로를 아래 godot 자리에 쓴다. 창 닫기와 오디오 테스트는 실제 경과 시간으로 실행한다.
+전체 검사는 [PowerShell 절차](docs/release.md)를 따른다. [검사 목록](tests/checks.psd1)의 기준은 기본 81종, 30·144fps 재검사 30회, 실제 렌더링 33종과 필수 캡처 543장이다. 작업대 전체 화면 14장은 별도로 저장된다. 개별 실행은 프로젝트 루트에서 Godot 실행 파일 경로를 아래 godot 자리에 쓴다. 창 닫기와 오디오 테스트는 실제 경과 시간으로 실행한다.
 
 ```sh
 godot --headless --import
@@ -85,6 +86,7 @@ godot --headless --fixed-fps 60 --script res://tests/companion_motion.gd
 godot --headless --fixed-fps 60 --script res://tests/automation.gd
 godot --headless --fixed-fps 60 --script res://tests/chain_fx.gd
 godot --headless --fixed-fps 60 --script res://tests/motion_feel.gd
+godot --headless --fixed-fps 60 --script res://tests/optics.gd
 godot --headless --fixed-fps 60 --script res://tests/save_recovery.gd
 godot --headless --fixed-fps 60 --script res://tests/cast_scale.gd
 godot --headless --fixed-fps 60 --script res://tests/world_art.gd

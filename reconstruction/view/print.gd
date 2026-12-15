@@ -40,6 +40,14 @@ func roll(sheet:Texture2D,stage:int,id:StringName) -> void:
     modulate.a=0
     show()
     set_process(_stride>0)
+    var preferences := get_tree().get_first_node_in_group(&"player_preferences")
+    if preferences and preferences.values.motion:
+        position=_base
+        scale=Vector2.ONE
+        rotation_degrees=tilt_degrees
+        modulate.a=1.
+        $Art.material.set_shader_parameter("unveil",1.0)
+        return
     _motion=create_tween().set_parallel().set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
     _motion.tween_property(self,"position",_base,unfold)
     _motion.tween_property(self,"scale",Vector2.ONE,unfold)

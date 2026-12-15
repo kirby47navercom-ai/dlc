@@ -8,12 +8,13 @@ uniform float edge : hint_range(0.0, 0.4) = 0.14;
 uniform float reflect_water : hint_range(0.0, 1.0) = 0.0;
 uniform float rainfall : hint_range(0.0, 1.0) = 0.0;
 uniform float raised : hint_range(0.0, 1.0) = 0.0;
+uniform float room_time = 0.0;
 varying vec4 shade_color;
 void vertex() {
     shade_color = COLOR;
 }
 float rain(vec2 uv,float rate) {
-    vec2 q = vec2(uv.x+uv.y*.073,uv.y-TIME*rate);
+    vec2 q = vec2(uv.x+uv.y*.073,uv.y-room_time*rate);
     vec2 lanes = q*vec2(129.,6.);
     vec2 id = floor(lanes);
     float k = fract(sin(dot(id,vec2(37.13,101.74)))*1687.36);
@@ -25,9 +26,9 @@ float rain(vec2 uv,float rate) {
 void fragment() {
     vec2 q = UV;
     float r = smoothstep(0.82, 1.0, q.y);
-    q.x += 0.00094 * r * reflect_water * sin(q.y * 174.0 + TIME * 1.7 + q.x * 3.0);
+    q.x += 0.00094 * r * reflect_water * sin(q.y * 174.0 + room_time * 1.7 + q.x * 3.0);
     vec4 base = texture(TEXTURE,q);
-    float u = q.x + q.y * 0.165 + 0.011 * sin(TIME * 0.55);
+    float u = q.x + q.y * 0.165 + 0.011 * sin(room_time * 0.55);
     float shaft = max(0.0,sin(u*34.0)*0.44 + cos(u*21.0)*0.37 + cos(u*69.0)*0.18);
     float beam = shaft * shaft * (1.0 - q.y * 0.71);
     vec2 d = (SCREEN_UV - 0.5)*2.0;
@@ -41,7 +42,7 @@ void fragment() {
     if (rainfall>0.001) {
         float veil = rain(q,.91)*.26+rain(q*1.56+vec2(.7,.4),.99)*.19;
         float puddle = smoothstep(.79,.905,q.y);
-        float luster = smoothstep(.57,.91,sin(q.y*530.+TIME*3.+sin(q.x*50.))*cos(q.x*61.+TIME));
+        float luster = smoothstep(.57,.91,sin(q.y*530.+room_time*3.+sin(q.x*50.))*cos(q.x*61.+room_time));
         tone += (veil*(1.-puddle)+.09*puddle*luster)*rainfall*vec3(.68,.86,1.);
     }
     COLOR = vec4(tone,base.a) * shade_color;

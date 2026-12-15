@@ -14,13 +14,27 @@ var _still := false
 var holding := false
 var _aim := 0
 var _tick := 0.0
+var _preferences: Node
+var _reduced := false
 
 
 func _ready() -> void:
     film.material = film.material.duplicate()
     film.material.set_shader_parameter("develop", 0.0)
     _screen = film.material.get_shader_parameter("screen")
+    _preferences = get_tree().get_first_node_in_group(&"player_preferences")
+    if _preferences:
+        _preferences.changed.connect(_lighting)
+        _lighting()
     _frame_at(0)
+
+
+func _lighting() -> void:
+    _reduced = _preferences.values.motion != 0
+    film.material.set_shader_parameter("reduced", _reduced)
+    film.material.set_shader_parameter("gentle", _preferences.values.soft_light != 0)
+    if _reduced:
+        film.material.set_shader_parameter("develop", 1.0)
 
 
 func _frame_at(i: int) -> void:
@@ -33,7 +47,7 @@ func _frame_at(i: int) -> void:
 
 func _process(delta: float) -> void:
     _t += delta
-    if _t < aperture + delta:
+    if not _reduced and _t < aperture + delta:
         film.material.set_shader_parameter("develop", smoothstep(0.0, aperture, _t))
     if _flash > 0.0:
         _flash = maxf(_flash-delta*1.7, 0.0)
@@ -48,6 +62,8 @@ func _process(delta: float) -> void:
     else:
         _tick = fmod(_tick + delta * fps, 27.0 + pause*fps)
         _frame_at(mini(26, int(_tick)))
+    # 프레임 고정과 역재생 때는 필름 표면의 먼지와 바깥 빗방울도 그 자리에 붙는다.
+    film.material.set_shader_parameter("reel_time", _tick / fps)
 
 
 func at(i: int) -> Vector2:

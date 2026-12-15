@@ -1,5 +1,8 @@
 shader_type canvas_item;
 render_mode unshaded;
+#include "res://scenes/effects/negative.gdshaderinc"
+#include "res://scenes/effects/precipitation.gdshaderinc"
+
 uniform int shot : hint_range(0,2) = 0;
 uniform float develop : hint_range(0.0,1.0) = 1.0;
 uniform float screen : hint_range(0.0,1.0) = 1.0;
@@ -8,17 +11,15 @@ uniform bool overlay = false;
 uniform float flare : hint_range(0.0,1.0) = 0.0;
 uniform vec2 chosen = vec2(0.5,0.5);
 uniform vec4 street = vec4(0.08,0.342,0.08,0.71);
+uniform float patina : hint_range(0.,1.) = .74;
+uniform float rain_gain : hint_range(0.,1.) = .90;
+uniform bool reduced = false;
+uniform bool gentle = false;
+uniform float reel_time = 0.;
 
 float speck(vec2 p) {
     return fract(51.967*fract(dot(p,vec2(.06711,.005837))));
 }
-float rain(vec2 p) {
-    vec2 a = vec2(p.x+.045*p.y, p.y + TIME*-.56)*vec2(141.,4.);
-    float seed = speck(floor(a));
-    vec2 at = fract(a)-.5;
-    return smoothstep(.79,.99,seed) * (1.-smoothstep(.0,.12,abs(at.x))) * (1.-smoothstep(.0,.072,abs(at.y)));
-}
-
 void fragment() {
     vec2 pos = UV*3.;
     vec2 q = fract(pos);
@@ -38,6 +39,9 @@ void fragment() {
     float pitch = 1.+9.*(1.-grade);
     vec2 film = vec2(1280.,720.);
     vec2 uv = grade>.992 ? q : ((floor(q*film/pitch)+.5)*pitch/film);
+    float seconds = reduced ? 0. : reel_time;
+    float wind = reduced ? 0. : 1.-develop;
+    if (!reduced) uv += gate_weave(q,seconds,wind)*patina/film;
     uv = clamp(uv,.5/film,1.-.5/film);
     vec3 c = texture(TEXTURE, (cell+uv)/3.).rgb;
     float grey = dot(c,vec3(.29,.58,.13));
@@ -48,8 +52,15 @@ void fragment() {
     }
     c = mix(c,vec3(1.,.87,.54),seam);
     if (shot == 0 && q.x > street.x && q.x < street.y && q.y > street.z && q.y < street.w) {
-        c += vec3(.46,.67,.86)*rain(q)*.50;
+        // Only the street beyond the door is in the rain. The parcel stays readable.
+        float away = smoothstep(street.x,street.x+.035,q.x)*(1.-smoothstep(street.y-.025,street.y,q.x));
+        float sill = 1.-smoothstep(street.w-.18,street.w,q.y);
+        float rain = streaks(q,seconds,1.73)*.45 + streaks(q+vec2(.6,.26),seconds,.98)*.82;
+        vec3 wet = c*vec3(.73,.91,1.)+vec3(.03,.083,.177)*(1.-c);
+        wet += (1.-wet)*vec3(.63,.82,1.)*rain;
+        c = mix(c,wet,away*sill*rain_gain);
     }
+    c = develop_memory(c,q,seconds,wind,patina*(reduced ? .32 : 1.),1.);
     vec2 d = (q-.5)*vec2(1.32,1.);
     c *= 1.-.28*smoothstep(.37,.84,length(d));
     // The top edge is part of the projector hood, with the title printed on it.
@@ -58,8 +69,9 @@ void fragment() {
     c += (tooth-.5)*.022;
     float radius=length((q-chosen)*vec2(1.78,1.));
     float sweep = abs(radius-.58*flare);
-    c += vec3(.56,.32,.105)*(1.-smoothstep(.0,.032,sweep))*sin(flare*PI);
-    c += vec3(.12,.09,.05)*(1.-smoothstep(0.,.42,radius))*sin(flare*PI);
+    float response = sin(flare*PI)*(gentle ? .23 : 1.);
+    if (!reduced) c += vec3(.56,.32,.105)*(1.-smoothstep(.0,.032,sweep))*response;
+    c += vec3(.12,.09,.05)*(1.-smoothstep(0.,.42,radius))*response;
     // The image travels through the gate without sliding the drawing.
     float edge = length((q-.5)*vec2(1.3,1.));
     float reveal = 1.-smoothstep(-.16+develop*1.05,develop*1.05,edge);

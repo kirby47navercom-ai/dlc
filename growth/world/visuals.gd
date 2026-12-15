@@ -315,6 +315,7 @@ func _plume(node: CPUParticles2D, enabled: bool) -> void:
 func discovery(at: Node2D) -> void:
     if _state and _state.rank() >= 2 and is_instance_valid(at):
         $Discovery.find_at(at.global_position, _hero, _state.has("GFX_01"))
+        _game.get_node("PixelLayer/Optics").inspect(at.global_position)
 
 
 func reward() -> void:

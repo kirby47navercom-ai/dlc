@@ -145,7 +145,7 @@ offset_left = 0
 offset_top = 90
 offset_right = 1040
 offset_bottom = 177
-caption = "메뉴·대화창 움직임 줄이기"
+caption = "화면 움직임 줄이기"
 setting = "motion"
 
 [node name="soft_light" parent="Play" instance=ExtResource("row")]
@@ -153,7 +153,7 @@ offset_left = 0
 offset_top = 180
 offset_right = 1040
 offset_bottom = 267
-caption = "이동·복원 시 섬광 줄이기"
+caption = "빛 번짐과 섬광 줄이기"
 setting = "soft_light"
 
 [node name="focus_pause" parent="Play" instance=ExtResource("row")]

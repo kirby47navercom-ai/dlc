@@ -96,6 +96,9 @@ func _pose(actor,delta:float) -> void:
 
 func tick(actor,delta:float,left:float) -> void:
     time+=delta
+    var prefs = actor.hud.preferences
+    var seconds := 0.0 if prefs and prefs.values.motion else time
+    $Horizon.material.set_shader_parameter("room_time",seconds)
     eye(left)
     _pose(actor,delta)
     for prop in _props:
@@ -103,5 +106,6 @@ func tick(actor,delta:float,left:float) -> void:
         var gap:=maxf(absf(offset.x),absf(offset.y-90.0)-62.0)
         prop.modulate.a=lerpf(crossing_opacity,1.0,smoothstep(40.0,148.0,gap))
     if memory:
+        memory.material.set_shader_parameter("room_time",seconds)
         _memory_weight=move_toward(_memory_weight,float(showing),delta/maxf(.01,memory_time))
         memory.modulate.a=smoothstep(0.0,1.0,_memory_weight)

@@ -1,0 +1,85 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/effects/optics.gd" id="controller"]
+[ext_resource type="Script" path="res://scenes/effects/skylight.gd" id="light"]
+[ext_resource type="Shader" path="res://scenes/effects/optics.gdshader" id="glass"]
+
+[sub_resource type="ShaderMaterial" id="Lens"]
+resource_local_to_scene = true
+shader = ExtResource("glass")
+shader_parameter/bloom = 0.46
+shader_parameter/cast = 0.86
+shader_parameter/droplets = 0.94
+shader_parameter/halide = 0.88
+
+[node name="Optics" type="Node2D"]
+script = ExtResource("controller")
+room_lights = PackedInt32Array(1, 2, 3, 3, 4, 4, 5, 5, 6)
+
+[node name="Capture" type="BackBufferCopy" parent="."]
+copy_mode = 2
+
+[node name="Plate" type="ColorRect" parent="."]
+material = SubResource("Lens")
+offset_right = 1600.0
+offset_bottom = 900.0
+mouse_filter = 2
+
+[node name="Skylights" type="Node2D" parent="."]
+
+[node name="Post" type="Marker2D" parent="Skylights"]
+position = Vector2(1192, 73)
+script = ExtResource("light")
+example = "res://art/skyline.png"
+sun = 0.91
+lean = 0.71
+
+[node name="Station" type="Marker2D" parent="Skylights"]
+position = Vector2(966, 74)
+script = ExtResource("light")
+example = "res://art/city/view1.png"
+tint = Color(1, 0.876, 0.628, 1)
+sun = 0.67
+lean = 0.58
+
+[node name="Foundry" type="Marker2D" parent="Skylights"]
+position = Vector2(401, 139)
+script = ExtResource("light")
+example = "res://art/city/view2.png"
+tint = Color(1, 0.596, 0.297, 1)
+sun = 0.33
+lean = -0.56
+furnace = 0.9
+
+[node name="Garden" type="Marker2D" parent="Skylights"]
+position = Vector2(1157, 82)
+script = ExtResource("light")
+example = "res://art/city/view3.png"
+tint = Color(0.982, 1, 0.704, 1)
+sun = 0.79
+lean = 0.93
+greenhouse = 1.0
+
+[node name="Press" type="Marker2D" parent="Skylights"]
+position = Vector2(291, 101)
+script = ExtResource("light")
+example = "res://art/city/view4.png"
+tint = Color(1, 0.61, 0.34, 1)
+sun = 0.56
+lean = -0.89
+
+[node name="Canal" type="Marker2D" parent="Skylights"]
+position = Vector2(845, 44)
+script = ExtResource("light")
+example = "res://art/city/view5.png"
+tint = Color(0.522, 0.882, 1, 1)
+sun = 0.0
+canal = 0.91
+
+[node name="Tower" type="Marker2D" parent="Skylights"]
+position = Vector2(771, 32)
+script = ExtResource("light")
+example = "res://art/city/view6.png"
+tint = Color(1, 0.845, 0.558, 1)
+sun = 0.86
+lean = 0.36

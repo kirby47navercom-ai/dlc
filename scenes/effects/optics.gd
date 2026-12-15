@@ -1,0 +1,204 @@
+@tool
+extends Node2D
+## 월드만 촬영한다. 증거물 인화지, 대화창, 관측 눈금은 이 층 위에서 그린다.
+@export_group("뷰포트에서 보기")
+@export_enum("우체국", "중앙역", "주조소", "온실", "인쇄소", "운하", "의회 탑", "비 오던 문턱", "수첩 재연", "잔상") var example := 0
+@export_range(0.,12.,.01,"suffix:s") var preview_time := 1.32
+@export_range(0,7) var preview_grade := 7
+@export var preview_clear := false
+@export_group("촬영")
+## 재구성 아홉 곳에서 쓸 Skylights 자식 순번. 하늘을 가린 방의 직사광은 낮춘다.
+@export var room_lights: PackedInt32Array
+@export_range(.1,1.2,.01,"suffix:s") var wind_time := .54
+@export_range(.15,2.,.01,"suffix:s") var inspection_time := .94
+@export_range(0.,1.,.01) var archive_density := .89
+@export_range(0.,1.,.01) var trace_density := .79
+@export_range(0.,1.,.01) var echo_density := .92
+@export_range(0.,1.,.01) var paper_depth := .57
+@onready var plate: ShaderMaterial = $Plate.material
+var _game
+var _zone := -1
+var _grade := 0
+var _day := false
+var _dusk := false
+var _time := 0.
+var _room_id := 0
+var _age := 0.
+var _blurring := 0.
+var _cue := 0.
+var _origin := Vector2.ZERO
+var _tracking := false
+var _proof := ""
+var _lamp: Node
+var _scale := 0.
+var _sensitivity := -1.
+var _dry := -1.
+var _reduced := false
+var _transfer := Vector2(.5,.72)
+var _glint := 0.
+var _close := 0.
+
+
+func _ready() -> void:
+    if Engine.is_editor_hint():
+        # 2D 편집기에서 이 씬을 단독으로 열었을 때만 예시를 준비한다.
+        var standalone := owner == null
+        set_process(standalone)
+        # 에디터용 원화와 밉맵은 저장할 리소스에 섞지 않는다.
+        RenderingServer.canvas_item_set_visible($Capture.get_canvas_item(),false)
+        RenderingServer.canvas_item_set_visible($Plate.get_canvas_item(),standalone)
+        if standalone:
+            plate = plate.duplicate()
+            RenderingServer.canvas_item_set_material($Plate.get_canvas_item(),plate.get_rid())
+            plate.set_shader_parameter("preview",true)
+        return
+    hide()
+    set_process(false)
+
+
+func configure(game, district: int, grade: int, progress) -> void:
+    if _zone != district:
+        _cue = 0.
+    _game = game
+    _zone = district
+    _grade = grade
+    _day = progress != null and progress.research.proved("sun")
+    _dusk = progress != null and progress.rank() >= 12 and progress.settings.get("dusk",false)
+    _lamp = null
+    visible = grade >= 3
+    set_process(visible)
+    if visible:
+        _process(0.)
+    else:
+        _cue = 0.
+
+
+func inspect(point: Vector2) -> void:
+    if not visible: return
+    _origin = point
+    _cue = inspection_time
+
+
+func handoff(uv: Vector2, distance: float, gleam: float) -> void:
+    _transfer = uv
+    _close = distance
+    _glint = gleam
+
+
+func _set_light(index: int, inside: bool, rain: float, reduced: bool, gentle: bool) -> void:
+    var lamp := $Skylights.get_child(index)
+    var shade := 1. - rain
+    var sensitivity := .33 if gentle else 1.
+    var exposure := clampf((_grade-2.)/5.,0.,1.) * (.58 if _dusk and not inside else 1.)
+    if not Engine.is_editor_hint() and lamp == _lamp and _scale == exposure and _dry == shade \
+            and _sensitivity == sensitivity and _reduced == reduced:
+        return
+    _dry = shade
+    _reduced = reduced
+    _lamp = lamp
+    _scale = exposure
+    _sensitivity = sensitivity
+    var sunlight := (.68 if inside else 1.) * exposure if _grade >= 4 else 0.
+    plate.set_shader_parameter("source",lamp.position/$Plate.size)
+    plate.set_shader_parameter("lean",lamp.lean)
+    plate.set_shader_parameter("warmth",lamp.tint)
+    plate.set_shader_parameter("sensitivity",sensitivity)
+    plate.set_shader_parameter("daylight",float(_day))
+    plate.set_shader_parameter("light",sunlight*lamp.sun)
+    plate.set_shader_parameter("glass",lamp.greenhouse if _grade>=6 else 0.)
+    plate.set_shader_parameter("heat",0. if inside or reduced or _grade<6 else lamp.furnace)
+    plate.set_shader_parameter("water",lamp.canal*exposure*shade)
+    plate.set_shader_parameter("wet",rain*clampf((_grade-2.)/3.,0.,1.))
+
+
+func _project(t: float, weight: float, start: float, holes: bool, reduced: bool) -> void:
+    plate.set_shader_parameter("print_weight",weight*(.32 if reduced else 1.))
+    plate.set_shader_parameter("leader",0. if reduced else start)
+    plate.set_shader_parameter("reel_time",0. if reduced else t)
+    plate.set_shader_parameter("perforation",float(holes))
+
+
+func _process(delta: float) -> void:
+    if Engine.is_editor_hint():
+        _preview()
+        return
+    var prefs = _game.hud.preferences
+    var reduced: bool = prefs != null and prefs.values.motion != 0
+    var gentle: bool = prefs != null and prefs.values.soft_light != 0
+    var city := _zone>=0
+    var scene = _game.reconstruction if city else null
+    var inside: bool = scene != null and scene.active and is_instance_valid(scene.room)
+    var projection: bool = inside and scene.part == scene.Part.GLIMPSE
+    # 열 감지의 청색 바탕과 읽을 신호에 따뜻한 햇빛이 묻지 않게 한다.
+    visible = inside or not city or not _game.thermal
+    var room: Node = scene.room if inside else null
+    var echo: bool = city and not inside and _game.echo_left > 0.
+    var key := room.get_instance_id() if room else 0
+    if key != _room_id or echo != _tracking:
+        _tracking = echo
+        _room_id = key
+        _lamp = null
+        _age = 0.
+        _cue = 0.
+        _blurring = 0.
+    var ray := maxi(0,_zone)
+    var rain := 0.
+    var film := 0.
+    var strip := false
+    var paper := false
+    if projection:
+        ray = room.text.district
+        film = trace_density
+    elif inside:
+        ray = room_lights[scene.episode]
+        if room.memory: rain = room.memory.modulate.a
+        paper = scene.still.visible
+        strip = scene.replaying
+        film = archive_density if strip else maxf(rain*.72,.48 if paper else .0)
+    elif echo:
+        film = echo_density
+    _time += delta
+    _age += delta
+    var head: float = _game.replay_seconds-_game.echo_left if echo else _age
+    var rolling: float = head if echo else _time
+    _set_light(ray,inside,rain,reduced,gentle)
+    _project(head,film*minf(1.,(_grade-2.)*.38),1.-smoothstep(.0,wind_time,head),strip,reduced)
+    plate.set_shader_parameter("clock",0. if reduced else rolling)
+    _blurring = move_toward(_blurring,paper_depth if paper else 0.,delta*3.)
+    plate.set_shader_parameter("softness",0. if reduced else _blurring)
+    _cue = maxf(0.,_cue-delta)
+    var fresh := 1.-_cue/inspection_time
+    var pulse := smoothstep(.0,.22,fresh)*(1.-smoothstep(.37,1.,fresh))
+    var point := _transfer
+    if _cue>0.:
+        point = (get_viewport().canvas_transform*_origin)/$Plate.size
+    var transfer: bool = inside and not projection and room.exchange != null and room.exchange.visible
+    var depth := _close if transfer else pulse*.67
+    plate.set_shader_parameter("focus",point)
+    plate.set_shader_parameter("pull",0. if reduced else depth*_scale)
+    plate.set_shader_parameter("contact",_glint if transfer and not reduced and not gentle else 0.)
+    plate.set_shader_parameter("reflected",0. if reduced or gentle else pulse)
+
+
+func _preview() -> void:
+    var index: int = example if example<7 else [5,1,4][example-7]
+    var path: String = $Skylights.get_child(index).example
+    if example==7: path = "res://art/inquiry/rooms/doorstep.webp"
+    if _proof != path:
+        _proof = path
+        var tex: Texture2D = load(path)
+        if not tex: return
+        var img := tex.get_image()
+        if img.is_compressed():img.decompress()
+        img.generate_mipmaps()
+        plate.set_shader_parameter("proof",ImageTexture.create_from_image(img))
+        var ratio: float = tex.get_size().aspect()/$Plate.size.aspect()
+        plate.set_shader_parameter("proof_size",Vector2(minf(1.,1./ratio),minf(1.,ratio)))
+    _grade = preview_grade
+    _day = preview_clear
+    _set_light(index,example==7,float(example==7),false,false)
+    var density: float = [archive_density,echo_density][example-8] if example>=8 else 0.
+    if example==7: density = .72
+    density *= clampf((_grade-2.)*.38,0.,1.)
+    _project(preview_time,density,1.-smoothstep(.0,wind_time,preview_time),example==8,false)
+    plate.set_shader_parameter("clock",preview_time)

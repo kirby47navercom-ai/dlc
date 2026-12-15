@@ -570,6 +570,7 @@ func _continue_city() -> void:
     _set_mode(Mode.BUSY)
     $Epilogue.hide()
     $PixelLayer.hide()
+    $PixelLayer/Optics.set_process(false)
     growth.active = false
     growth.hide()
     remove_child(growth)

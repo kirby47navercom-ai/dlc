@@ -59,6 +59,7 @@ func refresh(preview := "") -> void:
     camera.position_smoothing_enabled = rank >= 3
     var material: ShaderMaterial = game.get_node("PixelLayer/Resolution").material
     material.set_shader_parameter("grade",grade)
+    game.get_node("PixelLayer/Optics").configure(game,zone,grade,state)
     if not active:
         hero.get_node("Art").position = Vector2.ZERO
         camera.position.x = 0.0

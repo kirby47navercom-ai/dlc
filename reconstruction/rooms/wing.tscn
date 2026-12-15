@@ -166,6 +166,9 @@ scale = Vector2(0.76,0.76)
 hframes = 5
 vframes = 4
 
+[node name="Lens" type="Marker2D" parent="Instruments/Meeting"]
+position = Vector2(-226, -165)
+
 [node name="Route" type="Node2D" parent="."]
 
 [node name="Point1" type="Marker2D" parent="Route"]

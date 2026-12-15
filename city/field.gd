@@ -238,7 +238,7 @@ func _visuals(switch_light: Node2D = null) -> void:
     _street_motion = state.people_restored()
     $Detective/Trail.emitting = _full or state.rank() >= 13
     $Owl/Gold.visible = _full or record.level == 7
-    $Effects/Rays.visible = state.has("GFX_04") and zone != 5
+    $Effects/Rays.visible = state.has("GFX_04") and zone != 5 and not thermal
     $Effects/Rays.modulate.a = 0.89 if record.has("6:won") else 0.47
     $Detective/Gazette.emitting = zone == 4 and state.has("GFX_06")
     $Detective/Air.emitting = state.has("GFX_02")
@@ -536,7 +536,9 @@ func _process(delta: float) -> void:
         if not film_paused:
             echo_left = maxf(0.0, echo_left - delta)
         $Echo.position = _echo_start.lerp(_echo_end, 1.0 - echo_left / replay_seconds)
-        $Echo.modulate.a = .94 if film_paused else 0.60 + 0.19 * sin(clock*12)
+        # 재생한 배달부를 노라의 앞에 남긴다. 정지한 한 장에서도 어느 쪽을 보는지 읽혀야 한다.
+        var still: bool = hud.preferences and hud.preferences.values.motion
+        $Echo.modulate.a = .96 if film_paused else (.80 if still else .76 + .075 * sin(echo_left*9.))
         if echo_left <= 0:
             $Echo.hide()
             _visuals()

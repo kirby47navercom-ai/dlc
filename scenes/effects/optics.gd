@@ -14,9 +14,12 @@ extends Node2D
 @export_range(0.,1.,.01) var archive_density := .89
 @export_range(0.,1.,.01) var trace_density := .79
 @export_range(0.,1.,.01) var echo_density := .92
+@export_range(0.,1.,.01) var echo_depth := .47
 @export_range(0.,1.,.01) var paper_depth := .57
 @onready var plate: ShaderMaterial = $Plate.material
 var _game
+var _rays: ShaderMaterial
+var _echo: Sprite2D
 var _zone := -1
 var _grade := 0
 var _day := false
@@ -61,6 +64,8 @@ func configure(game, district: int, grade: int, progress) -> void:
         _cue = 0.
     _game = game
     _zone = district
+    _rays = game.get_node("Effects/Rays").material if district>=0 else null
+    _echo = game.get_node("Echo") if district>=0 else null
     _grade = grade
     _day = progress != null and progress.research.proved("sun")
     _dusk = progress != null and progress.rank() >= 12 and progress.settings.get("dusk",false)
@@ -125,8 +130,8 @@ func _process(delta: float) -> void:
         return
     var prefs = _game.hud.preferences
     var reduced: bool = prefs != null and prefs.values.motion != 0
-    var gentle: bool = prefs != null and prefs.values.soft_light != 0
     var city := _zone>=0
+    var gentle: bool = (prefs != null and prefs.values.soft_light != 0) or (city and _game.survey.quiet)
     var scene = _game.reconstruction if city else null
     var inside: bool = scene != null and scene.active and is_instance_valid(scene.room)
     var projection: bool = inside and scene.part == scene.Part.GLIMPSE
@@ -151,12 +156,24 @@ func _process(delta: float) -> void:
     var film := 0.
     var strip := false
     var paper := false
+    var opening := false
     if projection:
         ray = room.text.district
         film = trace_density
     elif inside:
         ray = room_lights[scene.episode]
-        if room.memory: rain = room.memory.modulate.a
+        if room.memory:
+            rain = room.memory.modulate.a
+            opening = _grade>=6 and not reduced and rain>0. and rain<1.
+            room.memory.material.set_shader_parameter("opening",opening)
+            if opening:
+                var lens: Marker2D = room.get_node("Instruments/Meeting/Lens")
+                var source: Vector2 = lens.get_global_transform_with_canvas().origin/$Plate.size
+                room.memory.material.set_shader_parameter("projector",source)
+                plate.set_shader_parameter("projector",source)
+            # 빗물 속 반사상은 카메라가 아니라 무대의 발밑을 기준으로 한다.
+            var ground: Marker2D = room.get_node("Start")
+            plate.set_shader_parameter("ground",ground.get_global_transform_with_canvas().origin.y/$Plate.size.y)
         paper = scene.still.visible
         strip = scene.replaying
         film = archive_density if strip else maxf(rain*.72,.48 if paper else .0)
@@ -167,9 +184,15 @@ func _process(delta: float) -> void:
     _age += delta
     var head: float = _game.replay_seconds-_game.echo_left if echo else _age
     var rolling: float = head if echo else _time
+    var atmospheric := 0. if reduced else rolling
+    if _rays:
+        _rays.set_shader_parameter("shaft_time",atmospheric if _day else 0.)
+        _rays.set_shader_parameter("strength_scale",.24 if gentle or echo else .74)
     _set_light(ray,inside,rain,reduced,gentle)
+    plate.set_shader_parameter("opening",opening)
     _project(head,film*minf(1.,(_grade-2.)*.38),1.-smoothstep(.0,wind_time,head),strip,reduced)
-    plate.set_shader_parameter("clock",0. if reduced else rolling)
+    plate.set_shader_parameter("clock",atmospheric)
+    plate.set_shader_parameter("playback",film if echo and not reduced else 0.)
     _blurring = move_toward(_blurring,paper_depth if paper else 0.,delta*3.)
     plate.set_shader_parameter("softness",0. if reduced else _blurring)
     _cue = maxf(0.,_cue-delta)
@@ -180,10 +203,14 @@ func _process(delta: float) -> void:
         point = (get_viewport().canvas_transform*_origin)/$Plate.size
     var transfer: bool = inside and not projection and room.exchange != null and room.exchange.visible
     var depth := _close if transfer else pulse*.67
+    if echo:
+        var middle := _echo.get_rect().get_center()
+        point = _echo.get_global_transform_with_canvas()*middle/$Plate.size
+        depth = echo_depth * film * smoothstep(0.,.26,head)
     plate.set_shader_parameter("focus",point)
     plate.set_shader_parameter("pull",0. if reduced else depth*_scale)
     plate.set_shader_parameter("contact",_glint if transfer and not reduced and not gentle else 0.)
-    plate.set_shader_parameter("reflected",0. if reduced or gentle else pulse)
+    plate.set_shader_parameter("reflected",0. if reduced or gentle or echo else pulse)
 
 
 func _preview() -> void:
@@ -207,4 +234,6 @@ func _preview() -> void:
     if example==7: density = .72
     density *= clampf((_grade-2.)*.38,0.,1.)
     _project(preview_time,density,1.-smoothstep(.0,wind_time,preview_time),example==8,false)
+    plate.set_shader_parameter("playback",density if example==9 else 0.)
+    plate.set_shader_parameter("pull",echo_depth*density if example==9 else 0.)
     plate.set_shader_parameter("clock",preview_time)

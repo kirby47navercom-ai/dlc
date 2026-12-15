@@ -56,6 +56,7 @@ shader = ExtResource("screen_grid")
 shader_parameter/block_size = 1.0
 
 [sub_resource type="ShaderMaterial" id="Rays"]
+resource_local_to_scene = true
 shader = ExtResource("sun")
 
 [node name="Campaign" type="Node2D" ]
@@ -145,7 +146,7 @@ position = Vector2(810, 772)
 offset = Vector2(0, -204)
 scale = Vector2(0.4098765, 0.4098765)
 modulate = Color(0.62, 1, 1, 0.73)
-z_index = 2
+z_index = 6
 
 [node name="Air" type="CPUParticles2D" parent="Detective" ]
 position = Vector2(0, -375)

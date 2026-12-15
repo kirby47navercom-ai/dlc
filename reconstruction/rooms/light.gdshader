@@ -1,5 +1,6 @@
 shader_type canvas_item;
 render_mode unshaded;
+#include "res://scenes/effects/precipitation.gdshaderinc"
 uniform vec4 grade : source_color = vec4(1.0);
 uniform vec4 lift : source_color = vec4(1.0, 0.75, 0.33, 1.0);
 uniform float glimmer : hint_range(0.0, 0.35) = 0.11;
@@ -10,6 +11,8 @@ uniform float rainfall : hint_range(0.0, 1.0) = 0.0;
 uniform float raised : hint_range(0.0, 1.0) = 0.0;
 uniform float room_time = 0.0;
 uniform float defocus : hint_range(0.,1.) = 0.;
+uniform bool opening = false;
+uniform vec2 projector = vec2(1.,.7);
 varying vec4 shade_color;
 void vertex() {
     shade_color = COLOR;
@@ -57,4 +60,8 @@ void fragment() {
         tone += (veil*(1.-puddle)+.09*puddle*luster)*rainfall*vec3(.68,.86,1.);
     }
     COLOR = vec4(tone,base.a) * shade_color;
+    if (opening) {
+        float distance_to_edge = aperture_edge(SCREEN_UV,projector,shade_color.a);
+        COLOR.a = base.a*(1.-smoothstep(-.125,.125,distance_to_edge));
+    }
 }

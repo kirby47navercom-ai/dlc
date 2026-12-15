@@ -143,7 +143,8 @@ func _suspend() -> void:
     _former.clear()
     # 거리의 양쪽 경계는 무한 평면이다. 숨기는 동안 동시에 충돌을 멈춘다.
     game.street.process_mode=Node.PROCESS_MODE_DISABLED
-    for node in [game.street,game.get_node("Echo"),game.get_node("Effects/Rays"),game.get_node("Effects/Light"),game.get_node("Cable"),
+    for node in [game.street,game.get_node("Echo"),game.get_node("Cable"),
+            game.get_node("Effects/Rays"),game.get_node("Effects/Light"),hero.get_node("Trail"),hero.get_node("Air"),
             game.growth.get_node("Overlay"),game.growth.get_node("Rifts"),game.growth.get_node("Salvage"),
             game.growth.get_node("Postbox"),game.growth.get_node("Pulse"),
             game.growth.get_node("Visuals/Crowd"),game.growth.get_node("Visuals/Weather"),

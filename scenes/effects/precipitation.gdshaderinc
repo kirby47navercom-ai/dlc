@@ -1,4 +1,14 @@
 // Distant streaks, beads on the near glass and impacts on the ground move at different rates.
+// The projector iris opens on the painted street and the droplets with the same edge.
+float aperture_edge(vec2 uv,vec2 projector,float progress) {
+    vec2 lens = vec2(1.778,1.);
+    vec2 p = (uv-projector)*lens;
+    float radius = length(max(projector,1.-projector)*lens);
+    float r = length(p);
+    float blades = r>.004 ? .019*cos(8.*atan(p.y,p.x)) : 0.;
+    return r*(1.+blades)-mix(-.16,radius+.20,progress);
+}
+
 float rain_hash(vec2 cell) {
     vec3 p = fract(vec3(cell.xyx) * vec3(.1031,.1030,.0973));
     p += dot(p,p.yzx+31.32);
@@ -41,8 +51,11 @@ vec4 wet_glass(vec2 uv,float seconds,float tiles) {
 float wet_ground(vec2 uv,float seconds) {
     vec2 p = uv * vec2(14.,62.);
     float seed = rain_hash(floor(p));
+    vec2 jitter = vec2(seed,rain_hash(floor(p)+3.182))-.5;
     float t = fract(seconds*(.92+seed)+seed*16.);
-    float d = length(fract(p)-.5);
-    float ring = 1.-smoothstep(.008,.058,abs(d-t*.46));
-    return ring*(1.-t)*smoothstep(.23,.95,seed)*smoothstep(.77,.92,uv.y);
+    vec2 impact = fract(p)-.5-jitter*.31;
+    float d = length(impact);
+    float ring = 1.-smoothstep(.008,.048,abs(d-t*.35));
+    float splash = (1.-smoothstep(.01,.072,d))*(1.-smoothstep(.0,.13,t));
+    return (ring*(1.-t)+splash)*smoothstep(.17,.78,seed)*smoothstep(.79,.92,uv.y);
 }

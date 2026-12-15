@@ -13,6 +13,49 @@ func photo(id:String) -> void:
     shots += 1
 
 
+func doorstep() -> void:
+    # 혼자 열린 완성 필름과 달리 실제 조작 중에는 수로가 비 오던 거리로 바뀐다.
+    await station()
+    city.state.earn(180,1380)
+    for item in city.state.upgrades:
+        if item.id!="SYS_OWL":city.state.unlock_old([item.id])
+    city.apply_growth()
+    city.growth.refresh()
+    var journal=city.state.research.negatives
+    check(journal.choose(7,0) and journal.step(7,0) and journal.step(7,1),"both observations available")
+    var lens=city.get_node("PixelLayer/Optics")
+    var trail=city.hero.get_node("Trail")
+    var prior:bool=trail.visible
+    city.reconstruction.begin("wing",city._field)
+    await frames(44)
+    check(lens.plate.get_shader_parameter("wet")==0. and not trail.visible,"dry canal without street particles")
+    await photo("j_before")
+    key(KEY_A,true)
+    for i in 222:
+        if actor.position.x<1227:break
+        await physics_frame
+    key(KEY_A,false)
+    await frames(18)
+    await tap()
+    await frames(30)
+    var wet:float=lens.plate.get_shader_parameter("wet")
+    check(wet>.2 and wet<.8,"rain and backdrop crossfade together")
+    var emulsion:ShaderMaterial=city.reconstruction.room.memory.material
+    check(emulsion.get_shader_parameter("opening") and lens.plate.get_shader_parameter("opening")
+            and lens.plate.get_shader_parameter("projector")==emulsion.get_shader_parameter("projector"),
+            "the aperture starts at the projector and drives the same boundary on the street and the glass")
+    await photo("k_mix")
+    await frames(59)
+    check(lens.plate.get_shader_parameter("wet")>.99 and city.reconstruction.step==1,"rain after the first lever")
+    check(is_equal_approx(lens.plate.get_shader_parameter("ground"),815./900.),"puddles at boot level")
+    await photo("l_door")
+    await tap(KEY_ESCAPE)
+    await frames(8)
+    check(trail.visible==prior and lens.plate.get_shader_parameter("wet")==0.,"release all borrowed effects")
+    await unload()
+    Slot.clear(file+".city")
+
+
 func streets() -> void:
     var expected := ["Post","Station","Foundry","Garden","Press","Canal","Tower"]
     for zone in expected.size():
@@ -64,6 +107,10 @@ func echo() -> void:
     await photo("9_wind")
     await tap(KEY_R)
     var time:float=glass.get_shader_parameter("reel_time")
+    var echo_node: Sprite2D=city.get_node("Echo")
+    var focus:Vector2=echo_node.get_global_transform_with_canvas()*echo_node.get_rect().get_center()
+    check(echo_node.z_index>actor.z_index and focus.distance_to(glass.get_shader_parameter("focus")*Vector2(1600,900))<1.,
+            "an overlapping courier remains readable and in focus")
     await frames(19)
     check(city.film_paused and time==glass.get_shader_parameter("reel_time") and not optics.get_node("Reel").playing,
             "the emulsion and projector stop with R")
@@ -73,7 +120,8 @@ func echo() -> void:
     check(is_equal_approx(glass.get_shader_parameter("reel_time"),time),"return to the same speckle pattern")
     await photo("a_scrub")
     await tap(KEY_Q)
-    check(not optics.visible and city.thermal and city.echo_left==0.,"no glare on the thermal trace")
+    check(not optics.visible and not city.get_node("Effects/Rays").visible and city.thermal and city.echo_left==0.,
+            "no glare on the thermal trace")
     await photo("b_heat")
     cinema.replay("pause",city._field)
     await frames(6)
@@ -147,6 +195,7 @@ func play() -> void:
     options.use_window=false
     options.storage=file+".preferences"
     root.add_child(options)
+    await doorstep()
     await station()
     optics=city.get_node("PixelLayer/Optics")
     glass=optics.plate

@@ -122,7 +122,7 @@ func replay_exchange() -> void:
     var pair=cinema.room.exchange
     var pose:Vector2=city.hero.global_position
     var camera:Camera2D=city.hero.get_node("Follow")
-    var view:=camera.get_screen_center_position()
+    var mark:Marker2D=pair.get_node("../Framing/Punch")
     check(pair.visible and not cinema.still.visible and not cinema.still.get_node("Art").texture,"no centered handout")
     check(not city.hero.art.visible and not cinema.room.resident.visible,"no doubled characters")
     check(pose.distance_to(pair.get_node("Nora").global_position)<1,"Nora's feet anchored")
@@ -134,8 +134,12 @@ func replay_exchange() -> void:
     await to_line(4)
     await frames(106)
     check(pair.frame==59,"hold the contact pose for the reply")
+    check(is_equal_approx(camera.zoom.x,mark.zoom) and mark.get_global_transform_with_canvas().origin.distance_to(
+            Vector2(800,mark.screen_y))<1,"punch fills its recorded frame")
+    var view:=camera.get_screen_center_position()
+    await frames(8)
     check(camera.get_screen_center_position().distance_to(view)<1 and city.hero.global_position.distance_to(pose)<1,
-            "fixed camera during the handoff")
+            "steady lens after the handoff, feet never leave the mark")
 
 
 func screen(id:String) -> void:

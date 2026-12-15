@@ -32,6 +32,8 @@ func strike() -> void:
     spawn()
     await frames(22)
     var glass: ShaderMaterial = game.get_node("PixelLayer/Resolution").material
+    var optics = game.get_node("PixelLayer/Optics")
+    check(optics.is_visible_in_tree() and optics.plate.get_shader_parameter("light")>0.,"sun before seizure")
     check(is_equal_approx(glass.get_shader_parameter("glint"),0.6),"restraint in opening")
     await picture("smile")
     await frames(28)
@@ -49,6 +51,7 @@ func strike() -> void:
     await frames(11)
     check(seal.get_node("Bleed").visible and seal.scale.is_equal_approx(Vector2.ONE),"impact and hold")
     check(book.stage == Stage.CENSORED and seal.get_node("Mark").text == "검 열","impact and loss in sync")
+    check(not optics.visible and not optics.is_processing(),"no optics after the seal")
     await picture("impact")
     await frames(10)
     await picture("ink")

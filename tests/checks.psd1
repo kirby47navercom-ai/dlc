@@ -35,6 +35,7 @@
         'tests/enclosure'
         'tests/film_archive'
         'tests/exchange'
+        'tests/optics'
         'tests/asides'
         'tests/remember'
         'tests/freight'
@@ -86,7 +87,7 @@
     # Nine complete walks with two experiments, a route, a hearing and a roll each.
     renderFrameLimits = @{ 'tests/reconstruction_play' = '35000' }
     captures = @{
-        'front_*'=14; 'sight_*'=23;
+        'front_*'=14; 'sight_*'=23; 'optics_*'=19;
         'reopen_*'=8; 'margin_*'=7; 'assembly_*'=8; 'lab_*'=24; 'observe_*'=30; 'memory_*'=9; 'map_*'=5;
         'scale_*'=6; 'trace_*'=14; 'aside_*'=6; 'quiet_*'=2;
         'cross_*'=55; 'survey_*'=9; 'apparatus_*'=42; 'interior_*'=58; 'cast_cels'=1; 'develop_*'=17; 'rewatch_*'=25;
@@ -102,6 +103,7 @@
         'tests/reconstruction_play' = 'Investigations · 56 stops, 58 images'
         'tests/reconstruction_drawer' = 'Investigation kit · 42 compositions, 0 failures'
         'tests/film_archive' = 'Film archive · 9 films, 7 comparisons, 0 failures'
+        'tests/optics' = 'Optics · 7 districts, tape, rain, handoff, 19 captures, 0 failures'
         'tests/enclosure' = 'Enclosures · 18 reports and 3 recovered letters · 0 failures'
         'tests/revision' = 'Correction · 7 original notes, mouse pairing, save and archive · 0 failures'
         'tests/assembly' = 'Assembly · three locks, reversible core, persistent axis, guard and counter · 0 failures'

@@ -160,6 +160,8 @@ func play() -> void:
         quit(1)
         return
     await photo("01_door")
+    var rain: AudioStreamPlayer = shot.plate.get_node("Rain")
+    check(rain.stream.loop and rain.playing and rain.bus==&"Effects","looping street behind the doorway")
     var spot:Vector2 = actor.position
     for code in [KEY_Q,KEY_SPACE,KEY_X,KEY_F,KEY_N,KEY_C,KEY_H]:
         await tap(code)
@@ -172,7 +174,9 @@ func play() -> void:
     await photo("03_other")
     await tap(KEY_W)
     await tap(KEY_L)
+    await frames(10)
     await photo("04_stop")
+    check(not rain.playing,"no rain over the listening test")
     check(shot.book.pinned and shot._filtering,"Time pin and room sound isolated")
     await tap(KEY_E)
     check(shot.book.attempts==2,"Not the threshold")
@@ -190,6 +194,7 @@ func play() -> void:
     await photo("05_claws",24)
     await tap()
     check(shot.book.found and not shot._filtering,"First trace, ambience returns")
+    check(rain.playing,"street returns after the evidence")
     await photo("06_first",49)
     if not playback:
         await reload_film()
@@ -251,7 +256,9 @@ func play() -> void:
     for i in 4:
         await click(held,MOUSE_BUTTON_WHEEL_UP)
     var still:int=shot.plate._frame
+    var film_time:float=shot.plate.film.material.get_shader_parameter("reel_time")
     await frames(9)
+    check(shot.plate.film.material.get_shader_parameter("reel_time")==film_time,"hold the film surface with the plate")
     check(shot.plate.holding and shot.plate._frame==still and docket.get_node("Shadow").modulate.a<1.0,"Layer stop and window")
     await photo("15_blank")
     await click(Vector2(841,548))

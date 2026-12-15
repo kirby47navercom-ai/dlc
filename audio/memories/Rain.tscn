@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="AudioStream" path="res://audio/memories/downpour.ogg" id="tin"]
+[ext_resource type="Script" path="res://audio/memories/rain.gd" id="fade"]
+
+[node name="Rain" type="AudioStreamPlayer"]
+stream = ExtResource("tin")
+bus = &"Effects"
+volume_db = -14.5
+script = ExtResource("fade")

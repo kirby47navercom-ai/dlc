@@ -71,6 +71,7 @@ func configure(game, district: int, grade: int, progress) -> void:
         _process(0.)
     else:
         _cue = 0.
+        $Reel.stop()
 
 
 func inspect(point: Vector2) -> void:
@@ -135,6 +136,10 @@ func _process(delta: float) -> void:
     var echo: bool = city and not inside and _game.echo_left > 0.
     var key := room.get_instance_id() if room else 0
     if key != _room_id or echo != _tracking:
+        $Reel.stop()
+        if echo or projection or (inside and scene.replaying):
+            if _game.state.rank()>=5 or _game.state.has("ECO_TOWN"):
+                $Reel.play()
         _tracking = echo
         _room_id = key
         _lamp = null
@@ -156,7 +161,8 @@ func _process(delta: float) -> void:
         strip = scene.replaying
         film = archive_density if strip else maxf(rain*.72,.48 if paper else .0)
     elif echo:
-        film = echo_density
+        if _game.film_paused and $Reel.playing: $Reel.stop()
+        film = echo_density * smoothstep(0.,.14,_game.echo_left)
     _time += delta
     _age += delta
     var head: float = _game.replay_seconds-_game.echo_left if echo else _age

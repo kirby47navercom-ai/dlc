@@ -109,3 +109,5 @@ func tick(actor,delta:float,left:float) -> void:
         memory.material.set_shader_parameter("room_time",seconds)
         _memory_weight=move_toward(_memory_weight,float(showing),delta/maxf(.01,memory_time))
         memory.modulate.a=smoothstep(0.0,1.0,_memory_weight)
+        if actor.state.rank()>=5 or actor.state.has("ECO_TOWN"):
+            memory.get_node("Rain").listen(memory.modulate.a)

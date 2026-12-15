@@ -92,6 +92,8 @@ func refresh(reading, effect: bool) -> void:
     if reading.sheet == 0:
         _still = reading.side == 0 and not reading.found
         _aim = [0,8,20][reading.time]
+        # 시계·정지·발톱을 짚는 동안에는 단서음 위로 빗소리가 겹치지 않는다.
+        $Rain.listen(1. if reading.found else (.38 if _still else 0.))
     if reading.sheet == 1:
         film.material.set_shader_parameter("selvage", reading.has_aid(reading.Aid.SEAM))
         film.material.set_shader_parameter("overlay", reading.has_aid(reading.Aid.HALFWAY) and reading.raised==2)

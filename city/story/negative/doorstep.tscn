@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" path="res://art/story/doorstep0.webp" id="A"]
 [ext_resource type="Texture2D" path="res://art/story/doorstep1.webp" id="B"]
 [ext_resource type="Texture2D" path="res://art/story/doorstep2.webp" id="C"]
+[ext_resource type="PackedScene" path="res://audio/memories/Rain.tscn" id="rain_sound"]
 
 [sub_resource type="ShaderMaterial" id="scope"]
 shader = ExtResource("pass")
@@ -20,6 +21,10 @@ offset_bottom = 900
 mouse_filter = 2
 script = ExtResource("motion")
 reels = Array[Texture2D]([ExtResource("A"), ExtResource("B"), ExtResource("C")])
+
+[node name="Rain" parent="." instance=ExtResource("rain_sound")]
+volume_db = -16.0
+fade = 0.1
 
 [node name="Picture" type="Sprite2D" parent="."]
 material = SubResource("scope")

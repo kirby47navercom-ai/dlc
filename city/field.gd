@@ -304,7 +304,7 @@ func _visuals(switch_light: Node2D = null) -> void:
     _resolution(switch_light)
     _light = thermal_tint if thermal else Color.TRANSPARENT
     if echo_left > 0:
-        _light = Color(0.09,0.48,0.60,0.28)
+        _light = Color(0.09,0.48,0.60,0.10 if state.has("GFX_03") else 0.28)
     if not _shine or not _shine.is_running():
         $Effects/Light.color = _light
 

@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scenes/effects/optics.gd" id="controller"]
 [ext_resource type="Script" path="res://scenes/effects/skylight.gd" id="light"]
 [ext_resource type="Shader" path="res://scenes/effects/optics.gdshader" id="glass"]
+[ext_resource type="AudioStream" path="res://audio/memories/reel.ogg" id="wind"]
 
 [sub_resource type="ShaderMaterial" id="Lens"]
 resource_local_to_scene = true
@@ -15,6 +16,11 @@ shader_parameter/halide = 0.88
 [node name="Optics" type="Node2D"]
 script = ExtResource("controller")
 room_lights = PackedInt32Array(1, 2, 3, 3, 4, 4, 5, 5, 6)
+
+[node name="Reel" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("wind")
+volume_db = -17.0
+bus = &"Effects"
 
 [node name="Capture" type="BackBufferCopy" parent="."]
 copy_mode = 2

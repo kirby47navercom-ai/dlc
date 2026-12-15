@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" path="res://art/slices/ledge.tres" id="plank"]
 [ext_resource type="Texture2D" path="res://art/shine.tres" id="glow"]
 [ext_resource type="Texture2D" path="res://art/inquiry/rooms/doorstep.webp" id="door"]
+[ext_resource type="PackedScene" path="res://audio/memories/Rain.tscn" id="rain_sound"]
 [ext_resource type="Texture2D" path="res://art/inquiry/post.tres" id="item_post"]
 [ext_resource type="Texture2D" path="res://art/inquiry/reels/lens.webp" id="item_lens"]
 [ext_resource type="Texture2D" path="res://art/inquiry/reels/film.webp" id="item_film"]
@@ -63,6 +64,8 @@ material = SubResource("Rain")
 texture = ExtResource("door")
 centered = false
 scale = Vector2(1.198,1.198)
+
+[node name="Rain" parent="Memory" instance=ExtResource("rain_sound")]
 
 [node name="Floor" type="StaticBody2D" parent="."]
 

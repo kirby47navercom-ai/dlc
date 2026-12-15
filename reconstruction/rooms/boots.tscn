@@ -14,6 +14,7 @@
 [ext_resource type="SpriteFrames" path="res://city/streets/residents/post.tres" id="poses"]
 [ext_resource type="Material" path="res://art/field_ink.tres" id="ink"]
 [ext_resource type="Script" path="res://reconstruction/rooms/exchange.gd" id="exchange"]
+[ext_resource type="AudioStream" path="res://audio/memories/brass.wav" id="contact"]
 [ext_resource type="Script" path="res://reconstruction/rooms/framing.gd" id="framing"]
 [ext_resource type="Script" path="res://reconstruction/rooms/shot.gd" id="shot"]
 [ext_resource type="Resource" path="res://reconstruction/files/boots.tres" id="page"]
@@ -91,6 +92,11 @@ page = ExtResource("page")
 
 [node name="Nora" type="Marker2D" parent="WitnessPlace/Exchange"]
 position = Vector2(-135, 0)
+
+[node name="Brass" type="AudioStreamPlayer" parent="WitnessPlace/Exchange"]
+stream = ExtResource("contact")
+volume_db = -4.8
+bus = &"Effects"
 
 [node name="Framing" type="Node2D" parent="WitnessPlace"]
 script = ExtResource("framing")

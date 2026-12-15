@@ -159,6 +159,12 @@ func archive() -> void:
     check(not is_instance_valid(rain) and glass.get_shader_parameter("wet")==0. and
             glass.get_shader_parameter("print_weight")==0.,"discard the whole reel on cancel")
     cinema.replay("boots",city._field)
+    var pair = cinema.room.exchange
+    var brass: AudioStreamPlayer = pair.get_node("Brass")
+    var strikes := []
+    pair.contact.connect(func(): strikes.append(brass.playing))
+    check(brass.stream is AudioStreamWAV and brass.bus==&"Effects" and not brass.playing,
+            "ready for contact without playing early")
     await frames(58)
     await photo("e_two")
     for i in 3:
@@ -181,10 +187,11 @@ func archive() -> void:
     city.hud.finish_line()
     await tap()
     await frames(101)
+    check(strikes==[true],"one prepared cue on the contact frame")
     await photo("h_reply")
     await tap(KEY_ESCAPE)
     await frames(8)
-    check(not cinema.active and glass.get_shader_parameter("pull")==0. and
+    check(not cinema.active and not is_instance_valid(brass) and glass.get_shader_parameter("pull")==0. and
             glass.get_shader_parameter("contact")==0.,"release the optical marks")
     await photo("i_out")
 

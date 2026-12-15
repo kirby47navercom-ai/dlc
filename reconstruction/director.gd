@@ -484,7 +484,8 @@ func _closing() -> void:
         game.hero.art.hide()
         room.resident.hide()
         if game.state.rank()>=3:
-            room.exchange.contact.connect($Note.play_sample.bind("brass"))
+            # 손이 닿는 한 프레임에서 합성을 기다리지 않도록 준비된 음을 재생한다.
+            room.exchange.contact.connect(room.exchange.get_node("Brass").play)
         room.exchange.stage(game,loader.take(account.film))
         game._say(lines,_file,null,false,&"exchange")
     else:

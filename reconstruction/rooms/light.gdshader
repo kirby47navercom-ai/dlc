@@ -9,6 +9,7 @@ uniform float reflect_water : hint_range(0.0, 1.0) = 0.0;
 uniform float rainfall : hint_range(0.0, 1.0) = 0.0;
 uniform float raised : hint_range(0.0, 1.0) = 0.0;
 uniform float room_time = 0.0;
+uniform float defocus : hint_range(0.,1.) = 0.;
 varying vec4 shade_color;
 void vertex() {
     shade_color = COLOR;
@@ -28,6 +29,16 @@ void fragment() {
     float r = smoothstep(0.82, 1.0, q.y);
     q.x += 0.00094 * r * reflect_water * sin(q.y * 174.0 + room_time * 1.7 + q.x * 3.0);
     vec4 base = texture(TEXTURE,q);
+    // A short iris kernel on the painted background only. The two sets of hands stay sharp.
+    if (defocus > .0) {
+        vec2 s = TEXTURE_PIXEL_SIZE * defocus * 1.6;
+        vec2 u = vec2(s.x,0.);
+        vec2 v = vec2(.5*s.x,.866*s.y);
+        vec2 w = vec2(.5*s.x,-.866*s.y);
+        base = .25*base + .125*(texture(TEXTURE,q+u)+texture(TEXTURE,q-u)
+            + texture(TEXTURE,q+v)+texture(TEXTURE,q-v)
+            + texture(TEXTURE,q+w)+texture(TEXTURE,q-w));
+    }
     float u = q.x + q.y * 0.165 + 0.011 * sin(room_time * 0.55);
     float shaft = max(0.0,sin(u*34.0)*0.44 + cos(u*21.0)*0.37 + cos(u*69.0)*0.18);
     float beam = shaft * shaft * (1.0 - q.y * 0.71);

@@ -187,6 +187,9 @@ func _install() -> void:
 
 
 func _uninstall() -> void:
+    if part==Part.FILM:
+        $Note.stop()
+        game.get_node("PixelLayer/Optics").handoff(Vector2.ZERO,0.,0.)
     active=false
     replaying=false
     part=Part.WALK
@@ -479,6 +482,8 @@ func _closing() -> void:
         _former[game.hero.art]=game.hero.art.visible
         game.hero.art.hide()
         room.resident.hide()
+        if game.state.rank()>=3:
+            room.exchange.contact.connect($Note.play_sample.bind("brass"))
         room.exchange.stage(game,loader.take(account.film))
         game._say(lines,_file,null,false,&"exchange")
     else:
@@ -517,6 +522,7 @@ func tick(delta:float) -> void:
     if _delay>0:
         _delay=maxf(_delay-delta,0.0)
         if _delay==0:game.save_now()
+    if part==Part.FILM:_perform(delta)
     var cam:Camera2D=game.hero.get_node("Follow")
     var left:=clampf(cam.get_screen_center_position().x-800.0,0.0,room.stage_width-1600.0)
     room.tick(game,delta,left)
@@ -524,7 +530,6 @@ func tick(delta:float) -> void:
             game.state.owl_moving(),game.hud.talk,false)
     if episode==7: room.get_node("Reflections").illuminate(game.owl,game.hero,delta)
     if part==Part.WALK and not game.survey.active:_show_guide(delta)
-    elif part==Part.FILM:_perform(delta)
     elif part==Part.RESULT:
         _result_left-=delta
         if _result_left<=0.0:_observation()

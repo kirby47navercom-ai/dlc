@@ -12,6 +12,8 @@ func next_line() -> void:
 
 func cycle(stage:int) -> void:
     var cinema = city.reconstruction
+    var camera: Camera2D = city.hero.get_node("Follow")
+    var before := Vector4(camera.zoom.x,camera.zoom.y,camera.offset.x,camera.offset.y)
     var progress:Dictionary = city.state.research.snapshot()
     var hero_at:Vector2 = city.hero.position
     city.state.owned[LEVELS[stage]] = true
@@ -20,6 +22,9 @@ func cycle(stage:int) -> void:
     cinema.replay("boots", city._field)
     await frames(15)
     var pair = cinema.room.exchange
+    var clicks := []
+    pair.contact.connect(func(): clicks.append(pair.frame))
+    var shots = pair.get_node("../Framing")
     check(pair.texture.resource_path == RECORD.film and pair.visible, "only the selected field sheet")
     check(not cinema.still.visible and not cinema.still.is_processing(), "no paper in the field")
     check(pair.beat == 0 and pair.frame < 20, "no early handoff")
@@ -31,8 +36,12 @@ func cycle(stage:int) -> void:
         var seen := {}
         var previous := -1
         var reversed := false
+        var prior_zoom := camera.zoom.x
+        var biggest_shift := 0.
         for i in 120:
             if pair.frame < previous: reversed = true
+            biggest_shift = maxf(biggest_shift,absf(camera.zoom.x-prior_zoom))
+            prior_zoom = camera.zoom.x
             previous = pair.frame
             seen[pair.frame] = true
             await physics_frame
@@ -40,17 +49,32 @@ func cycle(stage:int) -> void:
         check(seen.size() == EXPOSURES[stage], "drawings at level %d, beat %d: %d"%[stage,step,seen.size()])
         check(city.hero.global_position.distance_to(pair.get_node("Nora").global_position)<1.0,
                 "actor holds the same floor mark")
+        check(biggest_shift<.09,"no snap between adjacent shots")
+        var aim = shots.shots[step]
+        check(is_equal_approx(camera.zoom.x,lerpf(1.,aim.zoom,shots.restored[stage])),"restored camera travel")
+        var picture := Rect2(camera.get_screen_center_position()-Vector2(800,450)/camera.zoom,
+                Vector2(1600,900)/camera.zoom)
+        check(Rect2(-1,-1,cinema.room.stage_width+2,902).encloses(picture),"no world edge in frame")
         if step == 2:
             var foot:Vector2 = pair.get_global_transform_with_canvas().origin
             check(city.hud.talk.get_global_rect().end.y < foot.y-210, "hand and hat clearance")
             check(not city.hero.art.visible and not cinema.room.resident.visible, "no duplicate idle")
+            check(clicks.is_empty() if stage==0 else (clicks.size()==1 and clicks[0]>=50 and clicks[0]<=52),
+                    "brass contact once, at the first overlapping drawing")
+            await snap("exchange_"+str(stage))
             if stage == 4:
+                var brass := (aim as Marker2D).get_global_transform_with_canvas().origin
+                check(brass.distance_to(Vector2(800,aim.screen_y))<2.,"hand in focus")
+                check(city.owl.get_global_transform_with_canvas().origin.y>400,"Otto under the raised dialogue")
                 for setting in [1,0]:
                     city.hud.preferences.change("motion",setting,false)
+                    await frames(3)
                     check(city.hud.talk.position.y == city.hud.motion.exchange_y, "motion setting leaves the handoff visible")
-            await snap("exchange_"+str(stage))
+                    if setting:check(camera.zoom.is_equal_approx(Vector2.ONE),"stop the camera immediately")
     await next_line()
     check(not cinema.active and city.hero.art.visible and city.hero.can_move, "gameplay resumes")
+    check(before.is_equal_approx(Vector4(camera.zoom.x,camera.zoom.y,camera.offset.x,camera.offset.y)),
+            "return to the previous lens")
     check(city.hero.position.distance_to(hero_at)<2.0 and progress == city.state.research.snapshot(),
             "archive stays read-only")
 
@@ -69,11 +93,14 @@ func play() -> void:
     for stage in LEVELS.size():
         await cycle(stage)
     var cinema = city.reconstruction
+    var camera: Camera2D = city.hero.get_node("Follow")
     for line in 5:
         cinema.replay("boots",city._field)
         for i in line: await next_line()
         await tap(KEY_ESCAPE)
         check(not cinema.active and not cinema.room and city.hero.art.visible, "cancel line "+str(line+1))
+        check(camera.zoom.is_equal_approx(Vector2.ONE) and camera.offset.is_zero_approx(),
+                "cancel restores camera "+str(line+1))
     city._say(RECORD.finish)
     await frames(16)
     check(city.hud.talk.position.y >= 690.0, "next dialogue uses its original baseline")

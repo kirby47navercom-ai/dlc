@@ -1,13 +1,18 @@
 @tool
 extends Sprite2D
 ## 한 장의 필드 시트에 두 사람과 펀치를 함께 그린다. 오른발 기준은 WitnessPlace다.
+signal contact
 enum Beat { LISTEN, DRAW, OFFER, RECEIVE }
 @export var page: Resource
 @export_range(6,24,1,"suffix:fps") var rate := 12
 @export_range(6,16,1,"suffix:fps") var idle_rate := 8
+## OFFER 20장 중 노라의 손이 펀치에 닿는 칸. 저화질일 때는 그 칸을 통과한 첫 프레임.
+@export_range(0,19,1) var touch_cell := 10
+@export_range(.12,.8,.01,"suffix:s") var glint_time := .38
 var beat := -1
 var _elapsed := 0.0
 var _stride := 1
+var _touch := -1.
 
 
 func _validate_property(property: Dictionary) -> void:
@@ -37,7 +42,9 @@ func stage(game, sheet: Texture2D) -> void:
     game.owl.position = hero.position + Vector2(-game.owl_distance.x, game.owl_distance.y)
     game.owl.reset_flight()
     texture = sheet
-    _stride = [0, 6, 4, 2, 1][clampi(game.state.motion_stage(), 0, 4)]
+    var stage_index := clampi(game.state.motion_stage(), 0, 4)
+    _stride = [0, 6, 4, 2, 1][stage_index]
+    $"../Framing".prepare(game,stage_index)
     frame = 0
     show()
 
@@ -49,6 +56,7 @@ func follow_line(relative: int, delta: float) -> bool:
     if changed:
         beat = next
         _elapsed = 0.0
+        _touch = -1.
     else:
         _elapsed += delta
     var count := hframes * vframes / Beat.size()
@@ -64,4 +72,12 @@ func follow_line(relative: int, delta: float) -> bool:
     else:
         cell = count - 1
     frame = beat * count + cell
+    var gleam := 0.
+    if beat == Beat.OFFER and _stride > 0 and cell >= touch_cell:
+        if _touch < 0.:
+            _touch = _elapsed
+            contact.emit()
+        var t := (_elapsed-_touch)/glint_time
+        gleam = smoothstep(.0,.16,t) * (1.-smoothstep(.16,1.,t))
+    $"../Framing".follow(beat,changed,delta,gleam)
     return changed and beat == Beat.DRAW

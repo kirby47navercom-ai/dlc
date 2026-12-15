@@ -14,6 +14,8 @@
 [ext_resource type="SpriteFrames" path="res://city/streets/residents/post.tres" id="poses"]
 [ext_resource type="Material" path="res://art/field_ink.tres" id="ink"]
 [ext_resource type="Script" path="res://reconstruction/rooms/exchange.gd" id="exchange"]
+[ext_resource type="Script" path="res://reconstruction/rooms/framing.gd" id="framing"]
+[ext_resource type="Script" path="res://reconstruction/rooms/shot.gd" id="shot"]
 [ext_resource type="Resource" path="res://reconstruction/files/boots.tres" id="page"]
 [ext_resource type="Texture2D" path="res://art/inquiry/boots.tres" id="item_boots"]
 [ext_resource type="Texture2D" path="res://art/inquiry/reels/horn.webp" id="item_horn"]
@@ -89,6 +91,42 @@ page = ExtResource("page")
 
 [node name="Nora" type="Marker2D" parent="WitnessPlace/Exchange"]
 position = Vector2(-135, 0)
+
+[node name="Framing" type="Node2D" parent="WitnessPlace"]
+script = ExtResource("framing")
+
+[node name="Listen" type="Marker2D" parent="WitnessPlace/Framing"]
+position = Vector2(-65, -92)
+script = ExtResource("shot")
+zoom = 1.28
+screen_y = 678
+duration = 0.88
+depth = 0.21
+
+[node name="Coat" type="Marker2D" parent="WitnessPlace/Framing"]
+position = Vector2(-8, -76)
+script = ExtResource("shot")
+zoom = 1.64
+screen_y = 663
+duration = 0.74
+depth = 0.62
+
+[node name="Punch" type="Marker2D" parent="WitnessPlace/Framing"]
+position = Vector2(-53, -75)
+script = ExtResource("shot")
+zoom = 2.08
+screen_y = 702
+duration = 0.83
+depth = 0.94
+
+[node name="Reply" type="Marker2D" parent="WitnessPlace/Framing"]
+position = Vector2(-92, -104)
+script = ExtResource("shot")
+zoom = 1.42
+screen_y = 661
+duration = 0.95
+linger = 0.19
+depth = 0.32
 
 [node name="Contact" type="Sprite2D" parent="Visitor"]
 position = Vector2(0, 0)

@@ -73,7 +73,7 @@
   "15": {
     "class_type": "RandomNoise",
     "inputs": {
-      "noise_seed": 260307
+      "noise_seed": 150435
     }
   },
   "16": {
@@ -112,7 +112,7 @@
         "91",
         0
       ],
-      "filename_prefix": "actor1/take",
+      "filename_prefix": "replace/take",
       "format": "mp4",
       "codec": "auto"
     }
@@ -124,7 +124,7 @@
         "10",
         0
       ],
-      "filename_prefix": "actor1/f"
+      "filename_prefix": "replace/f"
     }
   },
   "104": {
@@ -138,7 +138,7 @@
         "11",
         0
       ],
-      "prompt": "A single static camera shot in the style of a clean matte TV anime cels with very fine ink lines and flat stepped shadows. Preserve exactly the composition, size and edges of the provided picture and its precise color and linework. The gentle older smith keeps the cream card steady in her left hand on screen right. With a single quiet and clearly visible brushing gesture, her brown glove on screen left sweeps rightward across the black flecks on the corner of the top card, then returns. Her gaze softens towards the child's doodle. A blink, a wistful smile. The silver braid shifts slightly with the small movement. The little bird sketch and every piece of clothing stays identical. Subtle and expressive restrained acting, then settle gently into the identical starting pose. Stable anatomy, exactly the same objects and number of fingers, no body deformation. Locked off camera, no zoom, no lateral movement, no camera shake, no lighting changes. Entirely flat pure white background throughout, no VFX, no text, no speech, no new props or people.",
+      "prompt": "One entirely stationary macro shot of the inanimate evidence from the input. Precisely retain this illustration, its delicate warm pen strokes and watercolor on flat pure white. Tiny beads of cooling water glisten and slide a small distance on the lower lip of the metal block. One faint delicate wisp of warm condensation lifts out from the narrow right-hand impression, then disappears naturally. The file, both impressions, bolts and pile of metal filings remain exactly where they are. No action on the plate, no physical deformation, no smoke plume or sparks. Motion is small and localized. Fixed outlines and engraved details of solid objects, no squashing, no wobble. Never add anything. No characters or living beings. Empty of humans, fingers, limbs and shadows of people. No letters, symbols, numerals, text, decorations or cinematic effects. No pan, no zoom, no cuts, no camera change, no global lighting change. Ease back to the identical input still life at the end.",
       "width": 896,
       "height": 512,
       "length": 73,
@@ -155,7 +155,7 @@
   "114": {
     "class_type": "LoadImage",
     "inputs": {
-      "image": "actor1.png"
+      "image": "replace.png"
     }
   },
   "121": {

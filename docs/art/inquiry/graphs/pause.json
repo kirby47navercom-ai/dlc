@@ -73,7 +73,7 @@
   "15": {
     "class_type": "RandomNoise",
     "inputs": {
-      "noise_seed": 260381
+      "noise_seed": 150433
     }
   },
   "16": {
@@ -112,7 +112,7 @@
         "91",
         0
       ],
-      "filename_prefix": "actor3/take",
+      "filename_prefix": "pause/take",
       "format": "mp4",
       "codec": "auto"
     }
@@ -124,7 +124,7 @@
         "10",
         0
       ],
-      "filename_prefix": "actor3/f"
+      "filename_prefix": "pause/f"
     }
   },
   "104": {
@@ -138,7 +138,7 @@
         "11",
         0
       ],
-      "prompt": "A single static camera shot in the style of a clean matte TV anime cels with very fine ink lines and flat stepped shadows. Preserve exactly the composition, size and edges of the provided picture and its precise color and linework. The clockwork owl stares at us, slowly closing only one of his turquoise eyes, then abruptly blinks that one lens twice as if the internal mechanism has suddenly started turning. The adult detective is startled and her surprised red eyes dart down to his clockwork lens, her eyebrows rise and her lips part. She listens. Hair tips sway. Then both settle back into the starting expression. Subtle and expressive restrained acting, then settle gently into the identical starting pose. Stable anatomy, exactly the same objects and number of fingers, no body deformation. Locked off camera, no zoom, no lateral movement, no camera shake, no lighting changes. Entirely flat pure white background throughout, no VFX, no text, no speech, no new props or people.",
+      "prompt": "One entirely stationary macro shot of the inanimate evidence from the input. Precisely retain this illustration, its delicate warm pen strokes and watercolor on flat pure white. The broken antique station pocket watch is motionless. Very subtle glint runs along one small link in the gold chain. A light breeze lifts only the free lower right tip of the small blue-green ticket a few millimeters, then lets it gently settle. Absolutely still dial, glass cracks, gold lid, crown and hour marks, and blank cream dial center and blank ticket. Keep the center empty. No pointers or needles appear. No additional shapes. Motion is small and localized. Fixed outlines and engraved details of solid objects, no squashing, no wobble. Never add anything. No characters or living beings. Empty of humans, fingers, limbs and shadows of people. No letters, symbols, numerals, text, decorations or cinematic effects. No pan, no zoom, no cuts, no camera change, no global lighting change. Ease back to the identical input still life at the end.",
       "width": 896,
       "height": 512,
       "length": 73,
@@ -155,7 +155,7 @@
   "114": {
     "class_type": "LoadImage",
     "inputs": {
-      "image": "actor3.png"
+      "image": "pause.png"
     }
   },
   "121": {

@@ -73,7 +73,7 @@
   "15": {
     "class_type": "RandomNoise",
     "inputs": {
-      "noise_seed": 260344
+      "noise_seed": 151226
     }
   },
   "16": {
@@ -112,7 +112,7 @@
         "91",
         0
       ],
-      "filename_prefix": "actor2/take",
+      "filename_prefix": "paper/take",
       "format": "mp4",
       "codec": "auto"
     }
@@ -124,7 +124,7 @@
         "10",
         0
       ],
-      "filename_prefix": "actor2/f"
+      "filename_prefix": "paper/f"
     }
   },
   "104": {
@@ -138,7 +138,7 @@
         "11",
         0
       ],
-      "prompt": "A single static camera shot in the style of a clean matte TV anime cels with very fine ink lines and flat stepped shadows. Preserve exactly the composition, size and edges of the provided picture and its precise color and linework. The gardener raises her right hand a little closer, turns it slightly toward the light, and studies the tiny ink smudge on the back of her hand. Her eyes blink slowly, lips tighten softly and then give way to a fragile little smile of recognition. The loose hair and one pink rose sway very slightly when she nods. Keep the blue ink exactly on the back of the same hand. Subtle and expressive restrained acting, then settle gently into the identical starting pose. Stable anatomy, exactly the same objects and number of fingers, no body deformation. Locked off camera, no zoom, no lateral movement, no camera shake, no lighting changes. Entirely flat pure white background throughout, no VFX, no text, no speech, no new props or people.",
+      "prompt": "A perfectly locked still life of physical evidence, fixed delicate dark pen lines, printed warm watercolor on a pure white background. This is a 3-second, very subtle looping animation ONLY of the loose end of the red twine lying flush across the bottom-left edge of the image. Start resting. One little gust ripples the short fringe and scarlet fibres near the bottom of the stack, and the fringe settles back. All newsprint remains absolutely flat and still, neatly bound and perfectly legible. The engraved tower on the broadsheet, its rectangular edges, and the press plate DO NOT move at all, like a freeze frame. Never show a page turning or lifting. All objects remain fully within frame. No characters, no people, no hands, no arms or fingers, no words or numbers, no background, no zoom, no camera motion, no external effect, no additional object, no flicker. The end exactly matches the first frame.",
       "width": 896,
       "height": 512,
       "length": 73,
@@ -155,7 +155,7 @@
   "114": {
     "class_type": "LoadImage",
     "inputs": {
-      "image": "actor2.png"
+      "image": "paper.png"
     }
   },
   "121": {

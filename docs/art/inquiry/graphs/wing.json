@@ -73,7 +73,7 @@
   "15": {
     "class_type": "RandomNoise",
     "inputs": {
-      "noise_seed": 260529
+      "noise_seed": 15120170
     }
   },
   "16": {
@@ -112,7 +112,7 @@
         "91",
         0
       ],
-      "filename_prefix": "actor7/take",
+      "filename_prefix": "wing/take",
       "format": "mp4",
       "codec": "auto"
     }
@@ -124,7 +124,7 @@
         "10",
         0
       ],
-      "filename_prefix": "actor7/f"
+      "filename_prefix": "wing/f"
     }
   },
   "104": {
@@ -138,7 +138,7 @@
         "11",
         0
       ],
-      "prompt": "A single static camera shot in the style of a clean matte TV anime cels with very fine ink lines and flat stepped shadows. Preserve exactly the composition, size and edges of the provided picture and its precise color and linework. The tiny clockwork bird on her shoulder hops up slightly with a quick soft flutter, tucks its fluffy wings back in and nestles its cheek into her cheek. The adult woman turns her head tenderly toward it, closes her eyes, smiles with relief, leaning into its soft feathers. Then they open their eyes and settle back to the original pose. The tiny bird stays on her shoulder, its teal eyes, beak, goggles and wings remain intact. Subtle and expressive restrained acting, then settle gently into the identical starting pose. Stable anatomy, exactly the same objects and number of fingers, no body deformation. Locked off camera, no zoom, no lateral movement, no camera shake, no lighting changes. Entirely flat pure white background throughout, no VFX, no text, no speech, no new props or people.",
+      "prompt": "A perfectly locked off delicate watercolor illustration displayed as collected evidence on an entirely pure white ground. One fully detached and empty ochre rain cape folded flat, already lightly speckled with tiny clear rain beads, beside a blank postal card. Only a very slight, natural and quiet motion for a three-second loop: light moves softly across the small embedded existing droplets, the wet cloth with three tiny diagonal nicks in it catches the gentle reflection. Keep all these tiny beads fixed to the cloth. Extremely restrained and quiet. Absolutely no stretching or dripping. No motion of any outline or paper. The card, all its rules, cape, torn threads and fastenings stay in their exact places. No new features or objects, glints, sparkles, lighting flares, camera movement, zoom, effects, text, symbols, animals, humans, hands or any living figures. No person wearing the garment. The end agrees perfectly with the original frame.",
       "width": 896,
       "height": 512,
       "length": 73,
@@ -155,7 +155,7 @@
   "114": {
     "class_type": "LoadImage",
     "inputs": {
-      "image": "actor7.png"
+      "image": "wing.png"
     }
   },
   "121": {

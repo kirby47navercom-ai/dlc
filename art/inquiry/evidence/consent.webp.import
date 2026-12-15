@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://p0dx4gjc8d7f"
-path="res://.godot/imported/wing.webp-4762d0cd543cffa99eebf6a9de2cc292.ctex"
+uid="uid://c7dm5ue1ji8j0"
+path="res://.godot/imported/consent.webp-864ceac5f046ecdea0410bcc299e896a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/inquiry/portraits/wing.webp"
-dest_files=["res://.godot/imported/wing.webp-4762d0cd543cffa99eebf6a9de2cc292.ctex"]
+source_file="res://art/inquiry/evidence/consent.webp"
+dest_files=["res://.godot/imported/consent.webp-864ceac5f046ecdea0410bcc299e896a.ctex"]
 
 [params]
 

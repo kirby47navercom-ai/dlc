@@ -73,7 +73,7 @@
   "15": {
     "class_type": "RandomNoise",
     "inputs": {
-      "noise_seed": 267721
+      "noise_seed": 150440
     }
   },
   "16": {
@@ -112,7 +112,7 @@
         "91",
         0
       ],
-      "filename_prefix": "actor4/take",
+      "filename_prefix": "punch/take",
       "format": "mp4",
       "codec": "auto"
     }
@@ -124,7 +124,7 @@
         "10",
         0
       ],
-      "filename_prefix": "actor4/f"
+      "filename_prefix": "punch/f"
     }
   },
   "104": {
@@ -138,7 +138,7 @@
         "11",
         0
       ],
-      "prompt": "A single static camera shot in the style of a clean matte TV anime cels with very fine ink lines and flat stepped shadows. Preserve exactly the composition, size and edges of the provided picture and its precise color and linework. The young woman hesitates. Her pencil moves towards the notebook as if crossing out a line, pauses, but does not touch the paper and draws back; the writing remains untouched. Her confident gaze softens to contrition and she lifts her pencil slightly, blinks and lets out a slow breath. The pages barely lift in the breeze. Preserve the pages and handwritten squiggles. Preserve her precise costume. Subtle and expressive restrained acting, then settle gently into the identical starting pose. Stable anatomy, exactly the same objects and number of fingers, no body deformation. Locked off camera, no zoom, no lateral movement, no camera shake, no lighting changes. Entirely flat pure white background throughout, no VFX, no text, no speech, no new props or people.",
+      "prompt": "One entirely stationary macro shot of the inanimate evidence from the input. Precisely retain this illustration, its delicate warm pen strokes and watercolor on flat pure white. Three pieces of evidence on white. A tiny waft of air raises the very lower LEFT paper corner slightly, then lets it settle. A subdued highlight rolls across the brass buckle of the upper leather strap. The three physical specimens stay still and flat in place. The crisp RIGHT edges of all three remain fixed and blank. Nothing prints or covers them, no holes, no marks or images change, nothing touches the page. Motion is small and localized. Fixed outlines and engraved details of solid objects, no squashing, no wobble. Never add anything. No characters or living beings. Empty of humans, fingers, limbs and shadows of people. No letters, symbols, numerals, text, decorations or cinematic effects. No pan, no zoom, no cuts, no camera change, no global lighting change. Ease back to the identical input still life at the end.",
       "width": 896,
       "height": 512,
       "length": 73,
@@ -155,7 +155,7 @@
   "114": {
     "class_type": "LoadImage",
     "inputs": {
-      "image": "actor4.png"
+      "image": "punch.png"
     }
   },
   "121": {

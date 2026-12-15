@@ -1,0 +1,235 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://reconstruction/view/imprints.gd" id="script"]
+[ext_resource type="Shader" path="res://reconstruction/view/perforation.gdshader" id="holes"]
+[ext_resource type="Font" path="res://interface/press/title.tres" id="title"]
+[ext_resource type="Font" path="res://interface/press/number.tres" id="number"]
+[ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
+
+[sub_resource type="ShaderMaterial" id="Brass"]
+shader = ExtResource("holes")
+shader_parameter/rim = Color(0.16, 0.06, 0.025, 1)
+shader_parameter/lip = Color(0.98, 0.63, 0.23, 1)
+
+[sub_resource type="ShaderMaterial" id="Cut"]
+shader = ExtResource("holes")
+
+[sub_resource type="ShaderMaterial" id="Soaked"]
+shader = ExtResource("holes")
+shader_parameter/rim = Color(0.08, 0.048, 0.058, 1)
+shader_parameter/lip = Color(0.25, 0.16, 0.13, 1)
+
+[sub_resource type="ShaderMaterial" id="Nick"]
+shader = ExtResource("holes")
+shader_parameter/half_notch = true
+
+[sub_resource type="Animation" id="Ticket"]
+resource_name = "pause"
+length = 3.0
+step = 0.08333333
+tracks/0/type = "value"
+tracks/0/path = NodePath("pause/Ticket:position")
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.166667, 0.25, 0.416667, 0.583333, 0.75, 0.833333, 1, 1.166667, 1.333333, 3),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(665, 305), Vector2(665, 305), Vector2(665, 303), Vector2(663, 294), Vector2(661, 285), Vector2(660, 281), Vector2(660, 282), Vector2(662, 290), Vector2(664, 301), Vector2(665, 305), Vector2(665, 305)]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath("pause/Ticket:rotation")
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.166667, 0.25, 0.416667, 0.583333, 0.75, 0.833333, 1, 1.166667, 1.333333, 3),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [-0.158, -0.158, -0.176, -0.231, -0.28, -0.313, -0.305, -0.264, -0.197, -0.158, -0.158]
+}
+
+[sub_resource type="AnimationLibrary" id="Printed"]
+_data = { &"pause": SubResource("Ticket") }
+
+[node name="Imprints" type="Node2D"]
+script = ExtResource("script")
+
+[node name="Tracks" type="AnimationPlayer" parent="."]
+libraries = { &"": SubResource("Printed") }
+
+[node name="pause" type="Node2D" parent="."]
+
+[node name="Dial" type="Node2D" parent="pause"]
+position = Vector2(375, 276)
+
+[node name="Hour" type="Polygon2D" parent="pause/Dial"]
+rotation = -0.87266463
+color = Color(0.158, 0.089, 0.047, 1)
+antialiased = true
+polygon = PackedVector2Array(-3, 24, -5, 17, -3, 10, -3, -28, -5, -36, -10, -46, -7, -57, 0, -78, 7, -57, 10, -46, 5, -36, 3, -28, 3, 10, 5, 17, 3, 24, 0, 27)
+
+[node name="Flute" type="Polygon2D" parent="pause/Dial/Hour"]
+color = Color(0.882, 0.61, 0.21, 1)
+antialiased = true
+polygon = PackedVector2Array(-1, -11, -1, -34, -6, -47, 0, -66, 3, -48, 0, -36, 0, -12)
+
+[node name="Minute" type="Polygon2D" parent="pause/Dial"]
+rotation = 2.0943952
+color = Color(0.13, 0.071, 0.051, 1)
+antialiased = true
+polygon = PackedVector2Array(0, 34, -5, 24, -2, 16, -2, -60, -6, -73, -5, -83, 0, -109, 5, -83, 6, -73, 2, -60, 2, 16, 5, 24)
+
+[node name="Flute" type="Polygon2D" parent="pause/Dial/Minute"]
+color = Color(0.955, 0.733, 0.363, 1)
+antialiased = true
+polygon = PackedVector2Array(-1, -12, -1, -63, -3, -74, 0, -96, 1, -72, 0, -61, 0, -12)
+
+[node name="Pin" type="Polygon2D" parent="pause/Dial"]
+color = Color(0.18, 0.092, 0.052, 1)
+antialiased = true
+polygon = PackedVector2Array(-10, 0, -9, -5, -5, -9, 0, -10, 5, -9, 9, -5, 10, 0, 9, 5, 5, 9, 0, 10, -5, 9, -9, 5)
+
+[node name="Brass" type="Polygon2D" parent="pause/Dial/Pin"]
+color = Color(0.836, 0.498, 0.138, 1)
+antialiased = true
+polygon = PackedVector2Array(-7, 0, -6, -4, -4, -6, 0, -7, 4, -6, 6, -4, 7, 0, 6, 4, 4, 6, 0, 7, -4, 6, -6, 4)
+
+[node name="Glint" type="Polygon2D" parent="pause/Dial/Pin"]
+color = Color(1, 0.888, 0.596, 1)
+antialiased = true
+polygon = PackedVector2Array(-5, -1, -4, -4, 0, -6, 2, -6, 0, -4, -3, 0)
+
+[node name="Ticket" type="Node2D" parent="pause"]
+position = Vector2(665, 305)
+rotation = -0.158
+
+[node name="Rule" type="Line2D" parent="pause/Ticket"]
+points = PackedVector2Array(-71, -24, -40, -24)
+width = 2.3
+default_color = Color(0.08, 0.27, 0.236, 0.79)
+
+[node name="Tail" type="Line2D" parent="pause/Ticket"]
+points = PackedVector2Array(40, -24, 71, -24)
+width = 2.3
+default_color = Color(0.08, 0.27, 0.236, 0.79)
+
+[node name="Departure" type="Label" parent="pause/Ticket"]
+offset_left = -65.0
+offset_top = -45.0
+offset_right = 65.0
+offset_bottom = -5.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.072, 0.196, 0.165, 0.96)
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 25
+text = "출발"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Time" type="Label" parent="pause/Ticket"]
+offset_left = -83.0
+offset_top = -14.0
+offset_right = 83.0
+offset_bottom = 43.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.072, 0.196, 0.165, 0.96)
+theme_override_fonts/font = ExtResource("number")
+theme_override_font_sizes/font_size = 45
+text = "10:30"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="flower" type="Node2D" parent="."]
+visible = false
+
+[node name="Foundry" type="ColorRect" parent="flower"]
+material = SubResource("Nick")
+offset_left = 430.0
+offset_top = 254.0
+offset_right = 558.0
+offset_bottom = 322.0
+mouse_filter = 2
+
+[node name="Greenhouse" type="ColorRect" parent="flower"]
+material = SubResource("Nick")
+offset_left = 430.0
+offset_top = 357.0
+offset_right = 558.0
+offset_bottom = 425.0
+mouse_filter = 2
+
+[node name="punch" type="Node2D" parent="."]
+visible = false
+
+[node name="Strap" type="ColorRect" parent="punch"]
+material = SubResource("Brass")
+offset_left = 622.0
+offset_top = 78.0
+offset_right = 750.0
+offset_bottom = 146.0
+mouse_filter = 2
+
+[node name="Letter" type="ColorRect" parent="punch"]
+material = SubResource("Cut")
+offset_left = 622.0
+offset_top = 198.0
+offset_right = 750.0
+offset_bottom = 266.0
+mouse_filter = 2
+
+[node name="Draft" type="ColorRect" parent="punch"]
+material = SubResource("Soaked")
+offset_left = 622.0
+offset_top = 348.0
+offset_right = 750.0
+offset_bottom = 416.0
+mouse_filter = 2
+
+[node name="wing" type="Node2D" parent="."]
+visible = false
+
+[node name="Slip" type="Node2D" parent="wing"]
+position = Vector2(671, 377)
+rotation = 0.126
+
+[node name="Sender" type="Label" parent="wing/Slip"]
+offset_left = -117.0
+offset_top = -55.0
+offset_right = 117.0
+offset_bottom = -20.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.47, 0.156, 0.081, 0.93)
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 18
+text = "발신인"
+vertical_alignment = 1
+
+[node name="LastLine" type="Label" parent="wing/Slip"]
+offset_left = -131.0
+offset_top = -19.0
+offset_right = 131.0
+offset_bottom = 17.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.175, 0.107, 0.083, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 21
+text = "탐정 사무실 앞 전달 완료"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="consent" type="Node2D" parent="."]
+visible = false
+
+[node name="Seal" type="Label" parent="consent"]
+offset_left = 581.0
+offset_top = 258.0
+offset_right = 721.0
+offset_bottom = 398.0
+rotation = -0.168
+pivot_offset = Vector2(70, 70)
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.758, 0.058, 0.029, 0.96)
+theme_override_colors/font_outline_color = Color(0.889, 0.136, 0.061, 0.86)
+theme_override_constants/outline_size = 2
+theme_override_constants/line_spacing = -12
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 50
+text = "모두\n동의"
+horizontal_alignment = 1
+vertical_alignment = 1

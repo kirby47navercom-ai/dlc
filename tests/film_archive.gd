@@ -84,6 +84,40 @@ func to_line(index:int) -> void:
     check(cinema.active and city.hud._line_number==index,"step to dialogue "+str(index))
 
 
+func inspect_print() -> void:
+    var still=cinema.still
+    var art:Sprite2D=still.get_node("Art")
+    var marks=still.marks
+    var sheet:Texture2D=load(cinema.Kit.file(0).film)
+    var ticket:Node2D=marks.get_node("pause/Ticket")
+    var dial:Node2D=marks.get_node("pause/Dial")
+    check(absf(dial.get_node("Hour").rotation_degrees+50.0)<0.1 and
+            absf(dial.get_node("Minute").rotation_degrees-120.0)<0.1 and
+            ticket.get_node("Time").text=="10:30","watch stops ten minutes before departure")
+    check(marks.get_node("consent/Seal").text.replace("\n"," ")=="모두 동의","petition stamp")
+    check(marks.get_node("wing/Slip/LastLine").text=="탐정 사무실 앞 전달 완료","last delivery")
+    var cuts=marks.get_node("punch")
+    check(cuts.get_child_count()==3 and
+            is_equal_approx(cuts.get_node("Letter").position.x,cuts.get_node("Strap").position.x) and
+            is_equal_approx(cuts.get_node("Letter").position.x,cuts.get_node("Draft").position.x),
+            "three aligned holes from one die")
+    for stage in range(-1,5):
+        still.roll(sheet,stage,"pause")
+        var cells:Dictionary={0:true}
+        var origin:Vector2=ticket.position
+        var raised:=false
+        for i in 210:
+            if not still.is_processing():break
+            still._process(1.0/60.0)
+            cells[art.frame]=true
+            if ticket.position.y<origin.y-10:raised=true
+        check(not still.is_processing() and cells.size()==[1,1,7,10,19,36][stage+1],
+                "restored exposures "+str(stage))
+        check(raised==(stage>0) and ticket.position.is_equal_approx(origin),"ticket travels with its ink")
+        still.clear()
+    check(not art.texture and not art.material.get_shader_parameter("has_marks"),"no print left")
+
+
 func replay_exchange() -> void:
     var pair=cinema.room.exchange
     var pose:Vector2=city.hero.global_position
@@ -150,11 +184,18 @@ func screen(id:String) -> void:
     check(city.mode==city.Mode.TALK and cinema.replaying and not dossier.visible,id+" read only")
     if not cinema.active:return
     await frames(32)
-    check(cinema.account.film.ends_with("/"+id+".webp"),id+" film")
+    var bin: String="field" if id=="boots" else "evidence"
+    check(cinema.account.film=="res://art/inquiry/"+bin+"/"+id+".webp",id+" film")
     if id=="boots":
         await replay_exchange()
     else:
         check(cinema.still.visible and not cinema.room.exchange,id+" paper")
+        var sheet:Sprite2D=cinema.still.get_node("Art")
+        check(sheet.texture.resource_path==cinema.account.film,id+" only the current evidence")
+        var imprinted:bool=id in ["pause","punch","flower","wing","consent"]
+        check(sheet.material.get_shader_parameter("has_marks")==imprinted,id+" marks enabled")
+        for plate in cinema.still.marks.get_children():
+            if plate is CanvasItem:check(plate.visible==(plate.name==id),id+" isolated marks "+str(plate.name))
     await snap("rewatch_"+id+"_frame")
     if id=="boots":
         await tap(KEY_ESCAPE)
@@ -171,6 +212,8 @@ func screen(id:String) -> void:
     await frames(12)
     check(dossier.visible and dossier.view==dossier.View.REVIEW and dossier.page.id==id,"Return to "+id)
     check(not cinema.replaying and not cinema.active and not cinema.still.visible and city.hero.art.visible,"Released film")
+    check(not cinema.still.get_node("Art").texture and not cinema.still.marks._moving
+            and cinema.still.press.render_target_update_mode==SubViewport.UPDATE_DISABLED,id+" release print")
     check(city.hero.position.distance_to(before)<2 and edge==camera.limit_right,"Restored camera")
     check(city.state.research.snapshot()==log_snapshot and city.record.flags==flag_snapshot,id+" proof unchanged")
     check(Vector2i(city.state.stamps,city.state.xp)==funds,id+" no replay payment")
@@ -212,6 +255,7 @@ func play() -> void:
     city.apply_growth()
     city.growth.refresh()
     await change_selection()
+    inspect_print()
     for id in Ledger.PAGES:
         await screen(id)
     check(links==7 and films==9,"Complete archive")

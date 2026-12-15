@@ -1,5 +1,5 @@
 extends Control
-## 36장의 필름을 대사의 지정한 줄에서 건다. 대사가 끝나면 필름도 즉시 정리한다.
+## 물증 한 점과 그 위에 찍힌 자국을 같은 종이에 인화한다.
 @export_range(6,24) var rate:=12
 @export_range(.08,1.4,.01) var unfold:=.34
 @export_range(-10.0,10.0,.1) var tilt_degrees:=-1.6
@@ -8,22 +8,30 @@ var _elapsed:=0.0
 var _motion:Tween
 var _base:=Vector2.ZERO
 var _ran:=false
-var _depth:=0
+var _stride:=0
+@onready var press: SubViewport = $Print
+@onready var marks = $Print/Imprints
 
 
 func _ready() -> void:
     _base=position
     $Art.material=$Art.material.duplicate()
+    $Art.material.set_shader_parameter("proof_marks",press.get_texture())
     clear()
 
 
-func roll(sheet:Texture2D,stage:int) -> void:
+func roll(sheet:Texture2D,stage:int,id:StringName) -> void:
     if _ran:return
     _ran=true
-    _depth=stage
+    _stride=[0,6,4,2,1][clampi(stage,0,4)]
     if _motion:_motion.kill()
     $Art.texture=sheet
     $Art.frame=0
+    var printed:bool=marks.select(id)
+    $Art.material.set_shader_parameter("has_marks",printed)
+    if printed:
+        marks.follow(0)
+        press.render_target_update_mode=SubViewport.UPDATE_ONCE
     $Art.material.set_shader_parameter("unveil",0.0)
     _elapsed=0
     position=_base+Vector2(12,38)
@@ -31,7 +39,7 @@ func roll(sheet:Texture2D,stage:int) -> void:
     rotation_degrees=tilt_degrees+4
     modulate.a=0
     show()
-    set_process(true)
+    set_process(_stride>0)
     _motion=create_tween().set_parallel().set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
     _motion.tween_property(self,"position",_base,unfold)
     _motion.tween_property(self,"scale",Vector2.ONE,unfold)
@@ -42,11 +50,13 @@ func roll(sheet:Texture2D,stage:int) -> void:
 
 func _process(delta:float) -> void:
     _elapsed+=delta
-    var stride:=1 if _depth>=3 else (2 if _depth>=1 else 6)
     var cell:=int(maxf(_elapsed-.12,0.0)*rate)
-    # 시작과 끝 원화가 같아도 마지막 표정의 숨이 가라앉는 구간을 보인다.
-    $Art.frame=mini(35,cell-cell%stride)
-    if cell>=36:
+    var next:=35 if cell>=35 else cell-cell%_stride
+    if $Art.frame!=next:
+        $Art.frame=next
+        if marks.follow(next):
+            press.render_target_update_mode=SubViewport.UPDATE_ONCE
+    if cell>=35:
         set_process(false)
 
 
@@ -56,3 +66,6 @@ func clear() -> void:
     _ran=false
     set_process(false)
     $Art.texture=null
+    $Art.material.set_shader_parameter("has_marks",false)
+    press.render_target_update_mode=SubViewport.UPDATE_DISABLED
+    marks.select(&"")

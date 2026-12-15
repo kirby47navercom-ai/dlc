@@ -46,7 +46,7 @@ func _speak() -> void:
         if director.part==director.Part.FILM and director.episode==6:
             var pair=director.room.exchange
             var line:int=game.hud._line_number
-            keys.expect(pair and pair.visible and not director.still.visible,"punch stays on the dock")
+            keys.expect(pair and pair.visible and not director.still.visible,"punch stays in the flooded chamber")
             keys.expect(not game.hero.art.visible and not director.room.resident.visible,"single pair of actors")
             keys.expect(pair.beat==maxi(0,line-2),"punch follows dialogue "+str(line))
             if render and line!=observed:
@@ -62,9 +62,12 @@ func _speak() -> void:
                     5:
                         await _shot("received",104)
                         keys.expect(pair.frame==79,"Nora takes the punch")
-        elif render and director.part==director.Part.FILM and director.still.visible and director.still._elapsed<.5:
+        elif render and director.part==director.Part.FILM and director.still.visible and observed==0:
+            observed=1
             await _shot("film",76)
-            keys.expect(director.still.get_node("Art").frame>=1,"cinematic animation")
+            var art:Sprite2D=director.still.get_node("Art")
+            keys.expect(art.texture.resource_path.begins_with("res://art/inquiry/evidence/"),"evidence on the paper")
+            keys.expect((art.frame>0)==(game.state.motion_stage()>0),"film follows motion restoration")
         if slow:await host.frames(76)
         await _tap()
     keys.expect(false,"too many statements")

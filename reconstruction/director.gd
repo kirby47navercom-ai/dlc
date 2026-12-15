@@ -493,7 +493,7 @@ func _perform(delta:float) -> void:
             game.music.cue(&"reveal")
     elif not still.visible and game.hud._line_number>=_cut:
         game.music.cue(&"reveal")
-        still.roll(loader.take(account.film),game.state.motion_stage())
+        still.roll(loader.take(account.film),game.state.motion_stage(),Logbook.PAGES[episode])
 
 
 func _file() -> void:

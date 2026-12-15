@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://lqisyr27nhbu"
-path="res://.godot/imported/pause.webp-fab988a90210ce6538bf861f25338ae4.ctex"
+uid="uid://284qwypg8f4f"
+path="res://.godot/imported/cups.webp-2cb9fb61266ba7f141dc588c3647d788.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/inquiry/portraits/pause.webp"
-dest_files=["res://.godot/imported/pause.webp-fab988a90210ce6538bf861f25338ae4.ctex"]
+source_file="res://art/inquiry/evidence/cups.webp"
+dest_files=["res://.godot/imported/cups.webp-2cb9fb61266ba7f141dc588c3647d788.ctex"]
 
 [params]
 

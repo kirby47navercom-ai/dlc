@@ -5,9 +5,9 @@ const fs = require('node:fs')
 const path = require('node:path')
 const source = process.argv[2]
 const destination = process.argv[3]
-if (!destination || !process.argv[4]) throw Error('node pack.cjs clips packed obj_horn actor0 ...')
+if (!destination || !process.argv[4]) throw Error('node pack.cjs clips packed obj_horn pause exchange ...')
 fs.mkdirSync(destination, {recursive:true})
-const names = ['pause','replace','cups','flower','punch','paper',null,'wing','consent']
+const evidence = new Set(['pause','replace','cups','flower','punch','paper','wing','consent'])
 function ffmpeg(args,input) {
   return execFileSync('ffmpeg',['-v','error','-nostdin','-y','-threads','1','-filter_threads','1',...args],{input,maxBuffer:120e6})
 }
@@ -139,21 +139,23 @@ for (const id of process.argv.slice(4)) {
     console.log(id,fs.statSync(file).size)
     continue
   }
-  const portrait = /^actor[0-578][A-Z]?$/.test(id)
-  if (!portrait && !/^obj_[a-z]+[A-Z]?$/.test(id)) throw Error('Unknown shot')
+  const plate = evidence.has(id)
+  if (!plate && !/^obj_[a-z]+[A-Z]?$/.test(id)) throw Error('Unknown shot: '+id)
   const seq = path.join(source,id,'f_%05d_.png')
-  const name = portrait ? names[Number(id[5])] : id.substring(4).replace(/[A-Z]$/,'')
-  const dir = path.join(destination,portrait?'portraits':'reels')
+  const name = plate ? id : id.substring(4).replace(/[A-Z]$/,'')
+  const dir = path.join(destination,plate?'evidence':'reels')
   fs.mkdirSync(dir,{recursive:true})
   const dest = path.join(dir,name+'.webp')
-  const frames = portrait ? 73 : 39
+  const frames = plate ? 73 : 39
   for (let i=1; i<=frames; i++) {
     if (!fs.existsSync(seq.replace('%05d',String(i).padStart(5,'0')))) throw Error('Incomplete '+id+' frame '+i)
   }
   const src = ['-start_number','1','-i',seq]
-  if (portrait) {
-    ffmpeg([...src,'-vf',"select='not(mod(n,2))',scale=640:366:flags=lanczos,tile=6x6:nb_frames=36",
-      '-frames:v','1','-c:v','libwebp','-quality','94','-compression_level','5',dest])
+  if (plate) {
+    // The claw marks are on the wearer's right. Lettering is applied later in Imprints.
+    const facing = id === 'wing' ? 'hflip,' : ''
+    ffmpeg([...src,'-vf',"select='not(mod(n,2))',"+facing+"scale=640:366:flags=lanczos,tile=6x6:nb_frames=36",
+      '-frames:v','1','-c:v','libwebp','-quality','88','-compression_level','5',dest])
   } else {
     const w=288, step=w*w*4, count=20
     const pixels=ffmpeg([...src,'-vf',"select='not(mod(n,2))',scale=288:288:flags=lanczos,format=rgba",

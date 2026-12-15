@@ -73,7 +73,7 @@
   "15": {
     "class_type": "RandomNoise",
     "inputs": {
-      "noise_seed": 468312
+      "noise_seed": 150439
     }
   },
   "16": {
@@ -112,7 +112,7 @@
         "91",
         0
       ],
-      "filename_prefix": "actor5/take",
+      "filename_prefix": "cups/take",
       "format": "mp4",
       "codec": "auto"
     }
@@ -124,7 +124,7 @@
         "10",
         0
       ],
-      "filename_prefix": "actor5/f"
+      "filename_prefix": "cups/f"
     }
   },
   "104": {
@@ -138,7 +138,7 @@
         "11",
         0
       ],
-      "prompt": "A single static camera shot in the style of a clean matte TV anime cels with very fine ink lines and flat stepped shadows. Preserve exactly the composition, size and edges of the provided picture and its precise color and linework. The newsman tugs the string with his fingers until it gives, looser for a moment. One corner of the upper loose sheet springs up, flutters, then settles. He glances down at it with a gentle sigh of relief. His lips remain closed in the tiniest smile throughout. He closes his eyes once and takes a breath. His freckles remain, no eyeglasses. A small slow nod. The stack remains in his arms. Every page is blank ivory paper with small strokes as in the reference. Subtle and expressive restrained acting, then settle gently into the identical starting pose. Stable anatomy, exactly the same objects and number of fingers, no body deformation. Locked off camera, no zoom, no lateral movement, no camera shake, no lighting changes. Entirely flat pure white background throughout, no VFX, no text, no speech, no new props or people.",
+      "prompt": "One entirely stationary macro shot of the inanimate evidence from the input. Precisely retain this illustration, its delicate warm pen strokes and watercolor on flat pure white. Two different dry tread marks on a varnished wooden threshold panel. A tiny disturbance sends ONE very small ripple on the amber liquid INSIDE the single teacup. A thin wisp of steam rises gently from just above the rim. The rose pattern on the porcelain, the handle, wooden board and BOTH sole imprints stay absolutely locked to the reference, nothing fades. No feet or shoes. Motion is small and localized. Fixed outlines and engraved details of solid objects, no squashing, no wobble. Never add anything. No characters or living beings. Empty of humans, fingers, limbs and shadows of people. No letters, symbols, numerals, text, decorations or cinematic effects. No pan, no zoom, no cuts, no camera change, no global lighting change. Ease back to the identical input still life at the end.",
       "width": 896,
       "height": 512,
       "length": 73,
@@ -155,7 +155,7 @@
   "114": {
     "class_type": "LoadImage",
     "inputs": {
-      "image": "actor5.png"
+      "image": "cups.png"
     }
   },
   "121": {

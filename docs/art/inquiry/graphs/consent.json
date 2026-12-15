@@ -73,7 +73,7 @@
   "15": {
     "class_type": "RandomNoise",
     "inputs": {
-      "noise_seed": 260298
+      "noise_seed": 150432
     }
   },
   "16": {
@@ -112,7 +112,7 @@
         "91",
         0
       ],
-      "filename_prefix": "actor0/take",
+      "filename_prefix": "consent/take",
       "format": "mp4",
       "codec": "auto"
     }
@@ -124,7 +124,7 @@
         "10",
         0
       ],
-      "filename_prefix": "actor0/f"
+      "filename_prefix": "consent/f"
     }
   },
   "104": {
@@ -138,7 +138,7 @@
         "11",
         0
       ],
-      "prompt": "A single static camera shot in the style of a clean matte TV anime cels with very fine ink lines and flat stepped shadows. Preserve exactly the composition, size and edges of the provided picture and its precise color and linework. The stationmaster hesitates, glancing from one pocket watch to the other. He turns his face and tired eyes from the watch on the right to the watch on the left of the screen; lifts his left hand one finger's width, blinks in disbelief, then turns his gaze back to the other watch. A subtle lift of an eyebrow, a small puzzled frown, a soft tremor in his moustache. Both hands remain visible. Two watches at all times, both entirely intact and with plain round gold backs, perfectly stable like the reference. No clock faces or digits are visible. Subtle and expressive restrained acting, then settle gently into the identical starting pose. Stable anatomy, exactly the same objects and number of fingers, no body deformation. Locked off camera, no zoom, no lateral movement, no camera shake, no lighting changes. Entirely flat pure white background throughout, no VFX, no text, no speech, no new props or people.",
+      "prompt": "One entirely stationary macro shot of the inanimate evidence from the input. Precisely retain this illustration, its delicate warm pen strokes and watercolor on flat pure white. The petition rests beneath the seal, which lies on its SIDE. A tiny draught curls ONLY the thinnest corner of the upper sheet on the far left and it settles. Wet vermilion ink on the seal catches the slightest glint. The paper drawing of sun and rain, the empty red circular stamp border and the seal itself remain perfectly still and identical. The stamp is already used. Nothing stamps the page. Motion is small and localized. Fixed outlines and engraved details of solid objects, no squashing, no wobble. Never add anything. No characters or living beings. Empty of humans, fingers, limbs and shadows of people. No letters, symbols, numerals, text, decorations or cinematic effects. No pan, no zoom, no cuts, no camera change, no global lighting change. Ease back to the identical input still life at the end.",
       "width": 896,
       "height": 512,
       "length": 73,
@@ -155,7 +155,7 @@
   "114": {
     "class_type": "LoadImage",
     "inputs": {
-      "image": "actor0.png"
+      "image": "consent.png"
     }
   },
   "121": {

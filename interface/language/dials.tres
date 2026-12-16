@@ -1,0 +1,17 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://interface/language/catalog.gd" id="catalog"]
+
+[resource]
+script = ExtResource("catalog")
+lines = Dictionary[String, PackedStringArray]({
+"dial.001": PackedStringArray("사고사", "Accident"),
+"dial.002": PackedStringArray("맑음", "Clear"),
+"dial.003": PackedStringArray("빈손", "Empty"),
+"dial.004": PackedStringArray("수로 탈출", "Via canal"),
+"dial.005": PackedStringArray("모두 동의", "All agree"),
+"dial.006": PackedStringArray("3번 운송구 배달부", "Gate 3 carrier"),
+"dial.007": PackedStringArray("수로로 탈출", "Canal escape"),
+"dial.008": PackedStringArray("신원 미상 배달부", "Carrier, no ID"),
+"dial.009": PackedStringArray("단순 사고 종결", "Accident filed")
+})

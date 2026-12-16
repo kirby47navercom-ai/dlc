@@ -1,0 +1,35 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://interface/language/catalog.gd" id="catalog"]
+
+[resource]
+script = ExtResource("catalog")
+lines = Dictionary[String, PackedStringArray]({
+"ink.001": PackedStringArray("모자", "cap|hat"),
+"ink.002": PackedStringArray("서지 않았어요", "didn't stop|didn’t stop"),
+"ink.003": PackedStringArray("어제", "yesterday"),
+"ink.004": PackedStringArray("벽 뒤", "behind the wall"),
+"ink.005": PackedStringArray("세 군데", "three spots|three places"),
+"ink.006": PackedStringArray("혼자", "on my own|alone"),
+"ink.007": PackedStringArray("모두", "every citizen|everyone"),
+"ink.008": PackedStringArray("도착 칸", "arrival slot|arrival box"),
+"ink.009": PackedStringArray("2번 선로", "Track 2"),
+"ink.010": PackedStringArray("쇠판", "metal plate|iron plate|steel plate"),
+"ink.011": PackedStringArray("사번", "badge number|ID tag|ID"),
+"ink.012": PackedStringArray("턱끈", "chin strap|cap strap|strap"),
+"ink.013": PackedStringArray("칼로", "knife|cut"),
+"ink.014": PackedStringArray("부츠", "boots|boot"),
+"ink.015": PackedStringArray("안으로", "inward|inside"),
+"ink.016": PackedStringArray("검열 자국", "censor mark|red stamp"),
+"ink.017": PackedStringArray("검열인", "censor stamp|censor seal"),
+"ink.018": PackedStringArray("문 모양", "door-shaped|door shape"),
+"ink.019": PackedStringArray("납덩이", "lead block|lump of lead"),
+"ink.020": PackedStringArray("배달부", "carrier|courier"),
+"ink.021": PackedStringArray("생존", "alive|survived"),
+"ink.022": PackedStringArray("수로로 탈출", "escaped via canal|canal escape"),
+"ink.023": PackedStringArray("다리", "bridges|bridge"),
+"ink.024": PackedStringArray("원본 호외", "original extra"),
+"ink.025": PackedStringArray("기억 회로", "memory circuits|memory circuit"),
+"ink.026": PackedStringArray("붉은 검열인", "red censor stamp|red stamp"),
+"ink.027": PackedStringArray("중앙 의회 지구", "Central Council District|Council District")
+})

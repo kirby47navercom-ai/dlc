@@ -4,14 +4,19 @@ extends Translation
 const STORY := preload("res://interface/language/story.tres")
 const UI := preload("res://interface/language/ui.tres")
 const FRAGMENTS := preload("res://interface/language/fragments.tres")
+const DIALS := preload("res://interface/language/dials.tres")
+const MARKS := preload("res://interface/language/marks.tres")
 const Bindings := preload("res://interface/keys/bindings.gd")
 
 var _words := {}
+var _dial := {}
+var _marks := {}
 var _patterns: Array[Dictionary] = []
 var _memo := {}
 var _numbers := RegEx.create_from_string(r"%%|%(?:[0-9]+|\.[0-9]+)?[dfs]")
 var _korean := RegEx.create_from_string("[가-힣ㄱ-ㅎㅏ-ㅣ]")
 var _spaces := RegEx.create_from_string("[ \t\r\n]+")
+var _single := RegEx.create_from_string(r"(?i)\b1(\s+(?:(?:more|extra)\s+)?(?:stamp|rift|case|frame|point|slot|clue))s\b")
 var _opening := RegEx.create_from_string(r"^(?:›|●|·|[A-Z](?: ?/ ?[A-Z])?|Shift|Space|Enter|Esc|Tab|F[12]) +")
 var _markup := RegEx.create_from_string(r"\[/?(?:color(?:=#[0-9a-fA-F]+)?|b|u)\]")
 var _bold := RegEx.create_from_string(r"\[color=#[0-9a-fA-F]+\]\[b\]([^\[]+)\[/b\]\[/color\]")
@@ -27,6 +32,10 @@ func configure(english: bool) -> void:
     refresh_keys()
     if not english or not _words.is_empty():
         return
+    for pair: PackedStringArray in DIALS.lines.values():
+        _dial[pair[0]] = pair[1]
+    for pair: PackedStringArray in MARKS.lines.values():
+        _marks[pair[0]] = pair[1].split("|",false)
     for catalog in [STORY, UI, FRAGMENTS]:
         for pair: PackedStringArray in catalog.lines.values():
             var source: String = pair[0]
@@ -140,13 +149,22 @@ func _resolve(source: String, depth := 0) -> String:
 
 func _marked(source: String, depth: int) -> String:
     var copy := _resolve(_markup.sub(source,"",true),depth+1)
+    var applied := {}
     for hit in _bold.search_all(source):
         var span := hit.get_string(1)
-        var label := _resolve(span,depth+1)
-        if label not in copy:
+        if applied.has(span):
             continue
-        var marked := hit.get_string().replace(span,label)
-        copy = copy.replace(label,marked)
+        applied[span] = true
+        # Restore the highlighted clue in the localized sentence, preserving
+        # its spelling and any repeated mentions. Don't mark "ink" in "think".
+        var terms: PackedStringArray = _marks.get(span,PackedStringArray([_resolve(span,depth+1)]))
+        for label in terms:
+            if label.is_empty() or copy.findn(label) < 0:
+                continue
+            var token := RegEx.create_from_string("(?i)(?<![a-z0-9])\\Q"+label+"\\E(?![a-z0-9])")
+            if token.search(copy):
+                copy = token.sub(copy,hit.get_string().replace(span,"$0"),true)
+                break
     return copy
 
 
@@ -174,12 +192,16 @@ func _commands(source: String, copy: String) -> String:
 func _get_message(src_message: StringName, context: StringName) -> StringName:
     if not _english and not Bindings.using_pad and Bindings.assigned.is_empty():
         return &""
+    if _english and context == &"dial" and _dial.has(src_message):
+        return _dial[src_message]
     if context != &"commands" and _memo.has(src_message):
         return _memo[src_message]
     var source := String(src_message)
     if not _korean.search(source):
         return &""
     var copy: String = _resolve(source) if _english else source
+    if _english and "1 " in copy:
+        copy = _single.sub(copy,"1$1",true)
     if trace and _english and _korean.search(copy):
         missing[source] = copy
     if context == &"commands":

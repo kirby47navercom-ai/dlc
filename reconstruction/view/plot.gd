@@ -1,5 +1,6 @@
 @tool
 extends Control
+const Typeset := preload("res://interface/language/typeset.gd")
 ## 에디터에 놓인 한 장의 청사진. 아래 측정 자와 설명은 확대해도 같은 지면에 남는다.
 const Writing=preload("res://interface/press/body.tres")
 const Note=preload("res://interface/press/tag.tres")
@@ -57,9 +58,8 @@ func _notification(what: int) -> void:
 
 
 func word(x:float,y:float,w:float,txt:String,c:=PAPER,pt:=22,font:Font=Writing,align:=HORIZONTAL_ALIGNMENT_CENTER) -> void:
-    txt = tr(txt)
-    while pt>15 and font.get_string_size(txt,HORIZONTAL_ALIGNMENT_LEFT,-1,pt).x>w:
-        pt-=1
+    txt = tr(txt, &"dial")
+    pt = Typeset.point_size(font,txt,w,pt)
     draw_string(font,Vector2(x,y+font.get_ascent(pt)-font.get_height(pt)*0.5),txt,align,w,pt,c)
 
 

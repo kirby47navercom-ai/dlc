@@ -349,6 +349,7 @@ func _invest(feedback := "", just_bought := false) -> void:
     _select_tab(TUNING_TAB)
     _tabs[TUNING_TAB].get_node("Count").text = "%d / %d" % [stages,capacity]
     $Desk/Progress.text = "명성   %d" % _state.fame if tuning else "복원   %d / %d" % [done, _state.upgrades.size()]
+    Typeset.line($Desk/Progress)
     if tuning:
         $Desk/Invest/Synergy.text = "추가 튜닝 45단계   ·   복원 33개와 별개로 성장한다."
     else:
@@ -573,6 +574,8 @@ func _show_world(title: String, feedback: String) -> void:
 
 
 func _badge_page() -> void:
+    Typeset.line($Desk/Badges/Leaves/Title)
+    Typeset.line($Desk/Badges/Leaves/RewardLine)
     var count := 0
     for i in _medals.size():
         var item: Resource = _state.badges[i]
@@ -581,6 +584,7 @@ func _badge_page() -> void:
         count += int(done)
         line.set_pressed_no_signal(_option < 0 and i == _badge)
         line.get_node("Name").text = item.title
+        Typeset.line(line.get_node("Name"), 6)
         var active := _option < 0 and i == _badge
         line.get_node("Number").add_theme_color_override("font_color", VERMILION if active else MUTED)
         line.get_node("Pin").visible = active
@@ -592,12 +596,15 @@ func _badge_page() -> void:
     _reward.get_node("Title").text = selected.title
     _reward.get_node("State").text = "달성" if _state.has(selected.id) else "미달성"
     _reward.get_node("Goal").text = selected.need
+    for part in ["Title","State","Goal","Permanent"]:
+        Typeset.line(_reward.get_node(part))
     var effect: Label = _reward.get_node("Effect")
     effect.text = Paragraph.balance(effect,selected.effect)
     _reward.get_node("Emblem").texture = _medals[_badge].get_node("Icon").texture
     _reward.get_node("Emblem").material = _medals[_badge].get_node("Icon").material
     $Motion.select_stamp(_medals[_badge] if _option < 0 else null)
     $Desk/Progress.text = "업적   %d / %d" % [count, _medals.size()]
+    Typeset.line($Desk/Progress)
     var grid := _option < 0
     var choose_pixel := _option == 2 and _available(2)
     $Desk/Keys/Rows.caption = "줄 이동" if grid else "항목 이동"
@@ -625,6 +632,8 @@ func _settings() -> void:
         var enabled := _available(i)
         _options[i].set_pressed_no_signal(_option == i)
         _options[i].get_node("Value").text = values[i] if enabled else locks[i]
+        Typeset.line(_options[i].get_node("Name"))
+        Typeset.line(_options[i].get_node("Value"))
         _options[i].get_node("Name").add_theme_color_override("font_color", VERMILION if _option == i else INK)
         _options[i].get_node("Value").add_theme_color_override("font_color", VERMILION if enabled else MUTED)
     _slider.visible = _available(2)

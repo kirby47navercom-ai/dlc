@@ -2758,10 +2758,11 @@ expand_mode = 1
 stretch_mode = 0
 
 [node name="Title" type="Label" parent="Desk/Badges/Leaves"]
+clip_text = true
 mouse_filter = 2
 offset_left = 68
 offset_top = 31
-offset_right = 458
+offset_right = 313
 offset_bottom = 101
 text = "수집 앨범"
 theme_override_fonts/font = ExtResource("tag")
@@ -2773,8 +2774,9 @@ rotation = -0.024
 pivot_offset = Vector2(170, 41)
 
 [node name="RewardLine" type="Label" parent="Desk/Badges/Leaves"]
+clip_text = true
 mouse_filter = 2
-offset_left = 261
+offset_left = 325
 offset_top = 39
 offset_right = 722
 offset_bottom = 104
@@ -2832,6 +2834,7 @@ stretch_mode = 5
 material = ExtResource("edge")
 
 [node name="Name" type="Label" parent="Desk/Badges/List/Medal0"]
+clip_text = true
 mouse_filter = 2
 offset_left = 1
 offset_top = 100
@@ -2906,6 +2909,7 @@ stretch_mode = 5
 material = ExtResource("edge")
 
 [node name="Name" type="Label" parent="Desk/Badges/List/Medal1"]
+clip_text = true
 mouse_filter = 2
 offset_left = 1
 offset_top = 100
@@ -2981,6 +2985,7 @@ stretch_mode = 5
 material = ExtResource("ink")
 
 [node name="Name" type="Label" parent="Desk/Badges/List/Medal2"]
+clip_text = true
 mouse_filter = 2
 offset_left = 1
 offset_top = 100
@@ -3056,6 +3061,7 @@ stretch_mode = 5
 material = ExtResource("ink")
 
 [node name="Name" type="Label" parent="Desk/Badges/List/Medal3"]
+clip_text = true
 mouse_filter = 2
 offset_left = 1
 offset_top = 100
@@ -3131,6 +3137,7 @@ stretch_mode = 5
 material = ExtResource("ink")
 
 [node name="Name" type="Label" parent="Desk/Badges/List/Medal4"]
+clip_text = true
 mouse_filter = 2
 offset_left = 1
 offset_top = 100
@@ -3206,6 +3213,7 @@ stretch_mode = 5
 material = ExtResource("ink")
 
 [node name="Name" type="Label" parent="Desk/Badges/List/Medal5"]
+clip_text = true
 mouse_filter = 2
 offset_left = 1
 offset_top = 100
@@ -3281,6 +3289,7 @@ stretch_mode = 5
 material = ExtResource("ink")
 
 [node name="Name" type="Label" parent="Desk/Badges/List/Medal6"]
+clip_text = true
 mouse_filter = 2
 offset_left = 1
 offset_top = 100
@@ -3356,6 +3365,7 @@ stretch_mode = 5
 material = ExtResource("ink")
 
 [node name="Name" type="Label" parent="Desk/Badges/List/Medal7"]
+clip_text = true
 mouse_filter = 2
 offset_left = 1
 offset_top = 100
@@ -3431,6 +3441,7 @@ stretch_mode = 5
 material = ExtResource("ink")
 
 [node name="Name" type="Label" parent="Desk/Badges/List/Medal8"]
+clip_text = true
 mouse_filter = 2
 offset_left = 1
 offset_top = 100
@@ -3506,6 +3517,7 @@ stretch_mode = 5
 material = ExtResource("edge")
 
 [node name="Name" type="Label" parent="Desk/Badges/List/Medal9"]
+clip_text = true
 mouse_filter = 2
 offset_left = 1
 offset_top = 100
@@ -3581,6 +3593,7 @@ stretch_mode = 5
 material = ExtResource("ink")
 
 [node name="Name" type="Label" parent="Desk/Badges/List/Medal10"]
+clip_text = true
 mouse_filter = 2
 offset_left = 1
 offset_top = 100
@@ -3656,6 +3669,7 @@ stretch_mode = 5
 material = ExtResource("edge")
 
 [node name="Name" type="Label" parent="Desk/Badges/List/Medal11"]
+clip_text = true
 mouse_filter = 2
 offset_left = 1
 offset_top = 100
@@ -3731,6 +3745,7 @@ stretch_mode = 5
 material = ExtResource("edge")
 
 [node name="Name" type="Label" parent="Desk/Badges/List/Medal12"]
+clip_text = true
 mouse_filter = 2
 offset_left = 1
 offset_top = 100
@@ -3805,6 +3820,7 @@ stretch_mode = 5
 material = ExtResource("edge")
 
 [node name="Name" type="Label" parent="Desk/Badges/List/Medal13"]
+clip_text = true
 mouse_filter = 2
 offset_left = 1
 offset_top = 100
@@ -3879,6 +3895,7 @@ stretch_mode = 5
 material = ExtResource("edge")
 
 [node name="Name" type="Label" parent="Desk/Badges/List/Medal14"]
+clip_text = true
 mouse_filter = 2
 offset_left = 1
 offset_top = 100
@@ -3989,6 +4006,7 @@ rotation = -0.086
 pivot_offset = Vector2(65, 28)
 
 [node name="State" type="Label" parent="Desk/Badges/Reward"]
+clip_text = true
 mouse_filter = 2
 offset_left = 15
 offset_top = 12
@@ -4004,6 +4022,7 @@ rotation = -0.086
 pivot_offset = Vector2(65, 28)
 
 [node name="Title" type="Label" parent="Desk/Badges/Reward"]
+clip_text = true
 mouse_filter = 2
 offset_left = 10
 offset_top = 142
@@ -4027,6 +4046,7 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="Goal" type="Label" parent="Desk/Badges/Reward"]
+clip_text = true
 mouse_filter = 2
 offset_left = 12
 offset_top = 196
@@ -4051,6 +4071,7 @@ expand_mode = 1
 stretch_mode = 0
 
 [node name="Permanent" type="Label" parent="Desk/Badges/Reward"]
+clip_text = true
 mouse_filter = 2
 offset_left = 13
 offset_top = 255
@@ -4086,6 +4107,7 @@ offset_right = 1334
 offset_bottom = 615
 
 [node name="Title" type="Label" parent="Desk/Badges/Options"]
+clip_text = true
 mouse_filter = 2
 offset_left = 11
 offset_top = 2
@@ -4113,6 +4135,7 @@ theme_override_styles/disabled = SubResource("opt")
 toggle_mode = true
 
 [node name="Name" type="Label" parent="Desk/Badges/Options/Skip"]
+clip_text = true
 mouse_filter = 2
 offset_left = 12
 offset_right = 169
@@ -4125,6 +4148,7 @@ horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="Value" type="Label" parent="Desk/Badges/Options/Skip"]
+clip_text = true
 mouse_filter = 2
 offset_left = 162
 offset_right = 486
@@ -4151,6 +4175,7 @@ theme_override_styles/disabled = SubResource("opt")
 toggle_mode = true
 
 [node name="Name" type="Label" parent="Desk/Badges/Options/Dusk"]
+clip_text = true
 mouse_filter = 2
 offset_left = 12
 offset_right = 169
@@ -4163,6 +4188,7 @@ horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="Value" type="Label" parent="Desk/Badges/Options/Dusk"]
+clip_text = true
 mouse_filter = 2
 offset_left = 162
 offset_right = 486
@@ -4189,6 +4215,7 @@ theme_override_styles/disabled = SubResource("opt")
 toggle_mode = true
 
 [node name="Name" type="Label" parent="Desk/Badges/Options/Pixel"]
+clip_text = true
 mouse_filter = 2
 offset_left = 12
 offset_right = 169
@@ -4201,6 +4228,7 @@ horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="Value" type="Label" parent="Desk/Badges/Options/Pixel"]
+clip_text = true
 mouse_filter = 2
 offset_left = 162
 offset_right = 486
@@ -4313,6 +4341,7 @@ light = true
 point_size = 21
 
 [node name="Progress" type="Label" parent="Desk"]
+clip_text = true
 theme_override_colors/font_outline_color = Color(0.045,0.101,0.146,1)
 theme_override_constants/outline_size = 3
 mouse_filter = 2

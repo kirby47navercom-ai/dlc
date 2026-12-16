@@ -2,6 +2,12 @@ extends RefCounted
 const GROUP := &"localized_headings"
 
 
+static func point_size(font: Font, copy: String, room: float, point: int, minimum := 15) -> int:
+    while point > minimum and font.get_string_size(copy, HORIZONTAL_ALIGNMENT_LEFT,-1,point).x > room:
+        point -= 1
+    return point
+
+
 static func reflow(tree: SceneTree) -> void:
     for label: Label in tree.get_nodes_in_group(GROUP):
         var settings: Array = label.get_meta(GROUP)
@@ -22,7 +28,6 @@ static func line(label: Label, inset := 4.0, minimum := 16) -> void:
     var room := label.size.x - 2.0 * inset
     if room <= 0.0:
         return
-    while size > minimum and font.get_string_size(copy, HORIZONTAL_ALIGNMENT_LEFT,-1,size).x > room:
-        size -= 1
+    size = point_size(font,copy,room,size,minimum)
     if size != current:
         label.add_theme_font_size_override("font_size",size)

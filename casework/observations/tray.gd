@@ -1,5 +1,6 @@
 @tool
 extends Control
+const Typeset := preload("res://interface/language/typeset.gd")
 ## 제본된 장치 안의 시료. 눈금판과 같은 잉크와 활자를 쓰고 조작과 그림이 좌표를 공유한다.
 const Instrument=preload("res://casework/observations/inspection.gd")
 const Sample=preload("res://casework/observations/sample.gd")
@@ -111,10 +112,9 @@ func _notification(what: int) -> void:
 
 
 func _label(word:String, at:Vector2, width:float, px:int, color:Color, font:Font=null) -> void:
-    word = tr(word)
+    word = tr(word, &"dial")
     var face:Font=font if font else g.face
-    while px>15 and face.get_string_size(word,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>width:
-        px-=1
+    px = Typeset.point_size(face,word,width,px)
     var offset:=Vector2(-width*.5,(face.get_ascent(px)-face.get_descent(px))*.5)
     draw_string(face,at+offset,word,HORIZONTAL_ALIGNMENT_CENTER,width,px,color)
 

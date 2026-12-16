@@ -1,5 +1,6 @@
 @tool
 extends Control
+const Typeset := preload("res://interface/language/typeset.gd")
 ## 조사 장치의 눈금·반사각·잉크 구멍을 실물 조작 상태로부터 읽는다.
 const Bench = preload("res://casework/models/bench.gd")
 @export var small: Font
@@ -106,11 +107,10 @@ func _notification(what: int) -> void:
 
 
 func _text(s: String, center: Vector2, width: float, font: Font, px: int, tint: Color, align := HORIZONTAL_ALIGNMENT_CENTER) -> void:
-    s = tr(s)
+    s = tr(s, &"dial")
     if not font:
         return
-    while px>15 and font.get_string_size(s,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>width:
-        px -= 1
+    px = Typeset.point_size(font,s,width,px)
     var base := center + Vector2(-width*0.5,(font.get_ascent(px)-font.get_descent(px))*0.5)
     draw_string(font,base,s,align,width,px,tint)
 

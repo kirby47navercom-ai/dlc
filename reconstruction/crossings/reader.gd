@@ -1,5 +1,6 @@
 @tool
 extends Control
+const Typeset := preload("res://interface/language/typeset.gd")
 ## 모서리와 선, 초침은 장식이 아니라 판독하는 물증이다. 900×350 원판을 인스펙터에서 미리 본다.
 const Check=preload("res://reconstruction/crossings/proof.gd")
 const BODY=preload("res://interface/press/body.tres")
@@ -119,6 +120,7 @@ func _notification(what: int) -> void:
 func _text(p:Vector2,label:String,col:=CREAM,sz:=23,hand:=false) -> void:
     label = tr(label)
     var font:Font=TAG if hand else BODY
+    sz = Typeset.point_size(font,label,170,sz)
     var span:=font.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,sz).x
     var where:=p-Vector2(span*.5,0)
     if col!=INK and col!=BRICK:

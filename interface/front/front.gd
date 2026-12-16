@@ -368,7 +368,8 @@ func _quick_save() -> void:
 
 
 func _quick_load() -> void:
-    if journal.inspect(Journal.QUICK).state.is_empty():
+    var record: Dictionary = journal.inspect(Journal.QUICK)
+    if record.state.is_empty():
         _toast("불러올 빠른 저장 기록이 없다.")
         return
     if journal.inspect(Journal.AUTO).status == Status.BLOCKED:
@@ -377,7 +378,7 @@ func _quick_load() -> void:
     if page == Page.PLAY:
         pause_game()
         _resume_on_cancel = true
-    _ask_load(Journal.QUICK)
+    _ask_load(Journal.QUICK, record)
 
 
 func _picked(index: int) -> void:
@@ -397,16 +398,19 @@ func _picked(index: int) -> void:
         if index == 0 and not game:
             _start(0)
             return
-        _ask_load(index)
+        _ask_load(index, record)
 
 
-func _ask_load(index: int) -> void:
-    var message := "현재 조사를 닫고 선택한 시점으로 돌아간다." if game else "선택한 시점부터 조사를 이어 간다."
-    if index > 0:
-        message += "\n자동 저장 기록은 이 시점으로 바뀐다."
-    else:
-        message += "\n마지막 저장 이후의 진행은 사라진다."
-    _ask(_slot_name(index) + " 불러오기", message, "불러오기", _start.bind(index))
+func _ask_load(index: int, record: Dictionary) -> void:
+    # F9 can bypass the slot list. Show the actual destination and distinguish
+    # a recovered backup before asking the player to replace their autosave.
+    var info: Dictionary = journal.summary(record)
+    var heading := tr(_slot_name(index) + " 불러오기")
+    if record.status == Status.BACKUP:
+        heading += "   " + tr("·   백업")
+    var place := tr("%d장   %s") % [info.chapter, tr(story.get_child(info.zone).region)]
+    var warning := tr("자동 저장 기록은 이 시점으로 바뀐다.") if index > 0 else tr("마지막 저장 이후의 진행은 사라진다.")
+    _ask(heading, "%s    ·    %s\n%s" % [place, info.date, warning], "불러오기", _start.bind(index))
 
 
 func _save_as(index: int) -> void:

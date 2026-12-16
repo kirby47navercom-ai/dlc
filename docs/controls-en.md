@@ -51,7 +51,7 @@ During the first investigation, hold E or X on the controller to open the eviden
 
 - **Continue** opens your autosave. **Load** stays disabled until there is a readable record. A manual save, a quicksave or a recoverable backup can be enough.
 - Use **Pause → Save** for one of six manual slots. Finish the current interaction and stand on solid ground first.
-- **F5** updates a separate quicksave. **F9** asks before loading it. Cancel is selected first. Confirming a manual load or quickload replaces the autosave with that point in the case.
+- **F5** updates a separate quicksave. **F9** shows the chapter, district and save time before loading. Check the title for a backup notice. Cancel is selected first. Confirming a manual load or quickload replaces the autosave with that point in the case.
 - **New Game** keeps manual saves, the quicksave and preferences. Deleting a record also removes its backup. The game asks for confirmation first.
 - In the alley you return to your saved horizontal position. In the city you resume at the entrance to the last district. If a save is damaged, a backup may restore an earlier checkpoint.
 

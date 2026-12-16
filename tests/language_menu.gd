@@ -92,6 +92,9 @@ func play() -> void:
     await tap(KEY_RIGHT)
     await tap(KEY_ENTER)
     await photo("10_load")
+    var prompt: Label = menu.get_node("Dialog/Page/Body")
+    check("Post Office Alley" in prompt.text and "autosave" in prompt.text.to_lower() and prompt.get_line_count() == 2,
+            "English quickload destination and warning")
     await accept()
     await frames(20)
     sync_game()

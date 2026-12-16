@@ -10,6 +10,7 @@
         'tests/front_campaign'
         'tests/front_end'
         'tests/menu_recovery'
+        'tests/quick_slots'
         'tests/growth_routes'
         'tests/growth_loop'
         'tests/growth_economy'

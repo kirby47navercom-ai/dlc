@@ -14,7 +14,7 @@ var journal: RefCounted
 
 
 func _ready() -> void:
-    cards = [$Auto] + $List.get_children()
+    cards = [$Auto] + $List.get_children() + [$Quick]
     for i in cards.size():
         cards[i].pressed.connect(_pick.bind(i))
         cards[i].focus_entered.connect(_focus.bind(i))
@@ -31,12 +31,17 @@ func populate(source: RefCounted, chapters: Node, save_mode: bool, start := -1) 
         var entry: Dictionary = journal.inspect(i)
         entries.append(entry)
         _fill(cards[i], entry, i)
-        if first_empty < 0 and i > 0 and entry.status == Status.EMPTY:
+        if first_empty < 0 and i in range(1, Journal.COUNT + 1) and entry.status == Status.EMPTY:
             first_empty = i
+    $Quick.visible = not writing and entries[Journal.QUICK].status != Status.EMPTY
+    for node in [$Note, $Playtime, $Divide]:
+        node.visible = not $Quick.visible
+    $Auto.size.x = $Quick.size.x if $Quick.visible else size.x
     $Auto.disabled = writing
+    $Auto.mouse_default_cursor_shape = Control.CURSOR_ARROW if writing else Control.CURSOR_POINTING_HAND
     $Auto.focus_mode = Control.FOCUS_NONE if writing else Control.FOCUS_ALL
     var target := start
-    if target == -1:
+    if target == -1 or not cards[target].visible:
         target = maxi(1, first_empty) if writing else 0
         if not writing and entries[0].state.is_empty():
             for i in range(1, cards.size()):
@@ -59,7 +64,7 @@ func duration(elapsed: int) -> String:
 func _fill(card: Button, entry: Dictionary, index: int) -> void:
     var valid: bool = not entry.state.is_empty()
     card.get_node("Highlight").hide()
-    card.get_node("Index").text = "%02d" % index if index else "자동"
+    card.get_node("Index").text = "F5" if index == Journal.QUICK else ("%02d" % index if index else "자동")
     card.get_node("Photo").visible = valid
     card.get_node("Letter").visible = not valid
     var site := card.get_node("Site")
@@ -81,7 +86,7 @@ func _fill(card: Button, entry: Dictionary, index: int) -> void:
     elif info.features == 0:
         progress = "검열 후   ·   복원  0 / %d" % info.total
     card.get_node("Progress").text = progress + ("   ·   백업" if entry.status == Status.BACKUP else "")
-    card.get_node("Date").text = info.date.replace(" ", "  ")
+    card.get_node("Date").text = ("빠른 저장   " if index == Journal.QUICK else "") + info.date.replace(" ", "  ")
 
 
 func _focus(index: int) -> void:
@@ -115,6 +120,8 @@ func _focus(index: int) -> void:
 
 
 func _pick(index: int) -> void:
+    if not cards[index].visible or cards[index].disabled:
+        return
     _focus(index)
     var entry: Dictionary = entries[index]
     if entry.status == Status.BLOCKED or (not writing and entry.state.is_empty()):

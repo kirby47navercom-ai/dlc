@@ -41,6 +41,8 @@ func play() -> void:
     await tap()
     check(not menu.game and FileAccess.get_file_as_string(auto+".bak")==future, "protection is not a confirmation")
     check(DirAccess.remove_absolute(auto + ".bak")==OK, "remove future fixture")
+    root.focus_entered.emit()
+    await frames(2)
     await choose("Load")
     check(menu.saves.entries[0].legacy and menu.saves.selected == 0, "stale district ignored on an unfinished case")
     deny(auto,true)

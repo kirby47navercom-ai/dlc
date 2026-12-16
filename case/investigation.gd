@@ -83,9 +83,13 @@ func present(site: int, clue: int) -> bool:
     return true
 
 
-func save_at(x: float) -> bool:
-    var data := {"version": Slot.VERSION, "street_layout":2, "growth":growth.snapshot(),
+func snapshot(x: float) -> Dictionary:
+    return {"version": Slot.VERSION, "street_layout":2, "growth":growth.snapshot(),
             "stage":stage, "evidence":evidence, "solved":solved, "x":x}
+
+
+func save_at(x: float) -> bool:
+    var data := snapshot(x)
     var committed: bool = journal.checkpoint(data, false) if journal else _slot.save(save_path, data, _decode)
     if not committed:
         save_failed.emit()

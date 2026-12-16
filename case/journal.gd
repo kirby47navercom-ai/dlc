@@ -10,6 +10,7 @@ const Slot := preload("res://case/save_slot.gd")
 const Status := Slot.Status
 const AUTO := 0
 const COUNT := 6
+const QUICK := COUNT + 1
 const FORMAT := Slot.JOURNAL_FORMAT
 const LEGACY := "postal_case_01.json"
 
@@ -25,6 +26,8 @@ func _init(directory := "user://") -> void:
 
 
 func path(index: int) -> String:
+    if index == QUICK:
+        return folder.path_join("quick.json")
     assert(index in range(COUNT + 1))
     return folder.path_join("auto.json" if index == AUTO else "manual_%02d.json" % index)
 
@@ -93,6 +96,20 @@ func inspect(index: int) -> Dictionary:
     return entry
 
 
+func can_load(automatic: Dictionary = {}) -> bool:
+    if automatic.is_empty():
+        automatic = inspect(AUTO)
+    # Loading a different slot must first be allowed to replace the autosave.
+    if automatic.status == Status.BLOCKED:
+        return false
+    if not automatic.state.is_empty():
+        return true
+    for index in range(1, QUICK + 1):
+        if not inspect(index).state.is_empty():
+            return true
+    return false
+
+
 func summary(entry: Dictionary) -> Dictionary:
     if entry.state.is_empty():
         return {}
@@ -147,13 +164,23 @@ func _activate(data: Dictionary, write: bool, repair: bool) -> bool:
     return true
 
 
-func checkpoint(part: Dictionary, town: bool) -> bool:
-    if current.is_empty():
-        return false
+func _snapshot(part: Dictionary, town: bool) -> Dictionary:
     var first: Dictionary = current.first if town else part
     if town and not _pending_first.is_empty():
         first = _pending_first
-    var data := _make(first, part if town else {}, int(seconds), int(Time.get_unix_time_from_system()))
+    return _make(first, part if town else {}, int(seconds), int(Time.get_unix_time_from_system()))
+
+
+func quick_save(part: Dictionary, town: bool) -> bool:
+    if current.is_empty() or inspect(QUICK).status in [Status.BLOCKED, Status.DAMAGED]:
+        return false
+    return _write(QUICK, _snapshot(part, town))
+
+
+func checkpoint(part: Dictionary, town: bool) -> bool:
+    if current.is_empty():
+        return false
+    var data := _snapshot(part, town)
     if not _write(AUTO, data):
         # The gate can open while storage is unavailable. The first scene is
         # then discarded, and a city checkpoint requires its solved snapshot.
@@ -179,6 +206,6 @@ func _write(index: int, data: Dictionary) -> bool:
 
 
 func erase(index: int) -> bool:
-    if index < 1 or index > COUNT or inspect(index).status == Status.BLOCKED:
+    if index < 1 or index > QUICK or inspect(index).status == Status.BLOCKED:
         return false
     return Slot.clear(path(index))

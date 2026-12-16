@@ -59,6 +59,11 @@ func _legacy_pair() -> void:
     check(city.restore() and city.has("0:delivery") and not city.mark("0:delivery"), "one award")
     journal.seconds = 83.75
     check(city.mark("1:a") and not journal.current.city.flags.has("1:a"), "resumed flags are independent")
+    check(journal.quick_save(city.snapshot(), true) and journal.inspect(Journal.QUICK).state.city.flags.has("1:a")
+            and not journal.current.city.flags.has("1:a"), "quick snapshot contains live city flags only in its slot")
+    put(journal.path(Journal.QUICK) + ".bak", '{"version":767}')
+    check(not journal.quick_save(city.snapshot(), true) and not journal.erase(Journal.QUICK)
+            and not journal.resume(Journal.QUICK), "newer quick backup protected from all operations")
     var temp := journal.path(0) + ".tmp"
     check(DirAccess.make_dir_absolute(temp) == OK, "block resumed autosave")
     check(not city.save_game() and journal.store(1) and not journal.inspect(1).state.city.flags.has("1:a"),

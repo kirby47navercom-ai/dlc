@@ -118,8 +118,12 @@ func repair() -> bool:
     return true
 
 
+func snapshot() -> Dictionary:
+    return {"version": Slot.VERSION, "growth":growth.snapshot(), "zone":zone, "level":level, "flags":flags}
+
+
 func save_game() -> bool:
-    var data := {"version": Slot.VERSION, "growth":growth.snapshot(), "zone":zone, "level":level, "flags":flags}
+    var data := snapshot()
     var committed: bool = journal.checkpoint(data, true) if journal else _slot.save(save_path, data, _decode)
     if not committed:
         save_failed.emit()

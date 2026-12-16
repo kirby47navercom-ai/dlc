@@ -45,12 +45,14 @@ var _changing := false
 var _requested := NOT_WAITING
 var _before_wait: Control
 var _quiet := true
+var _resume_on_cancel := false
 
 
 func _ready() -> void:
     get_tree().auto_accept_quit = false
     get_window().close_requested.connect(_request_close)
     get_window().focus_exited.connect(_lost_focus, CONNECT_DEFERRED)
+    get_window().focus_entered.connect(_refresh_index, CONNECT_DEFERRED)
     journal = Journal.new(directory)
     journal.saved.connect(_auto_saved)
     journal.failed.connect(_save_failed)
@@ -128,6 +130,37 @@ func _lost_focus() -> void:
         pause_game()
 
 
+func _refresh_index() -> void:
+    if page in [Page.TITLE, Page.PAUSE] and not dialog.visible and not _closing and _requested == NOT_WAITING:
+        _refresh_records()
+
+
+func _refresh_records() -> bool:
+    var entry: Dictionary = journal.inspect(Journal.AUTO)
+    var available: bool = journal.can_load(entry)
+    var load_button: Button = $Rail/Items/Load
+    var lost_focus: bool = (load_button.has_focus() and not available) or (
+            not game and $Rail/Items/Continue.has_focus() and entry.state.is_empty())
+    load_button.disabled = not available
+    load_button.focus_mode = Control.FOCUS_ALL if available else Control.FOCUS_NONE
+    load_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if available else Control.CURSOR_ARROW
+    $Rail/Items/Continue.visible = game != null or not entry.state.is_empty()
+    if not game:
+        $Rail/Place.text = "솔브릿지"
+        if entry.status == Status.BLOCKED:
+            $Rail/Place.text = "자동 저장 기록 보호 중"
+        elif entry.status == Status.DAMAGED:
+            $Rail/Place.text = "자동 저장 기록 손상"
+        elif entry.status == Status.BACKUP:
+            $Rail/Place.text = "이전 백업으로 이어하기"
+        elif not entry.state.is_empty():
+            var info: Dictionary = journal.summary(entry)
+            $Rail/Place.text = "%d장   ·   %s" % [info.chapter, story.get_child(info.zone).region]
+    if lost_focus and rail.visible:
+        ($Rail/Items/Continue if $Rail/Items/Continue.visible else $Rail/Items/New).grab_focus()
+    return available
+
+
 func _index(focus: Control = null) -> void:
     _changing = true
     _mouse_at = -1
@@ -147,6 +180,7 @@ func _index(focus: Control = null) -> void:
     $Rail/Items/Save.visible = playing
     $Rail/Items/Continue.text = "계속하기" if playing else "이어하기"
     rail.show()
+    _refresh_records()
     if playing:
         var zone: int = game.city.zone if game.city else 0
         var chapter: int = mini(game.city.record.level + 1, 7) if game.city else 1
@@ -156,24 +190,11 @@ func _index(focus: Control = null) -> void:
             progress.rank(), progress.count_branch(""), progress.upgrades.size()]
         if not game.city and game.book.stage == game.Stage.NORMAL:
             $Rail/Stopped/Progress.text = "첫 의뢰   ·   3번 운송구"
-        $Rail/Items/Continue.show()
     else:
-        var entry: Dictionary = journal.inspect(0)
-        $Rail/Items/Continue.visible = not entry.state.is_empty()
-        $Rail/Place.text = "솔브릿지"
-        if entry.status == Status.BLOCKED:
-            $Rail/Place.text = "자동 저장 기록 보호 중"
-        elif entry.status == Status.DAMAGED:
-            $Rail/Place.text = "자동 저장 기록 손상"
-        elif entry.status == Status.BACKUP:
-            $Rail/Place.text = "이전 백업으로 이어하기"
-        elif not entry.state.is_empty():
-            var info: Dictionary = journal.summary(entry)
-            $Rail/Place.text = "%d장   ·   %s" % [info.chapter, story.get_child(info.zone).region]
         if not $Postcard/Score.playing:
             $Postcard/Score.play()
         $Postcard.moving(not prefs.values.motion)
-    if not focus or not focus.is_visible_in_tree():
+    if not focus or not focus.is_visible_in_tree() or focus.focus_mode == Control.FOCUS_NONE:
         focus = $Rail/Items/Continue if $Rail/Items/Continue.visible else $Rail/Items/New
     focus.grab_focus()
     _reveal(rail, _rail_home, Vector2.LEFT)
@@ -181,6 +202,8 @@ func _index(focus: Control = null) -> void:
 
 
 func _show_page(next: Page) -> void:
+    if next == Page.LOAD and not _refresh_records():
+        return
     if next == Page.SAVE:
         var reason: String = game.save_reason()
         if not reason.is_empty():
@@ -321,25 +344,66 @@ func _release_game() -> void:
     get_tree().paused = false
 
 
+func _slot_name(index: int) -> String:
+    if index == Journal.AUTO:
+        return "자동 저장"
+    return "빠른 저장" if index == Journal.QUICK else "%02d번 기록" % index
+
+
+func _quick_save() -> void:
+    var reason: String = game.save_reason()
+    if not reason.is_empty():
+        _toast(reason)
+        return
+    var data: Dictionary = game.city.record.snapshot() if game.city else game.book.snapshot(game.hero.position.x)
+    if journal.quick_save(data, game.city != null):
+        _toast("빠른 저장 완료")
+    elif journal.inspect(Journal.QUICK).status == Status.DAMAGED:
+        _toast("손상된 빠른 저장 기록을 불러오기에서 먼저 지운다.")
+    else:
+        _toast("빠른 저장에 실패했다. 기록과 저장 폴더를 확인한다.")
+
+
+func _quick_load() -> void:
+    if journal.inspect(Journal.QUICK).state.is_empty():
+        _toast("불러올 빠른 저장 기록이 없다.")
+        return
+    if journal.inspect(Journal.AUTO).status == Status.BLOCKED:
+        _toast("자동 저장 기록이 보호되어 있어 불러올 수 없다.")
+        return
+    if page == Page.PLAY:
+        pause_game()
+        _resume_on_cancel = true
+    _ask_load(Journal.QUICK)
+
+
 func _picked(index: int) -> void:
     var record: Dictionary = journal.inspect(index)
     if page == Page.SAVE:
+        if index < 1 or index > Journal.COUNT:
+            return
         if record.status == Status.EMPTY:
             _save_as(index)
         else:
             _ask("%02d번 기록에 덮어쓰기" % index, "이 칸에 있던 조사 내용을 현재 진행으로 바꾼다.",
                     "덮어쓰기", _save_as.bind(index))
     elif page == Page.LOAD:
+        if record.state.is_empty():
+            _refresh_load()
+            return
         if index == 0 and not game:
             _start(0)
             return
-        var label := "자동 저장" if index == 0 else "%02d번 기록" % index
-        var message := "현재 조사를 닫고 선택한 시점으로 돌아간다." if game else "선택한 시점부터 조사를 이어 간다."
-        if index > 0:
-            message += "\n자동 저장 기록은 이 시점으로 바뀐다."
-        else:
-            message += "\n마지막 저장 이후의 진행은 사라진다."
-        _ask(label + " 불러오기", message, "불러오기", _start.bind(index))
+        _ask_load(index)
+
+
+func _ask_load(index: int) -> void:
+    var message := "현재 조사를 닫고 선택한 시점으로 돌아간다." if game else "선택한 시점부터 조사를 이어 간다."
+    if index > 0:
+        message += "\n자동 저장 기록은 이 시점으로 바뀐다."
+    else:
+        message += "\n마지막 저장 이후의 진행은 사라진다."
+    _ask(_slot_name(index) + " 불러오기", message, "불러오기", _start.bind(index))
 
 
 func _save_as(index: int) -> void:
@@ -351,15 +415,22 @@ func _save_as(index: int) -> void:
 
 
 func _remove(index: int) -> void:
-    _ask("%02d번 기록 지우기" % index, "이 칸의 기록과 백업을 함께 지운다.\n지운 기록은 되돌릴 수 없다.",
+    _ask(_slot_name(index) + " 지우기", "이 칸의 기록과 백업을 함께 지운다.\n지운 기록은 되돌릴 수 없다.",
             "지우기", _erase.bind(index))
+
+
+func _refresh_load(index := -1) -> void:
+    if page == Page.LOAD and not journal.can_load():
+        _index()
+        return
+    saves.populate(journal, story, page == Page.SAVE, index)
 
 
 func _erase(index: int) -> void:
     var removed: bool = journal.erase(index)
-    saves.populate(journal, story, page == Page.SAVE, index)
+    _refresh_load(index)
     if removed:
-        _toast("%02d번 기록을 지웠다." % index)
+        _toast(_slot_name(index) + " 삭제 완료")
     else:
         _tell("지울 수 없다", "기록이 보호되어 있거나 저장 폴더에 접근할 수 없다.")
 
@@ -447,10 +518,16 @@ func _dismiss() -> void:
     dialog.hide()
     if is_instance_valid(_before_dialog) and _before_dialog.is_visible_in_tree():
         _before_dialog.grab_focus()
+    if _resume_on_cancel:
+        _resume_on_cancel = false
+        _unpause()
+    else:
+        _refresh_index()
 
 
 func _confirm() -> void:
     var action := _action
+    _resume_on_cancel = false
     _dismiss()
     if action.is_valid():
         action.call()
@@ -556,6 +633,14 @@ func _input(event: InputEvent) -> void:
             prefs.toggle_fullscreen()
         get_viewport().set_input_as_handled()
         return
+    if code in [KEY_F5, KEY_F9] and not dialog.visible and page in [Page.PLAY, Page.PAUSE, Page.TITLE]:
+        get_viewport().set_input_as_handled()
+        if not event.echo and not _changing and not event.alt_pressed and not event.ctrl_pressed:
+            if code == KEY_F9:
+                _quick_load()
+            elif page == Page.PLAY:
+                _quick_save()
+        return
     if page == Page.PLAY:
         if not event.echo and (code == KEY_F10 or
                 (code == KEY_ESCAPE and not get_tree().paused and game.pause_on_escape())):
@@ -615,7 +700,8 @@ func _navigate(code: int, focus: Control) -> void:
     if code == KEY_TAB:
         next = focus.find_next_valid_focus()
     elif code in [KEY_W, KEY_S, KEY_UP, KEY_DOWN] and rail.visible:
-        var rows: Array = items.get_children().filter(func(button: Button) -> bool: return button.visible)
+        var rows: Array = items.get_children().filter(func(button: Button) -> bool:
+            return button.visible and not button.disabled)
         if $Rail/Notices.visible:
             rows.append($Rail/Notices)
         var step := 1 if code in [KEY_S,KEY_DOWN] else -1

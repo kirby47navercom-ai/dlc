@@ -72,21 +72,21 @@ func _fill(card: Button, entry: Dictionary, index: int) -> void:
     card.get_node("Date").visible = valid
     card.get_node("Progress").visible = valid
     if not valid:
-        site.text = {Status.EMPTY:"빈 기록",Status.DAMAGED:"손상된 기록",Status.BLOCKED:"보호된 기록"}[entry.status]
+        site.write({Status.EMPTY:"빈 기록",Status.DAMAGED:"손상된 기록",Status.BLOCKED:"보호된 기록"}[entry.status])
         return
     var info: Dictionary = journal.summary(entry)
     var photo: TextureRect = card.get_node("Photo/Image")
     photo.texture = views[info.zone]
     photo.material.set_shader_parameter("block",float(info.block))
     photo.material.set_shader_parameter("color_ink",info.color)
-    site.text = "%d장   %s" % [info.chapter,story.get_child(info.zone).region]
+    site.write("%d장   %s" % [info.chapter,story.get_child(info.zone).region])
     var progress := "게임 Lv. %d     복원  %d / %d" % [info.rank,info.features,info.total]
     if info.prologue:
         progress = "첫 의뢰   ·   검열 전"
     elif info.features == 0:
         progress = "검열 후   ·   복원  0 / %d" % info.total
-    card.get_node("Progress").text = progress + ("   ·   백업" if entry.status == Status.BACKUP else "")
-    card.get_node("Date").text = ("빠른 저장   " if index == Journal.QUICK else "") + info.date.replace(" ", "  ")
+    card.get_node("Progress").write("%s   ·   백업" % progress if entry.status == Status.BACKUP else progress)
+    card.get_node("Date").write(("빠른 저장   " if index == Journal.QUICK else "") + info.date.replace(" ", "  "))
 
 
 func _focus(index: int) -> void:

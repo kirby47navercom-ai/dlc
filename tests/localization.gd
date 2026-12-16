@@ -83,6 +83,27 @@ func _marked() -> void:
     body.free()
 
 
+func _save_cards() -> void:
+    var card := preload("res://interface/front/Entry.tscn").instantiate()
+    root.add_child(card)
+    var label: Label = card.get_node("Progress")
+    var room := label.size.x
+    var digits := RegEx.create_from_string("[0-9]+")
+    var values := func(m: RegExMatch): return m.get_string()
+    for progress in ["첫 의뢰   ·   검열 전","검열 후   ·   복원  0 / 33",
+            "게임 Lv. 12     복원  32 / 33","게임 Lv. 15     복원  33 / 33"]:
+        for backup in [false,true]:
+            label.write("%s   ·   백업" % progress if backup else progress)
+            var copy := label.tr(label.text)
+            expect(not hangul.search(copy) and copy.ends_with("Backup") == backup, "Save status " + copy)
+            expect(digits.search_all(copy).map(values) == digits.search_all(progress).map(values),
+                    "Game level and restore count " + copy)
+            var width := label.get_theme_font("font").get_string_size(copy,HORIZONTAL_ALIGNMENT_LEFT,
+                    -1,label.get_theme_font_size("font_size")).x
+            expect(width <= room - 8 and label.size.x == room,"Save card edges " + copy)
+    card.free()
+
+
 func _check_all() -> void:
     var location := "user://locale_%s_%s" % [OS.get_process_id(),Time.get_ticks_usec()]
     if DirAccess.make_dir_absolute(location) != OK:
@@ -118,6 +139,7 @@ func _check_all() -> void:
             recipient.position.x + recipient_width < 511, "Address clears the diamonds on the envelope")
     _catalogs()
     _marked()
+    _save_cards()
     prefs.language.trace = true
     expect(label.text.replace("\n"," ")==tr(source),"Open page reflowed")
     expect(tr("1장")=="1 Stamp" and tr("11장")=="11 Stamps","Stamp counter")

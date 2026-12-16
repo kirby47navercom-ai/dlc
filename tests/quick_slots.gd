@@ -77,6 +77,13 @@ func play() -> void:
     await tap(KEY_RIGHT)
     check(menu.saves.selected == Journal.QUICK and menu.saves.entries[Journal.QUICK].status == Journal.Status.BACKUP,
             "backup selectable on the top right")
+    var progress: Label = menu.saves.cards[Journal.QUICK].get_node("Progress")
+    prefs.change("locale",1,false)
+    check(progress.tr(progress.text).ends_with("Backup") and "Before censorship" in progress.tr(progress.text),
+            "English backup card identifies the prologue")
+    prefs.change("locale",0,false)
+    check(progress.tr(progress.text).ends_with("백업") and menu.saves.selected == Journal.QUICK,
+            "switch back without changing the selected save")
     await tap(KEY_DOWN)
     check(menu.saves.selected == 2, "quick to right column")
     await tap(KEY_ESCAPE)

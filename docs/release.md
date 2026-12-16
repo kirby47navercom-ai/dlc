@@ -15,6 +15,7 @@ Godot 4.7.2와 해당 버전의 Windows 내보내기 템플릿, PowerShell 7.2 �
 - 두 검사에서 [화면 검사 순서](../tests/render_pass.ps1)를 공유한다. 검사용 창이 바뀌면 누르고 있던 방향키가 풀릴 수 있어 실제 렌더링과 배포본 첫 실행은 차례로 진행한다. 창을 쓰지 않는 검사는 독립적으로 실행한다. 렌더링 창은 같은 세션의 보이지 않는 데스크톱 `dlc_checks`에 열린다. GPU로 그리지만 사용자 화면에 나타나거나 포커스와 입력을 가져가지 않고, 소리는 `Dummy` 드라이버로 끈다.
 - [Windows 빌드](../tests/windows_release.ps1)는 임시 폴더에 내보낸 뒤 원본 프로젝트 밖에서 실행 파일에 포함된 자료로 같은 기본 테스트와 GL 검사를 돌린다. 테스트용 사용자 프로필을 따로 쓴다. 마지막에는 실행 파일 자체를 연다. 시작한 프로세스의 `dlc` 창에만 닫기 요청을 보내고 종료 로그를 확인한다.
 - [시작과 취소](../tests/title_boot.gd), [창 크기와 전체 화면](../tests/front_display.gd), [메뉴 입력](../tests/front_end.gd), [저장 실패와 재시도](../tests/menu_recovery.gd), [메뉴에서 시작하는 완주](../tests/front_campaign.gd)를 확인한다. `front_*.png`에서 새 게임과 이어하기, 조작 안내, 설정, 저장, 확인창과 일시정지를 비교한다.
+- [언어 전환](../tests/language_menu.gd)의 `language_*.png`에서 한영 메뉴, 저장 칸과 글자 크기를 대조한다. [영문 진행](../tests/english_campaign.gd)과 [패드 진행](../tests/gamepad_campaign.gd)은 실제 사건 경로를 입력 이벤트로 따라간다. 실물 패드의 버튼 배열, 스틱 쏠림, 연결 해제와 재연결은 출시 대상 기기에서 따로 확인한다.
 - [배치 비교](../tests/pack_layout.gd)는 작업 폴더와 Windows 실행 파일에서 같은 장면을 각각 연다. 겹쳐 넣은 장면까지 `Control`의 네 방향 여백과 앵커, 회전 기준점을 대조한다. 수첩의 제보지와 친전은 [실제 수첩 검사](../tests/enclosure.gd)에서도 펼친 종이의 네 모서리가 모두 오른쪽 지면 안에 있는지 확인한다.
 - ZIP에는 `dlc.exe`, `Godot-LICENSE.txt`, `Font-LICENSES.txt`가 들어간다. 압축 안의 각 파일과 복사한 ZIP의 SHA-256이 원본과 일치해야 로컬 `exports/`에 결과가 남는다. 배포 후보에는 [글꼴 다섯 종의 고지](../interface/type/README.md)를 유지한다. 개발 문서, 영상 원본, 테스트 코드는 게임에 넣지 않는다.
 - [도보 완주](../tests/campaign_continuity.gd)와 [전차 완주](../tests/campaign_tram.gd)는 첫 의뢰부터 마지막 수리까지 진행한다. [중간 저장 완주](../tests/campaign_resume.gd)는 물증 입증 직후 다섯 번, 사건 보고 직후 다섯 번 이어서 진행한다. 구역 입구에서 다시 출발할 때 수사 기록과 투자, 우표와 경험치가 그대로인지 대조한다. 세 경로 모두 마지막 수리 직후와 결말을 본 뒤에 다시 시작해 크레딧이 한 번만 나오는지 확인한다. [고층 이동](../tests/upper_routes.gd)은 15개의 기록을 수집한 다음 최신 저장본에서 같은 자료가 돌아오는지 점검한다.
@@ -32,7 +33,8 @@ Windows 기본 경로는 `%APPDATA%\Godot\app_userdata\dlc\`이다. 다음 파�
 | --- | --- |
 | `auto.json` | 첫 골목과 도시를 함께 담은 자동 기록. 이어하기가 여는 칸이다. |
 | `manual_01.json` ~ `manual_06.json` | 개별 수동 기록. 새 게임과 자동 저장이 덮어쓰지 않는다. |
-| `preferences.json` | 해당 PC의 화면·소리·플레이 설정 |
+| `quick.json` | F5로 갱신하는 빠른 기록. 새 게임을 시작해도 유지된다. |
+| `preferences.json` | 해당 PC의 화면·소리·플레이 설정, 키 배치, 언어와 대사 글자 크기 |
 | `.bak` | 직전 정상본. 해당 칸의 본 파일과 함께 보관한다. |
 | `.tmp`, `.bak.tmp`, `.invalid-*` | 임시 파일과 따로 보관한 손상본. 진행 기록으로 읽지 않는다. |
 
@@ -44,7 +46,7 @@ Windows 기본 경로는 `%APPDATA%\Godot\app_userdata\dlc\`이다. 다음 파�
 
 1. 테스트용 브랜치에 올릴 때 실제 배포 파일 세 개와 Windows 시작 파일 `dlc.exe`의 상대 경로를 확인한다. [SteamPipe 빌드 및 실행 설정](https://partner.steamgames.com/doc/sdk/uploading)을 따라 설치한 뒤 새 설치와 패치 경로 각각에서 실행한다.
 2. [콘텐츠 설문](https://partner.steamgames.com/doc/gettingstarted/contentsurvey)에는 플레이어에게 보이는 사전 제작 원화와 애니메이션, 대사 제작 과정에 사용한 AI 도구를 실제 사용 내용에 맞춰 기재한다. 이 빌드는 플레이 중 생성 서비스에 접속하지 않는다. [인물](motion/README.md), [장치](motion/props/README.md), [이야기 연출](art/story.md) 제작 기록과 원화·모델·음원·폰트의 사용 조건을 출시 전에 대조한다.
-3. [Steam Cloud](https://partner.steamgames.com/doc/features/cloud)를 쓰기로 하면 저장 위치와 계정별 경로를 먼저 검증한다. 자동·수동 기록과 복구용 백업을 구분하고 PC별 설정과 임시 쓰기 파일, 손상본을 동기화에서 제외한다.
+3. [Steam Cloud](https://partner.steamgames.com/doc/features/cloud)를 쓰기로 하면 저장 위치와 계정별 경로를 먼저 검증한다. 자동·수동·빠른 기록과 복구용 백업을 구분하고 PC별 설정과 임시 쓰기 파일, 손상본을 동기화에서 제외한다.
 4. [스토어 페이지 및 빌드 검토 안내](https://partner.steamgames.com/doc/store/review_process)에 맞춰 실제 지원 언어, 실행 방법과 소개 화면의 일치를 확인한다.
 
 ## STOVE

@@ -1,5 +1,12 @@
 # dlc 개발 기록
 
+## 메뉴와 한영 전환
+
+- [메뉴](interface/front/front.gd)는 기록을 조회해 불러오기 버튼과 포커스를 같이 갱신한다. 자동 기록이 없어도 수동 또는 빠른 기록이 있으면 열 수 있다. 마지막 기록을 지웠을 때, 창으로 돌아왔을 때, 목록을 열기 직전에 다시 확인한다. F9의 확인창은 취소에 초점을 둔다.
+- [키 설정 씬](interface/front/Bindings.tscn)의 세 쪽은 [동작 목록](interface/keys/bindings.gd) 순서대로 채운다. 게임 코드는 논리 키를 사용하고, 물리 키를 바꾸면 연속 입력을 받는 InputMap도 갱신한다. [패드](interface/keys/gamepad.gd)는 버튼을 누른 시점의 물리 키를 놓을 때까지 기억한다. 스틱의 입력·해제 기준은 [시작 씬](scenes/application.tscn)에서 조절한다.
+- [본문](interface/language/story.tres), [UI](interface/language/ui.tres), [조합 문구](interface/language/fragments.tres)의 각 항목은 고정 ID와 원문·영문 한 쌍이다. 단서와 선택지의 판정에는 원문을 유지한다. [짧은 계기판 표기](interface/language/dials.tres)와 [증언 강조 위치](interface/language/marks.tres)는 별도로 편집한다. 대사와 기록을 수정하면 ID, 치환 기호와 강조 어구를 대조한다.
+- 일반 레이블은 Godot 번역을 사용한다. [줄바꿈 계산](interface/press/paragraph.gd)을 적용한 레이블은 원문을 보관하고 완성된 문구를 한 번만 배치한다. 같은 레이블에 다른 문구를 넣을 때도 `Paragraph.balance`를 거친다. 언어나 키가 바뀌면 [설정](interface/front/preferences.gd)에서 열려 있는 쪽의 줄바꿈과 제목 폭을 다시 계산한다.
+
 ## 12월 17일 저장과 입력 수정
 
 - [저장 장부](case/journal.gd)는 디스크에 기록한 내용과 첫 사건 완료 직후 저장을 기다리는 내용을 나눠 보관한다. 불러오기와 새 게임에 성공하면 대기 중인 내용은 비운다. 저장 형식은 기존 버전 2를 유지한다.
@@ -25,7 +32,7 @@ Godot 4.7.2, 기본 뷰포트 1600×900, GL Compatibility. F5와 Windows 실행 
 - `city/campaign.gd`가 대사, 장치, 이동, 복구와 엔딩을 진행한다. `city/field.gd`는 현장 조사 범위, 잔상, 와이어, 광원, 다리와 문의 충돌을 처리한다. 구역 번호는 우체국 0부터 의회 탑 6까지다.
 - `city/record.gd`의 level은 사건의 노선 진도다. 각 구역의 증언과 단서, 여섯 기록의 입증, 가설 검증과 메모 정정, 실제 현장 장치를 마치면 무료 보고로 다음 구역이 열린다. 부엉이는 의회 탑을 마치고 광장에 들른 뒤 우체국 검수 작업대에서 수리한다.
 - 원화와 아틀라스는 `art/`, `art/city/`, 필드 탐정은 `art/sd/detective/`에 있다. 기존 17개 동작 188장에 공중 동작 다섯 개 78장을 더해 필드 노라는 총 22개 동작, 266장이다. 이전 비율의 탐정 동작 시트는 원본 보관용으로 남기고 내보내기에서 제외했다.
-- [진행 기록](case/journal.gd)은 한 칸의 첫 골목과 도시 기록, 누적 플레이 시간과 저장 시각을 하나의 `dlc.journal` 파일로 묶는다. 자동은 `user://auto.json`, 수동은 `user://manual_01.json`부터 `manual_06.json`까지다. 새 게임과 수동 불러오기는 새 자동 저장을 검증한 다음 현재 씬을 닫는다. 플레이 시간은 본편에서 멈추지 않은 시간만 더한다.
+- [진행 기록](case/journal.gd)은 한 칸의 첫 골목과 도시 기록, 누적 플레이 시간과 저장 시각을 하나의 `dlc.journal` 파일로 묶는다. 자동은 `user://auto.json`, 수동은 `user://manual_01.json`부터 `manual_06.json`까지다. F5는 현재 현장을 `user://quick.json`에 따로 쓴다. 새 게임과 수동·빠른 불러오기는 새 자동 저장을 검증한 다음 현재 씬을 닫는다. 플레이 시간은 본편에서 멈추지 않은 시간만 더한다.
 - 자동 저장이 없으면 이전 `user://postal_case_01.json`과 같은 이름의 `.city`를 읽는다. 포맷 1은 기존 보상과 기능을 계산하고 2는 진행 상태를 복원한다. 조회는 디스크를 바꾸지 않는다. 이어하기를 선택하면 원본을 보존하고 새 자동 저장을 만든다. 기존 단일 씬 테스트는 `journal`을 주입하지 않아 종전 경로를 유지하므로 별도 프로필을 쓴다.
 - [저장 처리](case/save_slot.gd)는 검증한 임시 파일과 직전 정상본(`.bak`)을 사용한다. 손상본은 쓰기·복구 시 따로 보관하고 상위 버전 기록을 보호한다. 재시작은 수동 기록을 유지한다. 도시에서는 방문 구역과 해결 기록, 복구한 기능과 수집품을 복원한다. 이동 중의 좌표, 아직 정답에 닿지 않은 거울 각도, 사용 중인 잔상과 수첩의 임시 선택은 저장하지 않는다.
 
@@ -79,7 +86,10 @@ Godot 4.7.2, 기본 뷰포트 1600×900, GL Compatibility. F5와 Windows 실행 
 
 ## 검증
 
-전체 검사는 [PowerShell 절차](docs/release.md)를 따른다. [검사 목록](tests/checks.psd1)의 기준은 기본 81종, 30·144fps 재검사 30회, 실제 렌더링 33종과 필수 캡처 543장이다. 작업대 전체 화면 14장은 별도로 저장된다. 개별 실행은 프로젝트 루트에서 Godot 실행 파일 경로를 아래 godot 자리에 쓴다. 창 닫기와 오디오 테스트는 실제 경과 시간으로 실행한다.
+전체 검사는 [PowerShell 절차](docs/release.md)를 따른다. [검사 목록](tests/checks.psd1)의 기준은 기본 89종, 30·144fps 재검사 30회, 실제 렌더링 34종과 필수 캡처 567장이다. 작업대 전체 화면 14장은 별도로 저장된다. 개별 실행은 프로젝트 루트에서 Godot 실행 파일 경로를 아래 godot 자리에 쓴다. 창 닫기와 오디오 테스트는 실제 경과 시간으로 실행한다.
+
+- [저장 칸](tests/quick_slots.gd), [키 교환](tests/bindings.gd), [패드 입력과 연결 해제](tests/gamepad.gd)는 별도 폴더에서 기본값과 변경값을 검사한다. [패드 완주](tests/gamepad_campaign.gd)는 키보드 배치를 바꾸고 패드 이벤트로 진행한다. 열두 차례 이어하기마다 언어를 교대한다.
+- [번역 목록](tests/localization.gd), [대사 배치](tests/reading.gd), [설정과 재실행](tests/language_menu.gd), [영어 완주](tests/english_campaign.gd)를 함께 확인한다. 메뉴 캡처는 `language_*.png`다. 언어를 바꾼 다음에도 대화의 현재 줄과 열려 있는 사건을 확인한다.
 
 ```sh
 godot --headless --import

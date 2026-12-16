@@ -6,6 +6,15 @@ const ACTIONS := {
     KEY_SPACE:&"jump", KEY_SHIFT:&"sprint", KEY_E:&"inspect", KEY_TAB:&"satchel"
 }
 const ARROWS := {KEY_A:KEY_LEFT, KEY_D:KEY_RIGHT, KEY_W:KEY_UP, KEY_S:KEY_DOWN}
+const PAD_EVENT := &"controller_key"
+const PAD := {
+    KEY_A:"←", KEY_D:"→", KEY_S:"↓", KEY_W:"↑", KEY_SHIFT:"RB", KEY_SPACE:"A", KEY_E:"X",
+    KEY_TAB:"View", KEY_ENTER:"A", KEY_ESCAPE:"B", KEY_F10:"Start", KEY_T:"RT", KEY_X:"Y",
+    KEY_N:"L3", KEY_L:"R3", KEY_Q:"LB+X", KEY_R:"LB+Y", KEY_F:"LB+A", KEY_P:"LB+B",
+    KEY_F1:"LB+↑", KEY_F2:"LB+↓", KEY_F5:"LB+←", KEY_F9:"LB+→",
+    KEY_M:"LT+↑", KEY_C:"LT+↓", KEY_B:"LT+←", KEY_V:"LT+→", KEY_H:"LT+X", KEY_G:"LT+Y",
+    KEY_DELETE:"LT+View", KEY_BACKSPACE:"LT+B"
+}
 const CAPTIONS := {
     KEY_A:"왼쪽", KEY_D:"오른쪽", KEY_W:"위", KEY_S:"아래 · 앉기",
     KEY_SPACE:"점프", KEY_SHIFT:"달리기 · 대시", KEY_E:"조사 · 확인", KEY_TAB:"가방 · 수첩", KEY_L:"관측",

@@ -12,6 +12,8 @@
         'tests/menu_recovery'
         'tests/quick_slots'
         'tests/bindings'
+        'tests/gamepad'
+        'tests/gamepad_campaign'
         'tests/growth_routes'
         'tests/growth_loop'
         'tests/growth_economy'

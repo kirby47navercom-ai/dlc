@@ -1,0 +1,154 @@
+extends Node
+## Translate buttons into the same input stream used by the keyboard. Magnitude
+## is sampled only at the edges so a held stick cannot spam a timed puzzle.
+const Bindings := preload("res://interface/keys/bindings.gd")
+const STICK_LEFT := 32
+const STICK_RIGHT := 33
+const STICK_UP := 34
+const STICK_DOWN := 35
+const LT := 36
+const RT := 37
+const BASIC := {
+    JOY_BUTTON_DPAD_LEFT:KEY_A, JOY_BUTTON_DPAD_RIGHT:KEY_D, JOY_BUTTON_DPAD_UP:KEY_W, JOY_BUTTON_DPAD_DOWN:KEY_S,
+    STICK_LEFT:KEY_A, STICK_RIGHT:KEY_D, STICK_UP:KEY_W, STICK_DOWN:KEY_S,
+    JOY_BUTTON_A:KEY_SPACE, JOY_BUTTON_B:KEY_ESCAPE, JOY_BUTTON_X:KEY_E, JOY_BUTTON_Y:KEY_X,
+    JOY_BUTTON_RIGHT_SHOULDER:KEY_SHIFT, JOY_BUTTON_LEFT_STICK:KEY_N, JOY_BUTTON_RIGHT_STICK:KEY_L,
+    JOY_BUTTON_BACK:KEY_TAB, JOY_BUTTON_START:KEY_F10, RT:KEY_T
+}
+const TOOLS := {
+    JOY_BUTTON_X:KEY_Q, JOY_BUTTON_Y:KEY_R, JOY_BUTTON_A:KEY_F, JOY_BUTTON_B:KEY_P,
+    JOY_BUTTON_DPAD_UP:KEY_F1, JOY_BUTTON_DPAD_DOWN:KEY_F2,
+    JOY_BUTTON_DPAD_LEFT:KEY_F5, JOY_BUTTON_DPAD_RIGHT:KEY_F9
+}
+const MENUS := {
+    JOY_BUTTON_DPAD_UP:KEY_M, JOY_BUTTON_DPAD_DOWN:KEY_C,
+    JOY_BUTTON_DPAD_LEFT:KEY_B, JOY_BUTTON_DPAD_RIGHT:KEY_V,
+    JOY_BUTTON_X:KEY_H, JOY_BUTTON_Y:KEY_G, JOY_BUTTON_A:KEY_ENTER, JOY_BUTTON_B:KEY_BACKSPACE,
+    JOY_BUTTON_BACK:KEY_DELETE
+}
+
+@export_range(0.4,0.95,0.01) var press_threshold := 0.56
+@export_range(0.08,0.4,0.01) var release_threshold := 0.32
+@onready var menu := $"../Menu"
+@onready var prefs := $"../Preferences"
+var _held := {}
+var _focused := true
+
+
+func _ready() -> void:
+    Input.joy_connection_changed.connect(_connection)
+    get_window().focus_exited.connect(_blur)
+    get_window().focus_entered.connect(func() -> void: _focused = true)
+
+
+func _exit_tree() -> void:
+    _release_all()
+
+
+func _select_pad(active: bool) -> void:
+    if Bindings.using_pad != active:
+        Bindings.using_pad = active
+        prefs.keycaps_changed.emit()
+
+
+func _blur() -> void:
+    _focused = false
+    if not _held.is_empty() and prefs.values.focus_pause and menu.page == menu.Page.PLAY:
+        menu.pause_game()
+    _release_all()
+
+
+func _connection(device: int, connected: bool) -> void:
+    if not connected:
+        if Bindings.using_pad and menu.page == menu.Page.PLAY:
+            menu.pause_game()
+        _release_all(device)
+        if Input.get_connected_joypads().is_empty():
+            _select_pad(false)
+
+
+func _release_all(device := -1) -> void:
+    for id: Vector2i in _held.keys():
+        if device == -1 or id.x == device:
+            _button(id, false)
+
+
+func _input(event: InputEvent) -> void:
+    if event is InputEventKey or event is InputEventMouseButton:
+        if not event.has_meta(Bindings.PAD_EVENT) and event.is_pressed() and not event.is_echo():
+            _select_pad(false)
+        return
+    if not (event is InputEventJoypadButton or event is InputEventJoypadMotion):
+        return
+    get_viewport().set_input_as_handled()
+    if not _focused:
+        return
+    var device := event.device
+    if event is InputEventJoypadButton:
+        _button(Vector2i(device, event.button_index), event.pressed)
+        return
+    var strength: float = event.axis_value
+    match event.axis:
+        JOY_AXIS_LEFT_X:
+            _axis(device, STICK_LEFT, -strength)
+            _axis(device, STICK_RIGHT, strength)
+        JOY_AXIS_LEFT_Y:
+            _axis(device, STICK_UP, -strength)
+            _axis(device, STICK_DOWN, strength)
+        JOY_AXIS_TRIGGER_LEFT: _axis(device, LT, strength)
+        JOY_AXIS_TRIGGER_RIGHT: _axis(device, RT, strength)
+
+
+func _axis(device: int, button: int, value: float) -> void:
+    if value > press_threshold:
+        _button(Vector2i(device, button), true)
+    elif value < release_threshold:
+        _button(Vector2i(device, button), false)
+
+
+func _logical(id: Vector2i) -> int:
+    if _held.has(Vector2i(id.x,JOY_BUTTON_LEFT_SHOULDER)) and TOOLS.has(id.y):
+        return TOOLS[id.y]
+    if _held.has(Vector2i(id.x,LT)) and MENUS.has(id.y):
+        return MENUS[id.y]
+    if id.y == JOY_BUTTON_A:
+        if menu.page != menu.Page.PLAY:
+            return KEY_ENTER
+        var scene: Node = menu.game.city if menu.game.city else menu.game
+        if menu.game.city and scene.mode in [scene.Mode.BOOK, scene.Mode.ASK, scene.Mode.MACHINE,
+                scene.Mode.PROOF, scene.Mode.NEGATIVE, scene.Mode.CREDITS]:
+            return KEY_ENTER
+        if scene.mode == scene.Mode.TALK or (not menu.game.city and scene.mode in [
+                menu.game.Mode.BAG,menu.game.Mode.END,menu.game.Mode.CONFIRM,menu.game.Mode.RESUME]):
+            return KEY_ENTER
+    return BASIC.get(id.y, KEY_NONE)
+
+
+func _button(id: Vector2i, down: bool) -> void:
+    if down == _held.has(id):
+        return
+    var raw: int
+    if down:
+        _select_pad(true)
+        # Remember the physical code until release, even after changing menus,
+        # rebinding an action, or letting go of a modifier before the button.
+        raw = Bindings.physical(_logical(id))
+        if raw == KEY_NONE and id.y not in [LT, JOY_BUTTON_LEFT_SHOULDER]:
+            return
+        var already_down := _held.values().has(raw)
+        _held[id] = raw
+        if already_down:
+            return
+    else:
+        raw = _held[id]
+        _held.erase(id)
+        if _held.values().has(raw):
+            return
+    if raw == KEY_NONE:
+        return
+    var key := InputEventKey.new()
+    key.set_meta(Bindings.PAD_EVENT,true)
+    key.physical_keycode = raw
+    key.keycode = raw
+    key.pressed = down
+    Input.parse_input_event(key)

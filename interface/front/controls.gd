@@ -1,5 +1,6 @@
 extends Control
-@onready var pages := [$Common, $Evidence, $Tools]
+@onready var pages := [$Common, $Evidence, $Tools, $Shortcuts, $PadGuide]
+@onready var _hint: String = $Hint.text
 var page := 0
 
 
@@ -10,6 +11,11 @@ func _ready() -> void:
 
 func switch(index: int) -> void:
     page = posmod(index, pages.size())
+    $Hint.text = _hint
+    if pages[page] == $Shortcuts:
+        $Hint.text = "빠른 저장은 자동 기록과 수동 여섯 칸을 덮어쓰지 않는다."
+    elif pages[page] == $PadGuide:
+        $Hint.text = "패드를 누르면 다른 쪽의 조작 안내도 패드 표시로 바뀐다."
     for i in pages.size():
         $Tabs.get_child(i).theme_type_variation = &"Seal" if i == page else &""
         pages[i].visible = i == page

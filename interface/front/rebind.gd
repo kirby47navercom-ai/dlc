@@ -73,6 +73,9 @@ func capture(event: InputEventKey) -> void:
     if raw == KEY_ESCAPE:
         cancel()
         return
+    if event.has_meta(Bindings.PAD_EVENT):
+        description.emit("바꿀 키를 키보드에서 누른다. 패드의 B로 취소할 수 있다.")
+        return
     if event.ctrl_pressed or event.alt_pressed or event.meta_pressed or not player.rebind(target, raw):
         description.emit(WAITING)
         return

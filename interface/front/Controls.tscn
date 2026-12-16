@@ -25,23 +25,37 @@ alignment = 1
 theme_override_constants/separation = 15
 
 [node name="Base" type="Button" parent="Tabs"]
-custom_minimum_size = Vector2(321, 54)
+custom_minimum_size = Vector2(193, 54)
 mouse_default_cursor_shape = 2
 text = "기본 조작"
 theme_override_fonts/font = ExtResource("title")
 theme_override_font_sizes/font_size = 28
 
 [node name="Detect" type="Button" parent="Tabs"]
-custom_minimum_size = Vector2(321, 54)
+custom_minimum_size = Vector2(193, 54)
 mouse_default_cursor_shape = 2
 text = "조사와 수첩"
 theme_override_fonts/font = ExtResource("title")
 theme_override_font_sizes/font_size = 28
 
 [node name="Travel" type="Button" parent="Tabs"]
-custom_minimum_size = Vector2(321, 54)
+custom_minimum_size = Vector2(193, 54)
 mouse_default_cursor_shape = 2
 text = "이동과 복원"
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 28
+
+[node name="Saves" type="Button" parent="Tabs"]
+custom_minimum_size = Vector2(193, 54)
+mouse_default_cursor_shape = 2
+text = "저장과 기록"
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 28
+
+[node name="Pad" type="Button" parent="Tabs"]
+custom_minimum_size = Vector2(193, 54)
+mouse_default_cursor_shape = 2
+text = "게임패드"
 theme_override_fonts/font = ExtResource("title")
 theme_override_font_sizes/font_size = 28
 
@@ -339,6 +353,204 @@ offset_right = 1084
 offset_bottom = 402
 keys = "P"
 caption = "길게 눌러 복원 전 보기"
+
+[node name="Shortcuts" type="Control" parent="."]
+offset_top = 100
+offset_right = 1090
+offset_bottom = 506
+visible = false
+mouse_filter = 2
+
+[node name="Divide" type="ColorRect" parent="Shortcuts"]
+offset_left = 542
+offset_right = 543
+offset_bottom = 406
+mouse_filter = 2
+color = Color(0.6941, 0.498, 0.2745, 0.4)
+
+[node name="Control0" parent="Shortcuts" instance=ExtResource("command")]
+offset_left = 0
+offset_top = 0
+offset_right = 530
+offset_bottom = 74
+keys = "F5"
+caption = "거리에서 빠른 저장"
+
+[node name="Control1" parent="Shortcuts" instance=ExtResource("command")]
+offset_left = 0
+offset_top = 82
+offset_right = 530
+offset_bottom = 156
+keys = "F9"
+caption = "빠른 저장 불러오기"
+
+[node name="Control2" parent="Shortcuts" instance=ExtResource("command")]
+offset_left = 0
+offset_top = 164
+offset_right = 530
+offset_bottom = 238
+keys = "Del"
+caption = "선택한 기록 삭제"
+
+[node name="Control3" parent="Shortcuts" instance=ExtResource("command")]
+offset_left = 0
+offset_top = 246
+offset_right = 530
+offset_bottom = 320
+keys = "Esc"
+caption = "취소 · 돌아가기"
+
+[node name="Control4" parent="Shortcuts" instance=ExtResource("command")]
+offset_left = 0
+offset_top = 328
+offset_right = 530
+offset_bottom = 402
+keys = "Enter"
+caption = "선택 확인"
+
+[node name="Control5" parent="Shortcuts" instance=ExtResource("command")]
+offset_left = 554
+offset_top = 0
+offset_right = 1084
+offset_bottom = 74
+keys = "N"
+caption = "수사 수첩"
+
+[node name="Control6" parent="Shortcuts" instance=ExtResource("command")]
+offset_left = 554
+offset_top = 82
+offset_right = 1084
+offset_bottom = 156
+keys = "H"
+caption = "도움말 · 현재 목표"
+
+[node name="Control7" parent="Shortcuts" instance=ExtResource("command")]
+offset_left = 554
+offset_top = 164
+offset_right = 1084
+offset_bottom = 238
+keys = "G"
+caption = "연쇄 역전"
+
+[node name="Control8" parent="Shortcuts" instance=ExtResource("command")]
+offset_left = 554
+offset_top = 246
+offset_right = 1084
+offset_bottom = 320
+keys = "F1"
+caption = "조작 별지"
+
+[node name="Control9" parent="Shortcuts" instance=ExtResource("command")]
+offset_left = 554
+offset_top = 328
+offset_right = 1084
+offset_bottom = 402
+keys = "F2"
+caption = "복원 장부"
+
+[node name="PadGuide" type="Control" parent="."]
+offset_top = 100
+offset_right = 1090
+offset_bottom = 506
+visible = false
+mouse_filter = 2
+
+[node name="Divide" type="ColorRect" parent="PadGuide"]
+offset_left = 542
+offset_right = 543
+offset_bottom = 406
+mouse_filter = 2
+color = Color(0.6941, 0.498, 0.2745, 0.4)
+
+[node name="Control0" parent="PadGuide" instance=ExtResource("command")]
+offset_left = 0
+offset_top = 0
+offset_right = 530
+offset_bottom = 74
+keys = "LS"
+caption = "이동 · 방향키로도 가능"
+fixed_labels = true
+
+[node name="Control1" parent="PadGuide" instance=ExtResource("command")]
+offset_left = 0
+offset_top = 82
+offset_right = 530
+offset_bottom = 156
+keys = "A"
+caption = "점프 · 메뉴 확인"
+fixed_labels = true
+
+[node name="Control2" parent="PadGuide" instance=ExtResource("command")]
+offset_left = 0
+offset_top = 164
+offset_right = 530
+offset_bottom = 238
+keys = "X"
+caption = "조사 · 대화 · 길게 대조"
+fixed_labels = true
+
+[node name="Control3" parent="PadGuide" instance=ExtResource("command")]
+offset_left = 0
+offset_top = 246
+offset_right = 530
+offset_bottom = 320
+keys = "B"
+caption = "취소 · 돌아가기"
+fixed_labels = true
+
+[node name="Control4" parent="PadGuide" instance=ExtResource("command")]
+offset_left = 0
+offset_top = 328
+offset_right = 530
+offset_bottom = 402
+keys = "Start"
+caption = "일시정지 · 계속하기"
+fixed_labels = true
+
+[node name="Control5" parent="PadGuide" instance=ExtResource("command")]
+offset_left = 554
+offset_top = 0
+offset_right = 1084
+offset_bottom = 74
+keys = "View"
+caption = "가방 · 수첩 · 탭 전환"
+fixed_labels = true
+
+[node name="Control6" parent="PadGuide" instance=ExtResource("command")]
+offset_left = 554
+offset_top = 82
+offset_right = 1084
+offset_bottom = 156
+keys = "LB"
+caption = "누른 채 도구 버튼 사용"
+fixed_labels = true
+
+[node name="Control7" parent="PadGuide" instance=ExtResource("command")]
+offset_left = 554
+offset_top = 164
+offset_right = 1084
+offset_bottom = 238
+keys = "LT"
+caption = "누른 채 방향키로 메뉴 열기"
+fixed_labels = true
+
+[node name="Control8" parent="PadGuide" instance=ExtResource("command")]
+offset_left = 554
+offset_top = 246
+offset_right = 1084
+offset_bottom = 320
+keys = "L3 R3"
+caption = "수사 수첩 · 관측"
+fixed_labels = true
+
+[node name="Control9" parent="PadGuide" instance=ExtResource("command")]
+offset_left = 554
+offset_top = 328
+offset_right = 1084
+offset_bottom = 402
+keys = "LB+← LB+→"
+caption = "빠른 저장 · 불러오기"
+fixed_labels = true
 
 [node name="Rule" type="ColorRect" parent="."]
 offset_left = 2

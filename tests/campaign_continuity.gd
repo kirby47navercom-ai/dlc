@@ -11,6 +11,7 @@ var rail := false
 var boardings := 0
 var presses := 0
 var spoken := 0
+var device_name := "keyboard"
 
 
 func key(code: Key, pressed: bool) -> void:
@@ -21,8 +22,12 @@ func key(code: Key, pressed: bool) -> void:
             var speaker = city if city else game
             if speaker.mode==speaker.Mode.TALK:
                 spoken+=1
-    super.key(code, pressed)
+    send_input(code, pressed)
     Input.flush_buffered_events()
+
+
+func send_input(code: Key, pressed: bool) -> void:
+    super.key(code, pressed)
 
 
 func check(ok: bool, note: String) -> void:
@@ -689,7 +694,7 @@ func play() -> void:
     while Time.get_ticks_msec() < deadline:
         OS.delay_msec(2)
         await process_frame
-    print("PASS keyboard-only campaign, natural exits, 42 proofs, 33 tools in ",Engine.get_physics_frames()," ticks, ",presses," presses, ",spoken," dialogue advances")
+    print("PASS ", device_name, "-only campaign, natural exits, 42 proofs, 33 tools in ",Engine.get_physics_frames()," ticks, ",presses," presses, ",spoken," dialogue advances")
     quit()
 
 

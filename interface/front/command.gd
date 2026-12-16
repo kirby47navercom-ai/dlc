@@ -1,5 +1,6 @@
 @tool
 extends Control
+@export var fixed_labels := false
 @export var keys := "A D":
     set(value):
         keys = value
@@ -19,6 +20,8 @@ func _ready() -> void:
 
 func _draw_keys() -> void:
     var codes := keys.split(" ")
+    $Keys/First.keyboard_only = fixed_labels
+    $Keys/Second.keyboard_only = fixed_labels
     $Keys/First.legend = codes[0]
     $Keys/Second.visible = codes.size() > 1
     if codes.size() > 1:

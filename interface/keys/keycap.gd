@@ -15,6 +15,7 @@ const ANGLES := { "A": PI, "D": 0.0, "W": -PI/2, "S": PI/2 }
         if is_node_ready():
             _label()
 @export_range(0.04,0.4,0.01) var spring := 0.13
+@export var keyboard_only := false
 var _key := 0
 var _alias := 0
 var _bounce: Tween
@@ -47,8 +48,11 @@ func _label() -> void:
     _key = keycode()
     _alias = DIRECTIONS.get(legend,0) if arrows else 0
     var code := legend
+    var pad := not Engine.is_editor_hint() and Bindings.using_pad and not keyboard_only
     if not Engine.is_editor_hint() and Bindings.CAPTIONS.has(_key):
         code = Bindings.keyboard_name(_key)
+    if pad:
+        code = Bindings.PAD.get(_key,code)
     $Top/Glyph.text = code
     var glyph: Label = $Top/Glyph
     var font_size := 21 if code.length() < 3 else 18
@@ -56,7 +60,7 @@ func _label() -> void:
         font_size = get_theme_font_size(&"wide_key", &"Keycap")
     glyph.add_theme_font_size_override("font_size",font_size)
     var width := glyph.get_theme_font("font").get_string_size(code,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x
-    var show_arrow := _alias != 0
+    var show_arrow := _alias != 0 and not pad
     $Top/Arrow.visible = show_arrow
     custom_minimum_size.x = maxf(59.0,ceilf(width)+39.0) if show_arrow else maxf(43.0,ceilf(width)+23.0)
     var reverse := legend == "A"

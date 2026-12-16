@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://interface/front/preferences.gd" id="prefs"]
 [ext_resource type="Script" path="res://interface/front/front.gd" id="host"]
+[ext_resource type="Script" path="res://interface/keys/gamepad.gd" id="gamepad"]
 [ext_resource type="PackedScene" path="res://interface/front/Index.tscn" id="Index"]
 [ext_resource type="PackedScene" path="res://interface/front/Postcard.tscn" id="Postcard"]
 [ext_resource type="PackedScene" path="res://interface/front/Folio.tscn" id="Folio"]
@@ -111,3 +112,7 @@ stream = ExtResource("select")
 bus = &"Effects"
 volume_db = -11
 stream = ExtResource("confirm")
+
+[node name="Gamepad" type="Node" parent="."]
+process_mode = 3
+script = ExtResource("gamepad")

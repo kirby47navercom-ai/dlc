@@ -1,5 +1,6 @@
 extends Node2D
 ## 책등을 따라 휘는 한 장. 앞면은 마지막으로 그린 지면, 뒷면은 실제 다음 지면이다.
+signal motion_changed
 @export_group("종이")
 @export var extent := Vector2(679,760)
 @export_range(0,16,.5) var gutter := 6.0
@@ -19,12 +20,31 @@ var _last := -1
 var _phase := 0.0
 var _opening := -1
 var _changed := -1
+var reduced := false
+var _preferences: Node
 
 
 func _ready() -> void:
     hide()
     for surface in [cache,_writer]:
         RenderingServer.viewport_attach_canvas(surface.get_viewport_rid(),get_canvas())
+    _preferences = get_tree().get_first_node_in_group(&"player_preferences")
+    if _preferences:
+        _preferences.changed.connect(_motion_setting)
+        _motion_setting()
+
+
+func _motion_setting() -> void:
+    var next: bool = _preferences.values.motion != 0
+    if reduced == next:
+        return
+    reduced = next
+    if reduced:
+        cancel()
+        _writer.render_target_update_mode = SubViewport.UPDATE_DISABLED
+    elif _opening >= 0:
+        prime()
+    motion_changed.emit()
 
 
 func _exit_tree() -> void:
@@ -41,7 +61,7 @@ func prime() -> void:
 
 func refresh() -> void:
     # Only ink changes need another draw, even with a 144 Hz display.
-    if _opening < 0 or _writer.render_target_update_mode == SubViewport.UPDATE_ONCE:
+    if reduced or _opening < 0 or _writer.render_target_update_mode == SubViewport.UPDATE_ONCE:
         return
     _writer.render_target_update_mode = SubViewport.UPDATE_ONCE
     if not RenderingServer.frame_post_draw.is_connected(_dry):
@@ -96,6 +116,8 @@ func _bend(value: float) -> void:
 
 
 func begin(direction: int, index: bool) -> void:
+    if reduced:
+        return
     var rapid := visible
     var frame := Engine.get_process_frames()
     if _animation:

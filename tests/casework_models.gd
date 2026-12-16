@@ -205,6 +205,13 @@ func link_case(book: Resource, chapter: int) -> void:
     b.connect_to(0)
     b.anchor(1)
     check(b.target==0,"right cursor starts on the first pin even if occupied")
+    b.connect_to(1)
+    b.anchor(2)
+    var old_pins := b.pins.duplicate()
+    check(not b.confirm_pin() and b.replacing, "occupied pin requires a second press")
+    b.target=1
+    check(not b.replacing and not b.confirm_pin() and b.pins==old_pins,
+            "a different occupied pin cannot inherit confirmation")
     b.undo()
     b.anchor(0)
     b.connect_to(4)

@@ -21,6 +21,7 @@ extends Node
 @onready var marker: Control = $"../Notes/Case/Line"
 
 var _enabled := false
+var _unlocked := false
 var _entry: Tween
 var _leaf: Tween
 var _slip: Tween
@@ -32,7 +33,21 @@ var _insert_origin := Vector2.ZERO
 func _ready() -> void:
     _photo_angle = snapshot.rotation
     _insert_origin = insert.position
+    turn_leaf.motion_changed.connect(_reading_motion)
     get_parent().visibility_changed.connect(_visibility)
+
+
+func _reading_motion() -> void:
+    var active: bool = _unlocked and not turn_leaf.reduced
+    if active == _enabled:
+        return
+    _enabled = active
+    if not get_parent().visible:
+        return
+    if not active:
+        reset()
+    elif notes.visible:
+        turn_leaf.prime()
 
 
 func _visibility() -> void:
@@ -57,8 +72,9 @@ func reset() -> void:
 
 func open_page(on_map: bool, active: bool, pin: Control) -> void:
     reset()
-    _enabled = active
-    if not active:
+    _unlocked = active
+    _enabled = active and not turn_leaf.reduced
+    if not _enabled:
         return
     var page := route if on_map else notes
     page.scale = Vector2(0.86, 1.0) if on_map else Vector2.ONE * 0.94

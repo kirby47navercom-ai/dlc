@@ -20,6 +20,7 @@ const BROWN := Color("765136")
 @onready var gauge = $Experiment/Gauge
 @onready var insert=$Review/Enclosure
 @onready var commands = $Commands
+@onready var turn := $"../Turn"
 var registry
 var _tween: Tween
 var _slide: Tween
@@ -30,7 +31,25 @@ var _studying := false
 var _frame := 0.0
 
 
+func _ready() -> void:
+    turn.motion_changed.connect(_settle_motion)
+
+
+func _settle_motion() -> void:
+    if not turn.reduced:
+        return
+    insert.settle()
+    for tween in [_tween, _slide, _stamp]:
+        if tween and tween.is_running():
+            tween.custom_step(1.0)
+
+
 func show_page(node: Control) -> void:
+    # The index photograph and the argument card share the selection tween.
+    # Finish the outgoing one before the next page can replace it mid-fade.
+    if _slide and _slide.is_valid():
+        _slide.custom_step(selection + 0.01)
+    _slide = null
     if insert.visible:
         insert.shut()
     for child in [index,lab,panel,review,reason,revision]:
@@ -55,6 +74,7 @@ func appear() -> void:
     _tween.tween_property(self,"rotation",0.0,settle)
     _tween.tween_property(self,"modulate:a",1.0,settle*.65)
     _tween.tween_property(self,"scale",Vector2.ONE,settle)
+    _settle_motion()
 
 
 func _process(delta: float) -> void:
@@ -142,7 +162,7 @@ func contents(ch: int, selected: int, move := false) -> void:
     $Index/Exhibit/Sketch.visible = not animate
     $Index/Exhibit/Reading.visible = animate
     _studying = animate
-    if move:
+    if move and not turn.reduced:
         if _slide:
             _slide.kill()
         photo.pivot_offset = photo.size*0.5
@@ -441,7 +461,7 @@ func interpret(argument, animated := false) -> void:
     $Reason/Source/Title.text=evidence.title if comparing else page.captions[3]
     $Reason/Source/Fact.text = Paragraph.balance($Reason/Source/Fact,evidence.finding if comparing else page.exhibit if page.exhibit else "   ·   ".join(page.captions))
     var source: Control=$Reason/Source
-    if animated:
+    if animated and not turn.reduced:
         if _slide:
             _slide.kill()
         _slide=create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
@@ -497,4 +517,5 @@ func reward(page: Resource, recent: bool) -> void:
     _stamp.tween_property(stamp,"scale",Vector2.ONE,.24)
     _stamp.tween_property(stamp,"rotation",-.023,.23)
     _stamp.tween_property(stamp,"modulate:a",1.0,.12)
+    _settle_motion()
     insert.arrange(registry.state,page)

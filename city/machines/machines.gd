@@ -58,6 +58,7 @@ var _seen_id := ""
 var _fast := false
 var _intro := PanelMotion.new()
 var _motion_enabled := false
+var _preferences: Node
 var _age := 0.0
 var _watch_age := 0.0
 var _weight_y: Array[float]
@@ -80,6 +81,9 @@ var _ending: Tween
 
 
 func _ready() -> void:
+    _preferences = get_tree().get_first_node_in_group(&"player_preferences")
+    if _preferences:
+        _preferences.changed.connect(_sync_motion)
     for guide in $Console/Instructions.get_children():
         guide.activated.connect(_command)
     for i in _weights.size():
@@ -152,7 +156,7 @@ func _fit_input(key: int) -> void:
             assembly.rotate_core(-1 if key in [KEY_A,KEY_LEFT] else 1)
             _message("홈이 맞았다. 태엽심을 끝까지 밀어 넣는다." if assembly.turn==0 else "청록색 표시를 위쪽 홈에 맞춘다.")
             sound.emit(&"select")
-        KEY_E,KEY_ENTER:
+        KEY_E,KEY_ENTER,KEY_KP_ENTER:
             if assembly.turn!=0:
                 _message("표시가 위쪽 홈에서 벗어나 있다.",WARNING_INK)
                 sound.emit(&"error")
@@ -197,10 +201,25 @@ func _load_row(id: String, initial: int) -> void:
         sound.emit(&"shell")
 
 
+func _sync_motion() -> void:
+    if not visible or _device.is_empty():
+        return
+    var moving := _motion_enabled
+    _finish_panel()
+    if moving and not _motion_enabled:
+        _intro.reset()
+        if _animation and _animation.is_valid():
+            _animation.custom_step(1.0)
+        _rest_decorations()
+    # The reversing needle is a control. Its sweep cannot pause or restart.
+    if not _busy:
+        set_process(_device == "reverse" or _motion_enabled)
+
+
 func _finish_panel() -> void:
     # 개별 장치 검수 씬에는 캠페인 진행도가 없다.
     var state = get_parent().get("state")
-    _motion_enabled = state == null or state.has("UI_GUIDE")
+    _motion_enabled = (state == null or state.has("UI_GUIDE")) and (not _preferences or not _preferences.values.motion)
     var light := 1.0
     if state:
         light = 0.15
@@ -266,12 +285,12 @@ func _command(key: int) -> void:
         KEY_A, KEY_LEFT, KEY_D, KEY_RIGHT:
             var step := -1 if key == KEY_A or key == KEY_LEFT else 1
             _cursor = wrapi(_cursor + step, 0, _row.options.size())
-            _redraw(true)
+            _redraw(not _preferences or not _preferences.values.motion)
             if _ring and _row.name==&"load":
                 sound.emit([&"shell",&"timber",&"ingot"][_cursor])
             else:
                 sound.emit(&"select")
-        KEY_E, KEY_ENTER:
+        KEY_E, KEY_ENTER, KEY_KP_ENTER:
             _submit(_cursor == _row.answer)
 
 
@@ -286,6 +305,8 @@ func _submit(correct: bool) -> void:
         sound.emit(&"error")
         if _device.begins_with("lens"):
             assembly.lock_lens(int(_device.right(1)),false,success_duration)
+        if _preferences and _preferences.values.motion:
+            return
         if _device == "scale":
             _redraw(false)
             _next_animation()
@@ -525,6 +546,10 @@ func _rest_motion() -> void:
     $Console/Reverse/Axis/Mechanism.progress = 0.0
     $Console/Press/Sheet/Facsimile.modulate.a = 1.0
     $Console/Press/Selected.position.y = _press_rest
+    _rest_decorations()
+
+
+func _rest_decorations() -> void:
     _age = 0.0
     _watch_age = 0.0
     $Console/Partner.rotation = _owl_angle

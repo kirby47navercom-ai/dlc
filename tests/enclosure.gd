@@ -2,6 +2,7 @@ extends "res://tests/automation.gd"
 ## 제보와 주홍 친전은 실제로 확인한 기록에만 첨부한다.
 var sheet
 var insert
+var preferences
 var seen:=0
 var messages:=0
 
@@ -44,7 +45,13 @@ func slip(key_id: String, letter: bool) -> void:
     if letter and city.state.has_report(city.state.CATALOG.report_pages.find(key_id)):
         await tap(KEY_F)
         check(insert.visible and insert.dialogue().is_empty(),"ordinary testimony first")
+    if seen==0:
+        preferences.change("motion",1,false)
     await tap(KEY_F)
+    if seen==0:
+        check(insert.position.is_equal_approx(insert._arrival) and insert.modulate.a==1.
+                and insert.get_node("Strike").scale.x==1.,"open a clipping without motion")
+        preferences.change("motion",0,false)
     await frames(21)
     check(insert.visible and not sheet.spread.review.get_node("Effect").visible,"enclosure opens")
     # The exported instance must stay on the right page, even with its paper tilt.
@@ -85,6 +92,10 @@ func slip(key_id: String, letter: bool) -> void:
 func play() -> void:
     file="user://enclosures_%d_%d.json"%[OS.get_process_id(),Time.get_ticks_usec()]
     pool()
+    preferences=preload("res://interface/front/preferences.gd").new()
+    preferences.use_window=false
+    preferences.storage=file+".preferences"
+    root.add_child(preferences)
     await station()
     var state=city.state
     sheet=city.growth.dossier
@@ -120,6 +131,9 @@ func play() -> void:
     check(not site.get_node("Echo").visible,"no signal after proof")
     check(seen==18 and messages==3,"coverage")
     await unload()
+    preferences.queue_free()
+    await process_frame
+    Slot.clear(file+".preferences")
     Slot.clear(file+".city")
     await drain_audio()
     print("Enclosures · 18 reports and 3 recovered letters · %d failures"%failures)

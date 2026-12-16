@@ -30,11 +30,13 @@ var _live := true
 var _move: Tween
 var _paper := false
 var _stamps: Tween
+var _ink: Tween
 
 
 func _ready() -> void:
     hide()
     set_process(false)
+    $Turn.motion_changed.connect(_settle_motion)
     $Controls/Pick.activated.connect(key)
     $Controls/Go.pressed.connect(key.bind(KEY_E))
     $Exit.pressed.connect(key.bind(KEY_ESCAPE))
@@ -48,6 +50,15 @@ func _ready() -> void:
 
 func _focus(live: bool) -> void:
     _live = live
+
+
+func _settle_motion() -> void:
+    # Only decorative tweens. The rail's launch, input window and beat stay intact.
+    if not $Turn.reduced:
+        return
+    for tween in [_move, _stamps, _ink]:
+        if tween and tween.is_running():
+            tween.custom_step(1.0)
 
 
 func _open(souvenir: bool) -> void:
@@ -69,6 +80,7 @@ func _open(souvenir: bool) -> void:
     _move.tween_property(book,"rotation",0.0,enter_time).from(-0.036)
     _move.tween_property(book,"modulate:a",1.0,enter_time*0.72).from(0.0)
     _move.tween_property($Dusk,"modulate:a",1.0,enter_time).from(0.0)
+    _settle_motion()
     sound.emit(&"reveal")
 
 
@@ -84,6 +96,7 @@ func open_album() -> void:
         var slot := album.get_node("Stamp%d" % i)
         _stamps.tween_property(slot,"scale",Vector2.ONE,0.27).from(Vector2.ONE*0.7).set_delay(0.045*i)
         _stamps.tween_property(slot,"modulate:a",1.0,0.18).from(0.0).set_delay(0.045*i)
+    _settle_motion()
     $Controls.hide()
     track.show()
     track.launch(Data.album_flight,Data.album_window,enter_time + 0.38)
@@ -95,7 +108,7 @@ func open_relay(synergy: bool, paper := false) -> void:
     if _paper:
         $Turn.prime()
     _open(false)
-    if _paper:
+    if _paper and not $Turn.reduced:
         _move.finished.connect($Turn.refresh)
     _synergy = synergy
     _draw()
@@ -255,10 +268,11 @@ func _result(success: bool) -> void:
         var print_label: Label = album.get_node("Claim")
         print_label.rotation = seal.rotation
         print_label.show()
-        var ink := create_tween().set_parallel().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUART)
+        _ink = create_tween().set_parallel().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUART)
         for item in [seal,print_label]:
-            ink.tween_property(item, "scale", Vector2.ONE, 0.22).from(Vector2.ONE * 1.76)
-            ink.tween_property(item, "modulate:a", 1.0, 0.18).from(0.21)
+            _ink.tween_property(item, "scale", Vector2.ONE, 0.22).from(Vector2.ONE * 1.76)
+            _ink.tween_property(item, "modulate:a", 1.0, 0.18).from(0.21)
+        _settle_motion()
         _controls("현장에서 P를 누르는 동안 검열 첫날의 모습을 볼 수 있다.", "앨범 덮기")
         sound.emit(&"restore")
     elif success:
@@ -299,7 +313,7 @@ func key(code: int) -> void:
 
 func _close(skipped: bool) -> void:
     $Turn.release()
-    for tween in [_move,_stamps]:
+    for tween in [_move,_stamps,_ink]:
         if tween: tween.kill()
     track.clear()
     phase = Phase.CLOSED

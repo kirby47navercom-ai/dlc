@@ -24,6 +24,9 @@ extends Node
 @onready var _gear_home := _gear.rotation
 
 var _enabled := false
+var _preferences: Node
+var _state: RefCounted
+var _album := false
 var _polished := false
 var _page := Track.new()
 var _selection := Track.new()
@@ -58,12 +61,27 @@ class Track:
 
 func _ready() -> void:
     set_process(false)
+    _preferences = get_tree().get_first_node_in_group(&"player_preferences")
+    if _preferences:
+        _preferences.changed.connect(_update_motion)
 
 
 func configure(state: RefCounted, album: bool) -> void:
-    _enabled = state.rank() > 1 and state.has("UI_GUIDE")
-    _polished = _enabled and state.has("GFX_02")
-    set_process(_enabled and not album and state.has("GFX_03") and gear_speed > 0.0)
+    _state = state
+    _album = album
+    _update_motion()
+
+
+func _update_motion() -> void:
+    if not _state or not get_parent().visible:
+        return
+    var active: bool = _state.rank() > 1 and _state.has("UI_GUIDE") and (
+            not _preferences or not _preferences.values.motion)
+    if _enabled and not active:
+        reset()
+    _enabled = active
+    _polished = _enabled and _state.has("GFX_02")
+    set_process(_enabled and not _album and _state.has("GFX_03") and gear_speed > 0.0)
 
 
 func _process(delta: float) -> void:

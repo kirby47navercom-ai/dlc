@@ -57,7 +57,7 @@ func core() -> void:
     await frames(17)
     await snap("assembly_align")
     check(mechanism.turn==0 and mechanism.get_node("Seat/Contact").visible,"locator")
-    await tap()
+    await tap(KEY_KP_ENTER)
     await frames(10)
     await snap("assembly_seating")
     await frames(26)

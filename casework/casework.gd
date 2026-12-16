@@ -323,6 +323,7 @@ func _complete() -> void:
 
 func _check_lab() -> void:
     if model.next_layer():
+        release_drag()
         _cue(&"latch")
         _memory()
         spread.gauge.mark_turn()
@@ -522,6 +523,8 @@ func key(input: int) -> void:
             if code==KEY_E:
                 _check_lab()
                 return
+            if dx or dy or code==KEY_X:
+                release_drag()
             if dx or dy:
                 model.adjust(dx,dy)
             elif code==KEY_X:
@@ -627,6 +630,10 @@ func handle(event: InputEvent) -> bool:
         elif event.pressed:
             _click(event.position,event.button_index)
     elif event is InputEventMouseMotion and _drag.is_finite() and view==View.LAB and model and model.kind=="overlay":
+        # A release outside the window may not have generated a button event.
+        if not (event.button_mask & MOUSE_BUTTON_MASK_LEFT):
+            release_drag()
+            return true
         var point: Vector2 = spread.gauge.get_global_transform_with_canvas().affine_inverse()*event.position
         var dest := ((_origin+point-_drag)/21.0).round()
         var k: int = 3*model.plate

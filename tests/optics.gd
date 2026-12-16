@@ -81,8 +81,13 @@ func streets() -> void:
             city.state.settings.dusk=false
             city.growth.refresh()
         if zone==2:
+            city._shine_in()
+            city._dawn()
+            await frames(3)
             options.change("motion",1,false)
             options.change("soft_light",1,false)
+            check(not city.entry_lit() and city._daybreak == null and city.get_node("Effects/Light").color == city._light,
+                    "changing preferences interrupts an existing flash")
             await frames(5)
             check(glass.get_shader_parameter("heat")==0. and glass.get_shader_parameter("clock")==0.,
                     "lock the moving air")
@@ -90,6 +95,105 @@ func streets() -> void:
             await photo("8_quiet")
             options.change("motion",0,false)
             options.change("soft_light",0,false)
+
+
+func reading_motion() -> void:
+    await tap(KEY_TAB)
+    await frames(20)
+    var book_view: Node = city.get_node("Book")
+    await tap(KEY_LEFT)
+    var chosen: int = book_view._at
+    options.change("motion",1,false)
+    check(not book_view.get_node("Turn").visible and book_view.get_node("Notes").scale==Vector2.ONE,
+            "stop a turn on the chosen page")
+    await tap(KEY_RIGHT)
+    check(book_view._at != chosen and not book_view.get_node("Turn").visible,"read the next page without a curl")
+    await tap(KEY_F1)
+    var insert: Control = book_view.get_node("Notes/Insert")
+    check(insert.visible and insert.scale==Vector2.ONE and insert.modulate.a==1.,"insert opens at its rest pose")
+    await tap(KEY_ESCAPE)
+    await tap(KEY_ESCAPE)
+    await tap(KEY_C)
+    var desk = city.growth.shop
+    var motion = desk.get_node("Motion")
+    check(desk.visible and not motion.is_processing() and desk.get_node("Desk").modulate.a==1.,
+            "workshop opens without a slide")
+    options.change("motion",0,false)
+    check(motion.is_processing(),"restored blueprint gear resumes")
+    await tap(KEY_B)
+    options.change("motion",1,false)
+    check(not motion.is_processing() and desk.get_node("Desk/Badges").scale==Vector2.ONE,
+            "stopping an album entrance leaves the controls in place")
+    await tap(KEY_ESCAPE)
+    await tap(KEY_N)
+    var dossier = city.growth.dossier
+    var chapter: int = dossier.ch
+    check(dossier.visible and dossier.spread.scale==Vector2.ONE and dossier.spread.modulate.a==1.,
+            "the casebook opens on settled paper")
+    await tap(KEY_LEFT)
+    check(dossier.ch!=chapter and not dossier.turn.visible,"change case without a curl")
+    await tap(KEY_N)
+    var tower = preload("res://growth/press/Press.tscn").instantiate()
+    root.add_child(tower)
+    tower.open_relay(false,true)
+    check(tower.book.position==tower._home and tower.book.modulate.a==1.,"quiet tower entrance")
+    tower.key(KEY_E)
+    var rail = tower.track
+    var window := Vector3(rail.flight,rail.window,rail.wait)
+    check(rail.flying and not tower.get_node("Turn").visible,"no flip over the timing challenge")
+    options.change("motion",0,false)
+    check(window==Vector3(rail.flight,rail.window,rail.wait),"accessibility setting preserves the timing window")
+    tower.key(KEY_ESCAPE)
+    tower.queue_free()
+    check(city.mode==city.Mode.FIELD,"back on the street")
+
+
+func challenge_motion() -> void:
+    var machines = preload("res://city/machines/Machines.tscn").instantiate()
+    root.add_child(machines)
+    machines.open_device("reverse")
+    await frames(7)
+    var sweep: float = machines._sweep
+    options.change("motion",1,false)
+    check(not machines._motion_enabled and machines.console.modulate.a==1.
+            and sweep==machines._sweep,"reducing decoration keeps the reversing needle in place")
+    await frames(5)
+    check(machines._sweep>sweep,"timing continues with reduced motion")
+    machines._command(KEY_ESCAPE)
+    machines.open_device("board")
+    machines._command(KEY_D)
+    check(not machines.is_processing() and machines.get_node("Console/Board/Arrival/Value").scale.y==1.,
+            "a new time can be selected without the clock flip")
+    machines._command(KEY_ESCAPE)
+    machines.queue_free()
+
+    var challenges = preload("res://growth/challenges/Challenges.tscn").instantiate()
+    root.add_child(challenges)
+    var report = challenges.get_node("Report")
+    challenges.start_report(city.state.CATALOG.reports[0].split("|"),false)
+    check(not report.motion_enabled and report.get_node("Letter").modulate.a==1.,"quiet report opening")
+    options.change("motion",0,false)
+    report.handle_key(KEY_E,true)
+    report.tick(report.hold_time + 0.05)
+    for i in 4:
+        if report._cursor==report._answer: break
+        report.handle_key(KEY_D,true)
+    report.handle_key(KEY_E,false)
+    options.change("motion",1,false)
+    var pinned: Control = report.get_node("Matched")
+    check(pinned.visible and pinned.position.is_equal_approx(report._memo)
+            and report.get_node("Explanation").modulate.a==1.,"a solved proof stays pinned when motion stops")
+    report.handle_key(KEY_E,true)
+    challenges.start_overclock(1)
+    var clock = challenges.get_node("Overclock")
+    clock.handle_key(KEY_KP_ENTER,true)
+    await frames(4)
+    check(not clock.motion_enabled and clock._running and clock._time<clock.duration,
+            "the timed challenge still runs with a stationary watch")
+    clock.handle_key(KEY_ESCAPE,true)
+    challenges.queue_free()
+    options.change("motion",0,false)
+    await frames(2)
 
 
 func echo() -> void:
@@ -217,6 +321,8 @@ func play() -> void:
     city.apply_growth()
     city.growth.refresh()
     await streets()
+    await reading_motion()
+    await challenge_motion()
     await echo()
     await archive()
     await unload()

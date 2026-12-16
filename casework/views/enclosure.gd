@@ -45,6 +45,11 @@ func arrange(state, item: Resource) -> void:
     shut()
 
 
+func settle() -> void:
+    if _motion and _motion.is_valid():
+        _motion.custom_step(unfold * 2.0)
+
+
 func shut() -> void:
     if _motion:
         _motion.kill()
@@ -91,4 +96,6 @@ func turn() -> bool:
     _motion.tween_property(self,"rotation",.009,unfold).from(.071)
     _motion.tween_property(self,"modulate:a",1.0,unfold*.7).from(.0)
     _motion.tween_property($Strike,"scale:x",1.0,unfold).from(.0).set_delay(unfold*.67)
+    if _desk.turn.reduced:
+        settle()
     return true

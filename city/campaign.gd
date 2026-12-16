@@ -13,6 +13,7 @@ const ORDER := [[], ["board","rail"], ["scale"], ["prism0","prism1","prism2","Va
 @export_multiline var complete_lines: String
 var _after: Callable
 var _dawn_pending := false
+var _daybreak: Tween
 var _choice := 0
 var _proof := 0
 var _credits: Tween
@@ -20,6 +21,8 @@ var _credits: Tween
 
 func _ready() -> void:
     hud.insight.finished.connect(_focus_line)
+    if hud.preferences:
+        hud.preferences.changed.connect(_light_preference)
     $Book.closed.connect(_leave_book)
     $Book.freight_requested.connect(_take_cart)
     $Book.badges_requested.connect(_open_badges)
@@ -53,12 +56,15 @@ func travel(index: int, via_lift := false, on_foot := false, freight := false) -
         hud.hint(_need("SYS_REVERT"))
         return
     _mode(Mode.BUSY)
+    _dawn_pending = false
+    _clear_light_cues()
     if street:
         $Block.remove_child(street)
         street.queue_free()
         music.cue(&"travel")
     _last_goal = ""
     _wind_told = false
+    _old_wind = false
     var previous := zone
     zone = index
     record.zone = index
@@ -665,11 +671,30 @@ func _ending(deduction := false) -> void:
         _dawn()
 
 
+func _light_preference() -> void:
+    if hud.preferences.values.soft_light:
+        _clear_light_cues()
+
+
+func _clear_light_cues() -> void:
+    # 빠르게 다음 거리로 가거나 일시정지 중 빛을 줄인 뒤에도 이전 섬광이 남지 않는다.
+    if _shine:
+        _shine.kill()
+        _shine = null
+        $Effects/Light.color = _light
+    if _daybreak:
+        _daybreak.kill()
+        _daybreak = null
+        $Effects/Rays.modulate.a = 0.89 if record.has("6:won") else 0.47
+
+
 func _dawn() -> void:
     _dawn_pending = false
-    var dawn := create_tween()
-    dawn.tween_property($Effects/Rays, "modulate:a", 2.3, 2.0)
-    dawn.tween_property($Effects/Rays, "modulate:a", 0.89, 3.4)
+    if hud.preferences and hud.preferences.values.soft_light:
+        return
+    _daybreak = create_tween()
+    _daybreak.tween_property($Effects/Rays, "modulate:a", 2.3, 2.0)
+    _daybreak.tween_property($Effects/Rays, "modulate:a", 0.89, 3.4)
 
 
 func _leave_square() -> void:

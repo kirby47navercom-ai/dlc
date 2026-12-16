@@ -16,11 +16,7 @@ func _press(k:Key=KEY_E) -> void:
 
 
 func _hold(k:Key,down:bool) -> void:
-    var event:=InputEventKey.new()
-    event.pressed=down
-    event.physical_keycode=k
-    event.keycode=k
-    Input.parse_input_event(event)
+    host.key(k,down)
     Input.flush_buffered_events()
 
 

@@ -17,11 +17,7 @@ func _tap(code:Key=KEY_E) -> void:
 
 
 func _hold(code:Key,down:bool) -> void:
-    var event:=InputEventKey.new()
-    event.keycode=code
-    event.physical_keycode=code
-    event.pressed=down
-    Input.parse_input_event(event)
+    host.key(code,down)
     Input.flush_buffered_events()
 
 

@@ -8,6 +8,30 @@ const DEV := 149
 func spawn() -> void:
     device_name = "controller"
     super.spawn()
+    if starts == 1:
+        # Swapped keyboard bindings expose any driver still sending raw
+        # keyboard events instead of following the controller's input path.
+        for pair in [[KEY_A,KEY_D],[KEY_E,KEY_K],[KEY_SPACE,KEY_SHIFT],[KEY_TAB,KEY_B],
+                [KEY_X,KEY_L],[KEY_T,KEY_F],[KEY_M,KEY_C],[KEY_F5,KEY_F8]]:
+            check(menu.prefs.rebind(pair[0],pair[1]),"Remap " + str(pair[0]))
+        menu.prefs.language.trace = true
+        menu.prefs.change("locale",1)
+        menu.prefs.change("type_size",2)
+
+
+func reload_city() -> void:
+    var target := 1 - int(menu.prefs.values.locale)
+    menu.prefs.change("locale",target)
+    await super.reload_city()
+    check(TranslationServer.get_locale() == ("en" if target else "ko"),"Language on Continue")
+    check(menu.prefs.values.type_size == 2,"Large dialogue on Continue")
+
+
+func districts() -> void:
+    await super.districts()
+    for source in menu.prefs.language.missing:
+        printerr("FAIL missing controller text ",source)
+    check(menu.prefs.language.missing.is_empty(),"Controller prompts in both languages")
 
 
 func _pad(button: int, down: bool) -> void:

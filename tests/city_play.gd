@@ -53,13 +53,17 @@ func snap(label: String) -> void:
     image.save_jpg(evidence_dir.path_join(label + ".jpg"), 0.95)
 
 
+func key(code: Key, pressed: bool) -> void:
+    var event := InputEventKey.new()
+    event.physical_keycode = code
+    event.keycode = code
+    event.pressed = pressed
+    Input.parse_input_event(event)
+
+
 func tap(code: Key = KEY_E) -> void:
     for down in [true, false]:
-        var event := InputEventKey.new()
-        event.physical_keycode = code
-        event.keycode = code
-        event.pressed = down
-        Input.parse_input_event(event)
+        key(code, down)
         await frames(2)
 
 

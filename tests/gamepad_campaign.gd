@@ -2,7 +2,9 @@ extends "res://tests/front_campaign.gd"
 ## Same route and progress checks as front_campaign. Every event delivered
 ## to the game is a joystick button or trigger, including cold start and menus.
 const Pad := preload("res://interface/keys/gamepad.gd")
+const Slots := preload("res://case/journal.gd")
 const DEV := 149
+var quick_restores := 0
 
 
 func spawn() -> void:
@@ -21,7 +23,33 @@ func spawn() -> void:
 
 func reload_city() -> void:
     var target := 1 - int(menu.prefs.values.locale)
+    # Keep the two finale replays on their original autosaves. For the ten
+    # mid-case checks, load the same progress in the opposite language first.
+    var quick: bool = city.record.level < 7
+    var session: int = game.get_instance_id()
+    if quick:
+        await frames(6)
+        check(game.save_reason().is_empty(),"Safe save point")
+        var prior := FileAccess.get_sha256(menu.journal.path(Slots.AUTO))
+        await tap(KEY_F5)
+        check(not menu.journal.inspect(Slots.QUICK).state.is_empty(),"Controller quicksave")
+        check(FileAccess.get_sha256(menu.journal.path(Slots.AUTO)) == prior,"Separate autosave")
     menu.prefs.change("locale",target)
+    if quick:
+        await tap(KEY_F9)
+        check(paused and menu.get_node("Dialog/Page/Cancel").has_focus(),"Protected controller quickload")
+        var prompt: Label = menu.get_node("Dialog/Page/Body")
+        check(prompt.get_line_count() == 2 and tr(menu.story.get_child(city.zone).region) in prompt.text,
+                "Quickload shows the saved district and fits the paper")
+        await tap(KEY_ESCAPE)
+        check(not paused and game.get_instance_id() == session,"Cancel keeps the live investigation")
+        await tap(KEY_F9)
+        await tap(KEY_RIGHT)
+        await tap(KEY_ENTER)
+        await frames(10)
+        bind_city_session()
+        check(not paused and game.get_instance_id() != session and city.mode == city.Mode.FIELD,"Quickload session")
+        quick_restores += 1
     await super.reload_city()
     check(TranslationServer.get_locale() == ("en" if target else "ko"),"Language on Continue")
     check(menu.prefs.values.type_size == 2,"Large dialogue on Continue")
@@ -29,6 +57,8 @@ func reload_city() -> void:
 
 func districts() -> void:
     await super.districts()
+    check(quick_restores == 10, "Ten quickloads between languages")
+    print("PASS ",quick_restores," controller quickloads across languages")
     for source in menu.prefs.language.missing:
         printerr("FAIL missing controller text ",source)
     check(menu.prefs.language.missing.is_empty(),"Controller prompts in both languages")

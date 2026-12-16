@@ -65,6 +65,12 @@ func reload_city() -> void:
         return
     spawn()
     await frames(8)
+    bind_city_session()
+
+
+func bind_city_session() -> void:
+    game = menu.game
+    book = game.book
     city = game.city
     actor = city.hero
     pilot.bind(self,city)

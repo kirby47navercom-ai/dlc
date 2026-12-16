@@ -8,6 +8,8 @@
 [ext_resource type="Texture2D" path="res://art/story/gaze.webp" id="eye"]
 [ext_resource type="Texture2D" path="res://interface/insight/hae.svg" id="left"]
 [ext_resource type="Texture2D" path="res://interface/insight/gyeol.svg" id="right"]
+[ext_resource type="Texture2D" path="res://interface/insight/case.svg" id="case"]
+[ext_resource type="Texture2D" path="res://interface/insight/solved.svg" id="solved"]
 [ext_resource type="Shader" path="res://interface/insight/impress.gdshader" id="die"]
 
 [sub_resource type="ShaderMaterial" id="ink"]
@@ -24,12 +26,14 @@ shader_parameter/enlargement = 1.135
 resource_local_to_scene = true
 shader = ExtResource("die")
 shader_parameter/lettering = ExtResource("left")
+shader_parameter/face_width = 219.0
 shader_parameter/age = 0.37
 
 [sub_resource type="ShaderMaterial" id="gyeol"]
 resource_local_to_scene = true
 shader = ExtResource("die")
 shader_parameter/lettering = ExtResource("right")
+shader_parameter/face_width = 219.0
 shader_parameter/age = 0.16
 
 [node name="Insight" type="ColorRect"]
@@ -38,6 +42,7 @@ offset_right = 1600.0
 offset_bottom = 900.0
 mouse_filter = 2
 script = ExtResource("motion")
+english_dies = Array[Texture2D]([ExtResource("case"), ExtResource("solved")])
 
 [node name="Hae" type="ColorRect" parent="."]
 material = SubResource("hae")

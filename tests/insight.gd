@@ -131,7 +131,10 @@ func run() -> void:
         check(cut.material.get_shader_parameter("pixel") == state.pixels(),"matches field quality")
         for plate in ["Hae","Gyeol"]:
             var glyph: Texture2D = cut.get_node(plate).material.get_shader_parameter("lettering")
-            check(glyph.resource_path.get_file() == plate.to_lower()+".svg",plate+" has its own drawing")
+            var drawing: String = plate.to_lower()
+            if cut.tr("해결") != "해결":
+                drawing = "case" if plate == "Hae" else "solved"
+            check(glyph.resource_path.get_file() == drawing+".svg",plate+" has its own drawing")
         check(cut.get_node("Hae").material != cut.get_node("Gyeol").material,"independent timing")
         check(cut.get_node("Hae").get_child_count() == 0 and cut.get_node("Gyeol").get_child_count() == 0,"original letter artwork")
         check(not cut.find_children("*","Label").size(),"no verdict label or plaque")

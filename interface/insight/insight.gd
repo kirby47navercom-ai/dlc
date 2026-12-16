@@ -10,6 +10,11 @@ signal finished
 @export_range(0.22, 0.40, 0.005) var left_at := 0.285
 @export_range(0.40, 0.60, 0.005) var right_at := 0.455
 @export var paper_at := Vector2(0.16,0.415)
+@export_group("English lettering")
+@export var english_dies: Array[Texture2D]
+@export_range(150.0,280.0) var english_width := 274.0
+var _plates: Array[Texture2D] = []
+var _widths: Array[float] = []
 var _length := 0.0
 var _elapsed := 0.0
 var _poses := 1
@@ -23,6 +28,23 @@ var _beats := Vector2.ZERO
 
 func _ready() -> void:
     cancel()
+    for mark in _marks:
+        _plates.append(mark.material.get_shader_parameter("lettering"))
+        _widths.append(mark.material.get_shader_parameter("face_width"))
+    _set_plates()
+
+
+func _notification(what: int) -> void:
+    if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+        _set_plates()
+
+
+func _set_plates() -> void:
+    var english := tr("해결") != "해결" and english_dies.size() == 2
+    for i in _marks.size():
+        var die: ShaderMaterial = _marks[i].material
+        die.set_shader_parameter("lettering",english_dies[i] if english else _plates[i])
+        die.set_shader_parameter("face_width",english_width if english else _widths[i])
 
 
 func play(state: RefCounted) -> void:

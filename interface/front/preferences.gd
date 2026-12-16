@@ -36,7 +36,7 @@ func _ready() -> void:
 
 
 func _decode(data: Dictionary) -> Dictionary:
-    if data.get("version") != Slot.VERSION or not data.get("options") is Dictionary:
+    if not Slot.supported(data) or not data.get("options") is Dictionary:
         return {}
     var result := DEFAULTS.duplicate()
     for key in DEFAULTS:

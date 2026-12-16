@@ -87,6 +87,9 @@ func _run() -> void:
     options.reset_defaults()
     check(options.values == Options.DEFAULTS and not AudioServer.is_bus_mute(effects), "reset")
     var path: String = options.storage
+    for bad in ["2", [2], {"value":2}]:
+        check(options._decode({"version":bad, "options":{}}).is_empty(),
+                "non-numeric settings version is a damaged record")
     options.free()
     var file := FileAccess.open(path, FileAccess.WRITE)
     file.store_string('{"version":2,"options":{"mode":99}}')

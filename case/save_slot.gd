@@ -100,11 +100,22 @@ func save(path: String, data: Dictionary, decode: Callable) -> bool:
     return _commit(path)
 
 
+static func supported(data: Dictionary, legacy := false) -> bool:
+    # JSON numbers arrive as floats. Comparing a broken array or string to
+    # an integer raises a script error before the reader can try the backup.
+    var version = data.get("version")
+    return typeof(version) in [TYPE_INT, TYPE_FLOAT] and (version == VERSION or (legacy and version == 1))
+
+
+static func is_journal(data: Dictionary) -> bool:
+    return data.get("format") is String and data.format == JOURNAL_FORMAT
+
+
 static func _newer(data: Dictionary) -> bool:
     var version = data.get("version")
     if typeof(version) in [TYPE_FLOAT, TYPE_INT] and version > VERSION:
         return true
-    if data.get("format") == JOURNAL_FORMAT:
+    if is_journal(data) or (data.has("first") and data.has("city")):
         for key in ["first", "city"]:
             if data.get(key) is Dictionary:
                 version = data[key].get("version")

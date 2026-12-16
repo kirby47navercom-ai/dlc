@@ -27,6 +27,7 @@ func _initialize() -> void:
         quit(1)
         return
     _legacy_pair()
+    _broken_fields()
     _replace()
     _gate_retry()
     _protected_pair()
@@ -68,6 +69,27 @@ func _legacy_pair() -> void:
     check(city.save_game() and journal.store(2), "independent second record")
     check(journal.summary(journal.inspect(2)).seconds == 83, "elapsed time")
     city.free()
+
+
+func _broken_fields() -> void:
+    var path := folder.path_join("malformed.json")
+    var valid: Dictionary = journal.inspect(1).state
+    put(path + ".bak", JSON.stringify(valid))
+    for bad in ["unknown", [null], {"value":1}]:
+        var opening := journal._make({}, {}, 0, 100)
+        opening.opening = bad
+        check(journal._decode(opening).is_empty(), "reject malformed opening flag")
+        for field in ["version", "format", "first.version", "first.street_layout", "city.version",
+                "city.growth.runs.question", "city.growth.runs.recent"]:
+            var data := valid.duplicate(true)
+            var part := data
+            var keys: PackedStringArray = field.split(".")
+            for i in keys.size()-1:
+                part = part[keys[i]]
+            part[keys[-1]] = bad
+            put(path, JSON.stringify(data))
+            var entry := Slot.inspect(path, journal._decode)
+            check(entry.status == Status.BACKUP and entry.state == valid, "backup for malformed " + field)
 
 
 func _replace() -> void:

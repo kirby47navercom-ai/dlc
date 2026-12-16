@@ -610,11 +610,17 @@ func restore(data: Variant) -> bool:
                 if not _integer(value) or value>=(1<<CATALOG.report_pages.size()):
                     return false
             "question":
-                if value != -1 and (not _integer(value) or value >= CATALOG.reports.size()):
+                if not _integer(value, -1) or value >= CATALOG.reports.size():
                     return false
             "recent":
-                if not value is String or value.split(",", false).size() > 3:
+                if not value is String:
                     return false
+                var recent: PackedStringArray = value.split(",", false)
+                if recent.size() > 3:
+                    return false
+                for id in recent:
+                    if not id.is_valid_int() or int(id) < 0 or int(id) >= CATALOG.reports.size():
+                        return false
             "last_kind":
                 if value not in ["mail","inspect","patrol","overclock"]:
                     return false
@@ -654,5 +660,5 @@ func restore(data: Variant) -> bool:
     return true
 
 
-func _integer(value: Variant) -> bool:
-    return typeof(value) in [TYPE_FLOAT,TYPE_INT] and value >= 0 and value == int(value)
+func _integer(value: Variant, minimum := 0) -> bool:
+    return typeof(value) in [TYPE_FLOAT,TYPE_INT] and is_finite(value) and value >= minimum and value == int(value)

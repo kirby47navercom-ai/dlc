@@ -109,7 +109,10 @@ func restore() -> bool:
 
 
 func _decode(data: Dictionary, allow_prologue := false) -> Dictionary:
-    if data.get("version") != 1 and data.get("version") != Slot.VERSION:
+    if not Slot.supported(data, true):
+        return {}
+    var layout = data.get("street_layout", 1)
+    if typeof(layout) not in [TYPE_INT, TYPE_FLOAT] or (layout != 1 and layout != 2):
         return {}
     for key in ["stage", "evidence", "solved", "x"]:
         if typeof(data.get(key)) not in [TYPE_FLOAT, TYPE_INT] or not is_finite(data[key]):
@@ -151,7 +154,7 @@ func _decode(data: Dictionary, allow_prologue := false) -> Dictionary:
         restored.research.prove("strap")
         restored.research.prove("ink")
     return {"growth":restored, "stage":step, "evidence":items, "solved":answers,
-            "x":float(data.x), "original_street":data.get("street_layout", 1) == 1}
+            "x":float(data.x), "original_street":layout == 1}
 
 
 func reset_case() -> bool:

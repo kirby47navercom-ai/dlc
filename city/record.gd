@@ -143,7 +143,7 @@ func restore() -> bool:
 
 
 func _decode(data: Dictionary) -> Dictionary:
-    if (data.get("version") != 1 and data.get("version") != Slot.VERSION) or not data.get("flags") is Dictionary:
+    if not Slot.supported(data, true) or not data.get("flags") is Dictionary:
         return {}
     for key in ["zone", "level"]:
         if typeof(data.get(key)) not in [TYPE_FLOAT, TYPE_INT] or data[key] != int(data[key]):

@@ -34,11 +34,11 @@ func _whole(value: Variant) -> bool:
 
 
 func _decode(data: Dictionary) -> Dictionary:
-    if data.get("version") != Slot.VERSION or data.get("format") != FORMAT or not _whole(data.get("time")) \
+    if not Slot.supported(data) or not Slot.is_journal(data) or not _whole(data.get("time")) \
             or not _whole(data.get("seconds")) or not data.get("first") is Dictionary or not data.get("city") is Dictionary:
         return {}
     if data.first.is_empty():
-        return data if data.city.is_empty() and data.get("opening") == true else {}
+        return data if data.city.is_empty() and data.get("opening") is bool and data.opening else {}
     var book := Book.new()
     var first: Dictionary = book._decode(data.first, true)
     book.free()
@@ -157,7 +157,7 @@ func checkpoint(part: Dictionary, town: bool) -> bool:
     if not _write(AUTO, data):
         # The gate can open while storage is unavailable. The first scene is
         # then discarded, and a city checkpoint requires its solved snapshot.
-        if not town and part.get("stage") == Book.Stage.SOLVED and not _decode(data).is_empty():
+        if not town and not _decode(data).is_empty() and not part.is_empty() and part.stage == Book.Stage.SOLVED:
             _pending_first = part.duplicate(true)
         failed.emit()
         return false

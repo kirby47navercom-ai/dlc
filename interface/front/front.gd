@@ -38,6 +38,7 @@ var _prompt: Tween
 var _notice: Tween
 var _fade: Tween
 var _closing := false
+var _inspect_held := false
 var _last_notice := -60.0
 var _mouse_at := -1
 var _changing := false
@@ -221,9 +222,12 @@ func _back() -> void:
 
 
 func pause_game() -> void:
-    if page != Page.PLAY or get_tree().paused or not game or _closing:
+    if page != Page.PLAY or not game or _closing:
         return
     _hide_toast()
+    # A held comparison can already have paused the world. Give the pause
+    # menu exclusive input before opening a failed-save confirmation.
+    _inspect_held = Input.is_action_pressed(&"inspect")
     game.interrupt_input()
     get_tree().paused = true
     _index()
@@ -236,7 +240,7 @@ func _unpause() -> void:
     _hide_toast()
     page = Page.PLAY
     get_tree().paused = false
-    game.resume_input()
+    game.resume_input(_inspect_held)
 
 
 func _continue_run() -> void:
@@ -536,6 +540,8 @@ func _input(event: InputEvent) -> void:
         _mouse_at = Engine.get_process_frames()
         return
     if not event.is_pressed():
+        if event.is_action_released(&"inspect"):
+            _inspect_held = false
         return
     if event is InputEventMouseButton:
         if page != Page.PLAY and event.button_index == MOUSE_BUTTON_RIGHT:
@@ -551,8 +557,8 @@ func _input(event: InputEvent) -> void:
         get_viewport().set_input_as_handled()
         return
     if page == Page.PLAY:
-        if not get_tree().paused and not event.echo and (code == KEY_F10 or
-                (code == KEY_ESCAPE and game.pause_on_escape())):
+        if not event.echo and (code == KEY_F10 or
+                (code == KEY_ESCAPE and not get_tree().paused and game.pause_on_escape())):
             get_viewport().set_input_as_handled()
             pause_game()
         return
@@ -572,7 +578,11 @@ func _input(event: InputEvent) -> void:
             $Dialog/Page/Cancel.grab_focus()
             return
         if move or code == KEY_TAB:
-            if focus == $Dialog/Page/Cancel and $Dialog/Page/Accept.visible:
+            if event.echo:
+                return
+            var accept := code in [KEY_D, KEY_RIGHT, KEY_S, KEY_DOWN] or (
+                    code == KEY_TAB and focus == $Dialog/Page/Cancel)
+            if accept and $Dialog/Page/Accept.visible:
                 $Dialog/Page/Accept.grab_focus()
             else:
                 $Dialog/Page/Cancel.grab_focus()

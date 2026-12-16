@@ -81,6 +81,7 @@ func pressure() -> void:
             break
         await physics_frame
     check(not grip.visible and actor.art.visible and key_film.visible, "release to key")
+    check(game.world.camera.offset.x < -400.0, "normal camera follows the released key")
     await frames(12)
     await picture("key")
     await frames(62)
@@ -98,6 +99,9 @@ func pressure() -> void:
     actor.velocity = Vector2(0, -260)
     await frames(1)
     check(not actor.is_on_floor(), "airborne approach")
+    var still := preload("res://interface/front/preferences.gd").new()
+    still.values.motion = 1
+    game.hud.preferences = still
     events.clear()
     await tap()
     check(game.mode == Mode.BUSY and not grip.visible, "wait for feet before grasp")
@@ -108,7 +112,16 @@ func pressure() -> void:
     check(grip.visible and actor.is_on_floor(), "grip after landing")
     await frames(15)
     check(not events.is_empty() and events[0] == "latch", "short stroke on push badge")
-    await frames(103)
+    var fixed_frames := 0
+    var centred: float = (game.world.tube.global_position.x - actor.global_position.x) * 0.5
+    for i in 103:
+        await physics_frame
+        if key_film.visible:
+            fixed_frames += 1
+            check(is_equal_approx(game.world.camera.offset.x, centred), "no tracking during the wide shot")
+    check(fixed_frames > 20 and is_zero_approx(game.world.camera.offset.x), "wide shot returns to the detective")
+    game.hud.preferences = null
+    still.free()
     check(events == ["latch","vent"] and not grip.visible and actor.art.visible, "accelerated release once")
     await finish_lines()
     await go(alley_x("Gate") - 60)

@@ -6,6 +6,7 @@ var folder := "user://title_route_%d_%d" % [OS.get_process_id(), Time.get_ticks_
 var app: Node
 var menu: Node
 var starts := 0
+var checked_ring := false
 
 
 func spawn() -> void:
@@ -26,6 +27,25 @@ func spawn() -> void:
     game = menu.game
     book = game.book
     actor = game.hero
+
+
+func submit(index: int) -> void:
+    if not checked_ring:
+        checked_ring = true
+        var before: int = book.solved
+        key(KEY_E, true)
+        await frames(27)
+        check(game.mode == Mode.RING, "ring before interruption")
+        await tap(KEY_F10)
+        await tap(KEY_F10)
+        check(game.mode == Mode.RING, "an uninterrupted hold survives a pause")
+        await tap(KEY_F10)
+        key(KEY_E, false)
+        await frames(4)
+        await tap(KEY_E)
+        check(not paused and game.mode == Mode.FIELD and book.solved == before,
+                "continue cannot submit a clue for a released hold")
+    await super.submit(index)
 
 
 func reload_city() -> void:
@@ -71,7 +91,7 @@ func buy_list(parts: Array) -> void:
 
 func districts() -> void:
     await super.districts()
-    check(starts == 13 and menu.journal.current.city.level == 7, "new game and twelve title returns")
+    check(checked_ring and starts == 13 and menu.journal.current.city.level == 7, "new game and twelve title returns")
     print("PASS title, pause and continue through all seven cases")
 
 

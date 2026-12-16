@@ -1,7 +1,7 @@
 extends CanvasLayer
 ## 기록과 게임 규칙은 건드리지 않는다. P를 잡은 동안 보이는 노드와 셰이더만 교체한다.
 @export var hide_in_city := PackedStringArray([
-    "HUD","Effects","Echo","Owl","Cable","Detective/Shadow","Detective/Trail","Detective/Air",
+    "HUD","Effects","PixelLayer/Optics","Echo","Owl","Cable","Detective/Shadow","Detective/Trail","Detective/Air",
     "Detective/Gazette","Detective/Dust","Detective/Wake","Detective/DashSteam","Detective/MemoryGrid",
     "Growth/Rifts","Growth/Postbox","Growth/Salvage","Growth/Pulse","Growth/Visuals",
     "Growth/Visuals/Light","Growth/Visuals/Voices","Growth/Overlay","Growth/Guide"])
@@ -63,6 +63,10 @@ func begin(game: Node) -> void:
     _idle.set_frame_and_progress(0,0.0)
     show()
     set_process_input(true)
+    if game.hud.preferences and game.hud.preferences.values.motion:
+        $Clipping.position = _home
+        $Clipping.modulate.a = 1.0
+        return
     _motion = create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
     _motion.tween_property($Clipping,"position",_home,reveal_time).from(_home+Vector2(0,-22))
     _motion.tween_property($Clipping,"modulate:a",1.0,reveal_time).from(0.0)

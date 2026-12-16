@@ -103,6 +103,7 @@ func play() -> void:
     check(menu.journal.inspect(0).state==before and FileAccess.get_sha256(auto+".bak")==backup,
             "restore from previous complete generation")
     await frames(96)
+    await comparison_pause()
     deny(auto,true)
     root.close_requested.emit()
     await frames(12)
@@ -118,6 +119,57 @@ func play() -> void:
         await process_frame
     push_error("Confirmed close without saving timed out")
     quit(1)
+
+
+func comparison_pause() -> void:
+    var first := {"version":1,"stage":6,"evidence":31,"solved":7,"x":4400}
+    var town := {"version":1,"level":1,"zone":0,"flags":{"0:visited":true}}
+    put(auto, JSON.stringify(menu.journal._make(first, town, 120, 100)))
+    menu._start(0)
+    await frames(32)
+    var city = menu.game.city
+    if not is_instance_valid(city):
+        check(false, "city fixture")
+        return
+    city.growth._report()
+    var report: Control = city.growth.games.get_node("Report")
+    key(KEY_E, true)
+    await frames(26)
+    check(report.visible and report._state == report.State.CHOOSE, "report selection before pause")
+    await tap(KEY_F10)
+    key(KEY_E, false)
+    await frames(3)
+    await tap(KEY_E)
+    check(not paused and report._state == report.State.READ and report._errors == 0,
+            "releasing in the menu and confirming Continue never submits the report")
+    await tap(KEY_ESCAPE)
+    check(city.mode == city.Mode.FIELD, "cancel unsolved report after pause")
+    var proof = city.growth.get_node("Proof")
+    proof.begin(city)
+    check(paused and proof.visible, "comparison holds world")
+    await tap(KEY_F10)
+    check(paused and menu.page == Menu.Page.PAUSE and not proof.visible, "F10 takes over comparison")
+    if proof.visible:
+        proof.restore()
+    if menu.page == Menu.Page.PAUSE:
+        await tap(KEY_ESCAPE)
+    check(not paused and menu.page == Menu.Page.PLAY, "F10 comparison release")
+    proof.begin(city)
+    menu.journal.seconds += 5
+    deny(auto, true)
+    root.close_requested.emit()
+    await frames(4)
+    check(menu.dialog.visible and menu.page == Menu.Page.PAUSE and not proof.visible,
+            "failed close transfers paused comparison to the menu")
+    if proof.visible:
+        proof.restore()
+    await tap(KEY_ESCAPE)
+    check(paused and not menu.dialog.visible and menu.game.city == city, "failed close lets player keep playing")
+    deny(auto, false)
+    if menu.page == Menu.Page.PAUSE:
+        await tap(KEY_ESCAPE)
+    check(not paused and menu.game.checkpoint(), "retry after the comparison")
+    menu.journal.seconds += 5
 
 
 func _finalize() -> void:

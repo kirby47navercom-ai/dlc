@@ -224,6 +224,24 @@ func intro() -> void:
     check(not menu.dialog.visible and menu.journal.inspect(2).status == Journal.Status.READY,"confirm overwrite")
 
 
+func prologue_platform() -> void:
+    await go(930, false)
+    await tap(KEY_SPACE)
+    await go(alley_x("Crate"))
+    await frames(60)
+    var saved: Vector2 = actor.position
+    check(actor.is_on_floor() and saved.y < 620, "stand on the unmoved crate")
+    await tap(KEY_TAB)
+    check(game.mode == Mode.BAG and game.checkpoint(), "checkpoint while rereading the original letter")
+    check(is_equal_approx(menu.journal.current.first.x, saved.x), "letter does not discard the walk")
+    menu._start(0)
+    await frames(28)
+    sync_game()
+    check(game.mode == Mode.FIELD and actor.is_on_floor() and actor.position.distance_to(saved) < 2,
+            "prologue reload stands on the solid crate")
+    await go(saved.x + 260)
+
+
 func load_and_resume() -> void:
     await tap(KEY_ESCAPE)
     await choose("Load")
@@ -240,6 +258,7 @@ func load_and_resume() -> void:
     sync_game()
     check(not paused and book.stage==Stage.NORMAL and game.mode==Mode.FIELD,"rewind to prologue without duplicating intro")
     check(menu.journal.inspect(2).state.first.stage==Stage.CENSORED,"other manual untouched")
+    await prologue_platform()
     root.focus_exited.emit()
     await frames(4)
     check(paused and AudioServer.is_bus_mute(0),"focus loss pauses and mutes")
@@ -282,6 +301,21 @@ func load_and_resume() -> void:
     await choose("Load")
     await tap(KEY_DOWN)
     await tap(KEY_DELETE)
+    var cancel := menu.get_node("Dialog/Page/Cancel")
+    var accept_button := menu.get_node("Dialog/Page/Accept")
+    await tap(KEY_LEFT)
+    check(cancel.has_focus(), "left at cancel cannot arm deletion")
+    var repeat_key := InputEventKey.new()
+    repeat_key.physical_keycode = KEY_RIGHT
+    repeat_key.pressed = true
+    repeat_key.echo = true
+    root.push_input(repeat_key, true)
+    check(cancel.has_focus(), "a held direction cannot arm a newly opened dialog")
+    await tap(KEY_D)
+    await tap(KEY_RIGHT)
+    check(accept_button.has_focus(), "repeated right stays on the right")
+    await tap(KEY_A)
+    check(cancel.has_focus(), "left returns to cancel")
     await tap(KEY_ESCAPE)
     check(not menu.journal.inspect(1).state.is_empty(),"cancel erase")
     await tap(KEY_DELETE)

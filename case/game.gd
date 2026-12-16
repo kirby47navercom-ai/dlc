@@ -151,16 +151,17 @@ func _input(event: InputEvent) -> void:
         return
     var e := event.is_action_pressed(&"inspect")
     var click: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT
-    var accept: bool = e or click or (event is InputEventKey and event.keycode == KEY_ENTER)
+    var key: int = (event.physical_keycode if event.physical_keycode else event.keycode) if event is InputEventKey else KEY_NONE
+    var accept: bool = e or click or key in [KEY_ENTER, KEY_KP_ENTER]
     var cancel := event.is_action_pressed(&"ui_cancel")
     var tab := event.is_action_pressed(&"satchel")
-    var restart: bool = not book.journal and event is InputEventKey and event.physical_keycode == KEY_R
+    var restart: bool = not book.journal and key == KEY_R
     var step := int(event.is_action_pressed(&"right")) - int(event.is_action_pressed(&"left"))
     match mode:
         Mode.TALK:
             if accept and hud.finish_line():
                 return
-            if accept or (event is InputEventKey and hud.skip_read(event.physical_keycode if event.physical_keycode else event.keycode)):
+            if accept or (event is InputEventKey and hud.skip_read(key)):
                 if book.stage == Stage.NORMAL or book.growth.rank() >= 2:
                     audio.get_node("Tick").play()
                 if not hud.advance():
@@ -190,10 +191,13 @@ func _input(event: InputEvent) -> void:
                 else:
                     hud.hint("기록을 지울 수 없다. 저장 폴더 확인이 필요하다.")
         Mode.BAG:
-            var letter: bool = event is InputEventKey and event.physical_keycode == KEY_F
-            if hud.exhibit.visible and book.stage != Stage.NORMAL:
+            var letter := key == KEY_F
+            if hud.exhibit.visible:
                 if accept or cancel or tab or letter:
-                    _bag()
+                    if book.stage == Stage.NORMAL:
+                        _field(_hint())
+                    else:
+                        _bag()
                 return
             if letter and book.stage != Stage.NORMAL:
                 hud.clear()
@@ -491,14 +495,21 @@ func _release() -> void:
     await world.pull_pressure()
     # 손잡이와 바늘의 동작을 보여 준 뒤 캡슐을 따라간다.
     var camera: Camera2D = world.camera
+    var rest := camera.offset.x
+    var reach: float = world.tube.global_position.x - hero.global_position.x
+    var frame_key := func(weight: float) -> void:
+        # 화면 이동을 줄이면 캡슐과 손잡이가 모두 들어오는 고정 구도를 쓴다.
+        var still: bool = hud.preferences and hud.preferences.values.motion
+        camera.offset.x = rest + reach * (0.5 if still else weight)
     var pan := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
     pan.tween_interval(0.08)
-    pan.tween_property(camera,"offset:x",world.tube.global_position.x-hero.position.x,0.28)
+    pan.tween_method(frame_key, 0.0, 1.0, 0.28)
     pan.tween_interval(0.17)
     pan.tween_callback(world.roll_key)
-    pan.tween_property(camera,"offset:x",0.0,0.89).set_ease(Tween.EASE_OUT)
+    pan.tween_method(frame_key, 1.0, 0.0, 0.89).set_ease(Tween.EASE_OUT)
     pan.tween_interval(0.04)
     await pan.finished
+    camera.offset.x = rest
     audio.get_node("Reward").play()
     _say(text.release, _hint(), false, &"blank")
 
@@ -614,20 +625,25 @@ func _field_available() -> bool:
 
 func interrupt_input() -> void:
     var scene: Node = city if city else self
+    scene.growth.get_node("Proof").restore()
     scene.growth.games.release_directions()
     scene.growth.dossier.release_drag()
+    scene.growth.salvage.cancel_tap()
     if not city and _holding > 0:
         _holding = 0.0
         hud.hold_progress(0)
 
 
-func resume_input() -> void:
+func resume_input(inspect_held: bool) -> void:
     # A menu press must not jump or submit a clue on behalf of the player.
     var scene: Node = city if city else self
     if Input.is_action_pressed(&"jump") or Input.is_action_just_pressed(&"jump"):
         scene.hero._clear_jump()
-    if not city and mode == Mode.RING and not Input.is_action_pressed(&"inspect"):
-        _field(_hint())
+    # An E used for Continue is a new press, even if it is down on this frame.
+    if not inspect_held or not Input.is_action_pressed(&"inspect"):
+        scene.growth.games.cancel_hold()
+        if not city and mode == Mode.RING:
+            _field(_hint())
 
 
 func save_reason() -> String:
@@ -644,7 +660,7 @@ func save_reason() -> String:
 func checkpoint() -> bool:
     if city:
         return city.record.save_game()
-    if book.stage == Stage.NORMAL and mode != Mode.FIELD:
+    if book.stage == Stage.NORMAL and mode == Mode.TALK:
         # Before the first conversation is finished the opening must replay.
         return true
     return book.save_at(hero.position.x)

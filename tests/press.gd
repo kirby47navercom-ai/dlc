@@ -17,6 +17,7 @@ func model_check() -> void:
     check(sample.relay_reward(cards,3).is_empty() and sample.stamps == 0, "Third miss pays nothing")
     var ordinary := sample.xp
     sample.tuning_levels.OC_YIELD = 2
+    check(sample.restore(sample.snapshot()) and sample.tune("OC_YIELD") == 2, "In-place restore keeps tuning")
     check(not sample.relay_reward(cards,0).is_empty(), "Flawless")
     var source: Vector2i = Editions.base + Editions.flawless
     check(sample.stamps == roundi((source.x + 2)*1.2) + 1 + 2*Editions.express_stamps, "Card postage separate from tuning")
@@ -106,6 +107,9 @@ func origin() -> void:
 func compare() -> void:
     phase = "comparison"
     var proof = city.growth.get_node("Proof")
+    var optics = city.get_node("PixelLayer/Optics")
+    var lit: bool = optics.visible
+    optics.show()
     var raw = city.growth.get_node("Prototype")
     var glass = city.get_node("PixelLayer/Resolution").material
     var block = glass.get_shader_parameter("block_size")
@@ -114,6 +118,7 @@ func compare() -> void:
     key(KEY_P,true)
     for i in 5: await process_frame
     check(paused and proof.visible and raw.visible and not city.owl.visible, "First day")
+    check(not optics.visible, "The first day has no restored camera or weather")
     check(glass.get_shader_parameter("block_size") == 11, "First screen sample rate")
     key(KEY_G,true)
     key(KEY_G,false)
@@ -123,10 +128,14 @@ func compare() -> void:
     for i in 4: await process_frame
     check(not paused and not proof.visible and not raw.visible and city.owl.visible, "Key release restores world")
     check(glass.get_shader_parameter("block_size") == block, "Filter restored")
+    check(optics.visible, "Restored camera comes back on release")
+    optics.hide()
     proof.begin(city)
     root.focus_exited.emit()
     root.focus_entered.emit()
     check(not paused and not proof.visible, "Tabbing out releases preview")
+    check(not optics.visible, "Preview preserves an already hidden camera")
+    optics.visible = lit
     if paused:
         proof.restore()
         paused = false

@@ -98,7 +98,15 @@ func _check_all() -> void:
     var source := "모자·캡슐·배수구에서 E를 길게 눌러 A/D로 고른 뒤 E를 떼어 맞춘다."
     label.text = Paragraph.balance(label,source)
     var original := label.text
+    var seal := preload("res://interface/seal.tscn").instantiate()
+    root.add_child(seal)
+    var mark: Label = seal.get_node("Mark")
+    var original_size := mark.get_theme_font_size("font_size")
     prefs.change("locale",1,false)
+    var mark_width := mark.get_theme_font("font").get_string_size(mark.tr(mark.text),
+            HORIZONTAL_ALIGNMENT_LEFT,-1,mark.get_theme_font_size("font_size")).x
+    expect(mark.tr(mark.text) == "CENSORED" and mark_width <= mark.size.x - 8.0 and
+            mark.position.x >= 78 and mark.get_rect().end.x <= 324,"Stamp clears both stars")
     _catalogs()
     _marked()
     prefs.language.trace = true
@@ -120,6 +128,9 @@ func _check_all() -> void:
     prefs.reset_keys()
     prefs.change("locale",0,false)
     expect(label.text==original and tr(source)==source,"Back to the Korean page")
+    expect(mark.tr(mark.text) == "검 열" and mark.get_theme_font_size("font_size") == original_size,
+            "Korean stamp returns to its authored size")
+    seal.free()
     prefs.rebind(KEY_A,KEY_D)
     expect("D/A" in label.text and not label.can_auto_translate(),"Swapped controls only applied once")
     var goal := "N   수사 수첩    ·    두고 간 꽃"

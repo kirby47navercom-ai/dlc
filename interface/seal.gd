@@ -1,10 +1,16 @@
 extends TextureRect
 ## 인쇄면과 글씨의 배율은 도장이 닿는 순간 고정한다. 효과는 테두리 밖에서만 움직인다.
+const Typeset := preload("res://interface/language/typeset.gd")
 @export_range(0.08,0.4,0.01,"suffix:s") var drop_seconds := 0.12
 @export_range(0.08,0.3,0.01,"suffix:s") var pressure_time := 0.18
 @export_range(0.2,0.7,0.01,"suffix:s") var spread_time := 0.43
 @export_range(1.1,3,0.05) var approach := 2.15
 var _press: Tween
+
+
+func _ready() -> void:
+    # The editable Mark rectangle is the space between the die's two stars.
+    Typeset.line($Mark, 4.0)
 
 
 func reset() -> void:

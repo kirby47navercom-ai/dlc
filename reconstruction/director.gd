@@ -1,4 +1,5 @@
 extends Node2D
+const Bindings := preload("res://interface/keys/bindings.gd")
 ## 수첩에서 원래 현장으로. 현재 거리와 노라의 실제 이동 노드를 보존하고 재연이 끝나면 돌려준다.
 const Logbook=preload("res://reconstruction/log.gd")
 const Kit=preload("res://reconstruction/devices/kit.gd")
@@ -589,7 +590,7 @@ func handle(event:InputEvent) -> void:
         room.handle(event)
         return
     if event is InputEventKey and event.pressed and not event.echo:
-        key(event.physical_keycode if event.physical_keycode else event.keycode)
+        key(Bindings.code(event))
     if event is InputEventMouseButton and event.pressed and part!=Part.WALK:
         if event.button_index==MOUSE_BUTTON_WHEEL_UP:key(KEY_W)
         if event.button_index==MOUSE_BUTTON_WHEEL_DOWN:key(KEY_S)

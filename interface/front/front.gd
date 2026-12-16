@@ -1,4 +1,5 @@
 extends CanvasLayer
+const Bindings := preload("res://interface/keys/bindings.gd")
 ## This layer handles the desktop and menus. A paused child cannot consume a
 ## menu command. The running investigation still owns all gameplay and evidence.
 const Journal := preload("res://case/journal.gd")
@@ -78,6 +79,7 @@ func _ready() -> void:
     saves.picked.connect(_picked)
     saves.removal.connect(_remove)
     options.defaults_requested.connect(_ask_defaults)
+    options.reset_keys_requested.connect(_ask_reset_keys)
     options.audition.connect(_sound.bind($Action))
     $Dialog/Page/Cancel.pressed.connect(_dismiss)
     $Dialog/Page/Accept.pressed.connect(_confirm)
@@ -126,6 +128,7 @@ func _process(delta: float) -> void:
 
 
 func _lost_focus() -> void:
+    options.bindings.cancel()
     if prefs.values.focus_pause and page == Page.PLAY and not _closing and not _changing:
         pause_game()
 
@@ -436,8 +439,13 @@ func _erase(index: int) -> void:
 
 
 func _ask_defaults() -> void:
-    _ask("기본 설정으로", "화면과 소리, 플레이 설정을 처음 값으로 되돌린다.\n조사 기록은 그대로 남는다.",
+    _ask("기본 설정으로", "조작키를 포함한 모든 설정을 처음 값으로 되돌린다.\n조사 기록은 그대로 남는다.",
             "되돌리기", prefs.reset_defaults)
+
+
+func _ask_reset_keys() -> void:
+    _ask("키 설정 초기화", "조작키만 처음 값으로 되돌린다.\n다른 설정과 조사 기록은 그대로 남는다.",
+            "되돌리기", prefs.reset_keys)
 
 
 func _ask_exit(quit: bool) -> void:
@@ -491,6 +499,7 @@ func _tell(heading: String, body: String) -> void:
 
 
 func _ask(heading: String, body: String, yes: String, action: Callable) -> void:
+    options.bindings.cancel()
     _before_dialog = get_viewport().gui_get_focus_owner()
     _action = action
     _mouse_at = -1
@@ -616,6 +625,16 @@ func _input(event: InputEvent) -> void:
     if event is InputEventMouseMotion:
         _mouse_at = Engine.get_process_frames()
         return
+    if page == Page.OPTIONS and not dialog.visible and options.bindings.target != KEY_NONE:
+        if event is InputEventKey:
+            get_viewport().set_input_as_handled()
+            options.bindings.capture(event)
+            return
+        if event is InputEventMouseButton and event.pressed:
+            options.bindings.cancel()
+            if event.button_index == MOUSE_BUTTON_RIGHT:
+                get_viewport().set_input_as_handled()
+                return
     if not event.is_pressed():
         if event.is_action_released(&"inspect"):
             _inspect_held = false
@@ -627,7 +646,7 @@ func _input(event: InputEvent) -> void:
         return
     if not event is InputEventKey:
         return
-    var code: int = event.physical_keycode if event.physical_keycode else event.keycode
+    var code: int = Bindings.code(event)
     if code == KEY_F11 or (event.alt_pressed and code in [KEY_ENTER, KEY_KP_ENTER]):
         if not event.echo:
             prefs.toggle_fullscreen()

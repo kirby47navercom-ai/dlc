@@ -1,4 +1,5 @@
 extends "res://city/field.gd"
+const Bindings := preload("res://interface/keys/bindings.gd")
 
 const BENCH := preload("res://art/slices/desk.tres")
 const ORDER := [[], ["board","rail"], ["scale"], ["prism0","prism1","prism2","Vault"],
@@ -153,14 +154,14 @@ func _input(event: InputEvent) -> void:
     if reconstruction.active and mode!=Mode.TALK:
         reconstruction.handle(event)
         return
-    if event is InputEventKey and event.pressed and _review_input(event.physical_keycode if event.physical_keycode else event.keycode):
+    if event is InputEventKey and event.pressed and _review_input(Bindings.code(event)):
         return
     if growth.handle(event) or not event.is_pressed():
         return
     var click: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT
     if not event is InputEventKey and not (mode == Mode.TALK and click):
         return
-    var key: int = KEY_E if click else (event.physical_keycode if event.physical_keycode else event.keycode)
+    var key: int = KEY_E if click else Bindings.code(event)
     var ok := key in [KEY_E, KEY_ENTER, KEY_KP_ENTER]
     match mode:
         Mode.TALK:

@@ -1,4 +1,5 @@
 extends CanvasLayer
+const Bindings := preload("res://interface/keys/bindings.gd")
 ## 에디터에서는 Route와 Notes의 눈 아이콘을 전환해 각 화면을 편집한다.
 ## 삽화는 우체국부터 각 사건의 단서 A와 B 순으로 넣는다.
 
@@ -148,7 +149,7 @@ func _letter_click(event: InputEvent) -> void:
 func handle_key(event: InputEventKey) -> void:
     if not visible or not event.pressed or event.echo:
         return
-    _command(event.physical_keycode if event.physical_keycode else event.keycode)
+    _command(Bindings.code(event))
 
 
 func _command(key: int) -> void:

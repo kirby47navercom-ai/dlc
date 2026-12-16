@@ -1,4 +1,5 @@
 extends CanvasLayer
+const Bindings := preload("res://interface/keys/bindings.gd")
 ## 플레이어 입력은 상위 장면에서 handle_key로만 전달받는다.
 signal finished(id: String, success: bool)
 signal sound(id: StringName)
@@ -115,7 +116,7 @@ func open_device(id: String, initial: int = 0) -> void:
     _ring=progress is Growth and progress.research.proved("lead")
     _density=progress is Growth and progress.research.proved("replace")
     $Console/Instructions/Fast.visible=progress is Growth and progress.research.proved("watch") and progress.runs.has(_seen_id)
-    _fast=$Console/Instructions/Fast.visible and Input.is_key_pressed(KEY_SHIFT)
+    _fast=$Console/Instructions/Fast.visible and Input.is_action_pressed(&"sprint")
     $Console/Instructions/Fast.caption="보통 속도" if _fast else "빠르게"
     _busy = false
     _sweep = 0.0
@@ -242,7 +243,7 @@ func _finish_panel() -> void:
 func handle_key(event: InputEventKey) -> void:
     if not visible or event.is_echo() or not event.pressed:
         return
-    _command(event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode)
+    _command(Bindings.code(event))
 
 
 func _command(key: int) -> void:

@@ -1,5 +1,6 @@
 extends Control
 signal defaults_requested
+signal reset_keys_requested
 signal audition
 
 const Player := preload("res://interface/front/preferences.gd")
@@ -16,7 +17,8 @@ const NOTES := {
     "soft_light":"햇빛과 반사광의 번짐을 낮추고 이동·복원 시 섬광을 줄인다.",
     "focus_pause":"다른 창으로 전환하면 게임을 멈춘다. 계속하기를 눌러 돌아온다."
 }
-@onready var groups := [$Display, $Mixer, $Play]
+@onready var groups := [$Display, $Mixer, $Play, $Bindings]
+@onready var bindings := $Bindings
 var player: Node
 var page := 0
 var _refreshing := false
@@ -25,6 +27,10 @@ var _refreshing := false
 func _ready() -> void:
     for i in groups.size():
         $Tabs.get_child(i).pressed.connect(switch.bind(i))
+        if groups[i] == bindings:
+            bindings.description.connect(func(line: String) -> void: $Detail.text = line)
+            bindings.reset_requested.connect(reset_keys_requested.emit)
+            continue
         for row in groups[i].get_children():
             row.pressed.connect(step.bind(row,1))
             row.focus_entered.connect(_describe.bind(row))
@@ -38,7 +44,9 @@ func _ready() -> void:
 
 func configure(prefs: Node) -> void:
     player = prefs
+    bindings.player = prefs
     player.changed.connect(refresh)
+    player.keycaps_changed.connect(bindings.refresh)
 
 
 func switch(index: int) -> void:
@@ -47,6 +55,12 @@ func switch(index: int) -> void:
     for i in groups.size():
         $Tabs.get_child(i).theme_type_variation = &"Seal" if page == i else &""
         groups[i].visible = i == page
+    $Hints/Modify.text = "키 변경     " if groups[page] == bindings else "조절     "
+    $Hints/A.legend = "Enter" if groups[page] == bindings else "A"
+    $Hints/D.visible = groups[page] != bindings
+    if groups[page] == bindings:
+        bindings.open()
+        return
     refresh()
     groups[page].get_child(0).grab_focus()
 
@@ -56,6 +70,9 @@ func _describe(row: Button) -> void:
 
 
 func refresh() -> void:
+    if groups[page] == bindings:
+        bindings.refresh()
+        return
     _refreshing = true
     for row in groups[page].get_children():
         var key: String = row.setting
@@ -114,6 +131,8 @@ func handle(code: int, focused: Control) -> bool:
     if code == KEY_TAB:
         switch(page + 1)
         return true
+    if groups[page] == bindings:
+        return bindings.handle(code)
     if code in [KEY_A,KEY_D,KEY_LEFT,KEY_RIGHT] and focused and focused.get_parent() == groups[page]:
         step(focused, -1 if code in [KEY_A,KEY_LEFT] else 1)
         return true

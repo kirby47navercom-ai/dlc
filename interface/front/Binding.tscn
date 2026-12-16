@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://interface/front/front.tres" id="theme"]
+[ext_resource type="PackedScene" path="res://interface/keys/Keycap.tscn" id="key"]
+
+[node name="Binding" type="Button"]
+custom_minimum_size = Vector2(332, 83)
+offset_right = 332
+offset_bottom = 83
+theme = ExtResource("theme")
+theme_override_font_sizes/font_size = 23
+mouse_default_cursor_shape = 2
+alignment = 0
+text = "   조사 · 확인"
+
+[node name="Key" parent="." instance=ExtResource("key")]
+offset_left = 226
+offset_top = 19
+offset_right = 314
+offset_bottom = 63
+arrows = false
+
+[node name="Rule" type="ColorRect" parent="."]
+offset_left = 9
+offset_top = 81
+offset_right = 321
+offset_bottom = 82
+mouse_filter = 2
+color = Color(0.592, 0.341, 0.231, 0.26)

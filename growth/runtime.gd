@@ -1,4 +1,5 @@
 extends Node2D
+const Bindings := preload("res://interface/keys/bindings.gd")
 ## Shared layer for the prototype alley and each district. No persistent HUD.
 @onready var asides := $Asides
 @onready var dossier := $Dossier
@@ -225,10 +226,10 @@ func handle(event: InputEvent) -> bool:
     if redaction.visible or press.visible:
         if event is InputEventKey and event.pressed and not event.echo:
             var panel: Node = press if press.visible else redaction
-            panel.key(event.physical_keycode if event.physical_keycode else event.keycode)
+            panel.key(Bindings.code(event))
         return true
     if event is InputEventKey and not event.is_echo():
-        var button: int = event.physical_keycode if event.physical_keycode else event.keycode
+        var button: int = Bindings.code(event)
         if button == KEY_E:
             salvage.listen(event)
         if games.visible:
@@ -241,7 +242,7 @@ func handle(event: InputEvent) -> bool:
         return true
     if not event is InputEventKey or not event.pressed or event.echo:
         return false
-    var code: int = event.physical_keycode if event.physical_keycode else event.keycode
+    var code: int = Bindings.code(event)
     # The city accepts all three confirm keys. Route each through the same field
     # priorities before a nearby door, desk or speaker can consume the press.
     if zone >= 0 and game.mode == game.Mode.FIELD and code in [KEY_ENTER, KEY_KP_ENTER]:

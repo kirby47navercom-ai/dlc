@@ -1,4 +1,5 @@
 extends Node2D
+const Bindings := preload("res://interface/keys/bindings.gd")
 ## 기록에 찍힌 거리 한 구간. 도시의 같은 지형·물건을 꺼내고, 값과 시간은 필름 안에서만 다룬다.
 const Test=preload("res://reconstruction/crossings/proof.gd")
 const Ledger=preload("res://reconstruction/crossings/ledger.gd")
@@ -303,7 +304,7 @@ func action(code:int) -> void:
 
 func handle(event:InputEvent) -> void:
     if event is InputEventKey and event.pressed and not event.echo:
-        action(event.physical_keycode if event.physical_keycode else event.keycode)
+        action(Bindings.code(event))
     if phase==Phase.FOCUS and event is InputEventMouseButton and event.pressed:
         if event.button_index==MOUSE_BUTTON_WHEEL_UP:action(KEY_W)
         if event.button_index==MOUSE_BUTTON_WHEEL_DOWN:action(KEY_S)

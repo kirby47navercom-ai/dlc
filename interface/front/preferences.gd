@@ -3,8 +3,10 @@ extends Node
 ## is allowed to touch them. Only the front scene owns the OS window and mixer.
 signal changed
 signal write_failed
+signal keycaps_changed
 
 const Slot := preload("res://case/save_slot.gd")
+const Bindings := preload("res://interface/keys/bindings.gd")
 const SIZES := [Vector2i(960, 540), Vector2i(1280, 720), Vector2i(1600, 900),
         Vector2i(1920, 1080), Vector2i(2560, 1440), Vector2i(3840, 2160)]
 const MODES := ["창 모드", "테두리 없는 창", "전체 화면"]
@@ -29,10 +31,35 @@ func _ready() -> void:
     use_window = use_window and DisplayServer.get_name() != "headless"
     var restored := slot.restore(storage, _decode)
     if not restored.is_empty():
-        values = restored
+        values = restored.options
+    Bindings.apply(restored.get("keys", {}))
     get_window().focus_exited.connect(focus.bind(false))
     get_window().focus_entered.connect(focus.bind(true))
     _apply_all()
+
+
+func _exit_tree() -> void:
+    Bindings.apply({})
+    Bindings.using_pad = false
+
+
+func rebind(key: int, target: int) -> bool:
+    if not Bindings.CAPTIONS.has(key) or not Bindings.allowed(target):
+        return false
+    if Bindings.physical(key) != target:
+        _apply_keys(Bindings.replacement(key, target))
+    return true
+
+
+func reset_keys() -> void:
+    _apply_keys({})
+
+
+func _apply_keys(mapping: Dictionary) -> void:
+    Bindings.apply(mapping)
+    keycaps_changed.emit()
+    _dirty = true
+    flush()
 
 
 func _decode(data: Dictionary) -> Dictionary:
@@ -45,7 +72,8 @@ func _decode(data: Dictionary) -> Dictionary:
                 or value < 0 or value > LIMITS.get(key, 1) or value != int(value):
             return {}
         result[key] = int(value)
-    return result
+    var keys: Variant = Bindings.decode(data.get("keys", {}))
+    return {} if keys == null else {"options":result, "keys":keys}
 
 
 func focus(active: bool) -> void:
@@ -113,6 +141,8 @@ func toggle_fullscreen() -> void:
 
 func reset_defaults() -> void:
     values = DEFAULTS.duplicate()
+    Bindings.apply({})
+    keycaps_changed.emit()
     _dirty = true
     _apply_all()
     flush()
@@ -139,7 +169,10 @@ func change(key: String, amount: int, commit := true) -> void:
 func flush() -> bool:
     if not _dirty:
         return true
-    if not slot.save(storage, {"version":Slot.VERSION, "options":values}, _decode):
+    var keys := {}
+    for key in Bindings.assigned:
+        keys[str(key)] = Bindings.assigned[key]
+    if not slot.save(storage, {"version":Slot.VERSION, "options":values, "keys":keys}, _decode):
         write_failed.emit()
         return false
     _dirty = false

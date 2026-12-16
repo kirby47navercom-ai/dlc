@@ -1,4 +1,5 @@
 extends CanvasLayer
+const Bindings := preload("res://interface/keys/bindings.gd")
 ## 기록과 게임 규칙은 건드리지 않는다. P를 잡은 동안 보이는 노드와 셰이더만 교체한다.
 @export var hide_in_city := PackedStringArray([
     "HUD","Effects","PixelLayer/Optics","Echo","Owl","Cable","Detective/Shadow","Detective/Trail","Detective/Air",
@@ -76,7 +77,7 @@ func _input(event: InputEvent) -> void:
     if not _active: return
     get_viewport().set_input_as_handled()
     if not event is InputEventKey or event.echo: return
-    var code: int = event.physical_keycode if event.physical_keycode else event.keycode
+    var code: int = Bindings.code(event)
     if (code == KEY_P and not event.pressed) or (code == KEY_ESCAPE and event.pressed):
         restore()
 

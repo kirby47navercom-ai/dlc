@@ -1,4 +1,5 @@
 extends CanvasLayer
+const Bindings := preload("res://interface/keys/bindings.gd")
 ## Desk/Invest와 Desk/Badges의 표시 여부를 바꿔 각 페이지를 편집한다.
 ## 투자와 업적 문구는 growth/catalog.tres를 참조한다. 결제와 저장은 호출 쪽에서 한다.
 
@@ -168,7 +169,7 @@ func _reset_effects() -> void:
 func handle_key(event: InputEventKey) -> void:
     if not visible or not event.pressed or event.echo:
         return
-    _command(event.physical_keycode if event.physical_keycode else event.keycode)
+    _command(Bindings.code(event))
 
 
 func _command(key: int) -> void:

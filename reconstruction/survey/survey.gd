@@ -1,4 +1,5 @@
 extends Node
+const Bindings := preload("res://interface/keys/bindings.gd")
 ## L은 조사 필름에서 고친 감각만 부른다. 도시와 재연 모두 같은 카메라와 인물을 쓴다.
 const Book=preload("res://reconstruction/log.gd")
 const FILES=preload("res://casework/files.tres")
@@ -86,14 +87,14 @@ func handle(event:InputEvent) -> bool:
             elif event.button_index==MOUSE_BUTTON_RIGHT:stop()
             elif event.button_index==MOUSE_BUTTON_LEFT:listen()
         if event is InputEventKey:
-            var k:int=event.physical_keycode if event.physical_keycode else event.keycode
+            var k:int=Bindings.code(event)
             if not event.pressed:
                 if k==KEY_L and _held:
                     if elapsed>=hold_time:stop()
                     _held=false
             elif not event.echo:
                 match k:
-                    KEY_TAB:cycle(-1 if event.shift_pressed else 1)
+                    KEY_TAB:cycle(-1 if Input.is_action_pressed(&"sprint") else 1)
                     KEY_ESCAPE,KEY_L:stop()
                     KEY_F:apply_perk()
                     KEY_R:
@@ -104,7 +105,7 @@ func handle(event:InputEvent) -> bool:
                     KEY_ENTER,KEY_E,KEY_SPACE,KEY_KP_ENTER:listen()
         return true
     if not event is InputEventKey or not event.pressed or event.echo:return false
-    var key:int=event.physical_keycode if event.physical_keycode else event.keycode
+    var key:int=Bindings.code(event)
     if key!=KEY_L or not _walking() or not game.hero.can_move:return false
     if game.state.research.negatives.entries.is_empty():return false
     if not game.hero.is_on_floor():

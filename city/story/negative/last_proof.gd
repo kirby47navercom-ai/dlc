@@ -1,4 +1,5 @@
 extends CanvasLayer
+const Bindings := preload("res://interface/keys/bindings.gd")
 ## 세 장의 원판은 우체국 작업대에서 마지막 기능을 고친 뒤에만 들어온다.
 const Model = preload("res://city/story/negative/exposure.gd")
 const Log = preload("res://reconstruction/log.gd")
@@ -92,7 +93,7 @@ func _release() -> void:
 
 func handle(event: InputEvent) -> void:
     if event is InputEventKey and event.pressed and not event.echo:
-        keyboard(event.physical_keycode if event.physical_keycode else event.keycode)
+        keyboard(Bindings.code(event))
         return
     if event is not InputEventMouseButton or not event.pressed:
         return

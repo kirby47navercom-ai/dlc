@@ -1,4 +1,5 @@
 extends CanvasLayer
+const Bindings := preload("res://interface/keys/bindings.gd")
 ## 수사 기록은 게임과 한 슬롯에 저장한다. 대사 중에는 지면을 덮어 필드를 그대로 보여 준다.
 const Registry = preload("res://casework/registry.gd")
 const Lab = preload("res://casework/models/bench.gd")
@@ -623,7 +624,7 @@ func handle(event: InputEvent) -> bool:
         return false
     if event is InputEventKey:
         if event.pressed and not event.is_echo():
-            key(event.physical_keycode if event.physical_keycode else event.keycode)
+            key(Bindings.code(event))
     elif event is InputEventMouseButton:
         if event.button_index==MOUSE_BUTTON_LEFT and not event.pressed:
             _drag = Vector2.INF

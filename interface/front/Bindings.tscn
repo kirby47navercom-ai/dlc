@@ -1,0 +1,75 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://interface/front/front.tres" id="theme"]
+[ext_resource type="Font" path="res://interface/press/title.tres" id="title"]
+[ext_resource type="PackedScene" path="res://interface/front/Binding.tscn" id="binding"]
+[ext_resource type="Script" path="res://interface/front/rebind.gd" id="logic"]
+
+[node name="Bindings" type="Control"]
+offset_right = 1040
+offset_bottom = 361
+theme = ExtResource("theme")
+mouse_filter = 2
+script = ExtResource("logic")
+
+[node name="Previous" type="Button" parent="."]
+offset_top = 1
+offset_right = 223
+offset_bottom = 58
+mouse_default_cursor_shape = 2
+text = "‹  이전"
+
+[node name="Heading" type="Label" parent="."]
+offset_left = 235
+offset_top = 1
+offset_right = 805
+offset_bottom = 58
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 27
+theme_override_colors/font_color = Color(0.11, 0.27, 0.29, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+text = "이동과 조사     1 / 3"
+
+[node name="Next" type="Button" parent="."]
+offset_left = 817
+offset_top = 1
+offset_right = 1040
+offset_bottom = 58
+mouse_default_cursor_shape = 2
+text = "다음  ›"
+
+[node name="Grid" type="GridContainer" parent="."]
+offset_top = 66
+offset_right = 1040
+offset_bottom = 351
+columns = 3
+theme_override_constants/h_separation = 22
+theme_override_constants/v_separation = 14
+
+[node name="Slot1" parent="Grid" instance=ExtResource("binding")]
+text = "   왼쪽"
+
+[node name="Slot2" parent="Grid" instance=ExtResource("binding")]
+text = "   오른쪽"
+
+[node name="Slot3" parent="Grid" instance=ExtResource("binding")]
+text = "   위"
+
+[node name="Slot4" parent="Grid" instance=ExtResource("binding")]
+text = "   아래 · 앉기"
+
+[node name="Slot5" parent="Grid" instance=ExtResource("binding")]
+text = "   점프"
+
+[node name="Slot6" parent="Grid" instance=ExtResource("binding")]
+text = "   달리기 · 대시"
+
+[node name="Slot7" parent="Grid" instance=ExtResource("binding")]
+text = "   조사 · 확인"
+
+[node name="Slot8" parent="Grid" instance=ExtResource("binding")]
+text = "   가방 · 수첩"
+
+[node name="Slot9" parent="Grid" instance=ExtResource("binding")]
+text = "   관측"

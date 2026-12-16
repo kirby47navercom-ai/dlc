@@ -1,4 +1,5 @@
 extends CanvasLayer
+const Bindings := preload("res://interface/keys/bindings.gd")
 ## 입력은 필드에서 전달하며, 보상과 기록 저장은 의뢰한 쪽에서 담당한다.
 signal finished(activity: String, success: bool, errors: int)
 signal sound(id: StringName)
@@ -90,7 +91,7 @@ func release_directions() -> void:
 func handle_key(event: InputEventKey) -> void:
     if not _current or event.echo:
         return
-    var code := event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode
+    var code := Bindings.code(event)
     _current.handle_key(code, event.pressed)
 
 

@@ -1,5 +1,6 @@
 @tool
 extends Control
+const Bindings := preload("res://interface/keys/bindings.gd")
 ## 한 키와 대응 방향을 따로 그린다. 가리거나 장면을 넘기면 눌림이 남지 않는다.
 const DIRECTIONS := { "A": KEY_LEFT, "D": KEY_RIGHT, "W": KEY_UP, "S": KEY_DOWN }
 const ANGLES := { "A": PI, "D": 0.0, "W": -PI/2, "S": PI/2 }
@@ -21,6 +22,10 @@ var _bounce: Tween
 
 func _ready() -> void:
     visibility_changed.connect(_sync)
+    if not Engine.is_editor_hint():
+        var prefs := get_tree().get_first_node_in_group(&"player_preferences")
+        if prefs:
+            prefs.keycaps_changed.connect(_label)
     _label()
     _sync()
 
@@ -42,11 +47,8 @@ func _label() -> void:
     _key = keycode()
     _alias = DIRECTIONS.get(legend,0) if arrows else 0
     var code := legend
-    if not Engine.is_editor_hint() and legend.length() == 1 and _key and DisplayServer.get_name() != "headless":
-        var local := DisplayServer.keyboard_get_label_from_physical(_key)
-        var label := OS.get_keycode_string(local)
-        if label.length() == 1:
-            code = label
+    if not Engine.is_editor_hint() and Bindings.CAPTIONS.has(_key):
+        code = Bindings.keyboard_name(_key)
     $Top/Glyph.text = code
     var glyph: Label = $Top/Glyph
     var font_size := 21 if code.length() < 3 else 18
@@ -56,19 +58,19 @@ func _label() -> void:
     var width := glyph.get_theme_font("font").get_string_size(code,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x
     var show_arrow := _alias != 0
     $Top/Arrow.visible = show_arrow
-    custom_minimum_size.x = 59.0 if show_arrow else maxf(43.0,ceilf(width)+23.0)
+    custom_minimum_size.x = maxf(59.0,ceilf(width)+39.0) if show_arrow else maxf(43.0,ceilf(width)+23.0)
     var reverse := legend == "A"
     glyph.offset_left = 21.0 if show_arrow and reverse else 0.0
     glyph.offset_right = -21.0 if show_arrow and not reverse else 0.0
     if show_arrow:
-        $Top/Arrow.position.x = 6.0 if reverse else 30.0
+        $Top/Arrow.position.x = 6.0 if reverse else custom_minimum_size.x - 29.0
         $Top/Arrow.rotation = ANGLES[legend]
 
 
 func _input(event: InputEvent) -> void:
     if not event is InputEventKey or not event.pressed or event.echo:
         return
-    var key: int = event.physical_keycode if event.physical_keycode else event.keycode
+    var key: int = Bindings.code(event)
     if key and (key == _key or key == _alias):
         press()
 

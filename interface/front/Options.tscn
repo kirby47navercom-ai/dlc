@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://interface/keys/Keycap.tscn" id="key"]
 [ext_resource type="Script" path="res://interface/front/options.gd" id="logic"]
 [ext_resource type="PackedScene" path="res://interface/front/Setting.tscn" id="row"]
+[ext_resource type="PackedScene" path="res://interface/front/Bindings.tscn" id="bindings"]
 
 [node name="Options" type="Control"]
 offset_left = 0
@@ -25,23 +26,30 @@ alignment = 1
 theme_override_constants/separation = 15
 
 [node name="Screen" type="Button" parent="Tabs"]
-custom_minimum_size = Vector2(321, 54)
+custom_minimum_size = Vector2(246, 54)
 mouse_default_cursor_shape = 2
 text = "화면"
 theme_override_fonts/font = ExtResource("title")
 theme_override_font_sizes/font_size = 28
 
 [node name="Sound" type="Button" parent="Tabs"]
-custom_minimum_size = Vector2(321, 54)
+custom_minimum_size = Vector2(246, 54)
 mouse_default_cursor_shape = 2
 text = "소리"
 theme_override_fonts/font = ExtResource("title")
 theme_override_font_sizes/font_size = 28
 
 [node name="Play" type="Button" parent="Tabs"]
-custom_minimum_size = Vector2(321, 54)
+custom_minimum_size = Vector2(246, 54)
 mouse_default_cursor_shape = 2
 text = "플레이"
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 28
+
+[node name="Keys" type="Button" parent="Tabs"]
+custom_minimum_size = Vector2(246, 54)
+mouse_default_cursor_shape = 2
+text = "키 설정"
 theme_override_fonts/font = ExtResource("title")
 theme_override_font_sizes/font_size = 28
 
@@ -163,6 +171,13 @@ offset_right = 1040
 offset_bottom = 357
 caption = "다른 창을 쓰는 동안 일시정지"
 setting = "focus_pause"
+
+[node name="Bindings" parent="." instance=ExtResource("bindings")]
+offset_left = 24
+offset_top = 91
+offset_right = 1064
+offset_bottom = 452
+visible = false
 
 [node name="Detail" type="Label" parent="."]
 offset_left = 24

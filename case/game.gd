@@ -1,4 +1,5 @@
 extends Node2D
+const Bindings := preload("res://interface/keys/bindings.gd")
 
 const Book = preload("res://case/investigation.gd")
 const Stage = Book.Stage
@@ -151,7 +152,7 @@ func _input(event: InputEvent) -> void:
         return
     var e := event.is_action_pressed(&"inspect")
     var click: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT
-    var key: int = (event.physical_keycode if event.physical_keycode else event.keycode) if event is InputEventKey else KEY_NONE
+    var key: int = Bindings.code(event) if event is InputEventKey else KEY_NONE
     var accept: bool = e or click or key in [KEY_ENTER, KEY_KP_ENTER]
     var cancel := event.is_action_pressed(&"ui_cancel")
     var tab := event.is_action_pressed(&"satchel")

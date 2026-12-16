@@ -1,0 +1,96 @@
+extends RefCounted
+## Each scene keeps its original logical key. Translate physical input once on
+## entry and update InputMap as well for the actor's continuous physics actions.
+const ACTIONS := {
+    KEY_A:&"left", KEY_D:&"right", KEY_W:&"up", KEY_S:&"crouch",
+    KEY_SPACE:&"jump", KEY_SHIFT:&"sprint", KEY_E:&"inspect", KEY_TAB:&"satchel"
+}
+const ARROWS := {KEY_A:KEY_LEFT, KEY_D:KEY_RIGHT, KEY_W:KEY_UP, KEY_S:KEY_DOWN}
+const CAPTIONS := {
+    KEY_A:"왼쪽", KEY_D:"오른쪽", KEY_W:"위", KEY_S:"아래 · 앉기",
+    KEY_SPACE:"점프", KEY_SHIFT:"달리기 · 대시", KEY_E:"조사 · 확인", KEY_TAB:"가방 · 수첩", KEY_L:"관측",
+    KEY_F:"와이어 · 오토", KEY_T:"도트 · 선화", KEY_Q:"열감 투시", KEY_R:"잔상 재생", KEY_X:"역전 · 취소",
+    KEY_P:"복원 전 보기", KEY_H:"힌트", KEY_V:"제보 · 재연", KEY_G:"연쇄 역전",
+    KEY_N:"수사 수첩", KEY_M:"노선도", KEY_C:"작업대", KEY_B:"업적",
+    KEY_F1:"조작 별지", KEY_F2:"복원 장부", KEY_F5:"빠른 저장", KEY_F9:"빠른 불러오기"
+}
+static var assigned := {}
+static var _reverse := {}
+static var using_pad := false
+
+
+static func allowed(key: int) -> bool:
+    return key in [KEY_SHIFT, KEY_SPACE, KEY_TAB] or (key >= KEY_A and key <= KEY_Z) or (
+            key >= KEY_F1 and key <= KEY_F9)
+
+
+static func physical(key: int) -> int:
+    return assigned.get(key, key)
+
+
+static func code(event: InputEventKey) -> int:
+    var raw := event.physical_keycode if event.physical_keycode else event.keycode
+    if _reverse.has(raw):
+        return _reverse[raw]
+    return KEY_NONE if assigned.has(raw) else raw
+
+
+static func decode(raw: Variant) -> Variant:
+    if not raw is Dictionary or raw.size() > CAPTIONS.size():
+        return null
+    var map := {}
+    var used := {}
+    for key in CAPTIONS:
+        var id := str(key)
+        var value: Variant = raw.get(id, key)
+        if typeof(value) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(value) or value != int(value):
+            return null
+        var number := int(value)
+        if used.has(number) or not allowed(number):
+            return null
+        used[number] = true
+        if number != key:
+            map[key] = number
+    return map if map.size() == raw.size() else null
+
+
+static func replacement(key: int, target: int) -> Dictionary:
+    var revised := assigned.duplicate()
+    var other: int = _reverse.get(target, KEY_NONE if assigned.has(target) else target)
+    if other != key and CAPTIONS.has(other):
+        revised[other] = physical(key)
+        if revised[other] == other:
+            revised.erase(other)
+    if key == target:
+        revised.erase(key)
+    else:
+        revised[key] = target
+    return revised
+
+
+static func apply(mapping: Dictionary) -> void:
+    for key in ACTIONS:
+        var updated: int = mapping.get(key, key)
+        if updated == physical(key):
+            continue
+        var action: StringName = ACTIONS[key]
+        Input.action_release(action)
+        InputMap.action_erase_events(action)
+        for button in [updated, ARROWS.get(key, KEY_NONE)]:
+            if button != KEY_NONE:
+                var event := InputEventKey.new()
+                event.physical_keycode = button
+                InputMap.action_add_event(action, event)
+    assigned = mapping.duplicate()
+    _reverse.clear()
+    for key in assigned:
+        _reverse[assigned[key]] = key
+
+
+static func keyboard_name(key: int) -> String:
+    var button := physical(key)
+    if button in range(KEY_A, KEY_Z+1) and DisplayServer.get_name() != "headless":
+        var name := OS.get_keycode_string(DisplayServer.keyboard_get_label_from_physical(button))
+        if name.length() == 1:
+            return name
+    return OS.get_keycode_string(button)

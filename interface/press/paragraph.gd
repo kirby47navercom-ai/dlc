@@ -4,10 +4,14 @@ const GROUP := &"localized_paragraphs"
 
 
 static func balance(label: Label, source: String, width := 0.0) -> String:
-    var result := _layout(label, label.tr(source), width)
+    # Layout needs the final glyphs. Keep the resulting lines out of Label's
+    # automatic translation pass, which would remap swapped keys a second time
+    # and try to translate the previous locale's wrapped controller prompts.
+    var result := _layout(label, TranslationServer.translate(source), width)
     # Store the unwrapped source on the label, never on the case model. The
     # player may change language or bindings while this page is underneath.
     if not label.is_in_group(GROUP):
+        label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
         label.add_to_group(GROUP)
     label.set_meta(GROUP, [source, width, result])
     return result

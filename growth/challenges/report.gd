@@ -74,7 +74,7 @@ func begin(question: PackedStringArray, protect: bool, synergy: bool, prior_erro
     $Letter/Task.text = "대조 사항"
     $Hint.show()
     _clear_evidence()
-    $Hint.text = "제보와 모순되는 증거를 찾는다."
+    $Hint.text = Paragraph.balance($Hint,"제보와 모순되는 증거를 찾는다.")
     $Hint.add_theme_color_override("font_color", INK)
     if _errors > 0:
         _retry_hint()

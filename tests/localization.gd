@@ -119,6 +119,17 @@ func _check_all() -> void:
     prefs.reset_keys()
     prefs.change("locale",0,false)
     expect(label.text==original and tr(source)==source,"Back to the Korean page")
+    prefs.rebind(KEY_A,KEY_D)
+    expect("D/A" in label.text and not label.can_auto_translate(),"Swapped controls only applied once")
+    var goal := "N   수사 수첩    ·    두고 간 꽃"
+    label.text = Paragraph.balance(label,goal)
+    Bindings.using_pad = true
+    prefs.keycaps_changed.emit()
+    expect(label.text.begins_with("L3 "),"Controller log key in Korean")
+    prefs.language.missing.clear()
+    prefs.change("locale",1,false)
+    expect(label.text.begins_with("L3 Case Log") and not hangul.search(label.text),"Controller log key in English")
+    expect(prefs.language.missing.is_empty(),"No stale controller prompt passed through translation")
     label.free()
     prefs.free()
     for file in DirAccess.get_files_at(location):

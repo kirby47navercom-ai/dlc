@@ -205,7 +205,7 @@ func _next() -> void:
         face.material=hud._cutout(face.texture)
     if not nora and _state.owl_moving():
         _owl.acknowledge()
-    var span := words.get_theme_font("font").get_string_size(words.text,HORIZONTAL_ALIGNMENT_LEFT,-1,words.get_theme_font_size("font")).x
+    var span := words.get_theme_font("font").get_string_size(tr(words.text),HORIZONTAL_ALIGNMENT_LEFT,-1,words.get_theme_font_size("font_size")).x
     words.size.x=ceilf(span)+4
     slip.size.x=words.position.x+words.size.x+21
     var point: Vector2 = _hero.get_global_transform_with_canvas().origin

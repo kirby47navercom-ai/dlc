@@ -12,8 +12,9 @@ extends Control
 @export_range(.0,.04,.001) var slip := .021
 @export var pencil := Color("366056")
 @export var vermilion := Color("993422")
-var _times:=RegEx.create_from_string(r"(?:[0-9]+시\s*)?[0-9]+분|열\s+분")
+var _times:=RegEx.create_from_string(r"(?i)(?:[0-9]+시\s*)?[0-9]+분|열\s+분|\b[0-9]{1,2}:[0-9]{2}\b|\b(?:ten|10)[- ]minutes?\b")
 var _weights:=RegEx.create_from_string(r"[0-9]+(?:\.[0-9]+)?\s*kg")
+var _news:=RegEx.create_from_string(r"(?i)\b(?:recipient|obituary|arrival (?:box|slot|column)|not a single person|accidental death|dead|death|clear skies|sunny)\b")
 var _motion: Tween
 var _paper: ShaderMaterial
 var _key := ""
@@ -69,7 +70,7 @@ func _mark(kind: String, phrase: String, color: Color, face: ShaderMaterial=null
     detail.text=phrase
     var font: Font=detail.get_theme_font("font")
     var size: int=detail.get_theme_font_size("font_size")
-    var right: float=32.0+detail.position.x+font.get_string_size(phrase,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x
+    var right: float=32.0+detail.position.x+font.get_string_size(tr(phrase),HORIZONTAL_ALIGNMENT_LEFT,-1,size).x
     if phrase.is_empty():
         right=58.0
     $Annotation/Tape.offset_right=right
@@ -127,8 +128,11 @@ func read(speaker: String, original: String, wrapped: String, guest: TextureRect
         for word in typeset:
             if word and word in wrapped:
                 wrapped=wrapped.replace(word,_emboss(word))
+        if TranslationServer.get_locale().begins_with("en"):
+            wrapped = _news.sub(wrapped,_emboss("$0"),true)
     if protect:
         wrapped=wrapped.replace("신문사",_emboss("신문사"))
+        wrapped=wrapped.replace("newspaper",_emboss("newspaper"))
     return wrapped
 
 

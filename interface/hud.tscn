@@ -540,6 +540,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Body" type="RichTextLabel" parent="Screen/Talk"]
+auto_translate_mode = 2
 offset_left = 310.0
 offset_top = 65.0
 offset_right = 1100.0
@@ -564,6 +565,7 @@ offset_right = 1180.0
 offset_bottom = 128.0
 
 [node name="Next" type="Label" parent="Screen/Talk"]
+clip_text = true
 offset_left = 1189.0
 offset_top = 77.0
 offset_right = 1259.0
@@ -753,7 +755,7 @@ vertical_alignment = 1
 offset_left = 315.0
 offset_top = 167.0
 offset_right = 965.0
-offset_bottom = 308.0
+offset_bottom = 326.0
 mouse_filter = 2
 theme_override_colors/default_color = Color(0.249,0.169,0.134,1)
 theme_override_fonts/normal_font = ExtResource("body")

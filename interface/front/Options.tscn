@@ -7,6 +7,8 @@
 [ext_resource type="Script" path="res://interface/front/options.gd" id="logic"]
 [ext_resource type="PackedScene" path="res://interface/front/Setting.tscn" id="row"]
 [ext_resource type="PackedScene" path="res://interface/front/Bindings.tscn" id="bindings"]
+[ext_resource type="StyleBox" path="res://interface/press/paper.tres" id="paper"]
+[ext_resource type="Texture2D" path="res://art/slices/owl.tres" id="owl"]
 
 [node name="Options" type="Control"]
 offset_left = 0
@@ -26,32 +28,39 @@ alignment = 1
 theme_override_constants/separation = 15
 
 [node name="Screen" type="Button" parent="Tabs"]
-custom_minimum_size = Vector2(246, 54)
+custom_minimum_size = Vector2(186, 54)
 mouse_default_cursor_shape = 2
 text = "화면"
 theme_override_fonts/font = ExtResource("title")
 theme_override_font_sizes/font_size = 28
 
 [node name="Sound" type="Button" parent="Tabs"]
-custom_minimum_size = Vector2(246, 54)
+custom_minimum_size = Vector2(186, 54)
 mouse_default_cursor_shape = 2
 text = "소리"
 theme_override_fonts/font = ExtResource("title")
 theme_override_font_sizes/font_size = 28
 
 [node name="Play" type="Button" parent="Tabs"]
-custom_minimum_size = Vector2(246, 54)
+custom_minimum_size = Vector2(186, 54)
 mouse_default_cursor_shape = 2
 text = "플레이"
 theme_override_fonts/font = ExtResource("title")
 theme_override_font_sizes/font_size = 28
 
 [node name="Keys" type="Button" parent="Tabs"]
-custom_minimum_size = Vector2(246, 54)
+custom_minimum_size = Vector2(186, 54)
 mouse_default_cursor_shape = 2
 text = "키 설정"
 theme_override_fonts/font = ExtResource("title")
 theme_override_font_sizes/font_size = 28
+
+[node name="Reading" type="Button" parent="Tabs"]
+custom_minimum_size = Vector2(248, 54)
+mouse_default_cursor_shape = 2
+text = "언어 / Language"
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 26
 
 [node name="Bar" type="ColorRect" parent="."]
 offset_left = 3
@@ -178,6 +187,59 @@ offset_top = 91
 offset_right = 1064
 offset_bottom = 452
 visible = false
+
+[node name="Reading" type="Control" parent="."]
+offset_left = 24
+offset_top = 91
+offset_right = 1064
+offset_bottom = 452
+visible = false
+mouse_filter = 2
+
+[node name="locale" parent="Reading" instance=ExtResource("row")]
+offset_right = 1040
+offset_bottom = 87
+caption = "게임 언어"
+setting = "locale"
+
+[node name="type_size" parent="Reading" instance=ExtResource("row")]
+offset_top = 90
+offset_right = 1040
+offset_bottom = 177
+caption = "대사 글자 크기"
+setting = "type_size"
+
+[node name="Sample" type="Panel" parent="."]
+visible = false
+offset_left = 32
+offset_top = 288
+offset_right = 1056
+offset_bottom = 441
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("paper")
+
+[node name="Owl" type="TextureRect" parent="Sample"]
+offset_left = 16
+offset_top = 14
+offset_right = 174
+offset_bottom = 138
+mouse_filter = 2
+texture = ExtResource("owl")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="Label" parent="Sample"]
+offset_left = 191
+offset_top = 10
+offset_right = 1005
+offset_bottom = 143
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 25
+theme_override_colors/font_color = Color(0.249,0.169,0.134,1)
+vertical_alignment = 1
+autowrap_mode = 3
+text = "햇살은 참 좋은데, 배달부 모자만 공중에 둥둥 떠 있네."
 
 [node name="Detail" type="Label" parent="."]
 offset_left = 24

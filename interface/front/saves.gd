@@ -64,7 +64,7 @@ func duration(elapsed: int) -> String:
 func _fill(card: Button, entry: Dictionary, index: int) -> void:
     var valid: bool = not entry.state.is_empty()
     card.get_node("Highlight").hide()
-    card.get_node("Index").text = "F5" if index == Journal.QUICK else ("%02d" % index if index else "자동")
+    card.get_node("Index").text = "빠른" if index == Journal.QUICK else ("%02d" % index if index else "자동")
     card.get_node("Photo").visible = valid
     card.get_node("Letter").visible = not valid
     var site := card.get_node("Site")

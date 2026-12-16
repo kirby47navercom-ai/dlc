@@ -49,7 +49,13 @@ func _ink(from:Vector2,to:Vector2,color:Color,width:=3.0) -> void:
     draw_line(from,to,color,width,true)
 
 
+func _notification(what: int) -> void:
+    if what == NOTIFICATION_TRANSLATION_CHANGED:
+        queue_redraw()
+
+
 func _text(p:Vector2,words:String,font:Font=FONT,points:=22) -> void:
+    words = tr(words)
     var span:=font.get_string_size(words,HORIZONTAL_ALIGNMENT_LEFT,-1,points).x
     var start:=Vector2(clampf(p.x-span*.5,20.0,maxf(20.,1580-span)),clampf(p.y,67.,797.))
     draw_string_outline(font,start,words,HORIZONTAL_ALIGNMENT_LEFT,-1,points,7,DARK)

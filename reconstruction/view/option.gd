@@ -26,7 +26,7 @@ func fill(first:String,second:String,selected:bool,move:bool,number:=0,insignia:
     $Pin.self_modulate=Color(1,1,.97) if active else Color(.96,.93,.81)
     var split:=size.x-97.0
     if second:
-        var width:float=$Reading.get_theme_font("font").get_string_size(second,HORIZONTAL_ALIGNMENT_LEFT,-1,23).x
+        var width:float=$Reading.get_theme_font("font").get_string_size(tr(second),HORIZONTAL_ALIGNMENT_LEFT,-1,23).x
         split=clampf(size.x-maxf(width+52,232.0),size.x*.47,size.x*.78)
     _fit($Subject,first,64,split-63,23 if second else 22)
     _fit($Reading,second,split+6,size.x-split-49,23)
@@ -37,7 +37,7 @@ func fill(first:String,second:String,selected:bool,move:bool,number:=0,insignia:
 
 func _fit(label:Label,words:String,x:float,w:float,pt:int) -> void:
     var face:=label.get_theme_font("font")
-    while pt>17 and face.get_string_size(words,HORIZONTAL_ALIGNMENT_LEFT,-1,pt).x>w-4:
+    while pt>17 and face.get_string_size(tr(words),HORIZONTAL_ALIGNMENT_LEFT,-1,pt).x>w-4:
         pt-=1
     label.text=words
     label.add_theme_font_size_override("font_size",pt)

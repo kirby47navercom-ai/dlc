@@ -37,6 +37,7 @@ extends Node
 
 var enabled := true
 var _entry: Tween
+var _extra_height := 0
 var _cut: Tween
 var _key: Tween
 var _countdown: Tween
@@ -111,11 +112,22 @@ func reaction(pose: int,guest := false) -> void:
     _cut.tween_property(_current, "rotation_degrees", 0.0, duration)
 
 
+func letter_height(extra: int) -> void:
+    if extra == _extra_height:
+        return
+    _extra_height = extra
+    if _entry and _entry.is_running():
+        _entry.kill()
+        _talk.modulate.a = 1.0
+
+
 func speech(opening: bool, changed: bool, printed: bool, exchange := false) -> void:
     var y := _baseline if printed else 752.0
     _talk.get_node("Veil").visible = printed and not exchange
     if exchange:
         y = exchange_y
+    else:
+        y -= _extra_height
     if not enabled or (not opening and (not _entry or not _entry.is_running())):
         _talk.position.y = y
     if not enabled:

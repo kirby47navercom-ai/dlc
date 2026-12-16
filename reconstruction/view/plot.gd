@@ -51,7 +51,13 @@ func box(x:float,y:float,w:float,h:float,c:Color,weight:=-1.0) -> void:
     draw_rect(Rect2(x,y,w,h),c,weight<0,weight,true)
 
 
+func _notification(what: int) -> void:
+    if what == NOTIFICATION_TRANSLATION_CHANGED:
+        queue_redraw()
+
+
 func word(x:float,y:float,w:float,txt:String,c:=PAPER,pt:=22,font:Font=Writing,align:=HORIZONTAL_ALIGNMENT_CENTER) -> void:
+    txt = tr(txt)
     while pt>15 and font.get_string_size(txt,HORIZONTAL_ALIGNMENT_LEFT,-1,pt).x>w:
         pt-=1
     draw_string(font,Vector2(x,y+font.get_ascent(pt)-font.get_height(pt)*0.5),txt,align,w,pt,c)

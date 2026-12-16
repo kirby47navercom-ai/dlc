@@ -111,7 +111,13 @@ func _turn(col:int,modulus:int) -> float:
     return float(exam.values[col])-_lerp(diff,0.)
 
 
+func _notification(what: int) -> void:
+    if what == NOTIFICATION_TRANSLATION_CHANGED:
+        queue_redraw()
+
+
 func _text(p:Vector2,label:String,col:=CREAM,sz:=23,hand:=false) -> void:
+    label = tr(label)
     var font:Font=TAG if hand else BODY
     var span:=font.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,sz).x
     var where:=p-Vector2(span*.5,0)
@@ -321,6 +327,8 @@ func _press() -> void:
 
 
 func _hearing() -> void:
+    # Each of the four seals disappears separately as its witness is heard.
+    var seals := tr("모|두|동|의").split("|")
     for i in 4:
         var column:=Vector2(150+i*201,0)
         var done:bool=exam.marks&(1<<i)!=0
@@ -342,6 +350,6 @@ func _hearing() -> void:
             _text(column+Vector2(0,266),str(i+1),GOLD)
         else:
             _art(icon,p,124,0.,Color(1,1,1,.55))
-            _text(p+Vector2(0,13),"모두 동의"[i if i<2 else i+1],RED,38,true)
+            _text(p+Vector2(0,13),seals[i],RED,38,true)
             _text(column+Vector2(0,266),"접점  %d"%exam.CONTACTS[i],CREAM)
         if exam.x==i and not exam.won:_box(column+Vector2(0,168),190,254)

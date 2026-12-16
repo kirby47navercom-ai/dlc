@@ -1,0 +1,97 @@
+extends "res://tests/front_end.gd"
+## Choose the other language with real menu inputs, keep the current line,
+## restore controls and load a Korean checkpoint using the English interface.
+const Words := preload("res://interface/language/lexicon.gd")
+
+
+func photo(label: String) -> void:
+    await frames(20)
+    if evidence_dir.is_empty():
+        return
+    await RenderingServer.frame_post_draw
+    check(root.get_texture().get_image().save_png(evidence_dir.path_join("language_"+label+".png"))==OK,label)
+    shots += 1
+
+
+func play() -> void:
+    if DirAccess.make_dir_absolute(folder) != OK:
+        quit(1)
+        return
+    await boot()
+    check(prefs.values.locale == 0 and prefs.values.type_size == 0,"Korean defaults")
+    await choose("Options")
+    await click(menu.options.get_node("Tabs/Keys"))
+    await photo("01_keys")
+    await tap(KEY_TAB)
+    var language: Control = menu.options.get_node("Reading/locale")
+    check(language.has_focus(),"reading settings focus")
+    await photo("02_preview")
+    await tap(KEY_RIGHT)
+    check(prefs.values.locale == 1 and TranslationServer.get_locale()=="en" and language.has_focus(),"switch live")
+    await tap(KEY_DOWN)
+    await tap(KEY_RIGHT)
+    await tap(KEY_RIGHT)
+    check(prefs.values.type_size == 2, "largest")
+    await photo("03_english")
+    await tap(KEY_ESCAPE)
+    check(menu.items.get_node("Load").disabled and not menu.game, "preferences are not a save")
+    await photo("04_title")
+    await choose("Controls")
+    for i in 5:
+        await photo("05_guide_%d"%i)
+        await tap(KEY_TAB)
+    await tap(KEY_ESCAPE)
+    await choose("New")
+    await frames(24)
+    sync_game()
+    var body: RichTextLabel = game.hud.get_node("Screen/Talk/Body")
+    var raw: String = game.hud._spoken
+    var english: String = Words.STORY.lines["First.opening.0"][1]
+    check(body.get_theme_font_size("normal_font_size") == 35 and body.get_parsed_text().replace("\n"," ") == english,
+            "English first line")
+    await photo("06_intro")
+    await tap(KEY_F10)
+    await choose("Options")
+    await click(menu.options.get_node("Tabs/Reading"))
+    await tap(KEY_LEFT)
+    await tap(KEY_ESCAPE)
+    await tap(KEY_ESCAPE)
+    check(game.hud._spoken == raw and body.get_parsed_text().replace("\n"," ") == raw and game.hud._line_number == 1,
+            "switch mid-sentence without advancing")
+    await photo("07_korean")
+    await finish_lines()
+    await frames(18)
+    await tap(KEY_F5)
+    var quick: String = menu.journal.path(Journal.QUICK)
+    var signature := FileAccess.get_sha256(quick)
+    await tap(KEY_F10)
+    await choose("Options")
+    await click(menu.options.get_node("Tabs/Reading"))
+    await tap(KEY_RIGHT)
+    await tap(KEY_ESCAPE)
+    await photo("08_pause")
+    await choose("Load")
+    await photo("09_records")
+    check(FileAccess.get_sha256(quick)==signature and TranslationServer.get_locale()=="en","language independent save")
+    await tap(KEY_RIGHT)
+    await tap(KEY_ENTER)
+    await photo("10_load")
+    await accept()
+    await frames(20)
+    sync_game()
+    check(game.mode==Mode.FIELD and prefs.values.locale==1 and prefs.values.type_size==2,"load in English")
+    await photo("11_field")
+    await tap(KEY_F10)
+    await choose("Return")
+    await accept()
+    await frames(25)
+    app.free()
+    await frames(4)
+    await boot()
+    check(prefs.values.locale == 1 and prefs.values.type_size == 2 and TranslationServer.get_locale()=="en",
+            "language and letter size retained")
+    check(menu.items.get_node("Continue").has_focus() and not menu.items.get_node("Load").disabled,
+            "title resumes in saved language")
+    await photo("12_return")
+    print("Language menu · %d checks, %d captures, %d failures" % [checks,shots,failures])
+    quit(int(failures>0))

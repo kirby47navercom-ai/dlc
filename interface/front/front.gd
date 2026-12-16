@@ -283,7 +283,7 @@ func _new_game() -> void:
     elif status == Status.EMPTY:
         _start(-1)
     else:
-        _ask("새로 시작", "기존 자동 저장 기록을 덮어쓰고 처음부터 시작한다.\n수동 저장 기록은 그대로 남는다.", "처음부터", _start.bind(-1))
+        _ask("새로 시작", "기존 자동 저장 기록을 덮어쓰고 처음부터 시작한다.\n수동 저장과 빠른 저장 기록은 그대로 남는다.", "처음부터", _start.bind(-1))
 
 
 func _cancel_start() -> void:

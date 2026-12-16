@@ -13,11 +13,13 @@ const NOTES := {
     "effects":"발소리, 도시의 소음, 장치와 메뉴의 효과음을 조절한다.",
     "mute":"다른 창을 쓰는 동안만 게임 소리를 끈다.",
     "pace":"대사가 뜨는 속도를 정한다. 표시 중에 한 번 누르면 그 줄을 모두 보여 준다.",
+    "locale":"메뉴와 대사, 단서와 퍼즐에 쓸 언어를 고른다.",
+    "type_size":"대사 글자가 커지면 편지지도 함께 넓어진다.",
     "motion":"카메라 이동과 필름 떨림, 메뉴와 대화창의 움직임을 줄인다. 인물 동작은 유지한다.",
     "soft_light":"햇빛과 반사광의 번짐을 낮추고 이동·복원 시 섬광을 줄인다.",
     "focus_pause":"다른 창으로 전환하면 게임을 멈춘다. 계속하기를 눌러 돌아온다."
 }
-@onready var groups := [$Display, $Mixer, $Play, $Bindings]
+@onready var groups := [$Display, $Mixer, $Play, $Bindings, $Reading]
 @onready var bindings := $Bindings
 var player: Node
 var page := 0
@@ -55,6 +57,7 @@ func switch(index: int) -> void:
     for i in groups.size():
         $Tabs.get_child(i).theme_type_variation = &"Seal" if page == i else &""
         groups[i].visible = i == page
+    $Sample.visible = groups[page] == $Reading
     $Hints/Modify.text = "키 변경     " if groups[page] == bindings else "조절     "
     $Hints/A.legend = "Enter" if groups[page] == bindings else "A"
     $Hints/D.visible = groups[page] != bindings
@@ -92,6 +95,12 @@ func refresh() -> void:
                 row.get_node("More").visible = not locked
                 row.modulate.a = 0.64 if locked else 1.0
             "pace": output.text = Player.SPEEDS[value]
+            "locale":
+                output.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
+                output.text = Player.LANGUAGES[value]
+            "type_size":
+                output.text = Player.SCALE_NAMES[value]
+                $Sample/Text.add_theme_font_size_override("font_size", Player.POINTS[value])
             "volume","music","effects":
                 row.get_node("Level").set_value_no_signal(value)
                 row.get_node("Percent").text = "%d%%" % value

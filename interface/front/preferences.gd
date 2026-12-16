@@ -6,20 +6,29 @@ signal write_failed
 signal keycaps_changed
 
 const Slot := preload("res://case/save_slot.gd")
+const Paragraph := preload("res://interface/press/paragraph.gd")
+const Typeset := preload("res://interface/language/typeset.gd")
 const Bindings := preload("res://interface/keys/bindings.gd")
+const Lexicon := preload("res://interface/language/lexicon.gd")
 const SIZES := [Vector2i(960, 540), Vector2i(1280, 720), Vector2i(1600, 900),
         Vector2i(1920, 1080), Vector2i(2560, 1440), Vector2i(3840, 2160)]
 const MODES := ["창 모드", "테두리 없는 창", "전체 화면"]
 const SPEEDS := ["한 번에", "느리게", "보통", "빠르게"]
 const LETTERS := [0, 24, 43, 72]
+const LANGUAGES := ["한국어", "English"]
+const SCALE_NAMES := ["기본", "크게", "아주 크게"]
+const POINTS := [25, 30, 35]
 const BUS := {"volume":"Master", "music":"Music", "effects":"Effects"}
 const DEFAULTS := {"mode":0, "windowed":0, "size":1, "sync":1, "volume":100, "music":100, "effects":100,
-        "mute":1, "focus_pause":1, "pace":0, "motion":0, "soft_light":0}
-const LIMITS := {"mode":2, "size":5, "pace":3, "volume":100, "music":100, "effects":100}
+        "mute":1, "focus_pause":1, "pace":0, "motion":0, "soft_light":0, "locale":0, "type_size":0}
+const LIMITS := {"mode":2, "size":5, "pace":3, "volume":100, "music":100, "effects":100, "type_size":2}
 
 var values := DEFAULTS.duplicate()
 var storage := "user://preferences.json"
 var slot := Slot.new()
+var language := Lexicon.new()
+var _locale := -1
+var _previous_locale := ""
 var use_window := true
 var _unfocused := false
 var _dirty := false
@@ -28,6 +37,8 @@ var _dirty := false
 func _ready() -> void:
     process_mode = Node.PROCESS_MODE_ALWAYS
     add_to_group(&"player_preferences")
+    _previous_locale = TranslationServer.get_locale()
+    keycaps_changed.connect(_refresh_commands)
     use_window = use_window and DisplayServer.get_name() != "headless"
     var restored := slot.restore(storage, _decode)
     if not restored.is_empty():
@@ -39,8 +50,33 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+    TranslationServer.remove_translation(language)
+    TranslationServer.set_locale(_previous_locale)
     Bindings.apply({})
     Bindings.using_pad = false
+
+
+func _refresh_commands() -> void:
+    language.refresh_keys()
+    get_tree().root.propagate_notification(NOTIFICATION_TRANSLATION_CHANGED)
+    _reflow()
+
+
+func _reflow() -> void:
+    Typeset.reflow(get_tree())
+    Paragraph.reflow(get_tree())
+
+
+func _apply_language() -> void:
+    if _locale == values.locale:
+        return
+    if _locale >= 0:
+        TranslationServer.remove_translation(language)
+    _locale = values.locale
+    language.configure(_locale == 1)
+    TranslationServer.add_translation(language)
+    TranslationServer.set_locale(language.locale)
+    _reflow()
 
 
 func rebind(key: int, target: int) -> bool:
@@ -130,6 +166,7 @@ func _vsync() -> void:
 
 
 func _apply_all() -> void:
+    _apply_language()
     _display()
     _mixer()
     changed.emit()
@@ -161,6 +198,8 @@ func change(key: String, amount: int, commit := true) -> void:
             _vsync()
         elif key in ["mode", "size"]:
             _display()
+        elif key == "locale":
+            _apply_language()
         changed.emit()
     if commit:
         flush()

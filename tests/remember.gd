@@ -14,10 +14,11 @@ func cue(ch: int, part: String, line: int, mark: String, shot := "") -> void:
     await frames(15)
     var body=city.hud.get_node("Screen/Talk/Body")
     check(body.get_content_height()<=body.size.y+2,"body "+mark)
+    var english: bool = body.tr("해결") != "해결"
     if mark=="type":
-        check("[u]수취인" in body.text,"ink overprint")
+        check(("[u]recipient" if english else "[u]수취인") in body.text,"ink overprint")
     if mark=="toby":
-        check("[u]신문사" in body.text,"unprompted defense")
+        check(("[u]newspaper" if english else "[u]신문사") in body.text,"unprompted defense")
     if shot:
         await snap("memory_"+shot)
     for i in 28:
@@ -92,7 +93,7 @@ func check_mass(lines: String, restored: bool, capture := false) -> void:
         check(("[u]8kg[/u]" in body.text)==(restored and has_weight),"scale only marks recovered measurements")
         if has_weight:
             await frames(16)
-            check(body.get_parsed_text().replace("\n"," ")==spoken,"weight remains readable")
+            check(body.get_parsed_text().replace("\n"," ")==body.tr(spoken),"weight remains readable")
             check(body.get_content_height()<=body.size.y+2,"scale label fits")
             if capture and not found:
                 await snap("memory_mass")
@@ -106,10 +107,13 @@ func measurements() -> void:
     var body:RichTextLabel=city.hud.get_node("Screen/Talk/Body")
     city._say(pages.page("watch").result)
     await frames(16)
-    check("[u]10시 20분[/u]" in body.text,"recovered clock marks the exact time")
+    var english := body.tr("해결") != "해결"
+    check(("[u]10:20[/u]" if english else "[u]10시 20분[/u]") in body.text,"recovered clock marks the exact time")
     await tap()
-    check("[u]10시 30분[/u]" in body.text and "[u]열 분[/u]" in body.text,"the missing interval")
-    check(body.get_parsed_text().replace("\n"," ")==city.hud._spoken,"no changes to testimony")
+    var departure := "10:30" if english else "10시 30분"
+    var gap := "ten minutes" if english else "열 분"
+    check("[u]"+departure+"[/u]" in body.text and "[u]"+gap+"[/u]" in body.text,"the missing interval")
+    check(body.get_parsed_text().replace("\n"," ")==body.tr(city.hud._spoken),"no changes to testimony")
     city._field()
     var field: String=city.story.get_child(2).clues[0]
     var notebook: String=pages.page("lead").opening

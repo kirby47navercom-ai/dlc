@@ -1,0 +1,28 @@
+extends RefCounted
+const GROUP := &"localized_headings"
+
+
+static func reflow(tree: SceneTree) -> void:
+    for label: Label in tree.get_nodes_in_group(GROUP):
+        var settings: Array = label.get_meta(GROUP)
+        line(label, settings[0], settings[1])
+
+
+## For a fixed label on painted UI. Always measure the localized copy using
+## the face and original maximum size set in the scene, even after a resize.
+static func line(label: Label, inset := 4.0, minimum := 16) -> void:
+    var font := label.get_theme_font("font")
+    var current := label.get_theme_font_size("font_size")
+    if not label.has_meta(&"authored_point_size"):
+        label.set_meta(&"authored_point_size",current)
+        label.add_to_group(GROUP)
+    label.set_meta(GROUP, [inset,minimum])
+    var size := int(label.get_meta(&"authored_point_size"))
+    var copy := label.tr(label.text)
+    var room := label.size.x - 2.0 * inset
+    if room <= 0.0:
+        return
+    while size > minimum and font.get_string_size(copy, HORIZONTAL_ALIGNMENT_LEFT,-1,size).x > room:
+        size -= 1
+    if size != current:
+        label.add_theme_font_size_override("font_size",size)

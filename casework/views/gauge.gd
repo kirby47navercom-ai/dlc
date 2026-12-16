@@ -100,7 +100,13 @@ func _process(delta: float) -> void:
     queue_redraw()
 
 
+func _notification(what: int) -> void:
+    if what == NOTIFICATION_TRANSLATION_CHANGED:
+        queue_redraw()
+
+
 func _text(s: String, center: Vector2, width: float, font: Font, px: int, tint: Color, align := HORIZONTAL_ALIGNMENT_CENTER) -> void:
+    s = tr(s)
     if not font:
         return
     while px>15 and font.get_string_size(s,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>width:

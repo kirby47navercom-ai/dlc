@@ -6,7 +6,7 @@ const Data = preload("res://growth/press/editions.tres")
 
 func _fit(label: Label, line: String, limit: float, start_size: int) -> void:
     var font := label.get_theme_font("font")
-    var width := font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,start_size).x
+    var width := font.get_string_size(tr(line),HORIZONTAL_ALIGNMENT_LEFT,-1,start_size).x
     label.add_theme_font_size_override("font_size",clampi(floori(start_size*limit/maxf(width,1.0)),18,start_size))
     label.text = line
 

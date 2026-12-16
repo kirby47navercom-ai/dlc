@@ -1,5 +1,6 @@
 extends CanvasLayer
 const Bindings := preload("res://interface/keys/bindings.gd")
+const Paragraph := preload("res://interface/press/paragraph.gd")
 ## 에디터에서는 Route와 Notes의 눈 아이콘을 전환해 각 화면을 편집한다.
 ## 삽화는 우체국부터 각 사건의 단서 A와 B 순으로 넣는다.
 
@@ -91,7 +92,7 @@ func open(is_map: bool, story: Node, record: Node, goal: String) -> void:
     $Notes/Case/Washi.visible = _state.has("UI_BOARD")
     var lead: Label = _ledger.get_node("Goal")
     var objective := goal.trim_suffix("Tab   수첩").strip_edges().trim_suffix("·").strip_edges()
-    lead.text = _lines(objective, lead.get_theme_font("font"), lead.get_theme_font_size("font_size"), lead.size.x)
+    lead.text = Paragraph.balance(lead, objective)
     var plan := $Notes/Record/Plan
     plan.display(objective, 28, int(lead.size.x) - 4, lead.get_theme_font("font"))
     lead.visible = not plan.visible
@@ -430,11 +431,11 @@ func _focus_slots() -> void:
     link.text = message
     var face := link.get_theme_font("font")
     var size := link.get_theme_font_size("font_size")
-    var width := face.get_string_size(message, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+    var width := face.get_string_size(tr(message), HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
     link.size.x = _link_width
     if width > _link_width:
         # 원문은 그대로 두고 두 행의 길이가 비슷하도록 쪽지 폭을 맞춘다.
-        var rows := _lines(message, face, size, minf(_link_width, width * 0.58))
+        var rows := _lines(tr(message), face, size, minf(_link_width, width * 0.58))
         if rows.count("\n") == 1:
             var longest := 0.0
             for row in rows.split("\n"):

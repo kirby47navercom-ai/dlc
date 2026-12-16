@@ -59,7 +59,7 @@ func display(value: Revision, complete: bool) -> String:
     _notice($Assumption,proof.folder.assumption,RED if old else Color("735845"))
     _notice($Observation,proof.folder.revision if done else proof.folder.contrast,TEAL if done else INK)
     $Strike.visible=not old
-    $Strike.size.x=clampf($Assumption.get_theme_font("font").get_string_size($Assumption.text,HORIZONTAL_ALIGNMENT_LEFT,-1,$Assumption.get_theme_font_size("font_size")).x+28.0,180.0,535.0)
+    $Strike.size.x=clampf($Assumption.get_theme_font("font").get_string_size(tr($Assumption.text),HORIZONTAL_ALIGNMENT_LEFT,-1,$Assumption.get_theme_font_size("font_size")).x+28.0,180.0,535.0)
     $OldPin.visible=old
     $QuestionPin.visible=old
     _cards(0)

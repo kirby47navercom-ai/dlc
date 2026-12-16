@@ -105,7 +105,13 @@ func _draw() -> void:
         "balance": _scale()
 
 
+func _notification(what: int) -> void:
+    if what == NOTIFICATION_TRANSLATION_CHANGED:
+        queue_redraw()
+
+
 func _label(word:String, at:Vector2, width:float, px:int, color:Color, font:Font=null) -> void:
+    word = tr(word)
     var face:Font=font if font else g.face
     while px>15 and face.get_string_size(word,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>width:
         px-=1

@@ -1,8 +1,26 @@
 extends RefCounted
 ## 좁은 메모와 말풍선에서 어절을 보존하고, 줄 수를 늘리지 않는 범위에서 길이를 맞춘다.
+const GROUP := &"localized_paragraphs"
 
 
 static func balance(label: Label, source: String, width := 0.0) -> String:
+    var result := _layout(label, label.tr(source), width)
+    # Store the unwrapped source on the label, never on the case model. The
+    # player may change language or bindings while this page is underneath.
+    if not label.is_in_group(GROUP):
+        label.add_to_group(GROUP)
+    label.set_meta(GROUP, [source, width, result])
+    return result
+
+
+static func reflow(tree: SceneTree) -> void:
+    for label: Label in tree.get_nodes_in_group(GROUP):
+        var previous: Array = label.get_meta(GROUP)
+        if label.text == previous[2]:
+            label.text = balance(label, previous[0], previous[1])
+
+
+static func _layout(label: Label, source: String, width: float) -> String:
     var font := label.get_theme_font("font")
     var size := label.get_theme_font_size("font_size")
     var result := PackedStringArray()

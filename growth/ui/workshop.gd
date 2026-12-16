@@ -1,5 +1,7 @@
 extends CanvasLayer
 const Bindings := preload("res://interface/keys/bindings.gd")
+const Typeset := preload("res://interface/language/typeset.gd")
+const Paragraph := preload("res://interface/press/paragraph.gd")
 ## Desk/Invest와 Desk/Badges의 표시 여부를 바꿔 각 페이지를 편집한다.
 ## 투자와 업적 문구는 growth/catalog.tres를 참조한다. 결제와 저장은 호출 쪽에서 한다.
 
@@ -298,6 +300,9 @@ func refresh(feedback: String = "") -> void:
         var progress: int = (_state.xp - _state.levels[-1]) % 400
         $Desk/Bar.value = progress / 4.0
         $Desk/Next.text = "%d XP    ·    명성까지 %d XP" % [_state.xp,400-progress]
+    Typeset.line($Desk/Heading)
+    Typeset.line($Desk/Next)
+    Typeset.line($Desk/Balance)
     if _show_badges:
         _badge_page()
     else:
@@ -314,6 +319,7 @@ func refresh(feedback: String = "") -> void:
 
 func _select_tab(i: int) -> void:
     var chosen := i == _branch
+    Typeset.line(_tabs[i].get_node("Branch"))
     _layouts[i].visible = chosen
     _tabs[i].set_pressed_no_signal(chosen)
     _tabs[i].get_node("Pointer").visible = chosen
@@ -369,6 +375,7 @@ func _invest(feedback := "", just_bought := false) -> void:
         icon.modulate = Color("b8bfd2") if locked and i != _row else Color.WHITE
         line.get_node("Socket").modulate = Color("aac7dd") if locked and i != _row else Color.WHITE
         line.get_node("Name").text = item.title
+        Typeset.line(line.get_node("Name"), 6)
         line.get_node("Pointer").visible = i == _row
         line.get_node("Name").add_theme_color_override("font_color", GOLD if i == _row else (MINT if locked else CREAM))
         line.get_node("Done").visible = has_item
@@ -384,6 +391,7 @@ func _invest(feedback := "", just_bought := false) -> void:
         elif item.id == "SYS_OWL" and not _state.can_fix_owl:
             price_tag = "결말"
         line.get_node("Cost").text = price_tag
+        Typeset.line(line.get_node("Cost"), 2)
         line.get_node("Cost").add_theme_color_override("font_color", MUTED if locked else VERMILION)
     # 선행 부품을 복원하면 도면의 다음 연결선에도 잉크가 채워진다.
     for link in _layouts[_branch].get_children():
@@ -405,6 +413,8 @@ func _invest(feedback := "", just_bought := false) -> void:
             tag="추천  ·  "+("%d화"%first if first else tag)
     _choice.get_node("Tag").text=tag
     _choice.get_node("Name").text = choice.title
+    Typeset.line(_choice.get_node("Name"))
+    Typeset.line(_choice.get_node("Tag"))
     var price: int = choice.cost
     var cost := "Lv. %d  /  우표 %d장" % [choice.level, price]
     if tuning:
@@ -414,7 +424,9 @@ func _invest(feedback := "", just_bought := false) -> void:
     if can_preview and _state.stamps >= price:
         cost += "  /  잔여 %d장" % (_state.stamps - price)
     _choice.get_node("Cost").text = cost
-    _write_effect(_choice.get_node("Effect"), choice.effect)
+    Typeset.line(_choice.get_node("Cost"))
+    var effect: Label = _choice.get_node("Effect")
+    effect.text = Paragraph.balance(effect,choice.effect)
     var need := "" if choice.need.is_empty() or owned or not reason.is_empty() else "선행 복원    " + str(_titles.get(choice.need, choice.need))
     var action := "복원하기"
     if tuning:
@@ -458,24 +470,6 @@ func _invest(feedback := "", just_bought := false) -> void:
         preview.emit(choice.id if _pending.is_empty() else "")
 
 
-func _write_effect(caption: Label, copy: String) -> void:
-    # 실제 게임 폰트로 어절의 길이를 잰다.
-    var face := caption.get_theme_font("font")
-    var size := caption.get_theme_font_size("font_size")
-    var lines := PackedStringArray()
-    for sentence in copy.split("\n"):
-        var row := ""
-        for word in sentence.split(" ", false):
-            var next := word if row.is_empty() else row + " " + word
-            if not row.is_empty() and face.get_string_size(next, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > caption.size.x - 4:
-                lines.append(row)
-                row = word
-            else:
-                row = next
-        lines.append(row)
-    caption.text = "\n".join(lines)
-
-
 func _complete(id: String) -> bool:
     if id == "OC_AUTO":
         return _state.tune(id) == _state.tune_cap(id)
@@ -507,6 +501,7 @@ func _preview(enabled: bool) -> void:
     _choice.get_node("Draft").visible = not cover
     _choice.get_node("Branch").visible = not cover
     _choice.get_node("Branch").text = "%s    %02d / %02d" % [_tabs[_branch].get_node("Branch").text, _row + 1, _groups[_branch].size()]
+    Typeset.line(_choice.get_node("Branch"))
     _choice.get_node("Portrait").material = part.material
     _choice.get_node("Portrait").visible = not animated and (not visual or not cover)
     _choice.get_node("Divider").visible = split
@@ -597,7 +592,8 @@ func _badge_page() -> void:
     _reward.get_node("Title").text = selected.title
     _reward.get_node("State").text = "달성" if _state.has(selected.id) else "미달성"
     _reward.get_node("Goal").text = selected.need
-    _write_effect(_reward.get_node("Effect"), selected.effect)
+    var effect: Label = _reward.get_node("Effect")
+    effect.text = Paragraph.balance(effect,selected.effect)
     _reward.get_node("Emblem").texture = _medals[_badge].get_node("Icon").texture
     _reward.get_node("Emblem").material = _medals[_badge].get_node("Icon").material
     $Motion.select_stamp(_medals[_badge] if _option < 0 else null)

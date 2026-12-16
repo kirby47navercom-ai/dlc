@@ -76,6 +76,8 @@ var _line_number := 0
 var preferences: Node
 var _letters: Tween
 var _pace := 0
+var _reading_size := 25
+var _language := 0
 
 
 func _ready() -> void:
@@ -86,7 +88,7 @@ func _ready() -> void:
     for panel_node in [talk, notice, prompt, card]:
         _styles[panel_node] = panel_node.get_theme_stylebox("panel")
     for label in [$Screen/Card/Category, $Screen/Card/Body, $Screen/Card/Title, $Screen/Card/Item,
-            $Screen/Talk/Speaker, $Screen/Talk/Body, $Screen/Talk/Guest]:
+            $Screen/Talk/Speaker, $Screen/Talk/Body, $Screen/Talk/Guest, $Screen/Talk/Letter, $Screen/Talk/Veil]:
         _original[label] = label.get_rect()
     _closed_style = $Screen/Ring/Slot0.get_theme_stylebox("panel")
     _portraits = $Screen/Card/Item.material
@@ -132,6 +134,14 @@ func _apply_reading() -> void:
     if _pace != next_pace:
         finish_line()
         _pace = next_pace
+    var points: int = preferences.POINTS[preferences.values.type_size] if preferences else 25
+    var language: int = preferences.values.locale if preferences else 0
+    if points != _reading_size or language != _language:
+        _reading_size = points
+        _language = language
+        if talk.visible and not _spoken.is_empty():
+            _speech()
+            motion.speech(false, false, _decorated, _scene == &"exchange")
 
 
 func _apply_art(state: RefCounted) -> void:
@@ -252,16 +262,34 @@ func _speech() -> void:
     $Screen/Talk/Speaker.add_theme_color_override("font_color", name_ink if _decorated else PENCIL)
     var next := "계속" if _lines.size() else "닫기"
     $Screen/Talk/Next.text = next
-    var body := $Screen/Talk/Body
+    fit($Screen/Talk/Next, 70 if _decorated else 83, 34 if _decorated else 27)
+    var body: RichTextLabel = $Screen/Talk/Body
     finish_line()
     body.material = null
-    var phrasing := _dialogue_lines(body, _spoken)
+    body.add_theme_font_size_override("normal_font_size", _reading_size)
+    body.add_theme_font_size_override("bold_font_size", _reading_size)
+    var phrasing := _dialogue_lines(body, tr(_spoken))
     phrasing = imprint.read(_speaker,_spoken,phrasing,$Screen/Talk/Guest,_lie,not _lines.is_empty())
     var highlight := "#98251b" if _decorated else "#303030"
     if alert and imprint.active=="toby":
         body.text="[color="+highlight+"]"+phrasing+"[/color]"
     else:
         body.text = "[color=" + highlight + "][u]" + phrasing + "[/u][/color]" if alert else phrasing
+    _fit_letter(body)
+
+
+func _fit_letter(body: RichTextLabel) -> void:
+    # The same line may take a different number of rows in English, at a
+    # larger size, or before the portrait and decorated paper return.
+    var available := 99 if _decorated else 87
+    var extra := maxi(0,body.get_content_height() + 4 - available)
+    body.size.y = available + extra
+    talk.size.y = (178 if _decorated else 138) + extra
+    for paper in [$Screen/Talk/Veil, $Screen/Talk/Letter]:
+        paper.size.y = _original[paper].size.y + extra
+    $Screen/Talk/Draft.size.y = 138 + extra
+    $Screen/Talk/Draft/Grid.size.y = 134 + extra
+    motion.letter_height(extra)
 
 
 # Korean autowrap may leave only a syllable or punctuation on line two.
@@ -417,10 +445,11 @@ func chapter(number: int, title: String, region: String) -> void:
 
 func fit(label: Label, width: float, size: int) -> float:
     var font := label.get_theme_font("font")
-    var extent := font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+    var copy := tr(label.text)
+    var extent := font.get_string_size(copy, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
     if extent > width:
         size = maxi(16,floori(size * width / extent))
-        extent = font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+        extent = font.get_string_size(copy, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
     label.add_theme_font_size_override("font_size", size)
     return ceilf(extent)
 

@@ -28,6 +28,7 @@ var _guide_due := false
 var _clock := 0.0
 var _before := 0
 var _current := -1
+var _report_receipt := ""
 var _wire_collect := false
 
 
@@ -47,6 +48,7 @@ func _ready() -> void:
     games.sound.connect(_cue)
     games.finished.connect(_finish)
     games.get_node("Report").mistake.connect(_report_error)
+    games.get_node("Report").accepted.connect(_file_report)
     $Rifts.hide()
 
 
@@ -240,14 +242,24 @@ func handle(event: InputEvent) -> bool:
     if not event is InputEventKey or not event.pressed or event.echo:
         return false
     var code: int = event.physical_keycode if event.physical_keycode else event.keycode
+    # The city accepts all three confirm keys. Route each through the same field
+    # priorities before a nearby door, desk or speaker can consume the press.
+    if zone >= 0 and game.mode == game.Mode.FIELD and code in [KEY_ENTER, KEY_KP_ENTER]:
+        code = KEY_E
     if zone >= 0 and code == KEY_P and state.resonance() == 3 and game.mode == game.Mode.FIELD:
         $Proof.begin(game)
         return true
     if _mail > 0 and code != KEY_E:
-        return code in [KEY_B,KEY_TAB,KEY_M,KEY_C,KEY_V,KEY_N]
+        # X opens a collectible dialogue by the post office chest, bypassing
+        # the usual inspect key and freezing the delivery clock mid-run.
+        return code in [KEY_B,KEY_TAB,KEY_M,KEY_C,KEY_V,KEY_N,KEY_X]
     if zone == -1 and code == KEY_B and not game.book.found(3):
         return true
-    if code == KEY_B and zone >= 0 and game.mode == game.Mode.BOOK and game.get_node("Book/Exhibit").visible:
+    # A letter is a modal view over the bag or book. Let that view own the
+    # keys until it closes, including shortcuts to the album and casebook.
+    if zone >= 0 and game.mode == game.Mode.BOOK and game.get_node("Book/Exhibit").visible:
+        return false
+    if zone < 0 and game.mode == game.Mode.BAG and game.hud.exhibit.visible:
         return false
     if code == KEY_B and game.mode in [game.Mode.FIELD,game.Mode.BAG if zone == -1 else game.Mode.BOOK]:
         if zone >= 0:
@@ -312,6 +324,20 @@ func _report_error() -> void:
     game.save_now()
 
 
+func _file_report() -> void:
+    # The answer, clipping and reward belong to one checkpoint. Reading the
+    # explanation or closing the window afterwards must not decide the payout.
+    if _current < 0:
+        return
+    var errors := int(state.runs.get("mistakes", 0))
+    state.keep_report(_current)
+    _current = -1
+    state.runs.question = -1
+    state.runs.mistakes = 0
+    _report_receipt = _earn("inspect", errors)
+    _update()
+
+
 func _report() -> void:
     if _current < 0:
         var history := str(state.runs.get("recent","")).split(",",false)
@@ -322,8 +348,10 @@ func _report() -> void:
         state.runs.recent = ",".join([str(_current)] + Array(history.slice(0,2)))
         state.runs.question = _current
         game.save_now()
+    _report_receipt = ""
     game.lock_growth()
-    games.start_report(state.CATALOG.reports[_current].split("|"),state.has("ACH_PRESS") and state.runs.get("mistakes",0) == 0,state.linked("SYS"))
+    games.start_report(state.CATALOG.reports[_current].split("|"), state.has("ACH_PRESS"),
+            state.linked("SYS"), int(state.runs.get("mistakes", 0)))
 
 
 func _relay() -> void:
@@ -385,26 +413,28 @@ func overclock() -> void:
 
 func _finish(kind: String, won: bool, errors: int) -> void:
     game._field()
-    if kind == "inspect":
-        errors = int(state.runs.get("mistakes",0))
-        if won:
-            state.keep_report(_current)
-            _current = -1
-            state.runs.question = -1
-            state.runs.mistakes = 0
-    if won:
-        _pay(kind,errors)
-    else:
+    if not won:
         game.save_now()
         game.hud.hint("도전 종료    ·    재도전 가능")
+    elif kind == "inspect":
+        if not _report_receipt.is_empty():
+            $Visuals.reward()
+            game.hud.hint(_report_receipt, 2.4)
+            _report_receipt = ""
+    else:
+        _pay(kind,errors)
 
 
-func _pay(kind: String, errors := 0, special := false, rescue := false, passive := false) -> void:
+func _earn(kind: String, errors: int, special := false, rescue := false, passive := false) -> String:
     var previous: int = state.current_chain()
     var precise: bool = kind == "patrol" and game.hero.precision_pickup()
     var chapter: int = 1 if zone == -1 else game.record.level
     var message: String = state.reward(kind, errors, special, chapter, precise, rescue, passive)
-    message += _resonance_bonus(previous)
+    return message + _resonance_bonus(previous)
+
+
+func _pay(kind: String, errors := 0, special := false, rescue := false, passive := false) -> void:
+    var message := _earn(kind, errors, special, rescue, passive)
     $Visuals.reward()
     if kind == "mail":
         game.hud.notice.hide()
@@ -469,7 +499,8 @@ func refresh() -> void:
     for i in 5:
         var site := $Rifts.get_child(i)
         var bit := 1 << i
-        site.position = routes.get_child(i).position - Vector2(0,84)
+        var marker := routes.get_node("Reserve") if i == 4 and area.get("reserve", false) else routes.get_child(i)
+        site.position = marker.position - Vector2(0,84)
         site.visible = emergency if i == 4 else (mask & bit) != 0 and (int(area.mask) & bit) == 0
         site.get_node("Fragment").modulate = Color(1.5,1,0.3) if gold & bit else Color.WHITE
         site.get_node("Halo").scale = Vector2.ONE * (1.84 if gold & bit else 1.02)
@@ -574,12 +605,8 @@ func collect(i: int, passive := false) -> void:
         return
     salvage.lift($Rifts.get_child(i).global_position)
     if i == 4:
-        # 양쪽 모두 실제 거리 씬에서 비워 둔 자리다. 회수 반경을 키워도 한 자리에서 두 번 닿지 않는다.
-        var rescue := routes.get_node("Rescue") as Marker2D
-        var other := routes.get_node("Reserve") as Marker2D
-        var last := rescue.position
-        rescue.position = other.position
-        other.position = last
+        # 두 좌표는 씬에 두고 다음 위치만 구역 기록에 남긴다.
+        area.reserve = not area.get("reserve", false)
     else:
         area.mask = int(area.mask) | (1 << i)
         if (int(area.mask) & _regular_mask()) == _regular_mask():

@@ -135,6 +135,9 @@ func book_keys() -> void:
     await frames(22)
     await tap(KEY_B)
     check(journal.get_node("Exhibit").visible and not city.growth.shop.visible,"letter consumes input")
+    await tap(KEY_N)
+    check(journal.visible and journal.get_node("Exhibit").visible and not city.growth.dossier.visible,
+            "N cannot replace a letter")
     await tap(KEY_ESCAPE)
     await click(help.get_node("Page/Caps/Second"))
     await frames(32)

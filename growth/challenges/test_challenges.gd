@@ -127,7 +127,7 @@ func round_trip(stage: int) -> void:
         "briefing has no active controls")
     if stage == 5:
         await capture("opening")
-    tap(KEY_E)
+    tap(KEY_KP_ENTER if stage == 1 else KEY_E)
     expect(clock.get_node("Status").visible and clock.get_node("Mode").visible
         and not clock.get_node("Modal").visible, "launch restores HUD")
     var moving: Key = KEY_NONE

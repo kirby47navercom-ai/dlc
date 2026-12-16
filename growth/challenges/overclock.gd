@@ -131,7 +131,7 @@ func handle_key(code: Key, pressed: bool) -> void:
         return
     _held[code] = pressed
     if not _running:
-        if pressed and code in [KEY_E, KEY_SPACE, KEY_ENTER]:
+        if pressed and code in [KEY_E, KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]:
             _running = true
             $Modal.hide()
             _show_controls(true)

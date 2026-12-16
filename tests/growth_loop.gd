@@ -76,6 +76,14 @@ func invest_first() -> void:
     await spend("UI_LENS", [KEY_S])
     await tap(KEY_ESCAPE)
     check(book.stamps == 0 and book.growth.pixels() == 9 and not actor.mobility, "empty budget")
+    await tap(KEY_TAB)
+    await tap(KEY_F)
+    await tap(KEY_B)
+    check(game.mode == Mode.BAG and game.hud.exhibit.visible and not game.growth.shop.visible,
+            "the letter in the bag owns input")
+    await tap(KEY_KP_ENTER)
+    check(game.mode == Mode.BAG and not game.hud.exhibit.visible, "keypad closes just the letter")
+    await tap(KEY_ESCAPE)
     await snap("free_choice")
     game.queue_free()
     await frames(5)
@@ -99,6 +107,16 @@ func invest_first() -> void:
     await snap("emergency_fragment")
     await fragment(4)
     check(book.stamps == 3 and not game.growth.emergency, "rescue deactivates at required price")
+    var collected: float = actor.position.x
+    game.queue_free()
+    await frames(5)
+    spawn()
+    await frames(10)
+    await tap()
+    var next_rift: Node2D = game.growth.get_node("Rifts").get_child(4)
+    check(game.mode == Mode.FIELD and absf(actor.position.x - collected) < 1.0, "resume at collected rift")
+    check(next_rift.position.x == game.growth.routes.get_node("Reserve").position.x
+            and absf(next_rift.position.x - collected) > 200.0, "reserve location persists across reload")
     await repair(Stage.MOBILITY)
     check(actor.mobility and book.stamps == 0 and book.xp == 90, "recovered movement")
     await tap(KEY_SPACE)
@@ -114,7 +132,7 @@ func open_report() -> void:
     check(city.growth.games.visible, "open NPC report")
 
 
-func argue(correct: bool) -> void:
+func argue(correct: bool, close_key: Key = KEY_E) -> void:
     var panel: Control = city.get_node("Growth/Challenges/Report")
     var question: PackedStringArray = city.state.CATALOG.reports[int(city.state.runs.question)].split("|")
     key(KEY_E, true)
@@ -129,7 +147,10 @@ func argue(correct: bool) -> void:
     await frames(3)
     if correct:
         check(panel.get_node("Explanation").visible, "evidence accepted")
-        await tap()
+        var paid := Vector2i(city.state.stamps,city.state.xp)
+        check(city.state.runs.question == -1, "settled before closing the explanation")
+        await tap(close_key)
+        check(Vector2i(city.state.stamps,city.state.xp) == paid, "closing never pays twice")
         check(city.mode == city.Mode.FIELD, "back to field")
     else:
         check(panel.get_node("Hint").text.replace("\n"," ") == question[5], "error hint")
@@ -187,11 +208,14 @@ func repeated_reports() -> void:
                 await go(city.points.get_node("NPC").position.x - 75, false)
             await open_report()
             check(city.state.runs.question == question, "same question on retry")
+            var panel: Control = city.get_node("Growth/Challenges/Report")
+            check(panel.get_node("Letter/Shield").text == "첫 오답 무효"
+                    and panel.get_node("Letter/Task").text == "재검토", "retry keeps the previous mistake and hint")
             if i == 1:
                 await argue(false)
-                check(city.get_node("Growth/Challenges/Report/Letter/Shield").text != "첫 오답 무효",
+                check(panel.get_node("Letter/Shield").text == "오답  2회",
                         "cannot reuse shield by cancelling")
-        await argue(true)
+        await argue(true, KEY_ESCAPE if i == 5 else KEY_E)
         check(city.state.has_report(question),"evidence filed with the right resolution")
         check(city.state.runs.mistakes == 0 and city.state.runs.reports_1 == i + 1, "report count")
         match i:

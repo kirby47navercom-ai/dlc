@@ -53,10 +53,10 @@ func travel(index: int) -> void:
     check(game.zone == index and game.mode == game.Mode.FIELD, "arrive")
 
 
-func dispatch() -> void:
+func dispatch(code: Key = KEY_E) -> void:
     await travel(1)
     await at(runtime.get_node("Routes/Dispatch").position.x)
-    await tap()
+    await tap(code)
 
 
 func mail() -> void:
@@ -66,9 +66,21 @@ func mail() -> void:
         if i == 2:
             check(state.purchase("MOV_AGILE"), "agility for S rank")
         game.apply_growth()
-        await dispatch()
+        var confirm: Key = [KEY_E, KEY_ENTER, KEY_KP_ENTER][i]
+        await dispatch(confirm)
         var cutoff := 15 + i * 3
         check(game.zone == 0 and runtime._mail > 24.0 and runtime._rank_time == cutoff, "mail rank window")
+        if game.zone != 0:
+            return
+        if i == 0:
+            var start: Vector2 = game.hero.position
+            await at(game.points.get_node("Desk").position.x)
+            for button in [KEY_ENTER, KEY_KP_ENTER]:
+                await tap(button)
+                check(game.mode == game.Mode.FIELD and runtime._mail > 0, "delivery blocks workshop shortcut")
+                if game.mode != game.Mode.FIELD:
+                    await tap(KEY_ESCAPE)
+            await at(start.x)
         var target: Vector2 = runtime.get_node("Routes/Mail%d" % i).position
         check(runtime.get_node("Postbox").position == target - Vector2(0, 103), "rotated mailbox")
         key(KEY_D, true)
@@ -81,8 +93,18 @@ func mail() -> void:
         key(KEY_SHIFT, false)
         await frames(3)
         if i == 1:
+            key(KEY_SHIFT, true)
+            await frames(2)
+            key(KEY_SHIFT, false)
+            check(game.hero._dash_time > 0, "dash immediately before the cable")
+            var ring = game._hook()
+            var landing: float = ring.global_position.x - 64.0 if ring else INF
             await tap(KEY_F)
+            check(game.mode == game.Mode.BUSY and game.hero._dash_time == 0 and not game.hero.get_node("Wake").emitting,
+                    "the cable takes over the dash")
             await frames(40)
+            check(game.hero.is_physics_processing() and absf(game.hero.position.x - landing) < 2.0,
+                    "no leftover impulse after leaving the cable")
             key(KEY_D, true)
             for tick in 80:
                 if game.hero.position.x >= target.x - 12:
@@ -97,7 +119,7 @@ func mail() -> void:
         var fast := i != 2
         runtime.field_tick(cutoff + (-0.4 if fast else 0.4) - runtime._elapsed)
         var prior: int = state.xp
-        await tap()
+        await tap(confirm)
         check(state.xp == prior + (35 if fast else 25), "S versus standard XP")
         check(state.runs.get("route") == (i + 1) % 3 and runtime._mail == 0, "complete delivery")
         check(state.runs.get("mail_cd", 0) > 59, "mail cooldown starts")
@@ -105,6 +127,16 @@ func mail() -> void:
         check(game.zone == 1 and runtime._mail == 0, "cooldown blocks immediate repeat")
         state.tick(60)
     await dispatch()
+    var chest = game.points.get_node("chest")
+    await at(chest.position.x)
+    check(game._nearest()==chest and state.has("SYS_REVERT") and not game.has("chest"),
+            "active chest on the timed route")
+    var left: float = runtime._mail
+    await tap(KEY_X)
+    check(not game.has("chest") and game.mode == game.Mode.FIELD and runtime._mail < left,
+            "the chest cannot interrupt an express run")
+    if game.mode != game.Mode.FIELD:
+        game._field()
     runtime.field_tick(25.1)
     check(runtime._mail == 0 and state.runs.route == 0 and state.runs.mail_cd == 0, "expired mail")
 

@@ -240,6 +240,10 @@ func _process(delta: float) -> void:
             _held = -1
 
 
+func cancel_tap() -> void:
+    _held = -1.0
+
+
 func listen(event: InputEventKey) -> void:
     # A short E press can both inspect and catch. A long press belongs to the clue ring.
     if event.pressed:

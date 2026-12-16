@@ -114,6 +114,7 @@ func open(state: RefCounted, recommended: String = "", badges: bool = false) -> 
     for i in state.badges.size():
         if state.badges[i].id == recommended:
             _badge = i
+    _arm_purchase()
     _reset_effects()
     show()
     refresh()
@@ -134,6 +135,7 @@ func _arm_purchase() -> void:
 func _close() -> void:
     if visible:
         preview.emit("")
+        _arm_purchase()
         _reset_effects()
         hide()
         closed.emit()
@@ -154,7 +156,6 @@ func _switch() -> void:
 
 
 func _reset_effects() -> void:
-    _arm_purchase()
     _graphics.stop()
     _faces.compare(false,_state)
     _choice.get_node("Film").hide()
@@ -185,9 +186,7 @@ func _command(key: int) -> void:
         KEY_S, KEY_DOWN:
             _move(0, 1)
         KEY_ENTER, KEY_KP_ENTER, KEY_E, KEY_SPACE:
-            if not $EntryGuard.is_stopped():
-                $EntryGuard.start()
-            elif not _show_badges:
+            if not _show_badges:
                 _buy()
             elif _option >= 0:
                 _change(_option)
@@ -232,7 +231,8 @@ func _pick_branch(index: int) -> void:
 
 
 func _pick_row(index: int, branch_changed := false) -> void:
-    _arm_purchase()
+    if branch_changed or index != _row:
+        _arm_purchase()
     _row = index
     _reset_world()
     sound.emit(&"select")
@@ -251,7 +251,9 @@ func _pick_badge(index: int) -> void:
 func _buy() -> void:
     if _read_only or _show_badges or not _pending.is_empty():
         return
-    _arm_purchase()
+    if not $EntryGuard.is_stopped():
+        $EntryGuard.start()
+        return
     $Motion.finish_entry()
     var id: String = _groups[_branch][_row].id
     if _branch != TUNING_TAB and _state.has(id) and _world and _world.is_running():

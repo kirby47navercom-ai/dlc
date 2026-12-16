@@ -376,8 +376,7 @@ func _wire() -> void:
     growth._wire_collect = true
     _visuals()
     music.cue(&"travel")
-    hero.velocity = Vector2.ZERO
-    hero.set_physics_process(false)
+    hero.wire_begin()
     ring.get_node("Icon").play_once()
     $Cable.show()
     $Cable.set_point_position(0, ring.get_node("Icon").global_position)
@@ -386,7 +385,6 @@ func _wire() -> void:
     motion.tween_property(hero, "position", ring.global_position + Vector2(-64, -15), 0.49/(1+0.03*state.tune("OC_SPEED"))).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
     await motion.finished
     $Cable.hide()
-    hero.set_physics_process(true)
     hero.wire_release()
     _field()
     growth.asides.hooked(departure)

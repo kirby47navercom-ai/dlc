@@ -121,6 +121,7 @@ func arrive() -> void:
     _landing = 0.0
     _boost_time = 3.0 if _model and _model.has("ACH_CASE1") else 0.0
     _combo = false
+    _wall_ready = true
     _dash_time = 0
     _kick_time = 0
 
@@ -135,7 +136,20 @@ func ask_otto() -> bool:
     return true
 
 
+func wire_begin() -> void:
+    # The cable replaces physics until arrival. Retire the old dash, wall kick
+    # and dive now, before the next physics tick can be suspended.
+    _dash_time = 0.0
+    _kick_time = 0.0
+    _combo = false
+    velocity = Vector2.ZERO
+    traversal.interrupt()
+    $Wake.emitting = false
+    set_physics_process(false)
+
+
 func wire_release() -> void:
+    set_physics_process(true)
     _combo = _model and _model.has("MOV_FLOW")
 
 

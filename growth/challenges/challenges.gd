@@ -5,9 +5,13 @@ signal sound(id: StringName)
 
 var _current: Control
 var _activity := ""
+var _preferences: Node
 
 
 func _ready() -> void:
+    _preferences = get_tree().get_first_node_in_group(&"player_preferences")
+    if _preferences:
+        _preferences.changed.connect(_sync_motion)
     for activity in [$Report, $Overclock]:
         activity.completed.connect(_finish)
         activity.sound.connect(sound.emit)
@@ -16,9 +20,9 @@ func _ready() -> void:
     process_mode = Node.PROCESS_MODE_DISABLED
 
 
-func start_report(question: PackedStringArray, protect: bool, synergy: bool = false) -> void:
+func start_report(question: PackedStringArray, protect: bool, synergy := false, prior_errors := 0) -> void:
     _start("inspect", $Report)
-    $Report.begin(question, protect, synergy)
+    $Report.begin(question, protect, synergy, prior_errors)
 
 
 func start_overclock(stage: int, synergy: bool = false) -> void:
@@ -38,10 +42,23 @@ func _start(activity: String, panel: Control) -> void:
     show()
 
 
+func _sync_motion() -> void:
+    if not _current:
+        return
+    var state = get_parent().get("state")
+    var enabled: bool = (state == null or state.has("UI_GUIDE")) and (not _preferences or not _preferences.values.motion)
+    if _current.motion_enabled and not enabled:
+        if _current == $Report:
+            $Report.settle_motion()
+        else:
+            $Overclock.stop_motion()
+    _current.motion_enabled = enabled
+
+
 func _restore_artwork() -> void:
     # 단서와 조작법은 복구 단계와 무관하게 읽을 수 있게 둔다.
     var state = get_parent().get("state")
-    _current.motion_enabled = state == null or state.has("UI_GUIDE")
+    _sync_motion()
     var reflection: bool = not state or state.has("GFX_03")
     var color: bool = not state or state.has("GFX_06")
     var dye := Color.WHITE if color else Color("e5dfd7")
@@ -57,6 +74,11 @@ func _restore_artwork() -> void:
         $Overclock/Modal/Card/Lens.self_modulate = dye
         $Overclock/Modal/Card/Sky.modulate.a = 1.0 if color else 0.65
         $Overclock/Pulse/Glare.modulate.a = 0.64 if reflection else 0.38
+
+
+func cancel_hold() -> void:
+    if _current == $Report:
+        $Report.cancel_hold()
 
 
 func release_directions() -> void:

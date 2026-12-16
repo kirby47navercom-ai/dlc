@@ -64,6 +64,17 @@ func release() -> void:
     $Valve.emitting = false
 
 
+func interrupt() -> void:
+    # End active forces without refunding airborne steps or Otto's assistance.
+    release()
+    _jet_left = 0.0
+    vector = Vector2.ZERO
+    plunging = false
+    riding = false
+    floating = false
+    $Coast.emitting = false
+
+
 func prime(delta: float, grounded: bool, enabled: bool, crouching: bool) -> void:
     wing_left = maxf(0.0,wing_left-delta)
     step_left = maxf(0.0,step_left-delta)
@@ -72,13 +83,7 @@ func prime(delta: float, grounded: bool, enabled: bool, crouching: bool) -> void
             burst(Vector2.UP)
         reset(true)
     if not enabled:
-        release()
-        _jet_left = 0.0
-        vector = Vector2.ZERO
-        plunging = false
-        riding = false
-        floating = false
-        $Coast.emitting = false
+        interrupt()
         return
     reserve = maxf(0.0, reserve - delta)
     if not crouching or not unlocked("weight"):

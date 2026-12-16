@@ -1,6 +1,7 @@
 extends Control
 ## 제보 원고 한 줄 = 인용문, 정답, 오답 세 개, 힌트, 해설.
 signal mistake
+signal accepted
 signal completed(success: bool, errors: int)
 signal sound(id: StringName)
 
@@ -49,8 +50,8 @@ var _protected := false
 var _copy: PackedStringArray
 
 
-func begin(question: PackedStringArray, protect: bool, synergy: bool) -> void:
-    _errors = 0
+func begin(question: PackedStringArray, protect: bool, synergy: bool, prior_errors := 0) -> void:
+    _errors = prior_errors
     if question.size() != 7:
         push_warning("제보에는 문장과 단서 4개, 힌트, 해설이 필요하다.")
         completed.emit(false, 0)
@@ -75,6 +76,8 @@ func begin(question: PackedStringArray, protect: bool, synergy: bool) -> void:
     _clear_evidence()
     $Hint.text = "제보와 모순되는 증거를 찾는다."
     $Hint.add_theme_color_override("font_color", INK)
+    if _errors > 0:
+        _retry_hint()
     $Ring.show()
     $Explanation.hide()
     _refresh()
@@ -90,22 +93,38 @@ func _present() -> void:
     _intro.reveal($Ring/Partner, Vector2.ZERO, 1.0, owl_delay)
 
 
-func stop_motion() -> void:
-    _clear_evidence()
+func settle_motion() -> void:
     _intro.reset()
     _age = 0.0
+    $Ring/Partner.rotation = _owl_angle
+    if _pin and _pin.is_valid():
+        _pin.custom_step(pin_time + 0.1)
+    if _state == State.CHOOSE:
+        _turn_age = pointer_time
+        $Ring/Pointer.rotation = _cursor * PI * 0.5
+
+
+func stop_motion() -> void:
+    _clear_evidence()
+    settle_motion()
     _turn_age = 0.0
     $Ring/Pointer.rotation = 0.0
-    $Ring/Partner.rotation = _owl_angle
 
 
 func _transcribe(words: String) -> String:
     return Paragraph.balance($Letter/Quote,"“" + words + "”")
 
 
+func cancel_hold() -> void:
+    if _state in [State.HOLD, State.CHOOSE]:
+        _state = State.READ
+        _elapsed = 0.0
+        _refresh()
+
+
 func handle_key(code: Key, pressed: bool) -> void:
     if pressed and code == KEY_ESCAPE:
-        completed.emit(false, _errors)
+        completed.emit(_state == State.SOLVED, _errors)
         return
     if _state == State.SOLVED:
         if pressed and code in [KEY_E, KEY_ENTER, KEY_KP_ENTER]:
@@ -189,11 +208,17 @@ func _submit() -> void:
         $Letter/Shield.text = ""
         $Hint.hide()
         _pin_evidence()
+        accepted.emit()
         sound.emit(&"fit")
         return
     _errors += 1
     mistake.emit()
     _state = State.READ
+    _retry_hint()
+    sound.emit(&"error")
+
+
+func _retry_hint() -> void:
     $Hint.text = Paragraph.balance($Hint,_copy[5])
     $Letter/Task.text = "재검토"
     $Hint.add_theme_color_override("font_color", WAX)
@@ -201,7 +226,6 @@ func _submit() -> void:
         $Letter/Shield.text = "첫 오답 무효"
     else:
         $Letter/Shield.text = "오답  %d회" % _errors
-    sound.emit(&"error")
 
 
 # Move the chosen slip itself. All final positions and scales live on the scene.

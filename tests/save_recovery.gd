@@ -147,6 +147,11 @@ func _unsupported() -> bool:
     _check(not book.restore() and book.save_blocked and not book.restored_from_backup, "refuse newer save")
     _check(not book.save_at(1555) and errors == signals + 1, "protect future version")
     _check(FileAccess.get_file_as_string(path) == future, "newer save untouched")
+    _write(path, "{")
+    _write(path + ".bak", future)
+    _check(not book.restore() and book.save_blocked and book.invalid_path.is_empty(), "check backup before archiving")
+    _check(not book.save_at(1555) and FileAccess.get_file_as_string(path) == "{"
+            and FileAccess.get_file_as_string(path + ".bak") == future, "protected pair remains intact")
     _write(path, "")
     _write(path + ".bak", "{")
     _check(not book.restore() and not book.save_blocked, "neither checkpoint valid")
@@ -252,6 +257,22 @@ func _activities() -> bool:
     _check(game.mode == game.Mode.FIELD and not game.growth.games.visible, "no input lock after report")
     _check(game.state.runs.question == question and game.state.runs.get("mistakes") == 1, "error survives forced exit")
     _check(game.state.stamps == stamps, "no unfinished report payout")
+    game.growth._report()
+    report = game.get_node("Growth/Challenges/Report")
+    report.handle_key(KEY_E, true)
+    await _frames(24)
+    for i in 4:
+        if report._cursor == report._answer:
+            break
+        report.handle_key(KEY_D, true)
+    report.handle_key(KEY_E, false)
+    _check(report.get_node("Explanation").visible and game.state.stamps > stamps,
+            "file the correct response before leaving the explanation")
+    stamps = game.state.stamps
+    var earned: int = game.state.xp
+    game = await _interrupt(game)
+    _check(game.state.runs.question == -1 and game.state.runs.mistakes == 0 and game.state.has_report(question)
+            and game.state.stamps == stamps and game.state.xp == earned, "forced exit keeps a solved report and payout")
     game.growth._deliver()
     _check(game.zone == 0 and game.growth._mail > 0, "delivery in progress")
     game = await _interrupt(game)

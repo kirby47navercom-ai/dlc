@@ -1,0 +1,128 @@
+extends SceneTree
+## Check source identity, puzzle formatting, marked phrases and live relayout.
+const Lexicon := preload("res://interface/language/lexicon.gd")
+const Preferences := preload("res://interface/front/preferences.gd")
+const Paragraph := preload("res://interface/press/paragraph.gd")
+const Bindings := preload("res://interface/keys/bindings.gd")
+const Survey := preload("res://reconstruction/survey/survey.gd")
+const FontBody := preload("res://interface/press/body.tres")
+const WITNESSES := ["Post.talk.0","Station.talk.2","Foundry.talk.0","Greenhouse.talk.2",
+        "Press.talk.2","Canal.talk.2","Tower.talk.2"]
+const WINDOWS := {"사고사":71, "맑음":49, "빈손":71, "수로 탈출":71, "모두 동의":96,
+        "3번 운송구 배달부":102, "수로로 탈출":102, "신원 미상 배달부":102, "단순 사고 종결":102}
+var failures := 0
+var checked := 0
+var hangul := RegEx.create_from_string("[가-힣ㄱ-ㅎㅏ-ㅣ]")
+var placeholder := RegEx.create_from_string(r"%%|%(?:[0-9]+|\.[0-9]+)?[dfs]")
+var key := RegEx.create_from_string(r"(?<![a-zA-Z0-9])(?:F1[01]|F[1259]|Shift|Space|Esc|Tab|Enter|[ADEFCBVGHLMNPQRTWXSZ])(?![a-zA-Z0-9])")
+
+
+func _initialize() -> void:
+    _check_all.call_deferred()
+
+
+func expect(ok: bool, description: String) -> void:
+    checked += 1
+    if not ok:
+        failures += 1
+        printerr("FAIL ", description)
+
+
+func fields(copy: String) -> Array:
+    return placeholder.search_all(copy).map(func(m: RegExMatch): return m.get_string())
+
+
+func preserves_keys(source: String, copy: String) -> bool:
+    var items := key.search_all(copy).map(func(m: RegExMatch): return m.get_string())
+    for command in key.search_all(source):
+        if not items.has(command.get_string()):
+            return false
+        items.erase(command.get_string())
+    return true
+
+
+func _catalogs() -> void:
+    var statements := {}
+    var ids := {}
+    for catalog in [Lexicon.STORY,Lexicon.UI,Lexicon.FRAGMENTS,Lexicon.DIALS,Lexicon.MARKS]:
+        for id: String in catalog.lines:
+            var item: PackedStringArray = catalog.lines[id]
+            expect(not id.is_empty() and not ids.has(id), "Unique ID " + id)
+            ids[id] = true
+            if item.size() != 2 or item[0].is_empty() or item[1].is_empty():
+                expect(false,"Missing text " + id)
+                continue
+            expect(not hangul.search(item[1]),"Korean in English text " + id)
+            expect(fields(item[0])==fields(item[1]),"Substitution order " + id)
+            if key.search(item[0]):
+                expect(preserves_keys(item[0],item[1]), "Key sequence " + id)
+            if catalog in [Lexicon.DIALS,Lexicon.MARKS]:
+                continue
+            expect(statements.get(item[0],item[1])==item[1],"Conflicting text " + id)
+            statements[item[0]] = item[1]
+            expect(tr(item[0])==item[1],"Runtime text " + id)
+    expect(statements.size()>4800,"Complete game dictionary")
+    expect(tr("모|두|동|의").replace("|","")==tr("모두 동의").replace(" ","").to_upper(),"four seals")
+    for source in WINDOWS:
+        var small := tr(source,&"dial")
+        expect(small!=tr(source) and not hangul.search(small), "Short plate " + source)
+        expect(FontBody.get_string_size(small,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x<=WINDOWS[source],
+                "Dial width " + small)
+
+
+func _marked() -> void:
+    var body := RichTextLabel.new()
+    body.bbcode_enabled = true
+    for i in WITNESSES.size():
+        var item: PackedStringArray = Lexicon.STORY.lines[WITNESSES[i]]
+        var phrase: String = Survey.NEEDLES[i]
+        var copy := tr(item[0].replace(phrase,"[color=#a3301a][b]"+phrase+"[/b][/color]"))
+        expect("[b]" in copy and not hangul.search(copy),"Highlighted testimony " + WITNESSES[i])
+        body.text = copy
+        expect(body.get_parsed_text()==item[1],"Testimony intact " + WITNESSES[i])
+    body.free()
+
+
+func _check_all() -> void:
+    var location := "user://locale_%s_%s" % [OS.get_process_id(),Time.get_ticks_usec()]
+    if DirAccess.make_dir_absolute(location) != OK:
+        quit(1)
+        return
+    var prefs := Preferences.new()
+    prefs.storage = location.path_join("options.json")
+    prefs.use_window = false
+    root.add_child(prefs)
+    var label := Label.new()
+    label.size = Vector2(220,250)
+    root.add_child(label)
+    var source := "모자·캡슐·배수구에서 E를 길게 눌러 A/D로 고른 뒤 E를 떼어 맞춘다."
+    label.text = Paragraph.balance(label,source)
+    var original := label.text
+    prefs.change("locale",1,false)
+    _catalogs()
+    _marked()
+    prefs.language.trace = true
+    expect(label.text.replace("\n"," ")==tr(source),"Open page reflowed")
+    expect(tr("1장")=="1 Stamp" and tr("11장")=="11 Stamps","Stamp counter")
+    for tasks in ["균열 + 제보", "완료 배달 + 균열", "역전 + 완료 배달"]:
+        var display := tr("%s    ·    우표 2장과 25 XP" % tasks)
+        expect(not hangul.search(display) and "25 XP" in display, display)
+    var command := tr(source,&"commands")
+    prefs.rebind(KEY_E,KEY_K)
+    expect(" K" in tr(source) and " K" in label.text,"Rebound inspect key")
+    expect(tr(source,&"commands")==command,"Illustrated controls retain logical keys")
+    Bindings.using_pad = true
+    prefs.keycaps_changed.emit()
+    expect(" X" in tr(source) and " X" in label.text,"Controller inspect key")
+    expect(tr("배달 S")=="Delivery S" and tr("배달 A")=="Delivery A","Delivery grades")
+    Bindings.using_pad = false
+    prefs.reset_keys()
+    prefs.change("locale",0,false)
+    expect(label.text==original and tr(source)==source,"Back to the Korean page")
+    label.free()
+    prefs.free()
+    for file in DirAccess.get_files_at(location):
+        DirAccess.remove_absolute(location.path_join(file))
+    DirAccess.remove_absolute(location)
+    print("Localization · %d checks, %d failures" % [checked,failures])
+    quit(int(failures>0))

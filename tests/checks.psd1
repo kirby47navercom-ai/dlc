@@ -15,6 +15,7 @@
         'tests/gamepad'
         'tests/gamepad_campaign'
         'tests/english_campaign'
+        'tests/localization'
         'tests/reading'
         'tests/language_menu'
         'tests/growth_routes'
@@ -94,7 +95,7 @@
     # Nine complete walks with two experiments, a route, a hearing and a roll each.
     renderFrameLimits = @{ 'tests/reconstruction_play' = '35000' }
     captures = @{
-        'language_*'=16;
+        'language_*'=24;
         'front_*'=14; 'sight_*'=23; 'optics_*'=22;
         'reopen_*'=8; 'margin_*'=7; 'assembly_*'=8; 'lab_*'=24; 'observe_*'=30; 'memory_*'=9; 'map_*'=5;
         'scale_*'=6; 'trace_*'=14; 'aside_*'=6; 'quiet_*'=2;
@@ -105,7 +106,7 @@
         'tests/field_readability' = 'Field visibility · 23 captures, 0 failures'
         'tests/front_display' = 'Desktop display .*0 failures'
         'tests/front_end' = '14 captures, 0 failures'
-        'tests/language_menu' = 'Language menu .*16 captures, 0 failures'
+        'tests/language_menu' = 'Language menu .*24 captures, 0 failures'
         'tests/portraits' = 'PASS dialogue and interview portraits, 6 guests x 3 poses'
         'tests/crossing_play' = 'Street readings · 10 observations, 55 captures, both solutions retained · 0 failures'
         'tests/survey' = 'Survey · 18 ranks, 9 compositions, interruption, focus, field and recall · 0 failures'

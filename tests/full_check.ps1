@@ -14,13 +14,30 @@ $checks = Import-PowerShellDataFile -LiteralPath (Join-Path $PSScriptRoot 'check
 $tests = $checks.tests
 $realTime = $checks.realTime
 $motion = $checks.motion
+$profile = Join-Path $work 'profile'
+$localProfile = Join-Path $work 'local'
+[IO.Directory]::CreateDirectory($profile) | Out-Null
+[IO.Directory]::CreateDirectory($localProfile) | Out-Null
 
 function Invoke-GameCheck {
     param([string]$Name, [string[]]$Options, [string]$Expected, [switch]$Hidden)
     $path = Join-Path $work ($Name.Replace('/','_') + '.log')
-    $log = if ($Hidden) { Invoke-DlcHidden $Godot (@('--path',$project) + $Options) }
-        else { & $Godot --path $project @Options 2>&1 | ForEach-Object { "$_" } }
-    $code = $LASTEXITCODE
+    # Isolate play and display tests even if a fixture forgets to override
+    # user://. Keep the editor import and dialogue client on their usual paths.
+    $oldData = $env:APPDATA
+    $oldLocal = $env:LOCALAPPDATA
+    try {
+        if ($Name -ne 'import') {
+            $env:APPDATA = $profile
+            $env:LOCALAPPDATA = $localProfile
+        }
+        $log = if ($Hidden) { Invoke-DlcHidden $Godot (@('--path',$project) + $Options) }
+            else { & $Godot --path $project @Options 2>&1 | ForEach-Object { "$_" } }
+        $code = $LASTEXITCODE
+    } finally {
+        $env:APPDATA = $oldData
+        $env:LOCALAPPDATA = $oldLocal
+    }
     $log | Set-Content -LiteralPath $path -Encoding utf8
     if ($code -ne 0 -or ($log | Select-String 'ERROR:|WARNING:|FAIL |SCRIPT ERROR') -or
         ($Expected -and !($log | Select-String $Expected))) {

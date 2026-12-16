@@ -105,4 +105,4 @@ func play() -> void:
             "removing the last record restores usable focus")
     check(not FileAccess.file_exists(quick) and not FileAccess.file_exists(quick + ".bak"), "removed both generations")
     print("Quick slots · %d checks, %d failures" % [checks,failures])
-    quit(1 if failures else 0)
+    await close_desktop()

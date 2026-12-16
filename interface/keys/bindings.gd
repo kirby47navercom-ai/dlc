@@ -13,7 +13,7 @@ const PAD := {
     KEY_N:"L3", KEY_L:"R3", KEY_Q:"LB+X", KEY_R:"LB+Y", KEY_F:"LB+A", KEY_P:"LB+B",
     KEY_F1:"LB+↑", KEY_F2:"LB+↓", KEY_F5:"LB+←", KEY_F9:"LB+→",
     KEY_M:"LT+↑", KEY_C:"LT+↓", KEY_B:"LT+←", KEY_V:"LT+→", KEY_H:"LT+X", KEY_G:"LT+Y",
-    KEY_DELETE:"LT+View", KEY_BACKSPACE:"LT+B"
+    KEY_DELETE:"LT+View", KEY_BACKSPACE:"LT+B", KEY_F11:"LB+Start"
 }
 const CAPTIONS := {
     KEY_A:"왼쪽", KEY_D:"오른쪽", KEY_W:"위", KEY_S:"아래 · 앉기",

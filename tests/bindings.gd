@@ -87,4 +87,4 @@ func play() -> void:
     check(Keys.assigned.is_empty() and prefs.values.volume == 63, "keys only reset")
     check(InputMap.action_get_events(&"left")[0].physical_keycode == KEY_A, "physics defaults restored")
     print("Key settings · %d checks, %d failures" % [checks, failures])
-    quit(1 if failures else 0)
+    await close_desktop()

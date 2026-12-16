@@ -16,6 +16,7 @@ const ANGLES := { "A": PI, "D": 0.0, "W": -PI/2, "S": PI/2 }
             _label()
 @export_range(0.04,0.4,0.01) var spring := 0.13
 @export var keyboard_only := false
+@export var gamepad_legend := false
 var _key := 0
 var _alias := 0
 var _bounce: Tween
@@ -41,15 +42,20 @@ func _sync() -> void:
 
 
 func keycode() -> int:
+    if gamepad_legend:
+        var action: Variant = Bindings.PAD.find_key(legend)
+        return action if action != null else KEY_NONE
+    if legend == "Del":
+        return KEY_DELETE
     return KEY_ESCAPE if legend == "Esc" else OS.find_keycode_from_string(legend)
 
 
 func _label() -> void:
     _key = keycode()
-    _alias = DIRECTIONS.get(legend,0) if arrows else 0
+    _alias = DIRECTIONS.get(legend,0) if arrows and not gamepad_legend else 0
     var code := legend
-    var pad := not Engine.is_editor_hint() and Bindings.using_pad and not keyboard_only
-    if not Engine.is_editor_hint() and Bindings.CAPTIONS.has(_key):
+    var pad := not Engine.is_editor_hint() and Bindings.using_pad and not keyboard_only and not gamepad_legend
+    if not Engine.is_editor_hint() and not gamepad_legend and Bindings.CAPTIONS.has(_key):
         code = Bindings.keyboard_name(_key)
     if pad:
         code = Bindings.PAD.get(_key,code)

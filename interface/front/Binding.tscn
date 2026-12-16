@@ -11,6 +11,7 @@ theme = ExtResource("theme")
 theme_override_font_sizes/font_size = 23
 mouse_default_cursor_shape = 2
 alignment = 0
+clip_text = true
 text = "   조사 · 확인"
 
 [node name="Key" parent="." instance=ExtResource("key")]

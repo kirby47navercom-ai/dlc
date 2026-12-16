@@ -15,7 +15,7 @@ script = ExtResource("heading")
 [node name="Keys" type="HBoxContainer" parent="."]
 offset_left = 0
 offset_top = 0
-offset_right = 152
+offset_right = 190
 offset_bottom = 74
 mouse_filter = 2
 alignment = 1
@@ -28,7 +28,7 @@ legend = "A"
 legend = "D"
 
 [node name="Name" type="Label" parent="."]
-offset_left = 170
+offset_left = 205
 offset_top = 0
 offset_right = 518
 offset_bottom = 74

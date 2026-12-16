@@ -35,8 +35,8 @@ func refresh() -> void:
         var key: int = _keys[index] if index < _keys.size() else KEY_NONE
         var waiting: bool = key != KEY_NONE and target == key
         button.set_meta(&"command", key)
-        button.theme_type_variation = &"Seal" if waiting else &""
-        button.text = "   " + tr(Bindings.CAPTIONS.get(key, "키만 초기화"))
+        button.theme_type_variation = &"Listening" if waiting else &""
+        button.text = ("" if waiting else "   ") + tr(Bindings.CAPTIONS.get(key, "키만 초기화"))
         button.get_node("Key").visible = key != KEY_NONE
         if key != KEY_NONE:
             button.get_node("Key").legend = "…" if waiting else OS.get_keycode_string(key)

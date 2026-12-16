@@ -338,6 +338,11 @@ func play() -> void:
     await intro()
     await load_and_resume()
     print("Desktop · %d checks, %d captures, %d failures" % [checks,shots,failures])
+    await close_desktop()
+
+
+func close_desktop() -> void:
+    # Use the shipping close path so the music thread can release playback.
     if failures:
         quit(1)
         return

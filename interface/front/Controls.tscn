@@ -568,7 +568,7 @@ offset_bottom = 587
 legend = "Tab"
 
 [node name="Move" type="Label" parent="."]
-offset_left = 91
+offset_left = 115
 offset_top = 537
 offset_right = 291
 offset_bottom = 592

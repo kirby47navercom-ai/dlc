@@ -109,7 +109,7 @@ color = Color(0.6902, 0.4941, 0.3176, 0.6314)
 [node name="Foot" type="Label" parent="."]
 offset_left = 4
 offset_top = 541
-offset_right = 854
+offset_right = 843
 offset_bottom = 590
 mouse_filter = 2
 theme_override_fonts/font = ExtResource("body")
@@ -120,16 +120,27 @@ horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="Delete" type="Button" parent="."]
-offset_left = 882
+offset_left = 853
 offset_top = 541
 offset_right = 1082
 offset_bottom = 591
 mouse_default_cursor_shape = 2
-text = "       지우기"
+accessibility_name = "지우기"
 
-[node name="Del" parent="Delete" instance=ExtResource("key")]
-offset_left = 17
-offset_top = 2
-offset_right = 80
-offset_bottom = 46
+[node name="Hint" type="HBoxContainer" parent="Delete"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 14
+
+[node name="Del" parent="Delete/Hint" instance=ExtResource("key")]
+layout_mode = 2
 legend = "Del"
+
+[node name="Action" type="Label" parent="Delete/Hint"]
+layout_mode = 2
+mouse_filter = 2
+text = "지우기"
+vertical_alignment = 1

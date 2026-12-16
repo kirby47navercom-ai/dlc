@@ -32,6 +32,18 @@ texture_margin_right = 48.0
 texture_margin_bottom = 12.0
 modulate_color = Color(0.949, 0.7843, 0.4627, 1)
 
+[sub_resource type="StyleBoxTexture" id="listening"]
+content_margin_left = 55.0
+content_margin_top = 0.0
+content_margin_right = 110.0
+content_margin_bottom = 0.0
+texture = ExtResource("ink")
+texture_margin_left = 48.0
+texture_margin_top = 12.0
+texture_margin_right = 48.0
+texture_margin_bottom = 12.0
+modulate_color = Color(0.949, 0.7843, 0.4627, 1)
+
 [sub_resource type="StyleBoxTexture" id="down"]
 content_margin_left = 0.0
 content_margin_top = 0.0
@@ -94,3 +106,9 @@ Seal/colors/font_hover_color = Color(1, 0.9647, 0.8235, 1)
 Seal/styles/normal = SubResource("brush")
 Seal/styles/focus = SubResource("copper")
 Seal/styles/hover = SubResource("copper")
+Listening/base_type = &"Seal"
+Listening/styles/normal = SubResource("listening")
+Listening/styles/hover = SubResource("listening")
+Listening/styles/pressed = SubResource("listening")
+Listening/styles/hover_pressed = SubResource("listening")
+Listening/styles/focus = SubResource("listening")

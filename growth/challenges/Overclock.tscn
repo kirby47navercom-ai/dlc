@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://interface/language/inscription.gd" id="inscription"]
 [ext_resource type="PackedScene" path="res://interface/keys/Command.tscn" id="command"]
 [ext_resource type="Theme" path="res://interface/lettering.tres" id="theme"]
 [ext_resource type="Material" path="res://art/cutout.tres" id="trim"]
@@ -483,6 +484,8 @@ theme_override_font_sizes/font_size = 27
 text = "렌즈  0 / 6"
 horizontal_alignment = 1
 vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
 
 [node name="Faults" type="Label" parent="Status"]
 offset_left = 202
@@ -697,6 +700,8 @@ theme_override_font_sizes/font_size = 30
 text = "태양 편집실     /     오버클럭     /     5단계"
 horizontal_alignment = 0
 vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
 
 [node name="Heading" type="Label" parent="Modal/Book"]
 offset_left = 70
@@ -710,6 +715,8 @@ theme_override_font_sizes/font_size = 43
 text = "60초 안에 렌즈 6회 충전"
 horizontal_alignment = 0
 vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
 
 [node name="Stroke" type="TextureRect" parent="Modal/Book"]
 offset_left = 56
@@ -741,6 +748,8 @@ theme_override_font_sizes/font_size = 28
 text = "금빛 도장을 반사해 반대편 렌즈로 운반"
 horizontal_alignment = 0
 vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
 
 [node name="E" parent="Modal/Book" instance=ExtResource("key")]
 offset_left = 72
@@ -785,6 +794,8 @@ theme_override_font_sizes/font_size = 27
 text = "좌우 이동"
 horizontal_alignment = 0
 vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
 
 [node name="Space" parent="Modal/Book" instance=ExtResource("key")]
 offset_left = 403
@@ -828,6 +839,8 @@ text = "피격과 추락 없이 완료하면 추가 보상"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
+clip_text = true
+script = ExtResource("inscription")
 
 [node name="Clip" type="TextureRect" parent="Modal/Book"]
 offset_left = 555

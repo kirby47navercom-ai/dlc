@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://interface/language/inscription.gd" id="inscription"]
 [ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
 [ext_resource type="Font" path="res://interface/press/title.tres" id="title"]
 [ext_resource type="Font" path="res://interface/press/tag.tres" id="tag"]
@@ -34,6 +35,8 @@ theme_override_font_sizes/font_size = 39
 text = "기송관 우체국   ·   초판"
 horizontal_alignment = 1
 vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
 
 [node name="Title" type="Label" parent="."]
 offset_left = 53
@@ -47,6 +50,8 @@ theme_override_font_sizes/font_size = 52
 text = "탐정의 복원 앨범"
 horizontal_alignment = 1
 vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
 
 [node name="Line" type="TextureRect" parent="."]
 offset_left = 108

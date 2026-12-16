@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://interface/language/inscription.gd" id="inscription"]
 [ext_resource type="Material" path="res://art/city/ink.tres" id="cut"]
 [ext_resource type="Font" path="res://interface/press/tag.tres" id="face_tag"]
 [ext_resource type="Font" path="res://interface/press/memo.tres" id="face_memo"]
@@ -239,6 +240,8 @@ theme_override_font_sizes/font_size = 27
 theme_override_colors/font_color = Color(0.0941, 0.3882, 0.3882, 1)
 vertical_alignment = 1
 horizontal_alignment = 2
+clip_text = true
+script = ExtResource("inscription")
 
 [node name="Line2" type="ColorRect" parent="."]
 offset_left = 862.0

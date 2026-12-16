@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://interface/language/inscription.gd" id="inscription"]
 [ext_resource type="Texture2D" path="res://art/story/notes.webp" id="reading"]
 [ext_resource type="Material" path="res://art/city/ink.tres" id="cut"]
 [ext_resource type="Font" path="res://interface/press/tag.tres" id="face_tag"]
@@ -131,6 +132,8 @@ theme_override_font_sizes/font_size = 23
 theme_override_colors/font_color = Color(0.6039, 0.2, 0.149, 1)
 vertical_alignment = 1
 horizontal_alignment = 2
+clip_text = true
+script = ExtResource("inscription")
 
 [node name="Line" type="ColorRect" parent="List/Slot0"]
 offset_left = 15.0
@@ -194,6 +197,8 @@ theme_override_font_sizes/font_size = 23
 theme_override_colors/font_color = Color(0.6039, 0.2, 0.149, 1)
 vertical_alignment = 1
 horizontal_alignment = 2
+clip_text = true
+script = ExtResource("inscription")
 
 [node name="Line" type="ColorRect" parent="List/Slot1"]
 offset_left = 15.0
@@ -257,6 +262,8 @@ theme_override_font_sizes/font_size = 23
 theme_override_colors/font_color = Color(0.6039, 0.2, 0.149, 1)
 vertical_alignment = 1
 horizontal_alignment = 2
+clip_text = true
+script = ExtResource("inscription")
 
 [node name="Line" type="ColorRect" parent="List/Slot2"]
 offset_left = 15.0
@@ -320,6 +327,8 @@ theme_override_font_sizes/font_size = 23
 theme_override_colors/font_color = Color(0.6039, 0.2, 0.149, 1)
 vertical_alignment = 1
 horizontal_alignment = 2
+clip_text = true
+script = ExtResource("inscription")
 
 [node name="Line" type="ColorRect" parent="List/Slot3"]
 offset_left = 15.0
@@ -383,6 +392,8 @@ theme_override_font_sizes/font_size = 23
 theme_override_colors/font_color = Color(0.6039, 0.2, 0.149, 1)
 vertical_alignment = 1
 horizontal_alignment = 2
+clip_text = true
+script = ExtResource("inscription")
 
 [node name="Line" type="ColorRect" parent="List/Slot4"]
 offset_left = 15.0
@@ -446,6 +457,8 @@ theme_override_font_sizes/font_size = 23
 theme_override_colors/font_color = Color(0.6039, 0.2, 0.149, 1)
 vertical_alignment = 1
 horizontal_alignment = 2
+clip_text = true
+script = ExtResource("inscription")
 
 [node name="Line" type="ColorRect" parent="List/Slot5"]
 offset_left = 15.0
@@ -500,7 +513,7 @@ offset_bottom = 112.0
 mouse_filter = 2
 text = "노라의 현장 수첩"
 theme_override_fonts/font = ExtResource("face_memo")
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 26
 theme_override_colors/font_color = Color(0.6039, 0.2, 0.149, 1)
 vertical_alignment = 1
 horizontal_alignment = 0
@@ -518,6 +531,7 @@ theme_override_colors/font_color = Color(0.1255, 0.2235, 0.2941, 1)
 vertical_alignment = 1
 horizontal_alignment = 0
 autowrap_mode = 3
+clip_text = true
 
 [node name="Exhibit" type="Control" parent="."]
 offset_left = 870.0
@@ -640,6 +654,7 @@ theme_override_colors/font_color = Color(0.5176, 0.3373, 0.1608, 1)
 vertical_alignment = 1
 horizontal_alignment = 0
 autowrap_mode = 3
+clip_text = true
 
 [node name="Hint" type="HBoxContainer" parent="."]
 offset_left = 874.0

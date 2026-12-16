@@ -98,7 +98,10 @@ func commands_for(words: String) -> void:
 
 
 func _tag(node: Label, message: String, color: Color) -> void:
-    node.text = Paragraph.balance(node,message) if node.autowrap_mode!=TextServer.AUTOWRAP_OFF else message
+    if node.autowrap_mode != TextServer.AUTOWRAP_OFF:
+        node.text = Paragraph.balance(node,message,0,node == $Board/Help)
+    else:
+        node.text = message
     node.add_theme_color_override("font_color",color)
 
 
@@ -135,7 +138,8 @@ func _thumbnail(item: Control, page: Resource, which: bool) -> void:
             caption="친전 첨부" if "주홍 친전" in notes else "제보 첨부"
     elif enabled and registry.data.work.has(page.id):
         caption = "진행 중"
-    _tag(item.get_node("State"),caption,GREEN if done else RED if which or enabled else BROWN)
+    item.get_node("State").write(caption)
+    item.get_node("State").add_theme_color_override("font_color",GREEN if done else RED if which or enabled else BROWN)
     item.get_node("Wash").modulate = Color("f3bf67b5") if which else Color("fff4d943")
 
 
@@ -231,8 +235,8 @@ func contents(ch: int, selected: int, move := false) -> void:
     if selected<6 and registry.film(page.id):
         extra += "    L  필름 다시 보기"
     $Index/Note.text = Paragraph.balance($Index/Note,note)
-    $Index/Question.text = Paragraph.balance($Index/Question,$Index/Question.text)
-    $Index/Steps.text = Paragraph.balance($Index/Steps,status)
+    $Index/Question.text = Paragraph.balance($Index/Question,$Index/Question.text,0,true)
+    $Index/Steps.text = Paragraph.balance($Index/Steps,status,0,true)
     var key_width: float = $Index/Hint.display(hint,19,540)
     $Index/Alternative.visible = key_width<=0
     $Index/Alternative.text = hint if hint else ("수사 규칙   %d / 42" % registry.data.facts.size())
@@ -297,7 +301,7 @@ func _inspect(study, tips: int, warning: String) -> void:
     $Experiment/Frame/Caption.text="%d장에서 복원   ·   %s" % [registry.FILES.district(source.id)+1,source.restoration]
     $Experiment/Heading.text=sample.title
     $Experiment/Rule.text=Paragraph.balance($Experiment/Rule,rule)
-    $Experiment/Count.text=count
+    $Experiment/Count.write(count)
     $Experiment/Pen.text="조사 요령" if tips else "노라의 메모"
     var note: String=sample.memo if not tips else sample.tip if tips==1 else sample.hint
     $Experiment/Memo.text=Paragraph.balance($Experiment/Memo,note)
@@ -361,7 +365,7 @@ func update_device(model, tips: int, warning := "") -> void:
         var help: String = _nudge(model)
         if help:
             hint = help
-    $Experiment/Count.text = tally
+    $Experiment/Count.write(tally)
     $Experiment/Frame/Caption.text = caption
     $Experiment/Pen.text = "조사 요령" if hint else "관찰 기록" if kind=="order" else "노라의 메모"
     $Experiment/Memo.text = Paragraph.balance($Experiment/Memo,hint if hint else base)

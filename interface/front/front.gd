@@ -149,16 +149,16 @@ func _refresh_records() -> bool:
     load_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if available else Control.CURSOR_ARROW
     $Rail/Items/Continue.visible = game != null or not entry.state.is_empty()
     if not game:
-        $Rail/Place.text = "솔브릿지"
+        $Rail/Place.write("솔브릿지")
         if entry.status == Status.BLOCKED:
-            $Rail/Place.text = "자동 저장 기록 보호 중"
+            $Rail/Place.write("자동 저장 기록 보호 중")
         elif entry.status == Status.DAMAGED:
-            $Rail/Place.text = "자동 저장 기록 손상"
+            $Rail/Place.write("자동 저장 기록 손상")
         elif entry.status == Status.BACKUP:
-            $Rail/Place.text = "이전 백업으로 이어하기"
+            $Rail/Place.write("이전 백업으로 이어하기")
         elif not entry.state.is_empty():
             var info: Dictionary = journal.summary(entry)
-            $Rail/Place.text = "%d장   ·   %s" % [info.chapter, story.get_child(info.zone).region]
+            $Rail/Place.write("%d장   ·   %s" % [info.chapter, story.get_child(info.zone).region])
     if lost_focus and rail.visible:
         ($Rail/Items/Continue if $Rail/Items/Continue.visible else $Rail/Items/New).grab_focus()
     return available

@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://interface/language/inscription.gd" id="inscription"]
 [ext_resource type="Texture2D" path="res://art/slices/cap.tres" id="cap"]
 [ext_resource type="Script" path="res://reconstruction/crossings/play.gd" id="game"]
 [ext_resource type="Script" path="res://reconstruction/crossings/reader.gd" id="reader"]
@@ -257,6 +258,8 @@ theme_override_colors/font_color = Color(0.09,0.21,0.24,1)
 text = "두 시계의 빈틈"
 horizontal_alignment = 0
 vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
 
 [node name="Path" type="Label" parent="Stage/Case/Title"]
 offset_left = 322
@@ -270,6 +273,8 @@ theme_override_colors/font_color = Color(0.60,0.194,0.084,1)
 text = "시간   ·    전광판의 시각"
 horizontal_alignment = 1
 vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
 
 [node name="Measure" type="Label" parent="Stage/Case/Title"]
 offset_left = 604

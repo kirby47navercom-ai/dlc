@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://interface/language/inscription.gd" id="inscription"]
 [ext_resource type="Theme" path="res://interface/lettering.tres" id="theme"]
 [ext_resource type="Texture2D" path="res://art/city/type.tres" id="type"]
 [ext_resource type="Texture2D" path="res://art/mechanisms/press.webp" id="press"]
@@ -161,6 +162,8 @@ text = "사고사"
 horizontal_alignment = 1
 vertical_alignment = 1
 theme_override_fonts/font = ExtResource("body")
+clip_text = true
+script = ExtResource("inscription")
 
 [node name="Cross" type="ColorRect" parent="Chute"]
 offset_left = 59
@@ -204,6 +207,8 @@ text = "생존"
 horizontal_alignment = 1
 vertical_alignment = 1
 theme_override_fonts/font = ExtResource("title")
+clip_text = true
+script = ExtResource("inscription")
 
 [node name="Left" type="TextureRect" parent="."]
 offset_left = 613

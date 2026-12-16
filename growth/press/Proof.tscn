@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://interface/language/inscription.gd" id="inscription"]
 [ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
 [ext_resource type="Font" path="res://interface/press/title.tres" id="title"]
 [ext_resource type="StyleBox" path="res://interface/press/paper.tres" id="paper"]
@@ -41,6 +42,8 @@ theme_override_font_sizes/font_size = 30
 text = "검열 첫날"
 horizontal_alignment = 1
 vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
 
 [node name="Sub" type="Label" parent="Clipping"]
 offset_left = 294

@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://interface/language/inscription.gd" id="inscription"]
 [ext_resource type="PackedScene" path="res://interface/keys/Command.tscn" id="command"]
 [ext_resource type="PackedScene" path="res://growth/film/Graphics.tscn" id="graphics"]
 [ext_resource type="PackedScene" path="res://growth/film/Faces.tscn" id="faces"]
@@ -2379,6 +2380,7 @@ theme_override_colors/font_color = Color(1, 0.9725, 0.902, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
+clip_text = true
 
 [node name="Choice" type="Control" parent="Desk/Invest"]
 mouse_filter = 2
@@ -2618,6 +2620,7 @@ horizontal_alignment = 0
 theme_override_constants/line_spacing = -1
 vertical_alignment = 0
 autowrap_mode = 3
+clip_text = true
 
 [node name="Need" type="Label" parent="Desk/Invest/Choice"]
 mouse_filter = 2
@@ -2632,6 +2635,8 @@ theme_override_colors/font_color = Color(0.4078, 0.302, 0.2196, 1)
 horizontal_alignment = 0
 vertical_alignment = 1
 autowrap_mode = 3
+clip_text = true
+script = ExtResource("inscription")
 
 [node name="Status" type="Label" parent="Desk/Invest/Choice"]
 mouse_filter = 2
@@ -4083,6 +4088,7 @@ theme_override_font_sizes/font_size = 25
 theme_override_colors/font_color = Color(0.6431, 0.2078, 0.1333, 1)
 horizontal_alignment = 0
 vertical_alignment = 1
+script = ExtResource("inscription")
 
 [node name="Effect" type="Label" parent="Desk/Badges/Reward"]
 mouse_filter = 2
@@ -4393,3 +4399,5 @@ theme_override_font_sizes/font_size = 31
 theme_override_colors/font_color = Color(0.6431, 0.2078, 0.1333, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")

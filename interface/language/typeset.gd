@@ -28,6 +28,12 @@ static func line(label: Label, inset := 4.0, minimum := 16) -> void:
     var room := label.size.x - 2.0 * inset
     if room <= 0.0:
         return
-    size = point_size(font,copy,room,size,minimum)
+    var lines := copy.split("\n")
+    for row in lines:
+        size = point_size(font,row,room,size,minimum)
+    if label.clip_text:
+        var spacing := label.get_theme_constant("line_spacing") * (lines.size() - 1)
+        while size > minimum and font.get_height(size) * lines.size() + spacing > label.size.y:
+            size -= 1
     if size != current:
         label.add_theme_font_size_override("font_size",size)

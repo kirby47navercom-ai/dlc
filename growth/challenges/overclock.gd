@@ -101,9 +101,9 @@ func begin(stage: int, synergy: bool) -> void:
     _update_goal()
     _countdown()
     _show_controls(false)
-    $Modal/Book/Tag.text = "태양 편집실     /     오버클럭     /     %d단계" % (_rank + 1)
-    $Modal/Book/Heading.text = "%d초 안에 렌즈 %d회 충전" % [duration, _needed]
-    $Modal/Book/Bonus.text = _bonus + ("    ·    반사 시간 +15%" if synergy else "")
+    $Modal/Book/Tag.write("태양 편집실     /     오버클럭     /     %d단계" % (_rank + 1))
+    $Modal/Book/Heading.write("%d초 안에 렌즈 %d회 충전" % [duration, _needed])
+    $Modal/Book/Bonus.write(_bonus + ("    ·    반사 시간 +15%" if synergy else ""))
     $Modal.show()
     _intro.begin(self, entry_time if motion_enabled else 0.0)
     for part in [$Modal/Backing, $Modal/Card, $Modal/Book, $Modal/Start, $Modal/Play, $Modal/Cancel, $Modal/Retreat]:
@@ -320,7 +320,7 @@ func _update_goal() -> void:
         pad.get_node("Lens").modulate = Color.WHITE if active else Color(0.61, 0.69, 0.68)
         pad.get_node("Light").visible = active and _charged
         pad.get_node("Mark").visible = active
-    $Status/Score.text = "렌즈  %d / %d" % [_score, _needed]
+    $Status/Score.write("렌즈  %d / %d" % [_score, _needed])
     $Status/Faults.text = "실수  %d" % _errors
     var target := "왼쪽" if _goal == 0 else "오른쪽"
     if _score >= _needed:

@@ -27,7 +27,7 @@ func _pin(pin: Control) -> Vector2:
 
 
 func _notice(label: Label, text: String, tint: Color) -> void:
-    label.text=Paragraph.balance(label,text)
+    label.text=Paragraph.balance(label,text,0,label == $Assumption)
     label.add_theme_color_override("font_color",tint)
 
 

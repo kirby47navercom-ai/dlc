@@ -50,7 +50,7 @@ func _files(state) -> void:
                 1: reward = "반복 활동 경험치 +%.0f%%" % (100.0*state.CATALOG.report_xp_boost)
                 2: reward = "결전 보호 +1회   ·   수리 후 의회 탑에서 G"
         _fit(slot.get_node("Bonus"),reward,467,20)
-    $Count.text = "해결   %d / %d" % [solved,Archive.files.size()]
+    $Count.write("해결   %d / %d" % [solved,Archive.files.size()])
     var order: String = state.commission_line()
     $Job.text = "심문을 복원하면 우체국 의뢰를 받는다." if order.is_empty() else "우체국 의뢰\n"+order
 
@@ -69,13 +69,13 @@ func _investments(state) -> void:
         var row := get_node("Family%d" % i)
         row.get_node("Name").text = Archive.BRANCHES[branch]
         row.get_node("Bought").text = "%d / %d" % [count,total]
-        row.get_node("Cost").text = "%d장" % amounts[branch]
+        row.get_node("Cost").write("%d장" % amounts[branch])
         paid += int(amounts[branch])
         threes += int(count >= 3)
         fours += int(count >= 4)
         i += 1
     var tier: int = state.resonance()
-    $Total.text = "우표  %d장 투자" % paid
+    $Total.write("우표  %d장 투자" % paid)
     $Step0/Rule.text = "세 계열에 세 개씩    ·    %d / 3계열" % mini(3,threes)
     $Step1/Rule.text = "다섯 계열에 네 개씩    ·    %d / 5계열" % mini(5,fours)
     $Step2/Rule.text = "모든 기본 기능    ·    %d / %d개" % [state.count_branch(""),state.upgrades.size()]

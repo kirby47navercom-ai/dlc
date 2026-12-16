@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://interface/language/inscription.gd" id="inscription"]
 [ext_resource type="Font" path="res://interface/press/title.tres" id="ink"]
 [ext_resource type="Font" path="res://interface/press/memo.tres" id="note"]
 [ext_resource type="Font" path="res://interface/press/tag.tres" id="tag"]
@@ -26,6 +27,8 @@ theme_override_colors/font_color = Color(0.137, 0.231, 0.26,1)
 text = "반송 우편 전문 탐정 노라 린덴 귀하"
 horizontal_alignment = 0
 vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
 
 [node name="Appointment" type="Label" parent="."]
 offset_left = 46
@@ -44,7 +47,7 @@ vertical_alignment = 1
 offset_left = 35
 offset_top = 177
 offset_right = 646
-offset_bottom = 281
+offset_bottom = 292
 mouse_filter = 2
 theme_override_fonts/font = ExtResource("note")
 theme_override_font_sizes/font_size = 40
@@ -53,6 +56,8 @@ text = "반송된 8kg 화물이 남아 있어요.\n원래 주인에게 꼭 돌�
 horizontal_alignment = 1
 vertical_alignment = 1
 theme_override_constants/line_spacing = -3
+clip_text = true
+script = ExtResource("inscription")
 
 [node name="Origin" type="Label" parent="."]
 offset_left = 183

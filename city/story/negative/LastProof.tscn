@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://interface/language/inscription.gd" id="inscription"]
 [ext_resource type="Script" path="res://city/story/negative/last_proof.gd" id="script"]
 [ext_resource type="Resource" path="res://city/story/negative/doorstep.tres" id="A"]
 [ext_resource type="Resource" path="res://city/story/negative/wharf.tres" id="B"]
@@ -54,6 +55,8 @@ text = "석 달 전, 사무실 문턱"
 horizontal_alignment = 1
 vertical_alignment = 1
 rotation = -0.025
+clip_text = true
+script = ExtResource("inscription")
 
 [node name="Question" type="Label" parent="."]
 offset_left = 356
@@ -69,6 +72,8 @@ horizontal_alignment = 1
 vertical_alignment = 1
 theme_override_constants/outline_size = 6
 theme_override_colors/font_outline_color = Color(0.035,0.08,0.105,0.9)
+clip_text = true
+script = ExtResource("inscription")
 
 [node name="Console" type="Control" parent="."]
 offset_left = 0
@@ -118,6 +123,8 @@ horizontal_alignment = 1
 vertical_alignment = 1
 theme_override_constants/outline_size = 4
 theme_override_colors/font_outline_color = Color(0.02,0.12,0.15,0.95)
+clip_text = true
+script = ExtResource("inscription")
 
 [node name="Slots" type="Control" parent="Console"]
 offset_left = 0
@@ -176,6 +183,8 @@ theme_override_colors/font_color = Color(0.57,0.155,0.095,1)
 text = "소포 태엽음"
 horizontal_alignment = 1
 vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
 
 [node name="Print" type="Label" parent="Console"]
 offset_left = 461
@@ -189,6 +198,8 @@ theme_override_colors/font_color = Color(0.104,0.15,0.19,1)
 text = "문 앞까지 일정한 태엽 소리가 울린다."
 horizontal_alignment = 0
 vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
 
 [node name="Scope" type="Node2D" parent="Console"]
 position = Vector2(1194,770)

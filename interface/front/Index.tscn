@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://interface/language/inscription.gd" id="inscription"]
 [ext_resource type="Theme" path="res://interface/front/front.tres" id="theme"]
 [ext_resource type="Font" path="res://interface/press/title.tres" id="title"]
 [ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
@@ -56,6 +57,8 @@ theme_override_colors/font_color = Color(0.502, 0.2235, 0.1333, 1)
 text = "솔브릿지"
 horizontal_alignment = 1
 vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
 
 [node name="Stopped" type="Control" parent="."]
 visible = false

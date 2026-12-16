@@ -52,8 +52,8 @@ func _print() -> void:
     _note = reels[book.sheet]
     plate = load(_note.picture).instantiate()
     $Screen.add_child(plate)
-    $Location.text = _note.place
-    $Question.text = _note.question
+    $Location.write(_note.place)
+    $Question.write(_note.question)
     _dial.modulate.a = 1.0
     _refresh(Result.FOUND if book.found else Result.MOVED)
     _pipe.play_sample("spool")
@@ -197,7 +197,7 @@ func _refresh(event: int) -> void:
         if _twist: _twist.kill()
         _twist = create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
         _twist.tween_property(_dial.get_node("Bezel"),"rotation",.0,flip).from(-.37 if book.side else .37)
-    _dial.get_node("Sense").text = sense
+    _dial.get_node("Sense").write(sense)
     for i in Model.COUNT:
         var slot := $Console/Slots.get_child(i) as ColorRect
         slot.color = Color("9bfde1") if i<book.sheet or (i==book.sheet and book.found) else (
@@ -229,9 +229,9 @@ func _refresh(event: int) -> void:
     var centered: bool = book.found or event == Result.TRY_AGAIN or book.hint > 0
     _meter.visible = not centered
     _type.visible = not centered
-    _type.text = _note.names[book.point]
+    _type.write(_note.names[book.point])
     var place: Control = $Console/Long if centered else $Console/Short
     _read.size = place.size
     _read.position = place.position
     _read.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if centered else HORIZONTAL_ALIGNMENT_LEFT
-    _read.text = message
+    _read.write(message)

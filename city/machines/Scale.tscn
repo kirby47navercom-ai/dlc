@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://interface/language/inscription.gd" id="inscription"]
 [ext_resource type="Script" path="res://city/machines/select_plates.gd" id="plates"]
 [ext_resource type="Theme" path="res://interface/lettering.tres" id="theme"]
 [ext_resource type="Texture2D" path="res://art/mechanisms/balance.webp" id="scale"]
@@ -214,6 +215,8 @@ text = "4 kg"
 horizontal_alignment = 1
 vertical_alignment = 1
 theme_override_fonts/font = ExtResource("number")
+clip_text = true
+script = ExtResource("inscription")
 
 [node name="Loop1" type="Panel" parent="."]
 offset_left = 686
@@ -243,6 +246,8 @@ text = "8 kg"
 horizontal_alignment = 1
 vertical_alignment = 1
 theme_override_fonts/font = ExtResource("number")
+clip_text = true
+script = ExtResource("inscription")
 
 [node name="Loop2" type="Panel" parent="."]
 offset_left = 865
@@ -272,6 +277,8 @@ text = "12 kg"
 horizontal_alignment = 1
 vertical_alignment = 1
 theme_override_fonts/font = ExtResource("number")
+clip_text = true
+script = ExtResource("inscription")
 
 [node name="Log" type="Label" parent="."]
 offset_left = 392

@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://interface/language/inscription.gd" id="inscription"]
 [ext_resource type="AudioStream" path="res://audio/feedback/fit.wav" id="fitting"]
 [ext_resource type="Script" path="res://interface/keys/line.gd" id="keyline"]
 [ext_resource type="Script" path="res://city/story/cinema.gd" id="cinema"]
@@ -176,6 +177,8 @@ theme_override_font_sizes/font_size = 28
 text = "열감 투시"
 horizontal_alignment = 1
 vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
 
 [node name="Remaining" type="ColorRect" parent="Screen/Duration"]
 offset_left = 41.0
@@ -847,6 +850,8 @@ theme_override_font_sizes/font_size = 29
 text = "붉은 송장"
 horizontal_alignment = 1
 vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
 
 [node name="Slot0" type="Panel" parent="Screen/Ring" ]
 offset_left = 167.0

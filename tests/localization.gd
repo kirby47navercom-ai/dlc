@@ -102,11 +102,20 @@ func _check_all() -> void:
     root.add_child(seal)
     var mark: Label = seal.get_node("Mark")
     var original_size := mark.get_theme_font_size("font_size")
+    var letter := preload("res://case/post/Writ.tscn").instantiate()
+    root.add_child(letter)
+    var recipient: Label = letter.get_node("Addressee")
+    var original_recipient := recipient.get_theme_font_size("font_size")
+    var address_box := recipient.get_rect()
     prefs.change("locale",1,false)
     var mark_width := mark.get_theme_font("font").get_string_size(mark.tr(mark.text),
             HORIZONTAL_ALIGNMENT_LEFT,-1,mark.get_theme_font_size("font_size")).x
     expect(mark.tr(mark.text) == "CENSORED" and mark_width <= mark.size.x - 8.0 and
             mark.position.x >= 78 and mark.get_rect().end.x <= 324,"Stamp clears both stars")
+    var recipient_width := recipient.get_theme_font("font").get_string_size(recipient.tr(recipient.text),
+            HORIZONTAL_ALIGNMENT_LEFT,-1,recipient.get_theme_font_size("font_size")).x
+    expect(recipient.get_rect() == address_box and recipient_width <= 387 and
+            recipient.position.x + recipient_width < 511, "Address clears the diamonds on the envelope")
     _catalogs()
     _marked()
     prefs.language.trace = true
@@ -130,6 +139,9 @@ func _check_all() -> void:
     expect(label.text==original and tr(source)==source,"Back to the Korean page")
     expect(mark.tr(mark.text) == "검 열" and mark.get_theme_font_size("font_size") == original_size,
             "Korean stamp returns to its authored size")
+    expect(recipient.get_theme_font_size("font_size") == original_recipient and
+            recipient.get_rect() == address_box, "Korean letter restores its original typesetting")
+    letter.free()
     seal.free()
     prefs.rebind(KEY_A,KEY_D)
     expect("D/A" in label.text and not label.can_auto_translate(),"Swapped controls only applied once")

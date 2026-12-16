@@ -350,14 +350,16 @@ func _invest(feedback := "", just_bought := false) -> void:
     _tabs[TUNING_TAB].get_node("Count").text = "%d / %d" % [stages,capacity]
     $Desk/Progress.text = "명성   %d" % _state.fame if tuning else "복원   %d / %d" % [done, _state.upgrades.size()]
     Typeset.line($Desk/Progress)
+    var bonus: String
     if tuning:
-        $Desk/Invest/Synergy.text = "추가 튜닝 45단계   ·   복원 33개와 별개로 성장한다."
+        bonus = "추가 튜닝 45단계   ·   복원 33개와 별개로 성장한다."
     else:
         var code := str(_tabs[_branch].name)
         var threshold: int = _state.SYNERGY[code]
         var have: int = _state.count_branch(code)
         var progress := "적용 중" if have >= threshold else "%d / %d" % [have, threshold]
-        $Desk/Invest/Synergy.text = "%s 시너지   %s     ·     %s" % [_tabs[_branch].get_node("Branch").text, progress, _state.synergy_text(code)]
+        bonus = "%s 시너지   %s     ·     %s" % [_tabs[_branch].get_node("Branch").text, progress, _state.synergy_text(code)]
+    $Desk/Invest/Synergy.text = Paragraph.balance($Desk/Invest/Synergy,bonus,0,true)
     var entries := _groups[_branch]
     for i in _rows.size():
         var line: Button = _rows[i]
@@ -427,7 +429,7 @@ func _invest(feedback := "", just_bought := false) -> void:
     _choice.get_node("Cost").text = cost
     Typeset.line(_choice.get_node("Cost"))
     var effect: Label = _choice.get_node("Effect")
-    effect.text = Paragraph.balance(effect,choice.effect)
+    var description: String = choice.effect
     var need := "" if choice.need.is_empty() or owned or not reason.is_empty() else "선행 복원    " + str(_titles.get(choice.need, choice.need))
     var action := "복원하기"
     if tuning:
@@ -440,7 +442,7 @@ func _invest(feedback := "", just_bought := false) -> void:
             var radius: int = CATALOG.sweep_radius[tier - 1]
             var reach := "반경 %.1fm" % (radius / CATALOG.METRE) if radius > 0 else ("현재 구역" if radius == 0 else "방문한 모든 구역")
             var yield_amount: Vector2i = _state.sweep_yield(tier)
-            _choice.get_node("Effect").text = "%d단   %s   ·   %.1f초 · %dm 이동\n잔류 파편 회수   우표 +%d장   XP +%d\n%.1f초 안에 E   보상 두 배 · 연계 +%d초" % [
+            description = "%d단   %s   ·   %.1f초 · %dm 이동\n잔류 파편 회수   우표 +%d장   XP +%d\n%.1f초 안에 E   보상 두 배 · 연계 +%d초" % [
                     tier, reach, _state.sweep_time(tier), _state.sweep_distance() / CATALOG.METRE,
                     yield_amount.x, yield_amount.y, _state.catch_seconds(), CATALOG.chain_extension]
             if stage > 0:
@@ -456,7 +458,8 @@ func _invest(feedback := "", just_bought := false) -> void:
             need = "선행    거리의 몸짓과 탐정·부엉이 원화"
         if _state.prior_film and not owned:
             need = "원화 보존  ·  추가 기능만 복원한다."
-    _choice.get_node("Need").text = need
+    effect.text = Paragraph.balance(effect,description,0,true)
+    _choice.get_node("Need").write(need)
     _choice.get_node("Status").text = feedback if not feedback.is_empty() else reason
     _choice.get_node("Restore").disabled = owned or not reason.is_empty()
     _handle.modulate = Color("c5ad95") if _choice.get_node("Restore").disabled else Color.WHITE
@@ -549,9 +552,9 @@ func _reset_world(rewind := true) -> void:
 func _show_world(title: String, feedback: String) -> void:
     # 연속 튜닝 시 새 입력을 받되 손잡이를 첫 칸으로 순간이동시키지 않는다.
     _reset_world(false)
-    $Banner/Patch.text = ("튜닝 완료    " if _branch == TUNING_TAB else "복원 완료    ") + title
+    $Banner/Patch.write(("튜닝 완료    " if _branch == TUNING_TAB else "복원 완료    ") + title)
     if _branch == FILM_TAB:
-        $Banner/Patch.text = _state.entry(_pending).response
+        $Banner/Patch.write(_state.entry(_pending).response)
     # 결제는 이미 저장됐다. 손잡이가 멎은 뒤에만 현장과 인쇄 효과를 보인다.
     $Banner.modulate.a = 0.0
     _world = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)

@@ -217,8 +217,8 @@ func look(which:int) -> void:
     _motion.tween_property(paper,"scale",Vector2.ONE,unfold)
     _motion.tween_property(paper,"position",_open_point,unfold)
     _motion.tween_property(paper,"modulate:a",1.0,unfold)
-    paper.get_node("Title/Heading").text=text.title
-    paper.get_node("Title/Path").text=Logbook.CHANNELS[text.senses[which]]+"    ·    "+text.markings[which]
+    paper.get_node("Title/Heading").write(text.title)
+    paper.get_node("Title/Path").write(Logbook.CHANNELS[text.senses[which]]+"    ·    "+text.markings[which])
     var move_names:=[["시각","박자"],["좌우","좌우"],["천 선택","좌우"],["기울이기","필름 밀기"],["기록 고르기","서명 고르기"]]
     keys.get_node("X").caption=move_names[index][side]
     keys.get_node("Y").visible=index in [1,2,3] or index==4 and side==0
@@ -237,7 +237,7 @@ func _refresh() -> void:
     if model.won:note=text.recalls[side]
     panel.get_node("Hint").text=note
     panel.get_node("Hint").add_theme_color_override("font_color",Color("912e17") if not model.warning.is_empty() else Color("163741"))
-    panel.get_node("Path").text=Logbook.CHANNELS[text.senses[side]]+"    ·    "+text.markings[side]
+    panel.get_node("Path").write(Logbook.CHANNELS[text.senses[side]]+"    ·    "+text.markings[side])
     panel.get_node("Measure").text=model.clue() if not model.won else text.benefits[side]+" 복원"
     paper.get_node("Actions").visible=not model.won
     keys.get_node("Pin").caption=model.action()

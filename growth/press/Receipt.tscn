@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://interface/language/inscription.gd" id="inscription"]
 [ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
 [ext_resource type="Font" path="res://interface/press/title.tres" id="title"]
 [ext_resource type="Font" path="res://interface/press/memo.tres" id="memo"]
@@ -57,6 +58,8 @@ theme_override_font_sizes/font_size = 28
 text = "유리 도장함   /   특급 배달"
 horizontal_alignment = 0
 vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
 
 [node name="Time" type="Label" parent="."]
 offset_left = 517

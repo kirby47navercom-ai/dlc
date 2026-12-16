@@ -523,7 +523,9 @@ func duration(action: String, left: float, total: float, rewind := false, stoppe
         $Screen/Duration/Scrub/Commands/Pause.caption = "재생" if stopped else "멈추기"
         scrub.offset_left = -390 if stopped else -190
     if dial.visible:
-        $Screen/Duration/Time.text = "%s   %.1f초" % [action, left]
+        var remaining := "%s   %.1f초" % [action, left]
+        if $Screen/Duration/Time.text != remaining:
+            $Screen/Duration/Time.write(remaining)
         $Screen/Duration/Remaining.size.x = 168 * clampf(left / total, 0, 1)
 
 
@@ -687,7 +689,7 @@ func select(index: int, text: String, anchor: Vector2) -> void:
     ring.show()
     ring.position.x = clampf(anchor.x - 220, 98, 1060)
     ring.position.y = clampf(anchor.y - 676, 57, 304)
-    ring.get_node("Name").text = text
+    ring.get_node("Name").write(text)
     if index == _choice:
         return
     if _pick:

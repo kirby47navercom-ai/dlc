@@ -486,7 +486,7 @@ func _redraw(tween: bool) -> void:
                 $Console/Scale/Balance.progress=[.04,.18,.47][_cursor]
             for i in 3:
                 var weight: Panel = _weights[i]
-                weight.get_node("Mass").text = _row.options[i]
+                weight.get_node("Mass").write(_row.options[i])
                 var lift := 7.0 if i == _cursor else 0.0
                 weight.position.y = _weight_y[i] - lift
                 _loops[i].position.y = _loop_y[i] - lift
@@ -500,8 +500,8 @@ func _redraw(tween: bool) -> void:
             var index := int(_device.right(1))
             var source: String = false_words[index]
             $Console/Press/Sheet/Facsimile.text = ["[             ]  사고사", "배달부  [             ]", "배달부 생존,  [             ]"][index]
-            $Console/Press/Chute/Wrong.text = source
-            $Console/Press/Selected/Value.text = _row.options[_cursor]
+            $Console/Press/Chute/Wrong.write(source)
+            $Console/Press/Selected/Value.write(_row.options[_cursor])
             $Console/Press/Selected.modulate = Color.WHITE
             $Console/Press/Selected.position.y = _press_rest
             if tween:

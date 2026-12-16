@@ -1601,9 +1601,9 @@ vertical_alignment = 1
 
 
 [node name="Found1" type="Control" parent="Notes/Record"]
-offset_left = 209.0
+offset_left = 235.0
 offset_top = 553.0
-offset_right = 422.0
+offset_right = 448.0
 offset_bottom = 597.0
 mouse_filter = 2
 
@@ -1665,9 +1665,9 @@ vertical_alignment = 1
 
 
 [node name="Found3" type="Control" parent="Notes/Record"]
-offset_left = 209.0
+offset_left = 235.0
 offset_top = 603.0
-offset_right = 422.0
+offset_right = 448.0
 offset_bottom = 647.0
 mouse_filter = 2
 

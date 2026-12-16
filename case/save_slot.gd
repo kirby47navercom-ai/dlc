@@ -1,6 +1,7 @@
 extends RefCounted
 ## Only the primary and .bak are committed. A leftover .tmp is never a checkpoint.
 const VERSION := 2
+const JOURNAL_FORMAT := "dlc.journal"
 enum Status { EMPTY, READY, BACKUP, DAMAGED, BLOCKED }
 const SUFFIXES := [".tmp", ".bak.tmp", ".bak", ""]
 
@@ -30,11 +31,11 @@ static func clear(path: String, include_city := false) -> bool:
 # generations so even a newer backup is protected from explicit replacement.
 static func inspect(path: String, decode: Callable) -> Dictionary:
     var reader := new()
-    var primary := reader._read(path, decode, true)
-    var backup := reader._read(path + ".bak", decode, true)
+    var primary := reader._read(path, decode)
+    var backup := reader._read(path + ".bak", decode)
     var present := FileAccess.file_exists(path) or FileAccess.file_exists(path + ".bak")
     var result := {"status":Status.DAMAGED if present else Status.EMPTY, "state":{}, "time":0}
-    if reader.save_blocked or DirAccess.dir_exists_absolute(path) or DirAccess.dir_exists_absolute(path + ".bak"):
+    if reader.save_blocked:
         result.status = Status.BLOCKED
     elif not primary.is_empty():
         result.status = Status.READY
@@ -52,12 +53,15 @@ func restore(path: String, decode: Callable) -> Dictionary:
     save_blocked = false
     invalid_path = ""
     var primary := _read(path, decode)
-    if not primary.is_empty():
-        return primary.state
+    var backup := _read(path + ".bak", decode)
     if save_blocked:
         return {}
-    var backup := _read(path + ".bak", decode)
+    if not primary.is_empty():
+        return primary.state
+    if not _archive_invalid(path):
+        return {}
     if backup.is_empty():
+        _archive_invalid(path + ".bak")
         return {}
     # Leave the good backup intact even if restoring the primary fails.
     restored_from_backup = true
@@ -66,15 +70,20 @@ func restore(path: String, decode: Callable) -> Dictionary:
 
 
 func save(path: String, data: Dictionary, decode: Callable) -> bool:
-    if save_blocked or decode.call(data).is_empty():
+    if decode.call(data).is_empty():
         return false
-    var bytes := JSON.stringify(data, "", true, true).to_utf8_buffer()
+    # Retry transient I/O errors, but never move either generation until both
+    # have been checked for a newer format, an unreadable file or a directory.
+    save_blocked = false
     var previous := _read(path, decode)
-    if save_blocked:
-        return false
     var backup := _read(path + ".bak", decode)
     if save_blocked:
         return false
+    if previous.is_empty() and not _archive_invalid(path):
+        return false
+    if backup.is_empty() and not _archive_invalid(path + ".bak"):
+        return false
+    var bytes := JSON.stringify(data, "", true, true).to_utf8_buffer()
     if previous.is_empty():
         return _replace(path, bytes)
     if previous.bytes == bytes:
@@ -91,7 +100,23 @@ func save(path: String, data: Dictionary, decode: Callable) -> bool:
     return _commit(path)
 
 
-func _read(path: String, decode: Callable, preview := false) -> Dictionary:
+static func _newer(data: Dictionary) -> bool:
+    var version = data.get("version")
+    if typeof(version) in [TYPE_FLOAT, TYPE_INT] and version > VERSION:
+        return true
+    if data.get("format") == JOURNAL_FORMAT:
+        for key in ["first", "city"]:
+            if data.get(key) is Dictionary:
+                version = data[key].get("version")
+                if typeof(version) in [TYPE_FLOAT, TYPE_INT] and version > VERSION:
+                    return true
+    return false
+
+
+func _read(path: String, decode: Callable) -> Dictionary:
+    if DirAccess.dir_exists_absolute(path):
+        save_blocked = true
+        return {}
     if not FileAccess.file_exists(path):
         return {}
     var file := FileAccess.open(path, FileAccess.READ)
@@ -106,22 +131,25 @@ func _read(path: String, decode: Callable, preview := false) -> Dictionary:
         return {}
     var json := JSON.new()
     if json.parse(bytes.get_string_from_utf8()) == OK and json.data is Dictionary:
-        var version = json.data.get("version")
-        if typeof(version) in [TYPE_FLOAT, TYPE_INT] and version > VERSION:
+        if _newer(json.data):
             # A newer release owns this file. Refuse to start writing over it.
             save_blocked = true
             return {}
         var state: Dictionary = decode.call(json.data)
         if not state.is_empty():
             return {"bytes":bytes, "state":state}
-    if preview:
-        return {}
+    return {}
+
+
+func _archive_invalid(path: String) -> bool:
+    if not FileAccess.file_exists(path):
+        return true
     var archive := path + ".invalid-%d-%d" % [int(Time.get_unix_time_from_system()), Time.get_ticks_usec()]
     if FileAccess.file_exists(archive) or DirAccess.rename_absolute(path, archive) != OK:
         save_blocked = true
     elif invalid_path.is_empty():
         invalid_path = archive
-    return {}
+    return not save_blocked
 
 
 static func _stage(path: String, bytes: PackedByteArray) -> bool:

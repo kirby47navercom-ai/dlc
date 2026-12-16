@@ -571,6 +571,8 @@ func restore(data: Variant) -> bool:
             return false
         if not area.get("away") is bool or not _integer(area.get("gold")) or area.gold > 15:
             return false
+        if not area.get("reserve", false) is bool:
+            return false
     for key in data.runs:
         var value = data.runs[key]
         match key:
@@ -644,7 +646,7 @@ func restore(data: Variant) -> bool:
     archive = data.archive.duplicate(true)
     settings = data.settings.duplicate(true)
     settings.pixel = int(settings.pixel)
-    tuning_levels.clear()
+    tuning_levels = {}
     for id in data.tuning:
         tuning_levels[id] = int(data.tuning[id])
     for item in tuning:

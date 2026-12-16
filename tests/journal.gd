@@ -28,6 +28,8 @@ func _initialize() -> void:
         return
     _legacy_pair()
     _replace()
+    _gate_retry()
+    _protected_pair()
     _damage()
     for name in DirAccess.get_files_at(folder):
         check(DirAccess.remove_absolute(folder.path_join(name)) == OK, "remove " + name)
@@ -55,7 +57,13 @@ func _legacy_pair() -> void:
     city.journal = journal
     check(city.restore() and city.has("0:delivery") and not city.mark("0:delivery"), "one award")
     journal.seconds = 83.75
-    check(city.mark("1:a") and city.save_game() and journal.store(1), "save upgraded district")
+    check(city.mark("1:a") and not journal.current.city.flags.has("1:a"), "resumed flags are independent")
+    var temp := journal.path(0) + ".tmp"
+    check(DirAccess.make_dir_absolute(temp) == OK, "block resumed autosave")
+    check(not city.save_game() and journal.store(1) and not journal.inspect(1).state.city.flags.has("1:a"),
+            "failed first save after loading cannot leak new flags to a manual copy")
+    check(DirAccess.remove_absolute(temp) == OK, "allow resumed autosave")
+    check(city.save_game() and journal.store(1), "save upgraded district")
     check(city.mark("1:b") and not journal.current.city.flags.has("1:b"), "checkpoint is immutable")
     check(city.save_game() and journal.store(2), "independent second record")
     check(journal.summary(journal.inspect(2)).seconds == 83, "elapsed time")
@@ -81,6 +89,49 @@ func _replace() -> void:
     check(journal.store(2) and journal.erase(2) and journal.inspect(2).status == Status.EMPTY, "erase both generations")
     check(journal.store(5) and journal.store(6), "all manual positions")
     book.free()
+
+
+func _gate_retry() -> void:
+    var old := journal.current.duplicate(true)
+    var solved: Dictionary = journal.inspect(1).state.first
+    var town: Dictionary = journal.inspect(1).state.city
+    var temp := journal.path(0) + ".tmp"
+    check(DirAccess.make_dir_absolute(temp) == OK, "deny gate autosave")
+    check(not journal.checkpoint(solved, false) and journal.current == old, "failed gate stays uncommitted")
+    var x := float(solved.x)
+    solved.x = 501
+    check(not journal.checkpoint(town, true) and journal.current == old, "failed town retry stays uncommitted")
+    check(DirAccess.remove_absolute(temp) == OK, "allow town save")
+    check(journal.checkpoint(town, true) and journal.resume(0) and journal.current.first.x == x
+            and journal.current.city == town, "next town save recovers the whole solved case")
+    check(journal.resume(4), "return to incomplete case")
+    check(DirAccess.make_dir_absolute(temp) == OK, "deny second gate autosave")
+    check(not journal.checkpoint(solved, false), "second failed gate")
+    check(DirAccess.remove_absolute(temp) == OK, "allow another slot")
+    check(journal.resume(4) and not journal.checkpoint(town, true) and journal.current.city.is_empty(),
+            "a different session never picks up a pending gate")
+
+
+func _protected_pair() -> void:
+    var path := journal.path(2)
+    var backup := path + ".bak"
+    check(DirAccess.make_dir_absolute(backup) == OK, "obstruct backup path")
+    check(journal.inspect(2).status == Status.BLOCKED and not journal.store(2)
+            and not FileAccess.file_exists(path), "no orphaned primary behind a blocked backup")
+    check(DirAccess.remove_absolute(backup) == OK, "release backup path")
+    # Each half of a journal carries its own format revision.
+    for part in ["first", "city"]:
+        var newer: Dictionary = journal.inspect(1).state
+        newer[part].version = Slot.VERSION + 1
+        var payload := JSON.stringify(newer)
+        put(path, "{")
+        put(backup, payload)
+        check(journal.inspect(2).status == Status.BLOCKED and not journal.store(2)
+                and not journal.erase(2) and not journal.resume(2), "future " + part)
+        check(FileAccess.get_file_as_string(path) == "{" and FileAccess.get_file_as_string(backup) == payload,
+                "both generations retained for " + part)
+    put(backup, JSON.stringify(journal.current))
+    check(journal.store(2) and journal.inspect(2).status == Status.READY, "retry a previously blocked slot")
 
 
 func _damage() -> void:

@@ -10,13 +10,14 @@ const Slot := preload("res://case/save_slot.gd")
 const Status := Slot.Status
 const AUTO := 0
 const COUNT := 6
-const FORMAT := "dlc.journal"
+const FORMAT := Slot.JOURNAL_FORMAT
 const LEGACY := "postal_case_01.json"
 
 var folder: String
 var current: Dictionary = {}
 var seconds := 0.0
 var recovered := false
+var _pending_first: Dictionary = {}
 
 
 func _init(directory := "user://") -> void:
@@ -140,6 +141,7 @@ func _activate(data: Dictionary, write: bool, repair: bool) -> bool:
     if write and (inspect(AUTO).status == Status.BLOCKED or not _write(AUTO, data)):
         return false
     current = data
+    _pending_first = {}
     seconds = data.seconds
     recovered = repair
     return true
@@ -149,12 +151,19 @@ func checkpoint(part: Dictionary, town: bool) -> bool:
     if current.is_empty():
         return false
     var first: Dictionary = current.first if town else part
+    if town and not _pending_first.is_empty():
+        first = _pending_first
     var data := _make(first, part if town else {}, int(seconds), int(Time.get_unix_time_from_system()))
     if not _write(AUTO, data):
+        # The gate can open while storage is unavailable. The first scene is
+        # then discarded, and a city checkpoint requires its solved snapshot.
+        if not town and part.get("stage") == Book.Stage.SOLVED and not _decode(data).is_empty():
+            _pending_first = part.duplicate(true)
         failed.emit()
         return false
     # snapshot() includes live dictionaries. Keep the last commit independent of play.
     current = data.duplicate(true)
+    _pending_first = {}
     saved.emit()
     return true
 

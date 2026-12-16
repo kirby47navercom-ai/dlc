@@ -135,7 +135,8 @@ func restore() -> bool:
         flags = {}
         return false
     growth = state.growth
-    flags = state.flags
+    # A resumed journal still owns this dictionary until the next successful save.
+    flags = state.flags.duplicate()
     level = state.level
     zone = state.zone
     return true

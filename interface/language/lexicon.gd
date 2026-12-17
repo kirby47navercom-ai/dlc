@@ -16,7 +16,7 @@ var _memo := {}
 var _numbers := RegEx.create_from_string(r"%%|%(?:[0-9]+|\.[0-9]+)?[dfs]")
 var _korean := RegEx.create_from_string("[가-힣ㄱ-ㅎㅏ-ㅣ]")
 var _spaces := RegEx.create_from_string("[ \t\r\n]+")
-var _single := RegEx.create_from_string(r"(?i)\b1(\s+(?:(?:more|extra)\s+)?(?:stamp|rift|case|frame|point|slot|clue))s\b")
+var _single := RegEx.create_from_string(r"(?i)(?<![\w.])1(\s+(?:(?:more|extra)\s+)?(?:stamp|rift|case|frame|point|slot|clue|mistake|time|feature|beat|step|unit))s\b")
 var _opening := RegEx.create_from_string(r"^(?:›|●|·|[A-Z](?: ?/ ?[A-Z])?|Shift|Space|Enter|Esc|Tab|F[12]) +")
 var _markup := RegEx.create_from_string(r"\[/?(?:color(?:=#[0-9a-fA-F]+)?|b|u)\]")
 var _bold := RegEx.create_from_string(r"\[color=#[0-9a-fA-F]+\]\[b\]([^\[]+)\[/b\]\[/color\]")
@@ -189,7 +189,7 @@ func _commands(source: String, copy: String) -> String:
         var before := copy.left(hit.get_start())
         var after := copy.substr(hit.get_end())
         if label not in source or after.begins_with("등급") or before.ends_with("등급 ") \
-                or before.ends_with("배달 ") or after.begins_with("-rank") or before.ends_with("Rank ") \
+                or before.ends_with("배달 ") or after.left(5).to_lower() == "-rank" or before.ends_with("Rank ") \
                 or before.ends_with("Delivery "):
             continue
         var code := KEY_ESCAPE if label == "Esc" else OS.find_keycode_from_string(label)

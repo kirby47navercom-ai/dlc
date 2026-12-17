@@ -12,6 +12,7 @@ Godot 4.7.2와 해당 버전의 Windows 내보내기 템플릿, PowerShell 7.2 �
 ```
 
 - [전체 검사](../tests/full_check.ps1)는 [검사 목록](../tests/checks.psd1)의 진행·저장·표현 테스트, 동작 속도별 재검사와 GL 렌더링을 수행한다. [프로젝트 검수 절차](../AGENTS.md)의 대화 설정은 원래 작업 환경에만 있다. 대사 검수에 실패하면 전체 검사는 미완료로 표시된다.
+- 영어 대사 검수는 `./tests/review_dialogue.ps1 -Godot godot -English`로 따로 실행한다. 같은 Antigravity 대화에 장면별 원문과 번역을 함께 보내므로 전체 검사와 순서대로 실행한다. [영어 감수 기준](../tests/dialogue_review_en.txt)에 따라 제안을 검토하고, 증언과 반박·시간·장소가 일치하는지 확인한다. 적용 후에는 [실제 글꼴 배치](../tests/reading.gd), [오답 안내와 강조 표시](../tests/localization.gd), [제보 18건](../growth/challenges/test_challenges.gd)과 [영어 완주](../tests/english_campaign.gd)를 확인한다.
 - 두 검사에서 [화면 검사 순서](../tests/render_pass.ps1)를 공유한다. 검사용 창이 바뀌면 누르고 있던 방향키가 풀릴 수 있어 실제 렌더링과 배포본 첫 실행은 차례로 진행한다. 창을 쓰지 않는 검사는 독립적으로 실행한다. 렌더링 창은 같은 세션의 보이지 않는 데스크톱 `dlc_checks`에 열린다. GPU로 그리지만 사용자 화면에 나타나거나 포커스와 입력을 가져가지 않고, 소리는 `Dummy` 드라이버로 끈다.
 - [Windows 빌드](../tests/windows_release.ps1)는 임시 폴더에 내보낸 뒤 원본 프로젝트 밖에서 실행 파일에 포함된 자료로 같은 기본 테스트와 GL 검사를 돌린다. 테스트용 사용자 프로필을 따로 쓴다. 마지막에는 실행 파일 자체를 연다. 시작한 프로세스의 `dlc` 창에만 닫기 요청을 보내고 종료 로그를 확인한다.
 - [시작과 취소](../tests/title_boot.gd), [창 크기와 전체 화면](../tests/front_display.gd), [메뉴 입력](../tests/front_end.gd), [저장 실패와 재시도](../tests/menu_recovery.gd), [메뉴에서 시작하는 완주](../tests/front_campaign.gd)를 확인한다. `front_*.png`에서 새 게임과 이어하기, 조작 안내, 설정, 저장, 확인창과 일시정지를 비교한다.

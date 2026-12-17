@@ -5,6 +5,8 @@ const Preferences := preload("res://interface/front/preferences.gd")
 const Paragraph := preload("res://interface/press/paragraph.gd")
 const Bindings := preload("res://interface/keys/bindings.gd")
 const Survey := preload("res://reconstruction/survey/survey.gd")
+const Kit := preload("res://reconstruction/devices/kit.gd")
+const Actions := preload("res://tests/reconstruction_inputs.gd")
 const FontBody := preload("res://interface/press/body.tres")
 const WITNESSES := ["Post.talk.0","Station.talk.2","Foundry.talk.0","Greenhouse.talk.2",
         "Press.talk.2","Canal.talk.2","Tower.talk.2"]
@@ -95,6 +97,16 @@ func _field_prompts() -> void:
     ]
     for direction in ["왼쪽","오른쪽","왼쪽 위","오른쪽 위"]:
         instructions.append("유리 도장함   14.9초     /     %s  7 m     /     S등급  18초" % direction)
+    for medium in ["도트","선화"]:
+        var result := tr("T   %s로 바꿔 다음 발판을 연다." % medium)
+        expect(result.begins_with("T ") and tr(medium) in result and not hangul.search(result),
+                "Rooftop guide " + result)
+    var story := preload("res://city/story/Story.tscn").instantiate()
+    for episode in story.get_children():
+        var place := tr("%s의 증언" % episode.speaker)
+        expect(place == tr(episode.speaker) + "'s Testimony" and not hangul.search(place),
+                "Location for an unasked witness " + place)
+    story.free()
     var digits := RegEx.create_from_string("[0-9]+")
     var number := func(m: RegExMatch): return m.get_string()
     for source: String in instructions:
@@ -102,6 +114,35 @@ func _field_prompts() -> void:
         expect(not hangul.search(copy) and not copy.is_empty(), "Field notice " + source)
         expect(digits.search_all(copy).map(number) == digits.search_all(source).map(number),
                 "Notice retained quantities " + source)
+
+
+func _wrong_turns() -> void:
+    # A perfect playthrough never asks the instruments how a wrong answer
+    # failed. Submit each intermediate state on a copy, including late steps.
+    var seen := {}
+    for district in 9:
+        for section in 3:
+            var instrument = Kit.instrument(district,section)
+            for input in Actions.route(district,section):
+                var attempt = Kit.instrument(district,section,instrument.snapshot())
+                attempt.input(KEY_E)
+                var reason: String = attempt.indication()
+                if reason and not seen.has(reason):
+                    var localized := tr(reason)
+                    expect(not hangul.search(localized) and not localized.is_empty(),
+                            "Device feedback " + reason)
+                    seen[reason] = true
+                instrument.input(input)
+    for source in ["하역장","중앙역","주조소","온실"]:
+        var plate := tr("%s 기록의 절단면이 열두 시에서 벗어났다. 이 판부터 안쪽으로 맞춘다." % source)
+        expect(tr(source) in plate and not hangul.search(plate), "Named plate " + plate)
+    for count in [0,1,2,11,21]:
+        var beat := tr("%d박 전" % count)
+        expect(beat == str(count) + (" beat ago" if count == 1 else " beats ago"), "Beat count " + beat)
+        var slide := tr("사본을 왼쪽 방향으로 %d칸 민다." % count)
+        expect(slide.ends_with(str(count) + (" slot." if count == 1 else " slots.")), "Move count " + slide)
+        var turns := tr("사본의 접힌 귀가 오른쪽 위로 가도록 %d번 돌린다." % count)
+        expect(str(count) + (" time " if count == 1 else " times ") in turns, "Rotation count " + turns)
 
 
 func _witness_cards() -> void:
@@ -194,6 +235,7 @@ func _check_all() -> void:
     _marked()
     _save_cards()
     _field_prompts()
+    _wrong_turns()
     _witness_cards()
     prefs.language.trace = true
     expect(label.text.replace("\n"," ")==tr(source),"Open page reflowed")
@@ -210,6 +252,9 @@ func _check_all() -> void:
     prefs.keycaps_changed.emit()
     expect(" X" in tr(source) and " X" in label.text,"Controller inspect key")
     expect(tr("배달 S")=="Delivery S" and tr("배달 A")=="Delivery A","Delivery grades")
+    var delivery := tr("유리 도장함   14.9초     /     왼쪽 위  7 m     /     S등급  18초")
+    expect("S-Rank" in delivery and "↓" not in delivery, "Grade is not a controller direction " + delivery)
+    expect(tr("T   선화로 바꿔 다음 발판을 연다.").begins_with("RT "), "Controller ledge prompt")
     Bindings.using_pad = false
     prefs.reset_keys()
     prefs.change("locale",0,false)

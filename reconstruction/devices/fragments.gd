@@ -70,7 +70,7 @@ func verify() -> bool:
             var head:int=values[i]
             var tail:int=head+values[2]+1
             if tail>16 or row[head]!=0 or (head and row[head-1]==0):
-                return reject(NAMES[i]+"에서 소리와 바닥 잡음이 처음 동시에 끊긴 눈금에 시작을 맞춘다.")
+                return reject("%s에서 소리와 바닥 잡음이 처음 동시에 끊긴 눈금에 시작을 맞춘다." % NAMES[i])
             if row.slice(head,tail).count(0)!=tail-head or tail<16 and row[tail]==0:
                 return reject("잡음이 돌아오는 곳 바로 앞까지 공통 길이를 잰다.")
         return true
@@ -81,5 +81,5 @@ func verify() -> bool:
     sound="phase"
     for i in 4:
         if values[i]!=0:
-            return reject(NAMES[i]+" 기록의 절단면이 열두 시에서 벗어났다. 이 판부터 안쪽으로 맞춘다.")
+            return reject("%s 기록의 절단면이 열두 시에서 벗어났다. 이 판부터 안쪽으로 맞춘다." % NAMES[i])
     return true

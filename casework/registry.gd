@@ -188,7 +188,7 @@ func location(page: Resource) -> String:
         var episode: Node = game.story.get_child(ch)
         var source := _missing_source(page,ch)
         if source=="asked":
-            return episode.speaker+"의 증언"
+            return "%s의 증언" % episode.speaker
         if source in ["a","b"]:
             return episode.clue_names[int(source=="b")]
     return FILES.files[ch].region
@@ -330,7 +330,7 @@ func point_out() -> void:
             _last_point=node
             game.growth._guide_to(node.global_position - Vector2(0,96))
             if node is StaticBody2D and node.get_parent()==game.roofs.get_node("Decks") and not node.available and data.proved("bridge"):
-                game.hud.hint("T   "+("도트" if node.layer==1 else "선화")+"로 바꿔 다음 발판을 연다.",2.2)
+                game.hud.hint("T   %s로 바꿔 다음 발판을 연다." % ("도트" if node.layer==1 else "선화"),2.2)
 
 
 func blocked_device(id: String) -> bool:

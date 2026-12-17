@@ -50,13 +50,19 @@ func _record() -> void:
         if control is Label and control.clip_text:
             _check_print(control)
         var source: String = control.text
-        if not hangul.search(source):
+        # Dialogue is translated before wrapping. It still needs a bounds
+        # check even when the markup passed to RichTextLabel is all English.
+        if not control is RichTextLabel and not hangul.search(source):
             continue
-        var signature := str(control.get_path()) + "\n" + source
+        var signature := str(control.get_path()) + "\n" + source + str(control.size)
         if readings.has(signature):
             continue
         readings[signature] = true
-        var copy := str(control.get_parsed_text()) if control is RichTextLabel else str(control.tr(source))
+        var copy := source
+        if control is RichTextLabel:
+            copy = control.get_parsed_text()
+        elif control.can_auto_translate():
+            copy = control.tr(source)
         if copy.is_empty() or hangul.search(copy):
             printerr("FAIL missing English on ",control.get_path()," ", source, " => ", copy)
             faults += 1

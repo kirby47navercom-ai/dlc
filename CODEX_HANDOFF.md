@@ -163,3 +163,5 @@ godot --headless --fixed-fps 60 --script res://tests/city_revisit.gd
 ## 기획 이어가기
 
 Antigravity CLI에서 동일 대화 하나를 유지한다. 최초 작업 환경에서는 로컬 Git 디렉터리의 `planning/conversation-id.txt`에서 식별자를 읽어 `--conversation`으로 지정한다. 식별자는 공개 저장소에 포함하지 않는다.
+
+영문을 감수할 때는 `./tests/review_dialogue.ps1 -Godot <실행 파일> -English`를 실행한다. [감수 기준](tests/dialogue_review_en.txt)과 함께 실제 대사의 ID, 화자·표정, 한국어 원문과 영어 번역을 장면별로 묶어 보낸다. 원문이 바뀌었거나 영어가 비어 있으면 전송 전에 중단한다. 제안은 로컬에만 보관한다. 물증·수치·거짓 증언과 앞뒤 대화를 대조한 뒤 채택한 번역만 편집한다. 전체 검사의 한국어 감수 절차는 그대로 유지한다.

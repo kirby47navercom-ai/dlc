@@ -177,6 +177,16 @@ func _initialize() -> void:
     if records.is_empty() or actors.get("탐정",0) <= actors.get("부엉이",0):
         _error("Check the detective role")
     if "--json" in OS.get_cmdline_user_args():
+        if "--english" in OS.get_cmdline_user_args():
+            var catalog := preload("res://interface/language/story.tres")
+            for row in records:
+                var pair: PackedStringArray = catalog.lines.get(row.id, PackedStringArray())
+                if pair.size() != 2 or pair[0] != row.line or pair[1].strip_edges().is_empty():
+                    _error("Check English source at " + row.id)
+                    continue
+                row.english = pair[1]
+            if catalog.lines.size() != records.size():
+                _error("English catalogue and playable inventory differ")
         print("DIALOGUE_JSON=",JSON.stringify(records))
         _done()
     else:

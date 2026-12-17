@@ -1,7 +1,7 @@
 #requires -Version 7.2
 # Pull only the playable dialogue. Use the project's existing local conversation.
 [CmdletBinding()]
-param([string]$Godot = "godot")
+param([string]$Godot = "godot", [switch]$English)
 $ErrorActionPreference = 'Stop'
 $project = Split-Path $PSScriptRoot -Parent
 $gitDir = git -C $project rev-parse --absolute-git-dir
@@ -17,10 +17,14 @@ $agy = (Get-Content -LiteralPath $cliPath -Raw -Encoding UTF8).Trim()
 if ($thread -notmatch '^[a-zA-Z0-9_-]{10,128}$' -or !(Test-Path -LiteralPath $agy -PathType Leaf)) {
     throw "기존 대화 식별자와 Antigravity CLI 경로를 확인해야 한다."
 }
-$job = Join-Path $plan ('review-' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff'))
+$prefix = if ($English) { 'review-en-' } else { 'review-' }
+$job = Join-Path $plan ($prefix + (Get-Date -Format 'yyyyMMdd-HHmmss-fff'))
 [System.IO.Directory]::CreateDirectory($job) | Out-Null
-$prompt = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'dialogue_review.txt') -Raw -Encoding utf8
-$inventory = & $Godot --headless --path $project --script res://tests/dialogue_inventory.gd '--' '--json' 2>&1 |
+$rules = if ($English) { 'dialogue_review_en.txt' } else { 'dialogue_review.txt' }
+$prompt = Get-Content -LiteralPath (Join-Path $PSScriptRoot $rules) -Raw -Encoding utf8
+$flags = @('--','--json')
+if ($English) { $flags += '--english' }
+$inventory = & $Godot --headless --path $project --script res://tests/dialogue_inventory.gd @flags 2>&1 |
     ForEach-Object { "$_" }
 if ($LASTEXITCODE -ne 0 -or ($inventory | Select-String '^(SCRIPT )?ERROR:|^WARNING:')) {
     $inventory | Where-Object { $_ -notlike 'DIALOGUE_JSON=*' } | Write-Host
@@ -42,13 +46,36 @@ foreach ($row in $rows) {
         else { 9 }
     $bundles[$group].Add($row)
 }
+if ($English) {
+    # 원문과 번역을 함께 보낼 때 장면의 질문과 대답이 서로 다른 요청으로 갈라지지 않게 한다.
+    $parts = [Collections.Generic.List[object]]::new()
+    foreach ($chapter in $bundles) {
+        $part = [Collections.Generic.List[object]]::new()
+        $scene = ''
+        foreach ($line in $chapter) {
+            $key = $line.id -replace '(\.\d+)+$',''
+            if ($part.Count -ge 65 -and $key -cne $scene) {
+                $parts.Add($part)
+                $part = [Collections.Generic.List[object]]::new()
+            }
+            $part.Add($line)
+            $scene = $key
+        }
+        if ($part.Count) { $parts.Add($part) }
+    }
+    $bundles = $parts
+}
 $total = 0
 $changes = 0
 foreach ($i in 0..($bundles.Count-1)) {
     $part = $bundles[$i]
     if (!$part.Count) { continue }
     $seq = $i + 1
-    $lines = foreach ($line in $part) { '{0} {1}|{2}' -f $line.id,$line.speaker,$line.line }
+    $lines = foreach ($line in $part) {
+        $text = '{0} {1}|{2}' -f $line.id,$line.speaker,$line.line
+        if ($English) { $text += '|' + $line.english }
+        $text
+    }
     $request = $prompt.Trim() + [char]10 + "묶음 ${seq}/$($bundles.Count) ($($part.Count)줄)" + [char]10 + ($lines -join [char]10)
     if ($request.Length -gt 28500) { throw "대사를 장면 단위로 더 나누어야 한다." }
     $source = Join-Path $job "ask-$seq.txt"
@@ -68,7 +95,7 @@ foreach ($i in 0..($bundles.Count-1)) {
     $seen = @{}
     foreach ($edit in $answer.changes) {
         if ($edit.Count -ne 3 -or $edit[0] -cnotin $part.id -or $seen.ContainsKey($edit[0]) -or
-            !$edit[1] -or $edit[1] -match '[\n\r|]') {
+            !$edit[1] -or $edit[1] -match '[\n\r|]' -or ($English -and $edit[1] -match '[가-힣]')) {
             throw "검수 결과에 중복되거나 잘못된 행이 있다. $reply"
         }
         $seen[$edit[0]] = $true

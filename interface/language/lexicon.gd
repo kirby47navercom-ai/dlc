@@ -47,6 +47,17 @@ func configure(english: bool) -> void:
                 _prepare(source,pair[1])
                 if compact != source:
                     _prepare(compact,pair[1])
+    # A notice can attach the separator to either caption. Once split into
+    # pieces the text has no dot. Prefer an explicit standalone caption.
+    for pair: PackedStringArray in UI.lines.values():
+        var text := pair[0]
+        if text.begins_with("·") or text.ends_with("·"):
+            var core := text.trim_prefix("·").trim_suffix("·").strip_edges()
+            if not core.is_empty() and not _words.has(core):
+                var target := pair[1].trim_prefix("·").trim_suffix("·").strip_edges()
+                _words[core] = target
+                if "%" in core:
+                    _prepare(core,target)
     _patterns.sort_custom(func(a: Dictionary,b: Dictionary) -> bool: return a.weight > b.weight)
 
 

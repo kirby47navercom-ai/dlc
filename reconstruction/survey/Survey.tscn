@@ -131,7 +131,7 @@ vertical_alignment = 1
 offset_left = 809
 offset_top = 41
 offset_right = 1550
-offset_bottom = 207
+offset_bottom = 297
 mouse_filter = 2
 theme_override_styles/panel = ExtResource("paper")
 
@@ -152,7 +152,7 @@ vertical_alignment = 1
 offset_left = 29
 offset_top = 47
 offset_right = 711
-offset_bottom = 109
+offset_bottom = 115
 mouse_filter = 2
 theme_override_fonts/normal_font = ExtResource("body")
 theme_override_font_sizes/normal_font_size = 22
@@ -165,9 +165,9 @@ text = "서지 않았어요."
 
 [node name="Evidence" type="Label" parent="Pane/Words"]
 offset_left = 29
-offset_top = 96
+offset_top = 117
 offset_right = 714
-offset_bottom = 155
+offset_bottom = 181
 mouse_filter = 2
 theme_override_fonts/font = ExtResource("body")
 theme_override_font_sizes/font_size = 20
@@ -179,9 +179,9 @@ autowrap_mode = 3
 
 [node name="Original" type="Label" parent="Pane/Words"]
 offset_left = 29
-offset_top = 157
+offset_top = 183
 offset_right = 711
-offset_bottom = 221
+offset_bottom = 247
 theme_override_fonts/font = ExtResource("body")
 theme_override_colors/font_color = Color(0.46,0.19,0.06,1)
 theme_override_font_sizes/font_size = 20

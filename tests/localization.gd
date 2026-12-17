@@ -83,6 +83,59 @@ func _marked() -> void:
     body.free()
 
 
+func _field_prompts() -> void:
+    var instructions := [
+        "단서 가방 미복원    ·    " + Lexicon.STORY.lines["First.hints.4"][0],
+        "단서 가방 미복원    ·    D   검수 작업대    ·    다음 조사에 필요한 기능   기본 기동 복원",
+        "구역 전역   ·   부엉이 급송    우표 +2     XP +18",
+        "중앙역   ·   부엉이 급송    우표 +1     XP +18",
+        "피격과 추락 없이 완료하면 추가 보상    ·    반사 시간 +15%",
+        "남은 기능 복원   ·   기본 기동 복원", "검토할 물증    ·    기본 기동 복원",
+        "우체국 하역 골목    ·    관측 이어가기", "우체국 하역 골목   ·   균열 재생"
+    ]
+    for direction in ["왼쪽","오른쪽","왼쪽 위","오른쪽 위"]:
+        instructions.append("유리 도장함   14.9초     /     %s  7 m     /     S등급  18초" % direction)
+    var digits := RegEx.create_from_string("[0-9]+")
+    var number := func(m: RegExMatch): return m.get_string()
+    for source: String in instructions:
+        var copy := tr(source)
+        expect(not hangul.search(copy) and not copy.is_empty(), "Field notice " + source)
+        expect(digits.search_all(copy).map(number) == digits.search_all(source).map(number),
+                "Notice retained quantities " + source)
+
+
+func _witness_cards() -> void:
+    # Use the actual card and fonts without starting a survey or moving its camera.
+    var survey := preload("res://reconstruction/survey/Survey.tscn").instantiate()
+    var panel: Panel = survey.get_node("Pane/Words")
+    panel.get_parent().remove_child(panel)
+    survey.free()
+    root.add_child(panel)
+    var story := preload("res://city/story/Story.tscn").instantiate()
+    var claim: RichTextLabel = panel.get_node("Claim")
+    var evidence: Label = panel.get_node("Evidence")
+    var original: Label = panel.get_node("Original")
+    original.show()
+    evidence.show()
+    for i in story.get_child_count():
+        var chapter = story.get_child(i)
+        var phrase: String = Survey.NEEDLES[i]
+        evidence.text = Survey.FILES.page(Survey.PROOFS[i]).finding
+        original.text = "원문    " + chapter.clues[0].get_slice("\n",0).get_slice("|",1)
+        for line in chapter.talk.split("\n",false):
+            if line.get_slice("|",0).trim_prefix("!").get_slice("@",0) != chapter.speaker:
+                continue
+            var words: String = line.get_slice("|",1)
+            claim.text = words.replace(phrase,"[color=#a3301a][b]"+phrase+"[/b][/color]")
+            expect(claim.get_parsed_text() == tr(words), "Verbatim observation " + words)
+            expect(claim.get_content_height() <= claim.size.y and
+                    claim.get_rect().end.y <= evidence.position.y, "Witness fits " + words)
+        expect(evidence.get_rect().end.y <= original.position.y and
+                original.get_rect().end.y <= panel.size.y, "Evidence and citation separated " + str(i))
+    story.free()
+    panel.free()
+
+
 func _save_cards() -> void:
     var card := preload("res://interface/front/Entry.tscn").instantiate()
     root.add_child(card)
@@ -140,6 +193,8 @@ func _check_all() -> void:
     _catalogs()
     _marked()
     _save_cards()
+    _field_prompts()
+    _witness_cards()
     prefs.language.trace = true
     expect(label.text.replace("\n"," ")==tr(source),"Open page reflowed")
     expect(tr("1장")=="1 Stamp" and tr("11장")=="11 Stamps","Stamp counter")
@@ -158,6 +213,7 @@ func _check_all() -> void:
     Bindings.using_pad = false
     prefs.reset_keys()
     prefs.change("locale",0,false)
+    _witness_cards()
     expect(label.text==original and tr(source)==source,"Back to the Korean page")
     expect(mark.tr(mark.text) == "검 열" and mark.get_theme_font_size("font_size") == original_size,
             "Korean stamp returns to its authored size")

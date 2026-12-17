@@ -7,6 +7,7 @@ const RECALL:=[-1,0,1,2,5,7,8]
 const PROOFS:=["hat","pause","replace","cups","paper","boots","consent"]
 const NEEDLES:=["모자","서지 않았어요","어제","벽 뒤","세 군데","혼자","모두"]
 @export_group("관측 범위")
+@export_range(0,32,1,"suffix:px") var caption_margin:=9.0
 @export_range(.06,.8,.01,"suffix:s") var hold_time:=.28
 @export_range(80,1200,10,"suffix:px/s") var slide_speed:=800.0
 @export_range(.04,.65,.01,"suffix:s") var refocus_time:=.18
@@ -451,8 +452,9 @@ func _track() -> void:
                 var phrase:String=NEEDLES[game.zone]
                 caption.get_node("Claim").text=line.replace(phrase,"[color=#a3301a][b]"+phrase+"[/b][/color]")
             var united:bool=rank>=3 and game.state.research.proved(PROOFS[game.zone])
-            caption.get_node("Evidence").visible=united
-            if united:caption.get_node("Evidence").text=FILES.page(PROOFS[game.zone]).finding
+            var evidence:Label=caption.get_node("Evidence")
+            evidence.visible=united
+            if united:evidence.text=FILES.page(PROOFS[game.zone]).finding
             var quoted:bool=united and _citation and game.has("a")
             var original:Label=caption.get_node("Original")
             original.visible=quoted
@@ -462,7 +464,8 @@ func _track() -> void:
                     var report:Resource=preload("res://reconstruction/files/paper.tres")
                     note="    ·    ".join([report.original[0],report.original[2],report.original[4]])
                 original.text="원문    "+note
-            caption.size.y=225 if quoted else (164 if united else 116)
+            var last:Control=original if quoted else (evidence if united else caption.get_node("Claim"))
+            caption.size.y=last.get_rect().end.y+caption_margin
 
 
 func _record(dt:float) -> void:

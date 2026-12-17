@@ -118,6 +118,22 @@ func inspect_cases() -> void:
     expect(outcomes.pop_back() == "inspect/false/1", "report cancel")
 
 
+func inspect_banners() -> void:
+    # Brief flashes can disappear between screenshots.
+    var panel: Panel = clock.get_node("Target")
+    var label: Label = panel.get_node("Goal")
+    var area := label.get_rect()
+    for line in ["반사 대기   ·   금빛일 때 X","추락   ·   E로 발판 전환","피격   ·   금빛일 때 X로 반사",
+            "왼쪽 렌즈로 빛 운반","오른쪽 렌즈로 빛 운반","충전 완료   ·   남은 시간 버티기","렌즈 충전  +1"]:
+        clock._flash(line,Color.WHITE,0.0)
+        var copy := tr(label.text)
+        var size := label.get_theme_font_size("font_size")
+        var width := label.get_theme_font("font").get_string_size(copy,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x
+        expect(label.get_rect() == area and area.end.x <= panel.size.x and size >= 21 and
+                width <= area.size.x - 8, "Overclock banner " + copy)
+    panel.hide()
+
+
 func round_trip(stage: int) -> void:
     layer.start_overclock(stage, stage == 5)
     expect(clock._window > clock.gold_seconds[stage - 1] if stage == 5
@@ -219,6 +235,7 @@ func run() -> void:
     # Step the clock at the fixed physics rate, independent of GPU capture speed.
     layer.set_physics_process(false)
     await inspect_cases()
+    inspect_banners()
     var previous := TranslationServer.get_locale()
     var english := preload("res://interface/language/lexicon.gd").new()
     english.configure(true)
@@ -227,6 +244,7 @@ func run() -> void:
     var was_capturing := screenshots
     screenshots = false
     await inspect_cases()
+    inspect_banners()
     screenshots = was_capturing
     TranslationServer.set_locale(previous)
     TranslationServer.remove_translation(english)

@@ -571,6 +571,8 @@ theme_override_font_sizes/font_size = 33
 text = "오른쪽 렌즈에 빛 전달"
 horizontal_alignment = 1
 vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
 
 [node name="Modal" type="Control" parent="."]
 offset_left = 0

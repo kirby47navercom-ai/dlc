@@ -60,9 +60,36 @@ func trials() -> void:
     check(panel.get_node("Console/Scale/Balance").progress>inclination+.2,"live weight")
     check("짧은" in panel.get_node("Console/Scale/Log").text,"silent comparison")
     await snap("scale_full")
+    await check_scale_labels()
     await tap(KEY_ESCAPE)
     city.music.stop_all()
     check(not feel.playing,"stop all")
+
+
+func check_scale_labels() -> void:
+    # Density is optional. Cycle all three readings, including the wide frame
+    # that is never selected on the shortest route through the case.
+    var previous := TranslationServer.get_locale()
+    var english := preload("res://interface/language/lexicon.gd").new()
+    english.configure(true)
+    TranslationServer.add_translation(english)
+    TranslationServer.set_locale("en")
+    var seen := {}
+    for action in [KEY_A, KEY_A, KEY_D, KEY_D]:
+        await tap(action)
+        for side in 2:
+            var pan: Panel = panel.get_node("Console/Scale/Pan%d" % side)
+            var label: Label = pan.get_node("Value")
+            var copy := tr(label.text)
+            if side == 1:
+                seen[copy] = true
+            var width := label.get_theme_font("font").get_string_size(copy,HORIZONTAL_ALIGNMENT_LEFT,
+                    -1,label.get_theme_font_size("font_size")).x
+            check(copy != label.text and width <= pan.size.x - 8 and label.size.x <= pan.size.x,
+                    "Scale plate " + copy)
+    check(seen.size() == 3, "All three density readings")
+    TranslationServer.set_locale(previous)
+    TranslationServer.remove_translation(english)
 
 
 func notebook() -> void:

@@ -309,7 +309,7 @@ func _miss(reason: String) -> void:
 func _flash(line: String, color: Color, seconds: float) -> void:
     _notice = seconds
     $Target.show()
-    $Target/Goal.text = line
+    $Target/Goal.write(line)
     $Target/Goal.add_theme_color_override("font_color", color)
 
 

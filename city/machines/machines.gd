@@ -340,7 +340,7 @@ func _submit(correct: bool) -> void:
     _message(_row.result)
     $Console/Instructions.hide()
     if _device == "scale":
-        $Console/Scale/Pan1/Value.text = "납  8 kg"
+        $Console/Scale/Pan1/Value.write("납  8 kg")
         if not _motion_enabled:
             $Console/Scale/Balance.progress = 0.5
         $Console/Scale/Log.text = "균형 확인"
@@ -475,15 +475,16 @@ func _redraw(tween: bool) -> void:
         "scale":
             $Console/Scale.select(_cursor)
             var loaded := _row.name == &"load"
-            $Console/Scale/Pan0/Value.text = "추  8 kg" if loaded else "왼쪽"
-            $Console/Scale/Pan1/Value.text = "오른쪽"
+            $Console/Scale/Pan0/Value.write("추  8 kg" if loaded else "왼쪽")
+            var reading := "오른쪽"
             $Console/Scale/Log.text = "오른쪽에 올릴 물건" if loaded else "왼쪽에 올릴 표준추"
             $Console/Scale/Balance.progress = 0.0 if loaded else 0.5
             if loaded and _ring:
                 $Console/Scale/Log.text=["빈 껍질   ·   긴 울림","나무틀   ·   둔한 마찰음","납덩이   ·   짧은 울림"][_cursor]
             if loaded and _density:
-                $Console/Scale/Pan1/Value.text=["속이 빈 통","넓은 나무틀","작고 무거움"][_cursor]
+                reading = ["속이 빈 통","넓은 나무틀","작고 무거움"][_cursor]
                 $Console/Scale/Balance.progress=[.04,.18,.47][_cursor]
+            $Console/Scale/Pan1/Value.write(reading)
             for i in 3:
                 var weight: Panel = _weights[i]
                 weight.get_node("Mass").write(_row.options[i])

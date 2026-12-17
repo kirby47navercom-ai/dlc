@@ -77,6 +77,14 @@ func check_scale_labels() -> void:
     var seen := {}
     for action in [KEY_A, KEY_A, KEY_D, KEY_D]:
         await tap(action)
+        # The side fasteners sit inside the painted mass plates.
+        var mass: Label = panel.get_node("Console/Scale/Weight%d/Mass" % panel._cursor)
+        var title := tr(mass.text)
+        var point := mass.get_theme_font_size("font_size")
+        var span := mass.get_theme_font("font").get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,point).x
+        check(span <= mass.size.x - 28 and point >= 20, "Clear the brass fasteners on " + title)
+        var log_line: String = panel.get_node("Console/Scale/Log").text
+        check(title == tr(log_line).get_slice("·",0).strip_edges(), "Match the sound note for " + title)
         for side in 2:
             var pan: Panel = panel.get_node("Console/Scale/Pan%d" % side)
             var label: Label = pan.get_node("Value")

@@ -1,5 +1,6 @@
 @tool
 extends Control
+const FILM_WIDTH := 71.0
 const Typeset := preload("res://interface/language/typeset.gd")
 ## 제본된 장치 안의 시료. 눈금판과 같은 잉크와 활자를 쓰고 조작과 그림이 좌표를 공유한다.
 const Instrument=preload("res://casework/observations/inspection.gd")
@@ -24,6 +25,7 @@ const Sample=preload("res://casework/observations/sample.gd")
 @export var dial_radius:=111.0
 @export var strip_origin:=Vector2(139,87)
 @export var strip_spacing:=Vector2(76,95)
+@export_range(16.0,20.0,0.5,"suffix:px") var strip_line_pitch:=18.0
 @export var frame_origin:=Vector2(98,299)
 @export var frame_spacing:=79.0
 @export var fulcrum:=Vector2(295,100)
@@ -112,8 +114,10 @@ func _notification(what: int) -> void:
 
 
 func _label(word:String, at:Vector2, width:float, px:int, color:Color, font:Font=null) -> void:
-    word = tr(word, &"dial")
-    var face:Font=font if font else g.face
+    _draw_caption(tr(word, &"dial"),at,width,px,color,font if font else g.face)
+
+
+func _draw_caption(word:String, at:Vector2, width:float, px:int, color:Color, face:Font) -> void:
     px = Typeset.point_size(face,word,width,px)
     var offset:=Vector2(-width*.5,(face.get_ascent(px)-face.get_descent(px))*.5)
     draw_string(face,at+offset,word,HORIZONTAL_ALIGNMENT_CENTER,width,px,color)
@@ -372,6 +376,14 @@ func _cel(center:Vector2,frame:int,extent:Vector2) -> void:
     draw_texture_rect(tex,Rect2(center-fit*.5,fit),false)
 
 
+# A film cell has two short lines between the pin and the underline.
+# Keep both words of a clue such as "Fatal accident".
+static func film_lines(copy: String, font: Font) -> PackedStringArray:
+    if font.get_string_size(copy,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x > FILM_WIDTH:
+        return copy.split(" ",false,1)
+    return PackedStringArray([copy])
+
+
 func _splice() -> void:
     var frame:=instrument.parts[2]
     for row in 2:
@@ -390,7 +402,14 @@ func _splice() -> void:
             for j in 5:
                 for side in [-1,1]:
                     draw_rect(Rect2(p.x-33+j*15,p.y+side*34-2,6,4),Color(milk,.63))
-            _label(sample.labels[2+row*6+i],p,71,20,wood if selected else milk)
+            var lines := film_lines(tr(sample.labels[2+row*6+i], &"dial"),g.face)
+            var ink := wood if selected else milk
+            if lines.size() == 2:
+                var half := Vector2.DOWN * strip_line_pitch * 0.5
+                _draw_caption(lines[0],p-half,FILM_WIDTH,16,ink,g.face)
+                _draw_caption(lines[1],p+half,FILM_WIDTH,16,ink,g.face)
+            else:
+                _draw_caption(lines[0],p,FILM_WIDTH,20,ink,g.face)
             if instrument.parts[row]==i:
                 draw_texture_rect(pin,Rect2(p+Vector2(10,-48),Vector2(33,33)),false)
                 _line(p+Vector2(-17,20),p+Vector2(17,20),vermilion if selected else metal,3)

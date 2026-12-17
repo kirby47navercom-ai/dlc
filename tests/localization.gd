@@ -7,10 +7,11 @@ const Bindings := preload("res://interface/keys/bindings.gd")
 const Survey := preload("res://reconstruction/survey/survey.gd")
 const Kit := preload("res://reconstruction/devices/kit.gd")
 const Actions := preload("res://tests/reconstruction_inputs.gd")
+const FilmTray := preload("res://casework/observations/tray.gd")
 const FontBody := preload("res://interface/press/body.tres")
 const WITNESSES := ["Post.talk.0","Station.talk.2","Foundry.talk.0","Greenhouse.talk.2",
         "Press.talk.2","Canal.talk.2","Tower.talk.2"]
-const WINDOWS := {"사고사":71, "맑음":49, "빈손":71, "수로 탈출":71, "모두 동의":96,
+const WINDOWS := {"맑음":49, "빈손":71, "모두 동의":96,
         "3번 운송구 배달부":102, "수로로 탈출":102, "신원 미상 배달부":102, "단순 사고 종결":102}
 var failures := 0
 var checked := 0
@@ -81,6 +82,34 @@ func _catalogs() -> void:
         expect(small!=tr(source) and not hangul.search(small), "Short plate " + source)
         expect(FontBody.get_string_size(small,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x<=WINDOWS[source],
                 "Dial width " + small)
+
+
+func _film_and_stamp_captions() -> void:
+    # The same headline can appear on a strip, in a rubbing and on the type selector.
+    var pen := preload("res://interface/press/tag.tres")
+    for chapter in preload("res://casework/files.tres").files:
+        for page in chapter.pages:
+            for sample in page.samples:
+                if sample.kind == "film":
+                    # The first two strings identify the tracks at the left of the film.
+                    for i in range(2,sample.labels.size()):
+                        var caption := tr(sample.labels[i], &"dial")
+                        var rows := FilmTray.film_lines(caption,FontBody)
+                        expect(not hangul.search(caption) and rows.size() <= 2 and " ".join(rows) == caption,
+                                "Complete film caption " + caption)
+                        for row in rows:
+                            var width := FontBody.get_string_size(row,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x
+                            expect(width <= FilmTray.FILM_WIDTH, "Film cell width " + row)
+                elif sample.kind == "stamp":
+                    for source in sample.labels:
+                        var word := tr(source, &"dial")
+                        expect(not hangul.search(word)
+                                and pen.get_string_size(word,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x <= 108
+                                and FontBody.get_string_size(word,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x <= 110,
+                                "Rubbing and imprint " + word)
+    expect(tr("사고사",&"dial").to_lower() == tr("사고사").to_lower(), "Keep the fatal accident on film")
+    expect("Accident" in tr("배달부  사고사") and "Accident" in tr("[             ]  사고사"),
+            "False accident report stays on the first headline")
 
 
 func _marked() -> void:
@@ -154,6 +183,34 @@ func _wrong_turns() -> void:
         expect(slide.ends_with(str(count) + (" slot." if count == 1 else " slots.")), "Move count " + slide)
         var turns := tr("사본의 접힌 귀가 오른쪽 위로 가도록 %d번 돌린다." % count)
         expect(str(count) + (" time " if count == 1 else " times ") in turns, "Rotation count " + turns)
+
+
+func _ink_width(label: Label) -> float:
+    return label.get_theme_font("font").get_string_size(label.tr(label.text),
+            HORIZONTAL_ALIGNMENT_LEFT,-1,label.get_theme_font_size("font_size")).x
+
+
+func _typesetter() -> void:
+    var machine := preload("res://city/machines/Machines.tscn").instantiate()
+    root.add_child(machine)
+    var press := machine.get_node("Console/Press")
+    var extra: Label = press.get_node("Sheet/Extra")
+    var divider: Control = press.get_node("Sheet/Hairline")
+    var ink_end := extra.get_rect().get_center().x + _ink_width(extra) * 0.5
+    expect(ink_end <= divider.position.x - 10, "Extra clears the newspaper rule")
+    var slug: Label = press.get_node("Selected/Value")
+    var wrong: Label = press.get_node("Chute/Wrong")
+    var strike: Control = press.get_node("Chute/Cross")
+    for i in 3:
+        var row = machine.get_node("Programs/type%d" % i)
+        var answer := tr(row.options[row.answer])
+        expect(answer == tr(row.result).trim_suffix("."), "Press result matches selected type " + answer)
+        wrong.write(machine.false_words[i])
+        expect(_ink_width(wrong) <= strike.size.x, "Full strikethrough on " + tr(wrong.text))
+        for word in row.options:
+            slug.write(word)
+            expect(_ink_width(slug) <= slug.size.x - 38, "Type clears both brass tabs " + tr(word))
+    machine.free()
 
 
 func _witness_cards() -> void:
@@ -300,6 +357,8 @@ func _check_all() -> void:
     _catalogs()
     _marked()
     _save_cards()
+    _typesetter()
+    _film_and_stamp_captions()
     _field_prompts()
     _printed_pages(prefs)
     _wrong_turns()

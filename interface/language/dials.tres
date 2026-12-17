@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("catalog")
 lines = Dictionary[String, PackedStringArray]({
-"dial.001": PackedStringArray("사고사", "Accident"),
+"dial.001": PackedStringArray("사고사", "Fatal accident"),
 "dial.002": PackedStringArray("맑음", "Clear"),
 "dial.003": PackedStringArray("빈손", "Empty"),
 "dial.004": PackedStringArray("수로 탈출", "Via canal"),

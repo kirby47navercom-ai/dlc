@@ -12,7 +12,6 @@
 [ext_resource type="Texture2D" path="res://city/machines/drafting/focus.svg" id="focus"]
 
 [ext_resource type="Font" path="res://interface/press/tag.tres" id="tag"]
-[ext_resource type="Font" path="res://interface/press/number.tres" id="number"]
 [ext_resource type="Material" path="res://city/machines/drafting/wash.tres" id="wash"]
 
 [sub_resource type="AtlasTexture" id="film"]
@@ -214,13 +213,14 @@ offset_right = 152
 offset_bottom = 88
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.976, 0.914, 1)
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 22
 text = "4 kg"
 horizontal_alignment = 1
 vertical_alignment = 1
-theme_override_fonts/font = ExtResource("number")
+theme_override_fonts/font = ExtResource("body")
 clip_text = true
 script = ExtResource("inscription")
+margin = 15.0
 
 [node name="Loop1" type="Panel" parent="."]
 offset_left = 686
@@ -245,13 +245,14 @@ offset_right = 152
 offset_bottom = 88
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.976, 0.914, 1)
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 22
 text = "8 kg"
 horizontal_alignment = 1
 vertical_alignment = 1
-theme_override_fonts/font = ExtResource("number")
+theme_override_fonts/font = ExtResource("body")
 clip_text = true
 script = ExtResource("inscription")
+margin = 15.0
 
 [node name="Loop2" type="Panel" parent="."]
 offset_left = 865
@@ -276,13 +277,14 @@ offset_right = 152
 offset_bottom = 88
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.976, 0.914, 1)
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 22
 text = "12 kg"
 horizontal_alignment = 1
 vertical_alignment = 1
-theme_override_fonts/font = ExtResource("number")
+theme_override_fonts/font = ExtResource("body")
 clip_text = true
 script = ExtResource("inscription")
+margin = 15.0
 
 [node name="Log" type="Label" parent="."]
 offset_left = 392

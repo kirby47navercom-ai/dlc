@@ -10,19 +10,22 @@ const TEA=preload("res://art/city/diary.tres")
 static func render(p,d:Dictionary) -> void:
     match d.kind:
         "type":
+            # Keep the six columns aligned and leave the diamonds in the right margin.
+            var width:float=p.proof_cell_width
+            var pitch:float=(746.0-width)/5
             for i in 18:
-                var x:=71.0+(i%6)*113
+                var x:=8.0+(i%6)*pitch
                 var y:=14+60*floori(i/6.0)
                 var chosen:bool=i in d.mask
                 var c:Color=p.WATER if chosen else p.STEAM
-                p.box(x,y,106,55,Color(c,.28 if chosen else .09))
-                p.box(x,y,106,55,c,2.1)
+                p.box(x,y,width,55,Color(c,.28 if chosen else .09))
+                p.box(x,y,width,55,c,2.1)
                 if i in d.changes:
                     var at:int=d.changes.find(i)*2
-                    p.word(x+2,y+14,102,d.cells[at],p.PAPER,17)
-                    p.word(x+2,y+39,102,d.target[at],p.CORAL,17)
+                    p.word(x+2,y+14,width-4,d.cells[at],p.PAPER,16)
+                    p.word(x+2,y+39,width-4,d.target[at],p.CORAL,16)
                 else:
-                    for j in 3:p.line(Vector2(x+22,y+13+j*13),Vector2(x+85-j*6,y+13+j*13),p.STEAM,2.0)
+                    for j in 3:p.line(Vector2(x+22,y+13+j*13),Vector2(x+width-22-j*6,y+13+j*13),p.STEAM,2.0)
             for y in [65,135]:
                 var shape:=PackedVector2Array()
                 for k in 5:shape.append(Vector2(779,y)+Vector2.UP.rotated(k*PI/2)*19)

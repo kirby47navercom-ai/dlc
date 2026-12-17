@@ -11,8 +11,7 @@ const FilmTray := preload("res://casework/observations/tray.gd")
 const FontBody := preload("res://interface/press/body.tres")
 const WITNESSES := ["Post.talk.0","Station.talk.2","Foundry.talk.0","Greenhouse.talk.2",
         "Press.talk.2","Canal.talk.2","Tower.talk.2"]
-const WINDOWS := {"맑음":49, "빈손":71, "모두 동의":96,
-        "3번 운송구 배달부":102, "수로로 탈출":102, "신원 미상 배달부":102, "단순 사고 종결":102}
+const WINDOWS := {"맑음":49, "빈손":71, "모두 동의":96}
 var failures := 0
 var checked := 0
 var hangul := RegEx.create_from_string("[가-힣ㄱ-ㅎㅏ-ㅣ]")
@@ -82,6 +81,25 @@ func _catalogs() -> void:
         expect(small!=tr(source) and not hangul.search(small), "Short plate " + source)
         expect(FontBody.get_string_size(small,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x<=WINDOWS[source],
                 "Dial width " + small)
+
+
+# These words are drawn directly on the blueprint, outside the Label tree.
+func _press_windows(english: bool) -> void:
+    var drawer := preload("res://reconstruction/view/Drawer.tscn").instantiate()
+    var plot := drawer.get_node("Chart")
+    var proof: Dictionary = Kit.instrument(4,2).chart()
+    for i in proof.changes.size():
+        for strip in [proof.cells,proof.target]:
+            var label := tr(strip[i*2], &"dial")
+            var width := FontBody.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x
+            expect(not label.is_empty() and width <= plot.proof_cell_width-4 and
+                    (not english or not hangul.search(label)), "Proof window " + label)
+    for source in preload("res://reconstruction/view/machines.gd").WIRE_EXITS:
+        var label := tr(source, &"dial")
+        var width := FontBody.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,20).x
+        expect(not label.is_empty() and width <= plot.wire_label_width and
+                (not english or not hangul.search(label)), "Wire exit " + label)
+    drawer.free()
 
 
 func _film_and_stamp_captions() -> void:
@@ -179,10 +197,31 @@ func _wrong_turns() -> void:
     for count in [0,1,2,11,21]:
         var beat := tr("%d박 전" % count)
         expect(beat == str(count) + (" beat ago" if count == 1 else " beats ago"), "Beat count " + beat)
-        var slide := tr("사본을 왼쪽 방향으로 %d칸 민다." % count)
+        var slide := tr("사본을 왼쪽으로 %d칸 민다." % count)
         expect(slide.ends_with(str(count) + (" slot." if count == 1 else " slots.")), "Move count " + slide)
         var turns := tr("사본의 접힌 귀가 오른쪽 위로 가도록 %d번 돌린다." % count)
         expect(str(count) + (" time " if count == 1 else " times ") in turns, "Rotation count " + turns)
+
+
+func _overlay_hints() -> void:
+    # Labels are title case. The same directions read as adverbs inside a hint.
+    var spread := preload("res://casework/views/spread.gd").new()
+    var bench := preload("res://casework/models/bench.gd").new()
+    var page: Resource = preload("res://casework/files.tres").page("punch")
+    bench.configure(page,page.instruments.find("overlay"))
+    for i in 4:
+        var direction := tr(["왼쪽","오른쪽","위","아래"][i])
+        expect(direction == ["Left","Right","Up","Down"][i], "Control direction " + direction)
+        for layer in 2:
+            bench.plate = layer
+            for distance in range(1,5):
+                bench.values = bench.reference.duplicate()
+                var axis := 0 if i < 2 else 1
+                bench.values[layer*3 + axis] += distance if i%2 == 0 else -distance
+                var clue := tr(spread._nudge(bench))
+                expect(clue == "Slide the copy %s by %d %s." % [direction.to_lower(),distance,
+                        "slot" if distance == 1 else "slots"], "Overlay hint " + clue)
+    spread.free()
 
 
 func _ink_width(label: Label) -> float:
@@ -345,7 +384,9 @@ func _check_all() -> void:
     var recipient: Label = letter.get_node("Addressee")
     var original_recipient := recipient.get_theme_font_size("font_size")
     var address_box := recipient.get_rect()
+    _press_windows(false)
     prefs.change("locale",1,false)
+    _press_windows(true)
     var mark_width := mark.get_theme_font("font").get_string_size(mark.tr(mark.text),
             HORIZONTAL_ALIGNMENT_LEFT,-1,mark.get_theme_font_size("font_size")).x
     expect(mark.tr(mark.text) == "CENSORED" and mark_width <= mark.size.x - 8.0 and
@@ -362,6 +403,7 @@ func _check_all() -> void:
     _field_prompts()
     _printed_pages(prefs)
     _wrong_turns()
+    _overlay_hints()
     _witness_cards()
     prefs.language.trace = true
     expect(label.text.replace("\n"," ")==tr(source),"Open page reflowed")

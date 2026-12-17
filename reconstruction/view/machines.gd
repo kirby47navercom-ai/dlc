@@ -1,6 +1,7 @@
 @tool
 extends RefCounted
 ## 기어, 압흔과 배선. 위치와 자국은 모두 실험 모델의 현재 값에서 읽는다.
+const WIRE_EXITS := ["외벽","전등","벨트"]
 
 
 static func render(p,d:Dictionary) -> void:
@@ -137,21 +138,24 @@ static func render(p,d:Dictionary) -> void:
                     if seen:p.line(Vector2(x-24,84+j*12),Vector2(x+29-j*4,84+j*12),p.CORAL,8)
                 if seen:p.word(x-98,167,196,"잉크가 스민 결",p.CORAL)
         "wire":
+            var labels_x:float=818-p.wire_label_width
+            var pitch:float=(labels_x-22-51)/5
             for i in 5:
                 for j in 3:
-                    var x:=51+137*i
+                    var x:=51+pitch*i
                     var a:=Vector2(x,34+67*j)
-                    var b:=Vector2(x+137,34+67*d.leads[i][j])
+                    var b:=Vector2(x+pitch,34+67*d.leads[i][j])
                     var c:Color=p.WATER if i==0 and j==1 else p.STEEL
                     p.line(a,b,p.DARK,10.0)
                     p.line(a,b,c,3.5)
                     p.peg(a,c,4)
             p.shine(Vector2(51,101),p.WATER,15)
             for i in 5:
-                var at:=Vector2(188+137*i,34+67*d.pins[i])
+                var at:=Vector2(51+pitch*(i+1),34+67*d.pins[i])
                 p.peg(at,p.GOLD,7)
                 if i==p.cursor:p.shine(at)
-            for j in 3:p.word(748,34+j*67,70,["외벽","전등","벨트"][j],p.STEEL,20)
+            for j in WIRE_EXITS.size():
+                p.word(labels_x,34+j*67,p.wire_label_width,WIRE_EXITS[j],p.STEEL,20)
         "impact":
             var offset:=sin(PI*clampf(p.hit/.43,0,1))*48
             for i in 2:

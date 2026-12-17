@@ -392,8 +392,8 @@ func _nudge(model) -> String:
         for axis in 2:
             var diff: int = 4-model.values[index+axis]
             if diff:
-                var where := ("오른쪽" if diff>0 else "왼쪽") if axis==0 else ("아래" if diff>0 else "위")
-                return "사본을 %s 방향으로 %d칸 민다." % [where,absi(diff)]
+                var where := ("오른쪽으로" if diff>0 else "왼쪽으로") if axis==0 else ("아래로" if diff>0 else "위로")
+                return "사본을 %s %d칸 민다." % [where,absi(diff)]
     elif model.kind=="order":
         for i in 4:
             if model.values[i]!=i:

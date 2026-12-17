@@ -277,9 +277,9 @@ layer = 18
 
 [node name="Clock" type="Panel" parent="Overlay"]
 visible = false
-offset_left = 463.0
+offset_left = 405.0
 offset_top = 34.0
-offset_right = 1137.0
+offset_right = 1195.0
 offset_bottom = 100.0
 mouse_filter = 2
 theme_override_styles/panel = ExtResource("slip")
@@ -298,7 +298,7 @@ stretch_mode = 5
 [node name="Route" type="Label" parent="Overlay/Clock"]
 offset_left = 108.0
 offset_top = 0.0
-offset_right = 640.0
+offset_right = 758.0
 offset_bottom = 64.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(1,0.975,0.878,1)
@@ -307,6 +307,7 @@ theme_override_font_sizes/font_size = 22
 text = "특급 배달"
 horizontal_alignment = 1
 vertical_alignment = 1
+clip_text = true
 
 
 [node name="Receipt" parent="Overlay" instance=ExtResource("receipt")]

@@ -108,26 +108,32 @@ vertical_alignment = 1
 
 [node name="Owl" type="Label" parent="."]
 offset_left = 147
-offset_top = 127
+offset_top = 121
 offset_right = 551
-offset_bottom = 170
+offset_bottom = 184
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.0941, 0.2157, 0.2784, 1)
 theme_override_fonts/font = ExtResource("memo")
+theme_override_constants/line_spacing = -4
 theme_override_font_sizes/font_size = 26
 text = "..."
 horizontal_alignment = 0
 vertical_alignment = 1
+autowrap_mode = 3
+clip_text = true
 
 [node name="Detective" type="Label" parent="."]
 offset_left = 553
-offset_top = 127
+offset_top = 121
 offset_right = 971
-offset_bottom = 170
+offset_bottom = 184
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.5843, 0.1843, 0.1137, 1)
 theme_override_fonts/font = ExtResource("memo")
+theme_override_constants/line_spacing = -4
 theme_override_font_sizes/font_size = 26
 text = "..."
 horizontal_alignment = 0
 vertical_alignment = 1
+autowrap_mode = 3
+clip_text = true

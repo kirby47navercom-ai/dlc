@@ -50,7 +50,7 @@ func _catalogs() -> void:
         for id: String in catalog.lines:
             var item: PackedStringArray = catalog.lines[id]
             expect(not id.is_empty() and not ids.has(id), "Unique ID " + id)
-            ids[id] = true
+            ids[id] = item
             if item.size() != 2 or item[0].is_empty() or item[1].is_empty():
                 expect(false,"Missing text " + id)
                 continue
@@ -64,6 +64,17 @@ func _catalogs() -> void:
             statements[item[0]] = item[1]
             expect(tr(item[0])==item[1],"Runtime text " + id)
     expect(statements.size()>4800,"Complete game dictionary")
+    # The hint, spoken name and actual purchase must point to the same feature.
+    var mentions := {
+        "단서 조합과 탐지":["ui.book.017"],
+        "검열 역전":["ui.campaign.011","Canal.restored.1"],
+        "검수 작업대":["ui.game.020","First.hints.3"],
+        "설계자 일지":["ui.catalog.008","Station.diary.0","Foundry.diary.0","Greenhouse.diary.0"]
+    }
+    for term: String in mentions:
+        for id: String in mentions[term]:
+            var copy: String = ids[id][1]
+            expect(tr(term).to_lower() in copy.to_lower(), "Shared term " + id)
     expect(tr("모|두|동|의").replace("|","")==tr("모두 동의").replace(" ","").to_upper(),"four seals")
     for source in WINDOWS:
         var small := tr(source,&"dial")
@@ -177,6 +188,61 @@ func _witness_cards() -> void:
     panel.free()
 
 
+func _check_note(note: Label, speech: String) -> void:
+    var speaker := speech.get_slice("|",0).get_slice("@",0)
+    var expected := tr(speaker) + " · " + tr(speech.get_slice("|",1))
+    expect(note.text.replace("\n"," ") == expected, "Printed dialogue " + expected)
+    var rows := note.get_line_count()
+    var height := rows * note.get_line_height() + (rows - 1) * note.get_theme_constant("line_spacing")
+    expect(rows <= 2 and height <= note.size.y, "Note height " + expected)
+    for line in note.text.split("\n"):
+        var width := note.get_theme_font("font").get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT,
+                -1, note.get_theme_font_size("font_size")).x
+        expect(width <= note.size.x,"Note width " + line)
+
+
+func _printed_pages(prefs: Preferences) -> void:
+    # The tower and receipts are optional. Check both sides regardless of the
+    # random draw, including an already open note after a language change.
+    var growth := preload("res://growth/Growth.tscn").instantiate()
+    var press = growth.get_node("Press")
+    var overlay := growth.get_node("Overlay")
+    growth.remove_child(press)
+    growth.remove_child(overlay)
+    growth.free()
+    root.add_child(press)
+    root.add_child(overlay)
+    var receipt = overlay.get_node("Receipt")
+    var clock: Panel = overlay.get_node("Clock")
+    var route: Label = clock.get_node("Route")
+    var template: String = Lexicon.UI.lines["ui.runtime.007"][0]
+    for round_index in 3:
+        prefs.change("locale",1 - round_index % 2,false)
+        for side in 2:
+            var card: Control = press.picks.get_node("Side%d" % side)
+            var note: Label = card.get_node("Remark")
+            if round_index > 0:
+                _check_note(note,press.Data.remarks[-1])
+            for i in press.Data.remarks.size():
+                press._offer(card,i)
+                _check_note(note,press.Data.remarks[i])
+                expect(note.get_rect().end.y < card.get_node("Accent").position.y,
+                        "Selected type underline clears both lines")
+        for grade in [true,false]:
+            receipt._banter(grade)
+            var remarks: String = press.Data.perfect if grade else press.Data.normal
+            _check_note(receipt.get_node("Owl"),remarks.get_slice("\n",0))
+            _check_note(receipt.get_node("Detective"),remarks.get_slice("\n",1))
+        for direction in ["왼쪽","오른쪽","왼쪽 위","오른쪽 위"]:
+            route.text = template % [22.2,direction,898,23]
+            var copy := tr(route.text)
+            var width := route.get_theme_font("font").get_string_size(copy,HORIZONTAL_ALIGNMENT_LEFT,
+                    -1,route.get_theme_font_size("font_size")).x
+            expect(width <= route.size.x and route.get_rect().end.x < clock.size.x,"Clock fits " + copy)
+    press.free()
+    overlay.free()
+
+
 func _save_cards() -> void:
     var card := preload("res://interface/front/Entry.tscn").instantiate()
     root.add_child(card)
@@ -235,6 +301,7 @@ func _check_all() -> void:
     _marked()
     _save_cards()
     _field_prompts()
+    _printed_pages(prefs)
     _wrong_turns()
     _witness_cards()
     prefs.language.trace = true

@@ -47,6 +47,7 @@
 [ext_resource type="Texture2D" path="res://art/city/view6.png" id="view6"]
 
 [ext_resource type="Font" path="res://interface/press/memo.tres" id="memo"]
+[ext_resource type="Script" path="res://interface/language/inscription.gd" id="inscription"]
 [ext_resource type="Font" path="res://interface/press/tag.tres" id="tag"]
 [ext_resource type="Font" path="res://interface/press/number.tres" id="number"]
 [ext_resource type="StyleBox" path="res://interface/press/slip.tres" id="slip"]
@@ -1598,6 +1599,8 @@ theme_override_font_sizes/font_size = 28
 theme_override_colors/font_color = Color(0.216,0.149,0.112,1)
 horizontal_alignment = 0
 vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
 
 
 [node name="Found1" type="Control" parent="Notes/Record"]
@@ -1630,6 +1633,8 @@ theme_override_font_sizes/font_size = 28
 theme_override_colors/font_color = Color(0.216,0.149,0.112,1)
 horizontal_alignment = 0
 vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
 
 
 [node name="Found2" type="Control" parent="Notes/Record"]
@@ -1662,6 +1667,8 @@ theme_override_font_sizes/font_size = 28
 theme_override_colors/font_color = Color(0.216,0.149,0.112,1)
 horizontal_alignment = 0
 vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
 
 
 [node name="Found3" type="Control" parent="Notes/Record"]
@@ -1694,6 +1701,8 @@ theme_override_font_sizes/font_size = 28
 theme_override_colors/font_color = Color(0.216,0.149,0.112,1)
 horizontal_alignment = 0
 vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
 
 
 [node name="Current" type="Label" parent="Notes/Record"]

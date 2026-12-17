@@ -502,7 +502,7 @@ func _record_page() -> void:
         if item.visible:
             var key: String = local.keys()[i]
             item.get_node("Box").texture = preload("res://city/book/check.svg") if _marked(key) else preload("res://city/book/box.svg")
-            item.get_node("Text").text = local[key]
+            item.get_node("Text").write(local[key])
     $Notes/Record/Wash.visible = local.size() > 1
     var earned := PackedStringArray()
     for badge in _state.badges:

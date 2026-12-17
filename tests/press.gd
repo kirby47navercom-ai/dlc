@@ -269,6 +269,7 @@ func first_parcel() -> void:
     await tap()
     check(city.zone == 0 and growth._mail == 25.0, "Parcel starts in the plaza")
     check(city.mode == city.Mode.TALK and city.hud.talk.visible, "Plaza intro plays on the first parcel")
+    check("25.0" in growth.get_node("Overlay/Clock/Route").text, "Route shows the full time during the intro")
     await conversation()
     check(city.mode == city.Mode.FIELD and growth._mail > 24.0, "Clock waits for the intro")
     await unload()

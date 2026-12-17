@@ -93,9 +93,9 @@ pivot_offset = Vector2(66, 21)
 
 [node name="Effect" type="Label" parent="Side0"]
 offset_left = 0
-offset_top = 203
+offset_top = 193
 offset_right = 495
-offset_bottom = 299
+offset_bottom = 284
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.2627, 0.149, 0.102, 1)
 theme_override_fonts/font = ExtResource("body")
@@ -107,7 +107,7 @@ autowrap_mode = 2
 
 [node name="Strip" type="TextureRect" parent="Side0"]
 offset_left = -7
-offset_top = 301
+offset_top = 285
 offset_right = 502
 offset_bottom = 392
 mouse_filter = 2
@@ -116,24 +116,26 @@ expand_mode = 1
 stretch_mode = 0
 
 [node name="Remark" type="Label" parent="Side0"]
-offset_left = -4
-offset_top = 312
-offset_right = 499
-offset_bottom = 378
+offset_left = 9
+offset_top = 293
+offset_right = 486
+offset_bottom = 371
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.5843, 0.1843, 0.1137, 1)
 theme_override_fonts/font = ExtResource("memo")
-theme_override_font_sizes/font_size = 28
-text = "부엉이    한 번 삐끗해도 교정지로 덮어 줄게."
+theme_override_constants/line_spacing = -5
+theme_override_font_sizes/font_size = 26
+text = "부엉이 · 한 번 삐끗해도 교정지로 덮어 줄게."
 horizontal_alignment = 1
 vertical_alignment = 1
-autowrap_mode = 2
+autowrap_mode = 3
+clip_text = true
 
 [node name="Accent" type="TextureRect" parent="Side0"]
 offset_left = 35
-offset_top = 373
+offset_top = 374
 offset_right = 462
-offset_bottom = 386
+offset_bottom = 384
 mouse_filter = 2
 texture = ExtResource("underline")
 expand_mode = 1
@@ -229,21 +231,21 @@ pivot_offset = Vector2(66, 21)
 
 [node name="Effect" type="Label" parent="Side1"]
 offset_left = 0
-offset_top = 203
+offset_top = 193
 offset_right = 495
-offset_bottom = 299
+offset_bottom = 284
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.2627, 0.149, 0.102, 1)
 theme_override_fonts/font = ExtResource("body")
 theme_override_font_sizes/font_size = 24
-text = "실수 1회를 기록에 남기지 않는다."
+text = "금빛 판정 시간이 0.07초 늘어난다."
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 2
 
 [node name="Strip" type="TextureRect" parent="Side1"]
 offset_left = -7
-offset_top = 301
+offset_top = 285
 offset_right = 502
 offset_bottom = 392
 mouse_filter = 2
@@ -252,24 +254,26 @@ expand_mode = 1
 stretch_mode = 0
 
 [node name="Remark" type="Label" parent="Side1"]
-offset_left = -4
-offset_top = 312
-offset_right = 499
-offset_bottom = 378
+offset_left = 9
+offset_top = 293
+offset_right = 486
+offset_bottom = 371
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.5843, 0.1843, 0.1137, 1)
 theme_override_fonts/font = ExtResource("memo")
-theme_override_font_sizes/font_size = 28
-text = "부엉이    한 번 삐끗해도 교정지로 덮어 줄게."
+theme_override_constants/line_spacing = -5
+theme_override_font_sizes/font_size = 26
+text = "탐정 · 선이 굵어지니 맞힐 틈이 훨씬 넓네."
 horizontal_alignment = 1
 vertical_alignment = 1
-autowrap_mode = 2
+autowrap_mode = 3
+clip_text = true
 
 [node name="Accent" type="TextureRect" parent="Side1"]
 offset_left = 35
-offset_top = 373
+offset_top = 374
 offset_right = 462
-offset_bottom = 386
+offset_bottom = 384
 mouse_filter = 2
 texture = ExtResource("underline")
 expand_mode = 1

@@ -643,6 +643,8 @@ func _deliver() -> void:
         game.hero.position.x = 600
         salvage.reset_distance_origin()
         game.get_node("Detective/Follow").reset_smoothing()
+        # A first visit can hold the field clock during the opening dialogue.
+        _show_route()
         $Overlay/Clock.show()
     else:
         _mail = 0
@@ -651,6 +653,16 @@ func _deliver() -> void:
 
 
 var _elapsed := 0.0
+
+
+func _show_route() -> void:
+    var dx: float = $Postbox.position.x-game.hero.position.x
+    var arrow := "왼쪽" if dx < 0 else "오른쪽"
+    if $Postbox.position.y < game.hero.position.y-200:
+        arrow += " 위"
+    $Overlay/Clock.position.y = 104 if game.hud.notice.visible else 34
+    $Overlay/Clock/Route.text = "유리 도장함   %.1f초     /     %s  %d m     /     S등급  %d초" % [_mail,arrow,absi(roundi(dx/state.CATALOG.METRE)),int(_rank_time)]
+
 
 func _guide_to(target: Vector2, entering := false) -> void:
     if zone >= 0:
@@ -704,12 +716,7 @@ func field_tick(delta: float) -> void:
     if _mail > 0:
         _mail = maxf(0.0,_mail-delta)
         _elapsed = 25.0-_mail
-        var dx: float = $Postbox.position.x-game.hero.position.x
-        var arrow := "왼쪽" if dx < 0 else "오른쪽"
-        if $Postbox.position.y < game.hero.position.y-200:
-            arrow += " 위"
-        $Overlay/Clock.position.y = 104 if game.hud.notice.visible else 34
-        $Overlay/Clock/Route.text = "유리 도장함   %.1f초     /     %s  %d m     /     S등급  %d초" % [_mail,arrow,absi(roundi(dx/state.CATALOG.METRE)),int(_rank_time)]
+        _show_route()
         if _mail == 0:
             $Overlay/Clock.hide()
             refresh()

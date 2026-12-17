@@ -4,6 +4,7 @@ signal sound(id: StringName)
 signal settled(album: bool, success: bool, errors: int, cards: PackedInt32Array)
 signal closed(album: bool, success: bool, skipped: bool)
 const Data = preload("res://growth/press/editions.tres")
+const Paragraph := preload("res://interface/press/paragraph.gd")
 enum Phase { CLOSED, PICK, FLY, BETWEEN, END }
 @export_range(0.05,0.6) var enter_time := 0.27
 @export_range(0.12,0.6) var beat_hold := 0.29
@@ -151,18 +152,21 @@ func _draw() -> void:
         pool.push_front(pool.pop_back())
     offers = pool.slice(0,2)
     for i in 2:
-        var card := picks.get_node("Side%d" % i)
-        var id: int = offers[i]
-        card.get_node("Icon").texture = Data.icons[id]
-        card.get_node("Name").text = Data.card_names[id]
-        card.get_node("Effect").text = Data.effect(id)
-        card.get_node("Remark").text = Data.short_line(Data.remarks[id])
+        _offer(picks.get_node("Side%d" % i),offers[i])
     var chosen := PackedStringArray()
     for id in cards:
         chosen.append(Data.card_names[id])
     picks.get_node("Current").text = "선택한 활자는 세 층을 다 오를 때까지 유지된다." if chosen.is_empty() else "보유 활자      " + "    +    ".join(chosen)
     _select(0)
     _controls("%d번 반사한다. 실수 %d회면 종료된다." % [Data.counts[_floor],Data.miss_limit], "이 활자로 인쇄", true)
+
+
+func _offer(card: Control, id: int) -> void:
+    card.get_node("Icon").texture = Data.icons[id]
+    card.get_node("Name").text = Data.card_names[id]
+    card.get_node("Effect").text = Data.effect(id)
+    var note: Label = card.get_node("Remark")
+    note.text = Paragraph.balance(note,Data.short_line(Data.remarks[id]),0.0,true)
 
 
 func _select(i: int) -> void:

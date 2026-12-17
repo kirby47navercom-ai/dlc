@@ -47,4 +47,4 @@ func extra(cards: PackedInt32Array) -> Vector2i:
 
 
 func short_line(speech: String) -> String:
-    return speech.get_slice("|",0).get_slice("@",0) + "    " + speech.get_slice("|",1)
+    return speech.get_slice("|",0).get_slice("@",0) + " · " + speech.get_slice("|",1)

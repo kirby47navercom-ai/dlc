@@ -24,7 +24,17 @@ func prepare(room: String = "", film: String = "") -> void:
 
 
 func _queue(path: String) -> void:
-    if path not in _loading and ResourceLoader.load_threaded_request(path, "Texture2D") == OK:
+    if path in _loading or _textures.has(path):
+        return
+    # The headless dummy renderer can lose a texture RID when worker
+    # threads initialize several images together. Keep the same dwell,
+    # selection and cache lifetime, but load on the main thread there.
+    if DisplayServer.get_name() == "headless":
+        var image := ResourceLoader.load(path, "Texture2D")
+        if image:
+            _textures[path] = image
+        return
+    if ResourceLoader.load_threaded_request(path, "Texture2D") == OK:
         _loading.append(path)
 
 

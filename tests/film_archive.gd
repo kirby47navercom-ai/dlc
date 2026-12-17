@@ -49,6 +49,17 @@ func prepared(id: String) -> void:
         OS.delay_msec(2)
         await process_frame
     check(cinema.loader.prepared(file.street) and cinema.loader.prepared(file.film), id + " staged on selection")
+    var expected := {file.film: true}
+    for dependency in ResourceLoader.get_dependencies(file.street):
+        var path := dependency.rsplit("::",true,1)[-1]
+        if path.get_extension() in ["webp","png"]:
+            expected[path] = true
+    var cached: Dictionary = cinema.loader._textures
+    check(cached.size() == expected.size(), id + " keeps only this film and room")
+    for path in expected:
+        var texture: Texture2D = cached.get(path)
+        check(texture != null and texture.get_rid().is_valid() and texture.get_width() > 0
+                and texture.get_height() > 0, id + " loaded " + path.get_file())
 
 
 func change_selection() -> void:

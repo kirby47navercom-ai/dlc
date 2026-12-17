@@ -743,7 +743,7 @@ lines = Dictionary[String, PackedStringArray]({
 "Investigation1.asks.1": PackedStringArray("같은 받침에 다른 짐이 놓인 근거는?", "What proves another load sat on the stand?"),
 "Investigation1.cards.0": PackedStringArray("출발 종 직후 수온이 뛰고 냉각이 두 번 돌았다.", "The water heated up just after the departure bell. Two cooling cycles followed."),
 "Investigation1.cards.1": PackedStringArray("수조 받침에 폭이 좁고 깊게 눌린 자국이 겹쳤다.", "A narrow, deep dent overlaps the first mark on the tank stand."),
-"Investigation1.cards.2": PackedStringArray("받침 옆에 집게 자국과 깎다 만 줄이 남았다.", "Tong marks and a file left mid-job by the stand."),
+"Investigation1.cards.2": PackedStringArray("받침 옆에 집게 자국과 쓰다 둔 줄이 남았다.", "Tong marks and a file left mid-job by the stand."),
 "Investigation1.cards.3": PackedStringArray("그레타는 어제 화로를 껐다고 말했다.", "Greta said she shut the furnace down yesterday."),
 "Investigation1.cards.4": PackedStringArray("냉각실 바닥에 김이 남고 수조 물이 빠져 있었다.", "Steam lingered on the cooling room floor and the basin was drained."),
 "Investigation1.tips.0": PackedStringArray("벽면 온도 눈금이 출발 종 전후로 어떻게 변했는지 살핀다.", "Check wall temp before and after the bell."),

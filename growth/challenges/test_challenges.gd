@@ -72,7 +72,7 @@ func inspect_cases() -> void:
         var question: PackedStringArray = QUESTIONS.reports[i].split("|")
         layer.start_report(question, true, i % 2 == 0)
         var quote: Label = report.get_node("Letter/Quote")
-        expect(quote.text.replace("\n", " ") == "“" + question[0] + "”", "verbatim quote")
+        expect(quote.text.replace("\n", " ") == "“" + tr(question[0]) + "”", "verbatim quote " + str(i))
         expect(quote.get_line_count() <= 4, "quote fits witness letter " + str(i))
         expect((report._excluded >= 0) == (i % 2 == 0), "wrong hint synergy")
         tap(KEY_E)
@@ -90,7 +90,7 @@ func inspect_cases() -> void:
             expect(absf(angle_difference(angle, report._cursor * PI / 2.0)) < 0.001, "pointer finds selected card")
             await capture("choose")
         key(KEY_E, false)
-        expect(report.get_node("Hint").text.replace("\n"," ") == question[5], "retry hint")
+        expect(report.get_node("Hint").text.replace("\n"," ") == tr(question[5]), "retry hint " + str(i))
         expect(report.get_node("Hint").get_line_count() <= 2, "hint fits postscript " + str(i))
         expect(report.get_node("Letter/Shield").text == "첫 오답 무효", "shield")
         if i == 0:
@@ -98,7 +98,7 @@ func inspect_cases() -> void:
         choose(report._answer)
         key(KEY_E, false)
         var why: Label = report.get_node("Explanation/Reason")
-        expect(why.text.replace("\n"," ") == question[6], "verbatim explanation")
+        expect(why.text.replace("\n"," ") == tr(question[6]), "verbatim explanation " + str(i))
         for note: Label in [quote, report.get_node("Hint"), why]:
             expect(note.get_line_count() == note.text.count("\n")+1, "whole words "+str(i)+" "+str(note.name))
             expect(note.get_line_height()*note.get_line_count() <= note.size.y, "paragraph height "+str(i))
@@ -219,6 +219,17 @@ func run() -> void:
     # Step the clock at the fixed physics rate, independent of GPU capture speed.
     layer.set_physics_process(false)
     await inspect_cases()
+    var previous := TranslationServer.get_locale()
+    var english := preload("res://interface/language/lexicon.gd").new()
+    english.configure(true)
+    TranslationServer.add_translation(english)
+    TranslationServer.set_locale("en")
+    var was_capturing := screenshots
+    screenshots = false
+    await inspect_cases()
+    screenshots = was_capturing
+    TranslationServer.set_locale(previous)
+    TranslationServer.remove_translation(english)
     for stage in range(1, 6):
         await round_trip(stage)
     layer.start_overclock(1)

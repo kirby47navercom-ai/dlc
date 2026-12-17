@@ -153,7 +153,7 @@ func argue(correct: bool, close_key: Key = KEY_E) -> void:
         check(Vector2i(city.state.stamps,city.state.xp) == paid, "closing never pays twice")
         check(city.mode == city.Mode.FIELD, "back to field")
     else:
-        check(panel.get_node("Hint").text.replace("\n"," ") == question[5], "error hint")
+        check(panel.get_node("Hint").text.replace("\n"," ") == tr(question[5]), "error hint")
 
 
 func spawn_station() -> void:

@@ -103,7 +103,11 @@ func play() -> void:
                 "cancel restores camera "+str(line+1))
     city._say(RECORD.finish)
     await frames(16)
-    check(city.hud.talk.position.y >= 690.0, "next dialogue uses its original baseline")
+    # Large subtitles extend the paper upwards. Its bottom edge must still
+    # return to the authored baseline when the field exchange is over.
+    var letter: Rect2 = city.hud.talk.get_rect()
+    check(is_equal_approx(letter.end.y,874.0) and letter.size.y >= 178.0,
+            "next dialogue uses its original baseline")
     for i in 5: await next_line()
     await unload()
     preferences.queue_free()

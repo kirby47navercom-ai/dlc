@@ -191,7 +191,7 @@ func run() -> void:
         for slot in ["First","Second"]:
             var note: RichTextLabel = book.get_node("Notes/Case/" + slot + "/Note")
             var original: String = story.get_child(index).notes[0 if slot == "First" else 1]
-            check(note.get_parsed_text().replace("\n", " ") == original, "All evidence readable")
+            check(note.get_parsed_text().replace("\n", " ") == tr(original), "All evidence readable")
             if index == 1 and slot == "First":
                 check("[b]10시 30분[/b]" in note.text, "Highlight keeps the complete time")
             check(note.get_content_height() <= note.size.y, "Evidence overflow %d %s" % [index, slot])

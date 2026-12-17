@@ -111,10 +111,17 @@ func _exercise() -> void:
         _expect(not guide.visible and machine._busy and not machine.has_node("Console/Success"),id + " no success badge")
         var train: TextureRect = machine.get_node("Console/Rail/Train")
         var start_x := train.position.x
-        await create_timer(machine.success_duration*0.37).timeout
+        # Inspect the train after the switch has locked and the train has
+        # reached its stop. A capture can start the tween one tick later.
+        var phase := 0.62 if id == "rail" else 0.37
+        await create_timer(machine.success_duration * phase).timeout
         _expect(machine.visible and machine._busy, id + " answer held")
         match id:
-            "rail": _expect(train.position.x > start_x+20, "rail rolls to stop")
+            "rail":
+                var stop: Control = machine.get_node("Console/Rail/Stop%d" % machine._cursor)
+                var gap := stop.position.x - train.get_rect().end.x
+                _expect(train.position.x > start_x+20 and gap >= 1.0 and gap <= 7.0,
+                    "train brakes beside the selected stop")
             "board": _expect(machine.get_node("Console/Board/Arrival/Value").scale.y < 0.95, "flip time")
             "scale":
                 var pans = machine.get_node("Console/Scale/Balance")

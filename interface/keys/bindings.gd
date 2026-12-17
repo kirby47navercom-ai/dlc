@@ -77,6 +77,18 @@ static func replacement(key: int, target: int) -> Dictionary:
     return revised
 
 
+static func register_pad_action(key: int, button: int) -> void:
+    # A controller emits logical keyboard events for the existing scenes.
+    # Give physics a separate binding so releasing one device cannot clear
+    # the other device's hold, even if both use the same physical key.
+    var event := InputEventKey.new()
+    event.device = InputEvent.DEVICE_ID_EMULATION
+    event.physical_keycode = button
+    var action: StringName = ACTIONS[key]
+    if not InputMap.action_has_event(action,event):
+        InputMap.action_add_event(action,event)
+
+
 static func apply(mapping: Dictionary) -> void:
     for key in ACTIONS:
         var updated: int = mapping.get(key, key)
@@ -90,6 +102,7 @@ static func apply(mapping: Dictionary) -> void:
                 var event := InputEventKey.new()
                 event.physical_keycode = button
                 InputMap.action_add_event(action, event)
+        register_pad_action(key, updated)
     assigned = mapping.duplicate()
     _reverse.clear()
     for key in assigned:

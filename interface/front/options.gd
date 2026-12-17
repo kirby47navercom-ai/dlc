@@ -30,7 +30,7 @@ func _ready() -> void:
     for i in groups.size():
         $Tabs.get_child(i).pressed.connect(switch.bind(i))
         if groups[i] == bindings:
-            bindings.description.connect(func(line: String) -> void: $Detail.text = line)
+            bindings.description.connect(_describe_binding)
             bindings.reset_requested.connect(reset_keys_requested.emit)
             continue
         for row in groups[i].get_children():
@@ -68,7 +68,15 @@ func switch(index: int) -> void:
     groups[page].get_child(0).grab_focus()
 
 
+func _describe_binding(line: String) -> void:
+    # These are literal keyboard ranges and gamepad face buttons. A–Z must
+    # not become D–Z when the player swaps movement keys.
+    $Detail.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+    $Detail.text = tr(line, &"commands")
+
+
 func _describe(row: Button) -> void:
+    $Detail.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_INHERIT
     $Detail.text = NOTES[row.setting]
 
 

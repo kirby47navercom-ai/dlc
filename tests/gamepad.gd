@@ -58,6 +58,17 @@ func play() -> void:
     check(prefs.values.mode == 1, "pad restores the previous window mode")
     await press(JOY_BUTTON_BACK)
     check(menu.options.page == 1, "next tab")
+    await press(JOY_BUTTON_BACK)
+    await press(JOY_BUTTON_BACK)
+    await press(JOY_BUTTON_A)
+    var detail: Label = menu.options.get_node("Detail")
+    check(menu.options.bindings.target == KEY_A and not detail.can_auto_translate() and
+            detail.text == tr(menu.options.bindings.PAD_WAITING,&"commands") and " B" in detail.text,
+            "keyboard capture names the actual cancel button")
+    await press(JOY_BUTTON_B)
+    check(menu.options.bindings.target == KEY_NONE and menu.page == Menu.Page.OPTIONS, "B cancels capture")
+    await press(JOY_BUTTON_BACK)
+    check(detail.can_auto_translate(), "ordinary option descriptions resume translation")
     await press(JOY_BUTTON_B)
     check(menu.page == Menu.Page.TITLE, "cancel")
     await press(JOY_BUTTON_DPAD_DOWN)
@@ -101,6 +112,29 @@ func play() -> void:
     button(JOY_BUTTON_DPAD_RIGHT,false)
     await frames(12)
     check(not Input.is_action_pressed("right"), "movement released after both")
+    # Leave enough room before the crate for both release orders.
+    axis(JOY_AXIS_LEFT_X,-0.9)
+    await frames(24)
+    axis(JOY_AXIS_LEFT_X,0.0)
+    await frames(4)
+    for keyboard_first in [true,false]:
+        axis(JOY_AXIS_LEFT_X,0.9)
+        key(KEY_J,true)
+        await frames(4)
+        if keyboard_first:
+            key(KEY_J,false)
+        else:
+            axis(JOY_AXIS_LEFT_X,0.0)
+        x = actor.position.x
+        await frames(5)
+        check(Input.is_action_pressed("right") and actor.position.x > x+3,
+                "keyboard and pad share movement until the final release " + str(keyboard_first))
+        if keyboard_first:
+            axis(JOY_AXIS_LEFT_X,0.0)
+        else:
+            key(KEY_J,false)
+        await frames(4)
+        check(not Input.is_action_pressed("right"), "final mixed release " + str(keyboard_first))
     await press(JOY_BUTTON_A)
     check(not actor.is_on_floor(), "jump from field")
     await frames(80)
@@ -128,6 +162,18 @@ func play() -> void:
     await press(JOY_BUTTON_DPAD_DOWN)
     axis(JOY_AXIS_TRIGGER_LEFT,0.0)
     check(game.mode == Mode.FIELD and not game.growth.shop.visible, "locked workbench stays locked")
+    key(KEY_K,true)
+    await frames(2)
+    button(JOY_BUTTON_X,true)
+    await press(JOY_BUTTON_START)
+    check(paused and menu._inspect_held, "pause remembers a mixed inspect hold")
+    key(KEY_K,false)
+    await frames(2)
+    check(Input.is_action_pressed("inspect") and menu._inspect_held, "keep inspect until both release")
+    button(JOY_BUTTON_X,false)
+    await frames(2)
+    check(not Input.is_action_pressed("inspect") and not menu._inspect_held, "last release clears paused hold")
+    await press(JOY_BUTTON_START)
     button(JOY_BUTTON_X,true)
     await frames(3)
     check(Input.is_action_pressed("inspect"), "inspect hold with remapped keyboard")

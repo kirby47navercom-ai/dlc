@@ -7,6 +7,7 @@ const Bindings := preload("res://interface/keys/bindings.gd")
 const PAGES := ["이동과 조사","도구와 능력","메뉴와 저장"]
 const NOTE := "바꿀 동작을 고른다. 이미 쓰는 키를 누르면 두 동작의 키가 서로 바뀐다."
 const WAITING := "새 키를 누른다.  A–Z · Shift · Space · Tab · F1–F9     /     Esc 취소"
+const PAD_WAITING := "바꿀 키를 키보드에서 누른다. 패드의 B로 취소할 수 있다."
 var page := 0
 var target := KEY_NONE
 var _keys := Bindings.CAPTIONS.keys()
@@ -63,7 +64,7 @@ func _select(button: Button) -> void:
         return
     button.grab_focus()
     refresh()
-    description.emit(WAITING)
+    description.emit(PAD_WAITING if Bindings.using_pad else WAITING)
 
 
 func capture(event: InputEventKey) -> void:
@@ -74,7 +75,7 @@ func capture(event: InputEventKey) -> void:
         cancel()
         return
     if event.has_meta(Bindings.PAD_EVENT):
-        description.emit("바꿀 키를 키보드에서 누른다. 패드의 B로 취소할 수 있다.")
+        description.emit(PAD_WAITING)
         return
     if event.ctrl_pressed or event.alt_pressed or event.meta_pressed or not player.rebind(target, raw):
         description.emit(WAITING)

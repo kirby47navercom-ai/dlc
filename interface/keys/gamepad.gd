@@ -37,6 +37,8 @@ var _focused := true
 
 
 func _ready() -> void:
+    for command in Bindings.ACTIONS:
+        Bindings.register_pad_action(command, Bindings.physical(command))
     Input.joy_connection_changed.connect(_connection)
     get_window().focus_exited.connect(_blur)
     get_window().focus_entered.connect(func() -> void: _focused = true)
@@ -76,6 +78,10 @@ func _release_all(device := -1) -> void:
 
 func _input(event: InputEvent) -> void:
     if event is InputEventKey or event is InputEventMouseButton:
+        if event.is_action_released(&"inspect") and Input.is_action_pressed(&"inspect"):
+            # Do not submit a held clue until both devices have let go.
+            get_viewport().set_input_as_handled()
+            return
         if not event.has_meta(Bindings.PAD_EVENT) and event.is_pressed() and not event.is_echo():
             _select_pad(false)
         return
@@ -151,5 +157,7 @@ func _button(id: Vector2i, down: bool) -> void:
     key.set_meta(Bindings.PAD_EVENT,true)
     key.physical_keycode = raw
     key.keycode = raw
+    if Bindings.code(key) in Bindings.ACTIONS:
+        key.device = InputEvent.DEVICE_ID_EMULATION
     key.pressed = down
     Input.parse_input_event(key)

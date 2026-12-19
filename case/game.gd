@@ -691,7 +691,7 @@ func interrupt_input() -> void:
     scene.growth.games.release_directions()
     scene.growth.dossier.release_drag()
     scene.growth.salvage.cancel_tap()
-    scene.hero.pointer_crouch = false
+    scene.hero.cancel_pointer()
     if not city and _holding > 0:
         _holding = 0.0
         hud.hold_progress(0)

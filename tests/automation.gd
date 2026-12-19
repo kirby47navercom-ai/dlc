@@ -140,7 +140,7 @@ func unload() -> void:
     await frames(5)
 
 
-func sweep() -> void:
+func sweep(pointer := false) -> void:
     await station()
     var field = city.growth
     var s = city.state
@@ -179,7 +179,10 @@ func sweep() -> void:
     await snap("rush")
     # Gold doubles the manual 3 stamps, never the owl's two 1-stamp grants.
     var manual := 6 if int(field.area.gold) & 1 else 3
-    await tap()
+    if pointer:
+        await preload("res://tests/pointer_input.gd").hit(pickup.get_node("Caption"))
+    else:
+        await tap()
     check(field.area.mask == 1 and s.stamps == before.x + manual + 2 and s.xp == before.y+35,
             "catch and manual on same E (manual %d)" % manual)
     var after: int = s.stamps
@@ -204,7 +207,10 @@ func sweep() -> void:
     await frames(3)
     check(s.stamps == after+1 and field.salvage.catch_left > 0, "long press excluded")
     var time: float = s.runs.chain_time
-    await tap()
+    if pointer:
+        await preload("res://tests/pointer_input.gd").hit(pickup.get_node("Caps/First"))
+    else:
+        await tap()
     check(s.stamps == after+2 and s.runs.chain_time > time+19 and s.runs.chain_time <= 90.0, "chain extended")
     for i in 4:
         check(s.purchase("OC_AUTO"), "upgrade for remote sweep")

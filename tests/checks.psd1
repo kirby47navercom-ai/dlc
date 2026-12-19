@@ -10,6 +10,7 @@
         'tests/front_campaign'
         'tests/front_end'
         'tests/desktop_input'
+        'tests/evidence_controls'
         'tests/practice'
         'tests/readback'
         'tests/pointer_play'
@@ -108,6 +109,8 @@
         'cross_*'=55; 'survey_*'=9; 'apparatus_*'=42; 'interior_*'=58; 'cast_cels'=1; 'develop_*'=17; 'rewatch_*'=25;
         'route_*'=12; 'fx_*'=18; '*_study'=14; 'leaf_*'=38; 'insight_*'=12; 'post_*'=16; 'keys_*'=12; 'gear_*'=18; 'street_*'=16; 'jump_HookLanding'=1; 'jump_Roof0'=1}
     rendered = @{
+        'tests/pointer_play' = 'Pointer play · .*0 failures'
+        'tests/evidence_controls' = 'Evidence controls · .*0 failures'
         'tests/practice' = 'Practice · .*0 failures'
         'tests/readback' = 'Dialogue recall · .*0 failures'
         'tests/title_boot' = 'Cold title .*0 failures'

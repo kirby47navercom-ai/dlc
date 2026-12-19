@@ -1,5 +1,6 @@
 extends Node
 const Bindings := preload("res://interface/keys/bindings.gd")
+const Pointer := preload("res://interface/keys/pointer.gd")
 ## L은 조사 필름에서 고친 감각만 부른다. 도시와 재연 모두 같은 카메라와 인물을 쓴다.
 const Book=preload("res://reconstruction/log.gd")
 const FILES=preload("res://casework/files.tres")
@@ -32,6 +33,9 @@ var ranks:=[0,0,0,0,0]
 var anchor:Node2D
 var base:=Vector2.ZERO
 var pan:=Vector2.ZERO
+var _nudge := Vector2.ZERO
+var _nudge_left := 0.0
+@export_range(0.1,0.5,0.01) var pointer_pan_seconds := 0.22
 var clock:=0.0
 var focused:=false
 var elapsed:=0.0
@@ -60,6 +64,9 @@ var _move:Tween
 
 
 func _ready() -> void:
+    for command in bar.get_node("Line").get_children():
+        command.clickable = true
+        command.activated.connect(_click_command)
     veil.hide()
     _point=card.position
     trace.view=self
@@ -80,13 +87,27 @@ func _walking() -> bool:
         and game.growth._mail<=0.0 and not game.film_paused)
 
 
+func _click_command(code: int) -> void:
+    if not active or not can_process():
+        return
+    if code in [KEY_A, KEY_D, KEY_W, KEY_S]:
+        if roaming:
+            game.hero.prompt_step(code)
+        else:
+            _nudge = {KEY_A: Vector2.LEFT, KEY_D: Vector2.RIGHT, KEY_W: Vector2.UP, KEY_S: Vector2.DOWN}[code]
+            _nudge_left = pointer_pan_seconds
+        return
+    handle(Bindings.shortcut(code))
+
+
 func handle(event:InputEvent) -> bool:
     if active:
         if event is InputEventMouseButton and event.pressed:
             if event.button_index==MOUSE_BUTTON_WHEEL_UP:cycle(-1)
             elif event.button_index==MOUSE_BUTTON_WHEEL_DOWN:cycle(1)
             elif event.button_index==MOUSE_BUTTON_RIGHT:stop()
-            elif event.button_index==MOUSE_BUTTON_LEFT:listen()
+            elif event.button_index==MOUSE_BUTTON_LEFT and not Pointer.contains(bar,event.position):
+                listen()
         if event is InputEventKey:
             var k:int=Bindings.code(event)
             if not event.pressed:
@@ -206,6 +227,7 @@ func cancel() -> void:
 
 
 func _close() -> void:
+    _nudge = Vector2.ZERO
     active=false
     veil.hide()
     _held=false
@@ -221,6 +243,7 @@ func _close() -> void:
 
 
 func _pick(which:int) -> void:
+    _nudge = Vector2.ZERO
     side=which
     _preferred=side
     rank=ranks[side]
@@ -502,6 +525,12 @@ func tick(dt:float) -> void:
         cancel()
         return
     var axis:=Input.get_vector("left","right","up","crouch")
+    if not _nudge.is_zero_approx():
+        _nudge_left = maxf(0, _nudge_left - dt)
+        if not axis.is_zero_approx() or roaming or (_nudge_left <= 0 and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)):
+            _nudge = Vector2.ZERO
+        else:
+            axis = _nudge
     if roaming:axis=Vector2.ZERO
     if not suspended and (not focused or side!=Book.TIME):clock+=dt
     if not suspended:_art_phase+=dt

@@ -23,6 +23,9 @@ var _credits: Tween
 
 func _ready() -> void:
     hud.command.connect(_hud_command)
+    var home := $Credits/Roll/Leaf/Hint/Action
+    home.clickable = true
+    home.activated.connect(_hud_command)
     hud.question_picked.connect(_pick_question)
     hud.evidence_picked.connect(_pick_proof)
     hud.insight.finished.connect(_focus_line)
@@ -181,6 +184,14 @@ func _input(event: InputEvent) -> void:
     if reconstruction.active and mode!=Mode.TALK:
         reconstruction.handle(event)
         return
+    if film_paused and event is InputEventMouseButton and event.pressed:
+        if Bindings.back_click(event):
+            _review_input(KEY_ESCAPE)
+            return
+        var direction := Pointer.wheel(event)
+        if direction:
+            _review_input(KEY_D if direction > 0 else KEY_A)
+            return
     if event is InputEventKey and event.pressed and _review_input(Bindings.code(event)):
         return
     if growth.handle(event) or not event.is_pressed():

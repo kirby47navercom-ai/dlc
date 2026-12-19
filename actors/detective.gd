@@ -31,6 +31,9 @@ var mobility := true:
             _clear_jump()
 var crouched := false
 var pointer_crouch := false
+var _pointer_direction := 0.0
+var _pointer_time := 0.0
+@export_range(0.1, 0.5, 0.01) var pointer_step_seconds := 0.23
 var examining := false
 var facing := 1.0
 var _stand_x := NAN
@@ -87,7 +90,7 @@ func precision_pickup() -> bool:
 
 
 func _clear_jump() -> void:
-    pointer_crouch = false
+    cancel_pointer()
     _grace = 0.0
     _jump_buffer = 0.0
     _ignore_jump = Input.is_action_pressed(&"jump") or Input.is_action_just_pressed(&"jump")
@@ -155,6 +158,18 @@ func wire_release() -> void:
     _combo = _model and _model.has("MOV_FLOW")
 
 
+func cancel_pointer() -> void:
+    pointer_crouch = false
+    _pointer_time = 0.0
+    _pointer_direction = 0.0
+
+
+func prompt_step(code: int) -> void:
+    if can_move:
+        _pointer_direction = -1.0 if code == KEY_A else 1.0
+        _pointer_time = pointer_step_seconds
+
+
 func prompt_jump() -> void:
     if can_move and mobility:
         pointer_crouch = false
@@ -168,6 +183,12 @@ func _physics_process(delta: float) -> void:
     _landing = maxf(0.0, _landing - delta)
     var can_step := can_move and _landing <= 0.0
     var direction := Input.get_axis(left_action, right_action) if can_step else 0.0
+    if _pointer_direction:
+        _pointer_time = maxf(0, _pointer_time - delta)
+        if direction or not can_move or (_pointer_time <= 0 and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)):
+            cancel_pointer()
+        elif can_step:
+            direction = _pointer_direction
     var running := mobility and Input.is_action_pressed(&"sprint")
     if direction != 0.0 or Input.is_action_just_pressed(&"jump") or Input.is_action_pressed(&"crouch") or not is_on_floor():
         pointer_crouch = false

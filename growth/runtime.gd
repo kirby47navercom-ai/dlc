@@ -31,9 +31,12 @@ var _before := 0
 var _current := -1
 var _report_receipt := ""
 var _wire_collect := false
+var _merge_catch := false
 
 
 func _ready() -> void:
+    $Visuals/Patch/Catch/Text.clickable = true
+    $Visuals/Patch/Catch/Text.activated.connect(_catch_press)
     press.sound.connect(_cue)
     press.settled.connect(_pressed)
     press.closed.connect(_after_press)
@@ -216,6 +219,18 @@ func _close() -> void:
     $Visuals/Patch.skip_print()
     game.close_growth(_before)
     _update()
+
+
+func _catch_press(_key: int) -> void:
+    if not can_process() or game.mode != game.Mode.FIELD or salvage.catch_left <= 0 or Input.is_action_pressed(&"inspect"):
+        return
+    # A standalone high-five must not start a conversation behind the bird.
+    # The merged pickup deliberately handles both actions with one press.
+    if _merge_catch:
+        handle(Bindings.shortcut(KEY_E))
+    else:
+        salvage.listen(Bindings.shortcut(KEY_E))
+    salvage.listen(Bindings.shortcut(KEY_E, false))
 
 
 func handle(event: InputEvent) -> bool:
@@ -779,5 +794,6 @@ func field_tick(delta: float) -> void:
     if salvage.catch_left > 0:
         if merge_pickup:
             game.hud.prompt.hide()
+        _merge_catch = merge_pickup
         $Visuals/Patch/Catch/Text.assign("E","수거 + 급송 ×2" if merge_pickup else "하이파이브 ×2")
     _wire_collect = false

@@ -35,7 +35,7 @@ func _talk() -> void:
     reader.expect(false,"finish memory")
 
 
-func run(keys,which:int,cap:=false,wait:=false,reenter:=false) -> void:
+func run(keys,which:int,cap:=false,wait:=false,reenter:=false,pointer:=false) -> void:
     reader=keys
     host=reader.host
     game=reader.game
@@ -55,6 +55,11 @@ func run(keys,which:int,cap:=false,wait:=false,reenter:=false) -> void:
         var to:float=view.spots[which].x
         var gap:float=to-game.hero.position.x
         var k:=KEY_D if gap>0 else KEY_A
+        if pointer and view.nearest<0 and absf(gap)>200:
+            var cap_name:="Second" if gap>0 else "First"
+            await preload("res://tests/pointer_input.gd").hit(view.get_node("Catch/Guide/Walk/Caps/"+cap_name))
+            await host.frames(18)
+            reader.expect(absf(to-game.hero.position.x)<absf(gap)-1,"click walks toward observation")
         if absf(gap)>108:
             _hold(k,true)
             for step in 222:
@@ -63,7 +68,10 @@ func run(keys,which:int,cap:=false,wait:=false,reenter:=false) -> void:
             _hold(k,false)
         await host.frames(5)
         reader.expect(view.nearest==which,"reach observation "+str(which)+" "+str(view.nearest))
-        await _press(KEY_L)
+        if pointer:
+            await preload("res://tests/pointer_input.gd").hit(view.get_node("Catch/Guide/Cancel/Caption"))
+        else:
+            await _press(KEY_L)
         reader.expect(view.phase==view.Phase.FOCUS and view.side==which,"look through sense")
         await _press()
         reader.expect(not view.model.won,"early evidence")

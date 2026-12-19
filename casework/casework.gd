@@ -482,7 +482,7 @@ func _testimony() -> void:
 func key(input: int) -> void:
     if not visible:
         return
-    var code := KEY_E if input in [KEY_ENTER,KEY_KP_ENTER] else input
+    var code := KEY_E if input in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE] else input
     var dx := int(code in [KEY_RIGHT,KEY_D])-int(code in [KEY_LEFT,KEY_A])
     var dy := int(code in [KEY_DOWN,KEY_S])-int(code in [KEY_UP,KEY_W])
     if code==KEY_N:

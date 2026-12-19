@@ -53,7 +53,8 @@ var _resume_on_cancel := false
 func _ready() -> void:
     get_tree().auto_accept_quit = false
     get_window().close_requested.connect(_request_close)
-    get_window().focus_exited.connect(_lost_focus, CONNECT_DEFERRED)
+    # Cancel the gesture before the OS or a controller emits its key-up.
+    get_window().focus_exited.connect(_lost_focus)
     get_window().focus_entered.connect(_refresh_index, CONNECT_DEFERRED)
     journal = Journal.new(directory)
     journal.saved.connect(_auto_saved)
@@ -133,8 +134,16 @@ func _lost_focus() -> void:
     options.bindings.cancel()
     if page == Page.GUIDE and controls.practice.visible:
         controls.practice.release()
-    if prefs.values.focus_pause and page == Page.PLAY and not _closing and not _changing:
-        pause_game()
+    _inspect_held = false
+    for action in Bindings.ACTIONS.values():
+        if Input.is_action_pressed(action):
+            Input.action_release(action)
+    if page == Page.PLAY and not _closing and not _changing and is_instance_valid(game):
+        if prefs.values.focus_pause:
+            pause_game()
+        else:
+            game.interrupt_input()
+        game.resume_input(false)
 
 
 func _refresh_index() -> void:

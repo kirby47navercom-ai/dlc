@@ -49,7 +49,7 @@ func play() -> void:
         await reader.focus(ch,6)
         await tap(KEY_L)
         check(game.reconstruction.active,"re-examine with alternative")
-        await driver.run(reader,1-first,not evidence_dir.is_empty(),wait)
+        await driver.run(reader,1-first,not evidence_dir.is_empty(),wait,false,true)
         check(reader.pages.visible and reader.pages.view==reader.pages.View.INDEX,"replay ends on index")
         await tap(KEY_ESCAPE)
         await frames(5)

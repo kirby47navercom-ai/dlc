@@ -53,6 +53,9 @@ func _ready() -> void:
     $Evidence.hide()
     tint.material=tint.material.duplicate()
     for key in keys.get_children():key.activated.connect(action)
+    for command in [$Catch/Guide/Walk, $Catch/Guide/Cancel, $Catch/Guide/Back]:
+        command.clickable = true
+        command.activated.connect(_guide)
     for i in 2:
         trails[i].get_node("Button").activated.connect(_select.bind(i))
 
@@ -255,6 +258,15 @@ func _save(fast:bool) -> void:
     record.remember(chapter,started)
     _delay=-1. if fast else .42
     if fast:game.save_now()
+
+
+func _guide(code: int) -> void:
+    if phase != Phase.STREET or not can_process():
+        return
+    if code in [KEY_A, KEY_D]:
+        game.hero.prompt_step(code)
+    else:
+        action(code)
 
 
 func action(code:int) -> void:

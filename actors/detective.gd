@@ -30,6 +30,7 @@ var mobility := true:
             mobility = value
             _clear_jump()
 var crouched := false
+var pointer_crouch := false
 var examining := false
 var facing := 1.0
 var _stand_x := NAN
@@ -86,6 +87,7 @@ func precision_pickup() -> bool:
 
 
 func _clear_jump() -> void:
+    pointer_crouch = false
     _grace = 0.0
     _jump_buffer = 0.0
     _ignore_jump = Input.is_action_pressed(&"jump") or Input.is_action_just_pressed(&"jump")
@@ -153,6 +155,12 @@ func wire_release() -> void:
     _combo = _model and _model.has("MOV_FLOW")
 
 
+func prompt_jump() -> void:
+    if can_move and mobility:
+        pointer_crouch = false
+        _jump_buffer = jump_buffer_time
+
+
 func _physics_process(delta: float) -> void:
     if can_move:
         _boost_time = maxf(0.0, _boost_time - delta)
@@ -161,7 +169,9 @@ func _physics_process(delta: float) -> void:
     var can_step := can_move and _landing <= 0.0
     var direction := Input.get_axis(left_action, right_action) if can_step else 0.0
     var running := mobility and Input.is_action_pressed(&"sprint")
-    crouched = can_move and mobility and is_on_floor() and Input.is_action_pressed(&"crouch")
+    if direction != 0.0 or Input.is_action_just_pressed(&"jump") or Input.is_action_pressed(&"crouch") or not is_on_floor():
+        pointer_crouch = false
+    crouched = can_move and mobility and is_on_floor() and (pointer_crouch or Input.is_action_pressed(&"crouch"))
     if crouched:
         direction = 0.0
     var grounded := is_on_floor()

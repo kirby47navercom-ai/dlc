@@ -223,6 +223,13 @@ func handle(event: InputEvent) -> bool:
         return false
     if dossier.handle(event):
         return true
+    if Bindings.back_click(event) and (redaction.visible or press.visible or games.visible or shop.visible):
+        event = Bindings.shortcut(KEY_ESCAPE)
+    if event is InputEventMouseButton and event.pressed:
+        if shop.visible:
+            shop.pointer(event)
+        elif games.visible:
+            games.pointer(event)
     if redaction.visible or press.visible:
         if event is InputEventKey and event.pressed and not event.echo:
             var panel: Node = press if press.visible else redaction
@@ -230,7 +237,7 @@ func handle(event: InputEvent) -> bool:
         return true
     if event is InputEventKey and not event.is_echo():
         var button: int = Bindings.code(event)
-        if button == KEY_E:
+        if button in [KEY_E, KEY_ENTER, KEY_KP_ENTER]:
             salvage.listen(event)
         if games.visible:
             games.handle_key(event)
@@ -245,7 +252,7 @@ func handle(event: InputEvent) -> bool:
     var code: int = Bindings.code(event)
     # The city accepts all three confirm keys. Route each through the same field
     # priorities before a nearby door, desk or speaker can consume the press.
-    if zone >= 0 and game.mode == game.Mode.FIELD and code in [KEY_ENTER, KEY_KP_ENTER]:
+    if game.mode == game.Mode.FIELD and code in [KEY_ENTER, KEY_KP_ENTER]:
         code = KEY_E
     if zone >= 0 and code == KEY_P and state.resonance() == 3 and game.mode == game.Mode.FIELD:
         $Proof.begin(game)

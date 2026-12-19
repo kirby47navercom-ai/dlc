@@ -1,4 +1,5 @@
 extends Control
+const Pointer := preload("res://interface/keys/pointer.gd")
 @onready var pages := [$Common, $Evidence, $Tools, $Shortcuts, $PadGuide]
 @onready var _hint: String = $Hint.text
 var page := 0
@@ -7,6 +8,12 @@ var page := 0
 func _ready() -> void:
     for i in pages.size():
         $Tabs.get_child(i).pressed.connect(switch.bind(i))
+    for button in [$Tab,$Move]:
+        Pointer.bind_action(button, _next)
+
+
+func _next() -> void:
+    switch(page + 1)
 
 
 func switch(index: int) -> void:

@@ -31,28 +31,78 @@ func populate(source: RefCounted, chapters: Node, save_mode: bool, start := -1) 
         var entry: Dictionary = journal.inspect(i)
         entries.append(entry)
         _fill(cards[i], entry, i)
+        # A damaged manual record still has a Delete action. Empty slots
+        # can be written, but cannot be destinations on the Load page.
+        var disabled: bool = entry.status == Status.BLOCKED or (writing and i == 0) or (
+                not writing and entry.state.is_empty() and (i == 0 or entry.status != Status.DAMAGED))
+        cards[i].disabled = disabled
+        cards[i].focus_mode = Control.FOCUS_NONE if disabled else Control.FOCUS_ALL
+        cards[i].mouse_default_cursor_shape = Control.CURSOR_ARROW if disabled else Control.CURSOR_POINTING_HAND
+        cards[i].modulate.a = 0.58 if disabled and entry.status == Status.EMPTY else 1.0
         if first_empty < 0 and i in range(1, Journal.COUNT + 1) and entry.status == Status.EMPTY:
             first_empty = i
     $Quick.visible = not writing and entries[Journal.QUICK].status != Status.EMPTY
     for node in [$Note, $Playtime, $Divide]:
         node.visible = not $Quick.visible
     $Auto.size.x = $Quick.size.x if $Quick.visible else size.x
-    $Auto.disabled = writing
-    $Auto.mouse_default_cursor_shape = Control.CURSOR_ARROW if writing else Control.CURSOR_POINTING_HAND
-    $Auto.focus_mode = Control.FOCUS_NONE if writing else Control.FOCUS_ALL
     var target := start
-    if target == -1 or not cards[target].visible:
-        target = maxi(1, first_empty) if writing else 0
-        if not writing and entries[0].state.is_empty():
+    if target < 0 or not cards[target].visible or cards[target].disabled:
+        target = first_empty if writing else 0
+        if target < 0 or cards[target].disabled or not writing and entries[0].state.is_empty():
+            target = -1
             for i in range(1, cards.size()):
-                if not entries[i].state.is_empty():
+                if not cards[i].disabled and cards[i].visible and (writing or not entries[i].state.is_empty()):
                     target = i
                     break
     $Note.text = "수동 저장은 아래 여섯 칸에 남긴다." if writing else "조사가 진행될 때 자동으로 저장한다."
     var elapsed: int = int(entries[0].state.get("seconds",0))
     $Playtime.text = duration(elapsed) if elapsed else ""
-    cards[target].grab_focus()
-    _focus(target)
+    if target >= 0:
+        cards[target].grab_focus()
+        _focus(target)
+    else:
+        selected = -1
+        $Delete.hide()
+        $Foot.text = "새 버전의 기록이거나 접근할 수 없어 덮어쓰지 않는다."
+        get_parent().get_node("Back").grab_focus()
+
+
+func move_card(code: int, focus: Control) -> bool:
+    var index := cards.find(focus)
+    if index < 0:
+        return false
+    # The top row contains Auto and, if present, Quick. Skip holes in
+    # sparse profiles without drifting into Delete or the wrong column.
+    var row := 0 if index in [0, Journal.QUICK] else (index + 1) >> 1
+    var col := int(index == Journal.QUICK or (row > 0 and index % 2 == 0))
+    var dy := int(code in [KEY_DOWN,KEY_S]) - int(code in [KEY_UP,KEY_W])
+    var dx := int(code in [KEY_RIGHT,KEY_D]) - int(code in [KEY_LEFT,KEY_A])
+    if dy == 0 and dx == 0:
+        return false
+    if dx != 0 and col + dx not in [0,1]:
+        return true
+    row += dy
+    while row in range(4):
+        var pair := [0,Journal.QUICK] if row == 0 else [row*2-1,row*2]
+        for column in ([col+dx] if dx else [col,1-col]):
+            var candidate: Button = cards[pair[column]]
+            if candidate.visible and not candidate.disabled:
+                candidate.grab_focus()
+                return true
+        if not dy:
+            break
+        row += dy
+    return true
+
+
+func scroll(direction: int) -> void:
+    var order := [0,Journal.QUICK,1,2,3,4,5,6]
+    var at := order.find(selected)
+    for offset in range(1,order.size()+1):
+        var card: Button = cards[order[posmod(at + direction*offset, order.size())]]
+        if card.visible and not card.disabled:
+            card.grab_focus()
+            return
 
 
 func duration(elapsed: int) -> String:
@@ -130,5 +180,5 @@ func _pick(index: int) -> void:
 
 
 func remove_selected() -> void:
-    if $Delete.visible:
+    if $Delete.visible and selected > 0:
         removal.emit(selected)

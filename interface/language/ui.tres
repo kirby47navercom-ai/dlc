@@ -5,6 +5,17 @@
 [resource]
 script = ExtResource("catalog")
 lines = Dictionary[String, PackedStringArray]({
+"ui.Tutorial.setting": PackedStringArray("첫 사건 조작 안내", "First case tips"),
+"ui.Tutorial.setting_detail": PackedStringArray("처음 배우는 조작을 현장에서 안내한다. 조작 안내에서 다시 연습할 수 있다.", "Get tips as you play. You can practice anytime in Controls."),
+"ui.Tutorial.refute": PackedStringArray("반박하기", "Challenge"),
+"ui.Tutorial.walk": PackedStringArray("D   오른쪽으로 이동    Space   상자를 뛰어넘는다.", "D   Move right    Space   Jump over the crate"),
+"ui.Tutorial.hop": PackedStringArray("오른쪽으로 걸으면서 Space를 눌러 상자를 넘는다.", "Keep moving right and press Space to jump over the crate."),
+"ui.Tutorial.inspect": PackedStringArray("캡슐에 다가가 E를 누르거나 조사 표시를 클릭한다.", "Walk up to the capsule. Press E or click the prompt."),
+"ui.Tutorial.loss": PackedStringArray("점프를 잃었다. A/D로 걸으면서 E로 주변을 조사한다.", "You can't jump yet. Walk with A/D and press E to investigate."),
+"ui.Tutorial.mobility": PackedStringArray("점프와 달리기는 작업대에서 기본 기동을 복원하면 돌아온다.", "Restore Basic Mobility at the Workbench to jump and run again."),
+"ui.Tutorial.bag": PackedStringArray("작업대에서 ‘단서 가방과 확대’를 복원하면 가방을 열 수 있다.", "Restore Clue Bag & Zoom at the Workbench to open your bag."),
+"ui.Tutorial.ledger": PackedStringArray("N   수사 수첩을 열어 단서를 검증한다.", "N   Open the Case Log to test your clues."),
+"ui.Tutorial.choice": PackedStringArray("원하는 기능부터 복원한다. 우표가 더 필요하면 거리의 균열을 조사한다.", "Choose what to restore first. Check rifts in the street for more stamps."),
 "ui.Binding.001": PackedStringArray("조사 · 확인", "Inspect · Confirm"),
 "ui.Bindings.001": PackedStringArray("‹  이전", "‹  Prev"),
 "ui.Bindings.002": PackedStringArray("이동과 조사     1 / 3", "Move & Inspect     1 / 3"),

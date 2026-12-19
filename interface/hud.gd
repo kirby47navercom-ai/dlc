@@ -1,5 +1,10 @@
 extends CanvasLayer
 
+signal command(code: int)
+signal evidence_picked(index: int)
+signal question_picked(index: int)
+const Pointer := preload("res://interface/keys/pointer.gd")
+
 @export var draft: StyleBoxFlat
 @export var selected_slot: StyleBoxFlat
 const INK := Color("422f26")
@@ -81,6 +86,15 @@ var _language := 0
 
 
 func _ready() -> void:
+    for bar in [$Screen/Card/Actions, $Screen/Ring/Instruction, $Screen/Prompt/Input]:
+        for action in bar.get_children():
+            action.clickable = true
+            action.activated.connect(command.emit)
+    for i in 4:
+        Pointer.bind_action(ring.get_node("Slot%d" % i), evidence_picked.emit.bind(i))
+    $Screen/Card/Body.gui_input.connect(_question_input)
+    Pointer.bind_action(prompt, _primary_prompt)
+    Pointer.enable(prompt,false)
     preferences = get_tree().get_first_node_in_group(&"player_preferences")
     if preferences:
         preferences.changed.connect(_apply_reading)
@@ -104,6 +118,26 @@ func _ready() -> void:
     $Screen/Talk/Detective.material = _cutout($Screen/Talk/Detective.texture)
     $Screen/Talk/Owl.material = _cutout($Screen/Talk/Owl.texture)
     clear()
+
+
+func _primary_prompt() -> void:
+    var first := $Screen/Prompt/Input/First
+    if first.is_visible_in_tree() and not first.keys.is_empty():
+        command.emit(first.get_node("Caps/First").keycode())
+
+
+func _question_input(event: InputEvent) -> void:
+    if not event is InputEventMouseButton or not event.pressed or event.button_index != MOUSE_BUTTON_LEFT:
+        return
+    var body: RichTextLabel = $Screen/Card/Body
+    if body.get_paragraph_count() < 3:
+        return
+    # RichTextLabel wraps translated questions. The empty paragraph between
+    # them stays the divider even when the first question takes two lines.
+    var top := maxf(0.0, (body.size.y - body.get_content_height()) * 0.5)
+    var split := top + (body.get_paragraph_offset(1) + body.get_paragraph_offset(2)) * 0.5
+    body.accept_event()
+    question_picked.emit(int(event.position.y >= split))
 
 
 func _cutout(pose: Texture2D) -> Material:
@@ -454,6 +488,13 @@ func fit(label: Label, width: float, size: int) -> float:
     return ceilf(extent)
 
 
+func dismiss_hint() -> void:
+    if _timer:
+        _timer.kill()
+    notice.hide()
+    _is_direction = false
+
+
 func hint(line: String, duration := 2.6, direction := false) -> void:
     if line.strip_edges().is_empty():
         return
@@ -496,6 +537,7 @@ func nearby(line: String, anchor: Vector2) -> void:
         var label: Label = $Screen/Prompt/Line
         var row := $Screen/Prompt/Input
         var span: float = row.display(line,21,800)
+        Pointer.enable(prompt, row.visible and not row.get_child(0).keys.is_empty())
         label.visible = not row.visible
         label.text = line
         label.position.x = 23
@@ -657,6 +699,7 @@ func panel(category: String, title: String, text: String, controls: String, icon
     card.get_node("Title").text = title
     _bag = "단서 가방" in category and icon != OWL
     _body = text
+    Pointer.enable($Screen/Card/Body, "심문" in category)
     if _bag and _has("UI_LENS") and not "업적" in controls:
         controls += "       B   업적"
     $Screen/Card/Keys.text = controls

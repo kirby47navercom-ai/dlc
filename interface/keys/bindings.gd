@@ -37,6 +37,20 @@ static func physical(key: int) -> int:
     return assigned.get(key, key)
 
 
+## Locally dispatch a printed control through its scene's existing rules.
+## Never inject a pointer click into the OS or the held keyboard state.
+static func shortcut(key: int, down := true) -> InputEventKey:
+    var event := InputEventKey.new()
+    event.physical_keycode = physical(key)
+    event.keycode = event.physical_keycode
+    event.pressed = down
+    return event
+
+
+static func back_click(event: InputEvent) -> bool:
+    return event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT
+
+
 static func code(event: InputEventKey) -> int:
     var raw := event.physical_keycode if event.physical_keycode else event.keycode
     if _reverse.has(raw):
@@ -97,7 +111,10 @@ static func apply(mapping: Dictionary) -> void:
         var action: StringName = ACTIONS[key]
         Input.action_release(action)
         InputMap.action_erase_events(action)
-        for button in [updated, ARROWS.get(key, KEY_NONE)]:
+        var buttons := [updated, ARROWS.get(key, KEY_NONE)]
+        if key == KEY_E:
+            buttons.append_array([KEY_ENTER, KEY_KP_ENTER])
+        for button in buttons:
             if button != KEY_NONE:
                 var event := InputEventKey.new()
                 event.physical_keycode = button

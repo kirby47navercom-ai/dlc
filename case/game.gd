@@ -1,5 +1,6 @@
 extends Node2D
 const Bindings := preload("res://interface/keys/bindings.gd")
+const Pointer := preload("res://interface/keys/pointer.gd")
 
 const Book = preload("res://case/investigation.gd")
 const Stage = Book.Stage
@@ -33,6 +34,7 @@ var city: Node
 var choice := 0
 var _site := 0
 var _holding := 0.0
+var _pointer_ring := false
 var _idle := 0.0
 var _tip_after := ""
 var _retry_mode := Mode.RESUME
@@ -45,6 +47,8 @@ func _ready() -> void:
         book.save_failed.connect(hud.save_warning, CONNECT_DEFERRED)
     $Epilogue.hide()
     hud.insight.finished.connect(_focus_line)
+    hud.command.connect(_hud_command)
+    hud.evidence_picked.connect(_choose_evidence)
     if book.restore():
         if book.stage == Stage.NORMAL:
             _start(true)
@@ -96,6 +100,7 @@ func _set_mode(next: Mode, film := false) -> void:
     $Growth/Visuals.dialogue(mode == Mode.TALK and not film,$PixelLayer/Resolution.material)
     _idle = 0
     _holding = 0
+    _pointer_ring = false
     hero.can_move = mode == Mode.FIELD
     hero.examining = mode in [Mode.RING, Mode.BAG]
     hud.clear()
@@ -103,6 +108,9 @@ func _set_mode(next: Mode, film := false) -> void:
 
 func _field(tip := "") -> void:
     _set_mode(Mode.FIELD)
+    $FirstSteps.field_started()
+    if tip in [text.controls, "A / D   걷기          E   조사"] and not $FirstSteps.enabled():
+        return
     if not tip.is_empty():
         hud.hint(tip, 3.8, tip != text.hints[6])
 
@@ -134,30 +142,71 @@ func _menu(which: Mode) -> void:
             "E   이어하기          R   처음부터", COMPANION)
 
 
+func _hud_command(code: int) -> void:
+    if not can_process() or city:
+        return
+    if mode == Mode.FIELD:
+        if code == KEY_SPACE:
+            hero.prompt_jump()
+            return
+        if code == KEY_S and hero.mobility:
+            hero.pointer_crouch = true
+            return
+    if mode == Mode.RING and code == KEY_E:
+        _submit()
+        return
+    _input(Bindings.shortcut(code))
+    # Mouse users can select and confirm separately. A keyboard hold still
+    # submits on release, and clicking the original prompt never submits.
+    if code == KEY_E and mode == Mode.FIELD and _holding > 0:
+        _set_mode(Mode.RING)
+        _pointer_ring = true
+        choice = 0
+        _ring()
+    if code == KEY_E and growth.active:
+        growth.salvage.listen(Bindings.shortcut(code, false))
+
+
+func _choose_evidence(index: int) -> void:
+    if mode != Mode.RING or not can_process():
+        return
+    choice = index
+    audio.get_node("Tick").play()
+    _ring()
+
+
 func _input(event: InputEvent) -> void:
     if mode == Mode.BUSY or event.is_echo():
         return
     if mode not in [Mode.END,Mode.RESUME,Mode.CONFIRM] and growth.handle(event):
         return
+    if Bindings.back_click(event):
+        event = Bindings.shortcut(KEY_ESCAPE)
+    var wheel := Pointer.wheel(event)
+    if wheel and mode in [Mode.BAG,Mode.RING] and not hud.exhibit.visible:
+        event = Bindings.shortcut(KEY_D if wheel > 0 else KEY_A)
     if event.is_action_released(&"inspect"):
-        if mode == Mode.RING:
+        if mode == Mode.RING and not _pointer_ring and not Input.is_action_pressed(&"inspect"):
             _submit()
         elif mode == Mode.FIELD and _holding > 0:
             _holding = 0.0
             if _site == Site.TUBE:
                 world.spin()
             hud.hold_progress(0)
+            $FirstSteps.short_press()
         return
     if not event.is_pressed():
         return
     var e := event.is_action_pressed(&"inspect")
     var click: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT
     var key: int = Bindings.code(event) if event is InputEventKey else KEY_NONE
-    var accept: bool = e or click or key in [KEY_ENTER, KEY_KP_ENTER]
+    var accept: bool = e or (click and (mode == Mode.TALK or hud.exhibit.visible)) or key in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]
     var cancel := event.is_action_pressed(&"ui_cancel")
     var tab := event.is_action_pressed(&"satchel")
     var restart: bool = not book.journal and key == KEY_R
     var step := int(event.is_action_pressed(&"right")) - int(event.is_action_pressed(&"left"))
+    if mode in [Mode.BAG, Mode.RING] and not step:
+        step = int(key in [KEY_S, KEY_DOWN]) - int(key in [KEY_W, KEY_UP])
     match mode:
         Mode.TALK:
             if accept and hud.finish_line():
@@ -219,11 +268,15 @@ func _input(event: InputEvent) -> void:
         Mode.RING:
             if cancel:
                 _field()
+            elif accept and _pointer_ring:
+                _submit()
             elif step:
                 choice = wrapi(choice + step, 0, 4)
                 audio.get_node("Tick").play()
                 _ring()
         Mode.FIELD:
+            if $FirstSteps.blocked(key):
+                return
             if tab:
                 if book.stage == Stage.NORMAL or book.growth.has("UI_LENS"):
                     choice = 2 if book.stage == Stage.DETAIL else 0
@@ -242,11 +295,12 @@ func _process(delta: float) -> void:
     if mode != Mode.FIELD:
         return
     _idle = _idle + delta if absf(hero.velocity.x) < 1 else 0.0
-    if _idle >= hint_delay:
+    if _idle >= hint_delay and not hud.notice.visible and not hud.prompt.visible:
         hud.hint(_hint(), 4, true)
         _idle = 0
     _field_prompt(delta)
     growth.field_tick(delta)
+    $FirstSteps.watch(delta)
 
 
 func _field_prompt(delta: float) -> void:
@@ -342,7 +396,7 @@ func _inspect() -> void:
                 hud.hint(_hint())
         &"Drain":
             if book.stage == Stage.MOBILITY and not book.found(Clue.TRACK):
-                if Input.is_action_pressed(&"crouch"):
+                if Input.is_action_pressed(&"crouch") or hero.pointer_crouch:
                     _gain(Clue.TRACK, text.prints)
                 else:
                     hud.hint(text.hints[5])
@@ -460,6 +514,8 @@ func _bag() -> void:
 
 func _ring() -> void:
     hud.select(choice, text.names[choice], hero.get_global_transform_with_canvas().origin)
+    if _pointer_ring:
+        hud.get_node("Screen/Ring/Instruction/Apply").caption = "대조"
 
 
 func _submit() -> void:
@@ -630,6 +686,7 @@ func interrupt_input() -> void:
     scene.growth.games.release_directions()
     scene.growth.dossier.release_drag()
     scene.growth.salvage.cancel_tap()
+    scene.hero.pointer_crouch = false
     if not city and _holding > 0:
         _holding = 0.0
         hud.hold_progress(0)
@@ -643,7 +700,7 @@ func resume_input(inspect_held: bool) -> void:
     # An E used for Continue is a new press, even if it is down on this frame.
     if not inspect_held or not Input.is_action_pressed(&"inspect"):
         scene.growth.games.cancel_hold()
-        if not city and mode == Mode.RING:
+        if not city and mode == Mode.RING and not _pointer_ring:
             _field(_hint())
 
 

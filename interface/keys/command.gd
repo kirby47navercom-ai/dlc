@@ -31,6 +31,7 @@ signal activated(code: int)
 func _ready() -> void:
     for cap in $Caps.get_children():
         cap.gui_input.connect(_click.bind(cap))
+    $Caption.gui_input.connect(_caption_input)
     _update_caps()
     _update_ink()
 
@@ -38,6 +39,11 @@ func _ready() -> void:
 func _update_caps() -> void:
     var labels := keys.replace(" ","").split("/",false,1)
     $Caps.visible = not labels.is_empty()
+    var active := clickable and not labels.is_empty()
+    mouse_filter = Control.MOUSE_FILTER_STOP if active else Control.MOUSE_FILTER_IGNORE
+    mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if active else Control.CURSOR_ARROW
+    $Caption.mouse_filter = Control.MOUSE_FILTER_STOP if active else Control.MOUSE_FILTER_IGNORE
+    $Caption.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if active else Control.CURSOR_ARROW
     for i in 2:
         var cap := $Caps.get_child(i) as Control
         cap.visible = i < labels.size()
@@ -62,9 +68,20 @@ func assign(binding: String, verb: String) -> void:
     if caption != verb: caption = verb
 
 
+func _caption_input(event: InputEvent) -> void:
+    # The printed verb is part of the button. Paired arrows retain their
+    # individual targets and use the forward action on the caption.
+    _click(event, $Caps/Second if $Caps/Second.visible else $Caps/First)
+
+
+func _gui_input(event: InputEvent) -> void:
+    if clickable and $Caps.visible:
+        _caption_input(event)
+
+
 func _click(event: InputEvent, cap: Control) -> void:
     if not clickable or not event is InputEventMouseButton or not event.pressed or event.button_index != MOUSE_BUTTON_LEFT:
         return
     cap.press()
-    cap.accept_event()
+    accept_event()
     activated.emit(cap.keycode())

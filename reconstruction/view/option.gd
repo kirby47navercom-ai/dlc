@@ -65,7 +65,8 @@ func _ready() -> void:
 func _gui_input(event:InputEvent) -> void:
     if event is InputEventMouseMotion and event.relative.length_squared()>0:
         pointed.emit(get_index())
-    if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_RIGHT]:
+    if event is InputEventMouseButton and event.pressed and (
+            event.button_index==MOUSE_BUTTON_LEFT or (sided and event.button_index==MOUSE_BUTTON_RIGHT)):
         var side:=0
         if sided:
             side=-1 if event.button_index==MOUSE_BUTTON_RIGHT or event.position.x<size.x/2 else 1

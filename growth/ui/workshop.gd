@@ -1,5 +1,6 @@
 extends CanvasLayer
 const Bindings := preload("res://interface/keys/bindings.gd")
+const Pointer := preload("res://interface/keys/pointer.gd")
 const Typeset := preload("res://interface/language/typeset.gd")
 const Paragraph := preload("res://interface/press/paragraph.gd")
 ## Desk/Invest와 Desk/Badges의 표시 여부를 바꿔 각 페이지를 편집한다.
@@ -166,6 +167,21 @@ func _reset_effects() -> void:
     $Motion.reset()
     _reset_pulse()
     _reset_world()
+
+
+func pointer(event: InputEventMouseButton) -> void:
+    var step := Pointer.wheel(event)
+    if not step or not visible:
+        return
+    if _slider.is_visible_in_tree() and _slider.get_global_rect().has_point(event.position):
+        return
+    if not _show_badges and $Desk/Invest/Branches.get_global_rect().has_point(event.position):
+        _move(step, 0)
+    elif _show_badges:
+        _pick_badge(posmod(_badge + step, _medals.size()))
+    else:
+        _move(0, step)
+    get_viewport().set_input_as_handled()
 
 
 func handle_key(event: InputEventKey) -> void:

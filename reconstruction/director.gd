@@ -586,6 +586,15 @@ func key(code:int) -> void:
 
 
 func handle(event:InputEvent) -> void:
+    if Bindings.back_click(event):
+        if part == Part.INSTRUMENT and bag.adjusts_at(event.position):
+            return
+        get_viewport().set_input_as_handled()
+        if part == Part.GLIMPSE:
+            room.handle(Bindings.shortcut(KEY_ESCAPE))
+        else:
+            key(KEY_ESCAPE)
+        return
     if part==Part.GLIMPSE:
         room.handle(event)
         return

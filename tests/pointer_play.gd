@@ -1,0 +1,129 @@
+extends "res://tests/automation.gd"
+## Pointer navigation in city UIs. Direct scene setup, real pointer events.
+const Mouse := preload("res://tests/pointer_input.gd")
+var checks := 0
+
+
+func check(ok: bool, note: String) -> void:
+    checks += 1
+    super.check(ok, note)
+
+
+func play() -> void:
+    await station()
+    city.state.earn(55,650)
+    city.state.unlock_old(["UI_MAP","UI_BOARD","SYS_INTER","UI_RING","GFX_02","GFX_03"])
+    city.travel(1)
+    await frames(12)
+    for i in 20:
+        if city.mode == city.Mode.FIELD:
+            break
+        await tap()
+    await testimony()
+    await devices()
+    await challenges()
+    await unload()
+    await drain_audio()
+    print("Pointer play · %d checks, %d failures" % [checks, failures])
+    quit(1 if failures else 0)
+
+
+func testimony() -> void:
+    city._ask()
+    await frames(19)
+    await tap(KEY_DOWN)
+    check(city._choice == 1, "Down selects the lower question")
+    await tap(KEY_UP)
+    check(city._choice == 0, "Up selects the upper question")
+    var body: RichTextLabel = city.hud.card.get_node("Body")
+    var line := body.get_global_transform_with_canvas() * Vector2(140, body.get_line_offset(body.get_line_count()-1)+12)
+    await Mouse.send(self, line)
+    check(city.mode == city.Mode.TALK and city._choice == 1, "last line picks the lower question once")
+    city._field()
+    city._request_proof()
+    await frames(20)
+    await Mouse.hit(city.hud.ring.get_node("Slot2"))
+    check(city._proof == 2 and city.hud.ring.visible, "select evidence without submitting")
+    await Mouse.send(self, Vector2(1400,610), MOUSE_BUTTON_RIGHT)
+    check(city.mode == city.Mode.ASK, "cancel proof returns to questions")
+    await Mouse.send(self, Vector2(1400,610), MOUSE_BUTTON_RIGHT)
+    check(city.mode == city.Mode.FIELD, "second back closes questions")
+    city._field()
+    await tap(KEY_TAB)
+    await frames(19)
+    var volume = city.get_node("Book")
+    check(volume.visible, "open notebook")
+    var page: int = volume._at
+    await Mouse.send(self, Vector2(350,430), MOUSE_BUTTON_WHEEL_DOWN)
+    check(volume._at != page, "wheel turns a notebook page")
+    await Mouse.send(self, Vector2(1088,340), MOUSE_BUTTON_RIGHT)
+    check(not volume.visible and city.mode == city.Mode.FIELD, "close notebook during a turn")
+
+
+func devices() -> void:
+    var panel = city.get_node("Machines")
+    for id in ["board", "rail", "scale", "type0", "lens0", "reverse"]:
+        city._mode(city.Mode.MACHINE)
+        panel.open_device(id)
+        await frames(22)
+        var start: int = panel._cursor
+        var dest: int = (start + 1) % 3
+        match id:
+            "board":
+                await Mouse.send(self, Vector2(763,421), MOUSE_BUTTON_WHEEL_DOWN)
+                check(panel._cursor == dest, "dial wheel")
+                await Mouse.hit(panel.get_node("Console/Board/Earlier"))
+                check(panel._cursor == start, "left arrow")
+                await Mouse.hit(panel.get_node("Console/Board/Later"))
+                check(panel._cursor == dest, "right arrow")
+                await Mouse.hit(panel.get_node("Console/Instructions").get_child(-1).get_node("Caption"))
+                check(not panel.visible, "click exit caption")
+            "type0":
+                await Mouse.hit(panel.get_node("Console/Press/Right"))
+                check(panel._cursor == dest, "press selector")
+            "rail":
+                await Mouse.hit(panel.get_node("Console/Rail/Stop%d" % dest))
+                check(panel._cursor == dest, "track stop")
+            "scale":
+                await Mouse.hit(panel._weights[dest])
+                check(panel._cursor == dest, "weight")
+            "lens0":
+                await Mouse.hit(panel.get_node("Console/Lens/Socket%d" % dest))
+                check(panel._cursor == dest, "lens socket")
+        if panel.visible:
+            await Mouse.send(self, Vector2(215,420), MOUSE_BUTTON_RIGHT)
+        check(not panel.visible, "back from " + id)
+        await frames(15)
+
+
+func challenges() -> void:
+    city._field()
+    city.lock_growth()
+    var games = city.growth.games
+    games.start_report(city.state.CATALOG.reports[0].split("|"), false)
+    await frames(21)
+    var report = games.get_node("Report")
+    await Mouse.hit(report.get_node("Footer/Keys"))
+    check(report._state == report.State.CHOOSE, "report prompt opens choice")
+    await Mouse.hit(report._plates[report._answer])
+    check(report._cursor == report._answer and report._state == report.State.CHOOSE, "pick, no auto-refute")
+    await Mouse.hit(report.get_node("Footer/Keys"))
+    check(report._state == report.State.SOLVED, "separate click to refute")
+    await frames(26)
+    await Mouse.hit(report.get_node("Footer/Keys"))
+    check(not report.visible, "click to finish the explanation")
+    await frames(20)
+    city._field()
+    city.lock_growth()
+    games.start_overclock(0)
+    await frames(21)
+    var run = games.get_node("Overclock")
+    await Mouse.hit(run.get_node("Modal/Play"))
+    check(run._running and not run.get_node("Modal").visible, "click Play")
+    await frames(24)
+    var pixel: bool = run._pixel
+    await Mouse.hit(run.get_node("Mode"))
+    check(run._pixel != pixel, "click mode toggles once")
+    await Mouse.send(self, Vector2(245,425), MOUSE_BUTTON_RIGHT)
+    check(not run.visible, "right click cancels challenge")
+    await frames(15)

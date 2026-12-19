@@ -76,6 +76,9 @@ func begin(game: Node) -> void:
 func _input(event: InputEvent) -> void:
     if not _active: return
     get_viewport().set_input_as_handled()
+    if Bindings.back_click(event):
+        restore()
+        return
     if not event is InputEventKey or event.echo: return
     var code: int = Bindings.code(event)
     if (code == KEY_P and not event.pressed) or (code == KEY_ESCAPE and event.pressed):

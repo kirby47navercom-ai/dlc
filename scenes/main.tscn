@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://actors/detective.tscn" id="Actor"]
 [ext_resource type="PackedScene" path="res://scenes/effects/pixel_layer.tscn" id="Glass"]
 [ext_resource type="Script" path="res://case/game.gd" id="Game"]
+[ext_resource type="Script" path="res://case/first_steps.gd" id="steps"]
 [ext_resource type="Script" path="res://scenes/world.gd" id="World"]
 [ext_resource type="PackedScene" path="res://case/dialogue.tscn" id="Text"]
 [ext_resource type="PackedScene" path="res://scenes/epilogue.tscn" id="Ending"]
@@ -63,6 +64,9 @@ size = Vector2(730, 18)
 script = ExtResource("Game")
 
 [node name="Dialogue" parent="." instance=ExtResource("Text")]
+
+[node name="FirstSteps" type="Node" parent="."]
+script = ExtResource("steps")
 
 [node name="Sound" parent="." instance=ExtResource("Audio")]
 

@@ -4,6 +4,7 @@ signal reset_keys_requested
 signal audition
 
 const Player := preload("res://interface/front/preferences.gd")
+const Pointer := preload("res://interface/keys/pointer.gd")
 const NOTES := {
     "mode":"전체 화면은 모니터 크기에 맞춰 게임의 가로세로 비율을 유지한다.",
     "size":"모니터에 들어가는 창 크기만 고를 수 있다.",
@@ -17,7 +18,8 @@ const NOTES := {
     "type_size":"대사 글자가 커지면 편지지도 함께 넓어진다.",
     "motion":"카메라 이동과 필름 떨림, 메뉴와 대화창의 움직임을 줄인다. 인물 동작은 유지한다.",
     "soft_light":"햇빛과 반사광의 번짐을 낮추고 이동·복원 시 섬광을 줄인다.",
-    "focus_pause":"다른 창으로 전환하면 게임을 멈춘다. 계속하기를 눌러 돌아온다."
+    "focus_pause":"다른 창으로 전환하면 게임을 멈춘다. 계속하기를 눌러 돌아온다.",
+    "tutorial":"처음 배우는 조작을 현장에서 안내한다. 조작 안내에서 다시 연습할 수 있다."
 }
 @onready var groups := [$Display, $Mixer, $Play, $Bindings, $Reading]
 @onready var bindings := $Bindings
@@ -42,6 +44,31 @@ func _ready() -> void:
             slider.value_changed.connect(_preview.bind(row))
             slider.drag_ended.connect(_release.bind(row))
     $Defaults.pressed.connect(defaults_requested.emit)
+    for button in [$Hints/Tab, $Hints/Change]:
+        Pointer.bind_action(button, _step_tab)
+    for button in [$Hints/F11, $Hints/Full]:
+        Pointer.bind_action(button, _toggle_window)
+    Pointer.bind_action($Hints/A, _step_hint.bind(-1))
+    for button in [$Hints/D, $Hints/Modify]:
+        Pointer.bind_action(button, _step_hint.bind(1))
+
+
+func _step_tab() -> void:
+    switch(page + 1)
+
+
+func _toggle_window() -> void:
+    player.toggle_fullscreen()
+
+
+func _step_hint(direction: int) -> void:
+    var focus := get_viewport().gui_get_focus_owner()
+    if groups[page] == bindings:
+        if not focus or focus.get_parent() != $Bindings/Grid:
+            focus = $Bindings/Grid.get_child(0)
+        focus.pressed.emit()
+    elif focus and focus.get_parent() == groups[page]:
+        step(focus, direction)
 
 
 func configure(prefs: Node) -> void:
@@ -98,6 +125,7 @@ func refresh() -> void:
                 if locked and row.has_focus():
                     $Display/mode.grab_focus()
                 row.disabled = locked
+                row.mouse_default_cursor_shape = Control.CURSOR_ARROW if locked else Control.CURSOR_POINTING_HAND
                 row.focus_mode = Control.FOCUS_NONE if locked else Control.FOCUS_ALL
                 row.get_node("Less").visible = not locked
                 row.get_node("More").visible = not locked

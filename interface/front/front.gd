@@ -1,5 +1,6 @@
 extends CanvasLayer
 const Bindings := preload("res://interface/keys/bindings.gd")
+const Pointer := preload("res://interface/keys/pointer.gd")
 ## This layer handles the desktop and menus. A paused child cannot consume a
 ## menu command. The running investigation still owns all gameplay and evidence.
 const Journal := preload("res://case/journal.gd")
@@ -75,6 +76,7 @@ func _ready() -> void:
     $Rail/Notices.pressed.connect(_show_page.bind(Page.NOTICES))
     $Rail/Items/Return.pressed.connect(_ask_exit.bind(false))
     $Rail/Items/Quit.pressed.connect(_ask_exit.bind(true))
+    Pointer.bind_action($Rail/Resume, _back)
     $Folio/Back.pressed.connect(_back)
     saves.picked.connect(_picked)
     saves.removal.connect(_remove)
@@ -629,6 +631,10 @@ func _input(event: InputEvent) -> void:
     if event is InputEventMouseMotion:
         _mouse_at = Engine.get_process_frames()
         return
+    # App switching must not turn a page, open the bag or capture Tab as a binding.
+    if event is InputEventKey and event.alt_pressed and (event.physical_keycode == KEY_TAB or event.keycode == KEY_TAB):
+        get_viewport().set_input_as_handled()
+        return
     if page == Page.OPTIONS and not dialog.visible and options.bindings.target != KEY_NONE:
         if event is InputEventKey:
             get_viewport().set_input_as_handled()
@@ -647,6 +653,11 @@ func _input(event: InputEvent) -> void:
         if page != Page.PLAY and event.button_index == MOUSE_BUTTON_RIGHT:
             get_viewport().set_input_as_handled()
             _back()
+        elif page != Page.PLAY and Pointer.wheel(event):
+            _scroll(event)
+        elif page == Page.PLAY and event.button_index == MOUSE_BUTTON_RIGHT and game.pause_on_escape():
+            get_viewport().set_input_as_handled()
+            pause_game()
         return
     if not event is InputEventKey:
         return
@@ -681,6 +692,7 @@ func _input(event: InputEvent) -> void:
         _back()
         return
     var focus := get_viewport().gui_get_focus_owner()
+    var previous: bool = code == KEY_TAB and event.shift_pressed
     if dialog.visible:
         if not focus or not dialog.is_ancestor_of(focus):
             $Dialog/Page/Cancel.grab_focus()
@@ -695,15 +707,27 @@ func _input(event: InputEvent) -> void:
             else:
                 $Dialog/Page/Cancel.grab_focus()
             return
-    elif page == Page.OPTIONS and options.handle(code, focus):
-        return
-    elif page == Page.GUIDE and controls.handle(code):
-        return
+    elif page == Page.OPTIONS:
+        if previous:
+            options.switch(options.page - 1)
+            return
+        if options.handle(code, focus):
+            return
+    elif page == Page.GUIDE:
+        if previous:
+            controls.switch(controls.page - 1)
+            return
+        if controls.handle(code):
+            return
     elif page == Page.NOTICES and notices.handle(code):
         return
-    elif page in [Page.SAVE,Page.LOAD] and code == KEY_DELETE:
-        saves.remove_selected()
-        return
+    elif page in [Page.SAVE,Page.LOAD]:
+        if code == KEY_DELETE:
+            if focus in saves.cards or focus == saves.get_node("Delete"):
+                saves.remove_selected()
+            return
+        if move and saves.move_card(code, focus):
+            return
     if not focus:
         if rail.visible:
             ($Rail/Items/Continue if $Rail/Items/Continue.visible else $Rail/Items/New).grab_focus()
@@ -715,13 +739,39 @@ func _input(event: InputEvent) -> void:
             focus.pressed.emit()
         return
     if move or code == KEY_TAB:
-        _navigate(code, focus)
+        _navigate(code, focus, previous)
 
 
-func _navigate(code: int, focus: Control) -> void:
+func _scroll(event: InputEventMouseButton) -> void:
+    var step := Pointer.wheel(event)
+    if dialog.visible:
+        get_viewport().set_input_as_handled()
+        return
+    match page:
+        Page.SAVE, Page.LOAD:
+            saves.scroll(step)
+        Page.GUIDE:
+            controls.switch(controls.page + step)
+        Page.OPTIONS:
+            if options.get_node("Tabs").get_global_rect().has_point(event.position):
+                options.switch(options.page + step)
+            elif options.bindings.visible:
+                options.bindings.turn(step)
+            else:
+                return # Leave native wheel handling on audio sliders intact.
+        Page.TITLE, Page.PAUSE:
+            if not rail.get_global_rect().has_point(event.position):
+                return
+            _navigate(KEY_DOWN if step > 0 else KEY_UP, get_viewport().gui_get_focus_owner())
+        _:
+            return
+    get_viewport().set_input_as_handled()
+
+
+func _navigate(code: int, focus: Control, previous := false) -> void:
     var next: Control
     if code == KEY_TAB:
-        next = focus.find_next_valid_focus()
+        next = focus.find_prev_valid_focus() if previous else focus.find_next_valid_focus()
     elif code in [KEY_W, KEY_S, KEY_UP, KEY_DOWN] and rail.visible:
         var rows: Array = items.get_children().filter(func(button: Button) -> bool:
             return button.visible and not button.disabled)

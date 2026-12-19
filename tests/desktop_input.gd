@@ -1,0 +1,116 @@
+extends "res://tests/front_end.gd"
+## A mixed-device path from the native entry point through the first choice.
+const Mouse := preload("res://tests/pointer_input.gd")
+
+
+func chord(code: Key, shift := false, alt := false) -> void:
+    for down in [true, false]:
+        var event := InputEventKey.new()
+        event.physical_keycode = code
+        event.keycode = code
+        event.pressed = down
+        event.shift_pressed = shift
+        event.alt_pressed = alt
+        root.push_input(event, true)
+        await frames(2)
+
+
+func play() -> void:
+    if DirAccess.make_dir_absolute(folder) != OK:
+        quit(1)
+        return
+    await boot()
+    check(menu.items.get_node("New").has_focus(), "new profile starts on New")
+    await tap(KEY_TAB)
+    check(menu.items.get_node("Options").has_focus(), "skip Load when empty")
+    await chord(KEY_TAB, true)
+    check(menu.items.get_node("New").has_focus(), "Shift+Tab goes back")
+    await choose("Controls")
+    await frames(20)
+    await chord(KEY_TAB, true)
+    check(menu.controls.page == 4, "previous help page wraps")
+    await Mouse.hit(menu.controls.get_node("Move"))
+    check(menu.controls.page == 0, "click the label beside Tab")
+    await Mouse.send(self, Vector2(993, 325), MOUSE_BUTTON_WHEEL_DOWN)
+    check(menu.controls.page == 1, "wheel turns one help page")
+    await Mouse.send(self, Vector2(950, 400), MOUSE_BUTTON_RIGHT)
+    check(menu.page == Menu.Page.TITLE, "back in guide")
+    await click(menu.items.get_node("New"))
+    await frames(42)
+    if not menu.game:
+        check(false, "New opened the story")
+        quit(1)
+        return
+    sync_game()
+    var first: int = game.hud._line_number
+    await tap(KEY_SPACE)
+    check(game.mode == Mode.TALK and game.hud._line_number == first + 1, "Space advances once")
+    await finish_lines()
+    await frames(300)
+    check(game.hud.notice.visible and actor.is_on_floor(), "help on idle, no jump from dialogue")
+    await snap("idle_walk")
+    await chord(KEY_TAB, false, true)
+    check(game.mode == Mode.FIELD, "Alt+Tab must not open the bag")
+    if game.mode != Mode.FIELD:
+        await tap(KEY_ESCAPE)
+    await tap(KEY_TAB)
+    check(game.mode == Mode.BAG, "letter")
+    await frames(22)
+    await Mouse.send(self, Vector2(900, 560), MOUSE_BUTTON_RIGHT)
+    check(game.mode == Mode.FIELD and not paused, "one back closes only the letter")
+    await go(930, false)
+    await tap(KEY_SPACE)
+    await go(alley_x("Capsule") - 30)
+    await frames(26)
+    check(prefs.rebind(KEY_E, KEY_J), "remap inspect")
+    await tap(KEY_E)
+    check(game.mode == Mode.FIELD, "old binding no longer inspects")
+    await snap("inspect_remapped")
+    await Mouse.hit(game.hud.prompt)
+    check(game.mode == Mode.BUSY, "click the displayed inspect prompt after rebinding")
+    await frames(95)
+    for step in 16:
+        if game.mode != Mode.TALK:
+            break
+        await tap(KEY_KP_ENTER)
+    check(game.mode == Mode.FIELD and book.stage == Stage.CENSORED, "keypad confirms")
+    await tap(KEY_TAB)
+    check(game.mode == Mode.FIELD and game.hud.notice.visible, "locked bag explains restoration")
+    await tap(KEY_SPACE)
+    await frames(15)
+    check(game.hud.notice.visible and actor.is_on_floor(), "lost jump gives a hint")
+    await snap("lost_jump")
+    prefs.change("tutorial", 0)
+    game.hud.dismiss_hint()
+    await tap(KEY_SPACE)
+    await frames(300)
+    check(not game.hud.notice.visible and actor.is_on_floor(), "no tips when turned off")
+    prefs.change("tutorial", 1)
+    await go(alley_x("Hat") - 3)
+    await tap(KEY_ENTER)
+    check(book.found(2) and game.mode == Mode.TALK, "Enter investigates the hat")
+    prefs.reset_keys()
+    await finish_lines()
+    await go(1222)
+    await tap(KEY_KP_ENTER)
+    check(book.found(3), "keypad Enter investigates the crate")
+    await finish_lines()
+    await frames(34)
+    await tap()
+    await frames(40)
+    var shop = game.growth.shop
+    var budget: int = book.stamps
+    var row: int = shop._row
+    check(shop.visible, "first workshop opens")
+    await Mouse.send(self, Vector2(300, 350), MOUSE_BUTTON_WHEEL_DOWN)
+    check(shop._row == row + 1 and book.stamps == budget, "wheel moves one row without buying")
+    await Mouse.send(self, Vector2(200, 700), MOUSE_BUTTON_RIGHT)
+    check(not shop.visible and not paused and book.stamps == budget, "back cancels the workshop")
+    await frames(20)
+    await Mouse.send(self, Vector2(140, 534), MOUSE_BUTTON_RIGHT)
+    check(paused and menu.page == Menu.Page.PAUSE, "right click pauses the street")
+    await frames(20)
+    await Mouse.send(self, Vector2(140, 534), MOUSE_BUTTON_RIGHT)
+    check(not paused and game.mode == Mode.FIELD, "right click resumes once")
+    print("Desktop inputs · %d checks, %d failures" % [checks, failures])
+    await close_desktop()

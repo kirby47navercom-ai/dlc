@@ -48,6 +48,47 @@ var _errors := 0
 var _excluded := -1
 var _protected := false
 var _copy: PackedStringArray
+var _pointer_choice := false
+const Pointer := preload("res://interface/keys/pointer.gd")
+
+
+func _ready() -> void:
+    for i in _plates.size():
+        Pointer.bind_action(_plates[i], _pick.bind(i))
+    for area in [$Footer/Cap, $Footer/Keys]:
+        Pointer.bind_action(area, _confirm)
+    Pointer.bind_action($Footer/Cancel, handle_key.bind(KEY_ESCAPE, true))
+    $Footer/Turn/Cap.clickable = true
+    $Footer/Turn/Cap.activated.connect(turn)
+    Pointer.bind_action($Footer/Turn/Action, turn.bind(KEY_D))
+
+
+func _pick(index: int) -> void:
+    if index == _excluded or _state in [State.HOLD, State.SOLVED]:
+        return
+    if _state == State.READ:
+        _pointer_choice = true
+        _state = State.CHOOSE
+    _cursor = index
+    _turn_age = pointer_time
+    _refresh()
+    sound.emit(&"select")
+
+
+func turn(code: int) -> void:
+    if _state == State.READ:
+        _pick(_cursor)
+    handle_key(code, true)
+
+
+func _confirm() -> void:
+    if _state == State.READ:
+        _pick(_cursor)
+    elif _state == State.CHOOSE:
+        _submit()
+        _refresh()
+    elif _state == State.SOLVED:
+        completed.emit(true, _errors)
 
 
 func begin(question: PackedStringArray, protect: bool, synergy: bool, prior_errors := 0) -> void:
@@ -58,6 +99,7 @@ func begin(question: PackedStringArray, protect: bool, synergy: bool, prior_erro
         return
     _copy = question
     _protected = protect
+    _pointer_choice = false
     _state = State.READ
     _cursor = 0
     _elapsed = 0.0
@@ -116,7 +158,7 @@ func _transcribe(words: String) -> String:
 
 
 func cancel_hold() -> void:
-    if _state in [State.HOLD, State.CHOOSE]:
+    if not _pointer_choice and _state in [State.HOLD, State.CHOOSE]:
         _state = State.READ
         _elapsed = 0.0
         _refresh()
@@ -127,8 +169,12 @@ func handle_key(code: Key, pressed: bool) -> void:
         completed.emit(_state == State.SOLVED, _errors)
         return
     if _state == State.SOLVED:
-        if pressed and code in [KEY_E, KEY_ENTER, KEY_KP_ENTER]:
+        if pressed and code in [KEY_E, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
             completed.emit(true, _errors)
+        return
+    if _pointer_choice and code in [KEY_E, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
+        if pressed:
+            _confirm()
         return
     if code == KEY_E:
         if pressed and _state == State.READ:
@@ -139,8 +185,8 @@ func handle_key(code: Key, pressed: bool) -> void:
         elif not pressed:
             _state = State.READ
         _refresh()
-    elif _state == State.CHOOSE and pressed and code in [KEY_A, KEY_LEFT, KEY_D, KEY_RIGHT]:
-        var step := 1 if code in [KEY_D, KEY_RIGHT] else -1
+    elif _state == State.CHOOSE and pressed and code in [KEY_A, KEY_LEFT, KEY_D, KEY_RIGHT, KEY_UP, KEY_W, KEY_DOWN, KEY_S]:
+        var step := 1 if code in [KEY_D, KEY_RIGHT, KEY_DOWN, KEY_S] else -1
         _cursor = wrapi(_cursor + step, 0, 4)
         if _cursor == _excluded:
             _cursor = wrapi(_cursor + step, 0, 4)
@@ -180,6 +226,7 @@ func _refresh() -> void:
     for i in 4:
         var selected := i == _cursor and active
         var slot: Panel = _plates[i]
+        Pointer.enable(slot, i != _excluded)
         slot.add_theme_stylebox_override("panel", selected_style if selected else idle_style)
         slot.modulate = Color.WHITE if selected else Color(0.93, 0.96, 0.94)
         if i == _excluded:
@@ -187,16 +234,18 @@ func _refresh() -> void:
         slot.scale = Vector2.ONE * (1.055 if selected else 1.0)
         slot.get_node("Name").add_theme_color_override("font_color", Color("A13726") if selected else Color("42332E"))
     $Footer/Turn.visible = _state != State.SOLVED
-    $Footer/Duration.visible = _state == State.HOLD or active
+    $Footer/Duration.visible = _state == State.HOLD or (active and not _pointer_choice)
+    $Footer/Turn/Action.text = "단서 선택" if _pointer_choice else "누른 채로 단서 선택"
     $Footer/Duration.scale.x = 1.0 if active else 0.0
     match _state:
         State.READ: $Footer/Keys.text = "길게 누르기"
         State.HOLD: $Footer/Keys.text = "단서 선택 준비 중"
-        State.CHOOSE: $Footer/Keys.text = "떼면 반박"
+        State.CHOOSE: $Footer/Keys.text = "반박하기" if _pointer_choice else "떼면 반박"
         State.SOLVED: $Footer/Keys.text = "제보 정리"
 
 
 func _submit() -> void:
+    _pointer_choice = false
     if _cursor == _answer:
         _state = State.SOLVED
         $Ring.hide()

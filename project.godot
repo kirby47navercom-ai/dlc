@@ -44,7 +44,7 @@ crouch={
 }
 inspect={
 "deadzone": 0.5,
-"events": [Object(InputEventKey,"physical_keycode":69)]
+"events": [Object(InputEventKey,"physical_keycode":69), Object(InputEventKey,"physical_keycode":4194309), Object(InputEventKey,"physical_keycode":4194310)]
 }
 satchel={
 "deadzone": 0.5,

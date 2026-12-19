@@ -1,5 +1,6 @@
 extends "res://city/field.gd"
 const Bindings := preload("res://interface/keys/bindings.gd")
+const Pointer := preload("res://interface/keys/pointer.gd")
 
 const BENCH := preload("res://art/slices/desk.tres")
 const ORDER := [[], ["board","rail"], ["scale"], ["prism0","prism1","prism2","Vault"],
@@ -21,6 +22,9 @@ var _credits: Tween
 
 
 func _ready() -> void:
+    hud.command.connect(_hud_command)
+    hud.question_picked.connect(_pick_question)
+    hud.evidence_picked.connect(_pick_proof)
     hud.insight.finished.connect(_focus_line)
     if hud.preferences:
         hud.preferences.changed.connect(_light_preference)
@@ -137,6 +141,27 @@ func travel(index: int, via_lift := false, on_foot := false, freight := false) -
     record.save_game()
 
 
+func _hud_command(code: int) -> void:
+    if not can_process():
+        return
+    _input(Bindings.shortcut(code))
+    if code == KEY_E:
+        growth.salvage.listen(Bindings.shortcut(code, false))
+
+
+func _pick_question(index: int) -> void:
+    if mode == Mode.ASK and can_process():
+        _choice = index
+        _hud_command(KEY_E)
+
+
+func _pick_proof(index: int) -> void:
+    if mode == Mode.PROOF and can_process():
+        _proof = index
+        _show_proof()
+        music.cue(&"select")
+
+
 func _input(event: InputEvent) -> void:
     if mode == Mode.BUSY or event.is_echo():
         return
@@ -158,11 +183,19 @@ func _input(event: InputEvent) -> void:
         return
     if growth.handle(event) or not event.is_pressed():
         return
+    if Bindings.back_click(event):
+        event = Bindings.shortcut(KEY_ESCAPE)
+    var wheel := Pointer.wheel(event)
+    if wheel and mode in [Mode.BOOK,Mode.ASK,Mode.PROOF]:
+        event = Bindings.shortcut(KEY_D if wheel > 0 else KEY_A)
+    if event is InputEventMouseButton and mode == Mode.MACHINE:
+        $Machines.pointer(event)
+        return
     var click: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT
     if not event is InputEventKey and not (mode == Mode.TALK and click):
         return
     var key: int = KEY_E if click else Bindings.code(event)
-    var ok := key in [KEY_E, KEY_ENTER, KEY_KP_ENTER]
+    var ok := key in [KEY_E, KEY_ENTER, KEY_KP_ENTER] or (key == KEY_SPACE and mode != Mode.FIELD)
     match mode:
         Mode.TALK:
             if ok and hud.finish_line():
@@ -184,7 +217,7 @@ func _input(event: InputEvent) -> void:
         Mode.ASK:
             if key == KEY_ESCAPE:
                 _field()
-            elif key in [KEY_A, KEY_D, KEY_LEFT, KEY_RIGHT]:
+            elif key in [KEY_A, KEY_D, KEY_LEFT, KEY_RIGHT, KEY_W, KEY_S, KEY_UP, KEY_DOWN]:
                 _choice = 1 - _choice
                 _ask()
             elif ok:
@@ -200,8 +233,8 @@ func _input(event: InputEvent) -> void:
         Mode.PROOF:
             if key == KEY_ESCAPE:
                 _ask()
-            elif key in [KEY_A, KEY_D, KEY_LEFT, KEY_RIGHT]:
-                var step := 1 if key in [KEY_D, KEY_RIGHT] else -1
+            elif key in [KEY_A, KEY_D, KEY_LEFT, KEY_RIGHT, KEY_W, KEY_S, KEY_UP, KEY_DOWN]:
+                var step := 1 if key in [KEY_D, KEY_RIGHT, KEY_S, KEY_DOWN] else -1
                 _proof = posmod(_proof + step, story.proof_names.size())
                 music.cue(&"select")
                 _show_proof()

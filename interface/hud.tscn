@@ -261,6 +261,14 @@ keys = "F"
 caption = "와이어"
 point_size = 21
 
+[node name="Third" parent="Screen/Prompt/Input" instance=ExtResource("command")]
+visible = false
+layout_mode = 2
+alignment = 0
+keys = "G"
+caption = "연쇄 역전"
+point_size = 21
+
 [node name="Line" type="Label" parent="Screen/Prompt"]
 visible = false
 offset_left = 67.0

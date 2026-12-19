@@ -1,6 +1,7 @@
 extends CanvasLayer
 const Bindings := preload("res://interface/keys/bindings.gd")
-## 플레이어 입력은 상위 장면에서 handle_key로만 전달받는다.
+const Pointer := preload("res://interface/keys/pointer.gd")
+## 화살표와 현장 장치는 키보드와 같은 선택·확정 단계를 거친다.
 signal finished(id: String, success: bool)
 signal sound(id: StringName)
 
@@ -87,7 +88,18 @@ func _ready() -> void:
         _preferences.changed.connect(_sync_motion)
     for guide in $Console/Instructions.get_children():
         guide.activated.connect(_command)
+    for button in [$Console/Board/Earlier, $Console/Press/Left]:
+        Pointer.bind_action(button, _command.bind(KEY_A))
+    for button in [$Console/Board/Later, $Console/Press/Right]:
+        Pointer.bind_action(button, _command.bind(KEY_D))
+    for dial in [$Console/Board/Arrival, $Console/Press/Selected]:
+        Pointer.enable(dial,true)
+        dial.gui_input.connect(_dial.bind(dial))
+    for target in [$Console/Reverse/Counter, $Console/Reverse/Gauge]:
+        Pointer.bind_action(target, _command.bind(KEY_X))
     for i in _weights.size():
+        for plate in [_weights[i], $Console/Rail.get_node("Stop%d" % i), $Console/Lens.get_node("Socket%d" % i)]:
+            Pointer.bind_action(plate, _choose.bind(i))
         _weight_y.append(_weights[i].position.y)
         _loop_y.append(_loops[i].position.y)
     hide()
@@ -240,6 +252,33 @@ func _finish_panel() -> void:
     $Console/RightTape.visible = not state or state.has("UI_GUIDE")
 
 
+func pointer(event: InputEventMouseButton) -> void:
+    var step := Pointer.wheel(event)
+    if step and visible and not _busy:
+        _command(KEY_A if step < 0 else KEY_D)
+
+
+func _dial(event: InputEvent, dial: Control) -> void:
+    if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+        dial.accept_event()
+        _command(KEY_A if event.position.x < dial.size.x * 0.5 else KEY_D)
+
+
+func _choose(index: int) -> void:
+    if not visible or _busy or index == _cursor or index >= _row.options.size():
+        return
+    _cursor = index
+    _preview_choice()
+
+
+func _preview_choice() -> void:
+    _redraw(not _preferences or not _preferences.values.motion)
+    if _ring and _row.name == &"load":
+        sound.emit([&"shell",&"timber",&"ingot"][_cursor])
+    else:
+        sound.emit(&"select")
+
+
 func handle_key(event: InputEventKey) -> void:
     if not visible or event.is_echo() or not event.pressed:
         return
@@ -256,6 +295,12 @@ func _command(key: int) -> void:
         return
     if not visible or _busy:
         return
+    if key in [KEY_W, KEY_UP]:
+        key = KEY_A
+    elif key in [KEY_S, KEY_DOWN]:
+        key = KEY_D
+    elif key == KEY_SPACE:
+        key = KEY_E
     if key == KEY_ESCAPE:
         _close(false)
         return
@@ -286,11 +331,7 @@ func _command(key: int) -> void:
         KEY_A, KEY_LEFT, KEY_D, KEY_RIGHT:
             var step := -1 if key == KEY_A or key == KEY_LEFT else 1
             _cursor = wrapi(_cursor + step, 0, _row.options.size())
-            _redraw(not _preferences or not _preferences.values.motion)
-            if _ring and _row.name==&"load":
-                sound.emit([&"shell",&"timber",&"ingot"][_cursor])
-            else:
-                sound.emit(&"select")
+            _preview_choice()
         KEY_E, KEY_ENTER, KEY_KP_ENTER:
             _submit(_cursor == _row.answer)
 

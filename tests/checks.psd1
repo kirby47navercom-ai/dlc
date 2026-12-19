@@ -9,6 +9,8 @@
         'tests/title_boot'
         'tests/front_campaign'
         'tests/front_end'
+        'tests/desktop_input'
+        'tests/pointer_play'
         'tests/menu_recovery'
         'tests/quick_slots'
         'tests/bindings'

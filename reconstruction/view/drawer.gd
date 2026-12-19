@@ -193,6 +193,14 @@ func _list(rows:Array,selected:int,shifts:bool,check:Array=[]) -> void:
                     shifts,i,0 if check.is_empty() else check[i])
 
 
+func adjusts_at(at: Vector2) -> bool:
+    for option in $Choices.get_children():
+        if option.is_visible_in_tree() and option.sided and Rect2(Vector2.ZERO,option.size).has_point(
+                option.get_global_transform_with_canvas().affine_inverse() * at):
+            return true
+    return false
+
+
 func _commands(adj:String,verb:String,hint:=false,reset:=false,back:=false) -> void:
     $Commands/Move.visible=_size>1
     $Commands/Move.assign("W/S","선택")

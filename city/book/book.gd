@@ -155,7 +155,7 @@ func handle_key(event: InputEventKey) -> void:
 
 func _command(key: int) -> void:
     if $Exhibit.visible:
-        if key in [KEY_E,KEY_ESCAPE,KEY_TAB,KEY_ENTER,KEY_KP_ENTER,KEY_F]:
+        if key in [KEY_E,KEY_ESCAPE,KEY_TAB,KEY_ENTER,KEY_KP_ENTER,KEY_SPACE,KEY_F]:
             $Exhibit.cancel()
         return
     if key == KEY_F and _map:
@@ -201,7 +201,7 @@ func _command(key: int) -> void:
                 _cursor = 1 - _cursor
                 sound.emit(&"select")
                 _focus_slots()
-        KEY_E, KEY_ENTER, KEY_KP_ENTER:
+        KEY_E, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
             if _map:
                 _depart(_at)
             else:

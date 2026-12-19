@@ -85,7 +85,9 @@ func play() -> void:
     check(progress.tr(progress.text).ends_with("백업") and menu.saves.selected == Journal.QUICK,
             "switch back without changing the selected save")
     await tap(KEY_DOWN)
-    check(menu.saves.selected == 2, "quick to right column")
+    check(menu.saves.selected == 3 and menu.saves.cards[2].disabled, "quick skips empty first row")
+    await tap(KEY_UP)
+    check(menu.saves.selected == 0, "manual returns to automatic in its column")
     await tap(KEY_ESCAPE)
     await tap(KEY_ESCAPE)
     await tap(KEY_F9)

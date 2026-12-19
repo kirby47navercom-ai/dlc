@@ -68,8 +68,21 @@ var _last_tenth := -1
 var _pulse_age := 0.0
 
 
+const Pointer := preload("res://interface/keys/pointer.gd")
+
+
 func _ready() -> void:
     _actor.set_physics_process(false)
+    for control in [$Modal/Start, $Modal/Play, $Mode, $Pads/P1/Switch, $Pads/P3/Switch]:
+        Pointer.bind_action(control, _click.bind(KEY_E))
+    for control in [$Modal/Cancel, $Modal/Retreat]:
+        Pointer.bind_action(control, _click.bind(KEY_ESCAPE))
+
+
+func _click(code: Key) -> void:
+    handle_key(code, true)
+    if code != KEY_ESCAPE:
+        handle_key(code, false)
 
 
 func begin(stage: int, synergy: bool) -> void:

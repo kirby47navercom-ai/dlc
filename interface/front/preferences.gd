@@ -20,7 +20,8 @@ const SCALE_NAMES := ["기본", "크게", "아주 크게"]
 const POINTS := [25, 30, 35]
 const BUS := {"volume":"Master", "music":"Music", "effects":"Effects"}
 const DEFAULTS := {"mode":0, "windowed":0, "size":1, "sync":1, "volume":100, "music":100, "effects":100,
-        "mute":1, "focus_pause":1, "pace":0, "motion":0, "soft_light":0, "locale":0, "type_size":0}
+        "mute":1, "focus_pause":1, "pace":0, "motion":0, "soft_light":0, "locale":0, "type_size":0,
+        "tutorial":1}
 const LIMITS := {"mode":2, "size":5, "pace":3, "volume":100, "music":100, "effects":100, "type_size":2}
 
 var values := DEFAULTS.duplicate()

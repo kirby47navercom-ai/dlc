@@ -248,7 +248,21 @@ func load_and_resume() -> void:
     check(menu.saves.selected==0 and not menu.saves.writing,"auto in load view")
     await tap(KEY_DOWN)
     check(menu.saves.selected==1,"down from automatic targets first manual")
+    for i in range(3,7):
+        var empty: Button = menu.saves.cards[i]
+        check(empty.disabled and empty.focus_mode == Control.FOCUS_NONE, "empty load slot %d" % i)
+        await click(empty)
+        check(menu.saves.selected == 1 and not menu.dialog.visible, "empty slots cannot redirect a load")
+    await tap(KEY_DOWN)
+    check(menu.saves.selected == 1, "no records below this row")
+    # Exercise all six destinations on a full grid as well.
+    for i in range(3,7):
+        check(menu.journal.store(i), "fill manual slot %d" % i)
+    menu._refresh_load(1)
     await walk_slots()
+    for i in range(3,7):
+        check(menu.journal.erase(i), "release temporary slot %d" % i)
+    menu._refresh_load(1)
     await tap()
     await tap(KEY_ESCAPE)
     check(menu.page==Menu.Page.LOAD and book.stage==Stage.CENSORED,"cancel load retains state")

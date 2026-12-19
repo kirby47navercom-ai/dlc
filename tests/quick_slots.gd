@@ -9,6 +9,15 @@ func put(path: String, value: String) -> void:
     file.close()
 
 
+func single_ribbon(active: Button, idle: Button) -> void:
+    check(active.has_focus() and active.get_theme_stylebox("hover") == active.get_theme_stylebox("focus")
+            and active.get_theme_stylebox("focus") != active.get_theme_stylebox("normal"),
+            "only the focused command wears the green ribbon")
+    check(idle.get_theme_stylebox("hover") == idle.get_theme_stylebox("normal")
+            and idle.get_theme_color("font_hover_color") == idle.get_theme_color("font_color"),
+            "a resting pointer cannot paint a second command")
+
+
 func identify(index: int, action: String, location: String) -> void:
     var record: Dictionary = menu.journal.inspect(index)
     var title: Label = menu.get_node("Dialog/Page/Title")
@@ -17,6 +26,7 @@ func identify(index: int, action: String, location: String) -> void:
     check(action in title.text and location in body.text and menu.journal.summary(record).date in body.text,
             action + " identifies the selected record")
     check(body.get_line_count() == 2, "location and warning fit two lines")
+    single_ribbon(menu.get_node("Dialog/Page/Cancel"), menu.get_node("Dialog/Page/Accept"))
 
 
 func cover_slot_four() -> void:
@@ -52,6 +62,10 @@ func cover_slot_four() -> void:
         else:
             await frames(16)
             await snap("confirm_load")
+            await tap(KEY_RIGHT)
+            single_ribbon(accept_button, menu.get_node("Dialog/Page/Cancel"))
+            await tap(KEY_LEFT)
+            single_ribbon(menu.get_node("Dialog/Page/Cancel"), accept_button)
             await tap(KEY_ESCAPE)
             check(card.has_focus(), "cancel back to slot four")
         await tap(KEY_ESCAPE)
@@ -119,6 +133,7 @@ func play() -> void:
     check(menu.page == Menu.Page.TITLE and not load_button.has_focus(), "disabled to mouse")
     await tap(KEY_TAB)
     check(menu.items.get_node("Options").has_focus(), "disabled to Tab")
+    single_ribbon(settings, menu.items.get_node("New"))
     put(quick, "{broken")
     put(manual, '{"version":87}')
     put(auto + ".tmp", '{"version":2}')

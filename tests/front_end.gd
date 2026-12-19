@@ -114,6 +114,9 @@ func menus() -> void:
     check(prefs.values.mode == 1,"borderless")
     await tap(KEY_DOWN)
     check(menu.options.get_node("Display/size").has_focus(),"select window size")
+    check(menu.options.get_node("Display/mode").get_theme_stylebox("hover") !=
+            menu.options.get_node("Display/size").get_theme_stylebox("focus"),
+            "pointer and keyboard selection have distinct marks")
     await tap(KEY_F11)
     check(menu.options.get_node("Display/mode").has_focus(),"fullscreen retains a keyboard target")
     check(prefs.values.mode == 2 and menu.options.get_node("Display/size").disabled,"fullscreen disables window size")

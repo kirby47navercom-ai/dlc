@@ -56,6 +56,17 @@ texture_margin_right = 48.0
 texture_margin_bottom = 12.0
 modulate_color = Color(0.8431, 0.5922, 0.3882, 1)
 
+[sub_resource type="StyleBoxFlat" id="tint"]
+content_margin_left = 2.0
+content_margin_top = 0.0
+content_margin_right = 2.0
+content_margin_bottom = 0.0
+bg_color = Color(0.9216, 0.7922, 0.5412, 0.2157)
+corner_radius_top_left = 5
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 4
+
 [sub_resource type="StyleBoxFlat" id="wash"]
 content_margin_left = 2.0
 content_margin_top = 0.0
@@ -80,7 +91,7 @@ Button/colors/font_pressed_color = Color(0.6627, 0.2745, 0.1608, 1)
 Button/colors/font_hover_pressed_color = Color(0.6627, 0.2745, 0.1608, 1)
 Button/colors/font_disabled_color = Color(0.5294, 0.4706, 0.4157, 1)
 Button/styles/normal = SubResource("bare")
-Button/styles/hover = SubResource("wash")
+Button/styles/hover = SubResource("tint")
 Button/styles/focus = SubResource("wash")
 Button/styles/disabled = SubResource("bare")
 Button/styles/pressed = SubResource("wash")
@@ -97,6 +108,9 @@ Directory/styles/focus = SubResource("brush")
 Directory/styles/hover = SubResource("brush")
 Directory/styles/pressed = SubResource("down")
 Directory/styles/hover_pressed = SubResource("down")
+DirectoryIdle/base_type = &"Directory"
+DirectoryIdle/colors/font_hover_color = Color(0.0902, 0.1843, 0.2157, 1)
+DirectoryIdle/styles/hover = SubResource("bare")
 Seal/base_type = &"Directory"
 Seal/fonts/font = ExtResource("body")
 Seal/font_sizes/font_size = 25

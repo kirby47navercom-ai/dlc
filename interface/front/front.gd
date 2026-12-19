@@ -45,7 +45,6 @@ var _fade: Tween
 var _closing := false
 var _inspect_held := false
 var _last_notice := -60.0
-var _mouse_at := -1
 var _last_click := Vector2.INF
 var _click_guard := 0.0
 var _click_frame := -1
@@ -73,8 +72,14 @@ func _ready() -> void:
     prefs.write_failed.connect(_setting_failed)
     for button in find_children("*", "Button", true, false):
         if button.focus_mode != Control.FOCUS_NONE:
-            button.mouse_entered.connect(_hover.bind(button))
+            button.gui_input.connect(_hover.bind(button))
             button.focus_entered.connect(_focus_sound.bind(button))
+            # A stationary pointer behind a new prompt must not paint a second ribbon.
+            if button.theme_type_variation == &"Directory":
+                button.focus_entered.connect(button.set_theme_type_variation.bind(&"Directory"))
+                button.focus_exited.connect(button.set_theme_type_variation.bind(&"DirectoryIdle"))
+                if not button.has_focus():
+                    button.theme_type_variation = &"DirectoryIdle"
     $Rail/Items/Continue.pressed.connect(_continue_run)
     $Rail/Items/New.pressed.connect(_new_game)
     $Rail/Items/Save.pressed.connect(_show_page.bind(Page.SAVE))
@@ -108,8 +113,14 @@ func _preferences() -> void:
         _end_reveal()
 
 
-func _hover(button: Button) -> void:
-    if _mouse_at < 0 or Engine.get_process_frames() - _mouse_at > 1 or button.disabled:
+func _hover(event: InputEvent, button: Button) -> void:
+    # mouse_entered can precede the first motion or fire as a page slides
+    # under a stationary pointer. Only follow a real, unpressed movement.
+    if not event is InputEventMouseMotion or event.relative == Vector2.ZERO or event.button_mask:
+        return
+    if button.disabled or button.has_focus() or button.focus_mode == Control.FOCUS_NONE:
+        return
+    if dialog.visible and _near_opening_click(button.get_global_transform_with_canvas() * event.position):
         return
     if button.is_visible_in_tree() and (not dialog.visible or dialog.is_ancestor_of(button)):
         button.grab_focus()
@@ -187,7 +198,6 @@ func _refresh_records() -> bool:
 
 func _index(focus: Control = null) -> void:
     _changing = true
-    _mouse_at = -1
     var playing := is_instance_valid(game)
     page = Page.PAUSE if playing else Page.TITLE
     folio.hide()
@@ -234,7 +244,6 @@ func _show_page(next: Page) -> void:
             _tell("저장하기", reason)
             return
     _changing = true
-    _mouse_at = -1
     _before_page = get_viewport().gui_get_focus_owner()
     page = next
     rail.hide()
@@ -573,7 +582,6 @@ func _ask(heading: String, body: String, yes: String, action: Callable) -> void:
     options.bindings.cancel()
     _before_dialog = get_viewport().gui_get_focus_owner()
     _action = action
-    _mouse_at = -1
     _hide_toast()
     $Dialog/Page/Title.text = heading
     $Dialog/Page/Body.text = body
@@ -696,9 +704,6 @@ func _input(event: InputEvent) -> void:
         elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
             _cancel_start()
             get_viewport().set_input_as_handled()
-        return
-    if event is InputEventMouseMotion:
-        _mouse_at = -1 if _click_guard > 0 and _near_opening_click(event.position) else Engine.get_process_frames()
         return
     # A slot can be directly underneath the new prompt's Accept button.
     # Consume only the repeated click, never a deliberate move to another button.

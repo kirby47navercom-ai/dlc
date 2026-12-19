@@ -60,6 +60,9 @@ func switch(index: int) -> void:
 func handle(code: int) -> bool:
     var focus := get_viewport().gui_get_focus_owner()
     if code in [KEY_E, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE] and (not focus or is_ancestor_of(focus)):
+        if focus and focus.get_parent() == $Tabs and focus.get_index() != page:
+            switch(focus.get_index())
+            return true
         begin_practice()
         return true
     if code in [KEY_TAB, KEY_D, KEY_RIGHT, KEY_A, KEY_LEFT]:

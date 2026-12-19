@@ -10,6 +10,7 @@
         'tests/front_campaign'
         'tests/front_end'
         'tests/desktop_input'
+        'tests/practice'
         'tests/pointer_play'
         'tests/menu_recovery'
         'tests/quick_slots'
@@ -97,6 +98,7 @@
     # Nine complete walks with two experiments, a route, a hearing and a roll each.
     renderFrameLimits = @{ 'tests/reconstruction_play' = '35000' }
     captures = @{
+        'practice_*'=16;
         'language_*'=24;
         'front_*'=14; 'sight_*'=23; 'optics_*'=22;
         'reopen_*'=8; 'margin_*'=7; 'assembly_*'=8; 'lab_*'=24; 'observe_*'=30; 'memory_*'=9; 'map_*'=5;
@@ -104,6 +106,7 @@
         'cross_*'=55; 'survey_*'=9; 'apparatus_*'=42; 'interior_*'=58; 'cast_cels'=1; 'develop_*'=17; 'rewatch_*'=25;
         'route_*'=12; 'fx_*'=18; '*_study'=14; 'leaf_*'=38; 'insight_*'=12; 'post_*'=16; 'keys_*'=12; 'gear_*'=18; 'street_*'=16; 'jump_HookLanding'=1; 'jump_Roof0'=1}
     rendered = @{
+        'tests/practice' = 'Practice · .*0 failures'
         'tests/title_boot' = 'Cold title .*0 failures'
         'tests/field_readability' = 'Field visibility · 23 captures, 0 failures'
         'tests/front_display' = 'Desktop display .*0 failures'

@@ -1,0 +1,600 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://interface/front/practice.gd" id="logic"]
+[ext_resource type="Theme" path="res://interface/front/front.tres" id="theme"]
+[ext_resource type="PackedScene" path="res://interface/keys/Command.tscn" id="cmd"]
+[ext_resource type="Font" path="res://interface/press/title.tres" id="title"]
+[ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
+[ext_resource type="Font" path="res://interface/press/memo.tres" id="memo"]
+[ext_resource type="Font" path="res://interface/press/number.tres" id="number"]
+[ext_resource type="StyleBox" path="res://interface/press/paper.tres" id="paper"]
+[ext_resource type="StyleBox" path="res://interface/press/slip.tres" id="slip"]
+[ext_resource type="Texture2D" path="res://art/skyline.png" id="sky"]
+[ext_resource type="Texture2D" path="res://art/quay.png" id="quay"]
+[ext_resource type="Texture2D" path="res://art/shadow.tres" id="shadow"]
+[ext_resource type="Texture2D" path="res://art/mechanisms/box.webp" id="crate"]
+[ext_resource type="Texture2D" path="res://art/slices/capsule.tres" id="capsule"]
+[ext_resource type="Texture2D" path="res://art/slices/print.tres" id="mobility"]
+[ext_resource type="Texture2D" path="res://art/city/bag.tres" id="bag"]
+[ext_resource type="Texture2D" path="res://art/city/prism.tres" id="color"]
+[ext_resource type="Texture2D" path="res://art/slices/stamp.tres" id="seal"]
+[ext_resource type="Texture2D" path="res://art/slices/key.tres" id="key"]
+[ext_resource type="Texture2D" path="res://art/slices/letter.tres" id="letter"]
+[ext_resource type="Texture2D" path="res://art/slices/strap.tres" id="strap"]
+[ext_resource type="Texture2D" path="res://art/sd/detective/motion/idle.png" id="idle"]
+[ext_resource type="Material" path="res://art/field_ink.tres" id="ink"]
+
+[sub_resource type="AtlasTexture" id="stand"]
+atlas = ExtResource("idle")
+region = Rect2(0, 0, 576, 576)
+margin = Rect2(158, 188, 448, 192)
+
+[sub_resource type="SpriteFrames" id="preview"]
+animations = [{
+"frames": [{"duration": 1.0, "texture": SubResource("stand")}],
+"loop": true,
+"name": &"idle",
+"speed": 1.0
+}]
+
+[sub_resource type="StyleBoxFlat" id="border"]
+bg_color = Color(0.089, 0.19, 0.19, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.69, 0.44, 0.20, 1)
+
+[sub_resource type="StyleBoxFlat" id="selected"]
+bg_color = Color(1, 0.74, 0.30, 0.13)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+border_color = Color(0.76, 0.25, 0.12, 1)
+
+[sub_resource type="StyleBoxFlat" id="line"]
+bg_color = Color(0.83, 0.75, 0.57, 0.68)
+
+[sub_resource type="StyleBoxFlat" id="load"]
+bg_color = Color(0.12, 0.38, 0.4, 1)
+
+[node name="Practice" type="Control"]
+offset_left = 0
+offset_top = 0
+offset_right = 1090
+offset_bottom = 592
+mouse_filter = 2
+theme = ExtResource("theme")
+script = ExtResource("logic")
+features = Array[Texture2D]([ExtResource("mobility"), ExtResource("color"), ExtResource("bag")])
+exhibits = Array[Texture2D]([ExtResource("key"), ExtResource("strap"), ExtResource("seal")])
+
+[node name="Prev" type="Button" parent="."]
+offset_left = 6
+offset_top = 7
+offset_right = 164
+offset_bottom = 59
+mouse_filter = 0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+text = "‹  이전"
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 23
+
+[node name="Counter" type="Label" parent="."]
+offset_left = 179
+offset_top = 5
+offset_right = 298
+offset_bottom = 61
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("number")
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.66, 0.22, 0.105, 1)
+text = "01 / 05"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Heading" type="Label" parent="."]
+offset_left = 294
+offset_top = 0
+offset_right = 797
+offset_bottom = 65
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 36
+theme_override_colors/font_color = Color(0.105, 0.231, 0.25, 1)
+text = "상자까지 걷기"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Next" type="Button" parent="."]
+offset_left = 920
+offset_top = 7
+offset_right = 1084
+offset_bottom = 59
+mouse_filter = 0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+text = "다음  ›"
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 23
+
+[node name="Frame" type="Panel" parent="."]
+offset_left = 5
+offset_top = 70
+offset_right = 1085
+offset_bottom = 370
+mouse_filter = 2
+theme_override_styles/panel = SubResource("border")
+
+[node name="Street" type="Control" parent="."]
+offset_left = 11
+offset_top = 76
+offset_right = 1079
+offset_bottom = 364
+mouse_filter = 2
+clip_contents = true
+
+[node name="Sky" type="TextureRect" parent="Street"]
+offset_left = 0
+offset_top = -64
+offset_right = 1068
+offset_bottom = 313
+mouse_filter = 2
+texture = ExtResource("sky")
+expand_mode = 1
+stretch_mode = 6
+self_modulate = Color(1,0.962,0.869,1)
+
+[node name="Haze" type="ColorRect" parent="Street"]
+offset_left = 0
+offset_top = 0
+offset_right = 1068
+offset_bottom = 288
+mouse_filter = 2
+color = Color(0.94, 0.97, 0.94, 0.25)
+
+[node name="Quay" type="TextureRect" parent="Street"]
+offset_left = 0
+offset_top = -8
+offset_right = 1068
+offset_bottom = 341
+mouse_filter = 2
+texture = ExtResource("quay")
+expand_mode = 1
+
+[node name="Crate" type="Sprite2D" parent="Street"]
+position = Vector2(426, 194)
+scale = Vector2(0.55,0.55)
+texture = ExtResource("crate")
+hframes = 5
+vframes = 4
+
+[node name="Capsule" type="TextureButton" parent="Street"]
+offset_left = 709
+offset_top = 63
+offset_right = 867
+offset_bottom = 182
+mouse_filter = 0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+texture_normal = ExtResource("capsule")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="Floor" type="Marker2D" parent="Street"]
+position = Vector2(135, 241)
+
+[node name="Takeoff" type="Marker2D" parent="Street"]
+position = Vector2(329, 241)
+
+[node name="Landing" type="Marker2D" parent="Street"]
+position = Vector2(514, 241)
+
+[node name="Inspect" type="Marker2D" parent="Street"]
+position = Vector2(627, 241)
+
+[node name="Actor" type="Node2D" parent="Street"]
+position = Vector2(135, 241)
+
+[node name="Shadow" type="Sprite2D" parent="Street/Actor"]
+texture = ExtResource("shadow")
+scale = Vector2(0.68, 0.125)
+
+[node name="Nora" type="AnimatedSprite2D" parent="Street/Actor"]
+material = ExtResource("ink")
+scale = Vector2(0.221, 0.221)
+sprite_frames = SubResource("preview")
+animation = &"idle"
+centered = false
+offset = Vector2(-512, -720)
+
+[node name="Letter" type="TextureRect" parent="Street"]
+offset_left = 210
+offset_top = 87
+offset_right = 332
+offset_bottom = 209
+z_index = 1
+mouse_filter = 2
+texture = ExtResource("letter")
+expand_mode = 1
+stretch_mode = 5
+visible = false
+
+[node name="Desk" type="Control" parent="Street"]
+offset_left = 0
+offset_top = 0
+offset_right = 1068
+offset_bottom = 288
+mouse_filter = 2
+visible = false
+
+[node name="Shade" type="ColorRect" parent="Street/Desk"]
+offset_left = 0
+offset_top = 0
+offset_right = 1068
+offset_bottom = 288
+mouse_filter = 2
+color = Color(0.065,0.133,0.15,0.22)
+
+[node name="Sample" type="Panel" parent="Street/Desk"]
+offset_left = 56
+offset_top = 27
+offset_right = 275
+offset_bottom = 260
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("paper")
+
+[node name="Icon" type="TextureRect" parent="Street/Desk/Sample"]
+offset_left = 30
+offset_top = 26
+offset_right = 189
+offset_bottom = 160
+mouse_filter = 2
+texture = ExtResource("seal")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="Street/Desk/Sample"]
+offset_left = 5
+offset_top = 164
+offset_right = 214
+offset_bottom = 215
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("memo")
+theme_override_font_sizes/font_size = 31
+theme_override_colors/font_color = Color(0.56, 0.19, 0.08, 1)
+text = "대조 표본"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Wallet" type="Panel" parent="Street/Desk"]
+offset_left = 21
+offset_top = 18
+offset_right = 320
+offset_bottom = 78
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("slip")
+
+[node name="Count" type="Label" parent="Street/Desk/Wallet"]
+offset_left = 9
+offset_top = 4
+offset_right = 289
+offset_bottom = 56
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 25
+theme_override_colors/font_color = Color(1, 0.946, 0.79, 1)
+text = "연습 우표  3장"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Cards" type="Control" parent="Street/Desk"]
+offset_left = 336
+offset_top = 0
+offset_right = 1068
+offset_bottom = 288
+mouse_filter = 2
+
+[node name="Card0" type="Button" parent="Street/Desk/Cards"]
+offset_left = 0
+offset_top = 30
+offset_right = 223
+offset_bottom = 264
+mouse_filter = 0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+text = ""
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 23
+
+[node name="Sheet" type="Panel" parent="Street/Desk/Cards/Card0"]
+offset_left = 0
+offset_top = 0
+offset_right = 223
+offset_bottom = 234
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("paper")
+
+[node name="Icon" type="TextureRect" parent="Street/Desk/Cards/Card0"]
+offset_left = 33
+offset_top = 19
+offset_right = 190
+offset_bottom = 140
+mouse_filter = 2
+texture = ExtResource("mobility")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="Street/Desk/Cards/Card0"]
+offset_left = 9
+offset_top = 145
+offset_right = 214
+offset_bottom = 181
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.105, 0.231, 0.25, 1)
+text = "기본 기동 복원"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Cost" type="Label" parent="Street/Desk/Cards/Card0"]
+offset_left = 9
+offset_top = 178
+offset_right = 214
+offset_bottom = 219
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("memo")
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.64,0.24,0.12,1)
+text = "3"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Selected" type="Panel" parent="Street/Desk/Cards/Card0"]
+offset_left = 6
+offset_top = 5
+offset_right = 217
+offset_bottom = 227
+mouse_filter = 2
+theme_override_styles/panel = SubResource("selected")
+
+[node name="Card1" type="Button" parent="Street/Desk/Cards"]
+offset_left = 239
+offset_top = 30
+offset_right = 462
+offset_bottom = 264
+mouse_filter = 0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+text = ""
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 23
+
+[node name="Sheet" type="Panel" parent="Street/Desk/Cards/Card1"]
+offset_left = 0
+offset_top = 0
+offset_right = 223
+offset_bottom = 234
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("paper")
+
+[node name="Icon" type="TextureRect" parent="Street/Desk/Cards/Card1"]
+offset_left = 33
+offset_top = 19
+offset_right = 190
+offset_bottom = 140
+mouse_filter = 2
+texture = ExtResource("color")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="Street/Desk/Cards/Card1"]
+offset_left = 9
+offset_top = 145
+offset_right = 214
+offset_bottom = 181
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.105, 0.231, 0.25, 1)
+text = "실루엣 복구"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Cost" type="Label" parent="Street/Desk/Cards/Card1"]
+offset_left = 9
+offset_top = 178
+offset_right = 214
+offset_bottom = 219
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("memo")
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.64,0.24,0.12,1)
+text = "3"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Selected" type="Panel" parent="Street/Desk/Cards/Card1"]
+offset_left = 6
+offset_top = 5
+offset_right = 217
+offset_bottom = 227
+mouse_filter = 2
+theme_override_styles/panel = SubResource("selected")
+visible = false
+
+[node name="Card2" type="Button" parent="Street/Desk/Cards"]
+offset_left = 478
+offset_top = 30
+offset_right = 701
+offset_bottom = 264
+mouse_filter = 0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+text = ""
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 23
+
+[node name="Sheet" type="Panel" parent="Street/Desk/Cards/Card2"]
+offset_left = 0
+offset_top = 0
+offset_right = 223
+offset_bottom = 234
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("paper")
+
+[node name="Icon" type="TextureRect" parent="Street/Desk/Cards/Card2"]
+offset_left = 33
+offset_top = 19
+offset_right = 190
+offset_bottom = 140
+mouse_filter = 2
+texture = ExtResource("bag")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="Street/Desk/Cards/Card2"]
+offset_left = 9
+offset_top = 145
+offset_right = 214
+offset_bottom = 181
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.105, 0.231, 0.25, 1)
+text = "단서 가방과 확대"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Cost" type="Label" parent="Street/Desk/Cards/Card2"]
+offset_left = 9
+offset_top = 178
+offset_right = 214
+offset_bottom = 219
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("memo")
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.64,0.24,0.12,1)
+text = "3"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Selected" type="Panel" parent="Street/Desk/Cards/Card2"]
+offset_left = 6
+offset_top = 5
+offset_right = 217
+offset_bottom = 227
+mouse_filter = 2
+theme_override_styles/panel = SubResource("selected")
+visible = false
+
+[node name="Success" type="TextureRect" parent="Street"]
+offset_left = 449
+offset_top = 15
+offset_right = 776
+offset_bottom = 273
+mouse_filter = 2
+visible = false
+texture = ExtResource("letter")
+expand_mode = 1
+stretch_mode = 5
+pivot_offset = Vector2(163, 129)
+
+[node name="Seal" type="TextureRect" parent="Street/Success"]
+offset_left = 184
+offset_top = 34
+offset_right = 248
+offset_bottom = 98
+rotation = -0.05
+pivot_offset = Vector2(32, 32)
+mouse_filter = 2
+texture = ExtResource("seal")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Task" type="Label" parent="."]
+offset_left = 18
+offset_top = 378
+offset_right = 1072
+offset_bottom = 446
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.105, 0.231, 0.25, 1)
+text = "오른쪽 상자까지 걷는다. 아래 키 그림을 클릭해도 된다."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="Actions" type="HBoxContainer" parent="."]
+offset_left = 25
+offset_top = 450
+offset_right = 1065
+offset_bottom = 513
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 60
+
+[node name="Move" parent="Actions" instance=ExtResource("cmd")]
+keys = "A/D"
+caption = "걸어가기"
+clickable = true
+point_size = 24
+
+[node name="Act" parent="Actions" instance=ExtResource("cmd")]
+keys = "Space"
+caption = "점프"
+clickable = true
+point_size = 24
+
+[node name="Hold" type="ProgressBar" parent="."]
+offset_left = 360
+offset_top = 514
+offset_right = 730
+offset_bottom = 521
+mouse_filter = 2
+visible = false
+theme_override_styles/background = SubResource("line")
+theme_override_styles/fill = SubResource("load")
+show_percentage = false
+max_value = 1.0
+step = 0.01
+
+[node name="Rule" type="ColorRect" parent="."]
+offset_left = 0
+offset_top = 527
+offset_right = 1087
+offset_bottom = 528
+mouse_filter = 2
+color = Color(0.6902, 0.4941, 0.3176, 0.6314)
+
+[node name="Back" parent="." instance=ExtResource("cmd")]
+offset_left = 7
+offset_top = 538
+offset_right = 225
+offset_bottom = 589
+keys = "Esc"
+caption = "조작표로"
+clickable = true
+point_size = 24
+
+[node name="Note" type="Label" parent="."]
+offset_left = 235
+offset_top = 531
+offset_right = 1085
+offset_bottom = 591
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.46, 0.2667, 0.1647, 1)
+text = "연습 중에는 진행 상황이 저장되지 않는다."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2

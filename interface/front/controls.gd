@@ -1,6 +1,8 @@
 extends Control
 const Pointer := preload("res://interface/keys/pointer.gd")
 @onready var pages := [$Common, $Evidence, $Tools, $Shortcuts, $PadGuide]
+@onready var practice := $Practice
+@onready var _guide := [$Tabs, $Rule, $Tab, $Move, $Hint, $Start]
 @onready var _hint: String = $Hint.text
 var page := 0
 
@@ -10,6 +12,32 @@ func _ready() -> void:
         $Tabs.get_child(i).pressed.connect(switch.bind(i))
     for button in [$Tab,$Move]:
         Pointer.bind_action(button, _next)
+    $Start.pressed.connect(begin_practice)
+    practice.back.connect(end_practice)
+
+
+func begin_practice() -> void:
+    if practice.visible:
+        return
+    for item in _guide:
+        item.hide()
+    pages[page].hide()
+    practice.open()
+
+
+func end_practice() -> void:
+    practice.close()
+    for item in _guide:
+        item.show()
+    switch(page)
+    $Start.grab_focus()
+
+
+func scroll(direction: int) -> void:
+    if practice.visible:
+        practice.turn(direction)
+    else:
+        switch(page + direction)
 
 
 func _next() -> void:
@@ -30,6 +58,10 @@ func switch(index: int) -> void:
 
 
 func handle(code: int) -> bool:
+    var focus := get_viewport().gui_get_focus_owner()
+    if code in [KEY_E, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE] and (not focus or is_ancestor_of(focus)):
+        begin_practice()
+        return true
     if code in [KEY_TAB, KEY_D, KEY_RIGHT, KEY_A, KEY_LEFT]:
         switch(page + (-1 if code in [KEY_A, KEY_LEFT] else 1))
         return true

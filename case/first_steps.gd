@@ -8,11 +8,11 @@ const Clue := Book.Clue
 @export_range(4.0, 45.0, 0.5) var repeat_seconds := 18.0
 @export_range(2.0, 12.0, 0.5) var tip_seconds := 6.0
 @export_group("첫 의뢰")
-@export var walk := "D   오른쪽으로 이동    Space   상자를 뛰어넘는다."
+@export var walk := "D   오른쪽으로 이동    Space   상자 뛰어넘기"
 @export var hop := "오른쪽으로 걸으면서 Space를 눌러 상자를 넘는다."
 @export var inspect := "캡슐에 다가가 E를 누르거나 조사 표시를 클릭한다."
 @export var stripped := "점프를 잃었다. A/D로 걸으면서 E로 주변을 조사한다."
-@export var locked_jump := "점프와 달리기는 작업대에서 기본 기동을 복원하면 돌아온다."
+@export var locked_jump := "작업대에서 ‘기본 기동 복원’을 고르면 다시 뛰고 점프할 수 있다."
 @export var locked_bag := "작업대에서 ‘단서 가방과 확대’를 복원하면 가방을 열 수 있다."
 @export var ledger := "N   수사 수첩을 열어 단서를 검증한다."
 @export var first_choice := "원하는 기능부터 복원한다. 우표가 더 필요하면 거리의 균열을 조사한다."

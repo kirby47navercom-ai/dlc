@@ -131,6 +131,8 @@ func _process(delta: float) -> void:
 
 func _lost_focus() -> void:
     options.bindings.cancel()
+    if page == Page.GUIDE and controls.practice.visible:
+        controls.practice.release()
     if prefs.values.focus_pause and page == Page.PLAY and not _closing and not _changing:
         pause_game()
 
@@ -240,6 +242,8 @@ func _show_page(next: Page) -> void:
 func _back() -> void:
     if dialog.visible:
         _dismiss()
+    elif page == Page.GUIDE and controls.practice.visible:
+        controls.end_practice()
     elif page == Page.PAUSE:
         _unpause()
     elif page == Page.TITLE:
@@ -648,6 +652,8 @@ func _input(event: InputEvent) -> void:
     if not event.is_pressed():
         if event.is_action_released(&"inspect"):
             _inspect_held = false
+        if event is InputEventKey and page == Page.GUIDE and controls.practice.visible:
+            controls.practice.handle(Bindings.code(event), false)
         return
     if event is InputEventMouseButton:
         if page != Page.PLAY and event.button_index == MOUSE_BUTTON_RIGHT:
@@ -714,6 +720,12 @@ func _input(event: InputEvent) -> void:
         if options.handle(code, focus):
             return
     elif page == Page.GUIDE:
+        if controls.practice.visible:
+            if code in [KEY_TAB, KEY_PAGEUP, KEY_PAGEDOWN]:
+                controls.practice.turn(-1 if previous or code == KEY_PAGEUP else 1)
+            elif not event.echo:
+                controls.practice.handle(code, true)
+            return
         if previous:
             controls.switch(controls.page - 1)
             return
@@ -751,7 +763,7 @@ func _scroll(event: InputEventMouseButton) -> void:
         Page.SAVE, Page.LOAD:
             saves.scroll(step)
         Page.GUIDE:
-            controls.switch(controls.page + step)
+            controls.scroll(step)
         Page.OPTIONS:
             if options.get_node("Tabs").get_global_rect().has_point(event.position):
                 options.switch(options.page + step)

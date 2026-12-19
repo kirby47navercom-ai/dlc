@@ -19,7 +19,7 @@ const NOTES := {
     "motion":"카메라 이동과 필름 떨림, 메뉴와 대화창의 움직임을 줄인다. 인물 동작은 유지한다.",
     "soft_light":"햇빛과 반사광의 번짐을 낮추고 이동·복원 시 섬광을 줄인다.",
     "focus_pause":"다른 창으로 전환하면 게임을 멈춘다. 계속하기를 눌러 돌아온다.",
-    "tutorial":"처음 배우는 조작을 현장에서 안내한다. 조작 안내에서 다시 연습할 수 있다."
+    "tutorial":"처음 배우는 조작을 현장에서 안내한다. 조작표에서 다시 연습할 수 있다."
 }
 @onready var groups := [$Display, $Mixer, $Play, $Bindings, $Reading]
 @onready var bindings := $Bindings

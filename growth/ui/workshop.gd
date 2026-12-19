@@ -537,7 +537,8 @@ func _invest(feedback := "", just_bought := false) -> void:
     _choice.get_node("Need/Follow").visible = not prerequisite.is_empty()
     if not prerequisite.is_empty():
         var tab: Label = _tabs[_locations[prerequisite].x].get_node("Branch")
-        need = tr("선행   %s  ·  %s") % [tr(_titles[prerequisite]), tr(tab.text)]
+        # Keep the source for a live language switch while the desk is paused.
+        need = "선행   %s  ·  %s" % [_titles[prerequisite], tab.text]
         action = "선행 부품 보기"
         if reason.begins_with("먼저 복원할 기능"):
             reason = ""

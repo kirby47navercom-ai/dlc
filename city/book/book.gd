@@ -1,6 +1,7 @@
 extends CanvasLayer
 const Bindings := preload("res://interface/keys/bindings.gd")
 const Paragraph := preload("res://interface/press/paragraph.gd")
+const Typeset := preload("res://interface/language/typeset.gd")
 ## 에디터에서는 Route와 Notes의 눈 아이콘을 전환해 각 화면을 편집한다.
 ## 삽화는 우체국부터 각 사건의 단서 A와 B 순으로 넣는다.
 
@@ -417,6 +418,7 @@ func _case() -> void:
     var chapter := _story.get_child(_at)
     var complete := _at == 0 or _marked("won")
     _page.get_node("Index").text = "사건 수첩    %02d / %02d" % [_at + 1, _last + 1]
+    Typeset.line($Notes/Case/Index)
     _page.get_node("Snapshot/Scenery").texture = scenery[_at]
     _page.get_node("Title").text = chapter.title
     $Notes/Case/Archive.visible = _at == 0
@@ -572,6 +574,7 @@ func _record_page() -> void:
             earned.append(badge.title)
     var latest := "미달성" if earned.is_empty() else earned[-1]
     $Notes/Record/Medals.text = "%d / %d    ·    %s" % [earned.size(), _state.badges.size(), latest]
+    Typeset.line($Notes/Record/Medals)
     $Notes/Insert/Controls.text = "%s   ·   Lv. %d" % [_state.version(), _state.rank()]
     var move := $Notes/Insert/Move
     var action := $Notes/Insert/Action

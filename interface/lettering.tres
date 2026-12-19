@@ -5,5 +5,6 @@
 [resource]
 default_font = ExtResource("body")
 default_font_size = 26
+Keycap/font_sizes/wide_key = 21
 Label/colors/font_color = Color(1, 0.973, 0.886, 1)
 Label/constants/line_spacing = 4

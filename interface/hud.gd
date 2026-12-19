@@ -32,6 +32,7 @@ var _save_notice := false
 @export_range(1.5, 6.0, 0.1) var explanation_seconds := 2.8
 var _closed_style: StyleBox
 var _prompt_value := ""
+var _prompt_anchor := Vector2.ZERO
 @export var graphite: Material
 @export var lens: ShaderMaterial
 @export var terms: PackedStringArray
@@ -104,6 +105,7 @@ func _ready() -> void:
     preferences = get_tree().get_first_node_in_group(&"player_preferences")
     if preferences:
         preferences.changed.connect(_apply_reading)
+        preferences.keycaps_changed.connect(_refit_prompts)
         _apply_reading()
     for panel_node in [talk, notice, prompt, card]:
         _styles[panel_node] = panel_node.get_theme_stylebox("panel")
@@ -179,6 +181,7 @@ func _apply_reading() -> void:
     if points != _reading_size or language != _language:
         _reading_size = points
         _language = language
+        _refit_prompts()
         if talk.visible and not _spoken.is_empty():
             _speech()
             motion.speech(false, false, _decorated, _scene == &"exchange")
@@ -527,6 +530,30 @@ func _resume_tip() -> void:
         hint(_return_tip, 3.0, true)
 
 
+func _refit_prompts() -> void:
+    # The text and keycaps can change while the street is paused. Keep the
+    # original timer, progress and world anchor when the paper changes size.
+    if notice.visible:
+        _layout_notice()
+    if prompt.visible and not _prompt_value.is_empty():
+        _layout_prompt()
+        _place_prompt()
+    elif not prompt.visible:
+        _prompt_value = ""
+
+
+func _layout_notice() -> void:
+    var label: Label = $Screen/Notice/Line
+    var row := $Screen/Notice/Input
+    var span: float = row.display(label.text,22,1420)
+    label.visible = not row.visible
+    var width := clampf((span if row.visible else fit(label, 1420, 22)) + 65, 182.0, 1510.0)
+    row.size.x = width - 54
+    label.size.x = width - 52
+    notice.size.x = width
+    notice.position.x = roundf((1600.0 - width) * .5)
+
+
 func hint(line: String, duration := 2.6, direction := false) -> void:
     if line.strip_edges().is_empty():
         return
@@ -535,16 +562,9 @@ func hint(line: String, duration := 2.6, direction := false) -> void:
     _is_direction = direction
     _return_tip = ""
     _save_notice = false
-    var label: Label = $Screen/Notice/Line
-    label.text = line.strip_edges()
-    var row := $Screen/Notice/Input
-    var span: float = row.display(label.text,22,1420)
-    label.visible = not row.visible
-    var width := clampf((span if row.visible else fit(label, 1420, 22)) + 65, 182.0, 1510.0)
-    row.size.x = width - 54
-    label.size.x = width - 52
-    notice.size.x = width
-    notice.position = Vector2(roundf((1600.0 - width) * .5), 37)
+    $Screen/Notice/Line.text = line.strip_edges()
+    _layout_notice()
+    notice.position.y = 37
     notice.show()
     notice.modulate.a = 1.0
     _timer = create_tween()
@@ -566,21 +586,34 @@ func nearby(line: String, anchor: Vector2) -> void:
     if _is_direction:
         notice.hide()
         _is_direction = false
+    _prompt_anchor = anchor
     if _prompt_value != line:
         _prompt_value = line
-        var label: Label = $Screen/Prompt/Line
-        var row := $Screen/Prompt/Input
-        var span: float = row.display(line,21,800)
-        Pointer.enable(prompt, row.visible and not row.get_child(0).keys.is_empty())
-        label.visible = not row.visible
-        label.text = line
-        label.position.x = 23
-        label.size.x = fit(label,800,21) + 4
-        row.size.x = span
-        prompt.size.x = span + 36 if row.visible else label.size.x + 46
-        $Screen/Prompt/Pointer.position.x = (prompt.size.x - 24) * .5
-    prompt.position = Vector2(clampf(anchor.x - prompt.size.x / 2, 20, 1580 - prompt.size.x),
-            clampf(anchor.y - 69, 114, 698)).round()
+        _layout_prompt()
+    _place_prompt()
+
+
+func _layout_prompt() -> void:
+    var label: Label = $Screen/Prompt/Line
+    var row := $Screen/Prompt/Input
+    var hold := $Screen/Prompt/Hold
+    var progress: float = hold.size.x / maxf(1.0, prompt.size.x - 34) if hold.visible else 0.0
+    var span: float = row.display(_prompt_value,21,800)
+    Pointer.enable(prompt, row.visible and not row.get_child(0).keys.is_empty())
+    label.visible = not row.visible
+    label.text = _prompt_value
+    label.position.x = 23
+    label.size.x = fit(label,800,21) + 4
+    row.size.x = span
+    prompt.size.x = span + 36 if row.visible else label.size.x + 46
+    $Screen/Prompt/Pointer.position.x = (prompt.size.x - 24) * .5
+    if hold.visible:
+        hold_progress(progress)
+
+
+func _place_prompt() -> void:
+    prompt.position = Vector2(clampf(_prompt_anchor.x - prompt.size.x / 2, 20, 1580 - prompt.size.x),
+            clampf(_prompt_anchor.y - 69, 114, 698)).round()
 
 
 func hold_progress(ratio: float) -> void:

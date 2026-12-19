@@ -2,6 +2,8 @@ extends Control
 ## 수첩의 두 번째 펼침면. 구매 수, 실제 지출, 현장 조건은 현재 저장에서 읽는다.
 const Archive = preload("res://growth/redaction/archive.tres")
 const Data = preload("res://growth/press/editions.tres")
+const Typeset := preload("res://interface/language/typeset.gd")
+const Paragraph := preload("res://interface/press/paragraph.gd")
 
 
 func _fit(label: Label, line: String, limit: float, start_size: int) -> void:
@@ -24,9 +26,10 @@ func summary(state, slip: Node) -> void:
             next.text += "   ·   성공 %d회" % visits
     else:
         next.text = "주홍 균열 세 사건 해결   ·   결전 보호 +1"
-    _fit(next,next.text,396,22)
+    Typeset.line(next)
     var jobs: String = state.commission_line()
-    _fit(slip.get_node("Jobs"),jobs if jobs else "심문을 복원하면 우체국 의뢰가 열린다.",395,21)
+    var line: Label = slip.get_node("Jobs")
+    line.text = Paragraph.balance(line,jobs if jobs else "심문을 복원하면 우체국 의뢰가 열린다.",0,true)
 
 
 func _files(state) -> void:

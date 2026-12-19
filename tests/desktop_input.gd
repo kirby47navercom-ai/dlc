@@ -15,6 +15,34 @@ func chord(code: Key, shift := false, alt := false) -> void:
         await frames(2)
 
 
+func check_live_prompt(steps: Node) -> void:
+    var hud = game.hud
+    var panel: Control = hud.prompt
+    var first: Control = panel.get_node("Input/First")
+    var bounds := panel.get_global_rect()
+    hud.hint(steps.hop, 5.0)
+    var timer: Tween = hud._timer
+    await tap(KEY_F10)
+    check(paused, "change active field labels while paused")
+    prefs.change("locale", 1)
+    check(prefs.rebind(KEY_E, KEY_SPACE), "wide key for investigate")
+    await frames(10)
+    var new_bounds := panel.get_global_rect()
+    check(new_bounds.size.x > bounds.size.x and absf(new_bounds.get_center().x - bounds.get_center().x) <= 1.0,
+            "translated prompt grows around the same object")
+    check(new_bounds.encloses(first.get_node("Caption").get_global_rect()), "all prompt text stays inside its button")
+    check(hud.notice.visible and hud._timer == timer, "language change preserves the notice timer")
+    for part in hud.notice.get_node("Input").get_children():
+        if part.visible and part.get_node("Caption").visible:
+            check(hud.notice.get_global_rect().encloses(part.get_node("Caption").get_global_rect()), "translated notice fits")
+    await tap(KEY_F10)
+    await frames(18)
+    await Mouse.send(self, Vector2(new_bounds.end.x - 8, new_bounds.get_center().y))
+    check(game.mode == Mode.BUSY, "click the expanded end of the inspect button")
+    prefs.reset_keys()
+    prefs.change("locale", 0)
+
+
 func play() -> void:
     if DirAccess.make_dir_absolute(folder) != OK:
         quit(1)
@@ -81,8 +109,7 @@ func play() -> void:
     await tap(KEY_E)
     check(game.mode == Mode.FIELD, "old binding no longer inspects")
     await snap("inspect_remapped")
-    await Mouse.hit(game.hud.prompt)
-    check(game.mode == Mode.BUSY, "click the displayed inspect prompt after rebinding")
+    await check_live_prompt(steps)
     await frames(95)
     for step in 16:
         if game.mode != Mode.TALK:

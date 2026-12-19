@@ -1,6 +1,8 @@
 extends "res://tests/automation.gd"
 ## 실제 InputEvent와 키 그림 위 마우스 클릭을 같은 경로로 검사한다.
 const Cap := preload("res://interface/keys/keycap.gd")
+const Preferences := preload("res://interface/front/preferences.gd")
+const Bindings := preload("res://interface/keys/bindings.gd")
 var drawn := 0
 var journal
 var help
@@ -91,7 +93,47 @@ func alley_keys() -> void:
     await frames(6)
 
 
-func book_keys() -> void:
+func check_english_keys(prefs: Node, buttons: Dictionary) -> void:
+    prefs.change("locale", 1)
+    for key in buttons:
+        var b: Button = journal.get_node(buttons[key])
+        check(b.is_visible_in_tree(), "active command " + buttons[key])
+        for pad in [false,true]:
+            if pad:
+                Bindings.using_pad = true
+                prefs.keycaps_changed.emit()
+            else:
+                check(prefs.rebind(key,KEY_SPACE), "wide key assignment")
+            await frames(5)
+            var area := b.get_global_rect().grow(1.0)
+            for part in ["Guide/Caps","Guide/Caption"]:
+                var text := b.get_node(part) as Control
+                check(area.encloses(text.get_global_rect()), "%s covers %s, pad=%s" % [buttons[key],part,pad])
+            Bindings.using_pad = false
+            prefs.reset_keys()
+    prefs.rebind(KEY_A,KEY_SPACE)
+    prefs.rebind(KEY_D,KEY_SHIFT)
+    prefs.rebind(KEY_E,KEY_TAB)
+    await frames(5)
+    if journal._map:
+        var keys: Control = journal.get_node("Route/Keys")
+        var train: Control = journal.get_node("Route/Ticket/Train")
+        check(not keys.get_global_rect().intersects(train.get_global_rect()), "wide direction keys clear the tram")
+    else:
+        check(help.get_global_rect().end.x < journal.get_node("Notes/Details").global_position.x,
+                "remapped compare key clears the details button")
+        var dispatch := journal.get_node("Notes/Dispatch") as Control
+        var heading := dispatch.get_node("Next") as Label
+        var width := heading.get_theme_font("font").get_string_size(tr(heading.text), HORIZONTAL_ALIGNMENT_LEFT,
+                -1, heading.get_theme_font_size("font_size")).x
+        check(width <= heading.size.x and heading.get_rect().end.y <= dispatch.get_node("Open").position.y,
+                "the English case title has its own row")
+    prefs.reset_keys()
+    prefs.change("locale", 0)
+    await frames(6)
+
+
+func book_keys(prefs: Node) -> void:
     await station()
     city._field()
     journal = city.get_node("Book")
@@ -117,6 +159,8 @@ func book_keys() -> void:
     check(journal._at == 0,"left turns one leaf")
     inspect_caps(help,"A D W S E")
     check(help.size.x <= 725,"footer width")
+    await check_english_keys(prefs,{KEY_F:"Notes/Case/Archive",KEY_B:"Notes/Record/ToBadges",
+        KEY_F1:"Notes/Details",KEY_F2:"Notes/Dispatch/Open",KEY_M:"Notes/ToRoute",KEY_TAB:"Notes/Fold"})
     var down := help.get_node("Pick/Caps/Second") as Control
     await tap(KEY_DOWN)
     check(journal._cursor == 1 and down.get_node("Top").position.y > 0,"down selects the second clue and depresses the key")
@@ -157,6 +201,7 @@ func book_keys() -> void:
     await click(route.get_node("Caps/Second"))
     check(journal._at == 1 and journal._map,"route button advances")
     await capture("route")
+    await check_english_keys(prefs,{KEY_M:"Route/Fold",KEY_TAB:"Route/ToPages",KEY_E:"Route/Depart"})
     await tap(KEY_M)
     check(city.mode == city.Mode.FIELD,"back to field")
 
@@ -200,8 +245,14 @@ func device_keys() -> void:
 func play() -> void:
     file = "user://command_keys_%d_%d.json" % [OS.get_process_id(),Time.get_ticks_usec()]
     await alley_keys()
-    await book_keys()
+    var prefs := Preferences.new()
+    prefs.storage = file + ".controls"
+    prefs.use_window = false
+    root.add_child(prefs)
+    await book_keys(prefs)
     await device_keys()
+    prefs.free()
+    check(Slot.clear(file + ".controls",true),"isolated key settings")
     await drain_audio()
     check(Slot.clear(file,true),"isolated saves")
     print("Key illustrations: press, click, lock and restore, ",drawn," rendered frames, ",failures," failures")

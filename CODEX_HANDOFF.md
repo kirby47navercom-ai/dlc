@@ -1,6 +1,22 @@
 # dlc 개발 기록
 
+## 12월 19~20일 조작과 첫 사건
+
+- [시작 메뉴](interface/front/front.gd)는 버튼에 전달된 실제 포인터 이동에만 반응한다. 손을 뗀 채 움직였을 때만 선택을 넘긴다. [메뉴 테마](interface/front/front.tres)의 `Directory`와 `DirectoryIdle`은 포인터 아래에 새 확인창이 떠도 선택된 버튼 한 곳에만 띠를 그린다. [조작 안내](interface/front/controls.gd)에서 다른 탭을 가리킨 뒤 Enter를 누르면 그 탭을 열고, 열린 탭에서 다시 누르면 연습을 시작한다.
+
+- [처음 배우는 조작](case/first_steps.gd)은 [첫 사건 씬](scenes/main.tscn)의 `FirstSteps` 노드다. 이동과 상자, 기송관, 잃은 기능, 복원, 증거 대조 순서를 현재 물증과 구입 기록에서 판단한다. 저장 파일에 진행 플래그를 추가하지 않는다. `wait_seconds`, `repeat_seconds`, `tip_seconds`와 문구를 인스펙터에서 바꾼다. 잠긴 조작을 눌렀을 때는 [HUD](interface/hud.gd)의 `explain`을 쓴다. 방향 안내를 잠시 보관하고 저장 경고는 덮지 않는다.
+- [조작 연습](interface/front/Practice.tscn)은 [조작 안내](interface/front/Controls.tscn) 안에 있다. 연습의 이동·점프·조사·복원·대조는 연습용 상태만 사용한다. [입력 설정](interface/keys/bindings.gd)을 통해 실제 키 배치와 게임패드 표시를 따른다. 첫 사건 안내를 꺼도 연습은 사용할 수 있다.
+- [지난 대사](interface/keepsake/Readback.tscn)는 현재 대화에서 출력한 줄만 보관한다. `capacity` 기본값은 8이다. 원문과 일치하는 줄만 언어를 다시 적용한다. 미공개 문구나 아직 검열된 부분은 표시 당시 상태를 지킨다. 기록을 읽을 때 사건의 콜백이나 보상 로직을 실행하지 않는다.
+- [키 그림](interface/keys/command.gd)의 `clickable`을 켜면 키와 설명이 같은 신호를 보낸다. 쌍으로 쓰는 키는 각각의 방향을 유지한다. [클릭 처리](interface/keys/pointer.gd)와 `Bindings.shortcut`을 쓸 때 시스템 키 입력을 합성하지 않는다. 버튼과 바닥이 한 번에 둘 다 반응하지 않도록 겹친 영역을 확인한다.
+- [노선도](city/book/Book.tscn)의 `Route/SelectDelay`에서 행선지 미리보기 지연을 조절한다. 기본값은 0.18초다. 핀과 이름을 직접 누를 때는 지연이 없다. [수첩](city/book/book.gd)은 노선도를 펼친 동안 [게임 상태](growth/state.gd)의 `tick_tram`만 호출한다. 필드 보상과 배달 시간은 멈춰야 한다.
+- [거리](city/field.gd)의 `street_position()`은 정지한 노라가 안전한 보도 위에 있을 때만 구역과 가로 위치, 방향을 돌려준다. [기록](city/record.gd) 속 `city.street`는 선택 항목이다. [도시 진입](city/campaign.gd)에서 현재 씬의 지면과 벽을 다시 확인한다. 이전 기록에 위치가 없거나 통행할 수 없으면 구역 입구에서 시작한다. 구역 이동 직후에는 직전 거리의 좌표를 가져오지 않는다.
+- 추적 대상은 `city.growth.research.tracking`에 단서 ID로 보관한다. 해결한 단서나 아직 열리지 않은 장의 ID를 읽으면 추적만 해제한다. [거리 복귀 검사](tests/field_comfort.gd)는 위치와 추적, 메뉴를 겹쳐 열고 돌아갈 때의 선택, 선행 부품 이동과 언어 변경을 함께 검사한다.
+
 ## 메뉴와 한영 전환
+
+[저장 관리](case/journal.gd)의 `revision`은 확인에 관계된 기록과 백업의 내용을 비교하기 위해 쓴다. 자동 기록으로 옮기기 전의 구판 세이브는 첫 사건과 도시 파일을 함께 확인한다. 확인 대기나 시작 화면의 로딩이 끝났을 때 파일이 바뀌면 목록을 갱신하고 작업을 취소한다. 저장 형식이나 저장 경로는 바꾸지 않는다.
+
+[메뉴](interface/front/front.gd)의 `_ask_record`는 기록을 바꾸기 전에 대상의 장, 장소, 저장 시각을 확인한다. 확인창이 열릴 때 클릭을 놓은 위치를 기준으로 바로 이어지는 클릭을 걸러 낸다. 인스펙터의 **확인창** 그룹에서 시간과 반경을 조절한다. 버튼으로 포인터를 옮기거나 키보드로 명시적으로 선택하면 기다릴 필요가 없다.
 
 - [메뉴](interface/front/front.gd)는 기록을 조회해 불러오기 버튼과 포커스를 같이 갱신한다. 자동 기록이 없어도 수동 또는 빠른 기록이 있으면 열 수 있다. 마지막 기록을 지웠을 때, 창으로 돌아왔을 때, 목록을 열기 직전에 다시 확인한다. F9의 확인창은 취소에 초점을 둔다.
 - [키 설정 씬](interface/front/Bindings.tscn)의 세 쪽은 [동작 목록](interface/keys/bindings.gd) 순서대로 채운다. 게임 코드는 논리 키를 사용하고, 물리 키를 바꾸면 연속 입력을 받는 InputMap도 갱신한다. [패드](interface/keys/gamepad.gd)는 버튼을 누른 시점의 물리 키를 놓을 때까지 기억한다. 스틱의 입력·해제 기준은 [시작 씬](scenes/application.tscn)에서 조절한다.
@@ -86,7 +102,9 @@ Godot 4.7.2, 기본 뷰포트 1600×900, GL Compatibility. F5와 Windows 실행 
 
 ## 검증
 
-전체 검사는 [PowerShell 절차](docs/release.md)를 따른다. [검사 목록](tests/checks.psd1)의 기준은 기본 89종, 30·144fps 재검사 32회, 실제 렌더링 34종과 필수 캡처 567장이다. 작업대 전체 화면 14장은 별도로 저장된다. 개별 실행은 프로젝트 루트에서 Godot 실행 파일 경로를 아래 godot 자리에 쓴다. 창 닫기와 오디오 테스트는 실제 경과 시간으로 실행한다.
+전체 검사는 [PowerShell 절차](docs/release.md)를 따른다. [검사 목록](tests/checks.psd1)의 기준은 기본 95종, 30·144fps 재검사 32회, 실제 렌더링 40종과 필수 캡처 592장이다. 작업대 전체 화면 14장과 이동 장면 2장(`spring`, `rush`)을 더하면 한 번에 608장이 저장된다. 개별 실행은 프로젝트 루트에서 Godot 실행 파일 경로를 아래 godot 자리에 쓴다. 창 닫기와 오디오 테스트는 실제 경과 시간으로 실행한다.
+
+- [메뉴와 현장](tests/desktop_input.gd), [단서 제출과 창 전환](tests/evidence_controls.gd), [조작 연습](tests/practice.gd), [지난 대사](tests/readback.gd), [도시의 마우스 입력](tests/pointer_play.gd)을 함께 돌린다. [창 크기 검사](tests/front_display.gd)는 여백을 포함한 창 좌표로 연습 진입과 복귀를 반복한다. 렌더러가 필요하다.
 
 - [저장 칸](tests/quick_slots.gd), [키 교환](tests/bindings.gd), [패드 입력과 연결 해제](tests/gamepad.gd)는 별도 폴더에서 기본값과 변경값을 검사한다. [패드 완주](tests/gamepad_campaign.gd)는 키보드 배치를 바꾸고 패드 이벤트로 진행한다. 열두 차례 이어하기마다 언어를 교대하고, 그중 본편 열 곳에서는 빠른 저장을 남긴 뒤 다른 언어로 불러와 수사 기록과 투자 내역을 대조한다.
 - [번역 목록](tests/localization.gd), [대사 배치](tests/reading.gd), [설정과 재실행](tests/language_menu.gd), [영어 완주](tests/english_campaign.gd)를 함께 확인한다. 메뉴 캡처는 `language_*.png`다. 언어를 바꾼 다음에도 대화의 현재 줄과 열려 있는 사건을 확인한다.

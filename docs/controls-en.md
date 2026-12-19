@@ -4,12 +4,14 @@
 
 Extract the Windows ZIP and run `dlc.exe`. The game opens in Korean the first time.
 
-1. Select **설정** (Settings) on the postcard. Use the arrow keys and Enter, or click the menu.
+1. Select **설정 / Settings** on the postcard. Use the arrow keys and Enter, or click the menu.
 2. Choose **언어 / Language** on the far right. You can also press Tab four times from the first settings page.
 3. Press Right on **게임 언어** to select **English**. The next row previews three dialogue sizes.
 4. Press Esc to go back. Select **New Game** or **Continue**.
 
 The same settings are available from the pause menu. You can switch languages while a case is in progress. The game keeps your clues, puzzle progress and place in the conversation.
+
+Open **Controls → Practice** from the title or pause menu to try walking, jumping, inspecting a capsule, restoring a feature and matching evidence. You can skip ahead or leave whenever you like. Practice uses its own stamps and leaves your saves alone. Change **Settings → Gameplay → First case tips** to turn field tips on or off.
 
 ## Post Office Alley
 
@@ -24,8 +26,9 @@ These are the default keys. **Controls** in the main menu shows more actions. Pr
 | Action | Keyboard | Gamepad |
 | --- | --- | --- |
 | Move, navigate, crouch | WASD or arrows | Left stick or directional pad |
-| Confirm in menus | Enter or E | A or X |
-| Inspect, talk, operate a device | E | X |
+| Confirm in menus | Enter, E or Space | A or X |
+| Inspect, talk, operate a device | E or Enter | X |
+| Previous or next menu item or tab | Shift + Tab or Tab | View for next |
 | Jump, run or dash | Space, Shift | A, RB |
 | Back, close | Esc or right-click | B |
 | Bag, casebook, next tab | Tab | View |
@@ -43,16 +46,33 @@ These are the default keys. **Controls** in the main menu shows more actions. Pr
 | Pause or resume | F10 | Start |
 | Toggle fullscreen | F11 or Alt + Enter | LB + Start |
 
-During the first investigation, hold E or X on the controller to open the evidence ring. Choose a clue with Left or Right, then release the button to compare. During dialogue, press once to reveal the whole line and again to continue.
+During the first investigation, tap E, Enter, numpad Enter or X on the controller to open the evidence ring. Choose a clue with the arrows and press the same button again. You can also hold the button, choose a clue and release to compare. With a mouse, click the field prompt, select a clue and click **Compare**. Esc or right-click cancels. Switching away from the game cancels a held comparison.
 
-**Settings → Keys** has three pages. Use Page Up, Page Down or the page buttons. Select an action and press a letter, Shift, Space, Tab or F1–F9. If the key is in use, the two actions swap. Esc cancels. **Reset keys** on the last page restores only the keyboard layout. **Defaults** resets all settings, including language. Neither affects case progress.
+Open Badges with B or the Case Log with N from your bag or casebook. Back takes you to the clue, page or stop you were looking at. In the field, Esc clears an active route. Press F10 to pause without losing the route.
+
+The Workbench remembers the last part you selected on each tab while it stays open. Select **View Prerequisite** or click the required part’s name to find it without spending stamps. Esc or **Return** takes you back one step at a time.
+
+During dialogue, click or press E, Enter or Space once to reveal the whole line and again to continue. Click **Backlog**, scroll up or press Up, W or Page Up to revisit up to eight previous lines from this conversation. Esc or right-click takes you back to the current line. Restore **Clue Highlights** to get the backlog back after the incident.
+
+**Settings → Keys** has three pages. Use Page Up, Page Down or the page buttons. Select an action and press a letter, Shift, Space, Tab or F1–F9. If the key is in use, the assignments swap. Both actions and their new keys appear below the list. Esc cancels a pending assignment. The menu remembers your page and row until you leave Settings. **Reset keys** on the last page restores only the keyboard layout. **Defaults** resets all settings, including language. Neither affects case progress.
+
+## Taking the tram
+
+Press M to open the tram map. Use A and D to choose a stop, then press E to board. With a mouse, rest the pointer over a name or pin to preview the stop. Click to travel there.
+
+The next tram arrives four seconds after you get off. You can leave the map open while you wait. Clicking a stop during the countdown selects it. Click **Board Tram** when the tram arrives. Restored freight carts can take you straight to a loading platform with F, even while you wait. At game level 13, trams are always ready.
 
 ## Save and resume
 
+Before you load, overwrite, delete or start over, check the chapter, district and time in the prompt. A recovered backup is marked in the heading. The prompt starts on **Cancel**. Double-clicking a slot won't confirm the action.
+
+If **Save Data Changed** appears, the save or its backup changed while you were deciding. The game has canceled the action. Check the chapter and time again before choosing a slot.
+
 - **Continue** opens your autosave. **Load** stays disabled until there is a readable record. A manual save, a quicksave or a recoverable backup can be enough.
-- Use **Pause → Save** for one of six manual slots. Finish the current interaction and stand on solid ground first.
-- **F5** updates a separate quicksave. **F9** shows the chapter, district and save time before loading. Check the title for a backup notice. Cancel is selected first. Confirming a manual load or quickload replaces the autosave with that point in the case.
+- Use **Pause → Save** for one of six manual slots. Finish the current interaction and stand on solid ground first. Load skips empty slots. Save lets you select them.
+- **F5** updates a separate quicksave in the field or while paused. The usual save conditions apply. **F9** shows the chapter, district and save time before loading. Check the title for a backup notice. Cancel is selected first. Confirming a manual load or quickload replaces the autosave with that point in the case.
 - **New Game** keeps manual saves, the quicksave and preferences. Deleting a record also removes its backup. The game asks for confirmation first.
-- In the alley you return to your saved horizontal position. In the city you resume at the entrance to the last district. If a save is damaged, a backup may restore an earlier checkpoint.
+- In the alley you return to your saved horizontal position. In the city, stop on level pavement before saving to keep your position and facing direction. Collecting a rift while standing still on that pavement also saves your position. If you save on a rooftop or while moving, you’ll resume at the district entrance. Older saves without a position also start at the entrance. The Load screen tells you where you’ll resume.
+- Active routes are saved with the case. Directions disappear once you find or prove the clue. If a save is damaged, a backup may restore an earlier checkpoint.
 
 Windows keeps the files in `%APPDATA%\Godot\app_userdata\dlc\`. Close the game before copying the folder. Keep each save with its `.bak` file.

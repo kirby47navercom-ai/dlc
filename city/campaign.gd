@@ -1,6 +1,7 @@
 extends "res://city/field.gd"
 const Bindings := preload("res://interface/keys/bindings.gd")
 const Pointer := preload("res://interface/keys/pointer.gd")
+const RESTORED_KEYS := {KEY_M:"UI_MAP", KEY_C:"ECO_CALL", KEY_Q:"SYS_THERM", KEY_R:"SYS_ECHO", KEY_X:"SYS_REVERT"}
 
 const BENCH := preload("res://art/slices/desk.tres")
 const ORDER := [[], ["board","rail"], ["scale"], ["prism0","prism1","prism2","Vault"],
@@ -268,7 +269,9 @@ func _input(event: InputEvent) -> void:
             if ok or key == KEY_ESCAPE:
                 _finish_roll()
         Mode.FIELD:
-            if key == KEY_TAB or (key == KEY_M and state.has("UI_MAP")):
+            if RESTORED_KEYS.has(key) and not state.has(RESTORED_KEYS[key]):
+                hud.explain(_need(RESTORED_KEYS[key]))
+            elif key in [KEY_TAB, KEY_M]:
                 _mode(Mode.BOOK)
                 $Book.tracked=growth.dossier.registry.tracked_district()
                 $Book.open(key == KEY_M, story, record, goal())

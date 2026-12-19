@@ -49,6 +49,7 @@ var _excluded := -1
 var _protected := false
 var _copy: PackedStringArray
 var _pointer_choice := false
+var _hold_key := KEY_NONE
 const Pointer := preload("res://interface/keys/pointer.gd")
 
 
@@ -100,6 +101,7 @@ func begin(question: PackedStringArray, protect: bool, synergy: bool, prior_erro
     _copy = question
     _protected = protect
     _pointer_choice = false
+    _hold_key = KEY_NONE
     _state = State.READ
     _cursor = 0
     _elapsed = 0.0
@@ -160,6 +162,7 @@ func _transcribe(words: String) -> String:
 func cancel_hold() -> void:
     if not _pointer_choice and _state in [State.HOLD, State.CHOOSE]:
         _state = State.READ
+        _hold_key = KEY_NONE
         _elapsed = 0.0
         _refresh()
 
@@ -176,13 +179,17 @@ func handle_key(code: Key, pressed: bool) -> void:
         if pressed:
             _confirm()
         return
-    if code == KEY_E:
+    if code in [KEY_E, KEY_SPACE]:
         if pressed and _state == State.READ:
+            _hold_key = code
             _state = State.HOLD
             _elapsed = 0.0
+        elif code != _hold_key:
+            return
         elif not pressed and _state == State.CHOOSE:
             _submit()
         elif not pressed:
+            _hold_key = KEY_NONE
             _state = State.READ
         _refresh()
     elif _state == State.CHOOSE and pressed and code in [KEY_A, KEY_LEFT, KEY_D, KEY_RIGHT, KEY_UP, KEY_W, KEY_DOWN, KEY_S]:
@@ -246,6 +253,7 @@ func _refresh() -> void:
 
 func _submit() -> void:
     _pointer_choice = false
+    _hold_key = KEY_NONE
     if _cursor == _answer:
         _state = State.SOLVED
         $Ring.hide()

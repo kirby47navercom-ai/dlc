@@ -27,6 +27,9 @@ var _pick: Tween
 var _match: Tween
 var _choice := -1
 var _is_direction := false
+var _return_tip := ""
+var _save_notice := false
+@export_range(1.5, 6.0, 0.1) var explanation_seconds := 2.8
 var _closed_style: StyleBox
 var _prompt_value := ""
 @export var graphite: Material
@@ -455,12 +458,15 @@ func save_status(slot: Node) -> void:
         save_warning()
     elif slot.restored_from_backup:
         hint("직전 백업에서 조사 기록을 복원했다.", 3.0)
+        _save_notice = true
     elif not slot.invalid_path.is_empty():
         hint("손상된 기록을 따로 보관했다. 복원할 백업이 없다.", 4.2)
+        _save_notice = true
 
 
 func save_warning() -> void:
     hint("기록을 저장할 수 없다. 게임 버전과 저장 폴더를 확인해야 한다.", 4.0)
+    _save_notice = true
 
 
 func chapter(number: int, title: String, region: String) -> void:
@@ -501,12 +507,34 @@ func dismiss_hint() -> void:
     _is_direction = false
 
 
+func explain(line: String) -> void:
+    if line.is_empty() or (preferences and not preferences.values.tutorial):
+        return
+    var current: String = $Screen/Notice/Line.text
+    if notice.visible and (_save_notice or current == line):
+        return
+    var prior := (current if _is_direction else _return_tip) if notice.visible else ""
+    hint(line, explanation_seconds)
+    # Replacing or dismissing this notice kills the callback too. A direction
+    # from the previous location must never reappear over a new prompt.
+    if not prior.is_empty():
+        _return_tip = prior
+        _timer.tween_callback(_resume_tip)
+
+
+func _resume_tip() -> void:
+    if not prompt.visible and (not preferences or preferences.values.tutorial):
+        hint(_return_tip, 3.0, true)
+
+
 func hint(line: String, duration := 2.6, direction := false) -> void:
     if line.strip_edges().is_empty():
         return
     if _timer:
         _timer.kill()
     _is_direction = direction
+    _return_tip = ""
+    _save_notice = false
     var label: Label = $Screen/Notice/Line
     label.text = line.strip_edges()
     var row := $Screen/Notice/Input

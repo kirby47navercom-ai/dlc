@@ -277,7 +277,9 @@ func handle(event: InputEvent) -> bool:
         # the usual inspect key and freezing the delivery clock mid-run.
         return code in [KEY_B,KEY_TAB,KEY_M,KEY_C,KEY_V,KEY_N,KEY_X]
     if zone == -1 and code == KEY_B and not game.book.found(3):
-        return true
+        # The alley can explain the lock in the field. In a bag or letter
+        # keep the shortcut inert so the modal still owns the keyboard.
+        return game.mode != game.Mode.FIELD
     # A letter is a modal view over the bag or book. Let that view own the
     # keys until it closes, including shortcuts to the album and casebook.
     if zone >= 0 and game.mode == game.Mode.BOOK and game.get_node("Book/Exhibit").visible:

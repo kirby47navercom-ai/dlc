@@ -16,6 +16,12 @@ const Clue := Book.Clue
 @export var locked_bag := "작업대에서 ‘단서 가방과 확대’를 복원하면 가방을 열 수 있다."
 @export var ledger := "N   수사 수첩을 열어 단서를 검증한다."
 @export var first_choice := "원하는 기능부터 복원한다. 우표가 더 필요하면 거리의 균열을 조사한다."
+@export_group("잠긴 조작")
+@export var start_here := "먼저 오른쪽 기송관에 걸린 캡슐을 조사한다."
+@export var locked_ledger := "수사 수첩은 현장 물증 둘을 찾으면 열린다."
+@export var locked_badges := "업적 도감은 현장 물증 둘을 찾으면 열린다."
+@export var locked_bench := "‘휴대 작업대’를 복원하기 전에는 검수 작업대를 사용한다."
+@export var alley_map := "노선도는 이 골목을 벗어난 뒤에 사용할 수 있다."
 @onready var game := get_parent()
 @onready var book := $"../Investigation"
 @onready var hud := $"../HUD"
@@ -42,13 +48,25 @@ func short_press() -> void:
 func blocked(key: int) -> bool:
     if not enabled():
         return false
+    var line := ""
     if key in [KEY_SPACE, KEY_SHIFT] and book.stage == Stage.CENSORED:
-        _show(locked_jump if book.found(Clue.PLATE | Clue.STRAP) else stripped)
-        return true
-    if key == KEY_TAB and book.stage != Stage.NORMAL and not book.growth.has("UI_LENS"):
-        _show(locked_bag)
-        return true
-    return false
+        line = locked_jump if book.found(Clue.PLATE | Clue.STRAP) else stripped
+    elif key == KEY_TAB and book.stage != Stage.NORMAL and not book.growth.has("UI_LENS"):
+        line = locked_bag
+    elif key in [KEY_B, KEY_N, KEY_C, KEY_M] and book.stage == Stage.NORMAL:
+        line = start_here
+    elif key in [KEY_N, KEY_B] and not book.found(Clue.PLATE | Clue.STRAP):
+        line = locked_ledger if key == KEY_N else locked_badges
+    elif key == KEY_C and not book.growth.has("ECO_CALL"):
+        line = locked_bench if book.found(Clue.PLATE | Clue.STRAP) else game._hint()
+    elif key == KEY_M:
+        line = alley_map
+    if line.is_empty():
+        return false
+    _quiet = 0
+    _last = ""
+    hud.explain(line)
+    return true
 
 
 func _show(line: String) -> void:

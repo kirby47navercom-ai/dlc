@@ -297,7 +297,7 @@ func _process(delta: float) -> void:
     if mode != Mode.FIELD:
         return
     _idle = _idle + delta if absf(hero.velocity.x) < 1 else 0.0
-    if _idle >= hint_delay and not hud.notice.visible and not hud.prompt.visible:
+    if _idle >= hint_delay and $FirstSteps.enabled() and not hud.notice.visible and not hud.prompt.visible:
         hud.hint(_hint(), 4, true)
         _idle = 0
     _field_prompt(delta)

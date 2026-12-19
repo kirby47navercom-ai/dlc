@@ -49,6 +49,21 @@ func play() -> void:
     await frames(300)
     check(game.hud.notice.visible and actor.is_on_floor(), "help on idle, no jump from dialogue")
     await snap("idle_walk")
+    var steps = game.get_node("FirstSteps")
+    var label: Label = game.hud.get_node("Screen/Notice/Line")
+    game.hud.hint(steps.walk,3.8,true)
+    await tap(KEY_N)
+    check(label.text == steps.start_here and game.mode == Mode.FIELD, "first objective before the incident")
+    var first_timer: Tween = game.hud._timer
+    await tap(KEY_N)
+    check(first_timer == game.hud._timer, "repeated key does not flash")
+    await frames(185)
+    check(label.text == steps.walk and game.hud.notice.visible, "previous direction resumes")
+    game.hud.save_warning()
+    var warning := label.text
+    await tap(KEY_M)
+    check(label.text == warning, "never cover a save warning")
+    game.hud.dismiss_hint()
     await chord(KEY_TAB, false, true)
     check(game.mode == Mode.FIELD, "Alt+Tab must not open the bag")
     if game.mode != Mode.FIELD:
@@ -74,6 +89,9 @@ func play() -> void:
             break
         await tap(KEY_KP_ENTER)
     check(game.mode == Mode.FIELD and book.stage == Stage.CENSORED, "keypad confirms")
+    for entry in [[KEY_N, steps.locked_ledger],[KEY_B, steps.locked_badges],[KEY_M, steps.alley_map]]:
+        await tap(entry[0])
+        check(game.hud.notice.visible and label.text == entry[1] and game.mode == Mode.FIELD, "locked shortcut %s" % entry[0])
     await tap(KEY_TAB)
     check(game.mode == Mode.FIELD and game.hud.notice.visible, "locked bag explains restoration")
     await tap(KEY_SPACE)
@@ -82,7 +100,9 @@ func play() -> void:
     await snap("lost_jump")
     prefs.change("tutorial", 0)
     game.hud.dismiss_hint()
+    await tap(KEY_N)
     await tap(KEY_SPACE)
+    game._idle = game.hint_delay
     await frames(300)
     check(not game.hud.notice.visible and actor.is_on_floor(), "no tips when turned off")
     prefs.change("tutorial", 1)
@@ -107,6 +127,8 @@ func play() -> void:
     await Mouse.send(self, Vector2(200, 700), MOUSE_BUTTON_RIGHT)
     check(not shop.visible and not paused and book.stamps == budget, "back cancels the workshop")
     await frames(20)
+    await tap(KEY_C)
+    check(label.text == steps.locked_bench and not shop.visible, "explain portable bench")
     await Mouse.send(self, Vector2(140, 534), MOUSE_BUTTON_RIGHT)
     check(paused and menu.page == Menu.Page.PAUSE, "right click pauses the street")
     await frames(20)

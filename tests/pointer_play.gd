@@ -103,11 +103,26 @@ func devices() -> void:
 
 func challenges() -> void:
     city._field()
+    for shortcut in [KEY_C,KEY_Q,KEY_R,KEY_X]:
+        var needed: String = city.RESTORED_KEYS[shortcut]
+        if not city.state.has(needed):
+            await tap(shortcut)
+            check(city.hud.notice.visible and city.hud.get_node("Screen/Notice/Line").text == city._need(needed),
+                    "explain missing " + needed)
     city.lock_growth()
     var games = city.growth.games
     games.start_report(city.state.CATALOG.reports[0].split("|"), false)
     await frames(21)
     var report = games.get_node("Report")
+    key(KEY_SPACE,true)
+    await frames(25)
+    check(report._state == report.State.CHOOSE, "hold Space to compare")
+    await tap(KEY_E)
+    check(report._state == report.State.CHOOSE, "releasing another key does not submit")
+    games.cancel_hold()
+    key(KEY_SPACE,false)
+    await frames(3)
+    check(report._state == report.State.READ and report._errors == 0, "cancel before release")
     await Mouse.hit(report.get_node("Footer/Keys"))
     check(report._state == report.State.CHOOSE, "report prompt opens choice")
     await Mouse.hit(report._plates[report._answer])

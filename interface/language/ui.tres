@@ -205,6 +205,8 @@ lines = Dictionary[String, PackedStringArray]({
 "ui.front.064": PackedStringArray("확인", "Confirm"),
 "ui.front.065": PackedStringArray("설정을 저장할 수 없다.", "Could not save settings."),
 "ui.front.066": PackedStringArray("자동 저장에 실패했다.", "Autosave failed."),
+"ui.front.067": PackedStringArray("저장 기록 변경", "Save Data Changed"),
+"ui.front.068": PackedStringArray("확인하던 저장 기록이 바뀌어 작업을 취소했다.\n현재 기록을 확인한 뒤 다시 선택한다.", "That save changed. The action was canceled.\nCheck the updated save and try again."),
 "ui.Index.001": PackedStringArray("일시정지", "Paused"),
 "ui.Index.002": PackedStringArray("1장   ·   우체국 하역 골목", "Ch. 1   ·   Post Office Alley"),
 "ui.Index.003": PackedStringArray("게임 Lv. 1     복원  0 / 33", "Game Lv. 1     Restored  0 / 33"),

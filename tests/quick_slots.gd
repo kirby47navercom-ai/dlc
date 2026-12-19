@@ -60,6 +60,48 @@ func cover_slot_four() -> void:
     check(journal.erase(4), "remove temporary fourth slot")
 
 
+func replace_while_confirming(path: String, replacement: String) -> void:
+    root.focus_exited.emit()
+    put(path, replacement)
+    var disk := FileAccess.get_sha256(path)
+    root.focus_entered.emit()
+    await frames(3)
+    await accept()
+    check(FileAccess.file_exists(path) and FileAccess.get_sha256(path) == disk,
+            "an earlier confirmation cannot modify the replaced save")
+    check(menu.dialog.visible and not menu.get_node("Dialog/Page/Accept").visible and
+            menu.get_node("Dialog/Page/Title").tr(menu.get_node("Dialog/Page/Title").text)
+            in ["저장 기록 변경","Save Data Changed"], "explain why the action stopped")
+    await tap(KEY_ESCAPE)
+
+
+func changed_records() -> void:
+    var journal: RefCounted = menu.journal
+    check(journal.store(5), "set aside slot five")
+    var file: String = journal.path(5)
+    var update: Dictionary = journal.inspect(5).state
+    update.seconds += 90
+    var other := JSON.stringify(update, "", true, true)
+    var auto: String = journal.path(Journal.AUTO)
+    var original := FileAccess.get_file_as_string(auto)
+    await choose("Save")
+    await click(menu.saves.cards[5])
+    await replace_while_confirming(file, other)
+    check(menu.saves.entries[5].state.seconds == update.seconds and menu.saves.cards[5].has_focus(),
+            "refresh slot details and selection")
+    await tap(KEY_DELETE)
+    await replace_while_confirming(file + ".bak", original)
+    check(FileAccess.get_file_as_string(file) == other, "changing only the backup also cancels deletion")
+    await tap(KEY_ESCAPE)
+    check(journal.erase(5), "remove changed fixture")
+    prefs.change("locale",1,false)
+    await tap(KEY_F9)
+    await replace_while_confirming(auto, other)
+    check(paused and menu.game == game and menu.page == Menu.Page.PAUSE, "changed autosave cancels quickload")
+    prefs.change("locale",0,false)
+    put(auto, original)
+
+
 func play() -> void:
     if DirAccess.make_dir_absolute(folder) != OK:
         quit(1)
@@ -129,6 +171,7 @@ func play() -> void:
     check(paused and menu.page == Menu.Page.PAUSE and journal.inspect(Journal.QUICK).state.first.x != saved.first.x,
             "F5 in pause replaces quick only, without resuming")
     await cover_slot_four()
+    await changed_records()
     put(quick,"{damaged")
     await choose("Load")
     await tap(KEY_RIGHT)

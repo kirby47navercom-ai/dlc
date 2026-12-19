@@ -96,6 +96,21 @@ func inspect(index: int) -> Dictionary:
     return entry
 
 
+## A confirmation may stay open while another process replaces either
+## generation. Modification times alone cannot distinguish same-second writes.
+func revision(index: int) -> Dictionary:
+    var names := [path(index)]
+    if index == AUTO and not FileAccess.file_exists(path(AUTO)) and not FileAccess.file_exists(path(AUTO) + ".bak"):
+        names.append(folder.path_join(LEGACY))
+        names.append(folder.path_join(LEGACY) + ".city")
+    var files := {}
+    for name: String in names:
+        for file: String in [name, name + ".bak"]:
+            if FileAccess.file_exists(file):
+                files[file] = FileAccess.get_sha256(file)
+    return files
+
+
 func can_load(automatic: Dictionary = {}) -> bool:
     if automatic.is_empty():
         automatic = inspect(AUTO)

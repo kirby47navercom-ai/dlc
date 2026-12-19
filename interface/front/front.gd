@@ -51,6 +51,7 @@ var _click_guard := 0.0
 var _click_frame := -1
 var _changing := false
 var _requested := NOT_WAITING
+var _waiting_records := {}
 var _before_wait: Control
 var _quiet := true
 var _resume_on_cancel := false
@@ -305,12 +306,13 @@ func _new_game() -> void:
     elif record.status == Status.EMPTY:
         _start(-1)
     else:
-        _ask_record(record, "새로 시작", "자동 저장만 바뀐다. 수동 저장과 빠른 저장은 유지된다.",
+        _ask_record(Journal.AUTO, record, "새로 시작", "자동 저장만 바뀐다. 수동 저장과 빠른 저장은 유지된다.",
                 "처음부터", _start.bind(-1))
 
 
 func _cancel_start() -> void:
     _requested = NOT_WAITING
+    _waiting_records = {}
     $Transit.hide()
     if is_instance_valid(_before_wait) and _before_wait.is_visible_in_tree():
         _before_wait.grab_focus()
@@ -319,8 +321,10 @@ func _cancel_start() -> void:
 func _ready_to_start() -> void:
     if _requested != NOT_WAITING:
         var index := _requested
+        var expected := _waiting_records
         _cancel_start()
-        _start(index)
+        if _unchanged(expected):
+            _start(index)
 
 
 func _start(index: int) -> void:
@@ -328,6 +332,7 @@ func _start(index: int) -> void:
         return
     if not $Arrival.done:
         _requested = index
+        _waiting_records = _watch_records(maxi(index, Journal.AUTO))
         _before_wait = get_viewport().gui_get_focus_owner()
         $Transit.show()
         $Transit/Card/Cancel.grab_focus()
@@ -419,7 +424,7 @@ func _picked(index: int) -> void:
         if record.status == Status.EMPTY:
             _save_as(index)
         else:
-            _ask_record(record, "%02d번 기록에 덮어쓰기" % index, "이 칸의 기록을 현재 진행으로 덮어쓴다.",
+            _ask_record(index, record, "%02d번 기록에 덮어쓰기" % index, "이 칸의 기록을 현재 진행으로 덮어쓴다.",
                     "덮어쓰기", _save_as.bind(index))
     elif page == Page.LOAD:
         if record.state.is_empty():
@@ -433,10 +438,30 @@ func _picked(index: int) -> void:
 
 func _ask_load(index: int, record: Dictionary) -> void:
     var warning := "자동 저장 기록은 이 시점으로 바뀐다." if index > 0 else "마지막 저장 이후의 진행은 사라진다."
-    _ask_record(record, _slot_name(index) + " 불러오기", warning, "불러오기", _start.bind(index))
+    _ask_record(index, record, _slot_name(index) + " 불러오기", warning, "불러오기", _start.bind(index))
 
 
-func _ask_record(record: Dictionary, title: String, warning: String, yes: String, action: Callable) -> void:
+func _watch_records(index: int, writes_auto := true) -> Dictionary:
+    var expected := {index:journal.revision(index)}
+    if writes_auto and index != Journal.AUTO:
+        expected[Journal.AUTO] = journal.revision(Journal.AUTO)
+    return expected
+
+
+func _unchanged(expected: Dictionary) -> bool:
+    for index: int in expected:
+        if journal.revision(index) != expected[index]:
+            if page in [Page.SAVE, Page.LOAD]:
+                _refresh_load(saves.selected)
+            else:
+                _refresh_index()
+            _tell("저장 기록 변경", "확인하던 저장 기록이 바뀌어 작업을 취소했다.\n현재 기록을 확인한 뒤 다시 선택한다.")
+            return false
+    return true
+
+
+func _ask_record(index: int, record: Dictionary, title: String, warning: String, yes: String,
+        action: Callable, writes_auto := true) -> void:
     var heading := tr(title)
     if record.status == Status.BACKUP:
         heading += "   " + tr("·   백업")
@@ -445,7 +470,11 @@ func _ask_record(record: Dictionary, title: String, warning: String, yes: String
         var info: Dictionary = journal.summary(record)
         location = tr("%d장   %s") % [info.chapter, tr(story.get_child(info.zone).region)]
         location += "    ·    " + info.date
-    _ask(heading, location + "\n" + tr(warning), yes, action)
+    var expected := _watch_records(index, writes_auto)
+    _ask(heading, location + "\n" + tr(warning), yes, func():
+        if _unchanged(expected):
+            action.call()
+    )
 
 
 func _save_as(index: int) -> void:
@@ -457,8 +486,8 @@ func _save_as(index: int) -> void:
 
 
 func _remove(index: int) -> void:
-    _ask_record(journal.inspect(index), _slot_name(index) + " 지우기", "기록과 백업을 함께 지운다. 되돌릴 수 없다.",
-            "지우기", _erase.bind(index))
+    _ask_record(index, journal.inspect(index), _slot_name(index) + " 지우기", "기록과 백업을 함께 지운다. 되돌릴 수 없다.",
+            "지우기", _erase.bind(index), false)
 
 
 func _refresh_load(index := -1) -> void:

@@ -2638,6 +2638,19 @@ autowrap_mode = 3
 clip_text = true
 script = ExtResource("inscription")
 
+[node name="Follow" type="Button" parent="Desk/Invest/Choice/Need"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+flat = true
+accessibility_name = "선행 부품 보기"
+
 [node name="Status" type="Label" parent="Desk/Invest/Choice"]
 mouse_filter = 2
 offset_left = 42
@@ -2682,7 +2695,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 0.0
 offset_top = 0.0
-offset_right = -55.0
+offset_right = -112.0
 offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2

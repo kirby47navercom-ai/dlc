@@ -54,6 +54,9 @@ var _read_only := false
 var _show_badges := false
 var _branch := 0
 var _row := 0
+var _tab_rows := {}
+var _locations := {}
+var _trail: Array[Vector2i] = []
 var _badge := 0
 var _option := -1
 var _pending := ""
@@ -80,6 +83,7 @@ func _ready() -> void:
     $Desk/Switch.pressed.connect(_switch)
     $Desk/Close.pressed.connect(_close)
     $Desk/Invest/Choice/Restore.pressed.connect(_buy)
+    $Desk/Invest/Choice/Need/Follow.pressed.connect(_follow_requirement)
     $EntryGuard.timeout.connect(_arm_purchase)
 
 
@@ -101,6 +105,9 @@ func open(state: RefCounted, recommended: String = "", badges: bool = false) -> 
     _option = -1
     _titles.clear()
     _groups.clear()
+    _locations.clear()
+    _tab_rows.clear()
+    _trail.clear()
     _branch = 0
     _row = 0
     for tab in _tabs:
@@ -113,6 +120,7 @@ func open(state: RefCounted, recommended: String = "", badges: bool = false) -> 
                     _branch = tab.get_index()
                     _row = entries.size()
                 _titles[entry.id] = entry.title
+                _locations[entry.id] = Vector2i(tab.get_index(), entries.size())
                 entries.append(entry)
         _groups.append(entries)
     for i in state.badges.size():
@@ -138,6 +146,9 @@ func _arm_purchase() -> void:
 
 func _close() -> void:
     if visible:
+        if not _show_badges and not _trail.is_empty():
+            _jump_to(_trail.pop_back())
+            return
         preview.emit("")
         _arm_purchase()
         _reset_effects()
@@ -244,13 +255,18 @@ func _move(dx: int, dy: int) -> void:
 
 
 func _pick_branch(index: int) -> void:
-    var changed := index != _branch
+    if index == _branch:
+        _tabs[index].set_pressed_no_signal(true)
+        return
+    _tab_rows[_branch] = _row
     _branch = index
-    _pick_row(0, changed)
+    _pick_row(_tab_rows.get(index, 0), true)
 
 
-func _pick_row(index: int, branch_changed := false) -> void:
+func _pick_row(index: int, branch_changed := false, following := false) -> void:
     if branch_changed or index != _row:
+        if not following:
+            _trail.clear()
         _arm_purchase()
     _row = index
     _reset_world()
@@ -258,6 +274,45 @@ func _pick_row(index: int, branch_changed := false) -> void:
     _reset_pulse()
     _invest()
     $Motion.point_at(_rows[index], branch_changed)
+
+
+func _required_part() -> String:
+    var item: Resource = _groups[_branch][_row]
+    if _branch == TUNING_TAB or _state.has(item.id):
+        return ""
+    for id in [item.need, item.also_need]:
+        if not id or _state.has(id):
+            continue
+        if _locations.has(id) and _tabs[_locations[id].x].visible:
+            return id
+    return ""
+
+
+func _jump_to(target: Vector2i) -> void:
+    var changed := target.x != _branch
+    _tab_rows[_branch] = _row
+    _branch = target.x
+    _pick_row(target.y, changed, true)
+    # The same button now controls a different part. Ignore the second
+    # half of a double click, including after following the path back.
+    guard_entry()
+
+
+func _follow_requirement() -> void:
+    if not visible or _show_badges or not $EntryGuard.is_stopped():
+        return
+    var prerequisite := _required_part()
+    if prerequisite.is_empty() or _locations[prerequisite] in _trail:
+        return
+    _trail.push_back(Vector2i(_branch, _row))
+    _jump_to(_locations[prerequisite])
+
+
+func _back_button() -> void:
+    var returning := not _show_badges and not _trail.is_empty()
+    $Desk/Close/Guide.assign("B" if _read_only else "Esc", "돌아가기" if returning else "닫기")
+    $Desk/Close/Guide.point_size = 17 if returning else 20
+    $Desk/Close.accessibility_name = "원래 부품으로" if returning else "닫기"
 
 
 func _pick_badge(index: int) -> void:
@@ -275,6 +330,9 @@ func _buy() -> void:
         return
     $Motion.finish_entry()
     var id: String = _groups[_branch][_row].id
+    if not _required_part().is_empty():
+        _follow_requirement()
+        return
     if _branch != TUNING_TAB and _state.has(id) and _world and _world.is_running():
         return
     if (_branch != TUNING_TAB and _state.has(id)) or not _state.reason(id).is_empty():
@@ -297,7 +355,7 @@ func refresh(feedback: String = "") -> void:
     $Desk/Heading.text = "업적과 설정" if _show_badges else "복원 작업대"
     $Desk/Switch.visible = not _read_only
     $Desk/Switch/Guide.caption = "투자" if _show_badges else "업적"
-    $Desk/Close/Guide.keys = "B" if _read_only else "Esc"
+    _back_button()
     $Desk/FootCard.visible = _show_badges
     $Desk/Keys.visible = _show_badges
     $Desk/Progress.position = Vector2(1146, 798) if _show_badges else Vector2(654, 772)
@@ -344,6 +402,7 @@ func _select_tab(i: int) -> void:
 
 
 func _invest(feedback := "", just_bought := false) -> void:
+    _back_button()
     var done := 0
     var tuning := _branch == TUNING_TAB
     var reached: bool = _state.tuning_open() and not _groups[TUNING_TAB].is_empty()
@@ -474,15 +533,24 @@ func _invest(feedback := "", just_bought := false) -> void:
             need = "선행    거리의 몸짓과 탐정·부엉이 원화"
         if _state.prior_film and not owned:
             need = "원화 보존  ·  추가 기능만 복원한다."
+    var prerequisite := _required_part()
+    _choice.get_node("Need/Follow").visible = not prerequisite.is_empty()
+    if not prerequisite.is_empty():
+        var tab: Label = _tabs[_locations[prerequisite].x].get_node("Branch")
+        need = tr("선행   %s  ·  %s") % [tr(_titles[prerequisite]), tr(tab.text)]
+        action = "선행 부품 보기"
+        if reason.begins_with("먼저 복원할 기능"):
+            reason = ""
     effect.text = Paragraph.balance(effect,description,0,true)
     _choice.get_node("Need").write(need)
     _choice.get_node("Status").text = feedback if not feedback.is_empty() else reason
-    _choice.get_node("Restore").disabled = owned or not reason.is_empty()
+    _choice.get_node("Restore").disabled = owned or (prerequisite.is_empty() and not reason.is_empty())
     _handle.modulate = Color("c5ad95") if _choice.get_node("Restore").disabled else Color.WHITE
     var done_label := "최고 단계" if tuning else "복원 완료"
     var button = _choice.get_node("Restore")
     button.text = (done_label if owned else "조건 미충족") if button.disabled else ""
     button.get_node("Guide").visible = not button.disabled
+    button.get_node("Guide").point_size = 26 if prerequisite.is_empty() else 23
     button.get_node("Guide").caption = action
     button.accessibility_name = button.text if button.disabled else action
     _preview(can_preview)

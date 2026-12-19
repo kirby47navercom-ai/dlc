@@ -28,6 +28,7 @@ var _rank_time := 15.0
 var _guide_due := false
 var _clock := 0.0
 var _before := 0
+var _badges_from_book := false
 var _current := -1
 var _report_receipt := ""
 var _wire_collect := false
@@ -188,6 +189,9 @@ func open(badges := false) -> void:
         state.runs.desk_used = true
         game.save_now()
     _before = game.book.stage if zone < 0 else game.record.level
+    _badges_from_book = badges and game.mode == (game.Mode.BAG if zone < 0 else game.Mode.BOOK)
+    if _badges_from_book and zone >= 0:
+        game.get_node("Book").suspend()
     if zone >= 0:
         state.can_fix_owl = zone == 0 and game.record.has("square") and game._nearest() == game.points.get_node("Desk")
     game.lock_growth()
@@ -217,7 +221,11 @@ func _buy(id: String) -> void:
 
 func _close() -> void:
     $Visuals/Patch.skip_print()
-    game.close_growth(_before)
+    if _badges_from_book:
+        _badges_from_book = false
+        game.return_to_book()
+    else:
+        game.close_growth(_before)
     _update()
 
 
@@ -275,7 +283,10 @@ func handle(event: InputEvent) -> bool:
     if _mail > 0 and code != KEY_E:
         # X opens a collectible dialogue by the post office chest, bypassing
         # the usual inspect key and freezing the delivery clock mid-run.
-        return code in [KEY_B,KEY_TAB,KEY_M,KEY_C,KEY_V,KEY_N,KEY_X]
+        if code in [KEY_B, KEY_TAB, KEY_M, KEY_C, KEY_V, KEY_N, KEY_X, KEY_H]:
+            game.hud.explain("배달을 마친 뒤 열 수 있다.")
+            return true
+        return false
     if zone == -1 and code == KEY_B and not game.book.found(3):
         # The alley can explain the lock in the field. In a bag or letter
         # keep the shortcut inert so the modal still owns the keyboard.
@@ -287,17 +298,17 @@ func handle(event: InputEvent) -> bool:
     if zone < 0 and game.mode == game.Mode.BAG and game.hud.exhibit.visible:
         return false
     if code == KEY_B and game.mode in [game.Mode.FIELD,game.Mode.BAG if zone == -1 else game.Mode.BOOK]:
-        if zone >= 0:
-            game.get_node("Book").hide()
         open(true)
         return true
     # The notebook's next-lead card names N, so N opens the casebook from there too.
-    if code == KEY_N and zone >= 0 and game.mode == game.Mode.BOOK and dossier.registry.accessible():
-        game.get_node("Book").hide()
+    if code == KEY_N and game.mode == (game.Mode.BAG if zone < 0 else game.Mode.BOOK) and dossier.registry.accessible():
         dossier.open()
         return true
     if game.mode != game.Mode.FIELD:
         return false
+    if code == KEY_H and not state.has("ACH_TRAIN"):
+        game.hud.explain("아직 사용할 수 없는 기능이다.")
+        return true
     if code == KEY_N and dossier.registry.accessible():
         dossier.open()
         return true

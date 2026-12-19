@@ -16,6 +16,7 @@
         'tests/pointer_play'
         'tests/menu_recovery'
         'tests/quick_slots'
+        'tests/field_comfort'
         'tests/bindings'
         'tests/gamepad'
         'tests/gamepad_campaign'
@@ -111,6 +112,7 @@
     rendered = @{
         'tests/pointer_play' = 'Pointer play · .*0 failures'
         'tests/evidence_controls' = 'Evidence controls · .*0 failures'
+        'tests/field_comfort' = 'Field comfort · .*0 failures'
         'tests/practice' = 'Practice · .*0 failures'
         'tests/readback' = 'Dialogue recall · .*0 failures'
         'tests/title_boot' = 'Cold title .*0 failures'

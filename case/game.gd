@@ -19,6 +19,7 @@ const KEY = preload("res://art/slices/key.tres")
 enum Mode {FIELD, TALK, BENCH, BAG, RING, RESUME, CONFIRM, BUSY, END}
 
 @export_range(0.15, 1.0) var hold_time := 0.32
+@export_range(0.0, 0.4, 0.01) var compare_guard_seconds := 0.18
 @export_range(10, 90) var hint_delay := 40.0
 @export var ending_train_seconds := 3.6
 
@@ -35,6 +36,7 @@ var choice := 0
 var _site := 0
 var _holding := 0.0
 var _pointer_ring := false
+var _confirm_delay := 0.0
 var _idle := 0.0
 var _tip_after := ""
 var _retry_mode := Mode.RESUME
@@ -101,6 +103,7 @@ func _set_mode(next: Mode, film := false) -> void:
     _idle = 0
     _holding = 0
     _pointer_ring = false
+    _confirm_delay = 0.0
     hero.can_move = mode == Mode.FIELD
     hero.examining = mode in [Mode.RING, Mode.BAG]
     hud.clear()
@@ -156,20 +159,25 @@ func _hud_command(code: int) -> void:
         _submit()
         return
     _input(Bindings.shortcut(code))
-    # Mouse users can select and confirm separately. A keyboard hold still
-    # submits on release, and clicking the original prompt never submits.
     if code == KEY_E and mode == Mode.FIELD and _holding > 0:
-        _set_mode(Mode.RING)
-        _pointer_ring = true
-        choice = 0
-        _ring()
+        _open_ring(true)
     if code == KEY_E and growth.active:
         growth.salvage.listen(Bindings.shortcut(code, false))
+
+
+func _open_ring(separate_confirm: bool) -> void:
+    _set_mode(Mode.RING)
+    _pointer_ring = separate_confirm
+    # A double tap on the field prompt must not submit the first slot.
+    _confirm_delay = compare_guard_seconds if separate_confirm else 0.0
+    choice = 0
+    _ring()
 
 
 func _choose_evidence(index: int) -> void:
     if mode != Mode.RING or not can_process():
         return
+    _confirm_delay = 0.0
     choice = index
     audio.get_node("Tick").play()
     _ring()
@@ -190,12 +198,12 @@ func _input(event: InputEvent) -> void:
     if event.is_action_released(&"inspect"):
         if mode == Mode.RING and not _pointer_ring and not Input.is_action_pressed(&"inspect"):
             _submit()
-        elif mode == Mode.FIELD and _holding > 0:
+        elif mode == Mode.FIELD and _holding > 0 and not Input.is_action_pressed(&"inspect"):
             _holding = 0.0
-            if _site == Site.TUBE:
-                world.spin()
             hud.hold_progress(0)
-            $FirstSteps.short_press()
+            var spot: Node2D = world.nearby()
+            if spot and PROOF_SITES.get(spot.name, 0) == _site and not (book.solved & _site):
+                _open_ring(true)
         return
     if not event.is_pressed():
         return
@@ -270,12 +278,10 @@ func _input(event: InputEvent) -> void:
         Mode.RING:
             if cancel:
                 _field()
-            elif accept and _pointer_ring:
+            elif accept and _pointer_ring and _confirm_delay <= 0.0:
                 _submit()
             elif step:
-                choice = wrapi(choice + step, 0, 4)
-                audio.get_node("Tick").play()
-                _ring()
+                _choose_evidence(wrapi(choice + step, 0, 4))
         Mode.FIELD:
             if $FirstSteps.blocked(key):
                 return
@@ -294,6 +300,8 @@ func _input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+    if _confirm_delay > 0.0:
+        _confirm_delay -= delta
     if mode != Mode.FIELD:
         return
     _idle = _idle + delta if absf(hero.velocity.x) < 1 else 0.0
@@ -313,9 +321,7 @@ func _field_prompt(delta: float) -> void:
         else:
             _holding += delta
             if _holding >= hold_time:
-                _set_mode(Mode.RING)
-                choice = 0
-                _ring()
+                _open_ring(false)
                 return
     if not spot:
         hud.prompt.hide()
@@ -337,7 +343,7 @@ func _prompt(id: StringName) -> String:
     if id == &"Crate" and hero.crouched and growth.asides.available("crate"):
         return "E   상자 뒤에 숨기"
     if book.stage == Stage.TRACE and PROOF_SITES.has(id):
-        return "" if book.solved & PROOF_SITES[id] else "E   길게 눌러 대조"
+        return "" if book.solved & PROOF_SITES[id] else "E   단서 대조"
     if book.stage == Stage.CENSORED:
         if id == &"Crate" and not book.found(Clue.PLATE):
             return "E   조사"
@@ -497,6 +503,10 @@ func _can_read_invoice() -> bool:
     return choice == 2 and book.stage == Stage.DETAIL and not book.found(Clue.READ)
 
 
+func return_to_book() -> void:
+    _bag()
+
+
 func _bag() -> void:
     _set_mode(Mode.BAG)
     if book.stage == Stage.NORMAL:
@@ -627,7 +637,7 @@ func _hint() -> String:
             for site in [Site.HAT, Site.TUBE, Site.DRAIN]:
                 if not (book.solved & site):
                     remaining.append({Site.HAT:"모자", Site.TUBE:"캡슐", Site.DRAIN:"배수구"}[site])
-            return "대조  %d / 3     ·     %s     ·     E 길게" % [3 - remaining.size(), "  /  ".join(remaining)]
+            return "대조  %d / 3     ·     %s     ·     E   단서 대조" % [3 - remaining.size(), "  /  ".join(remaining)]
         if not book.growth.research.closed(0):
             return growth.dossier.registry.goal()
         index = 8
@@ -722,7 +732,7 @@ func save_reason() -> String:
 
 func checkpoint() -> bool:
     if city:
-        return city.record.save_game()
+        return city.record.save_game(city.street_position())
     if book.stage == Stage.NORMAL and mode == Mode.TALK:
         # Before the first conversation is finished the opening must replay.
         return true

@@ -50,13 +50,13 @@ func _ready() -> void:
     if record.has("6:won") and not record.has("square"):
         travel(6)
     else:
-        travel(record.zone)
+        travel(record.zone, false, false, false, record.resume_at)
         if record.level == 7 and state.runs.get("epilogue_pending",false):
             _restore_lens()
     hud.save_status(record)
 
 
-func travel(index: int, via_lift := false, on_foot := false, freight := false) -> void:
+func travel(index: int, via_lift := false, on_foot := false, freight := false, place: Dictionary = {}) -> void:
     if index < 0 or index > mini(record.level, 6):
         hud.hint("노선 폐쇄    ·    " + goal(), 4.2)
         return
@@ -103,7 +103,13 @@ func travel(index: int, via_lift := false, on_foot := false, freight := false) -
     $Echo.hide()
     hero.velocity = Vector2.ZERO
     hero.position = street.get_node("Spawn").position
-    if freight and street.has_node("FreightArrival"):
+    var resuming: bool = not place.is_empty() and place.zone == index and has("visited") \
+            and not state.runs.has("unread_case") and not state.runs.get("epilogue_pending", false) \
+            and _clear_sidewalk(place.x)
+    if resuming:
+        hero.position = Vector2(place.x, street.get_node("Street/Ground").position.y)
+        hero.facing = place.facing
+    elif freight and street.has_node("FreightArrival"):
         hero.position = street.get_node("FreightArrival").position
     elif via_lift:
         hero.position = points.get_node("Lift").position - Vector2(112, 0)
@@ -142,7 +148,7 @@ func travel(index: int, via_lift := false, on_foot := false, freight := false) -
         var line := goal()
         # A tracked lead already names its district; naming the street twice crowds the line.
         _field(line if line.begins_with(chapter.region) else chapter.region + "     ·     " + line)
-    record.save_game()
+    record.save_game(place if resuming else {})
 
 
 func _hud_command(code: int) -> void:
@@ -313,8 +319,13 @@ func _input(event: InputEvent) -> void:
 
 func _open_badges() -> void:
     if mode == Mode.BOOK and not growth.shop.visible:
-        $Book.hide()
         growth.open(true)
+
+
+func return_to_book() -> void:
+    _mode(Mode.BOOK)
+    $Book.tracked = growth.dossier.registry.tracked_district()
+    $Book.resume(goal())
 
 
 func _take_cart(destination: int) -> void:

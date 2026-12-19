@@ -159,7 +159,8 @@ func _focus(index: int) -> void:
                 $Foot.text = "이 칸에 덮어쓰려면 한 번 더 확인한다."
             elif not entry.state.city.is_empty():
                 var clock := duration(int(entry.state.seconds)) + "   ·   " if entry.state.seconds else ""
-                $Foot.text = clock + "이 구역 입구에서 이어 간다."
+                var point := Journal.City.street_point(entry.state.city)
+                $Foot.text = clock + (tr("이 구역 입구에서 이어 간다.") if point.is_empty() else tr("저장한 위치에서 이어 간다."))
             else:
                 if entry.state.first.is_empty():
                     $Foot.text = "처음 받은 의뢰부터 이어 간다."

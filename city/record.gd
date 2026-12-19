@@ -26,6 +26,7 @@ var level := 1
 var save_path := "user://postal_case_01.json.city"
 var journal: RefCounted
 var flags := {}
+var resume_at := {}
 
 
 const Growth := preload("res://growth/state.gd")
@@ -118,12 +119,29 @@ func repair() -> bool:
     return true
 
 
-func snapshot() -> Dictionary:
-    return {"version": Slot.VERSION, "growth":growth.snapshot(), "zone":zone, "level":level, "flags":flags}
+## An optional street bookmark must never invalidate the case itself. Validate
+## numbers here, then test the actual floor and walls of the loaded district.
+static func street_point(data: Dictionary) -> Dictionary:
+    var point = data.get("street")
+    if not point is Dictionary:
+        return {}
+    for key in ["zone", "x", "facing"]:
+        if typeof(point.get(key)) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(point[key]):
+            return {}
+    if point.zone != data.zone or absf(point.facing) != 1.0 or point.x <= 0 or point.x >= 1000000:
+        return {}
+    return {"zone":int(point.zone), "x":float(point.x), "facing":float(point.facing)}
 
 
-func save_game() -> bool:
-    var data := snapshot()
+func snapshot(place: Dictionary = {}) -> Dictionary:
+    var data := {"version": Slot.VERSION, "growth":growth.snapshot(), "zone":zone, "level":level, "flags":flags}
+    if not place.is_empty():
+        data.street = place
+    return data
+
+
+func save_game(place: Dictionary = {}) -> bool:
+    var data := snapshot(place)
     var committed: bool = journal.checkpoint(data, true) if journal else _slot.save(save_path, data, _decode)
     if not committed:
         save_failed.emit()
@@ -132,6 +150,7 @@ func save_game() -> bool:
 
 
 func restore() -> bool:
+    resume_at = {}
     var state := _decode(journal.current.city) if journal else _slot.restore(save_path, _decode)
     if state.is_empty():
         zone = 1
@@ -143,6 +162,7 @@ func restore() -> bool:
     flags = state.flags.duplicate()
     level = state.level
     zone = state.zone
+    resume_at = state.street
     return true
 
 
@@ -191,4 +211,4 @@ func _decode(data: Dictionary) -> Dictionary:
     restored.rare = count
     if (data.zone == 6 or data.flags.has("6:won")) and (step < 6 or not restored.has("SYS_REVERT")):
         return {}
-    return {"growth":restored, "flags":data.flags, "level":step, "zone":int(data.zone)}
+    return {"growth":restored, "flags":data.flags, "level":step, "zone":int(data.zone), "street":street_point(data)}

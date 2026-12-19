@@ -59,7 +59,7 @@ func review() -> void:
     check(hud.screen.get_node("Chapter").visible, "Chapter announcement")
     hud.clear()
     hud.hint("다음 목적지", 4, true)
-    hud.nearby("E   길게 눌러 대조", Vector2(1588,92))
+    hud.nearby("E   단서 대조", Vector2(1588,92))
     check(not hud.notice.visible and hud.prompt.visible, "Only one direction at the destination")
     check(hud.prompt.get_rect().end.x <= 1580 and hud.prompt.position.y >= 110, "Right edge")
     hud.hold_progress(.5)

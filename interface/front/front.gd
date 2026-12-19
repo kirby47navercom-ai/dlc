@@ -373,13 +373,20 @@ func _quick_save() -> void:
     if not reason.is_empty():
         _toast(reason)
         return
-    var data: Dictionary = game.city.record.snapshot() if game.city else game.book.snapshot(game.hero.position.x)
+    var data: Dictionary = game.city.record.snapshot(game.city.street_position()) if game.city else game.book.snapshot(game.hero.position.x)
     if journal.quick_save(data, game.city != null):
-        _toast("빠른 저장 완료")
+        _saved_notice("빠른 저장 완료", data if game.city else {})
     elif journal.inspect(Journal.QUICK).status == Status.DAMAGED:
         _toast("손상된 빠른 저장 기록을 불러오기에서 먼저 지운다.")
     else:
         _toast("빠른 저장에 실패했다. 기록과 저장 폴더를 확인한다.")
+
+
+func _saved_notice(message: String, town: Dictionary) -> void:
+    if not town.is_empty():
+        var detail := tr("현재 위치를 저장했다.") if town.has("street") else tr("불러오면 구역 입구에서 시작한다.")
+        message = tr(message) + "   ·   " + detail
+    _toast(message)
 
 
 func _quick_load() -> void:
@@ -433,7 +440,7 @@ func _save_as(index: int) -> void:
         _tell("저장하지 못했다", "저장 폴더와 남은 공간을 확인한 뒤 다시 시도한다.")
         return
     saves.populate(journal, story, true, index)
-    _toast("%02d번에 저장했다." % index)
+    _saved_notice(tr("%02d번에 저장했다.") % index, journal.current.city)
 
 
 func _remove(index: int) -> void:
@@ -687,7 +694,7 @@ func _input(event: InputEvent) -> void:
         if not event.echo and not _changing and not event.alt_pressed and not event.ctrl_pressed:
             if code == KEY_F9:
                 _quick_load()
-            elif page == Page.PLAY:
+            elif page in [Page.PLAY, Page.PAUSE]:
                 _quick_save()
         return
     if page == Page.PLAY:

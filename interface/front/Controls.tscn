@@ -193,7 +193,7 @@ offset_top = 82
 offset_right = 530
 offset_bottom = 156
 keys = "E"
-caption = "선택 · 길게 눌러 대조"
+caption = "선택 · 단서 대조"
 
 [node name="Control2" parent="Evidence" instance=ExtResource("command")]
 offset_left = 0
@@ -487,7 +487,7 @@ offset_top = 164
 offset_right = 530
 offset_bottom = 238
 keys = "X"
-caption = "조사 · 대화 · 길게 대조"
+caption = "조사 · 대화 · 대조"
 fixed_labels = true
 
 [node name="Control3" parent="PadGuide" instance=ExtResource("command")]

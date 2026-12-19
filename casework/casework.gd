@@ -25,6 +25,7 @@ var tips := 0
 var _dirty := false
 var _save_delay := 0.0
 var _continued := Callable()
+var _from_book := false
 var _drag := Vector2.INF
 var _origin := Vector2.INF
 var _recent := false
@@ -47,6 +48,7 @@ func bind(host, progress, district: int) -> void:
     registry.bind(game,state,district)
     spread.registry = registry
     _continued = Callable()
+    _from_book = false
     _dirty = false
     _arrived = false
     if visible:
@@ -134,9 +136,14 @@ func _fold(enter_film := false) -> void:
     _origin = Vector2.INF
 
 
-func _return_field(hint := "") -> void:
+func _return_field(hint := "", back := false) -> void:
     _memory()
     _fold()
+    var return_to_book := back and _from_book
+    _from_book = false
+    if return_to_book:
+        game.return_to_book()
+        return
     if not hint:
         hint = game.goal() if registry.zone>=0 else game._hint()
     game._field(hint)
@@ -165,6 +172,11 @@ func finish_dialogue() -> bool:
 func open(focus := "") -> void:
     if not registry.accessible():
         return
+    # A targeted action such as reading the invoice starts a proof. Only
+    # browsing the case log inherits the book's return destination.
+    _from_book = focus.is_empty() and game.mode == (game.Mode.BAG if registry.zone < 0 else game.Mode.BOOK)
+    if _from_book and registry.zone >= 0:
+        game.get_node("Book").suspend()
     ch = registry.chapter() if focus.is_empty() else FILES.district(focus)
     if ch<0 or ch>registry.chapter():
         ch = registry.chapter()
@@ -486,7 +498,7 @@ func key(input: int) -> void:
     var dx := int(code in [KEY_RIGHT,KEY_D])-int(code in [KEY_LEFT,KEY_A])
     var dy := int(code in [KEY_DOWN,KEY_S])-int(code in [KEY_UP,KEY_W])
     if code==KEY_N:
-        _return_field()
+        _return_field("", true)
         return
     if view==View.REVIEW:
         var insert=spread.insert
@@ -503,7 +515,7 @@ func key(input: int) -> void:
             return
     if code==KEY_ESCAPE:
         if view==View.INDEX or view==View.REVIEW:
-            _return_field()
+            _return_field("", true)
         else:
             _index()
         return

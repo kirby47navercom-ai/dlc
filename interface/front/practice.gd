@@ -11,7 +11,8 @@ const CONFIRM := [KEY_E, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]
 @export var exhibits: Array[Texture2D]
 @export_range(0.45, 1.4, 0.05) var air_time := 0.78
 @export_range(60, 140, 1) var jump_height := 107.0
-@export_range(0.15, 1.0, 0.05) var hold_time := 0.35
+@export_range(0.15, 1.0, 0.01) var hold_time := 0.32
+@export_range(0.0, 0.4, 0.01) var compare_guard_seconds := 0.18
 @export_range(170, 450, 5) var speed := 312.0
 @export_group("연습장")
 @export var headings := PackedStringArray(["상자까지 걷기", "상자 뛰어넘기", "캡슐 조사하기",
@@ -21,7 +22,7 @@ const CONFIRM := [KEY_E, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]
     "오른쪽으로 이동하면서 점프한다. 상자에 걸리면 다시 뛸 수 있다.",
     "조사 키를 누르거나 떠 있는 캡슐을 클릭한다.",
     "연습용 우표로 기능 하나를 골라 복원한다.",
-    "조사 키를 누른 채 왼쪽 표본과 같은 물건을 고른 다음 키를 뗀다.",
+    "조사 키를 눌러 왼쪽 표본과 같은 물건을 고른 뒤 다시 누른다.",
     "연습에서 쓴 우표와 단서는 본편 기록에 남지 않는다."])
 @export var effects := PackedStringArray([
     "점프를 되찾았다. 이제 상자에 올라설 수 있다.",
@@ -43,6 +44,8 @@ var _budget := 0
 var _frames := {}
 var _keys := {}
 var _hold := KEY_NONE
+var _latched := false
+var _confirm_delay := 0.0
 var _pressed_time := 0.0
 var _in_air := 0.0
 var _age := 0.0
@@ -95,6 +98,8 @@ func release() -> void:
     _keys.clear()
     _auto = 0
     _hold = KEY_NONE
+    _latched = false
+    _confirm_delay = 0.0
     _pressed_time = 0
     $Hold.hide()
     if step == Step.MATCH:
@@ -185,7 +190,8 @@ func _select(index: int) -> void:
     cursor = posmod(index, cards.size())
     for i in cards.size():
         cards[i].get_node("Selected").visible = i == cursor
-    if step == Step.MATCH and _hold == KEY_NONE:
+    _confirm_delay = 0.0
+    if step == Step.MATCH and _hold == KEY_NONE and not _latched:
         $Task.text = tasks[step]
 
 
@@ -246,7 +252,9 @@ func handle(code: int, down: bool) -> void:
                 _compare()
             else:
                 release()
-                $Task.text = "조금 더 길게 누른다. 물건을 고른 뒤에 키를 뗀다."
+                _latched = true
+                _confirm_delay = compare_guard_seconds
+                $Task.text = "왼쪽 표본과 같은 물건을 골라 조사 키로 대조한다."
         return
     if code in [KEY_LEFT, KEY_A, KEY_RIGHT, KEY_D, KEY_W, KEY_UP, KEY_S, KEY_DOWN]:
         if step <= Step.JUMP:
@@ -266,7 +274,10 @@ func handle(code: int, down: bool) -> void:
         Step.RESTORE:
             _restore()
         Step.MATCH:
-            if _hold == KEY_NONE:
+            if _latched:
+                if _confirm_delay <= 0.0:
+                    _compare()
+            elif _hold == KEY_NONE:
                 _hold = code
                 _pressed_time = 0
                 $Hold.value = 0
@@ -293,6 +304,8 @@ func _reduced() -> bool:
 
 func _process(delta: float) -> void:
     _age += delta
+    if _confirm_delay > 0.0:
+        _confirm_delay -= delta
     if capsule.visible:
         capsule.position.y = _initial.y + (0.0 if _reduced() else 6.0 * sin(_age * 2.5))
     if _hold != KEY_NONE:

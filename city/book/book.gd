@@ -96,6 +96,12 @@ func open(is_map: bool, story: Node, record: Node, goal: String) -> void:
     $Notes/Album.material.set_shader_parameter("pigment", clampf(grade / 7.0, 0.0, 1.0))
     $Notes/Case/Snapshot/Tape.visible = _state.has("UI_GUIDE")
     $Notes/Case/Washi.visible = _state.has("UI_BOARD")
+    _goal(goal)
+    show()
+    _switch(is_map)
+
+
+func _goal(goal: String) -> void:
     var lead: Label = _ledger.get_node("Goal")
     var objective := goal.trim_suffix("Tab   수첩").strip_edges().trim_suffix("·").strip_edges()
     lead.text = Paragraph.balance(lead, objective)
@@ -103,8 +109,27 @@ func open(is_map: bool, story: Node, record: Node, goal: String) -> void:
     plan.display(objective, 28, int(lead.size.x) - 4, lead.get_theme_font("font"))
     lead.visible = not plan.visible
     $Notes/Record/Arrow.visible = (not plan.visible and lead.get_line_count() <= 3) or (plan.visible and plan.get_combined_minimum_size().y <= 138)
+
+
+func suspend() -> void:
+    _cancel_preview()
+    $Turn.cancel()
+    hide()
+
+
+func resume(goal: String) -> void:
+    # Refresh progress while preserving the open spread, chosen clue,
+    # unfinished comparison, open insert, and selected tram stop.
+    _goal(goal)
     show()
-    _switch(is_map)
+    if _map:
+        _route()
+    else:
+        _record_page()
+        _focus_slots()
+        if $Notes/Ledger.visible:
+            $Notes/Ledger.display(_state)
+    set_process(_wait_seconds > 0 if _map else _reader.visible)
 
 
 # 한글 음절 단위의 자동 줄바꿈을 피하고 어절 사이에서 줄을 바꾼다.

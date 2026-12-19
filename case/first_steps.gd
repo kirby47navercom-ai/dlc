@@ -16,6 +16,7 @@ const Clue := Book.Clue
 @export var locked_bag := "작업대에서 ‘단서 가방과 확대’를 복원하면 가방을 열 수 있다."
 @export var ledger := "N   수사 수첩을 열어 단서를 검증한다."
 @export var first_choice := "원하는 기능부터 복원한다. 우표가 더 필요하면 거리의 균열을 조사한다."
+@export var compare := "짧게 눌러 열고 고른 뒤 다시 눌러 맞춘다."
 @export_group("잠긴 조작")
 @export var start_here := "먼저 오른쪽 기송관에 걸린 캡슐을 조사한다."
 @export var locked_ledger := "수사 수첩은 현장 물증 둘을 찾으면 열린다."
@@ -38,11 +39,6 @@ func field_started() -> void:
     _quiet = 0.0
     _shown = false
     _last = ""
-
-
-func short_press() -> void:
-    if enabled():
-        _show(game.text.hints[7])
 
 
 func blocked(key: int) -> bool:
@@ -97,7 +93,7 @@ func watch(delta: float) -> void:
         if spot and spot.name == &"Crate" and book.stage == Stage.NORMAL:
             _show(hop)
         elif book.stage == Stage.TRACE and spot and spot.name in game.PROOF_SITES and not (book.solved & game.PROOF_SITES[spot.name]):
-            short_press()
+            _show(compare)
         elif book.stage == Stage.MOBILITY and spot and spot.name == &"Drain" and not game.hero.crouched:
             _show(game.text.hints[5])
         elif game.growth.near_offer() and not book.growth.has("MOV_BASE"):

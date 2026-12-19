@@ -1,0 +1,219 @@
+extends "res://tests/quick_slots.gd"
+## Exercise the real title, journal, stationary street and overlays in a private profile.
+const Mouse := preload("res://tests/pointer_input.gd")
+var city: Node
+
+
+func current_town() -> void:
+    await frames(35)
+    sync_game()
+    city = game.city
+    actor = city.hero
+    for i in 20:
+        if city.mode != city.Mode.TALK:
+            break
+        await tap()
+    await frames(24)
+    check(city.mode == city.Mode.FIELD and actor.is_on_floor(), "city ready")
+
+
+func play() -> void:
+    if DirAccess.make_dir_absolute(folder) != OK:
+        quit(1)
+        return
+    var path := folder.path_join(Journal.LEGACY)
+    put(path, '{"version":1,"stage":6,"evidence":31,"solved":7,"x":4400}')
+    put(path + ".city", '{"version":1,"level":1,"zone":1,"flags":{}}')
+    await boot()
+    await choose("Continue")
+    await current_town()
+    check(absf(actor.position.x - city.street.get_node("Spawn").position.x) < 1, "old save still uses the street entrance")
+    await field_checks()
+    await resume_checks()
+    await book_checks()
+    await workshop_checks()
+    await district_checks()
+    print("Field comfort · %d checks, %d failures" % [checks, failures])
+    await close_desktop()
+
+
+func field_checks() -> void:
+    var notice: Label = city.hud.get_node("Screen/Notice/Line")
+    check(not city.state.has("ACH_TRAIN"), "hint still locked")
+    await tap(KEY_H)
+    check(city.hud.notice.visible and notice.text == "아직 사용할 수 없는 기능이다.", "no hidden goals in the locked hint")
+    city.growth._mail = 21.0
+    await tap(KEY_TAB)
+    check(city.mode == city.Mode.FIELD and city.hud.notice.visible and notice.text == "배달을 마친 뒤 열 수 있다.", "delivery feedback")
+    await tap(KEY_F10)
+    await tap(KEY_F5)
+    check(paused and menu.journal.inspect(Journal.QUICK).state.is_empty(), "pause never bypasses a delivery restriction")
+    await tap(KEY_ESCAPE)
+    city.growth._mail = 0.0
+    city.growth.get_node("Overlay/Clock").hide()
+    await frames(22)
+
+
+func resume_checks() -> void:
+    var journal = menu.journal
+    actor.position.x = 4650.0
+    actor.facing = -1.0
+    await frames(24)
+    await tap(KEY_F10)
+    await tap(KEY_F5)
+    var saved: Dictionary = journal.inspect(Journal.QUICK).state.city
+    var here := Journal.City.street_point(saved)
+    check(paused and here.get("x") == 4650.0 and here.get("facing") == -1, "paused F5 keeps location and facing")
+    check(not journal.current.city.has("street"), "quicksave leaves automatic file alone")
+    await choose("Save")
+    await tap()
+    check(Journal.City.street_point(journal.inspect(1).state.city) == here and not here.is_empty(), "manual slot keeps location")
+    await tap(KEY_ESCAPE)
+    await choose("Load")
+    await tap(KEY_DOWN)
+    check(menu.saves.selected == 1 and "저장한 위치" in menu.saves.get_node("Foot").text, "location advertised in the save browser")
+    await tap(KEY_ESCAPE)
+    await tap(KEY_ESCAPE)
+    actor.position.x = 1470.0
+    await frames(20)
+    await tap(KEY_F9)
+    await accept()
+    await current_town()
+    check(absf(actor.position.x - 4650.0) < 1.0 and actor.facing < 0, "quicksave restored at the same street position")
+    check(Journal.City.street_point(journal.current.city) == here, "startup checkpoint keeps restored location")
+    key(KEY_D, true)
+    await frames(15)
+    check(absf(actor.velocity.x) > 1.0 and city.street_position().is_empty(), "running cannot leave an unsafe bookmark")
+    key(KEY_D, false)
+    await frames(22)
+    for value in [null, "old", {"x":"3","zone":1,"facing":1}, {"x":INF,"zone":1,"facing":-1},
+            {"x":2240,"zone":0,"facing":1}, {"x":2240,"zone":1,"facing":0}, {"x":-10,"zone":1,"facing":-1}]:
+        var partial := saved.duplicate(true)
+        partial.street = value
+        var decoded: Dictionary = city.record._decode(partial)
+        check(not decoded.is_empty() and decoded.street.is_empty(), "discard only a malformed or foreign position")
+    var misplaced := saved.duplicate(true)
+    misplaced.street = {"x":90000.0, "zone":1, "facing":1.0}
+    check(journal.quick_save(misplaced, true), "simulate an older, wider district")
+    await tap(KEY_F9)
+    await accept()
+    await current_town()
+    check(not journal.current.city.has("street") and absf(actor.position.x - city.street.get_node("Spawn").position.x) < 1.0,
+            "outside new walls uses entrance, then heals bookmark")
+    await tap(KEY_ESCAPE)
+    await choose("Load")
+    await tap(KEY_DOWN)
+    await tap()
+    await accept()
+    await current_town()
+    check(absf(actor.position.x - 4650.0) < 1.0 and actor.facing < 0, "separate manual slot still restores in place")
+
+
+func book_checks() -> void:
+    city.state.earn(600, 2600)
+    city.state.unlock_old(["UI_GUIDE", "UI_MAP", "UI_BOARD"])
+    city.apply_growth()
+    var volume = city.get_node("Book")
+    var shop = city.growth.shop
+    await tap(KEY_TAB)
+    await tap(KEY_LEFT)
+    await frames(34)
+    await tap(KEY_DOWN)
+    check(volume._at == 0 and volume._cursor == 1, "non-default clue on a different page")
+    await tap(KEY_ENTER)
+    var selected: int = volume._pair
+    check(selected == 2 and volume._cursor == 0, "choosing the second clue points to its partner")
+    await tap(KEY_DOWN)
+    check(volume._cursor == 1, "return cursor to selected clue")
+    for command in [KEY_B, KEY_N]:
+        await tap(command)
+        await frames(23)
+        check(not volume.visible and (shop.visible if command == KEY_B else city.growth.dossier.visible), "nested shortcut %d" % command)
+        await tap(KEY_ESCAPE)
+        await frames(12)
+        check(volume.visible and not volume._map and volume._at == 0 and volume._cursor == 1 and volume._pair == selected,
+                "back returns to the same page, clue and pair")
+    await Mouse.hit(volume.get_node("Notes/Record/ToBadges"))
+    await frames(18)
+    check(shop.visible and not volume.visible, "album link")
+    await Mouse.send(self, Vector2(811,555), MOUSE_BUTTON_RIGHT)
+    await frames(16)
+    check(volume.visible and volume._cursor == 1, "right click back to book")
+    await tap(KEY_M)
+    await frames(20)
+    await tap(KEY_N)
+    await tap(KEY_N)
+    check(volume.visible and volume._map and volume._at == 0, "back from case log preserves the route")
+    await tap(KEY_ESCAPE)
+    for command in [KEY_B, KEY_N]:
+        await tap(command)
+        await tap(KEY_ESCAPE)
+        check(city.mode == city.Mode.FIELD and not volume.visible, "direct shortcut always returns to field")
+
+
+func workshop_checks() -> void:
+    var shop = city.growth.shop
+    city.growth.open()
+    await frames(35)
+    for i in shop._tabs.size():
+        if not shop._tabs[i].visible:
+            continue
+        await Mouse.hit(shop._tabs[i])
+        await Mouse.hit(shop._rows[1])
+        await Mouse.hit(shop._tabs[i])
+        check(shop._branch == i and shop._row == 1, "reselect branch %d" % i)
+        await tap(KEY_RIGHT)
+        await tap(KEY_LEFT)
+        check(shop._branch == i and shop._row == 1, "return to branch %d" % i)
+    await Mouse.hit(shop._tabs[0])
+    await Mouse.hit(shop._rows[4])
+    var stamps: int = city.state.stamps
+    check(shop._required_part() == "MOV_WIRE", "first missing dependency")
+    await frames(24)
+    await Mouse.hit(shop._choice.get_node("Need/Follow"))
+    await frames(23)
+    check(shop._row == 3 and shop._required_part() == "MOV_DASH" and shop._trail.size() == 1, "follow the printed requirement")
+    await Mouse.hit(shop._choice.get_node("Restore"))
+    await tap(KEY_E)
+    check(shop._row == 2 and city.state.stamps == stamps and not city.state.has("MOV_DASH"), "second jump cannot purchase")
+    await frames(26)
+    await tap(KEY_ENTER)
+    await frames(95)
+    check(city.state.has("MOV_DASH") and city.state.stamps == stamps - city.state.entry("MOV_DASH").cost, "deliberate purchase once")
+    await tap(KEY_ESCAPE)
+    check(shop._row == 3 and shop._required_part().is_empty(), "back recomputes prerequisite")
+    await Mouse.hit(shop.get_node("Desk/Close"))
+    check(shop._row == 4 and shop.visible and shop._trail.is_empty(), "pointer back to original item")
+    await tap(KEY_ESCAPE)
+    check(not shop.visible and city.mode == city.Mode.FIELD, "last back exits")
+
+
+func district_checks() -> void:
+    city.record.level = 6
+    city.state.unlock_old(["SYS_THERM", "SYS_ECHO", "SYS_REVERT"])
+    city.state.research.inherit_until(6)
+    for district in range(1, 6):
+        for reward in city.record.REWARDS:
+            city.record.mark("%d:%s" % [district, reward])
+    for district in 7:
+        city.record.mark("%d:visited" % district)
+        city.travel(district)
+        await frames(24)
+        check(not menu.journal.current.city.has("street"), "travel clears the previous position")
+        var ground: float = city.street.get_node("Street/Ground").position.y
+        var x: float = floorf(city.street.get_node("Street/East").position.x * 0.62)
+        var facing := -1.0 if district % 2 else 1.0
+        actor.position = Vector2(x, ground)
+        actor.facing = facing
+        await frames(16)
+        check(not city._clear_sidewalk(0) and not city._clear_sidewalk(city.street.get_node("Street/East").position.x),
+                "both boundary walls reject the body")
+        await tap(KEY_F5)
+        await tap(KEY_F9)
+        await accept()
+        await current_town()
+        check(city.zone == district and absf(actor.position.x - x) < 1 and actor.facing == facing,
+                "safe position and facing in district %d" % district)
+        check(absf(actor.position.y - ground) < 1, "feet on current ground")
+    actor.position.y -= 80.0
+    check(city.street_position().is_empty(), "a stale floor contact after leaving the ground is not a street bookmark")

@@ -69,10 +69,12 @@ func play() -> void:
     await tap(KEY_ESCAPE)
     check(not paused and menu.game == game and menu.page == Menu.Page.PLAY, "cancel returns directly")
     check(journal.inspect(Journal.QUICK).state.first.x == saved.first.x, "modal eats quick shortcuts")
-    await tap(KEY_F5)
-    check(journal.inspect(Journal.QUICK).state.first.x != saved.first.x, "replace quick only")
-    put(quick,"{damaged")
     await tap(KEY_ESCAPE)
+    check(menu.page == Menu.Page.PAUSE, "paused before independent quicksave")
+    await tap(KEY_F5)
+    check(paused and menu.page == Menu.Page.PAUSE and journal.inspect(Journal.QUICK).state.first.x != saved.first.x,
+            "F5 in pause replaces quick only, without resuming")
+    put(quick,"{damaged")
     await choose("Load")
     await tap(KEY_RIGHT)
     check(menu.saves.selected == Journal.QUICK and menu.saves.entries[Journal.QUICK].status == Journal.Status.BACKUP,

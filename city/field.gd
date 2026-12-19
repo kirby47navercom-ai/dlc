@@ -169,6 +169,34 @@ func mark(id: String) -> bool:
     return record.mark("%d:%s" % [zone, id])
 
 
+func street_position() -> Dictionary:
+    if mode != Mode.FIELD or survey.active or reconstruction.active or film_paused or growth.delivery_active():
+        return {}
+    if not hero.is_on_floor() or not hero.is_physics_processing() or hero.positioning() or absf(hero.velocity.x) > 1:
+        return {}
+    if absf(hero.position.y - street.get_node("Street/Ground").position.y) > 1.0 or not _clear_sidewalk(hero.position.x):
+        return {}
+    return {"zone":zone, "x":hero.position.x, "facing":hero.facing}
+
+
+func _clear_sidewalk(x: float) -> bool:
+    var body: CollisionShape2D = hero.get_node("Body")
+    var radius: float = body.shape.get_rect().size.x * 0.5
+    var walls: StaticBody2D = street.get_node("Street")
+    if x < walls.get_node("West").position.x + radius or x > walls.get_node("East").position.x - radius:
+        return false
+    # Scene transforms are ready before the first physics tick. Never reuse a
+    # saved y or assume a platform is still present in the current game build.
+    var feet := Vector2(x, walls.get_node("Ground").position.y)
+    var standing := global_transform * Transform2D(0.0, feet) * body.transform
+    for wall: CollisionShape2D in street.find_children("*", "CollisionShape2D", true, false):
+        if wall.get_parent() == walls or not wall.get_parent() is PhysicsBody2D or wall.disabled or not wall.shape:
+            continue
+        if body.shape.collide(standing, wall.shape, wall.global_transform):
+            return false
+    return true
+
+
 func _mode(next: Mode, film := false) -> void:
     survey.cancel()
     duet.stop()
@@ -524,7 +552,10 @@ func _process(delta: float) -> void:
         var gust: bool = (fmod(clock, 4.8) < 1.85
                 and hero.position.x > street.get_node("WindStart").position.x
                 and hero.position.x < street.get_node("WindEnd").position.x)
-        hero.wind = -245 if gust else 0
+        # On high refresh displays this can run before the first physics tick.
+        # A newly restored detective on the pavement has no floor contact yet.
+        var above_street: bool = hero.position.y < street.get_node("Street/Ground").position.y - 1.0
+        hero.wind = -245 if gust and above_street else 0
         $Detective/Gazette.amount = 24 if gust else 6
         if gust and not _old_wind and not _wind_told and hero.position.y < 620:
             _wind_told = true

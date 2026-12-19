@@ -18,6 +18,7 @@ var _focus: Transform2D
 var _sounded := false
 var _moving := false
 var _paint := true
+var _printed_locale := ""
 
 
 func _ready() -> void:
@@ -27,6 +28,19 @@ func _ready() -> void:
     $Letter/Sheet.texture = $Print.get_texture()
     $Letter/Shadow.texture = $Letter/Sheet.texture
     cancel()
+
+
+func _notification(what: int) -> void:
+    if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready() and shot != Shot.NONE:
+        if _printed_locale != TranslationServer.get_locale():
+            _reprint()
+
+
+func _reprint() -> void:
+    # A visible sheet is a snapshot. Changing language while the game is
+    # paused must update the ink without replaying the fold, sound or stamp.
+    _printed_locale = TranslationServer.get_locale()
+    $Print.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
 func cancel() -> void:
@@ -95,7 +109,7 @@ func present(next: Shot, state: RefCounted) -> void:
     $Letter/Imprint.modulate.a = 1
     $Letter/Imprint.scale = Vector2.ONE
     $Letter/Pin.transform = _pin
-    $Print.render_target_update_mode = SubViewport.UPDATE_ONCE
+    _reprint()
     if _moving:
         $Fold.play()
     _sample(0.0 if _moving else 4.0)

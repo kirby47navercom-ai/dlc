@@ -5,6 +5,9 @@
 [resource]
 script = ExtResource("catalog")
 lines = Dictionary[String, PackedStringArray]({
+"ui.Backlog.title": PackedStringArray("지난 대사", "Backlog"),
+"ui.Backlog.older": PackedStringArray("이전 줄", "Previous line"),
+"ui.Backlog.newer": PackedStringArray("다음 줄", "Next line"),
 "ui.Practice.entry": PackedStringArray("조작 연습", "Practice"),
 "ui.Practice.stage1": PackedStringArray("상자까지 걷기", "Walk to the crate"),
 "ui.Practice.stage2": PackedStringArray("상자 뛰어넘기", "Jump over the crate"),
@@ -343,7 +346,7 @@ lines = Dictionary[String, PackedStringArray]({
 "ui.imprint.017": PackedStringArray("기록은 이중", "logs in duplicate"),
 "ui.imprint.018": PackedStringArray("우표와 업적", "stamp and achievement"),
 "ui.imprint.019": PackedStringArray("벽 뒤라고요", "behind the wall"),
-"ui.Imprint.001": PackedStringArray("넘김", "Next"),
+"ui.Imprint.001": PackedStringArray("넘김", "Skip"),
 "ui.bindings.001": PackedStringArray("와이어 · 오토", "Wire · Otto"),
 "ui.bindings.002": PackedStringArray("도트 · 선화", "Pixels · Ink"),
 "ui.bindings.003": PackedStringArray("역전 · 취소", "Reverse · Cancel"),
@@ -871,7 +874,7 @@ lines = Dictionary[String, PackedStringArray]({
 "ui.catalog.019": PackedStringArray("부엉이 원본 수리", "Repair Otto"),
 "ui.catalog.020": PackedStringArray("마지막 태엽심을 끼워 부엉이를 깨운다. 의회 탑에서 오버클럭에 도전할 수 있다.", "Fit the final spring core to wake Otto fully. Unlocks Council Tower Overclock."),
 "ui.catalog.021": PackedStringArray("조사 하이라이트", "Clue Highlights"),
-"ui.catalog.022": PackedStringArray("조사 대상과 틀린 방향에 빛이 비친다. 수첩과 작업대가 펼쳐지고 장치에 움직임이 생긴다.", "Highlights clues and wrong directions. Animates Casebook, Workbench, and devices."),
+"ui.catalog.022": PackedStringArray("조사 대상과 틀린 방향에 빛이 비친다. 지난 대사를 다시 읽을 수 있다. 수첩과 작업대가 펼쳐지고 장치가 움직인다.", "Highlights clues and wrong turns. Restores the dialogue backlog and animations for the Casebook, Workbench and devices."),
 "ui.catalog.023": PackedStringArray("단서 가방과 확대", "Clue Bag & Zoom"),
 "ui.catalog.024": PackedStringArray("Tab으로 단서 가방을 연다.\n문서를 원래 해상도로 확대해 송장을 읽는다.", "Press Tab to open the Clue Bag.\nZoom documents to full resolution to read waybills."),
 "ui.catalog.025": PackedStringArray("현장 단서 링", "Field Clue Ring"),

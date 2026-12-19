@@ -80,4 +80,5 @@ offset_right = 1262.0
 offset_bottom = 86.0
 keys = "Shift"
 caption = "넘김"
+clickable = true
 point_size = 20

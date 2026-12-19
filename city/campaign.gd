@@ -165,6 +165,8 @@ func _pick_proof(index: int) -> void:
 func _input(event: InputEvent) -> void:
     if mode == Mode.BUSY or event.is_echo():
         return
+    if mode == Mode.TALK and hud.dialogue_input(event):
+        return
     if reconstruction.replaying and event is InputEventKey and event.pressed and (
             event.physical_keycode==KEY_ESCAPE or event.keycode==KEY_ESCAPE):
         var back := _after

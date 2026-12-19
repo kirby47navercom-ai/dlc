@@ -12,6 +12,11 @@ static func enable(target: Control, enabled: bool) -> void:
     target.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if enabled else Control.CURSOR_ARROW
 
 
+static func contains(target: Control, point: Vector2) -> bool:
+    return target.is_visible_in_tree() and Rect2(Vector2.ZERO, target.size).has_point(
+            target.get_global_transform_with_canvas().affine_inverse() * point)
+
+
 static func _press(event: InputEvent, target: Control, action: Callable) -> void:
     if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
         target.accept_event()

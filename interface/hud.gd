@@ -59,6 +59,7 @@ var _body := ""
 @onready var screen := $Screen
 @onready var talk := $Screen/Talk
 @onready var imprint := $Screen/Talk/Imprint
+@onready var readback := $Screen/Talk/Readback
 @onready var card := $Screen/Card
 @onready var ring := $Screen/Ring
 @onready var stamp := $Screen/Stamp
@@ -86,6 +87,7 @@ var _language := 0
 
 
 func _ready() -> void:
+    $Screen/Talk/Imprint/Skip.activated.connect(command.emit)
     for bar in [$Screen/Card/Actions, $Screen/Ring/Instruction, $Screen/Prompt/Input]:
         for action in bar.get_children():
             action.clickable = true
@@ -212,6 +214,7 @@ func _apply_art(state: RefCounted) -> void:
     $Screen/Talk/Wash.visible = expressive
     $Screen/Talk/Tape.visible = _decorated and (state == null or _has("GFX_02"))
     $Screen/Talk/Return.position = Vector2(1137,84) if _decorated else Vector2(1124,65)
+    $Screen/Talk/Imprint/Skip.position.y = 37 if _decorated else 7
     $Screen/Talk/Arrow.visible = _decorated
     $Screen/Notice/Line.add_theme_color_override("font_color", INK if _decorated else PENCIL)
     $Screen/Prompt/Line.add_theme_color_override("font_color", INK if _decorated else PENCIL)
@@ -304,6 +307,7 @@ func _speech() -> void:
     body.add_theme_font_size_override("bold_font_size", _reading_size)
     var phrasing := _dialogue_lines(body, tr(_spoken))
     phrasing = imprint.read(_speaker,_spoken,phrasing,$Screen/Talk/Guest,_lie,not _lines.is_empty())
+    readback.refresh($Screen/Talk/Imprint/Skip)
     var highlight := "#98251b" if _decorated else "#303030"
     if alert and imprint.active=="toby":
         body.text="[color="+highlight+"]"+phrasing+"[/color]"
@@ -416,6 +420,7 @@ func _input(event: InputEvent) -> void:
 
 func clear() -> void:
     finish_line()
+    readback.reset()
     imprint.reset()
     _scene = &""
     _line_number = 0
@@ -631,6 +636,10 @@ func finish_line() -> bool:
     return printing
 
 
+func dialogue_input(event: InputEvent) -> bool:
+    return talk.visible and not insight.visible and readback.handle(event, $Screen/Talk/Imprint/Skip)
+
+
 func skip_read(key: int) -> bool:
     if key!=KEY_SHIFT or not talk.visible or insight.visible or not imprint.may_skip():
         return false
@@ -647,10 +656,15 @@ func advance() -> bool:
     _second_pose = 0
     if _lines.is_empty():
         imprint.finish()
+        readback.reset()
         exhibit.cancel()
         cinema.cancel()
         talk.hide()
         return false
+    if talk.visible and (_growth == null or _has("UI_GUIDE")):
+        var body: RichTextLabel = $Screen/Talk/Body
+        if body.visible_ratio >= 1.0:
+            readback.remember($Screen/Talk/Speaker.text, _spoken, body.get_parsed_text())
     var line := _lines[0].split("|", true, 1)
     _lines.remove_at(0)
     _lie = line[0].begins_with("!")

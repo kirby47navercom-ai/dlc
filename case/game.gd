@@ -178,6 +178,8 @@ func _choose_evidence(index: int) -> void:
 func _input(event: InputEvent) -> void:
     if mode == Mode.BUSY or event.is_echo():
         return
+    if mode == Mode.TALK and hud.dialogue_input(event):
+        return
     if mode not in [Mode.END,Mode.RESUME,Mode.CONFIRM] and growth.handle(event):
         return
     if Bindings.back_click(event):
@@ -662,6 +664,9 @@ func _continue_city() -> void:
 func pause_on_escape() -> bool:
     # Esc belongs to the topmost investigation view first. F10 is available
     # during timed experiments and scenes with their own cancel action.
+    var current: Node = city if city else self
+    if current.mode == current.Mode.TALK and current.hud.readback.sheet.visible:
+        return false
     if city and city.mode == city.Mode.FIELD and not city.growth.dossier.registry.tracking.is_empty():
         return false
     return _field_available()

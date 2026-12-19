@@ -40,6 +40,7 @@
 [ext_resource type="Font" path="res://interface/press/tag.tres" id="tag"]
 [ext_resource type="StyleBox" path="res://interface/keepsake/bubble.tres" id="bubble"]
 [ext_resource type="PackedScene" path="res://interface/keepsake/Imprint.tscn" id="imprint"]
+[ext_resource type="PackedScene" path="res://interface/keepsake/Readback.tscn" id="readback"]
 [ext_resource type="PackedScene" path="res://interface/keys/Command.tscn" id="command"]
 [ext_resource type="PackedScene" path="res://interface/keys/Keycap.tscn" id="keycap"]
 [ext_resource type="Shader" path="res://interface/keepsake/papercut.gdshader" id="cutout"]
@@ -603,6 +604,8 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Imprint" parent="Screen/Talk" instance=ExtResource("imprint")]
+
+[node name="Readback" parent="Screen/Talk" instance=ExtResource("readback")]
 
 [node name="Shade" type="ColorRect" parent="Screen" ]
 offset_left = 0.0

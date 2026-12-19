@@ -13,6 +13,9 @@ enum Page { TITLE, PLAY, PAUSE, SAVE, LOAD, OPTIONS, GUIDE, NOTICES }
 @export_range(0.05, 0.65, 0.01) var transition_time := 0.24
 @export_range(0, 96, 1) var slide := 36.0
 @export_range(0.4, 3.0, 0.1) var notice_time := 1.6
+@export_group("확인창")
+@export_range(0.15, 0.65, 0.01) var repeat_guard_seconds := 0.35
+@export_range(4, 48, 1) var repeat_guard_radius := 20.0
 @onready var prefs := $"../Preferences"
 @onready var session := $"../Session"
 @onready var rail := $Rail
@@ -43,6 +46,9 @@ var _closing := false
 var _inspect_held := false
 var _last_notice := -60.0
 var _mouse_at := -1
+var _last_click := Vector2.INF
+var _click_guard := 0.0
+var _click_frame := -1
 var _changing := false
 var _requested := NOT_WAITING
 var _before_wait: Control
@@ -120,6 +126,7 @@ func _sound(player: AudioStreamPlayer) -> void:
 
 
 func _process(delta: float) -> void:
+    _click_guard = maxf(0.0, _click_guard - delta)
     if _requested != NOT_WAITING:
         var way: ColorRect = $Transit/Card/Way
         var route: ColorRect = $Transit/Card/Route
@@ -292,13 +299,14 @@ func _continue_run() -> void:
 
 
 func _new_game() -> void:
-    var status: int = journal.inspect(0).status
-    if status == Status.BLOCKED:
+    var record: Dictionary = journal.inspect(Journal.AUTO)
+    if record.status == Status.BLOCKED:
         _tell("기록 보호", "새 버전의 기록이거나 저장 폴더에 접근할 수 없다.\n자동 저장 기록을 보호하기 위해 시작을 멈췄다.")
-    elif status == Status.EMPTY:
+    elif record.status == Status.EMPTY:
         _start(-1)
     else:
-        _ask("새로 시작", "기존 자동 저장 기록을 덮어쓰고 처음부터 시작한다.\n수동 저장과 빠른 저장 기록은 그대로 남는다.", "처음부터", _start.bind(-1))
+        _ask_record(record, "새로 시작", "자동 저장만 바뀐다. 수동 저장과 빠른 저장은 유지된다.",
+                "처음부터", _start.bind(-1))
 
 
 func _cancel_start() -> void:
@@ -411,7 +419,7 @@ func _picked(index: int) -> void:
         if record.status == Status.EMPTY:
             _save_as(index)
         else:
-            _ask("%02d번 기록에 덮어쓰기" % index, "이 칸에 있던 조사 내용을 현재 진행으로 바꾼다.",
+            _ask_record(record, "%02d번 기록에 덮어쓰기" % index, "이 칸의 기록을 현재 진행으로 덮어쓴다.",
                     "덮어쓰기", _save_as.bind(index))
     elif page == Page.LOAD:
         if record.state.is_empty():
@@ -424,15 +432,20 @@ func _picked(index: int) -> void:
 
 
 func _ask_load(index: int, record: Dictionary) -> void:
-    # F9 can bypass the slot list. Show the actual destination and distinguish
-    # a recovered backup before asking the player to replace their autosave.
-    var info: Dictionary = journal.summary(record)
-    var heading := tr(_slot_name(index) + " 불러오기")
+    var warning := "자동 저장 기록은 이 시점으로 바뀐다." if index > 0 else "마지막 저장 이후의 진행은 사라진다."
+    _ask_record(record, _slot_name(index) + " 불러오기", warning, "불러오기", _start.bind(index))
+
+
+func _ask_record(record: Dictionary, title: String, warning: String, yes: String, action: Callable) -> void:
+    var heading := tr(title)
     if record.status == Status.BACKUP:
         heading += "   " + tr("·   백업")
-    var place := tr("%d장   %s") % [info.chapter, tr(story.get_child(info.zone).region)]
-    var warning := tr("자동 저장 기록은 이 시점으로 바뀐다.") if index > 0 else tr("마지막 저장 이후의 진행은 사라진다.")
-    _ask(heading, "%s    ·    %s\n%s" % [place, info.date, warning], "불러오기", _start.bind(index))
+    var location := tr("손상된 기록")
+    if not record.state.is_empty():
+        var info: Dictionary = journal.summary(record)
+        location = tr("%d장   %s") % [info.chapter, tr(story.get_child(info.zone).region)]
+        location += "    ·    " + info.date
+    _ask(heading, location + "\n" + tr(warning), yes, action)
 
 
 func _save_as(index: int) -> void:
@@ -444,7 +457,7 @@ func _save_as(index: int) -> void:
 
 
 func _remove(index: int) -> void:
-    _ask(_slot_name(index) + " 지우기", "이 칸의 기록과 백업을 함께 지운다.\n지운 기록은 되돌릴 수 없다.",
+    _ask_record(journal.inspect(index), _slot_name(index) + " 지우기", "기록과 백업을 함께 지운다. 되돌릴 수 없다.",
             "지우기", _erase.bind(index))
 
 
@@ -525,6 +538,9 @@ func _tell(heading: String, body: String) -> void:
 
 
 func _ask(heading: String, body: String, yes: String, action: Callable) -> void:
+    _click_guard = repeat_guard_seconds if _click_frame == Engine.get_process_frames() else 0.0
+    if _click_guard == 0.0:
+        _last_click = Vector2.INF
     options.bindings.cancel()
     _before_dialog = get_viewport().gui_get_focus_owner()
     _action = action
@@ -635,6 +651,10 @@ func _transition() -> void:
     _fade.tween_callback($Fade.hide)
 
 
+func _near_opening_click(point: Vector2) -> bool:
+    return dialog.visible and point.distance_squared_to(_last_click) <= repeat_guard_radius * repeat_guard_radius
+
+
 func _input(event: InputEvent) -> void:
     if _closing:
         get_viewport().set_input_as_handled()
@@ -649,8 +669,18 @@ func _input(event: InputEvent) -> void:
             get_viewport().set_input_as_handled()
         return
     if event is InputEventMouseMotion:
-        _mouse_at = Engine.get_process_frames()
+        _mouse_at = -1 if _click_guard > 0 and _near_opening_click(event.position) else Engine.get_process_frames()
         return
+    # A slot can be directly underneath the new prompt's Accept button.
+    # Consume only the repeated click, never a deliberate move to another button.
+    if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+        if event.pressed and (_click_guard > 0 or event.double_click) and _near_opening_click(event.position):
+            _click_guard = repeat_guard_seconds
+            get_viewport().set_input_as_handled()
+            return
+        if not event.pressed and not dialog.visible:
+            _last_click = event.position
+            _click_frame = Engine.get_process_frames()
     # App switching must not turn a page, open the bag or capture Tab as a binding.
     if event is InputEventKey and event.alt_pressed and (event.physical_keycode == KEY_TAB or event.keycode == KEY_TAB):
         get_viewport().set_input_as_handled()

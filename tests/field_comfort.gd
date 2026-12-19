@@ -1,6 +1,5 @@
 extends "res://tests/quick_slots.gd"
 ## Exercise the real title, journal, stationary street and overlays in a private profile.
-const Mouse := preload("res://tests/pointer_input.gd")
 var city: Node
 
 

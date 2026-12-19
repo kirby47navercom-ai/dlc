@@ -145,7 +145,7 @@ text = "불러오기"
 custom_minimum_size = Vector2(370, 65)
 mouse_default_cursor_shape = 2
 theme_type_variation = "Directory"
-text = "설정"
+text = "설정 / Settings"
 
 [node name="Controls" type="Button" parent="Items"]
 custom_minimum_size = Vector2(370, 65)

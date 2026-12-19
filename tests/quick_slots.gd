@@ -1,5 +1,6 @@
 extends "res://tests/front_end.gd"
 ## Exercise the title and both generations of a fast slot without a player profile.
+const Mouse := preload("res://tests/pointer_input.gd")
 
 
 func put(path: String, value: String) -> void:
@@ -8,12 +9,65 @@ func put(path: String, value: String) -> void:
     file.close()
 
 
+func identify(index: int, action: String, location: String) -> void:
+    var record: Dictionary = menu.journal.inspect(index)
+    var title: Label = menu.get_node("Dialog/Page/Title")
+    var body: Label = menu.get_node("Dialog/Page/Body")
+    check(menu.dialog.visible and menu.get_node("Dialog/Page/Cancel").has_focus(), action + " defaults to cancel")
+    check(action in title.text and location in body.text and menu.journal.summary(record).date in body.text,
+            action + " identifies the selected record")
+    check(body.get_line_count() == 2, "location and warning fit two lines")
+
+
+func cover_slot_four() -> void:
+    var journal: RefCounted = menu.journal
+    check(journal.store(4), "prepare overlapping slot")
+    var accept_button: Button = menu.get_node("Dialog/Page/Accept")
+    for writing in [false, true]:
+        prefs.change("locale",int(writing),false)
+        prefs.change("motion",int(writing),false)
+        await choose("Save" if writing else "Load")
+        await frames(46)
+        var card: Button = menu.saves.cards[4]
+        var overlap := card.get_global_rect().intersection(accept_button.get_global_rect())
+        var at := overlap.position + overlap.size * Vector2(0.22, 0.5)
+        var auto := FileAccess.get_sha256(journal.path(0))
+        var manual := FileAccess.get_sha256(journal.path(4))
+        await Mouse.send(self, at)
+        await Mouse.send(self, at + Vector2(2, 1))
+        check(menu.dialog.visible and paused and menu.saves.selected == 4,
+                "double click on slot four never confirms its own prompt")
+        check(auto == FileAccess.get_sha256(journal.path(0)) and manual == FileAccess.get_sha256(journal.path(4)),
+                "no change to automatic or manual record")
+        if not menu.dialog.visible:
+            quit(1)
+            return
+        identify(4, "Overwrite Slot 04" if writing else "04번 기록 불러오기",
+                "Post Office Alley" if writing else "우체국 하역 골목")
+        if writing:
+            await snap("confirm_overwrite")
+            await Mouse.hit(accept_button)
+            check(not menu.dialog.visible and menu.page == Menu.Page.SAVE,
+                    "a deliberate click at another point can confirm immediately")
+        else:
+            await frames(16)
+            await snap("confirm_load")
+            await tap(KEY_ESCAPE)
+            check(card.has_focus(), "cancel back to slot four")
+        await tap(KEY_ESCAPE)
+    prefs.change("locale",0,false)
+    prefs.change("motion",0,false)
+    check(journal.erase(4), "remove temporary fourth slot")
+
+
 func play() -> void:
     if DirAccess.make_dir_absolute(folder) != OK:
         quit(1)
         return
     await boot()
     var journal: RefCounted = menu.journal
+    var settings: Button = menu.items.get_node("Options")
+    check("Settings" in settings.tr(settings.text), "English speakers can find settings on a fresh start")
     var load_button: Button = menu.items.get_node("Load")
     var auto: String = journal.path(0)
     var quick: String = journal.path(Journal.QUICK)
@@ -74,6 +128,7 @@ func play() -> void:
     await tap(KEY_F5)
     check(paused and menu.page == Menu.Page.PAUSE and journal.inspect(Journal.QUICK).state.first.x != saved.first.x,
             "F5 in pause replaces quick only, without resuming")
+    await cover_slot_four()
     put(quick,"{damaged")
     await choose("Load")
     await tap(KEY_RIGHT)
@@ -83,6 +138,13 @@ func play() -> void:
     prefs.change("locale",1,false)
     check(progress.tr(progress.text).ends_with("Backup") and "Before censorship" in progress.tr(progress.text),
             "English backup card identifies the prologue")
+    await tap(KEY_DELETE)
+    identify(Journal.QUICK, "Delete Quicksave", "Post Office Alley")
+    check("Backup" in menu.get_node("Dialog/Page/Title").text and "backup" in body.text,
+            "identify the recovered backup and warn before removing it")
+    await frames(16)
+    await snap("confirm_backup")
+    await tap(KEY_ESCAPE)
     prefs.change("locale",0,false)
     check(progress.tr(progress.text).ends_with("백업") and menu.saves.selected == Journal.QUICK,
             "switch back without changing the selected save")
@@ -103,6 +165,12 @@ func play() -> void:
     await choose("Return")
     await accept()
     await frames(22)
+    await choose("New")
+    identify(Journal.AUTO, "새로 시작", "우체국 하역 골목")
+    check("수동 저장" in body.text and "빠른 저장" in body.text, "new game names both preserved save types")
+    await frames(16)
+    await snap("confirm_new")
+    await tap(KEY_ESCAPE)
     check(Journal.Slot.clear(auto), "simulate profile with no automatic save")
     put(auto, '{"version":87}')
     root.focus_entered.emit()

@@ -103,6 +103,7 @@
     captures = @{
         'practice_*'=16;
         'recall_*'=5;
+        'confirm_*'=4;
         'language_*'=24;
         'front_*'=14; 'sight_*'=23; 'optics_*'=22;
         'reopen_*'=8; 'margin_*'=7; 'assembly_*'=8; 'lab_*'=24; 'observe_*'=30; 'memory_*'=9; 'map_*'=5;
@@ -113,6 +114,7 @@
         'tests/pointer_play' = 'Pointer play · .*0 failures'
         'tests/evidence_controls' = 'Evidence controls · .*0 failures'
         'tests/field_comfort' = 'Field comfort · .*0 failures'
+        'tests/quick_slots' = 'Quick slots · .*0 failures'
         'tests/practice' = 'Practice · .*0 failures'
         'tests/readback' = 'Dialogue recall · .*0 failures'
         'tests/title_boot' = 'Cold title .*0 failures'

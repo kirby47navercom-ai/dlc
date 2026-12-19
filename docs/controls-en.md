@@ -75,4 +75,8 @@ If **Save Data Changed** appears, the save or its backup changed while you were 
 - In the alley you return to your saved horizontal position. In the city, stop on level pavement before saving to keep your position and facing direction. Collecting a rift while standing still on that pavement also saves your position. If you save on a rooftop or while moving, you’ll resume at the district entrance. Older saves without a position also start at the entrance. The Load screen tells you where you’ll resume.
 - Active routes are saved with the case. Directions disappear once you find or prove the clue. If a save is damaged, a backup may restore an earlier checkpoint.
 
-Windows keeps the files in `%APPDATA%\Godot\app_userdata\dlc\`. Close the game before copying the folder. Keep each save with its `.bak` file.
+## If the game closed while saving
+
+If the title screen says **Resume from Backup**, choose **Continue** to pick up from the last readable autosave. Your settings have a separate backup.
+
+If you see **Autosave Protected**, close the game and paste `%APPDATA%\Godot\app_userdata\dlc\` into the address bar in Windows File Explorer. Copy the entire folder, including the `.bak` files, to a safe location. Check that you can read and write to the original folder. If a newer version of the game made the save, open it in that version or a compatible update.

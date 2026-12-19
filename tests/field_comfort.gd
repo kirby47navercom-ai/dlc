@@ -29,6 +29,7 @@ func play() -> void:
     check(absf(actor.position.x - city.street.get_node("Spawn").position.x) < 1, "old save still uses the street entrance")
     await field_checks()
     await resume_checks()
+    await pickup_checkpoint()
     await lead_checks()
     await book_checks()
     await workshop_checks()
@@ -114,6 +115,31 @@ func resume_checks() -> void:
     await accept()
     await current_town()
     check(absf(actor.position.x - 4650.0) < 1.0 and actor.facing < 0, "separate manual slot still restores in place")
+
+
+func pickup_checkpoint() -> void:
+    var target: Node2D = city.growth.get_node("Rifts").get_child(0)
+    actor.position.x = target.position.x
+    await frames(16)
+    var here: Dictionary = city.street_position()
+    var before: int = city.state.xp
+    check(not here.is_empty() and city.growth.nearest() == 0, "stopped at the station rift")
+    await tap(KEY_F5)
+    await tap(KEY_F9)
+    await accept()
+    await current_town()
+    check(city.state.xp == before and city.growth.nearest() == 0, "confirming a load does not collect a rift")
+    await tap(KEY_ENTER)
+    var autosave: Dictionary = menu.journal.inspect(Journal.AUTO).state.city
+    check(city.state.xp > before and autosave.growth.xp == city.state.xp, "rift payout persisted")
+    check(Journal.City.street_point(autosave) == here, "automatic reward keeps a safe street position")
+    check(menu.journal.inspect(Journal.QUICK).state.city.growth.xp == before, "reward leaves the quick slot alone")
+    key(KEY_D, true)
+    await frames(15)
+    city.save_now()
+    check(not menu.journal.inspect(Journal.AUTO).state.city.has("street"), "no moving position in automatic saves")
+    key(KEY_D, false)
+    await frames(18)
 
 
 func lead_checks() -> void:

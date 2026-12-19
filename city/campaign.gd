@@ -693,7 +693,9 @@ func apply_growth() -> void:
 
 
 func save_now() -> void:
-    record.save_game()
+    # A pickup or repair can trigger another checkpoint immediately after
+    # loading. Apply the same floor and movement checks as a manual save.
+    record.save_game(street_position())
 
 
 func close_growth(previous: int) -> void:

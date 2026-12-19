@@ -132,6 +132,10 @@ texture = ExtResource("ripple")
 expand_mode = 1
 pivot_offset = Vector2(60,60)
 
+[node name="SelectDelay" type="Timer" parent="Route"]
+wait_time = 0.18
+one_shot = true
+
 [node name="Stops" type="Control" parent="Route"]
 mouse_filter = 2
 offset_right = 1600
@@ -506,9 +510,9 @@ horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="Keys" parent="Route" instance=ExtResource("command")]
-offset_left = 174
+offset_left = 161
 offset_top = 826
-offset_right = 411
+offset_right = 393
 offset_bottom = 873
 alignment = 0
 light = true
@@ -661,9 +665,9 @@ offset_bottom = 104
 color = Color(0.5373, 0.3961, 0.2824, 0.6549)
 
 [node name="ToPages" type="Button" parent="Route"]
-offset_left = 1166
+offset_left = 1148
 offset_top = 799
-offset_right = 1311
+offset_right = 1324
 offset_bottom = 857
 focus_mode = 0
 mouse_default_cursor_shape = 2
@@ -723,9 +727,9 @@ light = true
 point_size = 20
 
 [node name="Depart" type="Button" parent="Route"]
-offset_left = 1326
+offset_left = 1342
 offset_top = 799
-offset_right = 1534
+offset_right = 1550
 offset_bottom = 857
 focus_mode = 0
 mouse_default_cursor_shape = 2
@@ -733,7 +737,7 @@ theme_override_styles/normal = ExtResource("label")
 theme_override_styles/hover = ExtResource("slip")
 theme_override_styles/pressed = ExtResource("slip")
 theme_override_styles/hover_pressed = ExtResource("slip")
-theme_override_styles/disabled = ExtResource("slip")
+theme_override_styles/disabled = ExtResource("label")
 theme_override_fonts/font = ExtResource("folio_body")
 theme_override_font_sizes/font_size = 21
 theme_override_colors/font_color = Color(1, 0.9569, 0.8549, 1)

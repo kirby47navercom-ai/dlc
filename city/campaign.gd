@@ -333,8 +333,8 @@ func _leave_book(destination: int) -> void:
     if destination >= 0:
         if not state.has("UI_MAP"):
             _field(_need("UI_MAP"))
-        elif state.rank() < 13 and state.runs.get("train_cd",0) > 0:
-            _field("다음 전차까지 %d초" % ceili(state.runs.train_cd))
+        elif state.tram_wait() > 0:
+            _field("다음 전차까지 %d초" % state.tram_wait())
         elif destination == 6 and not state.has("SYS_REVERT"):
             _field(_need("SYS_REVERT"))
         else:

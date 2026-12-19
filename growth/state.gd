@@ -483,8 +483,19 @@ func _reward(kind: String, errors: int, special: bool, chapter: int, precise: bo
     return first + "   ·   " + bonus_notice(before[0],before[1],before[2])
 
 
+func tram_wait() -> int:
+    var left: float = runs.get("train_cd",0)
+    return ceili(left) if left > 0 and rank() < 13 else 0
+
+
+func tick_tram(delta: float) -> void:
+    if runs.get("train_cd",0) > 0:
+        runs.train_cd = maxf(0.0, runs.train_cd - delta)
+
+
 func tick(delta: float) -> void:
-    for timer in ["mail_cd","oc_cd","chain_time","train_cd","shard_cd","sweep_cd","commission_cd"]:
+    tick_tram(delta)
+    for timer in ["mail_cd","oc_cd","chain_time","shard_cd","sweep_cd","commission_cd"]:
         if runs.get(timer,0) > 0:
             runs[timer] = maxf(0.0, runs[timer] - delta)
     for area: Dictionary in archive.values():

@@ -25,6 +25,10 @@ var _state: RefCounted
 var _reading_time := 0.0
 
 @onready var _pins := $Route/Stops.get_children()
+@onready var _select_delay: Timer = $Route/SelectDelay
+@onready var _depart_button: Button = $Route/Depart
+var _hovered_stop := -1
+var _wait_seconds := 0
 @onready var _slots := [$Notes/Case/First, $Notes/Case/Second]
 @onready var _page := $Notes/Case
 @onready var _ledger := $Notes/Record
@@ -49,12 +53,12 @@ func _ready() -> void:
         prompt.activated.connect(_command)
     $Notes/Case/Archive.pressed.connect(_read_letter)
     $Exhibit.gui_input.connect(_letter_click)
+    _select_delay.timeout.connect(_preview_stop)
+    visibility_changed.connect(_cancel_preview)
     for i in _pins.size():
-        _pins[i].pressed.connect(_depart.bind(i))
-        _pins[i].mouse_entered.connect(_hover.bind(i))
-        var point: TextureButton = _pins[i].get_node("Point")
-        point.pressed.connect(_depart.bind(i))
-        point.mouse_entered.connect(_hover.bind(i))
+        for target in [_pins[i], _pins[i].get_node("Point")]:
+            target.pressed.connect(_depart.bind(i))
+            target.gui_input.connect(_aim_stop.bind(i))
     for i in _slots.size():
         _slots[i].pressed.connect(_choose.bind(i))
     $Notes/Case/Prev.pressed.connect(_turn.bind(-1))
@@ -68,7 +72,9 @@ func _ready() -> void:
     $Route/Fold.pressed.connect(_close)
     $Notes/ToRoute.pressed.connect(_switch.bind(true))
     $Route/ToPages.pressed.connect(_switch.bind(false))
-    $Route/Depart.pressed.connect(func(): _depart(_at))
+    for button in [_depart_button,$Route/Freight]:
+        button.mouse_entered.connect(_cancel_preview)
+    _depart_button.pressed.connect(func(): _depart(_at))
     $Route/Freight.pressed.connect(_freight)
 
 
@@ -83,7 +89,6 @@ func open(is_map: bool, story: Node, record: Node, goal: String) -> void:
     _art.self_modulate.a = 0.0 if _reader.visible else 1.0
     _reading_time = 0.0
     _reader.frame = 0
-    set_process(_reader.visible)
     _last = mini(record.level, _pins.size() - 1)
     _at = record.zone
     var grade: int = _state.count_branch("GFX")
@@ -127,7 +132,18 @@ func _close(destination := -1) -> void:
 
 
 func _process(delta: float) -> void:
-    if not visible or _map or $Turn.visible or $Notes/Ledger.visible or $Notes/Insert.visible or $Exhibit.visible:
+    if not visible:
+        return
+    if _map:
+        # Field time stops in the book. Only the next tram continues to count down.
+        _state.tick_tram(delta)
+        var left: int = _state.tram_wait()
+        if left != _wait_seconds:
+            _ticket(left)
+        if not left:
+            set_process(false)
+        return
+    if $Turn.visible or $Notes/Ledger.visible or $Notes/Insert.visible or $Exhibit.visible:
         return
     var count := _reader.hframes * _reader.vframes
     _reading_time = fmod(_reading_time + delta*reading_fps,count)
@@ -243,10 +259,12 @@ func _switch(to_map: bool) -> void:
     $Notes.visible = not _map
     _ledger_page(false)
     _turn(0)
+    set_process(_wait_seconds > 0 if _map else _reader.visible)
     $PageMotion.open_page(_map, _state.has("UI_GUIDE"), _pins[_record.zone].get_node("Point"))
 
 
 func _turn(step: int) -> void:
+    _cancel_preview()
     if _map or not step or not _last or not $PageMotion.turn(step):
         sound.emit(&"select")
     _at = posmod(_at + step, _last + 1)
@@ -256,11 +274,53 @@ func _turn(step: int) -> void:
         _case()
 
 
-func _hover(index: int) -> void:
-    if visible and _map and index <= _last and index != _at:
-        _at = index
-        sound.emit(&"select")
-        _route()
+func _cancel_preview() -> void:
+    _hovered_stop = -1
+    _select_delay.stop()
+
+
+func _aim_stop(event: InputEvent, index: int) -> void:
+    # The way to the fare buttons crosses other stops. Only preview after
+    # the pointer rests on a stop. A direct click still departs immediately.
+    if not event is InputEventMouseMotion or event.relative.is_zero_approx():
+        return
+    if not _map or index > _last or index == _at or event.button_mask:
+        _cancel_preview()
+        return
+    _hovered_stop = index
+    _select_delay.start()
+
+
+func _preview_stop() -> void:
+    var index := _hovered_stop
+    _hovered_stop = -1
+    if not visible or not _map or index < 0 or index > _last or index == _at:
+        return
+    var hit := get_viewport().gui_get_hovered_control()
+    if not hit or (hit != _pins[index] and not _pins[index].is_ancestor_of(hit)):
+        return
+    _select_stop(index)
+
+
+func _select_stop(index: int) -> void:
+    if index == _at:
+        return
+    _at = index
+    sound.emit(&"select")
+    _route()
+
+
+func _ticket(seconds: int) -> void:
+    _wait_seconds = seconds
+    var here: bool = _at == _record.zone
+    var waiting := not here and seconds > 0
+    var caption := "지도 접기" if here else "전차 타기"
+    if waiting:
+        caption = "다음 전차까지 %d초" % seconds
+    _depart_button.disabled = waiting
+    _depart_button.mouse_default_cursor_shape = Control.CURSOR_ARROW if waiting else Control.CURSOR_POINTING_HAND
+    _depart_button.accessibility_name = caption
+    $Route/Depart/Guide.assign("" if waiting else "E", caption)
 
 
 func _route() -> void:
@@ -279,8 +339,7 @@ func _route() -> void:
     var on_site: bool = _at == _record.zone
     $Route/Origin.text = "현재 위치" if on_site else "출발  ·  " + _story.get_child(_record.zone).region
     $Route/Target.text = _story.get_child(_at).region
-    $Route/Depart/Guide.caption = "지도 접기" if on_site else "전차 타기"
-    $Route/Depart.accessibility_name = $Route/Depart/Guide.caption
+    _ticket(_state.tram_wait())
     var stamped: String=_record.seal_on_map(_at)
     $Route/Freight.visible=_record.freight(_at)
     $Route/Limited.visible=not $Route/Freight.visible
@@ -341,8 +400,11 @@ func _freight() -> void:
 func _depart(index: int) -> void:
     if index > _last:
         return
+    _cancel_preview()
     if index == _record.zone:
         _close()
+    elif _state.tram_wait() > 0:
+        _select_stop(index)
     else:
         _close(index)
 

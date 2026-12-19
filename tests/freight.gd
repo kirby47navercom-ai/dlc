@@ -1,4 +1,5 @@
 extends "res://tests/automation.gd"
+const Mouse := preload("res://tests/pointer_input.gd")
 ## Use an isolated profile and the same presses as on the field and map.
 var pilot:=preload("res://tests/upper_input.gd").new()
 var notebook
@@ -21,19 +22,83 @@ func destination(to: int) -> void:
     check(map._at==to and map.visible and map._map,"destination "+str(to))
 
 
+func hover(item: Control) -> void:
+    var motion := InputEventMouseMotion.new()
+    motion.position = Mouse.center(item)
+    motion.relative = Vector2(15,12)
+    root.push_input(motion,true)
+    await process_frame
+
+
+func aim_freight(to: int) -> void:
+    var wait: float = map.get_node("Route/SelectDelay").wait_time + 0.06
+    var freight = map.get_node("Route/Freight")
+    # The direct mouse path to the freight ticket crosses the canal station.
+    await hover(map._pins[5])
+    await hover(freight)
+    await create_timer(wait).timeout
+    check(map._at == to and freight.visible, "crossing another stop preserves the ticket")
+    await hover(map._pins[5])
+    await tap(KEY_D)
+    await create_timer(wait).timeout
+    check(map._at == to + 1, "keys cancel pending preview")
+    await hover(map._pins[1])
+    await create_timer(wait).timeout
+    check(map._at == 1, "resting on a station name previews it")
+    await hover(map._pins[to].get_node("Point"))
+    await create_timer(wait).timeout
+    check(map._at == to and freight.visible, "resting on the pin restores freight")
+
+
 func direct(to: int, shot := false) -> void:
     await destination(to)
     check(map.get_node("Route/Freight").visible and map.get_node("Route/Freight/Guide").light,"freight advertised")
     if shot:
         await snap("map_cart")
+        await aim_freight(to)
     var before: float=city.state.research.distance
     var posted: int=city.state.runs.get("posted",0)
-    await tap(KEY_F)
+    if shot:
+        await Mouse.hit(map.get_node("Route/Freight"))
+    else:
+        await tap(KEY_F)
     await frames(16)
     check(city.zone==to and city.mode==city.Mode.FIELD and city.hero.can_move,"freight to "+str(to))
     var platform=city.street.get_node("FreightArrival")
     check(city.hero.position.distance_to(platform.position)<4,"arrival "+str(to))
     check(is_equal_approx(city.state.research.distance,before) and city.state.runs.get("posted",0)==posted,"no posts by warp")
+
+
+func next_tram() -> void:
+    await destination(2)
+    var ride: Button = map.get_node("Route/Depart")
+    var sign = ride.get_node("Guide")
+    var state = city.state
+    check(ride.disabled and sign.keys.is_empty() and state.tram_wait() > 0, "countdown replaces the key")
+    check(sign.caption == "다음 전차까지 %d초" % state.tram_wait(), "ceil seconds")
+    await Mouse.hit(ride)
+    await tap(KEY_ENTER)
+    check(map.visible and map._at == 2 and city.zone == 3, "early confirmation keeps the route")
+    await Mouse.hit(map._pins[1])
+    check(map.visible and map._at == 1 and city.zone == 3, "early pin click only selects")
+    var before: float = state.runs.train_cd
+    paused = true
+    await frames(22)
+    check(is_equal_approx(before, state.runs.train_cd), "pause freezes the tram too")
+    paused = false
+    state.runs.shard_cd = 7.0
+    await create_timer(before + 0.15).timeout
+    check(map.visible and not ride.disabled and sign.keys == "E" and sign.caption == "전차 타기", "next tram arrives on map")
+    check(state.tram_wait() == 0 and state.runs.shard_cd == 7.0, "only the tram clock ran")
+    await Mouse.hit(map._pins[2].get_node("Point"))
+    await frames(12)
+    check(city.zone == 2 and city.mode == city.Mode.FIELD, "direct pin click does not wait for a preview")
+    state.xp = state.levels[12]
+    await destination(1)
+    check(state.rank() == 13 and state.runs.train_cd > 0 and not ride.disabled, "Lv.13 has no wait")
+    await Mouse.hit(ride)
+    await frames(12)
+    check(city.zone == 1 and city.mode == city.Mode.FIELD, "immediate return at Lv.13")
 
 
 func select_record(id: String) -> void:
@@ -146,6 +211,7 @@ func play() -> void:
     await destination(3)
     await tap()
     check(city.zone==3 and actor.position.distance_to(city.street.get_node("Spawn").position)<4,"ordinary arrival unchanged")
+    await next_tram()
     await unload()
     await drain_audio()
     print("Freight · four shortcuts, seven stops, fifteen trace routes · %d failures" % failures)

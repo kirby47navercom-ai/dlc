@@ -10,6 +10,7 @@ const WAITING := "새 키를 누른다.  A–Z · Shift · Space · Tab · F1–
 const PAD_WAITING := "바꿀 키를 키보드에서 누른다. 패드의 B로 취소할 수 있다."
 var page := 0
 var target := KEY_NONE
+var _last_slots := {}
 var _keys := Bindings.CAPTIONS.keys()
 var player: Node
 
@@ -19,14 +20,27 @@ func _ready() -> void:
     $Next.pressed.connect(turn.bind(1))
     for button in $Grid.get_children():
         button.pressed.connect(_select.bind(button))
+        button.focus_entered.connect(_remember.bind(button))
     visibility_changed.connect(cancel)
 
 
-func open() -> void:
+func reset_position() -> void:
+    _last_slots.clear()
     page = 0
+
+
+func open() -> void:
     refresh()
-    $Grid.get_child(0).grab_focus()
+    _restore_slot()
     description.emit(NOTE)
+
+
+func _remember(button: Button) -> void:
+    _last_slots[page] = button.get_index()
+
+
+func _restore_slot() -> void:
+    $Grid.get_child(_last_slots.get(page, 0)).grab_focus()
 
 
 func refresh() -> void:
@@ -47,6 +61,7 @@ func turn(direction: int) -> void:
     target = KEY_NONE
     page = posmod(page+direction, PAGES.size())
     refresh()
+    _restore_slot()
     description.emit(NOTE)
 
 
@@ -77,10 +92,19 @@ func capture(event: InputEventKey) -> void:
     if event.has_meta(Bindings.PAD_EVENT):
         description.emit(PAD_WAITING)
         return
-    if event.ctrl_pressed or event.alt_pressed or event.meta_pressed or not player.rebind(target, raw):
-        description.emit(WAITING)
+    var action := target
+    var other := Bindings.code(event)
+    if event.ctrl_pressed or event.alt_pressed or event.meta_pressed or not player.rebind(action, raw):
+        description.emit("이 키는 지정할 수 없다.")
         return
     cancel()
+    if other == action:
+        description.emit("이미 같은 동작에 지정돼 있다.")
+    elif Bindings.CAPTIONS.has(other):
+        var message := tr("키를 맞바꿨다   %s %s · %s %s", &"commands") % [
+                tr(Bindings.CAPTIONS[action], &"commands"), Bindings.keyboard_name(action),
+                tr(Bindings.CAPTIONS[other], &"commands"), Bindings.keyboard_name(other)]
+        description.emit(message)
 
 
 func handle(code: int) -> bool:

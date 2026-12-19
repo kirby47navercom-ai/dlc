@@ -30,6 +30,7 @@ func play() -> void:
     check(absf(actor.position.x - city.street.get_node("Spawn").position.x) < 1, "old save still uses the street entrance")
     await field_checks()
     await resume_checks()
+    await lead_checks()
     await book_checks()
     await workshop_checks()
     await district_checks()
@@ -40,8 +41,15 @@ func play() -> void:
 func field_checks() -> void:
     var notice: Label = city.hud.get_node("Screen/Notice/Line")
     check(not city.state.has("ACH_TRAIN"), "hint still locked")
-    await tap(KEY_H)
-    check(city.hud.notice.visible and notice.text == "아직 사용할 수 없는 기능이다.", "no hidden goals in the locked hint")
+    for code in [KEY_H, KEY_G, KEY_V, KEY_F, KEY_T, KEY_P]:
+        city.hud.dismiss_hint()
+        await tap(code)
+        check(city.hud.notice.visible and notice.text == "아직 사용할 수 없는 기능이다.", "locked shortcut %d without spoilers" % code)
+    city.hud.dismiss_hint()
+    prefs.change("tutorial", 0)
+    await tap(KEY_V)
+    check(not city.hud.notice.visible, "disabled field assistance stays quiet")
+    prefs.change("tutorial", 1)
     city.growth._mail = 21.0
     await tap(KEY_TAB)
     check(city.mode == city.Mode.FIELD and city.hud.notice.visible and notice.text == "배달을 마친 뒤 열 수 있다.", "delivery feedback")
@@ -107,6 +115,44 @@ func resume_checks() -> void:
     await accept()
     await current_town()
     check(absf(actor.position.x - 4650.0) < 1.0 and actor.facing < 0, "separate manual slot still restores in place")
+
+
+func lead_checks() -> void:
+    city.state.unlock_old(["UI_GUIDE", "UI_MAP"])
+    city.state.research.prove("watch")
+    city.state.research.prove("iron")
+    await tap(KEY_N)
+    var notebook = city.growth.dossier
+    for index in 7:
+        if notebook.choice == city.state.research.TOPICS[1].find("time"):
+            break
+        await tap(KEY_S)
+    await tap()
+    await frames(18)
+    check(notebook.registry.tracking == "time", "track a roof record from the case log")
+    await tap(KEY_F5)
+    var data: Dictionary = menu.journal.inspect(Journal.QUICK).state.city.growth.research
+    check(data.get("tracking") == "time", "save the destination, never a scene pointer")
+    await tap(KEY_F9)
+    await accept()
+    await current_town()
+    var reg = city.growth.dossier.registry
+    check(reg.tracking == "time" and reg.tracked_district() == 1, "reload an incomplete tracked lead")
+    await tap(KEY_M)
+    check(city.get_node("Book").tracked == 1, "tracked stop on map after reload")
+    await tap(KEY_ESCAPE)
+    await tap(KEY_ESCAPE)
+    check(not paused and reg.tracking.is_empty(), "first field Escape cancels the lead")
+    await tap(KEY_F5)
+    check(not menu.journal.inspect(Journal.QUICK).state.city.growth.research.has("tracking"), "cancel persists")
+    var proof := preload("res://casework/progress.gd").new()
+    for invalid in [null, "obsolete", 3, "iron", ["time"]]:
+        var test := data.duplicate(true)
+        test.tracking = invalid
+        check(proof.restore(test) and not proof.tracking, "unknown or solved tracking never discards a save")
+    city.state.research.tracking = "sun"
+    reg.bind(city, city.state, city.zone)
+    check(not reg.tracking, "later cases stay out of an earlier route")
 
 
 func book_checks() -> void:

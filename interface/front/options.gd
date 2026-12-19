@@ -26,6 +26,7 @@ const NOTES := {
 var player: Node
 var page := 0
 var _refreshing := false
+var _last_rows := {}
 
 
 func _ready() -> void:
@@ -78,6 +79,14 @@ func configure(prefs: Node) -> void:
     player.keycaps_changed.connect(bindings.refresh)
 
 
+func open() -> void:
+    # A fresh visit always starts with the first control in each category.
+    # Keep the current row when comparing tabs within this visit.
+    _last_rows.clear()
+    bindings.reset_position()
+    switch(0)
+
+
 func switch(index: int) -> void:
     player.flush()
     page = posmod(index, groups.size())
@@ -92,7 +101,12 @@ func switch(index: int) -> void:
         bindings.open()
         return
     refresh()
-    groups[page].get_child(0).grab_focus()
+    var group: Control = groups[page]
+    var row: Button = _last_rows.get(group, group.get_child(0))
+    if row.disabled or not row.visible:
+        row = group.get_child(0)
+    row.grab_focus()
+    _describe(row)
 
 
 func _describe_binding(line: String) -> void:
@@ -103,6 +117,7 @@ func _describe_binding(line: String) -> void:
 
 
 func _describe(row: Button) -> void:
+    _last_rows[row.get_parent()] = row
     $Detail.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_INHERIT
     $Detail.text = NOTES[row.setting]
 

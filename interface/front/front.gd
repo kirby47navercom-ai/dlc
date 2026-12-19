@@ -241,7 +241,7 @@ func _show_page(next: Page) -> void:
     folio.show()
     match page:
         Page.SAVE, Page.LOAD: saves.populate(journal, story, page == Page.SAVE)
-        Page.OPTIONS: options.switch(0)
+        Page.OPTIONS: options.open()
         Page.GUIDE: controls.switch(0)
         Page.NOTICES: notices.read(0)
     _reveal(folio, _folio_home, Vector2.DOWN)

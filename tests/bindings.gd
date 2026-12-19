@@ -2,12 +2,32 @@ extends "res://tests/front_end.gd"
 const Keys := preload("res://interface/keys/bindings.gd")
 
 
+func revisit_tabs() -> void:
+    var options = menu.options
+    for index in 5:
+        var group = options.groups[index]
+        if group == options.bindings:
+            await tap(KEY_PAGEDOWN)
+        var row = group.get_node("Grid/Slot7") if group == options.bindings else group.get_child(1)
+        row.grab_focus()
+        await click(options.get_node("Tabs").get_child(index))
+        check(row.has_focus(), "active settings tab retains focus %d" % index)
+        await tap(KEY_TAB)
+        await click(options.get_node("Tabs").get_child(index))
+        check(row.has_focus(), "restore settings row %d" % index)
+        if group == options.bindings:
+            check(group.page == 1, "restore the same page of bindings")
+            await tap(KEY_PAGEUP)
+        await tap(KEY_TAB)
+
+
 func play() -> void:
     if DirAccess.make_dir_absolute(folder) != OK:
         quit(1)
         return
     await boot()
     await choose("Options")
+    await revisit_tabs()
     for i in 3:
         await tap(KEY_TAB)
     var editor: Control = menu.options.bindings
@@ -15,13 +35,22 @@ func play() -> void:
     await tap(KEY_ENTER)
     await tap(KEY_F11)
     check(editor.target == KEY_A and prefs.values.mode == 0, "reserve fullscreen while waiting")
+    var detail: Label = menu.options.get_node("Detail")
+    check(detail.text == "이 키는 지정할 수 없다.", "reserved key explains why capture is still active")
     await tap(KEY_ESCAPE)
     check(menu.page == Menu.Page.OPTIONS and editor.target == KEY_NONE, "cancel assignment")
     await tap(KEY_ENTER)
+    await tap(KEY_A)
+    check(editor.target == KEY_NONE and detail.text == "이미 같은 동작에 지정돼 있다.", "same binding exits without a misleading change")
+    await tap(KEY_ENTER)
+    await tap(KEY_F5)
+    check("왼쪽 F5" in detail.text and "빠른 저장 A" in detail.text, "show both sides of a swap across pages")
+    prefs.reset_keys()
+    await tap(KEY_ENTER)
     await tap(KEY_D)
     check(Keys.physical(KEY_A) == KEY_D and Keys.physical(KEY_D) == KEY_A, "swap both directions")
+    check("왼쪽 D" in detail.text and "오른쪽 A" in detail.text, "same-page assignments use the physical keys once")
     await tap(KEY_ENTER)
-    var detail: Label = menu.options.get_node("Detail")
     check("A–Z" in detail.text and not detail.can_auto_translate(), "allowed key range stays literal after swap")
     await tap(KEY_ESCAPE)
     await tap(KEY_PAGEDOWN)

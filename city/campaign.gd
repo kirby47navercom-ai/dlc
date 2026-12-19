@@ -306,6 +306,14 @@ func _input(event: InputEvent) -> void:
                 music.cue(&"travel")
             elif key == KEY_F and state.has("MOV_WIRE"):
                 _wire()
+            elif key == KEY_T:
+                hud.explain("이곳에서는 전환할 수 없다." if state.has("ACH_DEEP") else "아직 사용할 수 없는 기능이다.")
+            elif key == KEY_V:
+                hud.explain("주변에 사용할 대상이 없다." if state.has("SYS_INTER") else "아직 사용할 수 없는 기능이다.")
+            elif key == KEY_G:
+                hud.explain("주변에 사용할 대상이 없다." if state.relay_open() else "아직 사용할 수 없는 기능이다.")
+            elif key in [KEY_F, KEY_P] or (key == KEY_L and state.research.negatives.entries.is_empty()):
+                hud.explain("아직 사용할 수 없는 기능이다.")
             elif key == KEY_X and state.has("SYS_REVERT"):
                 var spot := _nearest()
                 if spot and spot.name == &"chest":
@@ -313,8 +321,11 @@ func _input(event: InputEvent) -> void:
                 else:
                     hud.hint("검열 상자 앞에서 X   봉인 해제")
             elif key == KEY_ESCAPE:
+                var was_tracking: bool = not growth.dossier.registry.tracking.is_empty()
                 growth.dossier.registry.untrack()
-                hud.hint(goal(), 4)
+                hud.hint(goal(), 4, true)
+                if was_tracking:
+                    hud.explain("단서 추적을 해제했다.")
 
 
 func _open_badges() -> void:

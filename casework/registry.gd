@@ -14,15 +14,17 @@ var game
 var state
 var zone := -1
 var data
-var tracking := ""
+var tracking: String:
+    get: return data.tracking if data else ""
+    set(value):
+        if data:
+            data.tracking = value
 var review_origin := ""
 var _last_point: Node2D
 var _last_from := Vector2.INF
 
 
 func bind(host, model, district: int) -> void:
-    if model!=state:
-        tracking=""
     _last_point=null
     _last_from=Vector2.INF
     review_origin = ""
@@ -30,8 +32,11 @@ func bind(host, model, district: int) -> void:
     state = model
     data = state.research
     zone = district
-    if not tracking.is_empty() and (data.proved(tracking) or data.records.has(tracking)):
-        tracking = ""
+    if tracking:
+        var page := FILES.page(tracking)
+        if not page or not accessible() or FILES.district(tracking) > chapter() or data.proved(tracking) \
+                or exists(tracking) or prerequisite(page) or not unmet(page).is_empty():
+            tracking = ""
 
 
 func film(id: String) -> Resource:

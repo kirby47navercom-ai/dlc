@@ -71,6 +71,7 @@ func _ready() -> void:
                 _continue_city()
         else:
             _field(_hint())
+            growth.dossier.registry.point_out()
     else:
         _start()
     hud.save_status(book)
@@ -447,6 +448,9 @@ func _gain(clue: int, line: String) -> void:
     var old := [book.stamps,book.xp,book.growth.rank()]
     if not book.collect(clue):
         return
+    var lead = growth.dossier.registry
+    if lead.tracking and lead.exists(lead.tracking):
+        lead.untrack()
     if clue in [Clue.PLATE, Clue.STRAP] and book.found(3):
         growth.offer_desk()
         line += "\n" + text.first_desk

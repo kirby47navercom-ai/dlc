@@ -49,7 +49,7 @@ func blocked(key: int) -> bool:
         line = locked_jump if book.found(Clue.PLATE | Clue.STRAP) else stripped
     elif key == KEY_TAB and book.stage != Stage.NORMAL and not book.growth.has("UI_LENS"):
         line = locked_bag
-    elif key in [KEY_B, KEY_N, KEY_C, KEY_M] and book.stage == Stage.NORMAL:
+    elif key in [KEY_B, KEY_N, KEY_C, KEY_M, KEY_F, KEY_V, KEY_T, KEY_L, KEY_P, KEY_G, KEY_H, KEY_Q, KEY_R, KEY_X] and book.stage == Stage.NORMAL:
         line = start_here
     elif key in [KEY_N, KEY_B] and not book.found(Clue.PLATE | Clue.STRAP):
         line = locked_ledger if key == KEY_N else locked_badges
@@ -57,6 +57,8 @@ func blocked(key: int) -> bool:
         line = locked_bench if book.found(Clue.PLATE | Clue.STRAP) else game._hint()
     elif key == KEY_M:
         line = alley_map
+    elif key in [KEY_F, KEY_V, KEY_T, KEY_L, KEY_P, KEY_G, KEY_Q, KEY_R, KEY_X]:
+        line = "아직 사용할 수 없는 기능이다."
     if line.is_empty():
         return false
     _quiet = 0

@@ -15,6 +15,7 @@ var work := {}
 var boards := {}
 var sealed := 0
 var distance := 0.0
+var tracking := ""
 var crossings := preload("res://reconstruction/crossings/ledger.gd").new()
 var negatives := preload("res://reconstruction/log.gd").new()
 
@@ -31,6 +32,8 @@ func prove(id: String) -> bool:
     negatives.inherit({id:true})
     facts[id] = true
     work.erase(id)
+    if tracking == id:
+        tracking = ""
     return true
 
 
@@ -73,9 +76,12 @@ func inherit_until(limit: int) -> void:
 
 
 func snapshot() -> Dictionary:
-    return {"facts":facts.keys(), "records":records.keys(), "work":work.duplicate(true),
+    var data := {"facts":facts.keys(), "records":records.keys(), "work":work.duplicate(true),
         "boards":boards.duplicate(true), "sealed":sealed, "distance":distance,
         "negatives":negatives.entries.duplicate(true), "crossings":crossings.pages.duplicate(true)}
+    if tracking and not proved(tracking) and not records.has(tracking):
+        data.tracking = tracking
+    return data
 
 
 func _whole(value: Variant, limit: int) -> bool:
@@ -156,4 +162,10 @@ func restore(data: Variant) -> bool:
     boards = data.boards.duplicate(true)
     sealed = int(data.sealed)
     distance = float(data.distance)
+    # The route is only a bookmark. An old or removed destination must not
+    # make an otherwise valid investigation unreadable.
+    tracking = ""
+    var lead = data.get("tracking")
+    if lead is String and chapter(lead) >= 0 and not proved(lead) and not records.has(lead):
+        tracking = lead
     return true

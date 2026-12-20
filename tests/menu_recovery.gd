@@ -45,6 +45,7 @@ func play() -> void:
     await frames(2)
     await choose("Load")
     check(menu.saves.entries[0].legacy and menu.saves.selected == 0, "stale district ignored on an unfinished case")
+    check(not menu.saves.get_node("Playtime").visible, "legacy saves have no recorded duration")
     deny(auto,true)
     await tap()
     check(not menu.game and menu.dialog.visible and not FileAccess.file_exists(auto), "import must land before playing")

@@ -98,6 +98,7 @@ func changed_before_click(path: String) -> void:
             not menu.get_node("Dialog/Page/Accept").visible, "a stale card cannot silently create a new save")
     await tap(KEY_ESCAPE)
     check(target.has_focus() and menu.saves.entries[5].status == Journal.Status.EMPTY, "keep the empty slot selected")
+    check(not menu.saves.get_node("Playtime").visible, "an empty destination cannot show another file's time")
     root.focus_exited.emit()
     put(path, '{"version":99}')
     root.focus_entered.emit()
@@ -137,6 +138,10 @@ func changed_records() -> void:
     await replace_while_confirming(file, other)
     check(menu.saves.entries[5].state.seconds == update.seconds and menu.saves.cards[5].has_focus(),
             "refresh slot details and selection")
+    var clock: Label = menu.saves.get_node("Playtime")
+    check(clock.visible and clock.text == menu.saves.duration(int(update.seconds)) and
+            clock.text != menu.saves.duration(int(menu.saves.entries[0].state.seconds)),
+            "the save page shows the selected manual record's own play time")
     await tap(KEY_DELETE)
     await replace_while_confirming(file + ".bak", original)
     check(FileAccess.get_file_as_string(file) == other, "changing only the backup also cancels deletion")
@@ -247,6 +252,11 @@ func play() -> void:
     prefs.change("locale",1,false)
     check(progress.tr(progress.text).ends_with("Backup") and "Before censorship" in progress.tr(progress.text),
             "English backup card identifies the prologue")
+    var clock: Label = menu.saves.get_node("Playtime")
+    check(clock.visible and clock.tr(clock.text).begins_with("Play Time") and
+            clock.tr(menu.saves.duration(60)) == "Play Time   1 min" and
+            clock.tr(menu.saves.duration(3660)) == "Play Time   1h 01m",
+            "the prologue and recovered backups have a localized clock")
     await tap(KEY_DELETE)
     identify(Journal.QUICK, "Delete Quicksave", "Post Office Alley")
     check("Backup" in menu.get_node("Dialog/Page/Title").text and "backup" in body.text,

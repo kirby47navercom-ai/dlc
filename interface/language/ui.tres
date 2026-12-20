@@ -281,6 +281,7 @@ lines = Dictionary[String, PackedStringArray]({
 "ui.saves.001": PackedStringArray("수동 저장은 아래 여섯 칸에 남긴다.", "Manual saves are stored in the 6 slots below."),
 "ui.saves.002": PackedStringArray("조사가 진행될 때 자동으로 저장한다.", "Progress saves automatically as you investigate."),
 "ui.saves.003": PackedStringArray("플레이 시간   1분 미만", "Play Time   Under 1 min"),
+"ui.saves.minutes": PackedStringArray("플레이 시간   %d분", "Play Time   %d min"),
 "ui.saves.004": PackedStringArray("플레이 시간   %d시간 %02d분", "Play Time   %dh %02dm"),
 "ui.saves.005": PackedStringArray("자동", "Auto"),
 "ui.saves.006": PackedStringArray("빈 기록", "Empty Slot"),

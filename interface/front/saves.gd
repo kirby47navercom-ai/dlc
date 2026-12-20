@@ -42,7 +42,7 @@ func populate(source: RefCounted, chapters: Node, save_mode: bool, start := -1, 
         if first_empty < 0 and i in range(1, Journal.COUNT + 1) and entry.status == Status.EMPTY:
             first_empty = i
     $Quick.visible = not writing and entries[Journal.QUICK].status != Status.EMPTY
-    for node in [$Note, $Playtime, $Divide]:
+    for node in [$Note, $Divide]:
         node.visible = not $Quick.visible
     $Auto.size.x = $Quick.size.x if $Quick.visible else size.x
     var target := start
@@ -55,15 +55,14 @@ func populate(source: RefCounted, chapters: Node, save_mode: bool, start := -1, 
                     target = i
                     break
     $Note.text = "수동 저장은 아래 여섯 칸에 남긴다." if writing else "조사가 진행될 때 자동으로 저장한다."
-    var elapsed: int = int(entries[0].state.get("seconds",0))
-    $Playtime.text = duration(elapsed) if elapsed else ""
     if target >= 0:
         cards[target].grab_focus()
         _focus(target)
     else:
         selected = -1
         $Delete.hide()
-        $Foot.text = "새 버전의 기록이거나 접근할 수 없어 덮어쓰지 않는다."
+        $Playtime.hide()
+        $Foot.write("새 버전의 기록이거나 접근할 수 없어 덮어쓰지 않는다.")
         get_parent().get_node("Back").grab_focus()
 
 
@@ -110,6 +109,8 @@ func scroll(direction: int, from_edge := false) -> void:
 func duration(elapsed: int) -> String:
     if elapsed < 60:
         return "플레이 시간   1분 미만"
+    if elapsed < 3600:
+        return "플레이 시간   %d분" % (elapsed / 60)
     return "플레이 시간   %d시간 %02d분" % [elapsed / 3600, elapsed / 60 % 60]
 
 
@@ -138,7 +139,7 @@ func _fill(card: Button, entry: Dictionary, index: int) -> void:
     elif info.features == 0:
         progress = "검열 후   ·   복원  0 / %d" % info.total
     card.get_node("Progress").write("%s   ·   백업" % progress if entry.status == Status.BACKUP else progress)
-    card.get_node("Date").write(("빠른 저장   " if index == Journal.QUICK else "") + info.date.replace(" ", "  "))
+    card.get_node("Date").write(info.date.replace(" ", "  "))
 
 
 func _focus(index: int) -> void:
@@ -147,29 +148,34 @@ func _focus(index: int) -> void:
         cards[i].get_node("Highlight").visible = i == index
     var entry: Dictionary = entries[selected]
     $Delete.visible = index > 0 and entry.status not in [Status.EMPTY, Status.BLOCKED]
+    # The time belongs to the record under the cursor, even on the Save
+    # page. Old single-file saves had no clock.
+    $Playtime.visible = not entry.state.is_empty() and not entry.get("legacy", false)
+    if $Playtime.visible:
+        $Playtime.write(duration(int(entry.state.seconds)))
+    $Foot.write(_hint(entry))
+
+
+func _hint(entry: Dictionary) -> String:
     match entry.status:
         Status.BLOCKED:
-            $Foot.text = "새 버전의 기록이거나 접근할 수 없어 덮어쓰지 않는다."
+            return "새 버전의 기록이거나 접근할 수 없어 덮어쓰지 않는다."
         Status.DAMAGED:
-            $Foot.text = "손상된 기록이다. 덮어쓰려면 한 번 더 확인한다." if writing else "복구할 수 있는 백업이 없다."
+            return "손상된 기록이다. 덮어쓰려면 한 번 더 확인한다." if writing else "복구할 수 있는 백업이 없다."
         Status.EMPTY:
-            $Foot.text = "이 칸에 현재 조사를 저장한다." if writing else "이 칸에는 저장한 기록이 없다."
+            return "이 칸에 현재 조사를 저장한다." if writing else "이 칸에는 저장한 기록이 없다."
         Status.BACKUP:
-            $Foot.text = "백업이 남아 있는 칸이다." if writing else "이전 백업에서 이어 간다."
-        _:
-            if writing:
-                $Foot.text = "이 칸에 덮어쓰려면 한 번 더 확인한다."
-            elif not entry.state.city.is_empty():
-                var clock := duration(int(entry.state.seconds)) + "   ·   " if entry.state.seconds else ""
-                var point := Journal.City.street_point(entry.state.city)
-                $Foot.text = clock + (tr("이 구역 입구에서 이어 간다.") if point.is_empty() else tr("저장한 위치에서 이어 간다."))
-            else:
-                if entry.state.first.is_empty():
-                    $Foot.text = "처음 받은 의뢰부터 이어 간다."
-                elif entry.state.first.stage == Journal.Book.Stage.SOLVED:
-                    $Foot.text = "첫 사건을 마치고 중앙역으로 향한다."
-                else:
-                    $Foot.text = "우체국 골목에서 이어 간다."
+            return "백업이 남아 있는 칸이다." if writing else "이전 백업에서 이어 간다."
+    if writing:
+        return "이 칸에 덮어쓰려면 한 번 더 확인한다."
+    if not entry.state.city.is_empty():
+        var point := Journal.City.street_point(entry.state.city)
+        return "이 구역 입구에서 이어 간다." if point.is_empty() else "저장한 위치에서 이어 간다."
+    if entry.state.first.is_empty():
+        return "처음 받은 의뢰부터 이어 간다."
+    if entry.state.first.stage == Journal.Book.Stage.SOLVED:
+        return "첫 사건을 마치고 중앙역으로 향한다."
+    return "우체국 골목에서 이어 간다."
 
 
 func _pick(index: int) -> void:

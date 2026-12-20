@@ -99,7 +99,7 @@ visible = false
 [node name="Ink" type="TextureRect" parent="."]
 offset_left = 13
 offset_top = 70
-offset_right = 79
+offset_right = 101
 offset_bottom = 107
 mouse_filter = 2
 texture = ExtResource("slip")
@@ -109,7 +109,7 @@ modulate = Color(0.2275, 0.1882, 0.1922, 1)
 [node name="Index" type="Label" parent="."]
 offset_left = 12
 offset_top = 68
-offset_right = 79
+offset_right = 101
 offset_bottom = 107
 mouse_filter = 2
 theme_override_fonts/font = ExtResource("number")

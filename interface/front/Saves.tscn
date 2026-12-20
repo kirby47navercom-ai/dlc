@@ -4,6 +4,7 @@
 [ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
 [ext_resource type="PackedScene" path="res://interface/keys/Keycap.tscn" id="key"]
 [ext_resource type="Script" path="res://interface/front/saves.gd" id="logic"]
+[ext_resource type="Script" path="res://interface/language/inscription.gd" id="inscription"]
 [ext_resource type="PackedScene" path="res://interface/front/Entry.tscn" id="entry"]
 [ext_resource type="Texture2D" path="res://art/skyline.png" id="view0"]
 [ext_resource type="Texture2D" path="res://art/city/view1.png" id="view1"]
@@ -47,27 +48,14 @@ color = Color(0.702, 0.5255, 0.3451, 0.6667)
 
 [node name="Note" type="Label" parent="."]
 offset_left = 610
-offset_top = 21
+offset_top = 12
 offset_right = 1071
-offset_bottom = 60
+offset_bottom = 107
 mouse_filter = 2
 theme_override_fonts/font = ExtResource("body")
 theme_override_font_sizes/font_size = 23
 theme_override_colors/font_color = Color(0.4353, 0.2706, 0.1686, 1)
 text = "진행에 따라 자동으로 저장한다."
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Playtime" type="Label" parent="."]
-offset_left = 610
-offset_top = 60
-offset_right = 1071
-offset_bottom = 99
-mouse_filter = 2
-theme_override_fonts/font = ExtResource("body")
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(0.1922, 0.3255, 0.349, 1)
-text = ""
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -109,7 +97,7 @@ color = Color(0.6902, 0.4941, 0.3176, 0.6314)
 [node name="Foot" type="Label" parent="."]
 offset_left = 4
 offset_top = 541
-offset_right = 843
+offset_right = 553
 offset_bottom = 590
 mouse_filter = 2
 theme_override_fonts/font = ExtResource("body")
@@ -118,6 +106,23 @@ theme_override_colors/font_color = Color(0.3804, 0.2431, 0.1686, 1)
 text = "빈 기록을 고른다."
 horizontal_alignment = 0
 vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Playtime" type="Label" parent="."]
+offset_left = 565
+offset_top = 541
+offset_right = 844
+offset_bottom = 590
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.1922, 0.3255, 0.349, 1)
+text = "플레이 시간   1분 미만"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
 
 [node name="Delete" type="Button" parent="."]
 offset_left = 853

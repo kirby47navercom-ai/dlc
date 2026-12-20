@@ -106,11 +106,11 @@ Godot 4.7.2, 기본 뷰포트 1600×900, GL Compatibility. F5와 Windows 실행 
 
 ## 검증
 
-전체 검사는 [PowerShell 절차](docs/release.md)를 따른다. [검사 목록](tests/checks.psd1)의 기준은 기본 95종, 30·144fps 재검사 32회, 실제 렌더링 40종과 필수 캡처 592장이다. 작업대 전체 화면 14장과 이동 장면 2장(`spring`, `rush`)을 더하면 한 번에 608장이 저장된다. 개별 실행은 프로젝트 루트에서 Godot 실행 파일 경로를 아래 godot 자리에 쓴다. 창 닫기와 오디오 테스트는 실제 경과 시간으로 실행한다.
+전체 검사는 [PowerShell 절차](docs/release.md)를 따른다. [검사 목록](tests/checks.psd1)의 기준은 기본 97종, 30·144fps 재검사 32회, 실제 렌더링 41종과 필수 캡처 592장이다. 작업대 전체 화면 14장과 이동 장면 2장(`spring`, `rush`)을 더하면 한 번에 608장이 저장된다. 개별 실행은 프로젝트 루트에서 Godot 실행 파일 경로를 아래 godot 자리에 쓴다. 창 닫기와 오디오 테스트는 실제 경과 시간으로 실행한다.
 
 - [메뉴와 현장](tests/desktop_input.gd), [단서 제출과 창 전환](tests/evidence_controls.gd), [조작 연습](tests/practice.gd), [지난 대사](tests/readback.gd), [도시의 마우스 입력](tests/pointer_play.gd)을 함께 돌린다. [창 크기 검사](tests/front_display.gd)는 여백을 포함한 창 좌표로 연습 진입과 복귀를 반복한다. 렌더러가 필요하다.
 
-- [저장 칸](tests/quick_slots.gd), [키 교환](tests/bindings.gd), [패드 입력과 연결 해제](tests/gamepad.gd)는 별도 폴더에서 기본값과 변경값을 검사한다. [패드 완주](tests/gamepad_campaign.gd)는 키보드 배치를 바꾸고 패드 이벤트로 진행한다. 열두 차례 이어하기마다 언어를 교대하고, 그중 본편 열 곳에서는 빠른 저장을 남긴 뒤 다른 언어로 불러와 수사 기록과 투자 내역을 대조한다.
+- [저장 칸](tests/quick_slots.gd), [키 교환](tests/bindings.gd), [패드 입력과 연결 해제](tests/gamepad.gd)는 별도 폴더에서 기본값과 변경값을 검사한다. [패드 완주](tests/gamepad_campaign.gd)는 키보드 배치를 바꾸고 패드 이벤트로 진행한다. 본편 열한 곳에서 빠른 저장을 남긴 뒤 다른 언어로 불러와 수사 기록과 투자 내역을 대조한다. 마지막 수리와 결말 뒤에는 각각 자동 저장으로 이어간다.
 - [번역 목록](tests/localization.gd), [대사 배치](tests/reading.gd), [설정과 재실행](tests/language_menu.gd), [영어 완주](tests/english_campaign.gd)를 함께 확인한다. 메뉴 캡처는 `language_*.png`다. 언어를 바꾼 다음에도 대화의 현재 줄과 열려 있는 사건을 확인한다.
 
 ```sh

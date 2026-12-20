@@ -10,15 +10,14 @@ extends Node
 @export_range(0.8, 4.0, 0.1, "suffix:s") var pulse_time := 1.8
 
 @onready var turn_leaf := $"../Turn"
-@onready var notes: Control = $"../Notes"
-@onready var route: Control = $"../Route"
-@onready var sheet: Control = $"../Notes/Case"
-@onready var snapshot: Control = $"../Notes/Case/Snapshot"
-@onready var stamp: Control = $"../Notes/Case/Stamp"
-@onready var insert: Control = $"../Notes/Insert"
-@onready var halo: Control = $"../Route/Signal"
-@onready var illustration: Control = $"../Notes/Record/Marginalia"
-@onready var marker: Control = $"../Notes/Case/Line"
+var notes: Control
+var route: Control
+var snapshot: Control
+var stamp: Control
+var insert: Control
+var halo: Control
+var illustration: Control
+var marker: Control
 
 var _enabled := false
 var _unlocked := false
@@ -31,10 +30,24 @@ var _insert_origin := Vector2.ZERO
 
 
 func _ready() -> void:
-    _photo_angle = snapshot.rotation
-    _insert_origin = insert.position
     turn_leaf.motion_changed.connect(_reading_motion)
     get_parent().visibility_changed.connect(_visibility)
+
+
+func bind_notes(page: Control) -> void:
+    notes = page
+    snapshot = page.get_node("Case/Snapshot")
+    stamp = page.get_node("Case/Stamp")
+    marker = page.get_node("Case/Line")
+    illustration = page.get_node("Record/Marginalia")
+    insert = page.get_node("Insert")
+    _photo_angle = snapshot.rotation
+    _insert_origin = insert.position
+
+
+func bind_route(page: Control) -> void:
+    route = page
+    halo = page.get_node("Signal")
 
 
 func _reading_motion() -> void:
@@ -46,7 +59,7 @@ func _reading_motion() -> void:
         return
     if not active:
         reset()
-    elif notes.visible:
+    elif notes and notes.visible:
         turn_leaf.prime()
 
 
@@ -60,14 +73,19 @@ func reset() -> void:
     for tween in [_entry, _leaf, _slip, _pulse]:
         if tween:
             tween.kill()
-    for item in [notes, route, sheet, stamp, marker, insert, illustration]:
+    if route:
+        route.scale = Vector2.ONE
+        route.modulate.a = 1.0
+        halo.hide()
+    if not notes:
+        return
+    for item in [notes, stamp, marker, insert, illustration]:
         item.scale = Vector2.ONE
         item.modulate.a = 1.0
     notes.rotation = 0.0
     insert.position = _insert_origin
     snapshot.rotation = _photo_angle
     insert.rotation = 0.0
-    halo.hide()
 
 
 func open_page(on_map: bool, active: bool, pin: Control) -> void:

@@ -1,0 +1,734 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://city/book/Notch.tscn" id="notch"]
+[ext_resource type="PackedScene" path="res://interface/keys/Command.tscn" id="command"]
+[ext_resource type="Texture2D" path="res://city/book/ripple.svg" id="ripple"]
+[ext_resource type="Theme" path="res://interface/lettering.tres" id="font"]
+[ext_resource type="Texture2D" path="res://art/city/railmap.png" id="railmap"]
+[ext_resource type="Font" path="res://interface/press/body.tres" id="folio_body"]
+[ext_resource type="Font" path="res://interface/press/title.tres" id="folio_title"]
+[ext_resource type="StyleBox" path="res://interface/press/paper.tres" id="folio_paper"]
+[ext_resource type="StyleBox" path="res://interface/press/cover.tres" id="folio_cover"]
+[ext_resource type="Texture2D" path="res://city/book/train.svg" id="train"]
+[ext_resource type="Texture2D" path="res://city/book/pin.svg" id="pin"]
+[ext_resource type="Texture2D" path="res://city/book/rail.svg" id="rail"]
+[ext_resource type="Texture2D" path="res://city/book/lock.svg" id="lock"]
+[ext_resource type="Font" path="res://interface/press/memo.tres" id="memo"]
+[ext_resource type="Font" path="res://interface/press/tag.tres" id="tag"]
+[ext_resource type="StyleBox" path="res://interface/press/slip.tres" id="slip"]
+[ext_resource type="StyleBox" path="res://interface/press/label.tres" id="label"]
+[ext_resource type="StyleBox" path="res://interface/press/key.tres" id="key"]
+
+[sub_resource type="StyleBoxFlat" id="shadow"]
+bg_color = Color(0.1373, 0.0471, 0.0314, 0.7843)
+shadow_color = Color(0.1294, 0.0549, 0.0157, 0.4667)
+shadow_size = 18
+shadow_offset = Vector2(0, 9)
+
+[node name="Route" type="Control"]
+pivot_offset = Vector2(800, 450)
+visible = false
+mouse_filter = 2
+offset_right = 1600
+offset_bottom = 900
+theme = ExtResource("font")
+
+[node name="City" type="TextureRect" parent="."]
+mouse_filter = 2
+offset_right = 1600
+offset_bottom = 900
+texture = ExtResource("railmap")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Track" type="Line2D" parent="."]
+texture = ExtResource("rail")
+width = 10
+points = PackedVector2Array(833, 423, 919, 379, 992, 360, 1055, 354, 1115, 359, 1187, 373, 1355, 433)
+texture_mode = 1
+texture_repeat = 2
+antialiased = true
+visible = false
+
+
+[node name="Signal" type="TextureRect" parent="."]
+visible = false
+offset_left = 773.0
+offset_top = 360.0
+offset_right = 893.0
+offset_bottom = 480.0
+mouse_filter = 2
+texture = ExtResource("ripple")
+expand_mode = 1
+pivot_offset = Vector2(60,60)
+
+[node name="SelectDelay" type="Timer" parent="."]
+wait_time = 0.18
+one_shot = true
+
+[node name="Stops" type="Control" parent="."]
+mouse_filter = 2
+offset_right = 1600
+offset_bottom = 780
+
+[node name="Post" type="Button" parent="Stops"]
+offset_left = 1274
+offset_top = 641
+offset_right = 1532
+offset_bottom = 695
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = ExtResource("slip")
+theme_override_styles/hover = ExtResource("label")
+theme_override_styles/pressed = ExtResource("label")
+theme_override_styles/hover_pressed = ExtResource("label")
+theme_override_styles/disabled = ExtResource("key")
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(1, 0.9451, 0.8118, 1)
+theme_override_colors/font_hover_color = Color(1, 0.9451, 0.8118, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.9686, 0.8549, 1)
+theme_override_colors/font_disabled_color = Color(0.2863, 0.2471, 0.1922, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 0.9686, 0.8549, 1)
+toggle_mode = true
+text = "우체국 하역 골목"
+
+[node name="Lock" type="TextureRect" parent="Stops/Post"]
+mouse_filter = 2
+offset_left = 14
+offset_top = 15
+offset_right = 33
+offset_bottom = 38
+texture = ExtResource("lock")
+expand_mode = 1
+stretch_mode = 5
+visible = false
+
+[node name="Point" type="TextureButton" parent="Stops/Post"]
+offset_left = 109
+offset_top = 50
+offset_right = 149
+offset_bottom = 106
+focus_mode = 0
+mouse_default_cursor_shape = 2
+ignore_texture_size = true
+stretch_mode = 0
+texture_normal = ExtResource("pin")
+
+[node name="Notch" parent="Stops/Post/Point" instance=ExtResource("notch")]
+
+[node name="Station" type="Button" parent="Stops"]
+offset_left = 704
+offset_top = 341
+offset_right = 962
+offset_bottom = 395
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = ExtResource("slip")
+theme_override_styles/hover = ExtResource("label")
+theme_override_styles/pressed = ExtResource("label")
+theme_override_styles/hover_pressed = ExtResource("label")
+theme_override_styles/disabled = ExtResource("key")
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(1, 0.9451, 0.8118, 1)
+theme_override_colors/font_hover_color = Color(1, 0.9451, 0.8118, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.9686, 0.8549, 1)
+theme_override_colors/font_disabled_color = Color(0.2863, 0.2471, 0.1922, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 0.9686, 0.8549, 1)
+toggle_mode = true
+text = "증기 전차 중앙역"
+button_pressed = true
+
+[node name="Lock" type="TextureRect" parent="Stops/Station"]
+mouse_filter = 2
+offset_left = 14
+offset_top = 15
+offset_right = 33
+offset_bottom = 38
+texture = ExtResource("lock")
+expand_mode = 1
+stretch_mode = 5
+visible = false
+
+[node name="Point" type="TextureButton" parent="Stops/Station"]
+offset_left = 109
+offset_top = 50
+offset_right = 149
+offset_bottom = 106
+focus_mode = 0
+mouse_default_cursor_shape = 2
+ignore_texture_size = true
+stretch_mode = 0
+texture_normal = ExtResource("pin")
+
+[node name="Notch" parent="Stops/Station/Point" instance=ExtResource("notch")]
+
+[node name="Foundry" type="Button" parent="Stops"]
+offset_left = 92
+offset_top = 584
+offset_right = 302
+offset_bottom = 638
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = ExtResource("slip")
+theme_override_styles/hover = ExtResource("label")
+theme_override_styles/pressed = ExtResource("label")
+theme_override_styles/hover_pressed = ExtResource("label")
+theme_override_styles/disabled = ExtResource("key")
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(1, 0.9451, 0.8118, 1)
+theme_override_colors/font_hover_color = Color(1, 0.9451, 0.8118, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.9686, 0.8549, 1)
+theme_override_colors/font_disabled_color = Color(0.2863, 0.2471, 0.1922, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 0.9686, 0.8549, 1)
+toggle_mode = true
+text = "구리 주조소"
+
+[node name="Lock" type="TextureRect" parent="Stops/Foundry"]
+mouse_filter = 2
+offset_left = 14
+offset_top = 15
+offset_right = 33
+offset_bottom = 38
+texture = ExtResource("lock")
+expand_mode = 1
+stretch_mode = 5
+visible = false
+
+[node name="Point" type="TextureButton" parent="Stops/Foundry"]
+offset_left = 85
+offset_top = 50
+offset_right = 125
+offset_bottom = 106
+focus_mode = 0
+mouse_default_cursor_shape = 2
+ignore_texture_size = true
+stretch_mode = 0
+texture_normal = ExtResource("pin")
+
+[node name="Notch" parent="Stops/Foundry/Point" instance=ExtResource("notch")]
+
+[node name="Glasshouse" type="Button" parent="Stops"]
+offset_left = 141
+offset_top = 180
+offset_right = 351
+offset_bottom = 234
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = ExtResource("slip")
+theme_override_styles/hover = ExtResource("label")
+theme_override_styles/pressed = ExtResource("label")
+theme_override_styles/hover_pressed = ExtResource("label")
+theme_override_styles/disabled = ExtResource("key")
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(1, 0.9451, 0.8118, 1)
+theme_override_colors/font_hover_color = Color(1, 0.9451, 0.8118, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.9686, 0.8549, 1)
+theme_override_colors/font_disabled_color = Color(0.2863, 0.2471, 0.1922, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 0.9686, 0.8549, 1)
+toggle_mode = true
+text = "유리 온실"
+
+[node name="Lock" type="TextureRect" parent="Stops/Glasshouse"]
+mouse_filter = 2
+offset_left = 14
+offset_top = 15
+offset_right = 33
+offset_bottom = 38
+texture = ExtResource("lock")
+expand_mode = 1
+stretch_mode = 5
+visible = false
+
+[node name="Point" type="TextureButton" parent="Stops/Glasshouse"]
+offset_left = 85
+offset_top = 50
+offset_right = 125
+offset_bottom = 106
+focus_mode = 0
+mouse_default_cursor_shape = 2
+ignore_texture_size = true
+stretch_mode = 0
+texture_normal = ExtResource("pin")
+
+[node name="Notch" parent="Stops/Glasshouse/Point" instance=ExtResource("notch")]
+
+[node name="Press" type="Button" parent="Stops"]
+offset_left = 1250
+offset_top = 351
+offset_right = 1460
+offset_bottom = 405
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = ExtResource("slip")
+theme_override_styles/hover = ExtResource("label")
+theme_override_styles/pressed = ExtResource("label")
+theme_override_styles/hover_pressed = ExtResource("label")
+theme_override_styles/disabled = ExtResource("key")
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(1, 0.9451, 0.8118, 1)
+theme_override_colors/font_hover_color = Color(1, 0.9451, 0.8118, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.9686, 0.8549, 1)
+theme_override_colors/font_disabled_color = Color(0.2863, 0.2471, 0.1922, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 0.9686, 0.8549, 1)
+toggle_mode = true
+text = "공중 인쇄소"
+
+[node name="Lock" type="TextureRect" parent="Stops/Press"]
+mouse_filter = 2
+offset_left = 14
+offset_top = 15
+offset_right = 33
+offset_bottom = 38
+texture = ExtResource("lock")
+expand_mode = 1
+stretch_mode = 5
+visible = false
+
+[node name="Point" type="TextureButton" parent="Stops/Press"]
+offset_left = 85
+offset_top = 50
+offset_right = 125
+offset_bottom = 106
+focus_mode = 0
+mouse_default_cursor_shape = 2
+ignore_texture_size = true
+stretch_mode = 0
+texture_normal = ExtResource("pin")
+
+[node name="Notch" parent="Stops/Press/Point" instance=ExtResource("notch")]
+
+[node name="Canal" type="Button" parent="Stops"]
+offset_left = 735
+offset_top = 651
+offset_right = 945
+offset_bottom = 705
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = ExtResource("slip")
+theme_override_styles/hover = ExtResource("label")
+theme_override_styles/pressed = ExtResource("label")
+theme_override_styles/hover_pressed = ExtResource("label")
+theme_override_styles/disabled = ExtResource("key")
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(1, 0.9451, 0.8118, 1)
+theme_override_colors/font_hover_color = Color(1, 0.9451, 0.8118, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.9686, 0.8549, 1)
+theme_override_colors/font_disabled_color = Color(0.2863, 0.2471, 0.1922, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 0.9686, 0.8549, 1)
+toggle_mode = true
+text = "지하 수로"
+
+[node name="Lock" type="TextureRect" parent="Stops/Canal"]
+mouse_filter = 2
+offset_left = 14
+offset_top = 15
+offset_right = 33
+offset_bottom = 38
+texture = ExtResource("lock")
+expand_mode = 1
+stretch_mode = 5
+visible = false
+
+[node name="Point" type="TextureButton" parent="Stops/Canal"]
+offset_left = 85
+offset_top = 50
+offset_right = 125
+offset_bottom = 106
+focus_mode = 0
+mouse_default_cursor_shape = 2
+ignore_texture_size = true
+stretch_mode = 0
+texture_normal = ExtResource("pin")
+
+[node name="Notch" parent="Stops/Canal/Point" instance=ExtResource("notch")]
+
+[node name="Tower" type="Button" parent="Stops"]
+offset_left = 798
+offset_top = 102
+offset_right = 1008
+offset_bottom = 156
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = ExtResource("slip")
+theme_override_styles/hover = ExtResource("label")
+theme_override_styles/pressed = ExtResource("label")
+theme_override_styles/hover_pressed = ExtResource("label")
+theme_override_styles/disabled = ExtResource("key")
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(1, 0.9451, 0.8118, 1)
+theme_override_colors/font_hover_color = Color(1, 0.9451, 0.8118, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.9686, 0.8549, 1)
+theme_override_colors/font_disabled_color = Color(0.2863, 0.2471, 0.1922, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 0.9686, 0.8549, 1)
+toggle_mode = true
+text = "중앙 의회 탑"
+
+[node name="Lock" type="TextureRect" parent="Stops/Tower"]
+mouse_filter = 2
+offset_left = 14
+offset_top = 15
+offset_right = 33
+offset_bottom = 38
+texture = ExtResource("lock")
+expand_mode = 1
+stretch_mode = 5
+visible = false
+
+[node name="Point" type="TextureButton" parent="Stops/Tower"]
+offset_left = 85
+offset_top = 50
+offset_right = 125
+offset_bottom = 106
+focus_mode = 0
+mouse_default_cursor_shape = 2
+ignore_texture_size = true
+stretch_mode = 0
+texture_normal = ExtResource("pin")
+
+[node name="Notch" parent="Stops/Tower/Point" instance=ExtResource("notch")]
+
+[node name="Shadow" type="Panel" parent="."]
+mouse_filter = 2
+offset_left = 34
+offset_top = 783
+offset_right = 1566
+offset_bottom = 886
+theme_override_styles/panel = SubResource("shadow")
+
+[node name="Ticket" type="Panel" parent="."]
+mouse_filter = 2
+offset_left = 28
+offset_top = 765
+offset_right = 1572
+offset_bottom = 889
+theme_override_styles/panel = ExtResource("folio_paper")
+
+[node name="Left" type="Panel" parent="Ticket"]
+mouse_filter = 2
+offset_right = 368
+offset_bottom = 124
+theme_override_styles/panel = ExtResource("folio_cover")
+
+[node name="Train" type="TextureRect" parent="Ticket"]
+mouse_filter = 2
+offset_left = 31
+offset_top = 9
+offset_right = 91
+offset_bottom = 59
+texture = ExtResource("train")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="."]
+mouse_filter = 2
+offset_left = 121
+offset_top = 775
+offset_right = 365
+offset_bottom = 822
+text = "전차 노선도"
+theme_override_fonts/font = ExtResource("memo")
+theme_override_font_sizes/font_size = 41
+theme_override_colors/font_color = Color(1, 0.9451, 0.8118, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Keys" parent="." instance=ExtResource("command")]
+offset_left = 44
+offset_top = 826
+offset_right = 380
+offset_bottom = 873
+grow_horizontal = 0
+alignment = 1
+light = true
+keys = "A/D"
+caption = "행선지"
+clickable = true
+point_size = 19
+
+[node name="Origin" type="Label" parent="."]
+mouse_filter = 2
+offset_left = 433
+offset_top = 783
+offset_right = 821
+offset_bottom = 821
+text = "현재 위치"
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.4941, 0.298, 0.1373, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Target" type="Label" parent="."]
+mouse_filter = 2
+offset_left = 431
+offset_top = 815
+offset_right = 833
+offset_bottom = 870
+text = "증기 전차 중앙역"
+theme_override_fonts/font = ExtResource("folio_title")
+theme_override_font_sizes/font_size = 32
+theme_override_colors/font_color = Color(0.0863, 0.2314, 0.251, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Rule" type="ColorRect" parent="."]
+mouse_filter = 2
+offset_left = 763
+offset_top = 789
+offset_right = 764
+offset_bottom = 863
+color = Color(0.6549, 0.5373, 0.3961, 0.6078)
+
+[node name="Remaining" type="Label" parent="."]
+mouse_filter = 2
+offset_left = 799
+offset_top = 788
+offset_right = 1144
+offset_bottom = 828
+text = "미수집  0개      남은 균열  3개"
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.0863, 0.2314, 0.251, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Limited" type="Label" parent="."]
+mouse_filter = 2
+offset_left = 799
+offset_top = 828
+offset_right = 1122
+offset_bottom = 867
+text = "운행 중   3 / 7"
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.4941, 0.298, 0.1373, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Perforation" type="Control" parent="Ticket"]
+mouse_filter = 2
+offset_left = 1106
+offset_top = 9
+offset_right = 1107
+offset_bottom = 115
+
+[node name="Notch0" type="ColorRect" parent="Ticket/Perforation"]
+mouse_filter = 2
+offset_right = 2
+offset_bottom = 4
+color = Color(0.5373, 0.3961, 0.2824, 0.6549)
+
+[node name="Notch1" type="ColorRect" parent="Ticket/Perforation"]
+mouse_filter = 2
+offset_top = 10
+offset_right = 2
+offset_bottom = 14
+color = Color(0.5373, 0.3961, 0.2824, 0.6549)
+
+[node name="Notch2" type="ColorRect" parent="Ticket/Perforation"]
+mouse_filter = 2
+offset_top = 20
+offset_right = 2
+offset_bottom = 24
+color = Color(0.5373, 0.3961, 0.2824, 0.6549)
+
+[node name="Notch3" type="ColorRect" parent="Ticket/Perforation"]
+mouse_filter = 2
+offset_top = 30
+offset_right = 2
+offset_bottom = 34
+color = Color(0.5373, 0.3961, 0.2824, 0.6549)
+
+[node name="Notch4" type="ColorRect" parent="Ticket/Perforation"]
+mouse_filter = 2
+offset_top = 40
+offset_right = 2
+offset_bottom = 44
+color = Color(0.5373, 0.3961, 0.2824, 0.6549)
+
+[node name="Notch5" type="ColorRect" parent="Ticket/Perforation"]
+mouse_filter = 2
+offset_top = 50
+offset_right = 2
+offset_bottom = 54
+color = Color(0.5373, 0.3961, 0.2824, 0.6549)
+
+[node name="Notch6" type="ColorRect" parent="Ticket/Perforation"]
+mouse_filter = 2
+offset_top = 60
+offset_right = 2
+offset_bottom = 64
+color = Color(0.5373, 0.3961, 0.2824, 0.6549)
+
+[node name="Notch7" type="ColorRect" parent="Ticket/Perforation"]
+mouse_filter = 2
+offset_top = 70
+offset_right = 2
+offset_bottom = 74
+color = Color(0.5373, 0.3961, 0.2824, 0.6549)
+
+[node name="Notch8" type="ColorRect" parent="Ticket/Perforation"]
+mouse_filter = 2
+offset_top = 80
+offset_right = 2
+offset_bottom = 84
+color = Color(0.5373, 0.3961, 0.2824, 0.6549)
+
+[node name="Notch9" type="ColorRect" parent="Ticket/Perforation"]
+mouse_filter = 2
+offset_top = 90
+offset_right = 2
+offset_bottom = 94
+color = Color(0.5373, 0.3961, 0.2824, 0.6549)
+
+[node name="Notch10" type="ColorRect" parent="Ticket/Perforation"]
+mouse_filter = 2
+offset_top = 100
+offset_right = 2
+offset_bottom = 104
+color = Color(0.5373, 0.3961, 0.2824, 0.6549)
+
+[node name="ToPages" type="Button" parent="."]
+offset_left = 1142
+offset_top = 799
+offset_right = 1330
+offset_bottom = 857
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = ExtResource("slip")
+theme_override_styles/hover = ExtResource("label")
+theme_override_styles/pressed = ExtResource("slip")
+theme_override_styles/hover_pressed = ExtResource("slip")
+theme_override_styles/disabled = ExtResource("slip")
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(1, 0.9451, 0.8118, 1)
+theme_override_colors/font_hover_color = Color(1, 0.9451, 0.8118, 1)
+theme_override_colors/font_pressed_color = Color(0.949, 0.8039, 0.5255, 1)
+theme_override_colors/font_disabled_color = Color(0.7961, 0.7725, 0.6863, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.949, 0.8039, 0.5255, 1)
+accessibility_name = "수첩"
+
+[node name="Guide" parent="ToPages" instance=ExtResource("command")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+keys = "Tab"
+caption = "수첩"
+light = true
+point_size = 20
+
+[node name="Freight" type="Button" parent="."]
+visible = false
+offset_left = 791
+offset_top = 823
+offset_right = 1115
+offset_bottom = 871
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = ExtResource("slip")
+theme_override_styles/hover = ExtResource("slip")
+theme_override_styles/pressed = ExtResource("slip")
+accessibility_name = "적재대 직행"
+
+[node name="Guide" parent="Freight" instance=ExtResource("command")]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 2.0
+offset_right = 312.0
+offset_bottom = 46.0
+keys = "F"
+caption = "화물 적재대 직행"
+light = true
+point_size = 20
+
+[node name="Depart" type="Button" parent="."]
+offset_left = 1342
+offset_top = 799
+offset_right = 1550
+offset_bottom = 857
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = ExtResource("label")
+theme_override_styles/hover = ExtResource("slip")
+theme_override_styles/pressed = ExtResource("slip")
+theme_override_styles/hover_pressed = ExtResource("slip")
+theme_override_styles/disabled = ExtResource("label")
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(1, 0.9569, 0.8549, 1)
+theme_override_colors/font_hover_color = Color(1, 0.9686, 0.8706, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.8392, 0.6549, 1)
+theme_override_colors/font_disabled_color = Color(0.4157, 0.3333, 0.251, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 0.8392, 0.6549, 1)
+accessibility_name = "전차 타기"
+
+[node name="Guide" parent="Depart" instance=ExtResource("command")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+keys = "E"
+caption = "전차 타기"
+light = true
+point_size = 21
+
+[node name="Fold" type="Button" parent="."]
+offset_left = 1404
+offset_top = 30
+offset_right = 1566
+offset_bottom = 83
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = ExtResource("slip")
+theme_override_styles/hover = ExtResource("label")
+theme_override_styles/pressed = ExtResource("label")
+theme_override_styles/hover_pressed = ExtResource("label")
+theme_override_styles/disabled = ExtResource("slip")
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(1, 0.9451, 0.8118, 1)
+theme_override_colors/font_hover_color = Color(1, 0.9451, 0.8118, 1)
+theme_override_colors/font_pressed_color = Color(0.949, 0.8039, 0.5255, 1)
+theme_override_colors/font_disabled_color = Color(0.7961, 0.7725, 0.6863, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.949, 0.8039, 0.5255, 1)
+accessibility_name = "접기"
+
+[node name="Guide" parent="Fold" instance=ExtResource("command")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+keys = "M"
+caption = "접기"
+light = true
+point_size = 21

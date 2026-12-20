@@ -88,6 +88,7 @@ func run() -> void:
     check(not book.visible, "Map locked at the station")
     book.open(false, story, record, "역장을 만나고 승강장에서 검열 열차의 흔적을 찾아보자.")
     check(book.visible and book.get_node("Notes").visible, "Initial journal")
+    check(not book.has_node("Route"), "opening case notes skips the tram map")
     press(KEY_M)
     check(book.get_node("Notes").visible, "Map shortcut locked")
     check(book.get_node("Notes").scale == Vector2.ONE, "Paper motion locked")

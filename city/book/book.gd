@@ -3,9 +3,10 @@ const Bindings := preload("res://interface/keys/bindings.gd")
 const Paragraph := preload("res://interface/press/paragraph.gd")
 const Typeset := preload("res://interface/language/typeset.gd")
 const Ledger := preload("res://city/book/ledger.gd")
-## 에디터에서는 Route와 Notes의 눈 아이콘을 전환해 각 화면을 편집한다.
+## Route.tscn과 Notes.tscn에서 각 지면을 편집한다. 먼저 펼친 쪽만 준비한다.
 ## 삽화는 우체국부터 각 사건의 단서 A와 B 순으로 넣는다.
 
+signal route_mounted
 signal closed(destination: int)
 signal freight_requested(destination: int)
 signal badges_requested()
@@ -16,29 +17,34 @@ signal sound(id: StringName)
 @export var cutout: Material
 @export var ink: Material
 @export var terms: PackedStringArray
+@export var route_scene: PackedScene
+@export var notes_scene: PackedScene
 @export var ledger_scene: PackedScene
 @export var details_scene: PackedScene
 var _accounts: Control
 var _details: Control
 
-@onready var _thread := $Notes/Case/Thread as Line2D
-@onready var _path := _thread.points
+var _notes: Control
+var _route_sheet: Control
+var _objective := ""
+var _thread: Line2D
+var _path: PackedVector2Array
 var _draw: Tween
 var _state: RefCounted
 @export_range(6.0, 18.0, 0.5) var reading_fps := 12.0
-@onready var _art := $Notes/Record/Marginalia
-@onready var _reader := $Notes/Record/Marginalia/Reading as Sprite2D
+var _art: TextureRect
+var _reader: Sprite2D
 var _reading_time := 0.0
 
-@onready var _pins := $Route/Stops.get_children()
-@onready var _select_delay: Timer = $Route/SelectDelay
-@onready var _depart_button: Button = $Route/Depart
+var _pins: Array[Node]
+var _select_delay: Timer
+var _depart_button: Button
 var _hovered_stop := -1
 var _wait_seconds := 0
-@onready var _slots := [$Notes/Case/First, $Notes/Case/Second]
-@onready var _page := $Notes/Case
-@onready var _ledger := $Notes/Record
-@onready var _link_width: float = $Notes/Case/Connection.size.x
+var _slots: Array
+var _page: Control
+var _ledger: Control
+var _link_width: float
 
 var _story: Node
 var _record: Node
@@ -54,17 +60,28 @@ var _found := [false, false]
 func _ready() -> void:
     hide()
     set_process(false)
+    $Exhibit.gui_input.connect(_letter_click)
+    visibility_changed.connect(_cancel_preview)
+
+
+func _bind_notes() -> void:
+    _notes = notes_scene.instantiate()
+    _notes.hide()
+    add_child(_notes)
+    move_child(_notes, $Turn.get_index())
+    _page = $Notes/Case
+    _ledger = $Notes/Record
+    _thread = $Notes/Case/Thread
+    _path = _thread.points
+    _link_width = $Notes/Case/Connection.size.x
+    _slots = [$Notes/Case/First, $Notes/Case/Second]
+    _art = $Notes/Record/Marginalia
+    _reader = $Notes/Record/Marginalia/Reading
+    $PageMotion.bind_notes(_notes)
     _reader.frame_changed.connect($Turn.refresh)
-    for prompt in [$Notes/Help/Page, $Notes/Help/Pick, $Notes/Help/Apply, $Route/Keys]:
+    for prompt in [$Notes/Help/Page, $Notes/Help/Pick, $Notes/Help/Apply]:
         prompt.activated.connect(_command)
     $Notes/Case/Archive.pressed.connect(_read_letter)
-    $Exhibit.gui_input.connect(_letter_click)
-    _select_delay.timeout.connect(_preview_stop)
-    visibility_changed.connect(_cancel_preview)
-    for i in _pins.size():
-        for target in [_pins[i], _pins[i].get_node("Point")]:
-            target.pressed.connect(_depart.bind(i))
-            target.gui_input.connect(_aim_stop.bind(i))
     for i in _slots.size():
         _slots[i].pressed.connect(_choose.bind(i))
     $Notes/Case/Prev.pressed.connect(_turn.bind(-1))
@@ -73,13 +90,31 @@ func _ready() -> void:
     $Notes/Dispatch/Open.pressed.connect(_toggle_ledger)
     $Notes/Details.pressed.connect(_toggle_details)
     $Notes/Fold.pressed.connect(_close)
-    $Route/Fold.pressed.connect(_close)
     $Notes/ToRoute.pressed.connect(_switch.bind(true))
+
+
+func _bind_route() -> void:
+    _route_sheet = route_scene.instantiate()
+    _route_sheet.hide()
+    add_child(_route_sheet)
+    move_child(_route_sheet, 0)
+    _pins = $Route/Stops.get_children()
+    _select_delay = $Route/SelectDelay
+    _depart_button = $Route/Depart
+    $PageMotion.bind_route(_route_sheet)
+    _select_delay.timeout.connect(_preview_stop)
+    $Route/Keys.activated.connect(_command)
+    for i in _pins.size():
+        for target in [_pins[i], _pins[i].get_node("Point")]:
+            target.pressed.connect(_depart.bind(i))
+            target.gui_input.connect(_aim_stop.bind(i))
+    $Route/Fold.pressed.connect(_close)
     $Route/ToPages.pressed.connect(_switch.bind(false))
     for button in [_depart_button,$Route/Freight]:
         button.mouse_entered.connect(_cancel_preview)
     _depart_button.pressed.connect(func(): _depart(_at))
     $Route/Freight.pressed.connect(_freight)
+    route_mounted.emit()
 
 
 func open(is_map: bool, story: Node, record: Node, goal: String) -> void:
@@ -89,19 +124,26 @@ func open(is_map: bool, story: Node, record: Node, goal: String) -> void:
     _story = story
     _record = record
     _state = record.growth
+    _last = mini(record.level, story.get_child_count() - 1)
+    _at = record.zone
+    _objective = goal
+    show()
+    _switch(is_map)
+
+
+func _prepare_notes() -> void:
+    if not _notes:
+        _bind_notes()
     _reader.visible = _state.motion_stage() == 4 and _state.owl_moving()
     _art.self_modulate.a = 0.0 if _reader.visible else 1.0
     _reading_time = 0.0
     _reader.frame = 0
-    _last = mini(record.level, _pins.size() - 1)
-    _at = record.zone
     var grade: int = _state.count_branch("GFX")
     $Notes/Album.material.set_shader_parameter("pigment", clampf(grade / 7.0, 0.0, 1.0))
     $Notes/Case/Snapshot/Tape.visible = _state.has("UI_GUIDE")
     $Notes/Case/Washi.visible = _state.has("UI_BOARD")
-    _goal(goal)
-    show()
-    _switch(is_map)
+    _goal(_objective)
+    _ledger_page(false)
 
 
 func _goal(goal: String) -> void:
@@ -123,7 +165,9 @@ func suspend() -> void:
 func resume(goal: String) -> void:
     # Refresh progress while preserving the open spread, chosen clue,
     # unfinished comparison, open insert, and selected tram stop.
-    _goal(goal)
+    _objective = goal
+    if not _map:
+        _goal(goal)
     show()
     if _map:
         _route()
@@ -219,7 +263,7 @@ func _command(key: int) -> void:
     if key == KEY_F1 and not _map:
         _toggle_details()
         return
-    if $Notes/Insert.visible:
+    if not _map and $Notes/Insert.visible:
         if key in [KEY_TAB, KEY_ESCAPE]:
             _toggle_details()
         return
@@ -285,6 +329,8 @@ func _toggle_details() -> void:
 
 
 func _set_details(active: bool) -> void:
+    if not _notes:
+        return
     if active:
         if not _details:
             _details = details_scene.instantiate()
@@ -299,12 +345,21 @@ func _set_details(active: bool) -> void:
 func _switch(to_map: bool) -> void:
     _set_details(false)
     _map = to_map
-    $Route.visible = _map
-    $Notes.visible = not _map
-    _ledger_page(false)
+    if _map:
+        if not _route_sheet:
+            _bind_route()
+        if _accounts_open():
+            _ledger_page(false)
+    else:
+        _prepare_notes()
+    if _route_sheet:
+        _route_sheet.visible = _map
+    if _notes:
+        _notes.visible = not _map
     _turn(0)
     set_process(_wait_seconds > 0 if _map else _reader.visible)
-    $PageMotion.open_page(_map, _state.has("UI_GUIDE"), _pins[_record.zone].get_node("Point"))
+    var pin: Control = _pins[_record.zone].get_node("Point") if _map else null
+    $PageMotion.open_page(_map, _state.has("UI_GUIDE"), pin)
 
 
 func _turn(step: int) -> void:
@@ -320,7 +375,8 @@ func _turn(step: int) -> void:
 
 func _cancel_preview() -> void:
     _hovered_stop = -1
-    _select_delay.stop()
+    if _select_delay:
+        _select_delay.stop()
 
 
 func _aim_stop(event: InputEvent, index: int) -> void:

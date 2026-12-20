@@ -144,9 +144,10 @@ func run() -> void:
             path = arg.trim_prefix("--capture-dir=")
     root.add_child(book)
     var leaf := book.get_node("Turn")
+    check(not book.has_node("Route") and not book.has_node("Notes"),"No unused sheets before opening")
+    book.open(false,story,record,"")
     var page: Control = book.get_node("Notes/Case")
     var origin := page.position
-    book.open(false,story,record,"")
     var first: int = book._at
     press(KEY_D)
     check(first != book._at,"Navigation available before restoration")

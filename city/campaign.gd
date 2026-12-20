@@ -24,7 +24,7 @@ var notebook: CanvasLayer:
             notebook = book_scene.instantiate()
             notebook.hide()
             add_child(notebook)
-            $PixelLayer.refresh_backdrops()
+            notebook.route_mounted.connect($PixelLayer.refresh_backdrops)
             notebook.closed.connect(_leave_book)
             notebook.freight_requested.connect(_take_cart)
             notebook.badges_requested.connect(_open_badges)

@@ -204,6 +204,13 @@ func lead_checks() -> void:
     check(reg.tracking == "time" and reg.tracked_district() == 1, "reload an incomplete tracked lead")
     await tap(KEY_M)
     check(city.get_node("Book").tracked == 1, "tracked stop on map after reload")
+    var volume: Node = city.get_node("Book")
+    check(not volume.has_node("Notes"), "opening the map first skips the case notes")
+    await tap(KEY_TAB)
+    check(volume.get_node("Notes").visible and not volume.get_node("Route").visible,
+            "first case notes from an open map")
+    await tap(KEY_M)
+    check(volume.get_node("Route").visible and volume.tracked == 1, "return to the tracked station")
     await tap(KEY_ESCAPE)
     await tap(KEY_ESCAPE)
     check(not paused and reg.tracking.is_empty(), "first field Escape cancels the lead")

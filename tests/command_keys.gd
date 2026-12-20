@@ -186,8 +186,8 @@ func book_keys(prefs: Node) -> void:
     await station()
     city._field()
     journal = city.notebook
-    help = journal.get_node("Notes/Help")
     await tap(KEY_TAB)
+    help = journal.get_node("Notes/Help")
     await frames(22)
     check(not journal.has_node("Notes/Insert/Details") and not journal.has_node("Notes/Ledger"),
             "the first page skips both unopened inserts")

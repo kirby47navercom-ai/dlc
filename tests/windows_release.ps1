@@ -118,18 +118,7 @@ try {
 
 $files = @($pack,"$stage/Font-LICENSES.txt","$stage/Godot-LICENSE.txt")
 $archive = Join-Path $stage 'dlc-windows-x64.zip'
-Compress-Archive -LiteralPath $files -DestinationPath $archive -CompressionLevel Fastest
-$zip = [IO.Compression.ZipFile]::OpenRead($archive)
-try {
-    if ($zip.Entries.Count -ne $files.Count) { throw 'ZIP 항목 수 불일치' }
-    foreach ($source in $files) {
-        $entry = $zip.GetEntry([IO.Path]::GetFileName($source))
-        if (!$entry -or !$entry.Length) { throw "누락 $source" }
-        $stream = $entry.Open()
-        try { $actual = (Get-FileHash -InputStream $stream).Hash } finally { $stream.Dispose() }
-        if ($actual -ne (Get-FileHash -LiteralPath $source).Hash) { throw "ZIP 검증 실패 $source" }
-    }
-} finally { $zip.Dispose() }
+& (Join-Path $PSScriptRoot 'windows_archive.ps1') -Files $files -Archive $archive
 foreach ($file in $files + $archive) { Copy-Item -LiteralPath $file -Destination $out -Force }
 $zipPath = Join-Path $out 'dlc-windows-x64.zip'
 if ((Get-FileHash $zipPath).Hash -ne (Get-FileHash $archive).Hash) { throw '최종 ZIP 복사본 불일치' }

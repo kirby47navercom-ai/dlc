@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://8sk77dwnk1yf"
-path="res://.godot/imported/doorstep1.webp-4377787dc5b972e6dee1c57819bc1cb1.ctex"
+path.bptc="res://.godot/imported/doorstep1.webp-4377787dc5b972e6dee1c57819bc1cb1.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/story/doorstep1.webp"
-dest_files=["res://.godot/imported/doorstep1.webp-4377787dc5b972e6dee1c57819bc1cb1.ctex"]
+dest_files=["res://.godot/imported/doorstep1.webp-4377787dc5b972e6dee1c57819bc1cb1.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

@@ -34,7 +34,7 @@ func press(key: Key) -> void:
     shop.handle_key(event)
 
 
-func capture(note: String, compare: bool) -> void:
+func capture(note: String, compare: bool, keep := true) -> void:
     if DisplayServer.get_name() == "headless":
         return
     await RenderingServer.frame_post_draw
@@ -44,17 +44,23 @@ func capture(note: String, compare: bool) -> void:
     var a := image.get_region(Rect2i(rect.position + Vector2i(56,20),Vector2i(135,116)))
     var b := image.get_region(Rect2i(rect.position + Vector2i(298,20),Vector2i(135,116)))
     var variation := 0.0
+    var current := 0.0
     var delta := 0.0
     var base := b.get_pixel(0,0).get_luminance()
+    var paper := a.get_pixel(0,0).get_luminance()
     for y in range(0,116,3):
         for x in range(0,135,3):
             var l := a.get_pixel(x,y).get_luminance()
             var r := b.get_pixel(x,y).get_luminance()
             variation = maxf(variation,absf(r-base))
+            current = maxf(current,absf(l-paper))
             delta = maxf(delta,absf(l-r))
     check(variation > 0.1,note+" printed instead of blank")
     if compare:
+        check(current > 0.1,note+" current side is not blank")
         check(delta > 0.1,note+" distinct exposures")
+    if not keep:
+        return
     if not path.is_empty():
         check(image.save_png(path.path_join(note+".png")) == OK,note+" PNG")
         check(image.get_region(rect).save_png(path.path_join(note+"_study.png")) == OK,note+" preview")
@@ -99,6 +105,15 @@ func run() -> void:
     var faces = desk.get_node("Faces")
     check(not preview.visible and last.render_target_update_mode == SubViewport.UPDATE_DISABLED,"Gated before desk lens")
     press(KEY_ESCAPE)
+    var unpainted = Model.new()
+    unpainted.earn(100,850)
+    for id in ["GFX_03","GFX_04","GFX_06"]:
+        shop.open(unpainted,id)
+        await frames(37)
+        check(first.get_node("Study/Detective").visible and not faces.get_node("Current").visible,
+            id+" uses a field reference without leaking dialogue art")
+        await capture(id,true,false)
+        press(KEY_ESCAPE)
     var required := [80,130,220,330,570,700,840]
     for i in 7:
         state.earn(0,required[i]-state.xp)
@@ -111,6 +126,8 @@ func run() -> void:
         var a = first.get_node("Study")
         var b = last.get_node("Study")
         check(preview.visible and preview.is_processing(),key+" active")
+        check(first.render_target_update_mode != SubViewport.UPDATE_ALWAYS,key+" static print")
+        check(last.render_target_update_mode == SubViewport.UPDATE_ALWAYS,key+" animated proof")
         check(a.grade == i and b.grade == i+1,key+" different grades")
         check(a.get_node("Street").texture == b.get_node("Street").texture,key+" same district")
         if i >= 2:

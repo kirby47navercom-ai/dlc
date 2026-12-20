@@ -51,6 +51,9 @@ func compose(shot: int, level: int, block: int, street: Texture2D, shade: Color,
     lens.set_shader_parameter("daylight",grade >= 3)
     lens.set_shader_parameter("sky_tint",sun)
     lens.set_shader_parameter("shade_tint",shade)
+    if not _cloth:
+        coat.set_shader_parameter("swing",0.0)
+        coat.set_shader_parameter("lift",0.0)
     pose(0.0)
 
 
@@ -65,6 +68,7 @@ func pose(elapsed: float) -> void:
     if $Towpath.visible:
         var t := fposmod(.30 + elapsed / crossing,1.0)
         $Towpath/Train.position = $Towpath/Arrive.position.lerp($Towpath/Leave.position,t)
-    var phase := TAU * elapsed / breeze
-    coat.set_shader_parameter("swing",2.9 * sin(phase) if _cloth else 0.0)
-    coat.set_shader_parameter("lift",1.7 * cos(phase-.3) if _cloth else 0.0)
+    if _cloth:
+        var phase := TAU * elapsed / breeze
+        coat.set_shader_parameter("swing",2.9 * sin(phase))
+        coat.set_shader_parameter("lift",1.7 * cos(phase-.3))

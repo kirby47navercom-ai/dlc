@@ -21,10 +21,11 @@ func _ready() -> void:
     set_process(false)
 
 
-func compare(enabled: bool, state, completed := false) -> void:
+## 첫 복원 전에는 현재 쪽에 대화 초상화가 없을 수도 있다.
+func compare(enabled: bool, state, completed := false) -> bool:
     visible = enabled
     set_process(enabled)
-    if not enabled: return
+    if not enabled: return false
     _turn = 0
     _single = completed
     _early = state.rank() < 6
@@ -38,6 +39,7 @@ func compare(enabled: bool, state, completed := false) -> void:
     $Next.visible = not completed
     $Single.visible = completed
     _next()
+    return $Current.visible
 
 
 func _print(slot: TextureRect, pose: Texture2D, paint: bool) -> void:

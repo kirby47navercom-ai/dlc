@@ -633,11 +633,11 @@ func _preview(enabled: bool) -> void:
     var visual := _branch == 3
     var split := enabled and visual
     var paper: bool = visual and _state.rank() >= 3
+    var portrait: bool = _faces.compare(paper and _row == 2, _state, not split)
     if paper:
-        _graphics.show_change(_row+1, _state, split, not _pending.is_empty() and not split)
+        _graphics.show_change(_row+1, _state, split, not _pending.is_empty() and not split, portrait)
     else:
         _graphics.stop()
-    _faces.compare(paper and _row == 2, _state, not split)
     _choice.get_node("Scene").texture = route_map if _branch == 2 else _graphics.backdrop
     var part: TextureRect = _rows[_row].get_node("Part")
     _choice.get_node("Portrait").texture = part.texture

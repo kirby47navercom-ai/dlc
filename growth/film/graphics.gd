@@ -32,7 +32,7 @@ func stop() -> void:
     hide()
 
 
-func show_change(shot: int, state, pair: bool, just_bought: bool) -> void:
+func show_change(shot: int, state, pair: bool, just_bought: bool, portrait: bool) -> void:
     var current: int = state.count_branch("GFX")
     var next := shot if pair else current
     var metal: bool = state.rank() >= 11
@@ -42,11 +42,15 @@ func show_change(shot: int, state, pair: bool, just_bought: bool) -> void:
     _settle = just_bought
     _color = pair and shot == 1
     if pair:
-        $Before/Study.compose(shot,current,block,backdrop,shade,sun,metal,petals)
+        # Without the street or a dialogue portrait the left print would be bare paper.
+        var reference := 1 if current < 3 and not portrait and shot in [3,4,6] else shot
+        $Before/Study.compose(reference,current,block,backdrop,shade,sun,metal,petals)
+        # Before the corresponding upgrade, only the overlaid portraits can move.
+        $Before.render_target_update_mode = SubViewport.UPDATE_ONCE if current < shot else SubViewport.UPDATE_ALWAYS
     else:
         $Before/Study.stop()
+        $Before.render_target_update_mode = SubViewport.UPDATE_DISABLED
     $After/Study.compose(shot,next,target,backdrop,shade,sun,metal,petals)
-    $Before.render_target_update_mode = SubViewport.UPDATE_ALWAYS if pair else SubViewport.UPDATE_DISABLED
     $After.render_target_update_mode = SubViewport.UPDATE_ALWAYS
     sheet.set_shader_parameter("paired",pair)
     sheet.set_shader_parameter("spread",0.0 if just_bought else 1.0)

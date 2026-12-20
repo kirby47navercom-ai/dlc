@@ -4,6 +4,7 @@ const Bindings := preload("res://interface/keys/bindings.gd")
 ## 한 키와 대응 방향을 따로 그린다. 가리거나 장면을 넘기면 눌림이 남지 않는다.
 const DIRECTIONS := { "A": KEY_LEFT, "D": KEY_RIGHT, "W": KEY_UP, "S": KEY_DOWN }
 const ANGLES := { "A": PI, "D": 0.0, "W": -PI/2, "S": PI/2 }
+@export var face_scene: PackedScene
 @export var legend := "E":
     set(value):
         if legend == value: return
@@ -65,12 +66,14 @@ func keycode() -> int:
     return KEY_ESCAPE if legend == "Esc" else OS.find_keycode_from_string(legend)
 
 
-## A hidden help page needs no font measurement until it opens. Inline hints
-## may still ask for a cap's width before making their parent visible.
+## Keep the slot, material and hit area even on a hidden page. The editor
+## previews the face immediately. In play, draw and measure it on demand.
 func ensure_label() -> void:
     if not _pending:
         return
     _pending = false
+    if not has_node("Top"):
+        add_child(face_scene.instantiate())
     _key = keycode()
     _alias = DIRECTIONS.get(legend,0) if arrows and not gamepad_legend else 0
     var code := legend
@@ -107,6 +110,7 @@ func _input(event: InputEvent) -> void:
 
 
 func press() -> void:
+    ensure_label()
     if _bounce:
         _bounce.kill()
     $Top.position.y = 3.3

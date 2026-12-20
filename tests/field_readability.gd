@@ -154,7 +154,11 @@ func play() -> void:
     game.music.stop_all()
     game.queue_free()
     await frames(6)
-    await create_timer(.4).timeout
+    # A fixed-step run can simulate the entire delay in less than one mix.
+    var until := Time.get_ticks_msec() + 250
+    while Time.get_ticks_msec() < until:
+        OS.delay_msec(2)
+        await process_frame
     preload("res://case/save_slot.gd").clear(file)
     print("Field visibility · %d captures, 0 failures"%drawn)
     quit()

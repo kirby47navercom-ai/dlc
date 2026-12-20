@@ -93,9 +93,10 @@ func run() -> void:
     check(book.get_node("Notes").scale == Vector2.ONE, "Paper motion locked")
     await capture("start")
     var summary := book.get_node("Notes/Dispatch")
-    var ledger := book.get_node("Notes/Ledger")
+    check(not book.has_node("Notes/Ledger"), "initial summary does not open the ledger")
     check("중앙역" in summary.get_node("Next").text and "심문" in summary.get_node("Jobs").text, "Requirements before buying")
     click(summary.get_node("Open"))
+    var ledger := book.get_node("Notes/Ledger")
     check(ledger.visible and not book.get_node("Notes/Case").visible, "Open evidence index by mouse")
     press(KEY_D)
     press(KEY_M)
@@ -162,12 +163,13 @@ func run() -> void:
         press(KEY_TAB)
     press(KEY_F1)
     check(insert.scale.x < 1.0 and not book.get_node("Route/Signal").visible, "Insert and pin reset")
-    check(insert.visible and insert.get_node("Tools/Heat").visible and insert.get_node("Tools/Heat").keys == "Q", "Restored commands")
+    var details := insert.get_node("Details")
+    check(insert.visible and details.get_node("Tools/Heat").visible and details.get_node("Tools/Heat").keys == "Q", "Restored commands")
     check(book.get_node("Notes/Case/Washi").visible, "Restored binding")
     for field in ["Move", "Action", "Tools"]:
-        check(insert.get_node(field).size.x <= 842, "Long command list " + field)
+        check(details.get_node(field).size.x <= 842, "Long command list " + field)
     await capture("details")
-    click(insert.get_node("Back"))
+    click(details.get_node("Back"))
     check(not insert.visible, "Back to journal")
     for goal in ["단서 조합과 탐지   ·   게임 Lv. 12 필요    /    균열과 제보로 경험치 획득",
             "첫 차양 끝에서 점프 후 Shift    ·    옥상에서 R   호외 추적",

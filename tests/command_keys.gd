@@ -140,6 +140,8 @@ func book_keys(prefs: Node) -> void:
     help = journal.get_node("Notes/Help")
     await tap(KEY_TAB)
     await frames(22)
+    check(not journal.has_node("Notes/Insert/Details") and not journal.has_node("Notes/Ledger"),
+            "the first page skips both unopened inserts")
     inspect_caps(help,"A D")
     inspect_caps(journal.get_node("Notes/Record/Plan"),"E")
     await capture("locked")
@@ -191,7 +193,7 @@ func book_keys(prefs: Node) -> void:
     check(journal._at == 0,"right wraps")
     await tap(KEY_F1)
     await frames(23)
-    inspect_caps(journal.get_node("Notes/Insert/Move"),"A D E S Space")
+    inspect_caps(journal.get_node("Notes/Insert/Details/Move"),"A D E S Space")
     await capture("controls")
     await tap(KEY_ESCAPE)
     await tap(KEY_M)

@@ -13,7 +13,7 @@ func _fit(label: Label, line: String, limit: float, start_size: int) -> void:
     label.text = line
 
 
-func summary(state, slip: Node) -> void:
+static func summary(state, slip: Node) -> void:
     var i: int = state.pending_case()
     var next: Label = slip.get_node("Next")
     if i != -1:

@@ -2,6 +2,7 @@ extends CanvasLayer
 const Bindings := preload("res://interface/keys/bindings.gd")
 const Paragraph := preload("res://interface/press/paragraph.gd")
 const Typeset := preload("res://interface/language/typeset.gd")
+const Ledger := preload("res://city/book/ledger.gd")
 ## 에디터에서는 Route와 Notes의 눈 아이콘을 전환해 각 화면을 편집한다.
 ## 삽화는 우체국부터 각 사건의 단서 A와 B 순으로 넣는다.
 
@@ -15,6 +16,10 @@ signal sound(id: StringName)
 @export var cutout: Material
 @export var ink: Material
 @export var terms: PackedStringArray
+@export var ledger_scene: PackedScene
+@export var details_scene: PackedScene
+var _accounts: Control
+var _details: Control
 
 @onready var _thread := $Notes/Case/Thread as Line2D
 @onready var _path := _thread.points
@@ -66,9 +71,7 @@ func _ready() -> void:
     $Notes/Case/Next.pressed.connect(_turn.bind(1))
     $Notes/Record/ToBadges.pressed.connect(badges_requested.emit)
     $Notes/Dispatch/Open.pressed.connect(_toggle_ledger)
-    $Notes/Ledger/Back.pressed.connect(_toggle_ledger)
     $Notes/Details.pressed.connect(_toggle_details)
-    $Notes/Insert/Back.pressed.connect(_toggle_details)
     $Notes/Fold.pressed.connect(_close)
     $Route/Fold.pressed.connect(_close)
     $Notes/ToRoute.pressed.connect(_switch.bind(true))
@@ -127,8 +130,8 @@ func resume(goal: String) -> void:
     else:
         _record_page()
         _focus_slots()
-        if $Notes/Ledger.visible:
-            $Notes/Ledger.display(_state)
+        if _accounts_open():
+            _accounts.display(_state)
     set_process(_wait_seconds > 0 if _map else _reader.visible)
 
 
@@ -169,7 +172,7 @@ func _process(delta: float) -> void:
         if not left:
             set_process(false)
         return
-    if $Turn.visible or $Notes/Ledger.visible or $Notes/Insert.visible or $Exhibit.visible:
+    if $Turn.visible or _accounts_open() or $Notes/Insert.visible or $Exhibit.visible:
         return
     var count := _reader.hframes * _reader.vframes
     _reading_time = fmod(_reading_time + delta*reading_fps,count)
@@ -177,7 +180,7 @@ func _process(delta: float) -> void:
 
 
 func _read_letter() -> void:
-    if _at != 0 or _map or $Notes/Insert.visible or $Notes/Ledger.visible:
+    if _at != 0 or _map or $Notes/Insert.visible or _accounts_open():
         return
     $Turn.cancel()
     $Exhibit.archive(_record.level == 7,_state)
@@ -206,7 +209,7 @@ func _command(key: int) -> void:
     if key == KEY_F and _at == 0 and not _map:
         _read_letter()
         return
-    if $Notes/Ledger.visible:
+    if _accounts_open():
         if key in [KEY_F2, KEY_ESCAPE, KEY_TAB]:
             _toggle_ledger()
         return
@@ -250,8 +253,12 @@ func _command(key: int) -> void:
                 _choose(_cursor)
 
 
+func _accounts_open() -> bool:
+    return _accounts != null and _accounts.visible
+
+
 func _toggle_ledger() -> void:
-    var opening: bool = not $Notes/Ledger.visible
+    var opening := not _accounts_open()
     if not $PageMotion.turn(1 if opening else -1, true):
         sound.emit(&"select")
     _ledger_page(opening)
@@ -262,9 +269,14 @@ func _ledger_page(active: bool) -> void:
         item.visible = not active
     $Notes/ToRoute.visible = not active and _state.has("UI_MAP")
     if active:
-        $Notes/Ledger.display(_state)
-    else:
-        $Notes/Ledger.hide()
+        if not _accounts:
+            _accounts = ledger_scene.instantiate()
+            $Notes.add_child(_accounts)
+            $Notes.move_child(_accounts, $Notes/Help.get_index())
+            _accounts.get_node("Back").pressed.connect(_toggle_ledger)
+        _accounts.display(_state)
+    elif _accounts:
+        _accounts.hide()
 
 
 func _toggle_details() -> void:
@@ -273,6 +285,12 @@ func _toggle_details() -> void:
 
 
 func _set_details(active: bool) -> void:
+    if active:
+        if not _details:
+            _details = details_scene.instantiate()
+            $Notes/Insert.add_child(_details)
+            _details.get_node("Back").pressed.connect(_toggle_details)
+        _fill_details()
     $Notes/Curtain.visible = active
     $Notes/Insert.visible = active
     $PageMotion.details(active)
@@ -561,16 +579,12 @@ func _trace(step: float) -> void:
 
 
 func _record_page() -> void:
-    $Notes/Ledger.summary(_state, $Notes/Dispatch)
+    Ledger.summary(_state, $Notes/Dispatch)
     var can_open_badges := not badges_requested.get_connections().is_empty()
     $Notes/Record/ToBadges.visible = can_open_badges
     $Notes/Record/Achievements.visible = not can_open_badges
-    $Notes/Insert/Stamps.text = "우표  %d" % _record.stamps()
-    $Notes/Insert/Xp.text = "XP  %d" % _record.xp()
-    var solved := 1
-    for i in range(1, 7):
-        solved += int(_record.has("%d:won" % i))
-    $Notes/Insert/Total.text = "수집  %d / 15    ·    해결  %d / 7" % [_record.count_rare(), solved]
+    if $Notes/Insert.visible:
+        _fill_details()
     var local := {}
     if _at <= 3:
         local["diary"] = "설계자 일지"
@@ -600,10 +614,19 @@ func _record_page() -> void:
     var latest := "미달성" if earned.is_empty() else earned[-1]
     $Notes/Record/Medals.text = "%d / %d    ·    %s" % [earned.size(), _state.badges.size(), latest]
     Typeset.line($Notes/Record/Medals)
-    $Notes/Insert/Controls.text = "%s   ·   Lv. %d" % [_state.version(), _state.rank()]
-    var move := $Notes/Insert/Move
-    var action := $Notes/Insert/Action
-    var tools := $Notes/Insert/Tools
+
+
+func _fill_details() -> void:
+    _details.get_node("Stamps").text = "우표  %d" % _record.stamps()
+    _details.get_node("Xp").text = "XP  %d" % _record.xp()
+    var solved := 1
+    for i in range(1, 7):
+        solved += int(_record.has("%d:won" % i))
+    _details.get_node("Total").text = "수집  %d / 15    ·    해결  %d / 7" % [_record.count_rare(), solved]
+    _details.get_node("Controls").text = "%s   ·   Lv. %d" % [_state.version(), _state.rank()]
+    var move := _details.get_node("Move")
+    var action := _details.get_node("Action")
+    var tools := _details.get_node("Tools")
     move.get_node("Goal").visible = _state.has("ACH_TRAIN")
     for key in [move.get_node("Crouch"), move.get_node("Jump"), action.get_node("Sprint")]:
         key.visible = _state.has("MOV_BASE")

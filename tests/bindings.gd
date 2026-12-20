@@ -25,7 +25,7 @@ func live_legends() -> void:
     sheet.add_child(command)
     root.add_child(sheet)
     var cap = command.get_node("Caps/First")
-    var glyph: Label = cap.get_node("Top/Glyph")
+    check(not cap.has_node("Top"), "closed page retains the binding without mounting the key face")
     var prior := story.translations
     var hints := cue.translations
     var pad = app.get_node("Gamepad")
@@ -33,11 +33,13 @@ func live_legends() -> void:
     check(cue.translations > hints and story.translations == prior,
             "device refresh reaches hidden command text and leaves the story alone")
     sheet.show()
+    var glyph: Label = cap.get_node("Top/Glyph")
     check(glyph.text == "LB+X" and cap.is_processing_input(), "first shown frame uses the current device")
     sheet.hide()
     pad._select_pad(false)
     prefs.rebind(KEY_Q, KEY_SHIFT)
     sheet.show()
+    check(glyph == cap.get_node("Top/Glyph"), "reuse the face after hiding and remapping")
     check(glyph.text == "Shift" and cap.custom_minimum_size.x > 43.0, "hidden remap refits a wide key")
     command.keys = "A"
     check(cap.get_node("Top/Arrow").visible, "switching to a direction restores its arrow")

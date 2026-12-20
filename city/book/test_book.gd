@@ -166,7 +166,7 @@ func run() -> void:
     var details := insert.get_node("Details")
     check(insert.visible and details.get_node("Tools/Heat").visible and details.get_node("Tools/Heat").keys == "Q", "Restored commands")
     check(book.get_node("Notes/Case/Washi").visible, "Restored binding")
-    for field in ["Move", "Action", "Tools"]:
+    for field in ["Move", "Action", "Tools", "Other"]:
         check(details.get_node(field).size.x <= 842, "Long command list " + field)
     await capture("details")
     click(details.get_node("Back"))

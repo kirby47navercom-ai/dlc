@@ -133,6 +133,55 @@ func check_english_keys(prefs: Node, buttons: Dictionary) -> void:
     await frames(6)
 
 
+func check_field_controls(prefs: Node) -> void:
+    var details := journal.get_node("Notes/Insert/Details") as Control
+    var record := preload("res://city/record.gd").new()
+    journal._record = record
+    journal._state = record.growth
+    journal._fill_details()
+    check(not details.get_node("Tools/Gate").visible and not details.get_node("Compare").visible,
+            "starter controls do not promise layer switching or comparison")
+    for catalog in [record.growth.upgrades,record.growth.badges]:
+        for item in catalog:
+            record.growth.unlock_old([item.id])
+    record.zone = 5
+    journal._fill_details()
+    check(details.get_node("Tools/Gate").visible, "local switch in the deep district")
+    record.zone = 1
+    journal._fill_details()
+    check(not details.get_node("Tools/Gate").visible, "local switch expires outside its district")
+    record.growth.research.inherit_until(7)
+    record.level = 7
+    for district in [1,6]:
+        record.zone = district
+        journal._fill_details()
+        for option in ["Tools/Gate","Action/CaseLog","Compare","Other/Observe","Other/Rematch"]:
+            check(details.get_node(option).visible, "restored field action " + option)
+        check(details.get_node("Other/Reports").visible == (district == 1) and
+                details.get_node("Other/Relay").visible == (district == 6), "district actions")
+        for locale in [0,1]:
+            prefs.change("locale",locale)
+            for wide in [[],[KEY_A,KEY_D,KEY_E,KEY_S,KEY_H],[KEY_M,KEY_N,KEY_C],
+                    [KEY_Q,KEY_R,KEY_X,KEY_T,KEY_F],[KEY_V,KEY_B,KEY_L,KEY_G]]:
+                for i in wide.size():
+                    check(prefs.rebind(wide[i],[KEY_SPACE,KEY_SHIFT,KEY_TAB,KEY_F2,KEY_F9][i]),"wide field key")
+                Bindings.using_pad = wide.is_empty()
+                prefs.keycaps_changed.emit()
+                await frames(4)
+                for row in ["Move","Action","Tools","Other"]:
+                    var line := details.get_node(row) as Control
+                    check(line.size.x <= 840 and line.get_combined_minimum_size().x <= 840,
+                            "%s fits the insert, locale=%d, bindings=%s" % [row,locale,wide])
+                Bindings.using_pad = false
+                prefs.reset_keys()
+    prefs.change("locale",0)
+    journal._record = city.record
+    journal._state = city.state
+    journal._fill_details()
+    record.free()
+    await frames(4)
+
+
 func book_keys(prefs: Node) -> void:
     await station()
     city._field()
@@ -195,6 +244,7 @@ func book_keys(prefs: Node) -> void:
     await frames(23)
     inspect_caps(journal.get_node("Notes/Insert/Details/Move"),"A D E S Space")
     await capture("controls")
+    await check_field_controls(prefs)
     await tap(KEY_ESCAPE)
     await tap(KEY_M)
     await frames(25)

@@ -242,6 +242,10 @@ func _stamp_job(kind: String) -> String:
     return "의뢰 완료"
 
 
+func can_switch_layers(district: int) -> bool:
+    return research.proved("bridge") or (district == 5 and has("ACH_DEEP"))
+
+
 func pixels() -> int:
     if has("ACH_100") and settings.pixel > 0:
         return settings.pixel

@@ -133,9 +133,9 @@ vertical_alignment = 1
 
 [node name="Wash" type="TextureRect" parent="."]
 offset_left = 66.0
-offset_top = 245.0
-offset_right = 250.0
-offset_bottom = 295.0
+offset_top = 224.0
+offset_right = 276.0
+offset_bottom = 274.0
 mouse_filter = 2
 texture = ExtResource("stroke")
 expand_mode = 1
@@ -143,9 +143,9 @@ modulate = Color(0.638,0.851,0.8,0.7)
 
 [node name="Caption" type="Label" parent="."]
 offset_left = 73.0
-offset_top = 232.0
+offset_top = 211.0
 offset_right = 484.0
-offset_bottom = 301.0
+offset_bottom = 280.0
 mouse_filter = 2
 text = "현장 조작"
 theme_override_fonts/font = ExtResource("tag")
@@ -155,14 +155,24 @@ horizontal_alignment = 0
 vertical_alignment = 1
 
 
+[node name="Compare" parent="." instance=ExtResource("command")]
+offset_left = 475
+offset_top = 222
+offset_right = 884
+offset_bottom = 272
+alignment = 2
+keys = "P"
+caption = "길게 눌러 복원 전 보기"
+point_size = 20
+
 [node name="Move" type="HBoxContainer" parent="."]
 offset_left = 75
-offset_top = 305
+offset_top = 282
 offset_right = 915
-offset_bottom = 362
+offset_bottom = 333
 mouse_filter = 2
 alignment = 0
-theme_override_constants/separation = 22
+theme_override_constants/separation = 16
 
 [node name="Walk" parent="Move" instance=ExtResource("command")]
 layout_mode = 2
@@ -201,12 +211,12 @@ point_size = 20
 
 [node name="Action" type="HBoxContainer" parent="."]
 offset_left = 75
-offset_top = 366
+offset_top = 335
 offset_right = 915
-offset_bottom = 423
+offset_bottom = 386
 mouse_filter = 2
 alignment = 0
-theme_override_constants/separation = 22
+theme_override_constants/separation = 16
 
 [node name="Sprint" parent="Action" instance=ExtResource("command")]
 layout_mode = 2
@@ -236,21 +246,21 @@ keys = "C"
 caption = "작업대"
 point_size = 20
 
-[node name="Reports" parent="Action" instance=ExtResource("command")]
+[node name="CaseLog" parent="Action" instance=ExtResource("command")]
 layout_mode = 2
 alignment = 1
-keys = "V"
-caption = "주민 앞에서 제보"
+keys = "N"
+caption = "수사 수첩"
 point_size = 20
 
 [node name="Tools" type="HBoxContainer" parent="."]
 offset_left = 75
-offset_top = 427
+offset_top = 388
 offset_right = 915
-offset_bottom = 484
+offset_bottom = 439
 mouse_filter = 2
 alignment = 0
-theme_override_constants/separation = 10
+theme_override_constants/separation = 16
 
 [node name="Heat" parent="Tools" instance=ExtResource("command")]
 layout_mode = 2
@@ -284,10 +294,47 @@ point_size = 20
 layout_mode = 2
 alignment = 1
 keys = "T"
-caption = "원격 전환"
+caption = "도트 · 선화"
 point_size = 20
 
-[node name="Rematch" parent="Tools" instance=ExtResource("command")]
+[node name="Other" type="HBoxContainer" parent="."]
+offset_left = 75
+offset_top = 441
+offset_right = 915
+offset_bottom = 492
+mouse_filter = 2
+alignment = 0
+theme_override_constants/separation = 16
+
+[node name="Badges" parent="Other" instance=ExtResource("command")]
+layout_mode = 2
+alignment = 1
+keys = "B"
+caption = "업적"
+point_size = 20
+
+[node name="Observe" parent="Other" instance=ExtResource("command")]
+layout_mode = 2
+alignment = 1
+keys = "L"
+caption = "관측"
+point_size = 20
+
+[node name="Reports" parent="Other" instance=ExtResource("command")]
+layout_mode = 2
+alignment = 1
+keys = "V"
+caption = "주민 앞에서 제보"
+point_size = 20
+
+[node name="Relay" parent="Other" instance=ExtResource("command")]
+layout_mode = 2
+alignment = 1
+keys = "G"
+caption = "연쇄 역전"
+point_size = 20
+
+[node name="Rematch" parent="Other" instance=ExtResource("command")]
 layout_mode = 2
 alignment = 1
 keys = "V"

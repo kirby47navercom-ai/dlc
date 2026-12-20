@@ -627,6 +627,8 @@ func _fill_details() -> void:
     var move := _details.get_node("Move")
     var action := _details.get_node("Action")
     var tools := _details.get_node("Tools")
+    var other := _details.get_node("Other")
+    _details.get_node("Compare").visible = _state.resonance() == 3
     move.get_node("Goal").visible = _state.has("ACH_TRAIN")
     for key in [move.get_node("Crouch"), move.get_node("Jump"), action.get_node("Sprint")]:
         key.visible = _state.has("MOV_BASE")
@@ -634,10 +636,12 @@ func _fill_details() -> void:
     action.get_node("Wall").visible = _state.has("MOV_DASH")
     action.get_node("Map").visible = _state.has("UI_MAP")
     action.get_node("Desk").visible = _state.has("ECO_CALL")
-    action.get_node("Reports").visible = _state.has("SYS_INTER") and _record.zone in range(1,6)
     tools.get_node("Heat").visible = _state.has("SYS_THERM")
     tools.get_node("Echo").visible = _state.has("SYS_ECHO")
     tools.get_node("Wire").visible = _state.has("MOV_WIRE")
     tools.get_node("Reverse").visible = _state.has("SYS_REVERT")
-    tools.get_node("Gate").visible = _state.has("ACH_DEEP") and _record.zone == 5
-    tools.get_node("Rematch").visible = _state.has("ACH_FINAL")
+    tools.get_node("Gate").visible = _state.can_switch_layers(_record.zone)
+    other.get_node("Observe").visible = not _state.research.negatives.entries.is_empty()
+    other.get_node("Reports").visible = _state.has("SYS_INTER") and _record.zone in range(1,6)
+    other.get_node("Relay").visible = _record.zone == 6 and _record.level == 7 and _state.relay_open()
+    other.get_node("Rematch").visible = _state.has("ACH_FINAL")

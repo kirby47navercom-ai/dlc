@@ -23,7 +23,7 @@ func spawn() -> void:
 
 func reload_city() -> void:
     var target := 1 - int(menu.prefs.values.locale)
-    # Keep the two finale replays on their original autosaves. For the ten
+    # Keep the two finale replays on their original autosaves. For the eleven
     # mid-case checks, load the same progress in the opposite language first.
     var quick: bool = city.record.level < 7
     var session: int = game.get_instance_id()
@@ -57,7 +57,7 @@ func reload_city() -> void:
 
 func districts() -> void:
     await super.districts()
-    check(quick_restores == 10, "Ten quickloads between languages")
+    check(quick_restores == resumes, "One bilingual quickload at each story resume")
     print("PASS ",quick_restores," controller quickloads across languages")
     for source in menu.prefs.language.missing:
         printerr("FAIL missing controller text ",source)

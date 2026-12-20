@@ -3,6 +3,7 @@ extends CanvasLayer
 signal command(code: int)
 signal evidence_picked(index: int)
 signal question_picked(index: int)
+signal line_started(scene: StringName, number: int)
 const Pointer := preload("res://interface/keys/pointer.gd")
 
 @export var draft: StyleBoxFlat
@@ -55,6 +56,7 @@ var _lie := false
 var _spoken := ""
 var _bag := false
 var _body := ""
+var _question_count := 0
 
 @onready var cinema := $Screen/Cinema
 @onready var exhibit := $Screen/Exhibit
@@ -138,14 +140,20 @@ func _question_input(event: InputEvent) -> void:
     if not event is InputEventMouseButton or not event.pressed or event.button_index != MOUSE_BUTTON_LEFT:
         return
     var body: RichTextLabel = $Screen/Card/Body
-    if body.get_paragraph_count() < 3:
+    if _question_count < 2 or body.get_paragraph_count() < 3:
         return
-    # RichTextLabel wraps translated questions. The empty paragraph between
-    # them stays the divider even when the first question takes two lines.
-    var top := maxf(0.0, (body.size.y - body.get_content_height()) * 0.5)
-    var split := top + (body.get_paragraph_offset(1) + body.get_paragraph_offset(2)) * 0.5
+    # A wrapped line still belongs to one paragraph. The two-choice card has
+    # a blank separator, the three-choice evidence card uses every paragraph.
+    var y: float = event.position.y - maxf(0.0, (body.size.y - body.get_content_height()) * 0.5)
+    var index := 0
+    if _question_count == 2:
+        index = int(y >= (body.get_paragraph_offset(1) + body.get_paragraph_offset(2)) * 0.5)
+    else:
+        for i in range(1, _question_count):
+            if y >= body.get_paragraph_offset(i):
+                index = i
     body.accept_event()
-    question_picked.emit(int(event.position.y >= split))
+    question_picked.emit(index)
 
 
 func _cutout(pose: Texture2D) -> Material:
@@ -748,6 +756,7 @@ func advance() -> bool:
                 $ExpressionCue.start(0.001*wait)
     _spoken = line[-1]
     _line_number += 1
+    line_started.emit(_scene, _line_number)
     exhibit.line(_scene, _line_number, _growth)
     cinema.line(_scene, _line_number, _growth)
     if exhibit.visible:
@@ -768,8 +777,9 @@ func advance() -> bool:
     return true
 
 
-func panel(category: String, title: String, text: String, controls: String, icon: Texture2D) -> void:
+func panel(category: String, title: String, text: String, controls: String, icon: Texture2D, question_count := 0) -> void:
     clear()
+    _question_count = question_count
     $Screen/Shade.show()
     card.get_node("Category").text = category.replace("            ", "    ")
     card.get_node("Title").text = title

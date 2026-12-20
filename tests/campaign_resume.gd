@@ -26,6 +26,12 @@ func _continue_at(label: String) -> void:
     print("Continue ", resumes, " after ", label, " · ", city.state.research.facts.size(), " proofs")
 
 
+func resume_question(id: String) -> void:
+    await _continue_at("second question " + id)
+    check(not city.state.research.proved(id) and city.state.research.work[id].get("follow_up",false),
+        "resume before the second answer, without paying early")
+
+
 func collect_proof(id: String) -> void:
     await super.collect_proof(id)
     if id in ["pause", "cups", "punch", "boots", "consent"]:
@@ -45,5 +51,5 @@ func report(zone: int) -> void:
 
 func districts() -> void:
     await super.districts()
-    check(resumes == 10, "five investigations and five reports")
-    print("PASS ten mid-story resumes and both ending reloads")
+    check(resumes == 11, "one open question, five investigations and five reports")
+    print("PASS eleven mid-story resumes and both ending reloads")

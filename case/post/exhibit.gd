@@ -2,7 +2,7 @@ extends Control
 ## 같은 종이와 펀치를 도입, 증거 제시, 수첩, 배달 완료 장면에서 공유한다.
 ## Letter는 대화 위에 뜨는 원위치다. Compare와 Archive로 다른 장면을 맞춘다.
 
-enum Shot {NONE, OPEN, READ, CHOOSE, MATCH, DELIVER, RECEIPT}
+enum Shot {NONE, OPEN, READ, CHOOSE, MATCH, DELIVER, RECEIPT, SIGNED}
 @export_range(0.15, 1.0, 0.01) var unfold_seconds := 0.43
 @export_range(0.15, 1.0, 0.01) var align_seconds := 0.60
 @export_range(0.08, 0.4, 0.01) var ink_seconds := 0.17
@@ -67,6 +67,9 @@ func line(scene: StringName, number: int, state: RefCounted) -> void:
         &"match":
             if number in [1,2]:
                 next = Shot.MATCH
+        &"receipt":
+            if number in [1,2]:
+                next = Shot.SIGNED
         &"repair":
             if number == 9:
                 next = Shot.DELIVER
@@ -105,7 +108,7 @@ func present(next: Shot, state: RefCounted) -> void:
     $Ask/Close.visible = shot in [Shot.READ, Shot.RECEIPT]
     $Letter/Backlight.hide()
     $Letter/Pin.visible = shot == Shot.MATCH
-    $Letter/Imprint.visible = shot in [Shot.DELIVER, Shot.RECEIPT]
+    $Letter/Imprint.visible = shot in [Shot.DELIVER, Shot.RECEIPT, Shot.SIGNED]
     $Letter/Imprint.modulate.a = 1
     $Letter/Imprint.scale = Vector2.ONE
     $Letter/Pin.transform = _pin

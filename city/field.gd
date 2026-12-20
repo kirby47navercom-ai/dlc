@@ -256,6 +256,38 @@ func _resolution(source: Node2D) -> void:
     if not layered:_wave.tween_callback(backdrop.hide)
 
 
+func _has_interview() -> bool:
+    if not state.has("SYS_INTER") or not has("asked") or not chapter.interview:
+        return false
+    if not state.research.proved(chapter.interview_proof):
+        return false
+    if zone == 0:
+        return record.level == 7
+    if zone == 4 and record.has("5:npc") and not state.research.proved("boots"):
+        return false
+    return not record.has("6:won") and record.level < 7
+
+
+func _interview_tag() -> String:
+    return "interview_return" if zone == 4 and state.research.proved("boots") else "interview"
+
+
+func _new_interview() -> bool:
+    return _has_interview() and not has(_interview_tag())
+
+
+# 이미 조사한 현장을 새 증거로 다시 읽는다. 수집 개수와 보상은 그대로 둔다.
+func _revisit(id: String) -> String:
+    if not has(id):
+        return ""
+    if zone == 0 and id == "a" and record.has("5:asked") and state.has("SYS_ECHO"):
+        return "echo"
+    if id == "b" and ((zone == 4 and state.research.proved("edit"))
+            or (zone == 6 and state.research.proved("spare"))):
+        return "heat"
+    return ""
+
+
 func _visuals(switch_light: Node2D = null) -> void:
     hero.configure(state)
     roofs.refresh(state,record.level,pixel)
@@ -292,6 +324,8 @@ func _visuals(switch_light: Node2D = null) -> void:
         var marked := id in ["a", "b", "heat", "lens0", "lens1"]
         var hidden := _needs(id) != "" and not done
         glow.visible = state.has("UI_GUIDE") and not done and not hidden and (marked or id == "NPC")
+        if id == "NPC" and _new_interview():
+            glow.visible = state.has("UI_GUIDE")
         if (marked and _full) or (state.has("ACH_GLASS") and has("pin") and id == "b"):
             glow.visible = true
         if id in ["Drain","Lift"] and state.has("ACH_DEEP"):
@@ -490,11 +524,15 @@ func _prompt(spot: Node2D) -> String:
         return ""
     if not has(id) and not _needs(id).is_empty():
         return _needs(id)
+    if id == "NPC" and _new_interview():
+        return "E   새 질문     V   거짓 제보" if zone in range(1,6) else "E   새 질문"
     if id == "NPC" and state.has("SYS_INTER") and zone in range(1,6):
         return ("E   심문" if has("npc") else "E   " + spot.caption) + "     V   거짓 제보"
     if id == "NPC" and has("npc") and state.has("SYS_INTER"):
         return "E   " + chapter.speaker + "에게 묻기"
     if id in ["a", "b"] and has(id):
+        if _revisit(id):
+            return "E   다시 조사"
         if id=="a" and state.research.proved("lead"):
             if zone==2:
                 return "E   다시 두드리기   ·   긴 울림"

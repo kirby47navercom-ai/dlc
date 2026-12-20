@@ -186,6 +186,10 @@ func prove(id: String) -> void:
             var kept: Dictionary=pages.argument.snapshot()
             var wallet:=Vector2i(state.stamps,state.xp)
             await key(KEY_ESCAPE)
+            if id=="toby" and host.has_method("resume_question"):
+                if pages.visible:
+                    await key(KEY_ESCAPE)
+                await host.resume_question(id)
             await focus(data.chapter(id),data.TOPICS[data.chapter(id)].find(id))
             await key()
             expect(pages.view==pages.View.REASON and pages.argument.snapshot()==kept,"second question restored "+id)

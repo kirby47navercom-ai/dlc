@@ -65,6 +65,7 @@
         'tests/playthrough'
         'tests/city_platforms'
         'tests/city_revisit'
+        'tests/witness_followup'
         'tests/city_play'
         'tests/automation'
         'tests/save_recovery'

@@ -92,7 +92,7 @@ func _scene(scene: PackedScene, group: String) -> void:
                     _read(key,value)
             elif group == "First" and prop == "hints":
                 _read(key,value,"조작 안내")
-            elif group=="Story" and (prop=="notes" or (prop=="link" and node!="Post")):
+            elif group=="Story" and (prop in ["notes","interview_label","interview_return_label","after_link"] or (prop=="link" and node!="Post")):
                 # 우체국의 연결 문구는 첫 가설의 정정 단계에 따라 findings에서 가져온다.
                 _read(key,value,"수첩 기록")
             elif group == "Story" and prop in ["proof_prompt","proof_question","hypothesis","findings"]:
@@ -153,6 +153,7 @@ func _initialize() -> void:
         _resource("Letter" + str(i+1),LETTERS.files[i])
     _resource("Print",PRESS)
     _read("Street",CATALOG.chatter,"행인")
+    _read("AfterStreet",CATALOG.after_chatter,"행인")
     _read("Memo",CATALOG.comments,"설계자 메모")
     for entry in CATALOG.upgrades:
         if not entry.response.is_empty():

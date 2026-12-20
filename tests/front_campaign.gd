@@ -97,7 +97,9 @@ func buy_list(parts: Array) -> void:
 
 func districts() -> void:
     await super.districts()
-    check(checked_ring and starts == 13 and menu.journal.current.city.level == 7, "new game and twelve title returns")
+    # New game, each in-story resume, and two returns around the ending.
+    check(checked_ring and starts == resumes + 3 and menu.journal.current.city.level == 7,
+        "new game and %d title returns (started %d times)" % [resumes + 2, starts])
     print("PASS title, pause and continue through all seven cases")
 
 

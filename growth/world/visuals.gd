@@ -429,8 +429,10 @@ func _wake(delta: float) -> void:
     echo.show()
 
 
-# 행인은 구역 사건이 풀리기 전의 의심만 말한다. 사건이 끝난 거리에서는 말풍선을 띄우지 않는다.
+# 해결한 지역의 의문은 거둔다. 우편을 돌려준 뒤에는 주민이 겪은 변화를 들려준다.
 func _passerby_line() -> String:
+    if _zone >= 0 and _game.record.level == 7:
+        return _state.CATALOG.after_chatter[_index]
     if _zone >= 0 and _game.has("won"):
         return ""
     return _state.chatter[_index]

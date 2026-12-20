@@ -136,6 +136,13 @@ func check_discovery_order() -> void:
     expect(post.diary_known in story.collectible(logbook,0,"diary"),"foundry diary before post")
     logbook.flags.clear()
     var evidence=logbook.growth.research
+    var tower: Node = story.get_child(6)
+    expect(story.collectible(logbook,6,"echo") == tower.echo_pending, "no reverse cue before experiment")
+    expect(story.collectible(logbook,0,"echo") == post.echo, "unknown courier")
+    logbook.flags["5:asked"] = true
+    expect(post.echo_known in story.collectible(logbook,0,"echo"), "Toby admitted the signal")
+    evidence.prove("reverse")
+    expect(story.collectible(logbook,6,"echo") == tower.echo, "reverse cue after proof")
     evidence.prove("cart")
     evidence.prove("punch")
     expect(foundry.journal_known in story.collectible(logbook,2,"heat"),"known destination")
@@ -161,7 +168,11 @@ func check_discovery_order() -> void:
         var parts: PackedStringArray=tag.split(":")
         var line: String=story.collectible(logbook,int(parts[0]),parts[1])
         expect(not line.is_empty() and not "부엉이|" in line, "Nora can read the clue without Otto "+tag)
+    var hothouse: String = story.collectible(logbook,3,"chest")
+    expect("클라라@" in hothouse and "부엉이|" not in hothouse, "Clara still replies")
     logbook.level=7
+    expect(story.delivery_closed in story.collectible(logbook,0,"delivery"), "delivery after ending")
+    expect(story.safe_closed in story.collectible(logbook,0,"safe"), "safe after ending")
     expect(post.bonus_returned in story.collectible(logbook,0,"chest"), "Otto speaks again after repair")
     var notes: Resource = preload("res://reconstruction/crossings/sparks.tres")
     var shelf: String=notes.conversation(0,true)

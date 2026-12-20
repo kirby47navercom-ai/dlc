@@ -28,6 +28,7 @@ func _ready() -> void:
     home.clickable = true
     home.activated.connect(_hud_command)
     hud.question_picked.connect(_pick_question)
+    hud.line_started.connect(_story_sound)
     hud.evidence_picked.connect(_pick_proof)
     hud.insight.finished.connect(_focus_line)
     if hud.preferences:
@@ -124,8 +125,6 @@ func travel(index: int, via_lift := false, on_foot := false, freight := false, p
     $Detective/Follow.reset_smoothing()
     $Detective/Follow.force_update_scroll()
     owl.position = hero.position + Vector2(-126, -182)
-    points.get_node("a").caption = chapter.clue_names[0]
-    points.get_node("b").caption = chapter.clue_names[1]
     growth.bind(state,zone)
     hero.arrive()
     growth.dossier.registry.point_out()
@@ -138,17 +137,26 @@ func travel(index: int, via_lift := false, on_foot := false, freight := false, p
         if index == 6:
             _ending()
         elif index == 1:
-            _say(story.square, _leave_square)
+            _say(story.arrival + "\n" + story.square, _leave_square)
     elif state.runs.has("unread_case"):
         growth.read_testimony(int(state.runs.unread_case)-1)
     elif mark("visited") and (record.level == index or (index == 0 and record.level == 1)):
-        _say(story.without_otto(chapter.intro) if story.carrying_otto(record) else chapter.intro)
+        _say(_arrival_lines())
         hud.chapter(index + 1, chapter.title, chapter.region)
     else:
         var line := goal()
         # A tracked lead already names its district; naming the street twice crowds the line.
         _field(line if line.begins_with(chapter.region) else chapter.region + "     ·     " + line)
     record.save_game(place if resuming else {})
+
+
+func _arrival_lines() -> String:
+    if zone == 0:
+        if story.carrying_otto(record):
+            return story.quiet_bench
+        if record.has("5:asked"):
+            return story.understood
+    return chapter.intro
 
 
 func _hud_command(code: int) -> void:
@@ -238,15 +246,24 @@ func _input(event: InputEvent) -> void:
             if key == KEY_ESCAPE:
                 _field()
             elif key in [KEY_A, KEY_D, KEY_LEFT, KEY_RIGHT, KEY_W, KEY_S, KEY_UP, KEY_DOWN]:
-                _choice = 1 - _choice
+                var step := 1 if key in [KEY_D, KEY_RIGHT, KEY_S, KEY_DOWN] else -1
+                _choice = posmod(_choice + step, 3 if _has_interview() else 2)
                 _ask()
             elif ok:
-                if _choice == 0 and zone == 5 and not has("asked"):
+                if _choice == 2 and _has_interview():
+                    var tag := _interview_tag()
+                    if mark(tag):
+                        record.save_game()
+                        _visuals()
+                    var scene := &"receipt" if zone == 0 else &""
+                    _say(chapter.interview_return if tag == "interview_return" else chapter.interview, Callable(), null, false, scene)
+                elif _choice == 0 and zone == 5 and not has("asked"):
                     _proof = 0
                     _request_proof()
                 elif _choice == 0:
                     if mark("asked"):
                         record.save_game()
+                        _visuals()
                     _say(chapter.ask)
                 else:
                     _say(chapter.after if record.level == 7 else chapter.talk)
@@ -402,6 +419,7 @@ func _submit_proof() -> void:
     # Only the original chapter flag is needed. An older save with the answer remains valid.
     var first := mark("asked")
     record.save_game()
+    _visuals()
     _say(chapter.ask, Callable(), null, first, &"match")
     if first and not hud.insight.visible:
         music.cue(&"success")
@@ -416,11 +434,14 @@ func _ask() -> void:
             questions[1] = recall_first
     elif zone == 5:
         questions[0] = story.proof_prompt
+    if _has_interview():
+        questions.append(chapter.interview_return_label if _interview_tag() == "interview_return" else chapter.interview_label)
+    _choice = clampi(_choice, 0, questions.size()-1)
     for i in questions.size():
         questions[i] = ("[color=#9c2e1b][b]›   " + questions[i] + "[/b][/color]") if _choice == i else ("     " + questions[i])
-    var text := "\n\n".join(questions)
+    var text := ("\n" if questions.size()==3 else "\n\n").join(questions)
     hud.panel(chapter.region + "     /     심문", chapter.speaker, text,
-            "A / D   질문 바꾸기       E   묻기       Esc   닫기", hud.FACES[chapter.speaker][0])
+            "A / D   질문 바꾸기       E   묻기       Esc   닫기", hud.FACES[chapter.speaker][0], questions.size())
 
 
 func _ride_lift(spot: Node2D) -> void:
@@ -478,14 +499,22 @@ func _interact() -> void:
                 record.save_game()
                 _say(chapter.after)
             elif state.has("SYS_INTER"):
-                _choice = 0
+                _choice = 2 if _new_interview() else 0
                 _ask()
             else:
                 hud.hint(_need("SYS_INTER"),4.0)
         "a", "b":
             if id=="a" and zone in [2,6] and state.research.proved("lead"):
                 music.cue(&"shell" if zone==2 else &"ingot")
-            _reward(id, chapter.clues[int(id == "b")])
+            var revisit := _revisit(id)
+            if revisit:
+                _say(story.collectible(record, zone, revisit))
+            else:
+                var lines: String = chapter.clues[int(id == "b")]
+                if story.carrying_otto(record):
+                    lines = story.without_otto(lines)
+                if lines:
+                    _reward(id, lines)
         "Desk":
             _bench()
         "heat", "diary":
@@ -505,12 +534,10 @@ func _interact() -> void:
         "Seat":
             if record.level == 7:
                 _say(story.bench, Callable(), duet.get_node("Bench"))
-            elif story.carrying_otto(record):
-                _say(story.quiet_bench)
             else:
-                _say(story.understood if zone == 0 and record.has("5:asked") else chapter.intro)
+                _say(_arrival_lines())
         "Sky":
-            var sky_lines: String = chapter.after if has("won") else chapter.echo
+            var sky_lines: String = chapter.after if has("won") else story.collectible(record, zone, "echo")
             _say(story.without_otto(sky_lines) if story.carrying_otto(record) else sky_lines)
         _:
             _operate(id)
@@ -690,6 +717,8 @@ func next_feature() -> String:
 
 
 func apply_growth() -> void:
+    points.get_node("a").caption = chapter.clue_name(0, state.research)
+    points.get_node("b").caption = chapter.clue_name(1, state.research)
     music.visit(zone if state.rank() >= 5 or state.has("ECO_TOWN") else -1,
         state.rank() >= 9 or state.has("ECO_TOWN"))
     _visuals()
@@ -740,9 +769,14 @@ func _repair() -> void:
     hud.hint("새 노선 개방    ·    %s" % story.get_child(record.level).region)
 
 
+func _story_sound(scene: StringName, number: int) -> void:
+    if scene == &"tower" and story.spring_line > 0 and number == chapter.solved.count("\n") + 1 + story.spring_line:
+        music.cue(&"shell")
+
+
 func _ending(deduction := false) -> void:
     music.cue(&"finale")
-    _say(chapter.solved + "\n" + story.finale, func(): travel(1), null, deduction)
+    _say(chapter.solved + "\n" + story.finale, func(): travel(1), null, deduction, &"tower")
     _dawn_pending = hud.insight.visible
     if not _dawn_pending:
         _dawn()

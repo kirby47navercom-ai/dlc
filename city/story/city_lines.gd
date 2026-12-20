@@ -7,9 +7,14 @@ extends Node
 ## 펀치 자국이 신호임을 밝혔을 때 게시판 쪽지에 대한 오토의 반응.
 @export var delivery_signal: String
 @export_multiline var safe: String
+@export var delivery_closed: String
+@export var safe_closed: String
 
 @export_group("마지막 도장 이후")
+## finale 안에서 노라가 떨어진 태엽을 받는 줄. 0이면 금속음을 끈다.
+@export_range(0, 32) var spring_line := 7
 @export_multiline var finale: String
+@export_multiline var arrival: String
 @export_multiline var square: String
 @export_multiline var repair: String
 @export_multiline var bench: String
@@ -83,23 +88,29 @@ func _collectible(record: Node, district: int, id: String) -> String:
     var returned: bool = record.has("6:won") or record.level == 7
     match id:
         "echo":
+            if district == 0 and conclusion(record) >= 2:
+                return _reply(chapter.echo, chapter.echo_known)
+            if district == 6 and not evidence.proved("reverse") and not returned:
+                return chapter.echo_pending
             var other := "2:echo" if district == 1 else "1:echo"
             return _reply(chapter.echo, chapter.echo_pair) if record.has(other) else chapter.echo
         "diary":
             var known: bool = evidence.proved("diary") or record.has("5:won")
             if district == 0 and (known or record.has("2:diary")):
                 return _reply(chapter.diary, chapter.diary_known)
-            if district == 2 and known:
+            if district in [1, 2] and known:
                 return _reply(chapter.diary, chapter.diary_known)
             if district == 3 and record.has("5:won"):
                 return _reply(chapter.diary, chapter.diary_known, 2)
             return chapter.diary
         "delivery":
-            return _reply(delivery, delivery_signal, 2) if conclusion(record) > 0 else delivery
+            var notice := _reply(delivery, delivery_signal, 2) if conclusion(record) > 0 else delivery
+            return _reply(notice, delivery_closed, 3) if record.level == 7 else notice
         "safe":
-            return safe
+            return _reply(safe, safe_closed, 3) if record.level == 7 else safe
         "heat":
-            if (district == 1 and returned) or (district == 2 and evidence.proved("cart")):
+            if (district == 1 and returned) or (district == 2 and evidence.proved("cart")) \
+                    or (district == 4 and evidence.proved("edit")) or (district == 6 and evidence.proved("spare")):
                 return _reply(chapter.journal, chapter.journal_known)
             return chapter.journal
         "chest":

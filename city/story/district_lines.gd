@@ -22,6 +22,21 @@ extends Node
 @export var notes: PackedStringArray
 ## 두 단서의 관계를 보여 주는 가방 요약문.
 @export var link: String
+## 수첩에서 입증한 뒤에만 현장과 단서 카드의 이름과 기록을 함께 바꾼다.
+@export var clue_proofs: PackedStringArray
+@export var revealed_names: PackedStringArray
+## 입증 전에는 이 물증의 질문만 보여 준다.
+@export var link_proof: String
+## 배달 완료 후 같은 단서를 다시 묶을 때 남긴 메모.
+@export var after_link: String
+
+@export_group("물증을 들고 다시 묻기")
+@export var interview_proof: String
+@export var interview_label: String
+@export_multiline var interview: String
+## 수로에서 배달부 생존과 탈취를 확인한 뒤 기자에게 건네는 답.
+@export var interview_return_label: String
+@export_multiline var interview_return: String
 
 @export_group("재방문")
 @export_multiline var bonus: String
@@ -33,6 +48,9 @@ extends Node
 ## 원래 대화에서 달라지는 한 줄만 화자와 함께 적는다.
 ## 중앙역·주조소에서 금고의 두 번째 번호를 찾았을 때.
 @export var echo_pair: String
+## 의뢰인을 알게 된 뒤의 턱끈. 탑의 금빛 신호는 반사 원리를 입증하기까지 감춘다.
+@export var echo_known: String
+@export_multiline var echo_pending: String
 ## 저자의 뜻을 확인한 뒤의 일지 답변. 온실은 노라의 마지막 말이다.
 @export var diary_known: String
 ## 주조소 수레의 행선지나 승강장 기록의 결재를 이미 확인한 경우.
@@ -47,3 +65,31 @@ extends Node
 @export_multiline var quiet_bonus: String
 @export_multiline var quiet_journal: String
 @export_multiline var quiet_diary: String
+
+
+const FILES = preload("res://casework/files.tres")
+
+
+func identified(slot: int, research: RefCounted) -> bool:
+    return slot < clue_proofs.size() and research.proved(clue_proofs[slot])
+
+
+func clue_name(slot: int, research: RefCounted) -> String:
+    if identified(slot,research) and slot < revealed_names.size() and revealed_names[slot]:
+        return revealed_names[slot]
+    return clue_names[slot]
+
+
+func clue_note(slot: int, research: RefCounted) -> String:
+    if identified(slot,research):
+        var item: Resource = FILES.page(clue_proofs[slot])
+        return item.brief if item.brief else item.finding
+    return notes[slot]
+
+
+func connection(research: RefCounted, delivered: bool) -> String:
+    if delivered and after_link:
+        return after_link
+    if link_proof and not research.proved(link_proof):
+        return FILES.page(link_proof).question
+    return link

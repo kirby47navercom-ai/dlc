@@ -21,6 +21,7 @@ class Street:
     var mode := Mode.TALK
     var shaded := false
     var won := false
+    var record := {"level":6}
 
     func has(feature: String) -> bool:
         return (feature == "GFX_03" and shaded) or (feature == "won" and won)
@@ -244,6 +245,12 @@ func run() -> void:
     check(world._passerby_line() == world._state.chatter[2], "passerby before the case")
     street.won = true
     check(world._passerby_line().is_empty(), "passerby repeats a solved doubt")
+    street.record.level = 7
+    for district in 7:
+        world._index = district
+        world._zone = district
+        var line: String = world._passerby_line()
+        check(not line.is_empty() and line != world._state.chatter[district], "restored chatter %d" % district)
     if not sheet.is_empty() and DisplayServer.get_name() != "headless":
         await process_frame
         await RenderingServer.frame_post_draw

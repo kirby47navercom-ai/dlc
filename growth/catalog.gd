@@ -7,6 +7,8 @@ const METRE := 40.0
 @export var upgrades: Array[Resource]
 @export var badges: Array[Resource]
 @export var chatter: PackedStringArray
+## 오토를 수리한 뒤 같은 거리에서 들리는 주민 이야기. 구역 순서대로 둔다.
+@export var after_chatter: PackedStringArray
 @export var comments: PackedStringArray
 @export var reports: PackedStringArray
 ## 제보와 수첩 기록은 같은 순서다. 진행 중 제보의 저장 번호도 이 순서를 따른다.

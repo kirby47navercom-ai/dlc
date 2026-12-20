@@ -467,8 +467,8 @@ func _case() -> void:
         icon.material = cutout if _at == 0 or (_at == 3 and i == 1) else ink
         icon.visible = _found[i]
         card.get_node("Unknown").visible = not _found[i]
-        card.get_node("Heading").text = chapter.clue_names[i] if _found[i] else "단서  %02d" % (i+1)
-        var note: String = chapter.notes[i] if _found[i] else "미발견"
+        card.get_node("Heading").text = chapter.clue_name(i,_state.research) if _found[i] else "단서  %02d" % (i+1)
+        var note: String = chapter.clue_note(i,_state.research) if _found[i] else "미발견"
         var text: RichTextLabel = card.get_node("Note")
         # 시각과 사물 이름처럼 함께 강조될 어절은 한 줄에 붙인다.
         for term in terms:
@@ -508,7 +508,7 @@ func _focus_slots() -> void:
     var message := "작업대에서 ‘단서 조합과 탐지’ 복원 필요"
     var revision: int = _story.conclusion(_record) if _at == 0 else 0
     if _pair == 3:
-        message = _story.findings[revision] if _at == 0 else _story.get_child(_at).link
+        message = _story.findings[revision] if _at == 0 else _story.get_child(_at).connection(_state.research, _record.level == 7)
     elif _at == 0 and revision and not _pair:
         $Notes/Case/Deduction.text = "추리 기록"
         message = _story.hypothesis[revision]

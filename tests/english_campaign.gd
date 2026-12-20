@@ -1,5 +1,5 @@
 extends "res://tests/front_campaign.gd"
-## Drive the actual title, restores, questions, 83 devices, twelve reloads and
+## Drive the actual title, restores, questions, 83 devices, thirteen reloads and
 ## ending. Record the first appearance of each label at every input boundary.
 var controls := {}
 var readings := {}

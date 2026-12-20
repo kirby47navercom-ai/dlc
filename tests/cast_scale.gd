@@ -43,8 +43,7 @@ const CLEARANCE := {
 }
 var failures := 0
 var bounds := {}
-var current_sheet: Texture2D
-var sheet_pixels: Image
+var reader := preload("res://tests/atlas_pixels.gd").new()
 
 
 func _initialize() -> void:
@@ -60,11 +59,7 @@ func check(ok: bool, note: String) -> void:
 func ink(texture: AtlasTexture) -> Vector3:
     if bounds.has(texture):
         return bounds[texture]
-    if current_sheet != texture.atlas:
-        current_sheet = texture.atlas
-        sheet_pixels = current_sheet.get_image()
-    var image := sheet_pixels.get_region(texture.region)
-    image.convert(Image.FORMAT_RGBA8)
+    var image := reader.cell(texture)
     var data := image.get_data()
     var w := image.get_width()
     var top := image.get_height()

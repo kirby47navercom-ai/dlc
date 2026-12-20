@@ -54,6 +54,7 @@ func check_art(label: String) -> void:
 
 func check_frames() -> void:
     var bank := turn.sprite_frames
+    var reader := preload("res://tests/atlas_pixels.gd").new()
     check(rest_scale.x > 0.0 and is_equal_approx(rest_scale.x, rest_scale.y), "Turn aspect ratio")
     for action in [&"turn", &"walk_turn", &"pivot"]:
         if not bank.has_animation(action):
@@ -64,7 +65,7 @@ func check_frames() -> void:
             var texture := bank.get_frame_texture(action, i)
             check(texture != null, "%s empty frame %d" % [action, i])
             if texture:
-                drawings[hash(texture.get_image().get_data())] = true
+                drawings[hash(reader.cell(texture).get_data())] = true
         check(bank.get_frame_count(action) == ORDER.size() and drawings.size() == ORDER.size(),
                 "%s needs six different drawings" % action)
 

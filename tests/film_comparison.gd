@@ -5,6 +5,7 @@ var film = preload("res://growth/film/Viewer.tscn").instantiate()
 var faces = preload("res://growth/film/Faces.tscn").instantiate()
 var failures := 0
 var _used := {}
+var reader := preload("res://tests/atlas_pixels.gd").new()
 
 
 func _initialize() -> void:
@@ -20,7 +21,7 @@ func check(ok: bool, line: String) -> void:
 func ink(sprite: Sprite2D) -> Rect2:
     var image := sprite.texture as AtlasTexture
     if not _used.has(image):
-        var painted := Rect2(image.get_image().get_used_rect())
+        var painted := Rect2(reader.cell(image).get_used_rect())
         painted.position += image.margin.position
         _used[image] = painted
     var source: Rect2 = _used[image]

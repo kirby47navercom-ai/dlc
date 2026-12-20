@@ -8,8 +8,7 @@ const HEIGHTS := {"station": 178, "foundry": 174, "garden": 171, "press": 163, "
 
 var failures := 0
 var checked := {}
-var atlas: Texture2D
-var pixels: Image
+var reader := preload("res://tests/atlas_pixels.gd").new()
 var city
 
 
@@ -24,11 +23,7 @@ func measure(tex: AtlasTexture, sprite: Sprite2D, key: String) -> void:
     if checked.has(tex):
         return
     checked[tex] = true
-    if atlas != tex.atlas:
-        atlas = tex.atlas
-        pixels = atlas.get_image()
-        pixels.convert(Image.FORMAT_RGBA8)
-    var image := pixels.get_region(tex.region)
+    var image := reader.cell(tex)
     var bytes := image.get_data()
     var w := image.get_width()
     var h := image.get_height()

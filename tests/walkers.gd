@@ -13,8 +13,7 @@ const INK := preload("res://art/field_ink.tres")
 const STATURE := {&"Courier": 167.45, &"Guest": 170.20, &"Baker": 162.12, &"Maker": 174.48}
 
 var errors := 0
-var cached_atlas: Texture2D
-var pixels: Image
+var reader := preload("res://tests/atlas_pixels.gd").new()
 
 
 class Street:
@@ -39,11 +38,7 @@ func check(state: bool, reason: String) -> void:
 
 func measure(clip: AnimatedSprite2D, index: int, span := Vector2.ZERO) -> Vector3:
     var texture := clip.sprite_frames.get_frame_texture(clip.animation, index) as AtlasTexture
-    if cached_atlas != texture.atlas:
-        cached_atlas = texture.atlas
-        pixels = cached_atlas.get_image()
-    var image := pixels.get_region(texture.region)
-    image.convert(Image.FORMAT_RGBA8)
+    var image := reader.cell(texture)
     var width := image.get_width()
     var data := image.get_data()
     var first := image.get_height()
@@ -226,8 +221,7 @@ func run() -> void:
         check(absf(typical - reference) < 8, "%s height vs detective" % gait.animation)
         check(absf(typical - STATURE[gait.animation]) < 1.0, "%s stature" % gait.animation)
         print("%s median %.2fpx, bounce %.2fpx" % [gait.animation, typical, bob])
-    cached_atlas = null
-    pixels = null
+    reader = null
     var by_actor := {}
     for district in 7:
         world._dress_walkers(district)

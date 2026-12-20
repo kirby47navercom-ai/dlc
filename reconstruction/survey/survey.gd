@@ -18,12 +18,13 @@ const NEEDLES:=["모자","서지 않았어요","어제","벽 뒤","세 군데","
 @export_range(.06,.5,.01,"suffix:s") var interval:=.125
 @export var plates:Array[Texture2D]
 @export var event_marks:PackedStringArray
+@export var pane_scene:PackedScene
 @onready var game=get_parent()
-@onready var veil=$Pane
-@onready var trace=$Pane/Traces
-@onready var card=$Pane/Ticket
-@onready var bar=$Pane/Bar
-@onready var caption=$Pane/Words
+var veil:CanvasLayer
+var trace:Control
+var card:Panel
+var bar:Panel
+var caption:Panel
 @onready var camera:Camera2D=game.get_node("Detective/Follow")
 var active:=false
 var side:=0
@@ -63,11 +64,20 @@ var _target:Node2D
 var _move:Tween
 
 
-func _ready() -> void:
+## Keep recording the last few seconds of the street even before opening
+## the lens. Only the glass, captions and command strip can wait.
+func _ensure_pane() -> void:
+    if veil:return
+    veil=pane_scene.instantiate()
+    veil.hide()
+    add_child(veil)
+    trace=$Pane/Traces
+    card=$Pane/Ticket
+    bar=$Pane/Bar
+    caption=$Pane/Words
     for command in bar.get_node("Line").get_children():
         command.clickable = true
         command.activated.connect(_click_command)
-    veil.hide()
     _point=card.position
     trace.view=self
     trace.mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -143,6 +153,7 @@ func start() -> void:
         ranks[i]=data.rank(i)
         if ranks[i]>0:opened.append(i)
     if opened.is_empty():return
+    _ensure_pane()
     _cancel_pan()
     base=camera.offset
     home=camera.get_screen_center_position()

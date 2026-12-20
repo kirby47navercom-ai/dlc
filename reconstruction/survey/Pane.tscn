@@ -1,0 +1,236 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://reconstruction/survey/trace.gd" id="trace"]
+[ext_resource type="Shader" path="res://reconstruction/survey/glass.gdshader" id="glass"]
+[ext_resource type="Shader" path="res://reconstruction/survey/overprint.gdshader" id="ink"]
+[ext_resource type="PackedScene" path="res://interface/keys/Command.tscn" id="key"]
+[ext_resource type="StyleBox" path="res://interface/press/paper.tres" id="paper"]
+[ext_resource type="StyleBox" path="res://interface/press/slip.tres" id="slip"]
+[ext_resource type="Font" path="res://interface/press/tag.tres" id="tag"]
+[ext_resource type="Font" path="res://interface/press/title.tres" id="title"]
+[ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
+[ext_resource type="Texture2D" path="res://art/inquiry/horn.tres" id="horn"]
+[ext_resource type="Texture2D" path="res://art/inquiry/film.tres" id="film"]
+[ext_resource type="Texture2D" path="res://art/inquiry/lens.tres" id="lens"]
+[ext_resource type="Texture2D" path="res://art/inquiry/record.tres" id="record"]
+[ext_resource type="Texture2D" path="res://art/inquiry/sun.tres" id="sun"]
+
+[sub_resource type="ShaderMaterial" id="Glass"]
+shader = ExtResource("glass")
+
+[sub_resource type="ShaderMaterial" id="Ink"]
+shader = ExtResource("ink")
+
+[node name="Pane" type="CanvasLayer"]
+layer = 6
+
+[node name="Glass" type="ColorRect" parent="."]
+offset_left = 0
+offset_top = 0
+offset_right = 1600
+offset_bottom = 900
+mouse_filter = 2
+material = SubResource("Glass")
+
+[node name="Proof" type="TextureRect" parent="."]
+offset_left = 0
+offset_top = 0
+offset_right = 1600
+offset_bottom = 900
+mouse_filter = 2
+material = SubResource("Ink")
+expand_mode = 1
+
+[node name="Traces" type="Control" parent="."]
+offset_left = 0
+offset_top = 0
+offset_right = 1600
+offset_bottom = 900
+mouse_filter = 2
+script = ExtResource("trace")
+medals = Array[Texture2D]([ExtResource("horn"),ExtResource("film"),ExtResource("lens"),ExtResource("record"),ExtResource("sun")])
+
+[node name="Ticket" type="Panel" parent="."]
+offset_left = 40
+offset_top = 34
+offset_right = 378
+offset_bottom = 136
+mouse_filter = 2
+rotation = -0.024
+theme_override_styles/panel = ExtResource("paper")
+
+[node name="Medal" type="TextureRect" parent="Ticket"]
+offset_left = 12
+offset_top = 5
+offset_right = 101
+offset_bottom = 94
+mouse_filter = 2
+texture = ExtResource("horn")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="Ticket"]
+offset_left = 112
+offset_top = 10
+offset_right = 229
+offset_bottom = 54
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(0.095,0.204,0.245,1)
+text = "소리"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Level" type="Label" parent="Ticket"]
+offset_left = 225
+offset_top = 10
+offset_right = 309
+offset_bottom = 54
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 27
+theme_override_colors/font_color = Color(0.54,0.173,0.092,1)
+text = "Ⅱ"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Effect" type="Label" parent="Ticket"]
+offset_left = 111
+offset_top = 52
+offset_right = 325
+offset_bottom = 87
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.095,0.204,0.245,1)
+text = "무게와 빈 울림"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Words" type="Panel" parent="."]
+offset_left = 809
+offset_top = 41
+offset_right = 1550
+offset_bottom = 297
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("paper")
+
+[node name="Speaker" type="Label" parent="Words"]
+offset_left = 30
+offset_top = 5
+offset_right = 686
+offset_bottom = 47
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.54,0.173,0.092,1)
+text = "마르코"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Claim" type="RichTextLabel" parent="Words"]
+offset_left = 29
+offset_top = 47
+offset_right = 711
+offset_bottom = 115
+mouse_filter = 2
+theme_override_fonts/normal_font = ExtResource("body")
+theme_override_font_sizes/normal_font_size = 22
+theme_override_fonts/bold_font = ExtResource("body")
+theme_override_font_sizes/bold_font_size = 22
+theme_override_colors/default_color = Color(0.095,0.204,0.245,1)
+scroll_active = false
+bbcode_enabled = true
+text = "서지 않았어요."
+
+[node name="Evidence" type="Label" parent="Words"]
+offset_left = 29
+offset_top = 117
+offset_right = 714
+offset_bottom = 181
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.095,0.204,0.245,1)
+text = "기록"
+horizontal_alignment = 0
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Original" type="Label" parent="Words"]
+offset_left = 29
+offset_top = 183
+offset_right = 711
+offset_bottom = 247
+theme_override_fonts/font = ExtResource("body")
+theme_override_colors/font_color = Color(0.46,0.19,0.06,1)
+theme_override_font_sizes/font_size = 20
+vertical_alignment = 1
+autowrap_mode = 3
+mouse_filter = 2
+visible = false
+
+[node name="Bar" type="Panel" parent="."]
+offset_left = 338
+offset_top = 810
+offset_right = 1262
+offset_bottom = 874
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("slip")
+
+[node name="Line" type="HBoxContainer" parent="Bar"]
+offset_left = 26
+offset_top = 10
+offset_bottom = 54
+mouse_filter = 2
+anchor_right = 1.0
+offset_right = -26.0
+alignment = 1
+theme_override_constants/separation = 26
+
+[node name="Pan" instance=ExtResource("key") parent="Bar/Line"]
+layout_mode = 2
+keys = "A/D"
+caption = "시점"
+light = true
+
+[node name="Height" instance=ExtResource("key") parent="Bar/Line"]
+layout_mode = 2
+keys = "W/S"
+caption = "높이"
+light = true
+
+[node name="Next" instance=ExtResource("key") parent="Bar/Line"]
+layout_mode = 2
+keys = "Tab"
+caption = "다른 관측"
+light = true
+
+[node name="Sample" instance=ExtResource("key") parent="Bar/Line"]
+layout_mode = 2
+keys = "E"
+caption = "다시 듣기"
+light = true
+
+[node name="Use" instance=ExtResource("key") parent="Bar/Line"]
+visible = false
+layout_mode = 2
+keys = "F"
+caption = "시각 고정"
+light = true
+point_size = 20
+
+[node name="Pause" instance=ExtResource("key") parent="Bar/Line"]
+visible = false
+layout_mode = 2
+keys = "R"
+caption = "시차 정지"
+light = true
+point_size = 20
+
+[node name="Exit" instance=ExtResource("key") parent="Bar/Line"]
+layout_mode = 2
+keys = "L"
+caption = "접기"
+light = true

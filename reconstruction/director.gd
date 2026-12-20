@@ -6,11 +6,20 @@ const Kit=preload("res://reconstruction/devices/kit.gd")
 const Debate=preload("res://reconstruction/argument.gd")
 enum Part { WALK, INVEST, INSTRUMENT, CLAIM, READING, FILM, GLIMPSE, RESULT }
 @export var projection:PackedScene
+@export var drawer_scene:PackedScene
 @export_range(.1,3,.05) var autosave_delay:=.42
 @export_range(.15,4.0,.05,"suffix:s") var result_hold:=1.25
 @export_range(.1,.6,.01,"suffix:s") var choice_pause:=.35
 @onready var game=get_parent()
-@onready var bag=$Tools/Drawer
+var bag:Control:
+    get:
+        if not bag:
+            bag=drawer_scene.instantiate()
+            bag.hide()
+            $Tools.add_child(bag)
+            bag.command.connect(key)
+            bag.picked.connect(_point)
+        return bag
 @onready var loader=$FilmLoader
 @onready var still=$Field/Still
 @onready var way=$Field/Way
@@ -35,11 +44,6 @@ var _cut:=0
 var _result_left:=0.
 var _report:=-1
 var _confirm_left:=0.0
-
-
-func _ready() -> void:
-    bag.command.connect(key)
-    bag.picked.connect(_point)
 
 
 func prepare_page(page:String) -> void:

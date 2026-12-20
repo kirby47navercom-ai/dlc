@@ -64,6 +64,7 @@ shader = ExtResource("sun")
 script = ExtResource("logic")
 book_scene = ExtResource("Book")
 machines_scene = ExtResource("Machines")
+last_proof_scene = ExtResource("last_proof")
 ask_question = "남은 이야기를 조금 더 여쭤봐도 될까요?"
 station_question = "배달부가 가리키던 곳이 어디였나요?"
 repeat_question = "조금 전 하신 말씀을 한 번 더 들려주시겠어요?"
@@ -406,9 +407,6 @@ point_size = 21
 [node name="Survey" parent="." instance=ExtResource("lens")]
 
 [node name="Growth" parent="." instance=ExtResource("Growth")]
-
-[node name="LastProof" parent="." instance=ExtResource("last_proof")]
-visible = false
 
 [node name="Step" type="AudioStreamPlayer" parent="."]
 bus = &"Effects"

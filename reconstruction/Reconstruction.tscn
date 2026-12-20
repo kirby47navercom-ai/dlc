@@ -30,6 +30,7 @@ shadow_offset = Vector2(9,12)
 [node name="Reconstruction" type="Node2D"]
 script = ExtResource("dir")
 projection = ExtResource("exposure")
+drawer_scene = ExtResource("cabinet")
 
 [node name="Note" type="AudioStreamPlayer" parent="."]
 bus = &"Effects"
@@ -166,6 +167,3 @@ expand_mode = 1
 
 [node name="Tools" type="CanvasLayer" parent="."]
 layer = 22
-
-[node name="Drawer" instance=ExtResource("cabinet") parent="Tools"]
-visible = false

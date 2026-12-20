@@ -267,8 +267,8 @@ func _typesetter() -> void:
 
 func _witness_cards() -> void:
     # Use the actual card and fonts without starting a survey or moving its camera.
-    var survey := preload("res://reconstruction/survey/Survey.tscn").instantiate()
-    var panel: Panel = survey.get_node("Pane/Words")
+    var survey := preload("res://reconstruction/survey/Pane.tscn").instantiate()
+    var panel: Panel = survey.get_node("Words")
     panel.get_parent().remove_child(panel)
     survey.free()
     root.add_child(panel)

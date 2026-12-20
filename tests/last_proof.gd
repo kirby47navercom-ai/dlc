@@ -36,7 +36,7 @@ func reload_film() -> void:
     city.save_path = file+".city"
     root.add_child(city)
     actor = city.hero
-    shot = city.get_node("LastProof")
+    shot = city.get_node_or_null("LastProof")
     await frames(7)
     check(city.state.has("SYS_OWL") and city.record.level==7,"Reload final purchase")
     check(before==Vector2i(city.state.stamps,city.state.xp),"No money slip")
@@ -270,12 +270,12 @@ func play() -> void:
     verify_roll()
     if not playback:
         await reload_film()
-        check(not shot.visible and city.hud._scene==&"repair","Skip reviewed reels")
+        check(shot == null and city.hud._scene==&"repair","Skip reviewed reels")
         for id in city.record.flags.keys():
             if str(id).begins_with("lens:"):city.record.flags.erase(id)
         check(city.record.save_game(),"Save legacy")
         await reload_film()
-        check(not shot.visible and city.hud._scene==&"repair","Existing reunion stays intact")
+        check(shot == null and city.hud._scene==&"repair","Existing reunion stays intact")
     await unload()
     await drain_audio()
     print("Last proof · 3 scenes, 5 senses, ",pictures," prints, ",failures," failures")

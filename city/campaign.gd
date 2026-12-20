@@ -10,6 +10,14 @@ const ORDER := [[], ["board","rail"], ["scale"], ["prism0","prism1","prism2","Va
 @export_group("도시 화면")
 @export var book_scene: PackedScene
 @export var machines_scene: PackedScene
+@export var last_proof_scene: PackedScene
+var last_proof: CanvasLayer:
+    get:
+        if not last_proof:
+            last_proof = last_proof_scene.instantiate()
+            last_proof.hide()
+            add_child(last_proof)
+        return last_proof
 var notebook: CanvasLayer:
     get:
         if not notebook:
@@ -220,7 +228,7 @@ func _input(event: InputEvent) -> void:
         if back.is_valid():back.call()
         return
     if mode == Mode.NEGATIVE:
-        $LastProof.handle(event)
+        last_proof.handle(event)
         return
     if survey.handle(event):
         return
@@ -848,13 +856,13 @@ func _restore_lens() -> void:
     elif record.has("lens:begin"):
         _project()
     else:
-        _say($LastProof.introduction, _project)
+        _say(last_proof.introduction, _project)
 
 
 func _project() -> void:
     if record.mark("lens:begin"):
         record.save_game()
-    $LastProof.open(self, _reunion)
+    last_proof.open(self, _reunion)
 
 
 func _reunion() -> void:

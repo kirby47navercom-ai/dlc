@@ -16,6 +16,9 @@ func reload_street(interrupt: bool) -> void:
     actor.position.x = 1470.0
     await frames(20)
     var old_id: int = game.get_instance_id()
+    var retired: Array = [city.notebook,city.machines,city.growth.shop,city.growth.redaction,
+            city.growth.press,city.growth.dossier.spread,city.growth.games]
+    await frames(3)
     await tap(KEY_F9)
     check(paused and menu.dialog.visible, "F9 requires confirmation")
     await tap(KEY_RIGHT)
@@ -35,6 +38,10 @@ func reload_street(interrupt: bool) -> void:
         step += 1
         await process_frame
     check(not menu._changing and step < 12, "finite handoff")
+    check(not menu._incoming and not menu._retiring and not is_instance_id_valid(old_id),
+            "no detached session is retained")
+    for panel in retired:
+        check(not is_instance_valid(panel), "closed panel released with its old session")
     var journal = menu.journal
     check(journal.inspect(Journal.AUTO).state == expected, "only selected record in autosave")
     check(journal.inspect(Journal.QUICK).state == expected, "no F5 during handoff")

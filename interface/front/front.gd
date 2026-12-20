@@ -53,6 +53,7 @@ var _click_guard := 0.0
 var _click_frame := -1
 var _changing := false
 var _incoming: Node
+var _retiring: Node
 var _quit_after_load := false
 var _requested := NOT_WAITING
 var _waiting_records := {}
@@ -404,6 +405,8 @@ func _start(index: int) -> void:
         await get_tree().process_frame
         _release_game(false)
         await get_tree().process_frame
+        _retiring.queue_free()
+        _retiring = null
     _incoming = main.instantiate()
     _incoming.bind_journal(journal, replacing)
     if replacing:
@@ -440,13 +443,22 @@ func _start(index: int) -> void:
 func _exit_tree() -> void:
     if _incoming:
         _incoming.free()
+    if _retiring:
+        _retiring.free()
 
 
 func _release_game(resume := true) -> void:
     if game:
         game.stop_audio()
         session.remove_child(game)
-        game.queue_free()
+        if resume:
+            game.queue_free()
+        else:
+            # Already off the tree and unable to write or receive input.
+            # Retire the accumulated workbench and case pages first, then
+            # dispose of the street with the next frame's construction.
+            _retiring = game
+            game.growth.queue_free()
         game = null
     if resume:
         get_tree().paused = false

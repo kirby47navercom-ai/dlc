@@ -33,6 +33,10 @@ var _row := -1
 
 
 func _ready() -> void:
+    set_process(false)
+
+
+func _read_reels() -> void:
     # 장면에 캐릭터나 카메라를 추가하지 않고 원본 리소스만 공유한다.
     var body := hero_scene.instantiate()
     for sprite: AnimatedSprite2D in body.get_node("Art").get_children():
@@ -42,10 +46,11 @@ func _ready() -> void:
     var street := walker.instantiate()
     _guest = street.get_node("Walker").sprite_frames
     street.free()
-    set_process(false)
 
 
 func show_pair(row: int, model) -> void:
+    if _books.is_empty():
+        _read_reels()
     if _row != row:
         _phase = 0
         _elapsed = 0.0

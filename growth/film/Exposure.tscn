@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://growth/film/Study.tscn" id="study"]
+
+[node name="Exposure" type="SubViewport"]
+disable_3d = true
+gui_disable_input = true
+size = Vector2i(484,211)
+render_target_update_mode = 0
+handle_input_locally = false
+
+[node name="Study" parent="." instance=ExtResource("study")]

@@ -100,20 +100,29 @@ func run() -> void:
     check(not shop.has_node("Desk/Badges"), "opening the workbench does not build the album")
     var desk = shop.get_node("Desk/Invest/Choice")
     var preview = desk.get_node("Graphics")
-    var first = preview.get_node("Before")
-    var last = preview.get_node("After")
     var faces = desk.get_node("Faces")
-    check(not preview.visible and last.render_target_update_mode == SubViewport.UPDATE_DISABLED,"Gated before desk lens")
+    check(not preview.visible and not preview.has_node("After") and not preview.has_node("Before"),
+        "no graphics viewports before desk lens")
     press(KEY_ESCAPE)
+    var painted = Model.new()
+    painted.earn(100,850)
+    painted.unlock_old(["GFX_01"])
+    shop.open(painted,"GFX_01")
+    await frames(37)
+    check(preview.has_node("After") and not preview.has_node("Before"),"owned print uses one viewport")
+    await capture("owned",false,false)
+    press(KEY_ESCAPE)
+    var last = preview.get_node("After")
     var unpainted = Model.new()
     unpainted.earn(100,850)
     for id in ["GFX_03","GFX_04","GFX_06"]:
         shop.open(unpainted,id)
         await frames(37)
-        check(first.get_node("Study/Detective").visible and not faces.get_node("Current").visible,
+        check(preview.get_node("Before/Study/Detective").visible and not faces.get_node("Current").visible,
             id+" uses a field reference without leaking dialogue art")
         await capture(id,true,false)
         press(KEY_ESCAPE)
+    var first = preview.get_node("Before")
     var required := [80,130,220,330,570,700,840]
     for i in 7:
         state.earn(0,required[i]-state.xp)

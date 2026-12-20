@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://growth/film/graphics.gd" id="graphics"]
-[ext_resource type="PackedScene" path="res://growth/film/Study.tscn" id="study"]
+[ext_resource type="PackedScene" path="res://growth/film/Exposure.tscn" id="exposure"]
 [ext_resource type="Shader" path="res://growth/film/proof.gdshader" id="shader"]
 
 [sub_resource type="ShaderMaterial" id="wet"]
@@ -16,24 +16,7 @@ offset_bottom = 328
 clip_contents = true
 mouse_filter = 2
 script = ExtResource("graphics")
-
-[node name="Before" type="SubViewport" parent="."]
-disable_3d = true
-gui_disable_input = true
-size = Vector2i(484,211)
-render_target_update_mode = 0
-handle_input_locally = false
-
-[node name="Study" parent="Before" instance=ExtResource("study")]
-
-[node name="After" type="SubViewport" parent="."]
-disable_3d = true
-gui_disable_input = true
-size = Vector2i(484,211)
-render_target_update_mode = 0
-handle_input_locally = false
-
-[node name="Study" parent="After" instance=ExtResource("study")]
+exposure = ExtResource("exposure")
 
 [node name="Window" type="TextureRect" parent="."]
 material = SubResource("wet")

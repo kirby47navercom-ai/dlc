@@ -132,10 +132,14 @@ func focus(active: bool) -> void:
     _mixer()
 
 
+func auto_pause_needed() -> bool:
+    return _unfocused and values.focus_pause != 0
+
+
 func _frame_limit() -> void:
     # The player may have opted to keep playing during focus loss. Leave
     # those frames, the physics clock and the foreground vsync setting alone.
-    if use_window and _unfocused and values.focus_pause:
+    if use_window and auto_pause_needed():
         if _foreground_limit < 0:
             _foreground_limit = Engine.max_fps
         Engine.max_fps = background_fps if not _foreground_limit else mini(_foreground_limit, background_fps)

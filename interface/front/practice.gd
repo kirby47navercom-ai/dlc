@@ -6,7 +6,6 @@ enum Step { WALK, JUMP, INSPECT, RESTORE, MATCH, DONE }
 const CATALOG := preload("res://growth/catalog.tres")
 const FEATURES := ["MOV_BASE", "GFX_01", "UI_LENS"]
 const CONFIRM := [KEY_E, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]
-@export_file("*.tscn") var actor_scene := "res://actors/detective.tscn"
 @export var features: Array[Texture2D]
 @export var exhibits: Array[Texture2D]
 @export_range(0.45, 1.4, 0.05) var air_time := 0.78
@@ -71,11 +70,11 @@ func _ready() -> void:
                 break
 
 
-func open() -> void:
+func open(actor_scene: PackedScene) -> void:
     if _frames.is_empty():
         # Same original frames and pivot as the street. Don't load the actor
         # on title boot or run a second character's physics while paused.
-        var body: Node = load(actor_scene).instantiate()
+        var body: Node = actor_scene.instantiate()
         for sprite: AnimatedSprite2D in body.get_node("Art").get_children():
             for key in sprite.sprite_frames.get_animation_names():
                 _frames[key] = sprite.sprite_frames

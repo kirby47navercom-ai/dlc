@@ -6,6 +6,7 @@ const Pointer := preload("res://interface/keys/pointer.gd")
 const Journal := preload("res://case/journal.gd")
 const Status := Journal.Status
 const NOT_WAITING := -2
+const WAIT_FOR_PRACTICE := -3
 enum Page { TITLE, PLAY, PAUSE, SAVE, LOAD, OPTIONS, GUIDE, NOTICES }
 
 @export_group("종이와 잉크")
@@ -30,6 +31,7 @@ enum Page { TITLE, PLAY, PAUSE, SAVE, LOAD, OPTIONS, GUIDE, NOTICES }
 @onready var _rail_home: Vector2 = $Rail.position
 @onready var _folio_home: Vector2 = $Folio.position
 @onready var _dialog_home: Vector2 = $Dialog/Page.position
+@onready var _loading_caption: String = $Transit/Card/Caption.text
 
 var directory := "user://"
 var journal: RefCounted
@@ -66,6 +68,8 @@ func _ready() -> void:
     journal.saved.connect(_auto_saved)
     journal.failed.connect(_save_failed)
     $Arrival.finished.connect(_ready_to_start)
+    $Arrival.practice_ready.connect(_practice_ready)
+    controls.practice_requested.connect(_practice)
     $Transit/Card/Cancel.pressed.connect(_cancel_start)
     options.configure(prefs)
     prefs.changed.connect(_preferences)
@@ -143,7 +147,8 @@ func _process(delta: float) -> void:
         var way: ColorRect = $Transit/Card/Way
         var route: ColorRect = $Transit/Card/Route
         var letter: TextureRect = $Transit/Card/Letter
-        route.size.x = way.size.x * $Arrival.fraction
+        var end: float = $Arrival.PRACTICE_END if _requested == WAIT_FOR_PRACTICE else 1.0
+        route.size.x = way.size.x * clampf($Arrival.fraction / end, 0, 1)
         letter.position.x = way.position.x + route.size.x - letter.size.x * 0.5
     if game and page == Page.PLAY and not get_tree().paused and not _closing:
         journal.seconds += delta
@@ -319,6 +324,29 @@ func _new_game() -> void:
                 "처음부터", _start.bind(-1))
 
 
+func _wait_for(index: int) -> void:
+    _requested = index
+    _before_wait = get_viewport().gui_get_focus_owner()
+    $Transit/Card/Caption.text = "조작 연습" if index == WAIT_FOR_PRACTICE else _loading_caption
+    $Transit.show()
+    $Transit/Card/Cancel.grab_focus()
+
+
+func _practice() -> void:
+    if $Arrival.actor:
+        controls.begin_practice($Arrival.actor)
+    elif $Arrival.fraction < $Arrival.PRACTICE_END:
+        _wait_for(WAIT_FOR_PRACTICE)
+    else:
+        _tell("게임을 열 수 없다", "게임 파일을 확인해야 한다.")
+
+
+func _practice_ready() -> void:
+    if _requested == WAIT_FOR_PRACTICE:
+        _cancel_start()
+        _practice()
+
+
 func _cancel_start() -> void:
     _requested = NOT_WAITING
     _waiting_records = {}
@@ -340,11 +368,8 @@ func _start(index: int) -> void:
     if _closing or _changing:
         return
     if not $Arrival.done:
-        _requested = index
         _waiting_records = _watch_records(maxi(index, Journal.AUTO))
-        _before_wait = get_viewport().gui_get_focus_owner()
-        $Transit.show()
-        $Transit/Card/Cancel.grab_focus()
+        _wait_for(index)
         return
     if not $Arrival.scene or not $Arrival.town:
         _tell("게임을 열 수 없다", "게임 파일을 확인해야 한다.")
@@ -373,6 +398,9 @@ func _start(index: int) -> void:
     session.add_child(game)
     _changing = false
     _transition()
+    # Focus can leave the title while the loading card is still up.
+    if prefs.auto_pause_needed():
+        pause_game()
     if journal.recovered:
         _toast("이전 백업에서 복구했다.")
 
@@ -568,6 +596,7 @@ func _leave(quit: bool, without_save := false) -> void:
     $Action.stop()
     $Tick.stop()
     var deadline := Time.get_ticks_msec() + 110
+    await $Arrival.shutdown()
     while Time.get_ticks_msec() < deadline:
         await get_tree().process_frame
     get_tree().quit()

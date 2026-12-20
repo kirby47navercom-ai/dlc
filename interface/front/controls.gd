@@ -1,4 +1,5 @@
 extends Control
+signal practice_requested
 const Pointer := preload("res://interface/keys/pointer.gd")
 @onready var pages := [$Common, $Evidence, $Tools, $Shortcuts, $PadGuide]
 @onready var practice := $Practice
@@ -12,17 +13,17 @@ func _ready() -> void:
         $Tabs.get_child(i).pressed.connect(switch.bind(i))
     for button in [$Tab,$Move]:
         Pointer.bind_action(button, _next)
-    $Start.pressed.connect(begin_practice)
+    $Start.pressed.connect(practice_requested.emit)
     practice.back.connect(end_practice)
 
 
-func begin_practice() -> void:
+func begin_practice(actor: PackedScene) -> void:
     if practice.visible:
         return
     for item in _guide:
         item.hide()
     pages[page].hide()
-    practice.open()
+    practice.open(actor)
 
 
 func end_practice() -> void:
@@ -63,7 +64,7 @@ func handle(code: int) -> bool:
         if focus and focus.get_parent() == $Tabs and focus.get_index() != page:
             switch(focus.get_index())
             return true
-        begin_practice()
+        practice_requested.emit()
         return true
     if code in [KEY_TAB, KEY_D, KEY_RIGHT, KEY_A, KEY_LEFT, KEY_PAGEUP, KEY_PAGEDOWN]:
         switch(page + (-1 if code in [KEY_A, KEY_LEFT, KEY_PAGEUP] else 1))

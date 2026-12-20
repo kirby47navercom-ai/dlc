@@ -28,10 +28,34 @@ func check(value: bool, message: String) -> void:
         printerr("FAIL ", message)
 
 
-func run() -> void:
+func early_practice(arrival: Node) -> void:
+    key(KEY_DOWN)
+    key(KEY_ENTER)
+    check(menu.page == menu.Page.GUIDE, "controls available before the first decode")
+    key(KEY_ENTER)
+    var wait := menu.get_node("Transit")
+    check(wait.visible and wait.get_node("Card/Caption").text == "조작 연습" and
+            not menu.controls.practice.visible, "practice uses the cancellable loading card")
+    key(KEY_ESCAPE)
+    check(not wait.visible and menu.page == menu.Page.GUIDE and not menu.game, "cancel only the exercise")
+    key(KEY_ENTER)
+    var deadline := Time.get_ticks_msec() + 15000
+    while not menu.controls.practice.visible and Time.get_ticks_msec() < deadline:
+        OS.delay_msec(1)
+        await process_frame
+    check(not wait.visible and not arrival.done and menu.controls.practice.nora.is_playing(),
+            "animated tutorial available while the campaign is still loading")
+    check(not menu.game and not FileAccess.file_exists(menu.journal.path(0)), "practice creates no investigation")
+    key(KEY_ESCAPE)
+    key(KEY_ESCAPE)
+    key(KEY_UP)
+    check(menu.items.get_node("Options").has_focus(), "leave practice and return to the title")
+
+
+func launch() -> bool:
     if DirAccess.make_dir_absolute(folder) != OK:
         quit(1)
-        return
+        return false
     var scene := load(ProjectSettings.get_setting("application/run/main_scene")) as PackedScene
     app = scene.instantiate()
     menu = app.get_node("Menu")
@@ -40,6 +64,12 @@ func run() -> void:
     config.storage = folder.path_join("preferences.json")
     config.use_window = false
     root.add_child(app)
+    return true
+
+
+func run() -> void:
+    if not launch():
+        return
     var arrival := menu.get_node("Arrival")
     var start := Time.get_ticks_msec()
     key(KEY_ENTER)
@@ -51,13 +81,16 @@ func run() -> void:
     check(load_button.disabled and load_button.focus_mode == Control.FOCUS_NONE, "no empty load option")
     key(KEY_DOWN)
     check(menu.items.get_node("Options").has_focus(), "skip disabled load")
+    await early_practice(arrival)
     key(KEY_ENTER)
     check(menu.options.visible and menu.page == menu.Page.OPTIONS,"open options while preparing")
     key(KEY_ESCAPE)
     key(KEY_UP)
     key(KEY_ENTER)
-    check(menu.get_node("Transit").visible,"restart while loading")
-    var last := start
+    check(menu.get_node("Transit").visible and menu.get_node("Transit/Card/Caption").text != "조작 연습",
+            "restart while loading with the correct label")
+    root.focus_exited.emit()
+    var last := Time.get_ticks_msec()
     var longest := 0
     while not arrival.done and Time.get_ticks_msec() - start < 45000:
         # Fixed-step tests can otherwise consume every queued frame in less
@@ -71,6 +104,13 @@ func run() -> void:
         frames += 1
     check(arrival.done and frames > 1 and menu.game != null, "finish in background")
     if menu.game:
+        var seconds: float = menu.journal.seconds
+        for i in 8:
+            await process_frame
+        check(paused and menu.page == menu.Page.PAUSE and menu.journal.seconds == seconds,
+                "loading in an inactive window honors auto-pause")
+        root.focus_entered.emit()
+        key(KEY_ESCAPE)
         check(menu.game.hud._line_number == 1 and menu.page == menu.Page.PLAY, "enter once, first line intact")
         check(menu.journal.inspect(0).state.get("opening",false), "prologue committed")
         check(menu.session.get_child_count() == 1, "single scene")

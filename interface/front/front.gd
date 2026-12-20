@@ -403,10 +403,12 @@ func _start(index: int) -> void:
     # a backup or a legacy save migrated by resume().
     var main: PackedScene = $Arrival.scene if journal.current.city.is_empty() else $Arrival.town
     var replacing := game != null
-    if replacing:
-        # Keep the existing menu in front. Unloading the old scene, building
-        # the replacement and entering its street each have their own frame.
+    var staged := replacing or index >= 0
+    if staged:
+        # Continue can be just as heavy as loading over an existing run.
+        # Keep the title or menu visible until the chosen street is ready.
         get_tree().paused = true
+    if replacing:
         if page == Page.PLAY:
             page = Page.PAUSE
         $Shade.show()
@@ -417,14 +419,14 @@ func _start(index: int) -> void:
         _retiring.queue_free()
         _retiring = null
     _incoming = main.instantiate()
-    _incoming.bind_journal(journal, replacing)
-    if replacing:
+    _incoming.bind_journal(journal, staged)
+    if staged:
         await get_tree().process_frame
     game = _incoming
     _incoming = null
     _last_notice = journal.seconds
     session.add_child(game)
-    if replacing and game.city:
+    if staged and game.city:
         await get_tree().process_frame
         game.city.enter_street()
     $Postcard/Score.stop()
@@ -439,7 +441,7 @@ func _start(index: int) -> void:
     if _quit_after_load:
         _leave(true, true)
         return
-    if replacing:
+    if staged:
         game.resume_input(false)
     _transition()
     # Focus can leave the title while the loading card is still up.

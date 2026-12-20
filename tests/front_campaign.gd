@@ -24,9 +24,12 @@ func spawn() -> void:
     key(KEY_ENTER, true)
     key(KEY_ENTER, false)
     starts += 1
-    game = menu.game
-    book = game.book
-    actor = game.hero
+    # The first run starts in the alley. On Continue, reload_city binds
+    # the new session only after the chosen street has entered the tree.
+    if starts == 1:
+        game = menu.game
+        book = game.book
+        actor = game.hero
 
 
 func submit(index: int) -> void:

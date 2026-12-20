@@ -60,6 +60,25 @@ func reload_street(interrupt: bool) -> void:
     check_closed_panels()
 
 
+func continue_street() -> void:
+    check(menu.items.get_node("Continue").has_focus(), "legacy town offers Continue")
+    _stroke(KEY_ENTER)
+    check(menu._changing and paused and menu.rail.visible and menu._incoming,
+            "the selected title stays visible during construction")
+    var start: float = menu.journal.seconds
+    for i in 8:
+        if not menu._changing:
+            break
+        for keycode in [KEY_TAB, KEY_F9, KEY_ENTER, KEY_ESCAPE]:
+            _stroke(keycode)
+        check(not menu.dialog.visible and paused and menu.journal.seconds == start, "title owns the transition")
+        await process_frame
+    check(not menu._changing and menu.page == menu.Page.PLAY and menu.session.get_child_count() == 1,
+            "Continue delivers a single live game")
+    await current_town()
+    check_closed_panels()
+
+
 func play() -> void:
     for arg in OS.get_cmdline_user_args():
         if arg.begins_with("--close-step="):
@@ -71,8 +90,7 @@ func play() -> void:
     put(path, '{"version":1,"stage":6,"evidence":31,"solved":7,"x":4400}')
     put(path + ".city", '{"version":1,"level":1,"zone":1,"flags":{}}')
     await boot()
-    await choose("Continue")
-    await current_town()
+    await continue_street()
     actor.position.x = 4650.0
     await frames(20)
     await tap(KEY_F5)

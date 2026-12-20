@@ -1260,7 +1260,7 @@ antialiased = true
 [node name="Link1to2" type="Line2D" parent="Desk/Invest/Layouts/GFX"]
 metadata/source = 1
 metadata/destination = 2
-points = PackedVector2Array(322, 193, 427, 190.5, 532, 188)
+points = PackedVector2Array(322, 193, 424, 190.5, 526, 188)
 width = 3.5
 default_color = Color(0.8431, 0.902, 0.8588, 0.8078)
 antialiased = true
@@ -1268,7 +1268,7 @@ antialiased = true
 [node name="Link2to3" type="Line2D" parent="Desk/Invest/Layouts/GFX"]
 metadata/source = 2
 metadata/destination = 3
-points = PackedVector2Array(532, 188, 628, 190, 724, 192)
+points = PackedVector2Array(526, 188, 628, 190, 730, 192)
 width = 3.5
 default_color = Color(0.8431, 0.902, 0.8588, 0.8078)
 antialiased = true
@@ -1276,7 +1276,7 @@ antialiased = true
 [node name="Link3to4" type="Line2D" parent="Desk/Invest/Layouts/GFX"]
 metadata/source = 3
 metadata/destination = 4
-points = PackedVector2Array(724, 192, 803, 192, 819, 212, 819, 349, 631, 397)
+points = PackedVector2Array(730, 192, 803, 192, 819, 212, 819, 349, 631, 397)
 width = 3.5
 default_color = Color(0.8431, 0.902, 0.8588, 0.8078)
 antialiased = true
@@ -1323,9 +1323,9 @@ visible = false
 
 [node name="Part2" type="TextureRect" parent="Desk/Invest/Layouts/GFX"]
 mouse_filter = 2
-offset_left = 488
+offset_left = 482
 offset_top = 144
-offset_right = 576
+offset_right = 570
 offset_bottom = 232
 texture = ExtResource("portrait")
 expand_mode = 1
@@ -1335,9 +1335,9 @@ visible = false
 
 [node name="Part3" type="TextureRect" parent="Desk/Invest/Layouts/GFX"]
 mouse_filter = 2
-offset_left = 680
+offset_left = 686
 offset_top = 148
-offset_right = 768
+offset_right = 774
 offset_bottom = 236
 texture = ExtResource("station")
 expand_mode = 1
@@ -1719,9 +1719,9 @@ theme_override_constants/shadow_offset_y = 2
 
 [node name="PriceTag" type="TextureRect" parent="Desk/Invest/List/Entry0"]
 mouse_filter = 2
-offset_left = 126
+offset_left = 114
 offset_top = 90
-offset_right = 209
+offset_right = 197
 offset_bottom = 134
 texture = ExtResource("label_sheet")
 expand_mode = 1
@@ -1732,9 +1732,9 @@ pivot_offset = Vector2(42, 22)
 [node name="Cost" type="Label" parent="Desk/Invest/List/Entry0"]
 clip_text = true
 mouse_filter = 2
-offset_left = 128
+offset_left = 116
 offset_top = 90
-offset_right = 204
+offset_right = 192
 offset_bottom = 133
 text = "3장"
 theme_override_fonts/font = ExtResource("folio_body")
@@ -1820,9 +1820,9 @@ theme_override_constants/shadow_offset_y = 2
 
 [node name="PriceTag" type="TextureRect" parent="Desk/Invest/List/Entry1"]
 mouse_filter = 2
-offset_left = 126
+offset_left = 114
 offset_top = 90
-offset_right = 209
+offset_right = 197
 offset_bottom = 134
 texture = ExtResource("label_sheet")
 expand_mode = 1
@@ -1833,9 +1833,9 @@ pivot_offset = Vector2(42, 22)
 [node name="Cost" type="Label" parent="Desk/Invest/List/Entry1"]
 clip_text = true
 mouse_filter = 2
-offset_left = 128
+offset_left = 116
 offset_top = 90
-offset_right = 204
+offset_right = 192
 offset_bottom = 133
 text = "4장"
 theme_override_fonts/font = ExtResource("folio_body")
@@ -1921,9 +1921,9 @@ theme_override_constants/shadow_offset_y = 2
 
 [node name="PriceTag" type="TextureRect" parent="Desk/Invest/List/Entry2"]
 mouse_filter = 2
-offset_left = 126
+offset_left = 114
 offset_top = 90
-offset_right = 209
+offset_right = 197
 offset_bottom = 134
 texture = ExtResource("label_sheet")
 expand_mode = 1
@@ -1934,9 +1934,9 @@ pivot_offset = Vector2(42, 22)
 [node name="Cost" type="Label" parent="Desk/Invest/List/Entry2"]
 clip_text = true
 mouse_filter = 2
-offset_left = 128
+offset_left = 116
 offset_top = 90
-offset_right = 204
+offset_right = 192
 offset_bottom = 133
 text = "6장"
 theme_override_fonts/font = ExtResource("folio_body")
@@ -2022,9 +2022,9 @@ theme_override_constants/shadow_offset_y = 2
 
 [node name="PriceTag" type="TextureRect" parent="Desk/Invest/List/Entry3"]
 mouse_filter = 2
-offset_left = 126
+offset_left = 114
 offset_top = 90
-offset_right = 209
+offset_right = 197
 offset_bottom = 134
 texture = ExtResource("label_sheet")
 expand_mode = 1
@@ -2035,9 +2035,9 @@ pivot_offset = Vector2(42, 22)
 [node name="Cost" type="Label" parent="Desk/Invest/List/Entry3"]
 clip_text = true
 mouse_filter = 2
-offset_left = 128
+offset_left = 116
 offset_top = 90
-offset_right = 204
+offset_right = 192
 offset_bottom = 133
 text = "7장"
 theme_override_fonts/font = ExtResource("folio_body")
@@ -2123,9 +2123,9 @@ theme_override_constants/shadow_offset_y = 2
 
 [node name="PriceTag" type="TextureRect" parent="Desk/Invest/List/Entry4"]
 mouse_filter = 2
-offset_left = 126
+offset_left = 114
 offset_top = 90
-offset_right = 209
+offset_right = 197
 offset_bottom = 134
 texture = ExtResource("label_sheet")
 expand_mode = 1
@@ -2136,9 +2136,9 @@ pivot_offset = Vector2(42, 22)
 [node name="Cost" type="Label" parent="Desk/Invest/List/Entry4"]
 clip_text = true
 mouse_filter = 2
-offset_left = 128
+offset_left = 116
 offset_top = 90
-offset_right = 204
+offset_right = 192
 offset_bottom = 133
 text = "7장"
 theme_override_fonts/font = ExtResource("folio_body")
@@ -2225,9 +2225,9 @@ theme_override_constants/shadow_offset_y = 2
 
 [node name="PriceTag" type="TextureRect" parent="Desk/Invest/List/Entry5"]
 mouse_filter = 2
-offset_left = 126
+offset_left = 114
 offset_top = 90
-offset_right = 209
+offset_right = 197
 offset_bottom = 134
 texture = ExtResource("label_sheet")
 expand_mode = 1
@@ -2238,9 +2238,9 @@ pivot_offset = Vector2(42, 22)
 [node name="Cost" type="Label" parent="Desk/Invest/List/Entry5"]
 clip_text = true
 mouse_filter = 2
-offset_left = 128
+offset_left = 116
 offset_top = 90
-offset_right = 204
+offset_right = 192
 offset_bottom = 133
 text = "7장"
 theme_override_fonts/font = ExtResource("folio_body")
@@ -2327,9 +2327,9 @@ theme_override_constants/shadow_offset_y = 2
 
 [node name="PriceTag" type="TextureRect" parent="Desk/Invest/List/Entry6"]
 mouse_filter = 2
-offset_left = 126
+offset_left = 114
 offset_top = 90
-offset_right = 209
+offset_right = 197
 offset_bottom = 134
 texture = ExtResource("label_sheet")
 expand_mode = 1
@@ -2340,9 +2340,9 @@ pivot_offset = Vector2(42, 22)
 [node name="Cost" type="Label" parent="Desk/Invest/List/Entry6"]
 clip_text = true
 mouse_filter = 2
-offset_left = 128
+offset_left = 116
 offset_top = 90
-offset_right = 204
+offset_right = 192
 offset_bottom = 133
 text = "8장"
 theme_override_fonts/font = ExtResource("folio_body")

@@ -265,16 +265,28 @@ func workshop_checks() -> void:
     var shop = city.growth.shop
     city.growth.open()
     await frames(35)
+    var paper_clicks := 0
+    var reserve: int = city.state.stamps
     for i in shop._tabs.size():
         if not shop._tabs[i].visible:
             continue
         await Mouse.hit(shop._tabs[i])
+        for row in shop._rows:
+            var tag: Control = row.get_node("PriceTag")
+            if not tag.is_visible_in_tree():
+                continue
+            var edge := Vector2(tag.size.x - 5.0, tag.size.y * 0.5)
+            await Mouse.send(self, tag.get_global_transform_with_canvas() * edge)
+            check(root.gui_get_hovered_control() == row and shop._row == row.get_index(),
+                    "the right edge of a price tag selects its part")
+            paper_clicks += 1
         await Mouse.hit(shop._rows[1])
         await Mouse.hit(shop._tabs[i])
         check(shop._branch == i and shop._row == 1, "reselect branch %d" % i)
         await tap(KEY_RIGHT)
         await tap(KEY_LEFT)
         check(shop._branch == i and shop._row == 1, "return to branch %d" % i)
+    check(paper_clicks > 0 and city.state.stamps == reserve, "price tags only select, never buy")
     await Mouse.hit(shop._tabs[0])
     await Mouse.hit(shop._rows[4])
     var stamps: int = city.state.stamps

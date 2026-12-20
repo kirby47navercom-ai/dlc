@@ -56,6 +56,12 @@ func _check_drawing(item: Resource) -> void:
     for node: Button in stations:
         if not node.visible:
             continue
+        var paper: Control = node.get_node("PriceTag")
+        var footprint := paper.get_transform() * Rect2(Vector2.ZERO, paper.size)
+        _check(Rect2(Vector2.ZERO, node.size).encloses(footprint), "Price tag outside its button " + node.name)
+        for other: Button in stations:
+            if other.visible and other.get_index() < node.get_index():
+                _check(not node.get_rect().intersects(other.get_rect()), "Part hit areas overlap on " + branch)
         var title: Label = node.get_node("Name")
         _check(title.get_minimum_size().x <= node.size.x, "Part name clips " + title.text)
         if title.text != item.title:

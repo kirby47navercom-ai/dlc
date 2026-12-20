@@ -3,7 +3,8 @@ extends SceneTree
 const Slot := preload("res://case/save_slot.gd")
 const Journal := preload("res://case/journal.gd")
 const Preferences := preload("res://interface/front/preferences.gd")
-const LOCKS := ["primary", "backup", "temporary", "backup_stage", "primary_read", "backup_read"]
+const LOCKS := ["primary", "backup", "temporary", "backup_stage", "primary_read", "backup_read",
+    "primary_shared", "backup_shared", "primary_readonly", "backup_readonly"]
 
 var checks := 0
 var failures := 0
@@ -18,7 +19,7 @@ func check(ok: bool, label: String) -> void:
 
 func _initialize() -> void:
     var args := OS.get_cmdline_user_args()
-    if args.size() != 2 or not args[1] in ["held", "retry"]:
+    if args.size() != 2 or not args[1] in ["held", "retry", "erase"]:
         quit(2)
         return
     var dir := args[0]
@@ -34,6 +35,11 @@ func _initialize() -> void:
         for condition in LOCKS:
             var path: String = dir.path_join(kind + "_" + condition + ".json")
             var label: String = kind + "/" + condition
+            if args[1] == "erase":
+                check(Slot.clear(path,true),label + " retry deletion")
+                check(not FileAccess.file_exists(path) and not FileAccess.file_exists(path + ".bak"),
+                        label + " removed both saves")
+                continue
             var slot := Slot.new()
             var card := Slot.inspect(path, decoder)
             var locked := args[1] == "held"
@@ -42,7 +48,9 @@ func _initialize() -> void:
             check(card.state.is_empty() == unreadable, label + " preview")
             check(slot.restore(path, decoder).is_empty() == unreadable, label + " load")
             check(slot.save(path, target, decoder) == (not locked), label + " save")
-            if not locked:
+            if locked:
+                check(not Slot.clear(path,true), label + " cannot partially erase a locked pair")
+            else:
                 var updated := slot.restore(path, decoder)
                 check(not updated.is_empty(), label + " saved data")
                 if not updated.is_empty():

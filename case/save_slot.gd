@@ -27,11 +27,27 @@ static func clear(path: String, include_city := false) -> bool:
             if DirAccess.dir_exists_absolute(file):
                 return false
             if FileAccess.file_exists(file):
+                if OS.has_feature("windows") and FileAccess.get_read_only_attribute(file):
+                    return false
                 targets.append(file)
+    # Windows may allow a read while denying a rename. Keep both generations
+    # recoverable until every file can leave the active slot together.
+    var suffix := ".deleting-%d-%d" % [OS.get_process_id(), Time.get_ticks_usec()]
+    var moved := PackedStringArray()
     for file in targets:
-        if DirAccess.remove_absolute(file) != OK:
+        var staging := file + suffix
+        if FileAccess.file_exists(staging) or DirAccess.dir_exists_absolute(staging) or \
+                DirAccess.rename_absolute(file, staging) != OK:
+            for original in moved:
+                if not FileAccess.file_exists(original) and not DirAccess.dir_exists_absolute(original):
+                    DirAccess.rename_absolute(original + suffix, original)
             return false
-    return true
+        moved.append(file)
+    var clean := true
+    for original in moved:
+        if DirAccess.remove_absolute(original + suffix) != OK:
+            clean = false
+    return clean
 
 
 # Browsing a menu must never promote, rename or delete a file. Check both
@@ -118,11 +134,20 @@ func save(path: String, data: Dictionary, decode: Callable, protect_damaged := f
         return false
     # Windows can remove the destination before moving the source. Keep the
     # primary in place until its verified predecessor copy has landed.
-    if backup.is_empty() or backup.bytes != previous.bytes:
+    var rotate: bool = backup.is_empty() or backup.bytes != previous.bytes
+    if rotate:
         if not _replace(path + ".bak", previous.bytes):
             DirAccess.remove_absolute(path + ".tmp")
             return false
-    return _commit(path)
+    if _commit(path):
+        return true
+    # The final rename can fail even after rotation. Undo that rotation only
+    # if both copies still hold our predecessor. A missing primary needs the
+    # new backup, and an external replacement must never be overwritten.
+    if rotate and not backup.is_empty() and FileAccess.get_file_as_bytes(path) == previous.bytes and \
+            FileAccess.get_file_as_bytes(path + ".bak") == previous.bytes:
+        _replace(path + ".bak", backup.bytes)
+    return false
 
 
 static func supported(data: Dictionary, legacy := false) -> bool:

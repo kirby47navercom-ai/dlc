@@ -11,8 +11,12 @@ $work = Join-Path ([IO.Path]::GetTempPath()) ('dlc-locks-' + [guid]::NewGuid().T
 $before = $env:APPDATA
 $local = $env:LOCALAPPDATA
 $handles = [Collections.Generic.List[IO.FileStream]]::new()
+$readOnly = [Collections.Generic.List[string]]::new()
 $cases = @{}
-$locks = [ordered]@{primary=''; backup='.bak'; temporary='.tmp'; backup_stage='.bak.tmp'; primary_read=''; backup_read='.bak'}
+$locks = [ordered]@{
+    primary=''; backup='.bak'; temporary='.tmp'; backup_stage='.bak.tmp'; primary_read=''; backup_read='.bak'
+    primary_shared=''; backup_shared='.bak'; primary_readonly=''; backup_readonly='.bak'
+}
 $alley = '{"format":"dlc.journal","version":2,"time":100,"seconds":10,"first":{"version":1,"stage":1,"evidence":1,"solved":0,"x":750},"city":{}}'
 $city = '{"format":"dlc.journal","version":2,"time":200,"seconds":20,"first":{"version":1,"stage":6,"evidence":31,"solved":7,"x":4400},"city":{"version":1,"level":1,"zone":1,"flags":{}}}'
 
@@ -45,28 +49,47 @@ try {
             $path = Join-Path $work "${kind}_$name.json"
             [IO.File]::WriteAllText($path, $first)
             [IO.File]::WriteAllText("$path.bak", $previous)
+            [IO.File]::WriteAllText("$path.city", $city)
+            [IO.File]::WriteAllText("$path.city.bak", $alley)
             $cases[$path] = @($first, $previous)
             $held = $path + $locks[$name]
             if ($held.EndsWith('.tmp')) { [IO.File]::WriteAllText($held, 'pending') }
-            $share = if ($name -in 'primary','backup') { [IO.FileShare]::None } else { [IO.FileShare]::Read }
+            if ($name.EndsWith('_readonly')) {
+                [IO.File]::SetAttributes($held, [IO.FileAttributes]::ReadOnly)
+                $readOnly.Add($held)
+                continue
+            }
+            $share = if ($name -in 'primary','backup') { [IO.FileShare]::None }
+                elseif ($name.EndsWith('_shared')) { [IO.FileShare]::ReadWrite }
+                else { [IO.FileShare]::Read }
             $handles.Add([IO.File]::Open($held, [IO.FileMode]::Open, [IO.FileAccess]::Read, $share))
         }
     }
-    Invoke-DlcLockCheck 'held' 96
+    Invoke-DlcLockCheck 'held' ($cases.Count * 5)
     foreach ($stream in $handles) { $stream.Dispose() }
     $handles.Clear()
+    foreach ($file in $readOnly) { [IO.File]::SetAttributes($file, [IO.FileAttributes]::Normal) }
+    $readOnly.Clear()
     foreach ($path in $cases.Keys) {
-        # Backup rotation may finish before Windows declines the last rename.
         if ([IO.File]::ReadAllText($path) -cne $cases[$path][0] -or
-                [IO.File]::ReadAllText("$path.bak") -cnotin $cases[$path]) { throw "기존 기록 변경 $path" }
+                [IO.File]::ReadAllText("$path.bak") -cne $cases[$path][1] -or
+                [IO.File]::ReadAllText("$path.city") -cne $city -or
+                [IO.File]::ReadAllText("$path.city.bak") -cne $alley) { throw "기존 기록 변경 $path" }
     }
-    Invoke-DlcLockCheck 'retry' 144
+    Invoke-DlcLockCheck 'retry' ($cases.Count * 6)
     foreach ($path in $cases.Keys) {
         if ([IO.File]::ReadAllText("$path.bak") -cne $cases[$path][0]) { throw "직전 기록 유실 $path" }
+    }
+    Invoke-DlcLockCheck 'erase' ($cases.Count * 2)
+    if (Get-ChildItem -LiteralPath $work -File -Filter '*.json*' | Where-Object Name -NotLike '*_target.json') {
+        throw '삭제 재시도 후 기록이 남았다.'
     }
     "PASS $($cases.Count) Windows save locks and retries"
 } finally {
     foreach ($stream in $handles) { $stream.Dispose() }
+    foreach ($file in $readOnly) {
+        if ([IO.File]::Exists($file)) { [IO.File]::SetAttributes($file, [IO.FileAttributes]::Normal) }
+    }
     $env:APPDATA = $before
     $env:LOCALAPPDATA = $local
     $folder = Get-Item -LiteralPath $work

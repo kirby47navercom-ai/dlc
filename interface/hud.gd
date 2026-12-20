@@ -29,6 +29,8 @@ var _match: Tween
 var _choice := -1
 var _is_direction := false
 var _return_tip := ""
+var _tutorial_notice := false
+var _return_tutorial := false
 var _save_notice := false
 @export_range(1.5, 6.0, 0.1) var explanation_seconds := 2.8
 var _closed_style: StyleBox
@@ -173,6 +175,13 @@ func apply_growth(state: RefCounted) -> void:
 
 
 func _apply_reading() -> void:
+    if _tutorial_notice and notice.visible and preferences and not preferences.values.tutorial:
+        # Settings can change while the field and its timer are paused. Keep
+        # the real objective if a locked-key explanation was covering it.
+        var prior := _return_tip if not _return_tutorial else ""
+        dismiss_hint()
+        if not prior.is_empty() and not prompt.visible:
+            hint(prior, 3.0, true)
     var state := _growth
     var animate: bool = (state == null or _has("UI_GUIDE")) and (not preferences or not preferences.values.motion)
     if motion.enabled != animate:
@@ -516,6 +525,15 @@ func dismiss_hint() -> void:
         _timer.kill()
     notice.hide()
     _is_direction = false
+    _tutorial_notice = false
+    _return_tip = ""
+
+
+func lesson(line: String, duration: float, direction := false) -> void:
+    if line.strip_edges().is_empty() or (preferences and not preferences.values.tutorial):
+        return
+    hint(line, duration, direction)
+    _tutorial_notice = true
 
 
 func explain(line: String) -> void:
@@ -525,17 +543,22 @@ func explain(line: String) -> void:
     if notice.visible and (_save_notice or current == line):
         return
     var prior := (current if _is_direction else _return_tip) if notice.visible else ""
-    hint(line, explanation_seconds)
+    var prior_tutorial := _tutorial_notice if _is_direction else _return_tutorial
+    lesson(line, explanation_seconds)
     # Replacing or dismissing this notice kills the callback too. A direction
     # from the previous location must never reappear over a new prompt.
     if not prior.is_empty():
         _return_tip = prior
+        _return_tutorial = prior_tutorial
         _timer.tween_callback(_resume_tip)
 
 
 func _resume_tip() -> void:
-    if not prompt.visible and (not preferences or preferences.values.tutorial):
-        hint(_return_tip, 3.0, true)
+    if not prompt.visible:
+        if _return_tutorial:
+            lesson(_return_tip, 3.0, true)
+        else:
+            hint(_return_tip, 3.0, true)
 
 
 func _refit_prompts() -> void:
@@ -569,6 +592,8 @@ func hint(line: String, duration := 2.6, direction := false) -> void:
         _timer.kill()
     _is_direction = direction
     _return_tip = ""
+    _tutorial_notice = false
+    _return_tutorial = false
     _save_notice = false
     $Screen/Notice/Line.text = line.strip_edges()
     _layout_notice()

@@ -73,7 +73,7 @@ func _show(line: String) -> void:
     _last = line
     _shown = true
     _quiet = 0.0
-    hud.hint(line, tip_seconds)
+    hud.lesson(line, tip_seconds)
 
 
 func watch(delta: float) -> void:

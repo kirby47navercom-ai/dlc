@@ -133,9 +133,9 @@ func _set_mode(next: Mode, film := false) -> void:
 func _field(tip := "") -> void:
     _set_mode(Mode.FIELD)
     $FirstSteps.field_started()
-    if tip in [text.controls, "A / D   걷기          E   조사"] and not $FirstSteps.enabled():
-        return
-    if not tip.is_empty():
+    if tip in [text.controls, "A / D   걷기          E   조사"]:
+        hud.lesson(tip, 3.8, true)
+    elif not tip.is_empty():
         hud.hint(tip, 3.8, tip != text.hints[6])
 
 
@@ -327,7 +327,7 @@ func _process(delta: float) -> void:
         return
     _idle = _idle + delta if absf(hero.velocity.x) < 1 else 0.0
     if _idle >= hint_delay and $FirstSteps.enabled() and not hud.notice.visible and not hud.prompt.visible:
-        hud.hint(_hint(), 4, true)
+        hud.lesson(_hint(), 4, true)
         _idle = 0
     _field_prompt(delta)
     growth.field_tick(delta)

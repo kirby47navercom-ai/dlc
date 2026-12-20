@@ -78,6 +78,7 @@ func _catalogs() -> void:
         "공중 인쇄소":["Greenhouse.solved.2","Case3.flower.result.2"],
         "태양 편집기":["Press.journal.0","Press.journal_known.0","Tower.intro.0"],
         "수조":["Investigation1.start.1","Investigation1.cards.1","Investigation1.tips.1"],
+        "배경":["Backup.lockgate.hints.1"],
         "기억 말소":["Tower.notes.1","Case6.order.opening.0","Case6.order.follow_up.0"],
         "신원 미상":["Press.talk.3","Case4.roller.opening.1","ui.imprint.003"]
     }
@@ -86,6 +87,8 @@ func _catalogs() -> void:
             var copy: String = ids[id][1]
             expect(tr(term).to_lower() in copy.to_lower(), "Shared term " + id)
     expect(tr("모|두|동|의").replace("|","")==tr("모두 동의").replace(" ","").to_upper(),"four seals")
+    expect("empty capsule" in ids["Backup.wharf.observations.0"][1],
+        "the wharf observation identifies which object triggered the trap")
     for source in WINDOWS:
         var small := tr(source,&"dial")
         expect(small!=tr(source) and not hangul.search(small), "Short plate " + source)

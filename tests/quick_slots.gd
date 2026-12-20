@@ -29,6 +29,28 @@ func identify(index: int, action: String, location: String) -> void:
     single_ribbon(menu.get_node("Dialog/Page/Cancel"), menu.get_node("Dialog/Page/Accept"))
 
 
+func remove_path(index: int) -> void:
+    var card: Button = menu.saves.cards[index]
+    var button: Button = menu.saves.get_node("Delete")
+    var start := Mouse.center(card)
+    for step in 9:
+        var motion := InputEventMouseMotion.new()
+        motion.position = start.lerp(Mouse.center(button),step / 8.0)
+        motion.relative = Vector2(13,3)
+        root.push_input(motion, true)
+        await process_frame
+    check(menu.saves.selected == index and card.get_global_rect().encloses(button.get_global_rect()),
+            "the pointer path to Delete stays on the chosen save")
+    check(card.get_node("Date").get_global_rect().end.x < button.get_global_rect().position.x,
+            "Delete leaves the visible date clear")
+    await Mouse.hit(button)
+    check(menu.dialog.visible and menu.saves.selected == index and menu.get_node("Dialog/Page/Cancel").has_focus(),
+            "click opens a reversible prompt for the same save")
+    await tap(KEY_ESCAPE)
+    await frames(15)
+    check(card.has_focus(), "cancel deletion returns to the record")
+
+
 func cover_slot_four() -> void:
     var journal: RefCounted = menu.journal
     check(journal.store(4), "prepare overlapping slot")
@@ -38,6 +60,7 @@ func cover_slot_four() -> void:
         prefs.change("motion",int(writing),false)
         await choose("Save" if writing else "Load")
         await frames(46)
+        await remove_path(4 if writing else Journal.QUICK)
         var card: Button = menu.saves.cards[4]
         var overlap := card.get_global_rect().intersection(accept_button.get_global_rect())
         var at := overlap.position + overlap.size * Vector2(0.22, 0.5)

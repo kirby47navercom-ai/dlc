@@ -19,6 +19,7 @@ func _ready() -> void:
         cards[i].pressed.connect(_pick.bind(i))
         cards[i].focus_entered.connect(_focus.bind(i))
     $Delete.pressed.connect(remove_selected)
+    $List.sort_children.connect(_align_delete)
 
 
 func populate(source: RefCounted, chapters: Node, save_mode: bool, start := -1, automatic: Dictionary = {}) -> void:
@@ -67,7 +68,7 @@ func populate(source: RefCounted, chapters: Node, save_mode: bool, start := -1, 
 
 
 func move_card(code: int, focus: Control) -> bool:
-    var index := cards.find(focus)
+    var index := selected if focus == $Delete else cards.find(focus)
     if index < 0:
         return false
     # The top row contains Auto and, if present, Quick. Skip holes in
@@ -139,7 +140,14 @@ func _fill(card: Button, entry: Dictionary, index: int) -> void:
     elif info.features == 0:
         progress = "검열 후   ·   복원  0 / %d" % info.total
     card.get_node("Progress").write("%s   ·   백업" % progress if entry.status == Status.BACKUP else progress)
-    card.get_node("Date").write(info.date.replace(" ", "  "))
+    card.get_node("Date").write(info.date)
+
+
+func _align_delete() -> void:
+    # Moving to a footer button would focus every card the mouse crosses.
+    # Keep one tab stop and put it beside the selected record's date.
+    if selected > 0 and $Delete.visible:
+        $Delete.global_position = cards[selected].get_node("RemoveHere").global_position
 
 
 func _focus(index: int) -> void:
@@ -148,6 +156,7 @@ func _focus(index: int) -> void:
         cards[i].get_node("Highlight").visible = i == index
     var entry: Dictionary = entries[selected]
     $Delete.visible = index > 0 and entry.status not in [Status.EMPTY, Status.BLOCKED]
+    _align_delete()
     # The time belongs to the record under the cursor, even on the Save
     # page. Old single-file saves had no clock.
     $Playtime.visible = not entry.state.is_empty() and not entry.get("legacy", false)

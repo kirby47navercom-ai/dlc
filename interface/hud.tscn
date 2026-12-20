@@ -406,6 +406,7 @@ visible = false
 visible = false
 
 [node name="Talk" type="Panel" parent="Screen"]
+visible = false
 offset_left = 148.0
 offset_top = 696.0
 offset_right = 1448.0

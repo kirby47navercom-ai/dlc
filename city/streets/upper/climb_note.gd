@@ -6,13 +6,14 @@ const Deck=preload("res://city/streets/upper/deck.gd")
 @export_range(.05,.4,.01,"suffix:s") var unfold_time:=.18
 @export_range(.72,1.0,.01) var completed_opacity:=.76
 @export_range(.05,.35,.01,"suffix:s") var release_delay:=.12
-@onready var charge=$Margin/Notes/Charge
-@onready var release_key=$Margin/Notes/Release
-@onready var swap=$Margin/Notes/ShiftLayer
-@onready var step_key=$Margin/Notes/Step
-@onready var jet=$Margin/Notes/Jet
-@onready var title:Label=$Margin/Notes/Heading/Title
-@onready var arrow:Polygon2D=$Margin/Notes/Heading/Bearing/Arrow
+@export var directions: PackedScene
+var charge: HBoxContainer
+var release_key: Control
+var swap: Control
+var step_key: Control
+var jet: HBoxContainer
+var title: Label
+var arrow: Polygon2D
 var _home:Vector2
 var _opening:Tween
 var _at:=-1
@@ -27,13 +28,27 @@ func _ready() -> void:
     hide()
 
 
+func _prepare() -> void:
+    if charge:
+        return
+    add_child(directions.instantiate())
+    charge = $Margin/Notes/Charge
+    release_key = $Margin/Notes/Release
+    swap = $Margin/Notes/ShiftLayer
+    step_key = $Margin/Notes/Step
+    jet = $Margin/Notes/Jet
+    title = $Margin/Notes/Heading/Title
+    arrow = $Margin/Notes/Heading/Bearing/Arrow
+
+
 func clear() -> void:
     hide()
     _at=-1
     _next=null
     _retry=0.0
     _held_in_air=0.0
-    release_key.hide()
+    if release_key:
+        release_key.hide()
     _remaining=0.0
 
 
@@ -58,6 +73,7 @@ func before_switch(game) -> void:
     var support=game.roofs.get_node(site.waypoints[step])
     if support is Deck and support.layer!=Deck.Layer.BOTH and support.available:
         clear()
+        _prepare()
         _retry=retry_time
         title.text=site.location
         arrow.rotation=-PI*.5
@@ -74,11 +90,12 @@ func _landmark(game,site:Node2D,index:int) -> void:
     _at=index
     _next=game.roofs.get_node(site.waypoints[index+1])
     _remaining=read_time
-    title.text=site.location
     var moves:int=_next.climb_moves if _next is Deck else 0
     if (moves>0 and not game.hero.traversal.unlocked("rails")) or (moves>1 and not game.hero.boost):
         clear()
         return
+    _prepare()
+    title.text=site.location
     charge.show()
     release_key.hide()
     step_key.visible=moves>=1

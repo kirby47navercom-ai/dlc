@@ -1,0 +1,105 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://interface/keys/Command.tscn" id="key"]
+[ext_resource type="Font" path="res://interface/press/title.tres" id="heading"]
+
+[node name="Margin" type="MarginContainer"]
+offset_right = 364.0
+offset_bottom = 214.0
+mouse_filter = 2
+theme_override_constants/margin_left = 23
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 18
+
+[node name="Notes" type="VBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="Heading" type="HBoxContainer" parent="Notes"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Bearing" type="Control" parent="Notes/Heading"]
+custom_minimum_size = Vector2(28,32)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Arrow" type="Polygon2D" parent="Notes/Heading/Bearing"]
+position = Vector2(14,16)
+rotation = -0.85
+color = Color(1, 0.825, 0.477, 1)
+polygon = PackedVector2Array(-12, -9, 13, 0, -12, 9, -6, 0)
+
+[node name="Title" type="Label" parent="Notes/Heading"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("heading")
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(1, 0.825, 0.477, 1)
+text = "우체국 2층 펀치대"
+
+[node name="Rule" type="ColorRect" parent="Notes"]
+custom_minimum_size = Vector2(300,1)
+layout_mode = 2
+mouse_filter = 2
+color = Color(1, 0.85, 0.59, 0.48)
+
+[node name="Charge" type="HBoxContainer" parent="Notes"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Hold" parent="Notes/Charge" instance=ExtResource("key")]
+layout_mode = 2
+keys = "S"
+caption = "꾹 누른 채"
+light = true
+
+[node name="Jump" parent="Notes/Charge" instance=ExtResource("key")]
+layout_mode = 2
+keys = "Space"
+caption = "점프"
+light = true
+
+[node name="Release" parent="Notes" instance=ExtResource("key")]
+visible = false
+layout_mode = 2
+alignment = 0
+keys = "S"
+caption = "뛰어오른 뒤에는 키 놓기"
+light = true
+
+[node name="ShiftLayer" parent="Notes" instance=ExtResource("key")]
+visible = false
+layout_mode = 2
+alignment = 0
+keys = "T"
+caption = "뛴 직후 선화로 전환"
+light = true
+
+[node name="Step" parent="Notes" instance=ExtResource("key")]
+layout_mode = 2
+alignment = 0
+keys = "Space"
+caption = "정점에서 한 번 더"
+light = true
+
+[node name="Jet" type="HBoxContainer" parent="Notes"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 7
+
+[node name="Up" parent="Notes/Jet" instance=ExtResource("key")]
+layout_mode = 2
+keys = "W"
+caption = "+"
+light = true
+
+[node name="Dash" parent="Notes/Jet" instance=ExtResource("key")]
+layout_mode = 2
+keys = "Shift"
+caption = "다음 정점에 위로 대시"
+light = true

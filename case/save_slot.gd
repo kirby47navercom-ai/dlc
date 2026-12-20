@@ -10,6 +10,13 @@ var save_blocked := false
 var invalid_path := ""
 
 
+## A menu may retain one verified generation per card. Never skip the two
+## file reads. A blocked or missing backup can change which actions are safe.
+class Preview:
+    const MAX_BYTES := 128 * 1024
+    var checked := {}
+
+
 static func clear(path: String, include_city := false) -> bool:
     # Check both slots before removing anything. Invalid archives are not candidates.
     var targets := PackedStringArray()
@@ -29,12 +36,14 @@ static func clear(path: String, include_city := false) -> bool:
 
 # Browsing a menu must never promote, rename or delete a file. Check both
 # generations so even a newer backup is protected from explicit replacement.
-static func inspect(path: String, decode: Callable) -> Dictionary:
+static func inspect(path: String, decode: Callable, preview: Preview = null) -> Dictionary:
     var reader := new()
-    var primary := reader._read(path, decode)
+    var previous: Dictionary = preview.checked if preview else {}
+    var primary := reader._read(path, decode, previous)
     # A healthy primary supplies the preview. Still read the backup and
     # check its outer and nested versions before allowing any action.
-    var backup := reader._read(path + ".bak", decode, primary, not primary.is_empty())
+    var ready := not primary.is_empty()
+    var backup := reader._read(path + ".bak", decode, primary if ready else previous, ready)
     var result := {"status":Status.EMPTY, "state":{}, "time":0}
     if reader.save_blocked:
         result.status = Status.BLOCKED
@@ -48,6 +57,14 @@ static func inspect(path: String, decode: Callable) -> Dictionary:
         result.time = FileAccess.get_modified_time(path + ".bak")
     elif FileAccess.file_exists(path) or FileAccess.file_exists(path + ".bak"):
         result.status = Status.DAMAGED
+    if preview:
+        var live: Dictionary = primary if ready else backup
+        if result.state.is_empty() or live.bytes.size() > Preview.MAX_BYTES:
+            preview.checked = {}
+        else:
+            # Keep display code from mutating the validated snapshot.
+            preview.checked = live
+            result.state = result.state.duplicate(true)
     return result
 
 
@@ -132,7 +149,7 @@ static func _newer(data: Dictionary) -> bool:
     return false
 
 
-func _read(path: String, decode: Callable, primary: Dictionary = {}, version_only := false) -> Dictionary:
+func _read(path: String, decode: Callable, checked: Dictionary = {}, version_only := false) -> Dictionary:
     # Open once on the common path. Only a failed open needs extra probes
     # to distinguish an empty slot from a directory or a locked file.
     var file := FileAccess.open(path, FileAccess.READ)
@@ -146,10 +163,9 @@ func _read(path: String, decode: Callable, primary: Dictionary = {}, version_onl
     if bytes.size() != length:
         save_blocked = true
         return {}
-    # Both files have been opened successfully in this operation. An exact
-    # copy of the validated primary needs no second parse or migration.
-    if not primary.is_empty() and primary.bytes == bytes:
-        return primary
+    # Only identical file contents can reuse a validated generation.
+    if not checked.is_empty() and checked.bytes == bytes:
+        return checked
     var json := JSON.new()
     if json.parse(bytes.get_string_from_utf8()) == OK and json.data is Dictionary:
         if _newer(json.data):

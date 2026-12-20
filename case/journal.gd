@@ -19,6 +19,7 @@ var current: Dictionary = {}
 var seconds := 0.0
 var recovered := false
 var _pending_first: Dictionary = {}
+var _cards: Dictionary[int, Slot.Preview] = {}
 
 
 func _init(directory := "user://") -> void:
@@ -89,14 +90,17 @@ func _legacy() -> Dictionary:
 
 
 func inspect(index: int, preview := false) -> Dictionary:
-    # Collect the card while validating this read. Never keep a parsed file
-    # across menu openings, confirmations or an external slot replacement.
-    var entry := Slot.inspect(path(index), _decode.bind(preview))
+    # Reuse identical menu prints only. Actual loads, erasures and writes
+    # always decode their own source and never consult the card.
+    if preview and not _cards.has(index):
+        _cards[index] = Slot.Preview.new()
+    var entry := Slot.inspect(path(index), _decode.bind(preview), _cards[index] if preview else null)
     if index == AUTO and entry.status == Status.EMPTY:
         return _legacy()
     if preview and not entry.state.is_empty():
         entry.summary = entry.state.summary
         entry.state = entry.state.data
+        entry.summary.date = _local_date(entry.state)
     return entry
 
 
@@ -134,7 +138,15 @@ func summary(entry: Dictionary) -> Dictionary:
         return {}
     if entry.has("summary"):
         return entry.summary
-    return _decode(entry.state, true).get("summary", {})
+    var info: Dictionary = _decode(entry.state, true).get("summary", {})
+    if not info.is_empty():
+        info.date = _local_date(entry.state)
+    return info
+
+
+func _local_date(data: Dictionary) -> String:
+    var local_time := int(data.time) + int(Time.get_time_zone_from_system().bias) * 60
+    return Time.get_datetime_string_from_unix_time(local_time, true)
 
 
 func _card(data: Dictionary, first: Dictionary, town: Dictionary) -> Dictionary:
@@ -142,9 +154,7 @@ func _card(data: Dictionary, first: Dictionary, town: Dictionary) -> Dictionary:
     var chapter := mini(int(town.get("level", 0)) + 1, 7)
     var growth = town.growth if not town.is_empty() else (first.growth if not first.is_empty() else Book.Growth.new())
     var prologue: bool = data.first.is_empty() or data.first.stage == Book.Stage.NORMAL
-    var local_time := int(data.time) + int(Time.get_time_zone_from_system().bias) * 60
-    var date := Time.get_datetime_string_from_unix_time(local_time, true)
-    var info := {"zone":zone, "chapter":chapter, "rank":growth.rank(), "date":date,
+    var info := {"zone":zone, "chapter":chapter, "rank":growth.rank(),
         "features":growth.count_branch(""), "total":growth.upgrades.size(), "seconds":int(data.seconds),
         "prologue":prologue, "block":1 if prologue else growth.pixels(),
         "color":1.0 if prologue else clampf(growth.count_branch("GFX") / 5.0, 0.0, 1.0)}

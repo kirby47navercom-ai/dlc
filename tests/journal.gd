@@ -93,6 +93,11 @@ func _previews() -> void:
     check(journal.summary(card) == journal.summary(journal.inspect(Journal.COUNT)),
             "card summary comes from the primary, with the original save format")
     check(card.state == current and not card.state.has("summary"), "preview cannot become part of a checkpoint")
+    card.summary.seconds = 900
+    card.state.city.flags["preview"] = true
+    card = journal.inspect(Journal.COUNT, true)
+    check(not card.state.city.flags.has("preview") and card.summary.seconds == 83 and
+            journal.inspect(Journal.COUNT).state == current, "modifying a visible card cannot change a later preview or load")
     var next := current.duplicate(true)
     next.seconds = 82
     put(path, JSON.stringify(next))
@@ -101,6 +106,8 @@ func _previews() -> void:
     put(path, "{")
     card = journal.inspect(Journal.COUNT, true)
     check(card.status == Status.BACKUP and journal.summary(card).seconds == 100, "damaged primary displays backup details")
+    check(DirAccess.remove_absolute(path + ".bak") == OK and
+            journal.inspect(Journal.COUNT, true).status == Status.DAMAGED, "a removed backup is never retained")
     put(path, JSON.stringify(current))
     backup.city.version = Slot.VERSION + 1
     put(path + ".bak", JSON.stringify(backup))

@@ -471,9 +471,12 @@ func _gain(clue: int, line: String) -> void:
     var lead = growth.dossier.registry
     if lead.tracking and lead.exists(lead.tracking):
         lead.untrack()
-    if clue in [Clue.PLATE, Clue.STRAP] and book.found(3):
-        growth.offer_desk()
-        line += "\n" + text.first_desk
+    if clue in [Clue.PLATE, Clue.STRAP]:
+        if book.found(Clue.PLATE | Clue.STRAP):
+            growth.offer_desk()
+            line += "\n" + text.first_desk
+        else:
+            line += "\n" + text.first_stamp
     _save()
     world.apply_stage(true)
     growth.refresh()

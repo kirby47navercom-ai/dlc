@@ -267,7 +267,59 @@ func link_case(book: Resource, chapter: int) -> void:
     print("Proved ",book.title," · ",b.versions)
 
 
+func requires_evidence(page: Resource, id: String, seen: Dictionary) -> bool:
+    if seen.has(page.id):
+        return false
+    seen[page.id] = true
+    for prior in page.prior:
+        if id==prior or requires_evidence(FILES.page(prior),id,seen):
+            return true
+    return false
+
+
+func interrogate(page: Resource, chapter: int) -> int:
+    const Argument = preload("res://casework/models/argument.gd")
+    if page.observation.is_empty():
+        check(page.follow_up==null,"no orphan question")
+        return 0
+    var turn := Argument.new()
+    turn.prepare(page,{"claim":0,"prior":0})
+    check(turn.reading==page,"legacy save opens original question")
+    for i in 2:
+        var reading: Resource = turn.reading
+        check(reading.hint.begins_with("부엉이|") and not reading.question.is_empty(),"contextual help")
+        check(reading.consistent!=reading.alternative and not reading.contradiction.is_empty(),"distinct answers")
+        for id in turn.proofs:
+            check(FILES.page(id)!=null and (FILES.district(id)<chapter or requires_evidence(page,id,{})),"prior evidence "+id)
+        if not reading.objections.is_empty():
+            check(reading.objections.size()==turn.proofs.size(),"one objection slot per card")
+        var solutions := 0
+        for row in 2:
+            for index in maxi(turn.proofs.size(),1):
+                turn.row=row
+                turn.selected=index
+                if turn.valid():
+                    solutions+=1
+                else:
+                    check(not turn.warning.is_empty(),"explain incorrect combination")
+        check(solutions==1,"one supported combination")
+        var save: Dictionary=JSON.parse_string(JSON.stringify(turn.snapshot()))
+        var copy:=Argument.new()
+        copy.prepare(page,save)
+        check(copy.reading==reading and copy.snapshot()==turn.snapshot() and copy.proofs==turn.proofs and copy.correct==turn.correct, "same question and card after reload")
+        turn.row=turn.correct
+        if not turn.proofs.is_empty():
+            turn.selected=turn.proofs.find(reading.basis[0])
+        check(turn.valid(),"supported combination accepted")
+        if not turn.next_question():
+            return i+1
+        check(turn.proofs!=copy.proofs and turn.warning.is_empty(),"new context after first proof")
+    check(false,"unexpected extra question")
+    return 0
+
+
 func _initialize() -> void:
+    var decisions:=0
     var seen := {}
     var tools := {}
     var restorations := {}
@@ -278,6 +330,7 @@ func _initialize() -> void:
         check(not state.research.close(c),"no early closure")
         for page in file.pages:
             prefix = page.id
+            decisions+=interrogate(page,c)
             check(page.captions.size()==4 and page.readings.size()==4 and page.instruments.size()>0,"instrument content")
             # 시간순 재구성과 같은 쪽의 시계는 그 순서대로 '나중'을 가리켜야 한다.
             if "order" in page.instruments and "clock" in page.instruments:
@@ -352,6 +405,7 @@ func _initialize() -> void:
                 elif clock>=0 and page.captions[i].contains("열 분"):
                     check(absi(lab.reading(i,true))==10,"missing minutes "+page.captions[i])
     check(kinds.size()==9 and count==83 and seen.size()==42,"activity count")
+    check(decisions==25,"25 evidence decisions in seven cases")
     check(studies==30 and Steps.STEPS.size()==studies,"30 advanced observations")
     check(restorations.size()==42,"unique rules")
     check(tools.size()==32 and not tools.has("SYS_OWL"),"all tools except final repair")

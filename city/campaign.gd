@@ -142,7 +142,7 @@ func travel(index: int, via_lift := false, on_foot := false, freight := false, p
     elif state.runs.has("unread_case"):
         growth.read_testimony(int(state.runs.unread_case)-1)
     elif mark("visited") and (record.level == index or (index == 0 and record.level == 1)):
-        _say(chapter.intro)
+        _say(story.without_otto(chapter.intro) if story.carrying_otto(record) else chapter.intro)
         hud.chapter(index + 1, chapter.title, chapter.region)
     else:
         var line := goal()
@@ -505,10 +505,13 @@ func _interact() -> void:
         "Seat":
             if record.level == 7:
                 _say(story.bench, Callable(), duet.get_node("Bench"))
+            elif story.carrying_otto(record):
+                _say(story.quiet_bench)
             else:
                 _say(story.understood if zone == 0 and record.has("5:asked") else chapter.intro)
         "Sky":
-            _say(chapter.after if has("won") else chapter.echo)
+            var sky_lines: String = chapter.after if has("won") else chapter.echo
+            _say(story.without_otto(sky_lines) if story.carrying_otto(record) else sky_lines)
         _:
             _operate(id)
 
@@ -545,7 +548,7 @@ func _rare(id: String) -> void:
     var origin := spot.get_node_or_null("Icon") if spot else null
     $Growth/Visuals.discovery(origin if origin else (spot if spot else hero))
     music.cue(&"secret")
-    if _full:
+    if _full and not story.carrying_otto(record):
         lines += "\n" + complete_lines
     _say(lines)
     hud.hint("수집 %d / 15    " % record.count_rare() + state.bonus_notice(before[0],before[1],before[2]))

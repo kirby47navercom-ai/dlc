@@ -39,3 +39,11 @@ extends Node
 @export var journal_known: String
 ## 시민 기록을 돌려준 뒤 수취인 이름을 찾았을 때.
 @export var bonus_returned: String
+## 인쇄소 필름에서 레오가 정정지를 펴겠다고 말한 뒤에만 듣는다.
+@export_multiline var bonus_promised: String
+
+@export_group("오토를 수리하러 가는 길")
+@export_multiline var quiet_echo: String
+@export_multiline var quiet_bonus: String
+@export_multiline var quiet_journal: String
+@export_multiline var quiet_diary: String

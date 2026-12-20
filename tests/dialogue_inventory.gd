@@ -122,6 +122,8 @@ func _initialize() -> void:
         for page in folder.pages:
             for field in ["opening","result","on_restore","hint"]:
                 _read(prefix+page.id+"."+field,page.get(field))
+            if page.follow_up:
+                _read(prefix+page.id+".follow_up",page.follow_up.hint)
         _read(prefix+"close",folder.conclusion)
     const LogBook = preload("res://reconstruction/log.gd")
     var scenes := LogBook.PAGES

@@ -149,6 +149,25 @@ func check_discovery_order() -> void:
     logbook.flags["5:won"]=true
     expect(garden.diary_known in story.collectible(logbook,3,"diary"),"after the choice")
     expect(story.collectible(logbook,0,"chest")==post.bonus,"before delivery")
+    var press: Node = story.get_child(4)
+    expect(story.collectible(logbook,4,"chest")==press.bonus, "no promise before the correction film")
+    evidence.negatives.inherit({"paper":true})
+    expect(story.collectible(logbook,4,"chest")==press.bonus_promised, "Leo remembers a promise already heard")
+    logbook.level=6
+    logbook.flags["6:won"]=true
+    logbook.flags.square=true
+    expect(not story.quiet_bench.is_empty() and not "부엉이|" in story.quiet_bench, "no reply at the bench")
+    for tag in Record.RARE:
+        var parts: PackedStringArray=tag.split(":")
+        var line: String=story.collectible(logbook,int(parts[0]),parts[1])
+        expect(not line.is_empty() and not "부엉이|" in line, "Nora can read the clue without Otto "+tag)
+    logbook.level=7
+    expect(post.bonus_returned in story.collectible(logbook,0,"chest"), "Otto speaks again after repair")
+    var notes: Resource = preload("res://reconstruction/crossings/sparks.tres")
+    var shelf: String=notes.conversation(0,true)
+    var floor_route: String=notes.conversation(1,true)
+    expect("아이들" in shelf and "아이들" not in floor_route.get_slice("그레타@",0), "the floor alone never identifies the notes")
+    expect("쪽지" in floor_route and notes.conversation(1,false)==notes.route_b, "Greta supplies the missing information once")
     logbook.free()
 
 

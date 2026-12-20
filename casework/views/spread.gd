@@ -452,11 +452,14 @@ func theory(board, message := "", archived := false) -> void:
 
 func interpret(argument, animated := false) -> void:
     var page: Resource=argument.page
+    var reading: Resource=argument.reading
     var comparing: bool=not argument.proofs.is_empty()
     $Reason/Title.text=page.title
-    $Reason/Observed.text = Paragraph.balance($Reason/Observed,page.observation)
+    if page.follow_up:
+        $Reason/Title.text = tr(page.title) + ("   2 / 2" if reading!=page else "   1 / 2")
+    $Reason/Observed.text = Paragraph.balance($Reason/Observed,reading.observation)
     $Reason/Sample.texture=page.art
-    $Reason/Question.text = Paragraph.balance($Reason/Question,page.question)
+    $Reason/Question.text = Paragraph.balance($Reason/Question,reading.question)
     $Reason/Serial.visible=comparing
     $Reason/Index.text="수첩에서 찾은 근거" if comparing else "함께 확인한 물증"
     var evidence: Resource=registry.FILES.page(argument.proofs[argument.selected]) if comparing else page
@@ -476,7 +479,7 @@ func interpret(argument, animated := false) -> void:
         var highlight: bool=argument.row==i
         claim.get_node("Pin").modulate.a=1.0 if highlight else .18
         claim.get_node("Ink").modulate=Color("ffc980ca") if highlight else Color("ecd2ac33")
-        _tag(claim.get_node("Words"),page.consistent if argument.correct==i else page.alternative,INK if highlight else BROWN)
+        _tag(claim.get_node("Words"),reading.consistent if argument.correct==i else reading.alternative,INK if highlight else BROWN)
     $Reason/Caution.text="다시 짚을 부분" if argument.warning else "노라의 메모"
     var message := "이 설명을 뒷받침할 기록을 꺼내 함께 제시한다." if comparing else "확인한 사실을 더 잘 설명하는 쪽을 고른다."
     _tag($Reason/Remark,argument.warning if argument.warning else message,RED if argument.warning else INK)

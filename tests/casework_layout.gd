@@ -123,7 +123,15 @@ func play() -> void:
             for lane in ["Observed","Source/Fact","Claim0/Words","Claim1/Words","Remark","Question"]:
                 var line: Label=screen.spread.reason.get_node(lane)
                 check(line.get_visible_line_count()==line.get_line_count(),"clipped "+record.id+" "+lane)
-    check(reasons==15,"all key decisions")
+            if record.follow_up:
+                check(screen.argument.next_question(),"open follow-up "+record.id)
+                screen.spread.interpret(screen.argument)
+                await frames(2)
+                reasons+=1
+                for lane in ["Title","Observed","Source/Fact","Claim0/Words","Claim1/Words","Remark","Question"]:
+                    var line: Label=screen.spread.reason.get_node(lane)
+                    check(line.get_visible_line_count()==line.get_line_count(),"clipped second question "+record.id+" "+lane)
+    check(reasons==25,"all key decisions")
     # Hangul may wrap between syllables, so index notes keep their own word breaks.
     screen._unfold(screen.View.INDEX)
     for ch in screen.FILES.files.size():

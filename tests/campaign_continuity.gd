@@ -647,7 +647,7 @@ func districts() -> void:
     await dialogue()
     check(city.record.level==7 and city.mode==city.Mode.FIELD,"free exploration")
     check(city.state.count_branch("")==33 and city.state.pixels()==1,"original image at final repair")
-    check(investigate.trials==83 and investigate.opened==42 and investigate.turns==15 and pilot.visited==15,"all proofs")
+    check(investigate.trials==83 and investigate.opened==42 and investigate.turns==25 and pilot.visited==15,"all proofs")
     if rail:
         check(boardings>=10,"tram revisits")
         print("PASS tram boardings ",boardings)

@@ -342,8 +342,7 @@ func _uncover(a:float) -> void:
 
 
 func _conversation() -> void:
-    var words:String=text.route_a if side==0 else text.route_b
-    if not _replay or not record.won(chapter,side):words+="\n"+text.finish
+    var words: String = text.conversation(side, not _replay or not record.won(chapter,side))
     _say(words,_finalize)
     if not $Evidence.visible:_effect()
     _presenting=true

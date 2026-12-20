@@ -22,7 +22,7 @@ colors = PackedColorArray(0.15,0.45,0.41,0,0.19,0.98,0.74,0.84,1,0.91,0.51,1)
 [node name="LastProof" type="CanvasLayer"]
 layer = 36
 script = ExtResource("script")
-introduction = "탐정@4|잠깐, 태엽심 조각을 넣었더니 테이프 눈에서 필름이 돌아가네."
+introduction = "탐정@4|태엽 조각을 맞추니 감겼던 눈 속 백업 필름이 다시 돌아가네."
 reels = Array[Resource]([ExtResource("A"), ExtResource("B"), ExtResource("C")])
 
 [node name="Screen" type="Control" parent="."]

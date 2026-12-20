@@ -18,3 +18,17 @@ extends Resource
 @export_multiline var route_a:String
 @export_multiline var route_b:String
 @export_multiline var finish:String
+## 두 번째 관찰만으로 첫 번째 단서를 알 수 없을 때 첫 응답을 교체한다.
+@export_multiline var alternate_reply: String
+
+
+func conversation(side: int, include_finish: bool) -> String:
+    var opening := route_a if side==0 else route_b
+    if not include_finish:
+        return opening
+    var replies := finish.split("\n")
+    if side==1 and alternate_reply:
+        var variant := alternate_reply.split("\n")
+        for i in mini(variant.size(), replies.size()):
+            replies[i] = variant[i]
+    return opening + "\n" + "\n".join(replies)

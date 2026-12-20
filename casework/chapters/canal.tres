@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://casework/file.gd" id="chapter"]
 [ext_resource type="Script" path="res://casework/page.gd" id="page"]
+[ext_resource type="Script" path="res://casework/interpretation.gd" id="reason"]
 [ext_resource type="Script" path="res://casework/observations/sample.gd" id="sample"]
 [ext_resource type="Texture2D" path="res://art/inquiry/boots.tres" id="shot_inquiry_boots"]
 [ext_resource type="Texture2D" path="res://art/slices/capsule.tres" id="shot_slices_capsule"]
@@ -34,29 +35,40 @@ labels = PackedStringArray("검수표", "반송표", "주조소", "창고", "신
 marks = PackedInt32Array(6, 5, 2, 6, 5, 5)
 rule = PackedInt32Array(18)
 
+[sub_resource type="Resource" id="toby2"]
+script = ExtResource("reason")
+basis = PackedStringArray("draft", "rails", "lead")
+question = "가방 속 신문사 주소와 옥상 초고를 대조하면?"
+observation = "토비는 신문사와 무관하다고 했다. 가방 안주머니에는 신문사 주소가 있다."
+consistent = "신문사와의 접점이 있다. 이유는 더 물어야 한다."
+alternative = "주소만으로 레오의 공모가 입증됐다."
+contradiction = "목적지를 적은 주소에는 누가 계획을 세웠는지 나오지 않는다."
+hint = "부엉이|신문사 무관하단 말이랑 가방 주소·옥상 초고를 대 봐."
+objections = PackedStringArray("", "수레가 옮긴 짐과 신문사에 건넨 제보는 다른 길로 갔다.", "빈 케이스에는 주소가 없다. 인쇄 전의 기록을 찾는다.")
+
 [sub_resource type="Resource" id="toby"]
 script = ExtResource("page")
 id = "toby"
 samples = Array[Resource]([SubResource("toby_stamp")])
-observation = "토비는 신문사와 무관하다 했지만, 가방 안주머니엔 신문사 주소가 남아 있다."
-consistent = "의뢰인 토비는 레오를 지키려 죄를 혼자 뒤집어썼다."
-alternative = "토비는 화물을 훔쳐 수로로 숨어든 단독 절도범이었다."
-contradiction = "단독 절도범이라면 옛 부국장실 펀치 신호로 탐정을 부를 까닭이 없다."
+observation = "반송표 여백에 마름모가 두 개 있다. 오른쪽 윗귀가 살짝 비었다."
+consistent = "초고의 구멍과 같은 쪽에 흠이 있다."
+alternative = "토비의 표에서만 발견된 흠이다."
+contradiction = "여백을 포갰을 때 잘린 귀가 보이는 쪽을 비교한다."
 hint = "부엉이|세 곳에 남은 펀치 신호가 누굴 향했지?"
 basis = PackedStringArray("punch", "lead", "watch")
-joint = "세 곳에 찍힌 펀치 신호와 토비의 거짓 자백을 맞물려 레오를 감싸려던 의뢰인의 사정을 풀어냈다."
+joint = "펀치와 초고는 신문사를 가리킨다. 토비가 왜 그 이름을 피하는지는 직접 묻는다."
 title = "반송표의 주인"
 art = ExtResource("city_bag")
 other = ExtResource("slices_letter")
 reel = ExtResource("reel_toggle")
 cells = Vector2i(5, 4)
-question = "토비가 혼자 훔쳤다고 말하며 입을 닫은 까닭은 무엇인가?"
+question = "토비가 쥔 반송표는 어떤 흔적과 맞나?"
 opening = "탐정@3|의뢰인인 건 인정했지만, 거짓 자백한 까닭만큼은 끝까지 입을 다물었어.\n부엉이|신문사랑 무관하다던 말, 그 가방 속 흔적이랑은 영 안 맞잖아.\n탐정@2|물에서 건진 가방 안주머니엔 레오 씨 신문사 주소가 젖어 남아 있어.\n탐정@2|토비 씨 말과 가방 주소, 반송표 펀치 구멍을 나란히 맞춰 보자."
-result = "탐정@8|구멍이 티끌 없이 겹쳐. 의뢰장도 모자 신호도 토비 씨가 보낸 게 맞아.\n부엉이|가방에 든 신문사 주소까지 딱 맞아떨어지네. 갈 곳이 정해져 있었어.\n탐정@2|원본 태엽심을 레오 씨 신문사로 가져가 세상에 알리려 했던 거야.\n부엉이|그래서 레오 기자까지 다칠까 봐, 혼자 훔쳤다고 죄를 뒤집어썼구나.\n탐정@9|더는 아무도 휘말리게 하기 싫었던 거야. 그 마음 헛되지 않게 꼭 되찾자."
+result = "탐정@8|구멍이 티끌 없이 겹쳐. 의뢰장도 모자 신호도 토비 씨가 보낸 게 맞아.\n부엉이|가방에 든 신문사 주소까지 딱 맞아떨어지네. 갈 곳이 정해져 있었어.\n탐정@2|신문사랑 무관하다던 말은 거짓이야. 레오 씨 쪽으로 가려던 길이었어.\n부엉이|근데 왜 신문사 이름부터 감추고 혼자 훔쳤다고 둘러댔을까.\n탐정@9|왜 감췄는진 아직 몰라. 일단 물가에 남은 가방 흔적부터 따라가자."
 captions = PackedStringArray("토비 반송표", "잘린 마름모", "안주머니 주소", "레오 보호")
 relationship = ""
-finding = "의뢰인 토비는 레오를 지키려 훔쳤다고 거짓 자백했다."
-disputed = "토비는 돈벌이 욕심에 화물을 훔쳤고 신문사와 무관했다."
+finding = "토비의 반송표는 초고와 맞고 가방엔 신문사 주소가 있었다."
+disputed = "토비가 지닌 반송표와 가방에는 신문사로 이어지는 흔적이 없다."
 tools = PackedStringArray("SYS_REVERT")
 prior = PackedStringArray("punch")
 source = "asked"
@@ -74,6 +86,8 @@ restoration = "거짓 의도 간파"
 ability = "누군가 타인을 감싸려 거짓 자백할 때 숨긴 대상이 힌트로 비친다."
 shortcut = ""
 on_restore = ""
+objections = PackedStringArray("", "납덩이는 저울을 속였다. 표의 잘린 모서리는 어디에 더 남았을까?", "시계는 충격만 기록했다. 토비가 손댄 종이를 찾는다.")
+follow_up = SubResource("toby2")
 
 [sub_resource type="Resource" id="boots_stamp"]
 script = ExtResource("sample")
@@ -111,8 +125,8 @@ other = ExtResource("city_bag")
 reel = ExtResource("reel_doors")
 cells = Vector2i(5, 5)
 question = "수로 물가에서 토비의 발자국은 왜 갑자기 뒤로 물러났나?"
-opening = "탐정@2|물가에서 빼앗긴 건 확인됐어. 이제 그 8kg 짐이 지상 어디로 갔는지야.\n부엉이|중앙역 수레랑 주조소, 온실을 누빈 그 회수원이랑 같은 인물일까.\n탐정@3|수문 필름을 되감아, 가방에서 뺀 태엽심을 들고 올라간 행적을 짚자."
-result = "탐정@4|필름에 그대로 찍혔어. 8kg 원본 태엽심을 꺼내 지상으로 올라갔네.\n부엉이|그 코트 자락, 중앙역 수레 옆에서 본 회수원이랑 한 치도 안 달라.\n탐정@9|수로에서 빼앗아 중앙역과 주조소, 온실까지 한 사람이 옮긴 거야.\n탐정@8|토비 씨가 빈손으로 수로 밖을 못 나선 까닭이 이제야 다 이어지네."
+opening = "탐정@2|물가에서 빼앗긴 건 확인됐어. 이제 그 8kg 짐이 지상 어디로 갔는지야.\n부엉이|중앙역 수레랑 주조소, 온실로 이어진 그 회수 경로랑 같은 쪽일까.\n탐정@3|수문 필름을 되감아, 가방에서 뺀 태엽심을 들고 올라간 행적을 짚자."
+result = "탐정@4|필름에 그대로 찍혔어. 8kg 원본 태엽심을 꺼내 지상으로 올라갔네.\n부엉이|중앙역 수레 옆에서 본 회수원 제복 코트랑 똑같은 차림이야.\n탐정@9|수로에서 뺏긴 뒤 역과 주조소, 온실로 이어졌어. 여럿이 넘겼을 수도.\n탐정@8|토비 씨가 빈손으로 수로 밖을 못 나선 까닭이 이제야 다 이어지네."
 captions = PackedStringArray("단독 진입", "갑작스런 뒷걸음", "뒤쫓은 발자국", "가방 탈취")
 relationship = ""
 finding = "수로로 뒤쫓아온 회수원이 토비 가방에서 화물을 빼앗았다."
@@ -198,13 +212,20 @@ on_restore = ""
 [sub_resource type="Resource" id="bridge"]
 script = ExtResource("page")
 id = "bridge"
+basis = PackedStringArray()
+observation = "네모난 격자에서는 두 발판이 잇닿는다. 선을 잇자 문틀 안쪽이 비었다."
+consistent = "도트로 건넌 뒤 선화로 문을 통과한다."
+alternative = "선화로 건넌 뒤 도트로 문을 통과한다."
+contradiction = "문틀 안이 빽빽할 때는 바닥만 이어진다. 빈틈이 생기는 순간을 본다."
+joint = "도트는 끊긴 발판을 잇고 선화는 막힌 문을 연다. 이제 현장에서 바꿔 볼 차례다."
+hint = "부엉이|단말기를 돌릴 때 다리랑 문이 어느 화면에서 열리는지 봐."
 title = "사라진 길"
 art = ExtResource("city_terminal")
 other = ExtResource("city_circuit")
 reel = ExtResource("reel_toggle")
 cells = Vector2i(5, 4)
-question = "끊긴 기억 회로 네 곳은 어떤 전환 규칙으로 이어지나?"
-opening = "탐정@2|수로 안쪽 기억 회로가 네 구간으로 갈라져 있어. 한 겹에선 다 안 보여.\n부엉이|옆 단말기를 건드리니 풍경이 첫날처럼 네모난 도트와 선화를 오가.\n탐정@3|둘이 달라. 한쪽엔 다리가 서고, 다른 쪽엔 잠긴 문이 드러나.\n탐정@2|어느 겹에서 딛고 어느 겹에서 열어야 네 구간이 통하는지 살펴보자."
+question = "발판과 문이 동시에 막히지 않으려면 언제 전환할까?"
+opening = "탐정@2|수로 안쪽 기억 회로가 네 구간으로 갈라져 있어. 한 겹에선 다 안 보여.\n부엉이|옆 단말기를 건드리니 풍경이 첫날처럼 네모난 도트와 선화를 오가.\n탐정@3|둘이 달라. 한쪽엔 다리가 서고, 다른 쪽엔 잠긴 문이 드러나.\n탐정@2|화면을 바꿔 가며 네 구간이 어떻게 이어지는지 살펴보자."
 result = "탐정@5|도트에선 다리를, 선화에선 문을 여는 규칙이야. 네 구간이 이렇게 맞물려.\n부엉이|지워진 기억이랑 원래 세상이 종이 한 장 차이로 붙어 있었구나.\n탐정@4|회로 끝의 기억 보관소를 열면 토비 씨 가족 기록을 찾을 수 있겠어.\n부엉이|잠깐, 노라. 내 테이프 붙은 눈이 방금 혼자서 작게 윙윙 돌아갔어.\n탐정@6|오토, 괜찮아? 렌즈 안쪽에서 오래된 기록이 깨어나는 소리 같아."
 captions = PackedStringArray("도트 다리", "선화 문", "전환 단말기", "기억 네 구간")
 relationship = ""
@@ -226,7 +247,7 @@ readings = PackedInt32Array(4, 11, 7, 9)
 restoration = "두 겹 발판 전환"
 ability = "도트와 선화를 바꿔 숨은 다리와 문을 번갈아 딛고 연다."
 shortcut = "T   발판 전환"
-on_restore = "탐정@4|지워진 세계랑 원래 세상의 발판이 겹쳐 있어. 전환하면 없던 길도 밟혀.\n부엉이|이전 구역의 빈 허공에도 숨겨진 다리가 있었을지 몰라. 다시 돌아보자."
+on_restore = "탐정@4|지워진 세계랑 원래 세상의 발판이 겹쳐 있어. 전환하면 없던 길도 밟혀.\n부엉이|이전 구역의 빈 허공에도 숨겨진 다리가 있었을지 몰라. 다시 돌아보자.\n탐정@6|네모난 도트에선 다리가 이어지고, 선화에선 문이 열리네.\n부엉이|네모 세 칸 깃털도 다리 놓는 데 보탬이 됐다 쳐 줘."
 
 [sub_resource type="Resource" id="diary"]
 script = ExtResource("page")
@@ -238,7 +259,7 @@ reel = ExtResource("reel_circuit")
 cells = Vector2i(6, 4)
 question = "설계자 하인리히의 일지 네 장은 어떤 순서로 쓰였나?"
 opening = "탐정@2|하인리히의 일지 네 장인데, 날짜가 빠져 순서가 뒤섞여 있어.\n부엉이|작은 날개 둘, 지워지지 않는 눈, 반송 우편 탐정, 가고 싶은 곳으로…\n탐정@6|석 달 전 발신인 없이 내 사무실에 왔던 게 그냥 우연한 고장품이었을까.\n탐정@8|천천히 보자. 네 장이 쓰인 차례부터 같이 바로 세워 볼게."
-result = "탐정@4|날개를 달고 기록 회로를 심은 뒤, 일부러 내 사무실로 반송했어.\n부엉이|주소 잘못 적힌 고장품이 아니었네. 끝까지 챙기는 너한테 날 맡긴 거야.\n탐정@8|마지막엔 ‘날 잊어도 괜찮아, 가고 싶은 곳으로 날아가렴’이라 적었어.\n부엉이|…가고 싶은 곳으로 가라면서, 정작 네 문 앞에 맞춰 보냈단 말이잖아."
+result = "탐정@4|하인리히가 날개와 기록 회로를 달아, 일부러 내 사무실로 반송했어.\n부엉이|주소 잘못 적힌 고장품이 아니었네. 끝까지 챙기는 너한테 날 맡긴 거야.\n탐정@8|마지막엔 ‘날 잊어도 괜찮아, 가고 싶은 곳으로 날아가렴’이라 적었어.\n부엉이|…가고 싶은 곳으로 가라면서, 정작 네 문 앞에 맞춰 보냈단 말이잖아."
 captions = PackedStringArray("작은 두 날개", "눈의 기록 회로", "탐정에게 반송", "자유로운 비행")
 relationship = "마지막 장에는 자유롭게 날라고 적혀 있다.\n눈의 회로를 완성한 뒤에 소포를 보냈다.\n두 날개를 단 직후 눈에 회로를 심었다."
 observations = PackedStringArray("설계도에 작은 날개 관절이 그려졌다.", "안 깨지는 기록 렌즈를 눈에 심었다.", "발신인 없이 반송 소포로 배달됐다.", "날 잊고 날아가란 작별 글이 적혔다.")
@@ -279,25 +300,25 @@ frames = Array[Texture2D]([ExtResource("shot_slices_gate"), ExtResource("slices_
 script = ExtResource("page")
 id = "wing"
 samples = Array[Resource]([SubResource("wing_film")])
-observation = "테이프 붙은 눈에서 백업 회로가 깨어났으나 곁을 지키라는 명령 줄은 보이지 않았다."
-consistent = "눈은 백업 회로였고 곁을 지킨 건 오토의 선택이었다."
-alternative = "오토가 곁을 지킨 까닭은 설계자가 심은 복종 명령이다."
-contradiction = "설계된 복종 명령이라면 하인리히 일지에 오토를 자유롭게 반송한 경위와 어긋난다."
-hint = "부엉이|설계자 일지가 나를 왜 너한테 보냈대?"
+observation = "눈의 백업 회로는 지금도 작동한다. 반송 지시란은 사무실 문턱에서 닫혔다."
+consistent = "배달은 끝났고 기록을 보관하는 기능은 남았다."
+alternative = "기록이 남았으니 동행 명령도 계속된다."
+contradiction = "일지는 왜 보냈는지 적었다. 계속 곁에 있으라는 지시가 어디에 있었을까?"
+hint = "부엉이|일지에 뭐라고 쓰여 있었지? 날 왜 너한테 보냈대?"
 basis = PackedStringArray("diary", "boots", "ledger")
-joint = "일지의 반송 경위와 명령 없는 백업 회로를 대조해 오토의 동행이 스스로의 선택임을 확인했다."
+joint = "문턱에서 끝난 건 전달 지시다. 오토가 왜 남았는지는 오토에게 듣고 싶다."
 title = "두 눈의 시간차"
 art = ExtResource("slices_owl")
 other = ExtResource("city_core")
 reel = ExtResource("reel_circuit")
 cells = Vector2i(6, 4)
-question = "테이프 붙은 오토의 눈이 지닌 진짜 역할은 무엇인가?"
+question = "일지와 오토의 눈으로 어디까지 확인할 수 있을까?"
 opening = "부엉이|…고마워, 노라. 근데 반 박자 늦던 내 테이프 눈은 왜 첫날 멀쩡했지?\n탐정@2|분명 우리 둘 다 검열 함정을 맞았는데, 네 안쪽 렌즈만 기록을 지켰어.\n탐정@3|그 테이프 눈이 어떤 원리로 지워지지 않고 버텼는지 빛을 비춰 볼게."
-result = "탐정@5|고장이 아니었어. 편집기가 못 건드리는 이중 백업 회로가 눈 안에 있었어.\n부엉이|하인리히가 숨겨 둔 안전장치네. 그래서 첫날에도 내 회로가 버텼구나.\n탐정@1|그동안 되찾은 기능과 우표까지 이 회로가 빠짐없이 붙들고 있었네.\n부엉이|뭐, 이 정도면 제법 든든한 짝이지? 앞으로도 믿고 맡겨 두라고."
+result = "탐정@5|고장이 아니었어. 첫 함정을 버텨 낸 이중 백업 회로가 눈 안에 있었어.\n부엉이|하인리히가 숨겨 둔 안전장치네. 그래서 첫날에도 내 회로가 버텼구나.\n탐정@1|그동안 되찾은 힘과 우표까지 이 백업 회로가 빠짐없이 붙들고 있었네.\n부엉이|뭐, 이 정도면 제법 든든한 짝이지? 앞으로도 믿고 맡겨 두라고."
 captions = PackedStringArray("테이프 붙은 눈", "지워지지 않는 눈", "이중 백업", "오토의 선택")
 relationship = ""
-finding = "테이프 눈은 백업 회로였고 곁에 남은 건 오토의 선택이었다."
-brief = "테이프 눈은 백업 회로였고 동행은 오토의 선택이었다."
+finding = "반송 지시는 문턱에서 끝났다. 오토의 눈에는 백업 회로가 남았다."
+brief = "전달은 끝났다. 오토의 백업은 계속 작동한다."
 disputed = "테이프 눈은 고장이고 오토의 행동도 전부 설계 명령이다."
 tools = PackedStringArray()
 prior = PackedStringArray("diary")
@@ -314,7 +335,7 @@ readings = PackedInt32Array(10, 9, 9, 7)
 restoration = "황동 날개 받침"
 ability = "공중 한계에서 오토가 발밑을 받쳐 마지막으로 한 번 더 띄운다."
 shortcut = "W   공중에서    F"
-on_restore = "탐정@8|이제 공중에서 네가 구두 밑을 받쳐 주겠네. 어떤 틈도 안 무서워.\n부엉이|설계자 명령 아니야. 네가 떨어지면 내 어깨 자리도 없어지니까 돕는 거야."
+on_restore = "탐정@8|이젠 공중에서 네가 구두 밑을 받쳐 주겠다니, 어떤 틈도 안 무서워.\n부엉이|설계자 명령 아니야. 네가 떨어지면 내 어깨 자리도 없어지니까 돕는 거야."
 
 [resource]
 script = ExtResource("chapter")

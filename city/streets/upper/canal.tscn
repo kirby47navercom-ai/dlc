@@ -45,7 +45,7 @@ id = "boots"
 title = "수문 발자국 필름"
 location = "수로 상부 수문"
 description = "상부 수문 난간에 물가 발자국을 찍어 둔 기록 필름 통이 걸려 있었다."
-dialogue = "탐정@2|증기로 비스듬히 치고 올라와 수문 위에 섰어. 물가 기록 필름이 여기 걸렸네.\n부엉이|아래 물가에 발자국이 어지럽던데, 위에서 보면 누가 왔는지 또렷하겠어."
+dialogue = "탐정@2|증기로 치고 올라와 수문 위에 섰어. 수문 감시 장치에 필름이 물렸네.\n부엉이|아래 물가에 발자국이 어지럽던데, 위에서 보면 누가 왔는지 또렷하겠어."
 requires = PackedStringArray("roller")
 
 [node name="Paper" parent="Records/boots" index="1"]

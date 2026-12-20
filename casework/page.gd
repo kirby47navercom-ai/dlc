@@ -1,4 +1,4 @@
-extends Resource
+extends "res://casework/interpretation.gd"
 ## 한 사건 안의 실제 물증 한 점. 도구 요구와 조작은 다른 사건으로 옮겨도 함께 다닌다.
 @export var id: String
 @export var title: String
@@ -6,7 +6,6 @@ extends Resource
 @export var other: Texture2D
 @export var reel: Texture2D
 @export var cells := Vector2i.ONE
-@export var question: String
 @export_multiline var opening: String
 @export_multiline var result: String
 @export var captions: PackedStringArray
@@ -44,10 +43,6 @@ extends Resource
 @export var shortcut: String
 @export_multiline var on_restore: String
 @export_group("해석과 논증")
-@export_multiline var observation: String
-@export var consistent: String
-@export var alternative: String
-@export_multiline var contradiction: String
-@export_multiline var hint: String
-@export var basis: PackedStringArray
+## 첫 판단을 끝낸 뒤에만 펼치는 두 번째 물음. 새 장치를 풀거나 보상을 중복 지급하지 않는다.
+@export var follow_up: Resource
 @export_multiline var joint: String

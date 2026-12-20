@@ -176,7 +176,20 @@ func prove(id: String) -> void:
         if not pages.visible or pages.view!=pages.View.LAB:
             break
         await solve_device(pages.model)
-    if pages.visible and pages.view==pages.View.REASON:
+    for stage in 2:
+        if not pages.visible or pages.view!=pages.View.REASON:
+            break
+        expect((pages.argument.reading!=pages.page)==(stage==1),"reasoning stage "+id)
+        if stage==1:
+            expect(not data.proved(id) and data.work[id].get("follow_up",false),"no early reward "+id)
+            await key(KEY_D)
+            var kept: Dictionary=pages.argument.snapshot()
+            var wallet:=Vector2i(state.stamps,state.xp)
+            await key(KEY_ESCAPE)
+            await focus(data.chapter(id),data.TOPICS[data.chapter(id)].find(id))
+            await key()
+            expect(pages.view==pages.View.REASON and pages.argument.snapshot()==kept,"second question restored "+id)
+            expect(wallet==Vector2i(state.stamps,state.xp),"no repeat payout "+id)
         await decide(id)
     await read_lines()
     expect(data.proved(id) and pages.visible and pages.view==pages.View.REVIEW,"prove "+id)
@@ -192,23 +205,24 @@ func decide(id: String) -> void:
     var test=pages.argument
     var item: Resource=pages.page
     expect(item.id==id,"matching experiment")
+    var reading: Resource=test.reading
     for prior in test.proofs:
         expect(data.proved(prior),"unavailable earlier evidence "+prior)
     if test.row==test.correct:
         await key(KEY_S)
     await key()
-    expect(pages.visible and not data.proved(id) and test.warning==item.contradiction,"incorrect inference rejected")
+    expect(pages.visible and not data.proved(id) and test.warning==reading.contradiction,"incorrect inference rejected")
     await key(KEY_H)
     await read_lines()
     expect(pages.visible and pages.view==pages.View.REASON,"Otto gives context")
     await key(KEY_W)
     if not test.proofs.is_empty():
-        if test.proofs[test.selected]==item.basis[0]:
+        if test.proofs[test.selected]==reading.basis[0]:
             await key(KEY_A)
         await key()
         expect(pages.visible and not data.proved(id) and not test.warning.is_empty(),"unrelated evidence rejected")
         for i in 3:
-            if test.proofs[test.selected]==item.basis[0]:
+            if test.proofs[test.selected]==reading.basis[0]:
                 break
             await key(KEY_D)
     await key()

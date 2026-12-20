@@ -390,6 +390,13 @@ func _resume_argument() -> void:
 func _submit_argument() -> void:
     if argument.valid():
         _cue(&"latch")
+        if argument.next_question():
+            turn.begin(1,false)
+            spread.interpret(argument)
+            turn.refresh()
+            _memory()
+            save()
+            return
         _complete()
         return
     _cue()
@@ -610,7 +617,7 @@ func key(input: int) -> void:
                 _submit_argument()
             elif code==KEY_H:
                 _memory()
-                _say(page.hint,_resume_argument)
+                _say(argument.reading.hint,_resume_argument)
             elif dx or dy:
                 argument.move(dx,dy)
                 _memory()

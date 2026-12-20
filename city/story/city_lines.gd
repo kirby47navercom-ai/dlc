@@ -13,6 +13,7 @@ extends Node
 @export_multiline var square: String
 @export_multiline var repair: String
 @export_multiline var bench: String
+@export_multiline var quiet_bench: String
 
 @export_group("반송 의뢰")
 @export var archive: String
@@ -44,6 +45,40 @@ func _reply(original: String, reply: String, at := 1) -> String:
 ## 수집 순서와 사건 진행은 서로 다를 수 있다. 이미 입증한 사실로만 반응을 고른다.
 func collectible(record: Node, district: int, id: String) -> String:
     var chapter := get_child(district)
+    var lines := _collectible(record, district, id)
+    if not carrying_otto(record):
+        return lines
+    # 노라가 직접 읽어야 하는 물증은 별도 원고를 쓴다. 원래 대화와 회상은 보존한다.
+    match id:
+        "chest":
+            if chapter.quiet_bonus:
+                return chapter.quiet_bonus
+        "echo":
+            if chapter.quiet_echo:
+                return chapter.quiet_echo
+        "heat":
+            if chapter.quiet_journal:
+                return chapter.quiet_journal
+        "diary":
+            if chapter.quiet_diary:
+                return chapter.quiet_diary
+    return without_otto(lines)
+
+
+func carrying_otto(record: Node) -> bool:
+    return record.has("6:won") and record.level < 7
+
+
+func without_otto(lines: String) -> String:
+    var remaining := PackedStringArray()
+    for line in lines.split("\n", false):
+        if line.get_slice("|",0) != "부엉이":
+            remaining.append(line)
+    return "\n".join(remaining)
+
+
+func _collectible(record: Node, district: int, id: String) -> String:
+    var chapter := get_child(district)
     var evidence = record.growth.research
     var returned: bool = record.has("6:won") or record.level == 7
     match id:
@@ -68,6 +103,8 @@ func collectible(record: Node, district: int, id: String) -> String:
                 return _reply(chapter.journal, chapter.journal_known)
             return chapter.journal
         "chest":
+            if chapter.bonus_promised and not evidence.negatives.pending("paper"):
+                return chapter.bonus_promised
             if district == 0 and returned:
                 return _reply(chapter.bonus, chapter.bonus_returned)
             return chapter.bonus

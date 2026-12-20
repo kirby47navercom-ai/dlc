@@ -23,42 +23,42 @@ offset_top = 3
 offset_right = 1083
 offset_bottom = 60
 alignment = 1
-theme_override_constants/separation = 15
+theme_override_constants/separation = 12
 
 [node name="Base" type="Button" parent="Tabs"]
-custom_minimum_size = Vector2(193, 54)
+custom_minimum_size = Vector2(205, 54)
 mouse_default_cursor_shape = 2
 text = "기본 조작"
 theme_override_fonts/font = ExtResource("title")
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 26
 
 [node name="Detect" type="Button" parent="Tabs"]
-custom_minimum_size = Vector2(193, 54)
+custom_minimum_size = Vector2(205, 54)
 mouse_default_cursor_shape = 2
 text = "조사와 수첩"
 theme_override_fonts/font = ExtResource("title")
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 26
 
 [node name="Travel" type="Button" parent="Tabs"]
-custom_minimum_size = Vector2(193, 54)
+custom_minimum_size = Vector2(205, 54)
 mouse_default_cursor_shape = 2
 text = "이동과 복원"
 theme_override_fonts/font = ExtResource("title")
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 26
 
 [node name="Saves" type="Button" parent="Tabs"]
-custom_minimum_size = Vector2(193, 54)
+custom_minimum_size = Vector2(205, 54)
 mouse_default_cursor_shape = 2
 text = "저장과 기록"
 theme_override_fonts/font = ExtResource("title")
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 26
 
 [node name="Pad" type="Button" parent="Tabs"]
-custom_minimum_size = Vector2(193, 54)
+custom_minimum_size = Vector2(205, 54)
 mouse_default_cursor_shape = 2
 text = "게임패드"
 theme_override_fonts/font = ExtResource("title")
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 26
 
 [node name="Bar" type="ColorRect" parent="."]
 offset_left = 3
@@ -584,7 +584,7 @@ vertical_alignment = 1
 [node name="Hint" type="Label" parent="."]
 offset_left = 251
 offset_top = 532
-offset_right = 818
+offset_right = 768
 offset_bottom = 592
 mouse_filter = 2
 theme_override_fonts/font = ExtResource("body")
@@ -596,26 +596,29 @@ vertical_alignment = 1
 autowrap_mode = 2
 
 [node name="Start" type="Button" parent="."]
-offset_left = 828
+offset_left = 778
 offset_top = 534
 offset_right = 1086
 offset_bottom = 592
 mouse_default_cursor_shape = 2
+accessibility_name = "조작 연습"
 theme_type_variation = &"Seal"
 
-[node name="Key" parent="Start" instance=ExtResource("key")]
-offset_left = 38
-offset_top = 7
-offset_right = 83
-offset_bottom = 51
+[node name="Action" type="HBoxContainer" parent="Start"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 12
+
+[node name="Key" parent="Start/Action" instance=ExtResource("key")]
+layout_mode = 2
 legend = "E"
 mouse_filter = 2
 
-[node name="Name" type="Label" parent="Start"]
-offset_left = 89
-offset_top = 1
-offset_right = 233
-offset_bottom = 56
+[node name="Name" type="Label" parent="Start/Action"]
+layout_mode = 2
 theme_override_fonts/font = ExtResource("body")
 theme_override_font_sizes/font_size = 25
 theme_override_colors/font_color = Color(1, 0.963, 0.848, 1)

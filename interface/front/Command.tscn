@@ -17,6 +17,7 @@ offset_left = 0
 offset_top = 0
 offset_right = 190
 offset_bottom = 74
+grow_horizontal = 2
 mouse_filter = 2
 alignment = 1
 theme_override_constants/separation = 6
@@ -28,7 +29,7 @@ legend = "A"
 legend = "D"
 
 [node name="Name" type="Label" parent="."]
-offset_left = 205
+offset_left = 220
 offset_top = 0
 offset_right = 518
 offset_bottom = 74

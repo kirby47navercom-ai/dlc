@@ -19,6 +19,7 @@ func play() -> void:
     guide = menu.controls
     lesson = guide.practice
     await choose("Controls")
+    await long_bindings()
     await photo("guide")
     check(not lesson.is_processing() and lesson._frames.is_empty(), "no actor loaded on title boot")
     await tap(KEY_ENTER)
@@ -33,6 +34,25 @@ func play() -> void:
     await pause_path()
     print("Practice · %d checks, %d failures" % [checks,failures])
     await close_desktop()
+
+
+func long_bindings() -> void:
+    var button: Control = guide.get_node("Start/Action")
+    var move: Control = guide.get_node("Common/Control0")
+    for lang in [0,1]:
+        prefs.change("locale", lang, false)
+        prefs.rebind(KEY_E, KEY_SPACE)
+        await frames(4)
+        check(button.get_node("Key").get_global_rect().end.x + 8 <= button.get_node("Name").global_position.x,
+                "the practice label clears a wide inspect key")
+        prefs.rebind(KEY_A, KEY_SPACE)
+        prefs.rebind(KEY_D, KEY_SHIFT)
+        await frames(4)
+        check(move.get_node("Keys/Second").get_global_rect().end.x + 6 <= move.get_node("Name").global_position.x,
+                "two wide bindings plus arrows leave room for the action")
+        prefs.reset_keys()
+    prefs.change("locale", 0, false)
+    await frames(4)
 
 
 func keyboard_path() -> void:

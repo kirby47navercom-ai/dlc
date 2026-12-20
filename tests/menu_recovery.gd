@@ -79,6 +79,7 @@ func play() -> void:
             "window close stops on a failed write")
     await tap()
     check(paused and menu.game==game and not menu.dialog.visible, "keep unsaved session by default")
+    check(app.get_node("Gamepad").is_processing_input(), "cancelled shutdown keeps controller input")
     await choose("Return")
     await accept()
     check(menu.dialog.visible and menu.game==game and menu.get_node("Dialog/Page/Cancel").has_focus(),

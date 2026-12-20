@@ -46,11 +46,19 @@ func _ready() -> void:
     for command in Bindings.ACTIONS:
         Bindings.register_pad_action(command, Bindings.physical(command))
     Input.joy_connection_changed.connect(_connection)
+    menu.closing.connect(_shutdown)
     get_window().focus_exited.connect(_blur)
     get_window().focus_entered.connect(func() -> void: _focused = true)
 
 
 func _exit_tree() -> void:
+    _release_all()
+
+
+func _shutdown() -> void:
+    # Audio and the loader can take a few more frames to stop. The field
+    # no longer exists, so no late tilt or deferred command may target it.
+    set_process_input(false)
     _release_all()
 
 

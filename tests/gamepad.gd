@@ -271,5 +271,16 @@ func play() -> void:
     for logical in Keys.CAPTIONS:
         check(logical in Pad.BASIC.values() or logical in Pad.TOOLS.values() or logical in Pad.MENUS.values(),
                 "mapped " + str(logical))
+    button(JOY_BUTTON_DPAD_RIGHT,true)
+    check(Input.is_action_pressed("right"), "held direction before shutdown")
+    root.close_requested.emit()
+    check(menu._closing and not menu.game and not pad.is_processing_input(), "pad closes with the session")
+    button(JOY_BUTTON_A,true)
+    axis(JOY_AXIS_LEFT_Y,0.85)
+    axis(JOY_AXIS_LEFT_Y,0)
+    button(JOY_BUTTON_DPAD_RIGHT,false)
+    button(JOY_BUTTON_A,false)
+    check(pad._held.is_empty() and pad._queued.is_empty() and not Input.is_action_pressed("right"),
+            "late buttons and stick motion cannot reactivate a disposed scene")
     print("Controller · %d checks, %d failures" % [checks,failures])
     await close_desktop()

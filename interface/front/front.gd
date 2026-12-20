@@ -1,4 +1,6 @@
 extends CanvasLayer
+signal closing
+
 const Bindings := preload("res://interface/keys/bindings.gd")
 const Pointer := preload("res://interface/keys/pointer.gd")
 ## This layer handles the desktop and menus. A paused child cannot consume a
@@ -687,6 +689,7 @@ func _leave(quit: bool, without_save := false) -> void:
         _transition()
         return
     _closing = true
+    closing.emit()
     $Postcard/Score.stop()
     $Action.stop()
     $Tick.stop()

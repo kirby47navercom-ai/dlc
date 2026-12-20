@@ -44,6 +44,7 @@ var _daybreak: Tween
 var _choice := 0
 var _proof := 0
 var _credits: Tween
+var stage_street := false
 
 
 func _ready() -> void:
@@ -66,6 +67,14 @@ func _ready() -> void:
     state = record.growth
     hero.stepped.connect(_foot.bind("Step"))
     hero.jumped.connect(_foot.bind("Jump"))
+    if not stage_street:
+        enter_street()
+
+
+## During a live reload the desktop keeps this branch paused until its
+## residents and scenery can enter on their own frame.
+func enter_street() -> void:
+    stage_street = false
     if record.has("6:won") and not record.has("square"):
         travel(6)
     else:

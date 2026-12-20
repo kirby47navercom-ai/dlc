@@ -32,6 +32,7 @@ enum Page { TITLE, PLAY, PAUSE, SAVE, LOAD, OPTIONS, GUIDE, NOTICES }
 @onready var _folio_home: Vector2 = $Folio.position
 @onready var _dialog_home: Vector2 = $Dialog/Page.position
 @onready var _loading_caption: String = $Transit/Card/Caption.text
+@onready var _shade_tint: Color = $Shade.color
 
 var directory := "user://"
 var journal: RefCounted
@@ -51,6 +52,8 @@ var _last_click := Vector2.INF
 var _click_guard := 0.0
 var _click_frame := -1
 var _changing := false
+var _incoming: Node
+var _quit_after_load := false
 var _requested := NOT_WAITING
 var _waiting_records := {}
 var _before_wait: Control
@@ -171,7 +174,7 @@ func _lost_focus() -> void:
 
 
 func _refresh_index() -> void:
-    if page in [Page.TITLE, Page.PAUSE] and not dialog.visible and not _closing and _requested == NOT_WAITING:
+    if page in [Page.TITLE, Page.PAUSE] and not dialog.visible and not _closing and not _changing and _requested == NOT_WAITING:
         _refresh_records()
 
 
@@ -285,7 +288,7 @@ func _back() -> void:
 
 
 func pause_game() -> void:
-    if page != Page.PLAY or not game or _closing:
+    if page != Page.PLAY or not game or _closing or _changing:
         return
     _hide_toast()
     # A held comparison can already have paused the world. Give the pause
@@ -382,21 +385,46 @@ func _start(index: int) -> void:
     prefs.flush()
     _hide_toast()
     _end_reveal()
-    _release_game()
+    # Only the committed record determines which street to enter, including
+    # a backup or a legacy save migrated by resume().
+    var main: PackedScene = $Arrival.scene if journal.current.city.is_empty() else $Arrival.town
+    var replacing := game != null
+    if replacing:
+        # Keep the existing menu in front. Unloading the old scene, building
+        # the replacement and entering its street each have their own frame.
+        get_tree().paused = true
+        if page == Page.PLAY:
+            page = Page.PAUSE
+        $Shade.show()
+        $Shade.color.a = 1.0
+        await get_tree().process_frame
+        _release_game(false)
+        await get_tree().process_frame
+    _incoming = main.instantiate()
+    _incoming.bind_journal(journal, replacing)
+    if replacing:
+        await get_tree().process_frame
+    game = _incoming
+    _incoming = null
+    _last_notice = journal.seconds
+    session.add_child(game)
+    if replacing and game.city:
+        await get_tree().process_frame
+        game.city.enter_street()
     $Postcard/Score.stop()
     $Postcard.hide()
     rail.hide()
     $Shade.hide()
+    $Shade.color = _shade_tint
     folio.hide()
     page = Page.PLAY
-    # Only the committed record determines which street to enter, including
-    # a backup or a legacy save migrated by resume().
-    var main: PackedScene = $Arrival.scene if journal.current.city.is_empty() else $Arrival.town
-    game = main.instantiate()
-    game.bind_journal(journal)
-    _last_notice = journal.seconds
-    session.add_child(game)
+    get_tree().paused = false
     _changing = false
+    if _quit_after_load:
+        _leave(true, true)
+        return
+    if replacing:
+        game.resume_input(false)
     _transition()
     # Focus can leave the title while the loading card is still up.
     if prefs.auto_pause_needed():
@@ -405,13 +433,19 @@ func _start(index: int) -> void:
         _toast("이전 백업에서 복구했다.")
 
 
-func _release_game() -> void:
+func _exit_tree() -> void:
+    if _incoming:
+        _incoming.free()
+
+
+func _release_game(resume := true) -> void:
     if game:
         game.stop_audio()
         session.remove_child(game)
         game.queue_free()
         game = null
-    get_tree().paused = false
+    if resume:
+        get_tree().paused = false
 
 
 func _slot_name(index: int) -> String:
@@ -568,6 +602,11 @@ func _ask_exit(quit: bool) -> void:
 func _request_close() -> void:
     if _closing:
         return
+    if _changing:
+        # The autosave was already committed. The outgoing game must never
+        # checkpoint its old progress into the newly selected journal.
+        _quit_after_load = true
+        return
     if _requested != NOT_WAITING:
         _cancel_start()
     if dialog.visible:
@@ -657,7 +696,7 @@ func _setting_failed() -> void:
 
 
 func _save_failed() -> void:
-    if page == Page.PLAY:
+    if page == Page.PLAY or _changing:
         _toast("자동 저장에 실패했다.")
 
 
@@ -724,7 +763,7 @@ func _near_opening_click(point: Vector2) -> bool:
 
 
 func _input(event: InputEvent) -> void:
-    if _closing:
+    if _closing or _changing:
         get_viewport().set_input_as_handled()
         return
     if _requested != NOT_WAITING:

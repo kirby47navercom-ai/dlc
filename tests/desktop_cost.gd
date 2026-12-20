@@ -1,13 +1,22 @@
 extends "res://tests/field_comfort.gd"
-## Optional desktop benchmark. Run without --fixed-fps. Each event is timed twice,
-## first until dispatch returns and then as the worst interval across the next frames.
-## These are process timings. They do not measure controller or display latency.
+## Optional desktop benchmark. Run without --fixed-fps. Record both dispatch
+## and the worst frame interval. GL loads also include time to the first drawn
+## playable session, so spreading work over frames cannot conceal a longer wait.
+## These are engine timings. They do not measure controller or display latency.
 const Mapping := preload("res://interface/keys/bindings.gd")
 
 var _times := {}
 var _loops := 9
 var _last := 0
 var _peak := 0
+var _awaiting_draw := false
+var _drawn_at := 0
+
+
+func _drawn() -> void:
+    if _awaiting_draw and not menu._changing and menu.page == menu.Page.PLAY:
+        _drawn_at = Time.get_ticks_usec()
+        _awaiting_draw = false
 
 
 func _frame() -> void:
@@ -29,6 +38,11 @@ func _press(code: Key, down: bool) -> void:
 
 
 func _measure(id: String, action: Callable, release := KEY_NONE) -> void:
+    var reload := id == "reload" and DisplayServer.get_name() != "headless"
+    if reload:
+        _drawn_at = 0
+        _awaiting_draw = true
+        RenderingServer.frame_post_draw.connect(_drawn)
     _peak = 0
     _last = Time.get_ticks_usec()
     var start := _last
@@ -38,6 +52,17 @@ func _measure(id: String, action: Callable, release := KEY_NONE) -> void:
     if release != KEY_NONE:
         _press(release, false)
     await frames(3 if release == KEY_NONE else 7)
+    if reload or menu._changing:
+        for frame in 24:
+            await process_frame
+            if not menu._changing and not _awaiting_draw:
+                break
+        check(not menu._changing, "load completes within the observation window")
+    if reload:
+        RenderingServer.frame_post_draw.disconnect(_drawn)
+        check(_drawn_at > start, "rendered a live session after confirming")
+        _sample(id + "/first_draw", _drawn_at - start)
+        _awaiting_draw = false
     _last = 0
     if not id.is_empty():
         _sample(id + "/dispatch", elapsed)

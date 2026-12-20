@@ -1,0 +1,87 @@
+extends "res://tests/field_comfort.gd"
+## Exercise the frame boundaries during a real F9 replacement. A close request
+## must not write an outgoing hero, or an actor still waiting for the street.
+var close_step := 2
+var previous_hash := ""
+var expected: Dictionary
+
+
+func _stroke(code: Key) -> void:
+    for pressed in [true, false]:
+        key(code, pressed)
+        Input.flush_buffered_events()
+
+
+func reload_street(interrupt: bool) -> void:
+    actor.position.x = 1470.0
+    await frames(20)
+    var old_id: int = game.get_instance_id()
+    await tap(KEY_F9)
+    check(paused and menu.dialog.visible, "F9 requires confirmation")
+    await tap(KEY_RIGHT)
+    _stroke(KEY_ENTER)
+    check(menu._changing, "handoff starts only after confirming")
+    var step := 0
+    while menu._changing and step < 12:
+        check(paused and menu.session.get_child_count() <= 1, "one paused input owner")
+        if interrupt and step == close_step:
+            root.close_requested.emit()
+            check(menu._quit_after_load, "window close queued for the incoming save")
+        if not interrupt and step == 1:
+            root.focus_exited.emit()
+        for code in [KEY_E, KEY_TAB, KEY_F5, KEY_F9, KEY_ESCAPE]:
+            _stroke(code)
+        check(not menu.dialog.visible, "repeated input cannot open another confirmation")
+        step += 1
+        await process_frame
+    check(not menu._changing and step < 12, "finite handoff")
+    var journal = menu.journal
+    check(journal.inspect(Journal.AUTO).state == expected, "only selected record in autosave")
+    check(journal.inspect(Journal.QUICK).state == expected, "no F5 during handoff")
+    check(FileAccess.get_sha256(journal.path(Journal.AUTO) + ".bak") == previous_hash,
+            "last progress remains in the backup")
+    if interrupt:
+        check(menu._closing and not menu.game, "normal close after committing the load")
+        return
+    check(paused and menu.page == menu.Page.PAUSE, "lost focus pauses the incoming session")
+    root.focus_entered.emit()
+    await frames(4)
+    await tap(KEY_ESCAPE)
+    await current_town()
+    check(not paused and game.get_instance_id() != old_id and absf(actor.position.x - 4650.0) < 1.0,
+            "fresh investigation at the selected location")
+    check_closed_panels()
+
+
+func play() -> void:
+    for arg in OS.get_cmdline_user_args():
+        if arg.begins_with("--close-step="):
+            close_step = clampi(arg.trim_prefix("--close-step=").to_int(), 0, 3)
+    if DirAccess.make_dir_absolute(folder) != OK:
+        quit(1)
+        return
+    var path := folder.path_join(Journal.LEGACY)
+    put(path, '{"version":1,"stage":6,"evidence":31,"solved":7,"x":4400}')
+    put(path + ".city", '{"version":1,"level":1,"zone":1,"flags":{}}')
+    await boot()
+    await choose("Continue")
+    await current_town()
+    actor.position.x = 4650.0
+    await frames(20)
+    await tap(KEY_F5)
+    var journal = menu.journal
+    expected = journal.inspect(Journal.QUICK).state
+    previous_hash = FileAccess.get_sha256(journal.path(Journal.AUTO))
+    await reload_street(false)
+    prefs.change("motion", 1)
+    await reload_street(true)
+    print("Reload safety · step %d, %d checks, %d failures" % [close_step, checks, failures])
+    if failures:
+        quit(1)
+        return
+    var deadline := Time.get_ticks_msec() + 2500
+    while Time.get_ticks_msec() < deadline:
+        OS.delay_msec(1)
+        await process_frame
+    push_error("Close timed out after a live reload")
+    quit(1)

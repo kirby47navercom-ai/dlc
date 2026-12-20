@@ -18,6 +18,7 @@
         'tests/menu_recovery'
         'tests/quick_slots'
         'tests/field_comfort'
+        'tests/reload_safety'
         'tests/bindings'
         'tests/gamepad'
         'tests/gamepad_campaign'

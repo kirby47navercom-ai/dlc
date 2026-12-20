@@ -42,11 +42,12 @@ var _tip_after := ""
 var _retry_mode := Mode.RESUME
 
 
-func bind_journal(journal: RefCounted) -> void:
+func bind_journal(journal: RefCounted, stage_street := false) -> void:
     # Campaign restores its record in the child's _ready, before this host.
     $Investigation.journal = journal
     if has_node("Campaign"):
         $Campaign/Record.journal = journal
+        $Campaign.stage_street = stage_street
 
 
 func _ready() -> void:

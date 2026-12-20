@@ -97,9 +97,37 @@ func streets() -> void:
             options.change("soft_light",0,false)
 
 
+func coverage() -> void:
+    var cover = city.get_node("PixelLayer")
+    var route: Control = city.get_node("Book/Route")
+    var layer: int = city.visibility_layer
+    city.visibility_layer = 5
+    await tap(KEY_M)
+    await frames(42)
+    cover._before_draw()
+    check(route.is_visible_in_tree() and city.visibility_layer == 0 and optics.visibility_layer == 0,
+            "a settled opaque map skips both the street and its lens")
+    check(city.hero.is_visible_in_tree() and optics.is_processing(), "skip drawing without suspending the scene")
+    route.scale.x = 0.98
+    cover._before_draw()
+    check(city.visibility_layer == 5 and optics.visibility_layer != 0, "unfolding edges restore the previous mask")
+    route.scale.x = 1.0
+    route.modulate.a = 0.9
+    cover._before_draw()
+    check(city.visibility_layer == 5, "translucent paper keeps the street")
+    route.modulate.a = 1.0
+    await tap(KEY_ESCAPE)
+    cover._before_draw()
+    check(city.visibility_layer == 5 and city.mode == city.Mode.FIELD, "leave the route without a blank frame")
+    city.visibility_layer = layer
+
+
 func reading_motion() -> void:
     await tap(KEY_TAB)
     await frames(20)
+    var cover = city.get_node("PixelLayer")
+    cover._before_draw()
+    check(city.visibility_layer != 0, "the open notebook still shows the street around its edges")
     var book_view: Node = city.get_node("Book")
     await tap(KEY_LEFT)
     var chosen: int = book_view._at
@@ -118,6 +146,12 @@ func reading_motion() -> void:
     var motion = desk.get_node("Motion")
     check(desk.visible and not motion.is_processing() and desk.get_node("Desk").modulate.a==1.,
             "workshop opens without a slide")
+    cover._before_draw()
+    check(city.visibility_layer == 0, "opaque desk with reduced motion")
+    desk.get_node("Shade").modulate.a = 0.5
+    cover._before_draw()
+    check(city.visibility_layer != 0, "the field reappears as soon as the desk fades")
+    desk.get_node("Shade").modulate.a = 1.0
     options.change("motion",0,false)
     check(motion.is_processing(),"restored blueprint gear resumes")
     await tap(KEY_B)
@@ -321,6 +355,7 @@ func play() -> void:
     city.apply_growth()
     city.growth.refresh()
     await streets()
+    await coverage()
     await reading_motion()
     await challenge_motion()
     await echo()

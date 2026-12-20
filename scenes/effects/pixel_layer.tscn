@@ -2,6 +2,7 @@
 
 [ext_resource type="Shader" path="res://scenes/effects/pixelate.gdshader" id="1_shader"]
 [ext_resource type="PackedScene" path="res://scenes/effects/Optics.tscn" id="optics"]
+[ext_resource type="Script" path="res://scenes/effects/field_cover.gd" id="cover"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_pixel"]
 resource_local_to_scene = true
@@ -10,6 +11,9 @@ shader_parameter/block_size = 1.0
 
 [node name="PixelLayer" type="CanvasLayer"]
 layer = 2
+script = ExtResource("cover")
+backdrops = Array[NodePath]([NodePath("../Growth/Workshop/Shade"), NodePath("../Book/Route/City")])
+field_layers = Array[NodePath]([NodePath(".."), NodePath("Resolution"), NodePath("Optics"), NodePath("../Effects/Rays"), NodePath("../Effects/Light"), NodePath("../Growth/Visuals/Light/Filter"), NodePath("../Growth/Visuals/Light/Resample")])
 
 [node name="Resolution" type="ColorRect" parent="."]
 material = SubResource("ShaderMaterial_pixel")

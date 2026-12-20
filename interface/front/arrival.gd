@@ -4,6 +4,7 @@ extends Node
 ## scenes stay on the main thread, in dependency order and split across frames.
 signal finished
 const MAIN := "res://scenes/main.tscn"
+const TOWN := "res://scenes/town_session.tscn"
 # These enter through GDScript preloads, outside the .tscn dependency graph.
 const ROOTS := ["res://growth/film/frames.tres", "res://art/inquiry/bundle.tres",
         "res://casework/files.tres", "res://city/campaign.tscn", MAIN]
@@ -12,6 +13,7 @@ const MEDIA := ["png", "webp", "svg", "wav", "ogg"]
 @export_range(2, 24, 1) var parallel_files := 12
 @export_range(2, 12, 1) var frame_budget_ms := 6
 var scene: PackedScene
+var town: PackedScene
 var fraction := 0.0
 var done := false
 var _seen := {}
@@ -25,6 +27,7 @@ var _limit := 0
 func _ready() -> void:
     if ResourceLoader.has_cached(MAIN):
         scene = load(MAIN) as PackedScene
+        town = load(TOWN) as PackedScene
         done = true
         fraction = 1.0
     else:
@@ -58,6 +61,7 @@ func _prepare() -> void:
             await get_tree().process_frame
             _limit = Time.get_ticks_msec() + frame_budget_ms
     scene = load(MAIN) as PackedScene
+    town = load(TOWN) as PackedScene
     _loaded.clear()
     _scenes.clear()
     fraction = 1.0

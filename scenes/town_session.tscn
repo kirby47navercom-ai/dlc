@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://case/game.gd" id="game"]
+[ext_resource type="Script" path="res://case/investigation.gd" id="book"]
+[ext_resource type="PackedScene" path="res://city/campaign.tscn" id="campaign"]
+
+[node name="Main" type="Node2D"]
+script = ExtResource("game")
+
+[node name="Investigation" type="Node" parent="."]
+script = ExtResource("book")
+
+[node name="Campaign" parent="." instance=ExtResource("campaign")]

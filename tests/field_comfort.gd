@@ -1,6 +1,12 @@
 extends "res://tests/quick_slots.gd"
 ## Exercise the real title, journal, stationary street and overlays in a private profile.
 var city: Node
+var alley_entries := 0
+
+
+func _watch_entry(node: Node) -> void:
+    if node.scene_file_path == "res://scenes/main.tscn":
+        alley_entries += 1
 
 
 func current_town() -> void:
@@ -24,11 +30,17 @@ func play() -> void:
     put(path, '{"version":1,"stage":6,"evidence":31,"solved":7,"x":4400}')
     put(path + ".city", '{"version":1,"level":1,"zone":1,"flags":{}}')
     await boot()
+    node_added.connect(_watch_entry)
     await choose("Continue")
     await current_town()
+    check(alley_entries == 0 and game.book.stage == game.Stage.SOLVED and game.hero == city.hero,
+            "legacy city continue restores the first record without constructing the alley")
     check(absf(actor.position.x - city.street.get_node("Spawn").position.x) < 1, "old save still uses the street entrance")
     await field_checks()
     await resume_checks()
+    check(alley_entries == 0 and city.record.journal == menu.journal and not game.is_processing_input(),
+            "manual and quick loads use a single city input and save owner")
+    node_added.disconnect(_watch_entry)
     await pickup_checkpoint()
     await lead_checks()
     await book_checks()

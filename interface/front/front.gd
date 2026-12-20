@@ -346,8 +346,7 @@ func _start(index: int) -> void:
         $Transit.show()
         $Transit/Card/Cancel.grab_focus()
         return
-    var main: PackedScene = $Arrival.scene
-    if not main:
+    if not $Arrival.scene or not $Arrival.town:
         _tell("게임을 열 수 없다", "게임 파일을 확인해야 한다.")
         return
     var ok: bool = journal.begin() if index < 0 else journal.resume(index)
@@ -365,8 +364,11 @@ func _start(index: int) -> void:
     $Shade.hide()
     folio.hide()
     page = Page.PLAY
+    # Only the committed record determines which street to enter, including
+    # a backup or a legacy save migrated by resume().
+    var main: PackedScene = $Arrival.scene if journal.current.city.is_empty() else $Arrival.town
     game = main.instantiate()
-    game.get_node("Investigation").journal = journal
+    game.bind_journal(journal)
     _last_notice = journal.seconds
     session.add_child(game)
     _changing = false

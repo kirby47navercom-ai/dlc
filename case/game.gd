@@ -24,13 +24,13 @@ enum Mode {FIELD, TALK, BENCH, BAG, RING, RESUME, CONFIRM, BUSY, END}
 @export var ending_train_seconds := 3.6
 
 @onready var book := $Investigation
-@onready var world := $World
-@onready var hero := $World/Detective
-@onready var hud := $HUD
-@onready var text := $Dialogue
-@onready var audio := $Sound
+var world: Node
+var hero: Node
+var hud: Node
+var text: Node
+var audio: Node
 var mode := Mode.FIELD
-@onready var growth := $Growth
+var growth: Node
 var city: Node
 var choice := 0
 var _site := 0
@@ -42,7 +42,26 @@ var _tip_after := ""
 var _retry_mode := Mode.RESUME
 
 
+func bind_journal(journal: RefCounted) -> void:
+    # Campaign restores its record in the child's _ready, before this host.
+    $Investigation.journal = journal
+    if has_node("Campaign"):
+        $Campaign/Record.journal = journal
+
+
 func _ready() -> void:
+    if has_node("Campaign"):
+        if book.journal:
+            book.restore()
+        city = $Campaign
+        _use_city()
+        return
+    world = $World
+    hero = $World/Detective
+    hud = $HUD
+    text = $Dialogue
+    audio = $Sound
+    growth = $Growth
     if not book.journal:
         get_tree().auto_accept_quit = false
         get_window().close_requested.connect(_close, CONNECT_ONE_SHOT)
@@ -673,6 +692,14 @@ func _continue_city() -> void:
     city.save_path = book.save_path + ".city"
     city.get_node("Record").journal = book.journal
     add_child(city)
+    _use_city()
+
+
+func _use_city() -> void:
+    mode = Mode.BUSY
+    hero = city.hero
+    set_process(false)
+    set_process_input(false)
 
 
 func pause_on_escape() -> bool:

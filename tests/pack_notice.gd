@@ -15,6 +15,21 @@ func _initialize() -> void:
         push_error("Wrong pack or test resources leaked into export")
         quit(1)
         return
+    # The editor keeps these old sheets. Only the current SD animations,
+    # portraits and interactive workbench belong in the Windows package.
+    for unused in ["growth/world/locals.png","growth/ui/crest.svg","growth/ui/handle.svg",
+            "growth/ui/clamp.svg","art/city/townsfolk.png","art/city/gestures.png"]:
+        if ResourceLoader.exists("res://" + unused):
+            push_error("Unused art in Windows pack: " + unused)
+            quit(1)
+            return
+    for kind in ["gesture","person"]:
+        for index in range(1,7):
+            var atlas := "res://art/city/%s%d.tres" % [kind,index]
+            if ResourceLoader.exists(atlas):
+                push_error("Atlas for an excluded sheet in Windows pack: " + atlas)
+                quit(1)
+                return
     var path := OS.get_cmdline_user_args()[0]
     var file := FileAccess.open(path, FileAccess.WRITE)
     if not file:

@@ -188,6 +188,8 @@ stretch_mode = 0
 texture = ExtResource("dot")
 
 [node name="Name" type="Label" parent="Pads/P1/Switch"]
+script = ExtResource("inscription")
+clip_text = true
 offset_left = 58
 offset_top = 0
 offset_right = 132
@@ -256,6 +258,8 @@ stretch_mode = 0
 texture = ExtResource("line")
 
 [node name="Name" type="Label" parent="Pads/P3/Switch"]
+script = ExtResource("inscription")
+clip_text = true
 offset_left = 58
 offset_top = 0
 offset_right = 132
@@ -373,6 +377,10 @@ stretch_mode = 0
 texture = ExtResource("button")
 
 [node name="X" type="Label" parent="Response/Button"]
+script = ExtResource("inscription")
+margin = 16.0
+clip_text = true
+auto_translate_mode = 2
 offset_left = 0
 offset_top = -3
 offset_right = 94

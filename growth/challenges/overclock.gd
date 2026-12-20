@@ -4,6 +4,8 @@ signal completed(success: bool, errors: int)
 signal sound(id: StringName)
 
 const PanelMotion := preload("res://city/machines/panel_motion.gd")
+const Bindings := preload("res://interface/keys/bindings.gd")
+const Pointer := preload("res://interface/keys/pointer.gd")
 const MINT := Color(0.51, 0.988, 0.816)
 const BRASS := Color(1, 0.839, 0.518)
 const CORAL := Color(1, 0.65, 0.54)
@@ -68,15 +70,33 @@ var _last_tenth := -1
 var _pulse_age := 0.0
 
 
-const Pointer := preload("res://interface/keys/pointer.gd")
-
-
 func _ready() -> void:
     _actor.set_physics_process(false)
+    add_to_group(&"binding_caps")
+    refresh_key()
+    Pointer.bind_action($Response/Button, _click.bind(KEY_X))
+    Pointer.bind_action($Bolt/Seal, _click.bind(KEY_X))
+    _response(false)
     for control in [$Modal/Start, $Modal/Play, $Mode, $Pads/P1/Switch, $Pads/P3/Switch]:
         Pointer.bind_action(control, _click.bind(KEY_E))
     for control in [$Modal/Cancel, $Modal/Retreat]:
         Pointer.bind_action(control, _click.bind(KEY_ESCAPE))
+
+
+func refresh_key() -> void:
+    $Response/Button/X.write(Bindings.PAD[KEY_X] if Bindings.using_pad else Bindings.keyboard_name(KEY_X))
+    _switch_labels()
+
+
+func _switch_labels() -> void:
+    var key := String(Bindings.PAD[KEY_E]) if Bindings.using_pad else Bindings.keyboard_name(KEY_E)
+    $Pads/P1/Switch/Name.write("도트" if _pixel else key)
+    $Pads/P3/Switch/Name.write(key if _pixel else "선화")
+
+
+func _response(active: bool) -> void:
+    $Response.visible = active
+    Pointer.enable($Bolt/Seal, active)
 
 
 func _click(code: Key) -> void:
@@ -104,7 +124,7 @@ func begin(stage: int, synergy: bool) -> void:
     _notice = 0.0
     _returning = false
     _bolt.hide()
-    $Response.hide()
+    _response(false)
     $Pulse.hide()
     _place_actor()
     _actor.get_node("Art").transform = Transform2D.IDENTITY
@@ -182,8 +202,7 @@ func _set_pixel(enabled: bool) -> void:
         pad.get_node("Edge").modulate.a = 1.0 if active else 0.24
         if pad.has_node("Switch"):
             pad.get_node("Switch").modulate.a = 1.0 if active else 0.81
-            var phase := "도트" if pad.get_meta("surface") == "dot" else "선화"
-            pad.get_node("Switch/Name").text = phase if active else "E"
+    _switch_labels()
     if _floor >= 0 and not _exists(_floor):
         _floor = -1
 
@@ -278,13 +297,13 @@ func _fly(delta: float) -> void:
     if _travel <= _window:
         if not $Response.visible:
             sound.emit(&"reveal")
-            $Response.show()
+            _response(true)
             _bolt.get_node("Flash").show()
         $Response.position = Vector2(_bolt.position.x, maxf(_bolt.position.y - 95.0, 163.0))
         $Response/Remaining.value = _travel / _window
     if _travel <= 0:
         _bolt.hide()
-        $Response.hide()
+        _response(false)
         _recovery = recovery_seconds[_rank]
         _miss("피격   ·   금빛일 때 X로 반사")
 
@@ -304,7 +323,7 @@ func _reflect() -> void:
     _recovery = recovery_seconds[_rank]
     _returning = true
     _ricochet = Vector2(signf(_launch_x - _bolt.position.x) * 1120, -1350)
-    $Response.hide()
+    _response(false)
     sound.emit(&"success")
     _notice = 0.0
     _update_goal()

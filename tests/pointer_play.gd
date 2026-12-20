@@ -144,6 +144,24 @@ func challenges() -> void:
     var pixel: bool = run._pixel
     await Mouse.hit(run.get_node("Mode"))
     check(run._pixel != pixel, "click mode toggles once")
+    var seal: Control = run.get_node("Bolt/Seal")
+    for i in 80:
+        if seal.is_visible_in_tree():
+            break
+        await frames(1)
+    check(seal.is_visible_in_tree() and seal.mouse_filter == Control.MOUSE_FILTER_IGNORE,
+            "incoming stamp does not block other controls before the cue")
+    for target in [run.get_node("Response/Button"), seal]:
+        for i in 260:
+            if run.get_node("Response").visible:
+                break
+            await frames(1)
+        check(run.get_node("Response").visible and run._travel > 0, "gold cue")
+        await Mouse.hit(target)
+        check(run._returning and run._charged and run._travel == 0 and run._errors == 0,
+                "reflect from " + str(target.name))
+        check(not run.get_node("Response").visible and seal.mouse_filter == Control.MOUSE_FILTER_IGNORE,
+                "one reflection per cue")
     await Mouse.send(self, Vector2(245,425), MOUSE_BUTTON_RIGHT)
     check(not run.visible, "right click cancels challenge")
     await frames(15)

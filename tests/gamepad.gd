@@ -157,6 +157,18 @@ func play() -> void:
     check(game.mode == Mode.FIELD, "continue speaking")
     prefs.rebind(KEY_D,KEY_J)
     prefs.rebind(KEY_E,KEY_K)
+    var clock: Control = game.growth.games.get_node("Overclock")
+    var prompt: Label = clock.get_node("Response/Button/X")
+    var switch: Label = clock.get_node("Pads/P1/Switch/Name")
+    check(prompt.text == "Y" and switch.text == "X", "challenge uses pad controls")
+    prefs.rebind(KEY_X, KEY_SPACE)
+    pad._select_pad(false)
+    check(prompt.text == "Space" and prompt.get_theme_font_size("font_size") < 39
+            and switch.text == "K", "challenge fits reassigned keys")
+    prefs.rebind(KEY_X, KEY_X)
+    pad._select_pad(true)
+    check(prompt.text == "Y" and prompt.get_theme_font_size("font_size") == 39
+            and switch.text == "X", "challenge restores pad legends and type size")
     var x: float = actor.position.x
     axis(JOY_AXIS_LEFT_X,0.98)
     await frames(19)

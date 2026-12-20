@@ -214,6 +214,7 @@ horizontal_alignment = 2
 vertical_alignment = 1
 
 [node name="Hint" type="Label" parent="."]
+clip_text = true
 offset_left = 182
 offset_top = 551
 offset_right = 586

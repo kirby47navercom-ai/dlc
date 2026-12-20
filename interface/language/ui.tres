@@ -171,6 +171,8 @@ lines = Dictionary[String, PackedStringArray]({
 "ui.front.030": PackedStringArray("손상된 빠른 저장 기록을 불러오기에서 먼저 지운다.", "Delete the damaged quicksave from the Load menu first."),
 "ui.front.031": PackedStringArray("빠른 저장에 실패했다. 기록과 저장 폴더를 확인한다.", "Quicksave failed. Check the save file and folder."),
 "ui.front.032": PackedStringArray("불러올 빠른 저장 기록이 없다.", "No quicksave found."),
+"ui.front.quick_damaged": PackedStringArray("빠른 저장 기록이 손상됐고 복구할 백업이 없다.", "The quicksave is damaged. No backup is available."),
+"ui.front.quick_protected": PackedStringArray("빠른 저장 기록이 보호되어 있다. 파일 버전과 저장 폴더를 확인한다.", "Quicksave protected. Check the file version and save folder."),
 "ui.front.033": PackedStringArray("자동 저장 기록이 보호되어 있어 불러올 수 없다.", "Loading is disabled while the autosave is protected."),
 "ui.front.034": PackedStringArray("%02d번 기록에 덮어쓰기", "Overwrite Slot %02d"),
 "ui.front.035": PackedStringArray("이 칸의 기록을 현재 진행으로 덮어쓴다.", "Replace this save with your current progress."),

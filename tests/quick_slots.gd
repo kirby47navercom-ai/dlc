@@ -89,6 +89,39 @@ func replace_while_confirming(path: String, replacement: String) -> void:
     await tap(KEY_ESCAPE)
 
 
+func changed_before_click(path: String) -> void:
+    var before := FileAccess.get_file_as_string(path)
+    var target: Button = menu.saves.cards[5]
+    check(Journal.Slot.clear(path), "simulate a slot removed while the list is open")
+    await click(target)
+    check(not FileAccess.file_exists(path) and menu.dialog.visible and
+            not menu.get_node("Dialog/Page/Accept").visible, "a stale card cannot silently create a new save")
+    await tap(KEY_ESCAPE)
+    check(target.has_focus() and menu.saves.entries[5].status == Journal.Status.EMPTY, "keep the empty slot selected")
+    root.focus_exited.emit()
+    put(path, '{"version":99}')
+    root.focus_entered.emit()
+    await frames(4)
+    check(target.disabled and menu.saves.selected != 5, "a protected replacement becomes unavailable on return")
+    var back: Button = menu.get_node("Folio/Back")
+    back.grab_focus()
+    put(path, before)
+    root.focus_entered.emit()
+    await frames(4)
+    check(back.has_focus() and not target.disabled, "refresh keeps Back selected")
+    target.grab_focus()
+    var update: Dictionary = JSON.parse_string(before)
+    update.seconds += 1
+    put(path, JSON.stringify(update))
+    await tap(KEY_DELETE)
+    check(menu.dialog.visible and not menu.get_node("Dialog/Page/Accept").visible and
+            menu.saves.entries[5].state.seconds == update.seconds, "Delete cannot target a replacement")
+    await tap(KEY_ESCAPE)
+    put(path,before)
+    root.focus_entered.emit()
+    await frames(4)
+
+
 func changed_records() -> void:
     var journal: RefCounted = menu.journal
     check(journal.store(5), "set aside slot five")
@@ -99,6 +132,7 @@ func changed_records() -> void:
     var auto: String = journal.path(Journal.AUTO)
     var original := FileAccess.get_file_as_string(auto)
     await choose("Save")
+    await changed_before_click(file)
     await click(menu.saves.cards[5])
     await replace_while_confirming(file, other)
     check(menu.saves.entries[5].state.seconds == update.seconds and menu.saves.cards[5].has_focus(),
@@ -114,6 +148,22 @@ func changed_records() -> void:
     check(paused and menu.game == game and menu.page == Menu.Page.PAUSE, "changed autosave cancels quickload")
     prefs.change("locale",0,false)
     put(auto, original)
+
+
+func quick_warnings(path: String) -> void:
+    var notice: Label = menu.get_node("Toast/Text")
+    await tap(KEY_F9)
+    check("없다" in notice.text and not menu.dialog.visible, "empty quick slot")
+    put(path,'{"version":99}')
+    prefs.change("locale",1,false)
+    await tap(KEY_F9)
+    check("protected" in notice.tr(notice.text) and menu.get_node("Toast").position.x > 0,
+            "a protected quicksave is not reported missing")
+    put(path,"{broken")
+    await tap(KEY_F9)
+    check("damaged" in notice.tr(notice.text) and not FileAccess.file_exists(path + ".bak"),
+            "a damaged quicksave explains why it cannot load")
+    prefs.change("locale",0,false)
 
 
 func play() -> void:
@@ -134,14 +184,15 @@ func play() -> void:
     await tap(KEY_TAB)
     check(menu.items.get_node("Options").has_focus(), "disabled to Tab")
     single_ribbon(settings, menu.items.get_node("New"))
-    put(quick, "{broken")
+    await quick_warnings(quick)
     put(manual, '{"version":87}')
     put(auto + ".tmp", '{"version":2}')
     root.focus_entered.emit()
     await frames(4)
     check(load_button.disabled and not journal.can_load(), "unreadable and temp files are not saves")
     await tap(KEY_F9)
-    check(not menu.dialog.visible and menu.game == null, "no load of damaged data")
+    check(not menu.dialog.visible and menu.game == null and "손상" in menu.get_node("Toast/Text").text,
+            "no load of damaged data")
     check(DirAccess.remove_absolute(manual) == OK, "remove future fixture")
     await choose("New")
     await frames(24)

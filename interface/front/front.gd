@@ -175,8 +175,17 @@ func _lost_focus() -> void:
 
 
 func _refresh_index() -> void:
-    if page in [Page.TITLE, Page.PAUSE] and not dialog.visible and not _closing and not _changing and _requested == NOT_WAITING:
+    if dialog.visible or _closing or _changing or _requested != NOT_WAITING:
+        return
+    if page in [Page.TITLE, Page.PAUSE]:
         _refresh_records()
+    elif page in [Page.SAVE, Page.LOAD]:
+        # Another window can replace or remove a record while the list is
+        # open. Keep the selected slot if usable, or the Back button.
+        var on_back: bool = $Folio/Back.has_focus()
+        _refresh_load(saves.selected)
+        if on_back and folio.visible:
+            $Folio/Back.grab_focus()
 
 
 func _refresh_records(entry: Dictionary = {}) -> bool:
@@ -478,10 +487,15 @@ func _quick_save() -> void:
     var data: Dictionary = game.city.record.snapshot(game.city.street_position()) if game.city else game.book.snapshot(game.hero.position.x)
     if journal.quick_save(data, game.city != null):
         _saved_notice("빠른 저장 완료", data if game.city else {})
-    elif journal.inspect(Journal.QUICK).status == Status.DAMAGED:
-        _toast("손상된 빠른 저장 기록을 불러오기에서 먼저 지운다.")
     else:
-        _toast("빠른 저장에 실패했다. 기록과 저장 폴더를 확인한다.")
+        match journal.inspect(Journal.QUICK).status:
+            Status.DAMAGED:
+                _toast("손상된 빠른 저장 기록을 불러오기에서 먼저 지운다." if journal.can_load() else
+                        "빠른 저장 기록이 손상됐고 복구할 백업이 없다.")
+            Status.BLOCKED:
+                _toast("빠른 저장 기록이 보호되어 있다. 파일 버전과 저장 폴더를 확인한다.")
+            _:
+                _toast("빠른 저장에 실패했다. 기록과 저장 폴더를 확인한다.")
 
 
 func _saved_notice(message: String, town: Dictionary) -> void:
@@ -494,7 +508,13 @@ func _saved_notice(message: String, town: Dictionary) -> void:
 func _quick_load() -> void:
     var record: Dictionary = journal.inspect(Journal.QUICK, true)
     if record.state.is_empty():
-        _toast("불러올 빠른 저장 기록이 없다.")
+        match record.status:
+            Status.BLOCKED:
+                _toast("빠른 저장 기록이 보호되어 있다. 파일 버전과 저장 폴더를 확인한다.")
+            Status.DAMAGED:
+                _toast("빠른 저장 기록이 손상됐고 복구할 백업이 없다.")
+            _:
+                _toast("불러올 빠른 저장 기록이 없다.")
         return
     var automatic: Dictionary = journal.inspect(Journal.AUTO)
     if automatic.status == Status.BLOCKED:
@@ -506,8 +526,21 @@ func _quick_load() -> void:
     _ask_load(Journal.QUICK, record)
 
 
-func _picked(index: int) -> void:
+func _current_card(index: int) -> Dictionary:
+    if page not in [Page.SAVE, Page.LOAD] or index < 0 or index >= saves.entries.size():
+        return {}
+    var shown: Dictionary = saves.entries[index]
     var record: Dictionary = journal.inspect(index, true)
+    if record.status != shown.status or record.state != shown.state:
+        _record_changed()
+        return {}
+    return record if record.status != Status.BLOCKED else {}
+
+
+func _picked(index: int) -> void:
+    var record := _current_card(index)
+    if record.is_empty():
+        return
     if page == Page.SAVE:
         if index < 1 or index > Journal.COUNT:
             return
@@ -541,13 +574,14 @@ func _watch_records(index: int, writes_auto := true) -> Dictionary:
 func _unchanged(expected: Dictionary) -> bool:
     for index: int in expected:
         if journal.revision(index) != expected[index]:
-            if page in [Page.SAVE, Page.LOAD]:
-                _refresh_load(saves.selected)
-            else:
-                _refresh_index()
-            _tell("저장 기록 변경", "확인하던 저장 기록이 바뀌어 작업을 취소했다.\n현재 기록을 확인한 뒤 다시 선택한다.")
+            _record_changed()
             return false
     return true
+
+
+func _record_changed() -> void:
+    _refresh_index()
+    _tell("저장 기록 변경", "확인하던 저장 기록이 바뀌어 작업을 취소했다.\n현재 기록을 확인한 뒤 다시 선택한다.")
 
 
 func _ask_record(index: int, record: Dictionary, title: String, warning: String, yes: String,
@@ -576,7 +610,10 @@ func _save_as(index: int) -> void:
 
 
 func _remove(index: int) -> void:
-    _ask_record(index, journal.inspect(index, true), _slot_name(index) + " 지우기", "기록과 백업을 함께 지운다. 되돌릴 수 없다.",
+    var record := _current_card(index)
+    if record.is_empty() or record.status == Status.EMPTY:
+        return
+    _ask_record(index, record, _slot_name(index) + " 지우기", "기록과 백업을 함께 지운다. 되돌릴 수 없다.",
             "지우기", _erase.bind(index), false)
 
 

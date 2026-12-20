@@ -32,9 +32,10 @@ static func clear(path: String, include_city := false) -> bool:
 static func inspect(path: String, decode: Callable) -> Dictionary:
     var reader := new()
     var primary := reader._read(path, decode)
-    var backup := reader._read(path + ".bak", decode)
-    var present := FileAccess.file_exists(path) or FileAccess.file_exists(path + ".bak")
-    var result := {"status":Status.DAMAGED if present else Status.EMPTY, "state":{}, "time":0}
+    # A healthy primary supplies the preview. Still read the backup and
+    # check its outer and nested versions before allowing any action.
+    var backup := reader._read(path + ".bak", decode, not primary.is_empty())
+    var result := {"status":Status.EMPTY, "state":{}, "time":0}
     if reader.save_blocked:
         result.status = Status.BLOCKED
     elif not primary.is_empty():
@@ -45,6 +46,8 @@ static func inspect(path: String, decode: Callable) -> Dictionary:
         result.status = Status.BACKUP
         result.state = backup.state
         result.time = FileAccess.get_modified_time(path + ".bak")
+    elif FileAccess.file_exists(path) or FileAccess.file_exists(path + ".bak"):
+        result.status = Status.DAMAGED
     return result
 
 
@@ -124,15 +127,13 @@ static func _newer(data: Dictionary) -> bool:
     return false
 
 
-func _read(path: String, decode: Callable) -> Dictionary:
-    if DirAccess.dir_exists_absolute(path):
-        save_blocked = true
-        return {}
-    if not FileAccess.file_exists(path):
-        return {}
+func _read(path: String, decode: Callable, version_only := false) -> Dictionary:
+    # Open once on the common path. Only a failed open needs extra probes
+    # to distinguish an empty slot from a directory or a locked file.
     var file := FileAccess.open(path, FileAccess.READ)
     if not file:
-        save_blocked = true
+        if FileAccess.get_open_error() != ERR_FILE_NOT_FOUND or DirAccess.dir_exists_absolute(path) or FileAccess.file_exists(path):
+            save_blocked = true
         return {}
     var length := file.get_length()
     var bytes := file.get_buffer(length)
@@ -145,6 +146,8 @@ func _read(path: String, decode: Callable) -> Dictionary:
         if _newer(json.data):
             # A newer release owns this file. Refuse to start writing over it.
             save_blocked = true
+            return {}
+        if version_only:
             return {}
         var state: Dictionary = decode.call(json.data)
         if not state.is_empty():

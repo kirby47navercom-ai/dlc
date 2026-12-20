@@ -36,26 +36,29 @@ func _whole(value: Variant) -> bool:
     return typeof(value) in [TYPE_FLOAT, TYPE_INT] and is_finite(value) and value >= 0 and value == int(value)
 
 
-func _decode(data: Dictionary) -> Dictionary:
+func _decode(data: Dictionary, preview := false) -> Dictionary:
     if not Slot.supported(data) or not Slot.is_journal(data) or not _whole(data.get("time")) \
             or not _whole(data.get("seconds")) or not data.get("first") is Dictionary or not data.get("city") is Dictionary:
         return {}
     if data.first.is_empty():
-        return data if data.city.is_empty() and data.get("opening") is bool and data.opening else {}
+        if not data.city.is_empty() or not data.get("opening") is bool or not data.opening:
+            return {}
+        return _card(data, {}, {}) if preview else data
     var book := Book.new()
     var first: Dictionary = book._decode(data.first, true)
     book.free()
     if first.is_empty():
         return {}
+    var district: Dictionary = {}
     if not data.city.is_empty():
         if first.stage != Book.Stage.SOLVED:
             return {}
         var city := City.new()
-        var district: Dictionary = city._decode(data.city)
+        district = city._decode(data.city)
         city.free()
         if district.is_empty():
             return {}
-    return data
+    return _card(data, first, district) if preview else data
 
 
 func _make(first: Dictionary, city: Dictionary, elapsed: int, stamp: int) -> Dictionary:
@@ -89,10 +92,15 @@ func _legacy() -> Dictionary:
     return {"status":Status.BACKUP if recovered_pair else Status.READY, "state":state, "legacy":true}
 
 
-func inspect(index: int) -> Dictionary:
-    var entry := Slot.inspect(path(index), _decode)
+func inspect(index: int, preview := false) -> Dictionary:
+    # Collect the card while validating this read. Never keep a parsed file
+    # across menu openings, confirmations or an external slot replacement.
+    var entry := Slot.inspect(path(index), _decode.bind(preview))
     if index == AUTO and entry.status == Status.EMPTY:
         return _legacy()
+    if preview and not entry.state.is_empty():
+        entry.summary = entry.state.summary
+        entry.state = entry.state.data
     return entry
 
 
@@ -128,29 +136,23 @@ func can_load(automatic: Dictionary = {}) -> bool:
 func summary(entry: Dictionary) -> Dictionary:
     if entry.state.is_empty():
         return {}
-    var data: Dictionary = entry.state
-    var zone := 0
-    var chapter := 1
-    var growth := Book.Growth.new()
-    if not data.city.is_empty():
-        var record := City.new()
-        var town: Dictionary = record._decode(data.city)
-        record.free()
-        growth = town.growth
-        zone = town.zone
-        chapter = mini(town.level + 1, 7)
-    elif not data.first.is_empty():
-        var book := Book.new()
-        var first := book._decode(data.first, true)
-        book.free()
-        growth = first.growth
+    if entry.has("summary"):
+        return entry.summary
+    return _decode(entry.state, true).get("summary", {})
+
+
+func _card(data: Dictionary, first: Dictionary, town: Dictionary) -> Dictionary:
+    var zone: int = town.get("zone", 0)
+    var chapter := mini(int(town.get("level", 0)) + 1, 7)
+    var growth = town.growth if not town.is_empty() else (first.growth if not first.is_empty() else Book.Growth.new())
     var prologue: bool = data.first.is_empty() or data.first.stage == Book.Stage.NORMAL
     var local_time := int(data.time) + int(Time.get_time_zone_from_system().bias) * 60
     var date := Time.get_datetime_string_from_unix_time(local_time, true)
-    return {"zone":zone, "chapter":chapter, "rank":growth.rank(), "date":date,
+    var info := {"zone":zone, "chapter":chapter, "rank":growth.rank(), "date":date,
         "features":growth.count_branch(""), "total":growth.upgrades.size(), "seconds":int(data.seconds),
         "prologue":prologue, "block":1 if prologue else growth.pixels(),
         "color":1.0 if prologue else clampf(growth.count_branch("GFX") / 5.0, 0.0, 1.0)}
+    return {"data":data, "summary":info}
 
 
 # Call only after confirmation. Commit BEFORE discarding the running scene.

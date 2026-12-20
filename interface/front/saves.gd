@@ -28,7 +28,7 @@ func populate(source: RefCounted, chapters: Node, save_mode: bool, start := -1) 
     entries.clear()
     var first_empty := -1
     for i in cards.size():
-        var entry: Dictionary = journal.inspect(i)
+        var entry: Dictionary = journal.inspect(i, true)
         entries.append(entry)
         _fill(cards[i], entry, i)
         # A damaged manual record still has a Delete action. Empty slots

@@ -171,7 +171,7 @@ func _refresh_index() -> void:
 
 
 func _refresh_records() -> bool:
-    var entry: Dictionary = journal.inspect(Journal.AUTO)
+    var entry: Dictionary = journal.inspect(Journal.AUTO, not game)
     var available: bool = journal.can_load(entry)
     var load_button: Button = $Rail/Items/Load
     var lost_focus: bool = (load_button.has_focus() and not available) or (
@@ -309,7 +309,7 @@ func _continue_run() -> void:
 
 
 func _new_game() -> void:
-    var record: Dictionary = journal.inspect(Journal.AUTO)
+    var record: Dictionary = journal.inspect(Journal.AUTO, true)
     if record.status == Status.BLOCKED:
         _tell("기록 보호", "새 버전의 기록이거나 저장 폴더에 접근할 수 없다.\n자동 저장 기록을 보호하기 위해 시작을 멈췄다.")
     elif record.status == Status.EMPTY:
@@ -414,7 +414,7 @@ func _saved_notice(message: String, town: Dictionary) -> void:
 
 
 func _quick_load() -> void:
-    var record: Dictionary = journal.inspect(Journal.QUICK)
+    var record: Dictionary = journal.inspect(Journal.QUICK, true)
     if record.state.is_empty():
         _toast("불러올 빠른 저장 기록이 없다.")
         return
@@ -428,7 +428,7 @@ func _quick_load() -> void:
 
 
 func _picked(index: int) -> void:
-    var record: Dictionary = journal.inspect(index)
+    var record: Dictionary = journal.inspect(index, true)
     if page == Page.SAVE:
         if index < 1 or index > Journal.COUNT:
             return
@@ -497,7 +497,7 @@ func _save_as(index: int) -> void:
 
 
 func _remove(index: int) -> void:
-    _ask_record(index, journal.inspect(index), _slot_name(index) + " 지우기", "기록과 백업을 함께 지운다. 되돌릴 수 없다.",
+    _ask_record(index, journal.inspect(index, true), _slot_name(index) + " 지우기", "기록과 백업을 함께 지운다. 되돌릴 수 없다.",
             "지우기", _erase.bind(index), false)
 
 

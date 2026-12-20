@@ -27,6 +27,7 @@ func _initialize() -> void:
         quit(1)
         return
     _legacy_pair()
+    _previews()
     _broken_fields()
     _replace()
     _gate_retry()
@@ -74,6 +75,34 @@ func _legacy_pair() -> void:
     check(city.save_game() and journal.store(2), "independent second record")
     check(journal.summary(journal.inspect(2)).seconds == 83, "elapsed time")
     city.free()
+
+
+func _previews() -> void:
+    var path := journal.path(Journal.COUNT)
+    var current: Dictionary = journal.inspect(2).state
+    var backup := current.duplicate(true)
+    backup.seconds = 100
+    put(path, JSON.stringify(current))
+    put(path + ".bak", JSON.stringify(backup))
+    var card := journal.inspect(Journal.COUNT, true)
+    check(journal.summary(card) == journal.summary(journal.inspect(Journal.COUNT)),
+            "card summary comes from the primary, with the original save format")
+    check(card.state == current and not card.state.has("summary"), "preview cannot become part of a checkpoint")
+    var next := current.duplicate(true)
+    next.seconds = 82
+    put(path, JSON.stringify(next))
+    check(journal.summary(journal.inspect(Journal.COUNT, true)).seconds == 82 and journal.summary(card).seconds == 83,
+            "same-size replacement is visible immediately and the previous card is independent")
+    put(path, "{")
+    card = journal.inspect(Journal.COUNT, true)
+    check(card.status == Status.BACKUP and journal.summary(card).seconds == 100, "damaged primary displays backup details")
+    put(path, JSON.stringify(current))
+    backup.city.version = Slot.VERSION + 1
+    put(path + ".bak", JSON.stringify(backup))
+    card = journal.inspect(Journal.COUNT, true)
+    check(card.status == Status.BLOCKED and card.state.is_empty() and journal.summary(card).is_empty(),
+            "a healthy primary cannot hide a newer nested backup")
+    check(Slot.clear(path), "remove private card fixtures")
 
 
 func _broken_fields() -> void:

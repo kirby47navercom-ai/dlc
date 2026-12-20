@@ -3,7 +3,7 @@ const Bindings := preload("res://interface/keys/bindings.gd")
 const Pointer := preload("res://interface/keys/pointer.gd")
 const Typeset := preload("res://interface/language/typeset.gd")
 const Paragraph := preload("res://interface/press/paragraph.gd")
-## Desk/Invest와 Desk/Badges의 표시 여부를 바꿔 각 페이지를 편집한다.
+## Invest.tscn과 Badges.tscn에서 각 지면을 편집한다.
 ## 투자와 업적 문구는 growth/catalog.tres를 참조한다. 결제와 저장은 호출 쪽에서 한다.
 
 signal request_buy(id: String)
@@ -32,19 +32,26 @@ const BADGE_COLUMNS := 5
 const FILM_TAB := 5
 const TUNING_TAB := 6
 
-@onready var _tabs := $Desk/Invest/Branches.get_children()
-@onready var _layouts := $Desk/Invest/Layouts.get_children()
-@onready var _handle = $Desk/Invest/Choice/Restore/Handle
-@onready var _buy_key := $Desk/Invest/Choice/Restore/Guide/Caps/First
-@onready var _rows := $Desk/Invest/List.get_children()
-@onready var _choice := $Desk/Invest/Choice
-@onready var _graphics := $Desk/Invest/Choice/Graphics
-@onready var _faces := $Desk/Invest/Choice/Faces
-@onready var _photo := $Desk/Invest/Choice/Scene.material as ShaderMaterial
-@onready var _medals := $Desk/Badges/List.get_children()
-@onready var _reward := $Desk/Badges/Reward
-@onready var _options := [$Desk/Badges/Options/Skip, $Desk/Badges/Options/Dusk, $Desk/Badges/Options/Pixel]
-@onready var _slider := $Desk/Badges/Options/Size as HSlider
+@export_group("작업대 지면")
+@export var invest_scene: PackedScene
+@export var badges_scene: PackedScene
+
+var _invest_page: Control
+var _badge_album: Control
+var _tabs: Array[Node]
+var _layouts: Array[Node]
+var _handle: TextureRect
+var _buy_key: Control
+var _rows: Array[Node]
+var _choice: Control
+var _graphics: Control
+var _faces: Control
+var _photo: ShaderMaterial
+var _medals: Array[Node]
+var _reward: Control
+var _options: Array
+var _slider: HSlider
+var _prepare_view: Callable
 
 var _state: RefCounted
 var _groups: Array[Array] = []
@@ -67,27 +74,67 @@ var _pending_fame := 0
 
 
 func _ready() -> void:
-    for row in [$Desk/Keys, $Desk/Invest/Keys]:
-        for prompt in row.get_children():
-            prompt.activated.connect(_command)
     hide()
+    for prompt in $Desk/Keys.get_children():
+        prompt.activated.connect(_command)
+    $Desk/Switch.pressed.connect(_switch)
+    $Desk/Close.pressed.connect(_close)
+    $EntryGuard.timeout.connect(_arm_purchase)
+
+
+func _mount(scene: PackedScene) -> Control:
+    var sheet: Control = scene.instantiate()
+    sheet.hide()
+    $Desk.add_child(sheet)
+    $Desk.move_child(sheet, $Desk/Rivet0.get_index())
+    $Print.register_sheet(sheet)
+    return sheet
+
+
+func _bind_investment() -> void:
+    _invest_page = _mount(invest_scene)
+    _tabs = $Desk/Invest/Branches.get_children()
+    _layouts = $Desk/Invest/Layouts.get_children()
+    _rows = $Desk/Invest/List.get_children()
+    _choice = $Desk/Invest/Choice
+    _handle = $Desk/Invest/Choice/Restore/Handle
+    _buy_key = $Desk/Invest/Choice/Restore/Guide/Caps/First
+    _graphics = $Desk/Invest/Choice/Graphics
+    _faces = $Desk/Invest/Choice/Faces
+    _photo = $Desk/Invest/Choice/Scene.material
+    $Motion.bind_blueprint(_invest_page)
+    for prompt in $Desk/Invest/Keys.get_children():
+        prompt.activated.connect(_command)
     for i in _tabs.size():
         _tabs[i].pressed.connect(_pick_branch.bind(i))
     for i in _rows.size():
         _rows[i].pressed.connect(_pick_row.bind(i))
+    $Desk/Invest/Choice/Restore.pressed.connect(_buy)
+    $Desk/Invest/Choice/Need/Follow.pressed.connect(_follow_requirement)
+    if _prepare_view.is_valid():
+        _prepare_view.call()
+        _prepare_view = Callable()
+
+
+func _bind_badges() -> void:
+    _badge_album = _mount(badges_scene)
+    _medals = $Desk/Badges/List.get_children()
+    _reward = $Desk/Badges/Reward
+    _options = [$Desk/Badges/Options/Skip, $Desk/Badges/Options/Dusk, $Desk/Badges/Options/Pixel]
+    _slider = $Desk/Badges/Options/Size
+    $Motion.bind_album(_badge_album)
     for i in _medals.size():
         _medals[i].pressed.connect(_pick_badge.bind(i))
     for i in _options.size():
         _options[i].pressed.connect(_change.bind(i))
     _slider.value_changed.connect(_slide)
-    $Desk/Switch.pressed.connect(_switch)
-    $Desk/Close.pressed.connect(_close)
-    $Desk/Invest/Choice/Restore.pressed.connect(_buy)
-    $Desk/Invest/Choice/Need/Follow.pressed.connect(_follow_requirement)
-    $EntryGuard.timeout.connect(_arm_purchase)
 
 
 func frame_field(background: Texture2D, shade: Color, sun: Color, flags: Dictionary, petals: bool) -> void:
+    if not _invest_page:
+        # The player can change districts while only the album exists.
+        _prepare_view = frame_field.bind(background, shade, sun, flags, petals)
+        return
     _graphics.backdrop = background
     _graphics.shade = shade
     _graphics.sun = sun
@@ -110,6 +157,8 @@ func open(state: RefCounted, recommended: String = "", badges: bool = false) -> 
     _trail.clear()
     _branch = 0
     _row = 0
+    if not badges and not _invest_page:
+        _bind_investment()
     for tab in _tabs:
         var entries := []
         var tuning := tab.name == &"OC"
@@ -141,7 +190,8 @@ func guard_entry() -> void:
 
 func _arm_purchase() -> void:
     $EntryGuard.stop()
-    _buy_key.modulate.a = 1.0
+    if _buy_key:
+        _buy_key.modulate.a = 1.0
 
 
 func _close() -> void:
@@ -171,11 +221,13 @@ func _switch() -> void:
 
 
 func _reset_effects() -> void:
+    $Motion.reset()
+    if not _invest_page:
+        return
     _graphics.stop()
     _faces.compare(false,_state)
     _choice.get_node("Film").hide()
     _choice.get_node("Film").set_process(false)
-    $Motion.reset()
     _reset_pulse()
     _reset_world()
 
@@ -184,7 +236,7 @@ func pointer(event: InputEventMouseButton) -> void:
     var step := Pointer.wheel(event)
     if not step or not visible:
         return
-    if _slider.is_visible_in_tree() and _slider.get_global_rect().has_point(event.position):
+    if _slider and _slider.is_visible_in_tree() and _slider.get_global_rect().has_point(event.position):
         return
     if not _show_badges and $Desk/Invest/Branches.get_global_rect().has_point(event.position):
         _move(step, 0)
@@ -349,6 +401,8 @@ func _buy() -> void:
 func refresh(feedback: String = "") -> void:
     if not _state:
         return
+    if _show_badges and not _badge_album:
+        _bind_badges()
     $Motion.configure(_state, _show_badges)
     $Print.apply(_state)
     var level: int = _state.rank()
@@ -360,8 +414,10 @@ func refresh(feedback: String = "") -> void:
     $Desk/Keys.visible = _show_badges
     $Desk/Progress.position = Vector2(1146, 798) if _show_badges else Vector2(654, 772)
     $Desk/Progress.add_theme_color_override("font_color", VERMILION if _show_badges else GOLD)
-    $Desk/Invest.visible = not _show_badges
-    $Desk/Badges.visible = _show_badges
+    if _invest_page:
+        _invest_page.visible = not _show_badges
+    if _badge_album:
+        _badge_album.visible = _show_badges
     $Desk/Version.text = "게임 " + _state.version()
     $Desk/Rank.text = "Lv. %d" % level
     $Desk/Balance.text = "우표 %d" % _state.stamps

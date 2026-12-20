@@ -17,11 +17,11 @@ extends Node
 @export var shine: ShaderMaterial
 
 @onready var _desk: Control = $"../Desk"
-@onready var _board: Control = $"../Desk/Invest/Blueprint"
-@onready var _gear: Control = $"../Desk/Invest/Blueprint/Gear"
-@onready var _leaves: Control = $"../Desk/Badges/Leaves"
-@onready var _reward: Control = $"../Desk/Badges/Reward"
-@onready var _gear_home := _gear.rotation
+var _board: Control
+var _gear: Control
+var _leaves: Control
+var _reward: Control
+var _gear_home := 0.0
 
 var _enabled := false
 var _preferences: Node
@@ -66,6 +66,17 @@ func _ready() -> void:
         _preferences.changed.connect(_update_motion)
 
 
+func bind_blueprint(sheet: Control) -> void:
+    _board = sheet.get_node("Blueprint")
+    _gear = _board.get_node("Gear")
+    _gear_home = _gear.rotation
+
+
+func bind_album(sheet: Control) -> void:
+    _leaves = sheet.get_node("Leaves")
+    _reward = sheet.get_node("Reward")
+
+
 func configure(state: RefCounted, album: bool) -> void:
     _state = state
     _album = album
@@ -92,7 +103,8 @@ func reset() -> void:
     _page.clear()
     _selection.clear()
     _selected = null
-    _gear.rotation = _gear_home
+    if _gear:
+        _gear.rotation = _gear_home
     set_process(false)
 
 

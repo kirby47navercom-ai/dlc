@@ -88,14 +88,15 @@ func purchase(key: String) -> void:
 func run() -> void:
     root.add_child(shop)
     shop.request_buy.connect(purchase)
+    state = Model.new()
+    state.earn(100,45)
+    shop.open(state,"GFX_01")
+    check(not shop.has_node("Desk/Badges"), "opening the workbench does not build the album")
     var desk = shop.get_node("Desk/Invest/Choice")
     var preview = desk.get_node("Graphics")
     var first = preview.get_node("Before")
     var last = preview.get_node("After")
     var faces = desk.get_node("Faces")
-    state = Model.new()
-    state.earn(100,45)
-    shop.open(state,"GFX_01")
     check(not preview.visible and last.render_target_update_mode == SubViewport.UPDATE_DISABLED,"Gated before desk lens")
     press(KEY_ESCAPE)
     var required := [80,130,220,330,570,700,840]

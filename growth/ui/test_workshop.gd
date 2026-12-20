@@ -104,6 +104,12 @@ func _purchase(id: String) -> void:
 
 
 func _motion_cases() -> void:
+    var locked := preload("res://growth/state.gd").new()
+    shop.open(locked, "", true)
+    _check(shop.has_node("Desk/Badges") and not shop.has_node("Desk/Invest"), "Album skips restoration previews")
+    _check(not shop.get_node("Desk/Badges/Reward/Mount").visible, "First album respects the missing frame")
+    _press(KEY_ESCAPE)
+    shop.open(locked)
     var board: Control = shop.get_node("Desk/Invest/Blueprint")
     var gear: Control = board.get_node("Gear")
     var pages: Control = shop.get_node("Desk/Badges/Leaves")
@@ -111,8 +117,7 @@ func _motion_cases() -> void:
     var stamp: Control = shop.get_node("Desk/Badges/List/Medal0")
     var seal: Control = stamp.get_node("Seal")
     var motion := shop.get_node("Motion")
-    var locked := preload("res://growth/state.gd").new()
-    shop.open(locked)
+    _check(not shop.get_node("Desk/Invest/Tape").visible, "New blueprint keeps the current print grade")
     _check(board.scale == Vector2.ONE and not motion.is_processing(), "v0.1 must stay still")
     var restored := preload("res://growth/state.gd").new()
     restored.earn(80, 580)

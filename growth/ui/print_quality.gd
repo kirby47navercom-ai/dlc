@@ -23,9 +23,14 @@ var _last_print := -1
 
 
 func _ready() -> void:
+    register_sheet(get_parent())
+
+
+func register_sheet(sheet: Node) -> void:
     # 편집기 원본과 흑백 시안을 한 번만 준비한다. 공유 스타일의 복제도 한 번이면 된다.
+    _last_print = -1
     var plain := {}
-    for control: Control in get_parent().find_children("*", "Control"):
+    for control: Control in sheet.find_children("*", "Control"):
         if control.get_viewport() != get_viewport():
             continue # 비교용 현장에는 각자 복원 단계에 맞는 재질이 있다.
         if control is TextureRect:
@@ -63,7 +68,7 @@ func apply(state: RefCounted) -> void:
     var quality := int(framed) + 2 * int(postage) + 4 * int(clear) + 8 * int(vivid) + 16 * int(illustrated) + 32 * int(map_art)
     if _last_print == quality:
         return
-    if _framed != framed:
+    if _framed != framed or (_last_print < 0 and not framed):
         for style in _styles:
             style.control.add_theme_stylebox_override(style.key, style.full if framed else style.plain)
     _last_print = quality
@@ -78,14 +83,16 @@ func apply(state: RefCounted) -> void:
             icon.visible = postage
     $"../Desk/Crest".visible = framed
     $"../Desk/Heading".position.x = _heading_x if framed else $"../Desk/Crest".position.x + 18
-    $"../Desk/Invest/Tape".visible = framed
-    $"../Desk/Invest/Tape2".visible = framed
-    $"../Desk/Invest/Choice/Tape".visible = framed
-    $"../Desk/Invest/Choice/Mount".visible = framed
-    $"../Desk/Badges/Reward/Mount".visible = framed
     $"../Desk/Rivet0".visible = framed
-    $"../Desk/Badges/Reward/Illustration".visible = map_art
-    $"../Desk/Badges/Reward/Draft".visible = not map_art
+    if has_node("../Desk/Invest"):
+        $"../Desk/Invest/Tape".visible = framed
+        $"../Desk/Invest/Tape2".visible = framed
+        $"../Desk/Invest/Choice/Tape".visible = framed
+        $"../Desk/Invest/Choice/Mount".visible = framed
+    if has_node("../Desk/Badges"):
+        $"../Desk/Badges/Reward/Mount".visible = framed
+        $"../Desk/Badges/Reward/Illustration".visible = map_art
+        $"../Desk/Badges/Reward/Draft".visible = not map_art
 
 
 func art_material(original: Material) -> Material:

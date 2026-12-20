@@ -58,7 +58,7 @@ func reload_city() -> void:
 func districts() -> void:
     await super.districts()
     check(quick_restores == resumes, "One bilingual quickload at each story resume")
-    print("PASS ",quick_restores," controller quickloads across languages")
+    print("PASS ",quick_restores," ",device_name," quickloads across languages")
     for source in menu.prefs.language.missing:
         printerr("FAIL missing controller text ",source)
     check(menu.prefs.language.missing.is_empty(),"Controller prompts in both languages")

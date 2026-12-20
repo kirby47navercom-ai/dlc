@@ -4,6 +4,7 @@ signal description(line: String)
 signal reset_requested
 
 const Bindings := preload("res://interface/keys/bindings.gd")
+const Pointer := preload("res://interface/keys/pointer.gd")
 const PAGES := ["이동과 조사","도구와 능력","메뉴와 저장"]
 const NOTE := "바꿀 동작을 고른다. 이미 쓰는 키를 누르면 두 동작의 키가 서로 바뀐다."
 const WAITING := "새 키를 누른다.  A–Z · Shift · Space · Tab · F1–F9     /     Esc 취소"
@@ -70,6 +71,15 @@ func cancel() -> void:
         target = KEY_NONE
         refresh()
         description.emit(NOTE)
+
+
+func cancel_from_pointer(event: InputEventMouseButton) -> bool:
+    # Stray trackpad motion must not cancel the assignment or change its page.
+    if event.button_index != MOUSE_BUTTON_LEFT and event.button_index != MOUSE_BUTTON_RIGHT:
+        return true
+    var same := Pointer.contains($Grid.get_child(_keys.find(target) % $Grid.get_child_count()), event.position)
+    cancel()
+    return same or event.button_index == MOUSE_BUTTON_RIGHT
 
 
 func _select(button: Button) -> void:

@@ -148,6 +148,13 @@ func menus() -> void:
 func walk_slots() -> void:
     # The wide automatic slot is closer to both first-row cards than the
     # opposite card. Horizontal keys must stay on the manual row.
+    await tap(KEY_END)
+    check(menu.saves.cards[6].has_focus(), "last available manual slot")
+    await tap(KEY_HOME)
+    if not menu.saves.writing:
+        check(menu.saves.cards[0].has_focus(), "automatic slot is first when loading")
+        await tap(KEY_DOWN)
+    check(menu.saves.cards[1].has_focus(), "first manual slot, never write to automatic")
     for step in [[KEY_RIGHT,2],[KEY_LEFT,1],[KEY_S,3],[KEY_D,4],[KEY_DOWN,6],
             [KEY_A,5],[KEY_RIGHT,6],[KEY_UP,4],[KEY_LEFT,3],[KEY_W,1]]:
         await tap(step[0])

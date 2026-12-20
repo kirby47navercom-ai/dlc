@@ -95,9 +95,11 @@ func move_card(code: int, focus: Control) -> bool:
     return true
 
 
-func scroll(direction: int) -> void:
+func scroll(direction: int, from_edge := false) -> void:
     var order := [0,Journal.QUICK,1,2,3,4,5,6]
     var at := order.find(selected)
+    if from_edge:
+        at = -1 if direction > 0 else 0
     for offset in range(1,order.size()+1):
         var card: Button = cards[order[posmod(at + direction*offset, order.size())]]
         if card.visible and not card.disabled:

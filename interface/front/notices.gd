@@ -1,4 +1,5 @@
 extends Control
+const Pointer := preload("res://interface/keys/pointer.gd")
 const FONTS := ["gowundodum", "gowunbatang", "nanumpenscript", "gaegu", "jetbrainsmono"]
 var _parts := ""
 
@@ -6,6 +7,9 @@ var _parts := ""
 func _ready() -> void:
     for i in $Sources.get_child_count():
         $Sources.get_child(i).pressed.connect(read.bind(i))
+    Pointer.bind_action($Up, handle.bind(KEY_PAGEUP))
+    Pointer.bind_action($Down, handle.bind(KEY_PAGEDOWN))
+    Pointer.bind_action($Help, handle.bind(KEY_PAGEDOWN))
     $Version.text = "Godot Engine   " + str(Engine.get_version_info().string)
 
 
@@ -38,8 +42,8 @@ func read(index: int) -> void:
 func handle(code: int) -> bool:
     var scroll: VScrollBar = $Text.get_v_scroll_bar()
     match code:
-        KEY_PAGEUP: scroll.value -= scroll.page * 0.9
-        KEY_PAGEDOWN: scroll.value += scroll.page * 0.9
+        KEY_PAGEUP, KEY_LEFT, KEY_A: scroll.value -= scroll.page * 0.9
+        KEY_PAGEDOWN, KEY_RIGHT, KEY_D: scroll.value += scroll.page * 0.9
         KEY_HOME: scroll.value = 0
         KEY_END: scroll.value = scroll.max_value
         _: return false

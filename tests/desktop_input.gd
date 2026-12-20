@@ -4,6 +4,47 @@ const Mouse := preload("res://tests/pointer_input.gd")
 var previews := 0
 
 
+func read_notices() -> void:
+    await choose("Notices")
+    await frames(20)
+    await tap(KEY_DOWN)
+    await tap()
+    var scroll: VScrollBar = menu.notices.get_node("Text").get_v_scroll_bar()
+    var prev: Rect2 = menu.notices.get_node("Up").get_global_rect()
+    var next: Rect2 = menu.notices.get_node("Down").get_global_rect()
+    check(prev.end.x + 10 < next.position.x and next.end.x + 10 < menu.notices.get_node("Help").global_position.x,
+            "wide page keys keep separate click targets")
+    await Mouse.hit(menu.notices.get_node("Down"))
+    var second := scroll.value
+    await Mouse.hit(menu.notices.get_node("Up"))
+    check(second > 0 and is_zero_approx(scroll.value), "click both notice page keys")
+    await Mouse.hit(menu.notices.get_node("Help"))
+    check(scroll.value == second, "the notice caption also turns a page")
+    await tap(KEY_ESCAPE)
+
+
+func binding_input() -> void:
+    await choose("Options")
+    await frames(20)
+    await tap(KEY_PAGEDOWN)
+    check(menu.options.page == 1, "PageDown changes settings tabs")
+    await tap(KEY_TAB)
+    await tap(KEY_TAB)
+    var keys = menu.options.bindings
+    var first := keys.get_node("Grid/Slot1") as Button
+    await Mouse.hit(first)
+    await Mouse.hit(first, MOUSE_BUTTON_WHEEL_DOWN)
+    check(keys.page == 0 and keys.target == KEY_A, "a stray wheel does not lose key capture")
+    await Mouse.hit(first)
+    check(keys.target == KEY_NONE, "clicking the waiting button again cancels capture")
+    await Mouse.hit(first)
+    await Mouse.hit(keys.get_node("Grid/Slot2"))
+    check(keys.target == KEY_D, "another deliberate click switches the assignment")
+    await Mouse.hit(first, MOUSE_BUTTON_RIGHT)
+    check(keys.target == KEY_NONE and menu.page == Menu.Page.OPTIONS, "right click exits only capture")
+    await tap(KEY_ESCAPE)
+
+
 func repeated_direction(code: Key) -> void:
     var event := InputEventKey.new()
     event.physical_keycode = code
@@ -100,8 +141,14 @@ func play() -> void:
     check(menu.items.get_node("Options").has_focus(), "skip Load when empty")
     await chord(KEY_TAB, true)
     check(menu.items.get_node("New").has_focus(), "Shift+Tab goes back")
+    await read_notices()
+    await binding_input()
     await choose("Controls")
     await frames(20)
+    await tap(KEY_PAGEUP)
+    check(menu.controls.page == 4, "PageUp reaches the last help page")
+    await tap(KEY_PAGEDOWN)
+    check(menu.controls.page == 0, "PageDown returns to the first help page")
     await chord(KEY_TAB, true)
     check(menu.controls.page == 4, "previous help page wraps")
     await Mouse.hit(menu.controls.get_node("Move"))

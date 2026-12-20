@@ -237,6 +237,9 @@ func handle(code: int, focused: Control, echo := false) -> bool:
         return true
     if groups[page] == bindings:
         return bindings.handle(code)
+    if code in [KEY_PAGEUP, KEY_PAGEDOWN]:
+        switch(page + (-1 if code == KEY_PAGEUP else 1))
+        return true
     if not focused or focused.get_parent() != groups[page]:
         return false
     if code in [KEY_HOME, KEY_END] and focused.setting in Player.BUS:

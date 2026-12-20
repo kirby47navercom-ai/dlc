@@ -65,7 +65,7 @@ func handle(code: int) -> bool:
             return true
         begin_practice()
         return true
-    if code in [KEY_TAB, KEY_D, KEY_RIGHT, KEY_A, KEY_LEFT]:
-        switch(page + (-1 if code in [KEY_A, KEY_LEFT] else 1))
+    if code in [KEY_TAB, KEY_D, KEY_RIGHT, KEY_A, KEY_LEFT, KEY_PAGEUP, KEY_PAGEDOWN]:
+        switch(page + (-1 if code in [KEY_A, KEY_LEFT, KEY_PAGEUP] else 1))
         return true
     return false

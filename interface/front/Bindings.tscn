@@ -13,6 +13,7 @@ mouse_filter = 2
 script = ExtResource("logic")
 
 [node name="Previous" type="Button" parent="."]
+focus_neighbor_right = NodePath("../Next")
 offset_top = 1
 offset_right = 223
 offset_bottom = 58
@@ -32,6 +33,7 @@ vertical_alignment = 1
 text = "이동과 조사     1 / 3"
 
 [node name="Next" type="Button" parent="."]
+focus_neighbor_left = NodePath("../Previous")
 offset_left = 817
 offset_top = 1
 offset_right = 1040

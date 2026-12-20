@@ -87,19 +87,19 @@ color = Color(0.7451, 0.6039, 0.3843, 0.6314)
 [node name="Up" parent="." instance=ExtResource("key")]
 offset_left = 0
 offset_top = 544
-offset_right = 97
+offset_right = 116
 offset_bottom = 588
 legend = "PageUp"
 
 [node name="Down" parent="." instance=ExtResource("key")]
-offset_left = 108
+offset_left = 132
 offset_top = 544
-offset_right = 226
+offset_right = 280
 offset_bottom = 588
 legend = "PageDown"
 
 [node name="Help" type="Label" parent="."]
-offset_left = 250
+offset_left = 300
 offset_top = 539
 offset_right = 580
 offset_bottom = 593

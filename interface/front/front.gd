@@ -726,11 +726,9 @@ func _input(event: InputEvent) -> void:
             get_viewport().set_input_as_handled()
             options.bindings.capture(event)
             return
-        if event is InputEventMouseButton and event.pressed:
-            options.bindings.cancel()
-            if event.button_index == MOUSE_BUTTON_RIGHT:
-                get_viewport().set_input_as_handled()
-                return
+        if event is InputEventMouseButton and event.pressed and options.bindings.cancel_from_pointer(event):
+            get_viewport().set_input_as_handled()
+            return
     if not event.is_pressed():
         if event.is_action_released(&"inspect"):
             _inspect_held = false
@@ -816,6 +814,9 @@ func _input(event: InputEvent) -> void:
     elif page == Page.NOTICES and notices.handle(code):
         return
     elif page in [Page.SAVE,Page.LOAD]:
+        if code in [KEY_HOME, KEY_END, KEY_PAGEUP, KEY_PAGEDOWN]:
+            saves.scroll(1 if code in [KEY_HOME, KEY_PAGEUP] else -1, true)
+            return
         if code == KEY_DELETE:
             if focus in saves.cards or focus == saves.get_node("Delete"):
                 saves.remove_selected()

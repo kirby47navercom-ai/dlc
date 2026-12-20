@@ -4,6 +4,8 @@
 
 ## 로컬 검증
 
+입력 전환, 저장, 구역 이동과 그래픽 메모리 비교 절차는 [Windows 성능과 반복 실행 기록](performance.md)에 있다.
+
 Godot 4.7.2와 해당 버전의 Windows 내보내기 템플릿, PowerShell 7.2 이상이 필요하다. 아래 예시는 Godot 실행 파일이 PATH에 있을 때 사용한다. 다른 위치에서는 `-Godot`에 실행 파일의 경로를 전달한다.
 
 ```powershell

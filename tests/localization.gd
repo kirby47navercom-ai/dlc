@@ -314,7 +314,7 @@ func _printed_pages(prefs: Preferences) -> void:
     # The tower and receipts are optional. Check both sides regardless of the
     # random draw, including an already open note after a language change.
     var growth := preload("res://growth/Growth.tscn").instantiate()
-    var press = growth.get_node("Press")
+    var press = growth.press
     var overlay := growth.get_node("Overlay")
     growth.remove_child(press)
     growth.remove_child(overlay)

@@ -79,7 +79,7 @@ func readable(copy: String, label: String) -> void:
 
 
 func notebook(known: bool) -> void:
-    var volume = city.get_node("Book")
+    var volume = city.notebook
     var area: Node = city.chapter
     await tap(KEY_TAB)
     await frames(18)

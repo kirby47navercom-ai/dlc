@@ -722,15 +722,13 @@ func _field_available() -> bool:
         return false
     if city and (city.survey.active or city.reconstruction.active or city.film_paused):
         return false
-    var tools: Node = scene.growth
-    return not (tools.dossier.visible or tools.games.visible or tools.shop.visible or
-            tools.press.visible or tools.redaction.visible)
+    return not scene.growth.panel_open()
 
 
 func interrupt_input() -> void:
     var scene: Node = city if city else self
     scene.growth.get_node("Proof").restore()
-    scene.growth.games.release_directions()
+    scene.growth.release_directions()
     scene.growth.dossier.release_drag()
     scene.growth.salvage.cancel_tap()
     scene.hero.cancel_pointer()
@@ -746,7 +744,7 @@ func resume_input(inspect_held: bool) -> void:
         scene.hero._clear_jump()
     # An E used for Continue is a new press, even if it is down on this frame.
     if not inspect_held or not Input.is_action_pressed(&"inspect"):
-        scene.growth.games.cancel_hold()
+        scene.growth.cancel_hold()
         if not city and mode == Mode.RING and not _pointer_ring:
             _field(_hint())
 

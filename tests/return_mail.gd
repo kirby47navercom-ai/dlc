@@ -58,7 +58,7 @@ func advance_city() -> void:
 
 
 func recall(expected: int) -> void:
-    var diary = city.get_node("Book")
+    var diary = city.notebook
     diary.open(false,city.story,city.record,city.goal())
     diary._turn(-diary._at)
     await frames(28)

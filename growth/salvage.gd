@@ -227,7 +227,7 @@ func _grant(title: String, amount: Vector2i) -> void:
     var line: String = state.bonus_notice(old[0],old[1],old[2])
     field.get_node("Visuals").reward()
     field._update()
-    if field.shop.visible:
+    if field.workshop_open():
         field.shop.refresh(title + "    " + line)
     else:
         game.hud.hint(title + "    " + line, 2.2)

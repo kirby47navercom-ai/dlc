@@ -136,7 +136,7 @@ func check_english_keys(prefs: Node, buttons: Dictionary) -> void:
 func book_keys(prefs: Node) -> void:
     await station()
     city._field()
-    journal = city.get_node("Book")
+    journal = city.notebook
     help = journal.get_node("Notes/Help")
     await tap(KEY_TAB)
     await frames(22)
@@ -213,7 +213,7 @@ func device_keys() -> void:
     await capture("ask")
     await tap(KEY_ESCAPE)
     city._mode(city.Mode.MACHINE)
-    var machine = city.get_node("Machines")
+    var machine = city.machines
     machine.open_device("board")
     await frames(26)
     var row := machine.get_node("Console/Instructions") as Control

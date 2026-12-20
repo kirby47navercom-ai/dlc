@@ -99,10 +99,10 @@ func streets() -> void:
 
 func coverage() -> void:
     var cover = city.get_node("PixelLayer")
-    var route: Control = city.get_node("Book/Route")
     var layer: int = city.visibility_layer
     city.visibility_layer = 5
     await tap(KEY_M)
+    var route: Control = city.get_node("Book/Route")
     await frames(42)
     cover._before_draw()
     check(route.is_visible_in_tree() and city.visibility_layer == 0 and optics.visibility_layer == 0,

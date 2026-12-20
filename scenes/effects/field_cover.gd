@@ -8,11 +8,18 @@ var _saved: Dictionary[CanvasItem, int] = {}
 
 
 func _ready() -> void:
+    refresh_backdrops()
+
+
+## A book or a desk can be mounted after the field. Resolve scene paths
+## once at that point, keeping the per-frame drawing test allocation-free.
+func refresh_backdrops() -> void:
+    _sheets.clear()
     for path in backdrops:
         var sheet := get_node_or_null(path) as TextureRect
         if sheet:
             _sheets.append(sheet)
-    if not _sheets.is_empty():
+    if not _sheets.is_empty() and not RenderingServer.frame_pre_draw.is_connected(_before_draw):
         # Check after tweens, including the fade back to the street on a purchase.
         RenderingServer.frame_pre_draw.connect(_before_draw)
 

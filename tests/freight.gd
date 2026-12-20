@@ -155,7 +155,7 @@ func track() -> void:
 func play() -> void:
     file="user://freight_%d_%d.json" % [OS.get_process_id(),Time.get_ticks_usec()]
     await station()
-    map=city.get_node("Book")
+    map=city.notebook
     pilot.bind(self,city)
     notebook=city.growth.dossier
     register=notebook.registry

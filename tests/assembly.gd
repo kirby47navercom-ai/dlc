@@ -5,7 +5,7 @@ var mechanism
 
 
 func connect_panel() -> void:
-    panel=city.get_node("Machines")
+    panel=city.machines
     mechanism=panel.assembly
     panel.finished.disconnect(city._finish_machine)
     city._mode(city.Mode.MACHINE)

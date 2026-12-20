@@ -11,8 +11,19 @@ const Revision=preload("res://casework/models/revision.gd")
 enum View { INDEX, LAB, BOARD, REVIEW, REASON, CORRECTION }
 @export_range(2.0, 20.0, 0.5, "suffix:px") var pin_drag_distance := 8.0
 var argument
-@onready var spread := $Spread
-@onready var turn := $Turn
+@export var pages_scene: PackedScene
+var turn: Node2D
+var spread: Control:
+    get:
+        if not spread:
+            var pages := pages_scene.instantiate()
+            add_child(pages)
+            turn = pages.get_node("Turn")
+            spread = pages.get_node("Spread")
+            spread.registry = registry
+            for command in spread.commands.get_children():
+                command.activated.connect(key)
+        return spread
 var registry := Registry.new()
 var game
 var state
@@ -39,8 +50,6 @@ var _preview_id := ""
 func _ready() -> void:
     hide()
     set_process(false)
-    for command in spread.commands.get_children():
-        command.activated.connect(key)
 
 
 func bind(host, progress, district: int) -> void:
@@ -48,7 +57,6 @@ func bind(host, progress, district: int) -> void:
     state = progress
     data = progress.research
     registry.bind(game,state,district)
-    spread.registry = registry
     _continued = Callable()
     _from_book = false
     _dirty = false
@@ -108,7 +116,7 @@ func _unfold(next: View, step := 1) -> void:
     var fresh := not visible
     if fresh:
         var grade: int=state.count_branch("GFX")
-        $Spread/Album.material.set_shader_parameter("pigment",clampf(grade/7.0,0.0,1.0))
+        spread.get_node("Album").material.set_shader_parameter("pigment",clampf(grade/7.0,0.0,1.0))
         game.lock_growth()
         show()
         set_process(true)

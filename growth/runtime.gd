@@ -9,13 +9,60 @@ const Bindings := preload("res://interface/keys/bindings.gd")
 var _grace := 0.0
 
 const Editions = preload("res://growth/press/editions.tres")
-@onready var press := $Press
 const Archive = preload("res://growth/redaction/archive.tres")
-@onready var redaction := $Redaction
 var _letter: Node2D
 var _case := -1
-@onready var shop := $Workshop
-@onready var games := $Challenges
+## Keep the packed art in Arrival's dependency graph. A fresh session should
+## not construct each button, key cap and translation for every closed panel.
+@export_group("복원 화면")
+@export var workshop_scene: PackedScene
+@export var challenges_scene: PackedScene
+@export var redaction_scene: PackedScene
+@export var press_scene: PackedScene
+var _shop: CanvasLayer
+var _games: CanvasLayer
+var _redaction: CanvasLayer
+var _press: CanvasLayer
+var shop: CanvasLayer:
+    get:
+        if not _shop:
+            _shop = _panel(workshop_scene)
+            _shop.request_buy.connect(_buy)
+            _shop.part_seated.connect($Visuals.patch)
+            _shop.closed.connect(_close)
+            _shop.sound.connect(_cue)
+            _shop.settings_changed.connect(_update)
+            _shop.preview.connect(_preview)
+            if game and game.has_node("PixelLayer"):
+                game.get_node("PixelLayer").refresh_backdrops()
+            if active:
+                _frame_workshop()
+        return _shop
+var games: CanvasLayer:
+    get:
+        if not _games:
+            _games = _panel(challenges_scene)
+            _games.sound.connect(_cue)
+            _games.finished.connect(_finish)
+            _games.get_node("Report").mistake.connect(_report_error)
+            _games.get_node("Report").accepted.connect(_file_report)
+        return _games
+var redaction: CanvasLayer:
+    get:
+        if not _redaction:
+            _redaction = _panel(redaction_scene)
+            _redaction.sound.connect(_cue)
+            _redaction.resolved.connect(_file_case)
+            _redaction.closed.connect(_resume_case)
+        return _redaction
+var press: CanvasLayer:
+    get:
+        if not _press:
+            _press = _panel(press_scene)
+            _press.sound.connect(_cue)
+            _press.settled.connect(_pressed)
+            _press.closed.connect(_after_press)
+        return _press
 @onready var game := get_parent()
 var state
 var zone := -1
@@ -38,23 +85,33 @@ var _merge_catch := false
 func _ready() -> void:
     $Visuals/Patch/Catch/Text.clickable = true
     $Visuals/Patch/Catch/Text.activated.connect(_catch_press)
-    press.sound.connect(_cue)
-    press.settled.connect(_pressed)
-    press.closed.connect(_after_press)
-    redaction.sound.connect(_cue)
-    redaction.resolved.connect(_file_case)
-    redaction.closed.connect(_resume_case)
-    shop.request_buy.connect(_buy)
-    shop.part_seated.connect($Visuals.patch)
-    shop.closed.connect(_close)
-    shop.sound.connect(_cue)
-    shop.settings_changed.connect(_update)
-    shop.preview.connect(_preview)
-    games.sound.connect(_cue)
-    games.finished.connect(_finish)
-    games.get_node("Report").mistake.connect(_report_error)
-    games.get_node("Report").accepted.connect(_file_report)
     $Rifts.hide()
+
+
+func _panel(scene: PackedScene) -> CanvasLayer:
+    var layer: CanvasLayer = scene.instantiate()
+    layer.hide()
+    add_child(layer)
+    return layer
+
+
+func workshop_open() -> bool:
+    return _shop != null and _shop.visible
+
+
+func panel_open() -> bool:
+    return dossier.visible or workshop_open() or (_games and _games.visible) or \
+            (_redaction and _redaction.visible) or (_press and _press.visible)
+
+
+func release_directions() -> void:
+    if _games:
+        _games.release_directions()
+
+
+func cancel_hold() -> void:
+    if _games:
+        _games.cancel_hold()
 
 
 func bind(progress, index: int) -> void:
@@ -92,12 +149,17 @@ func bind(progress, index: int) -> void:
                 break
     salvage.bind()
     $Visuals.bind(game,state,zone)
-    var painting: Sprite2D = game.world.get_node("City") if zone < 0 else game.street.get_node("Vista")
-    var region := maxi(0, zone)
-    shop.frame_field(painting.texture, $Visuals.shadows[region], $Visuals.sunlight[region],
-            game.record.flags if zone >= 0 else {}, $Visuals.petals())
+    if _shop:
+        _frame_workshop()
     $Prototype.bind(game,state,zone)
     refresh()
+
+
+func _frame_workshop() -> void:
+    var painting: Sprite2D = game.world.get_node("City") if zone < 0 else game.street.get_node("Vista")
+    var region := maxi(0, zone)
+    _shop.frame_field(painting.texture, $Visuals.shadows[region], $Visuals.sunlight[region],
+            game.record.flags if zone >= 0 else {}, $Visuals.petals())
 
 
 func _new_area() -> Dictionary:
@@ -174,8 +236,8 @@ func near_offer() -> bool:
 
 func use_desk() -> void:
     open()
-    if shop.visible:
-        shop.guard_entry()
+    if workshop_open():
+        _shop.guard_entry()
 
 
 func open(badges := false) -> void:
@@ -246,29 +308,33 @@ func handle(event: InputEvent) -> bool:
         return false
     if dossier.handle(event):
         return true
-    if Bindings.back_click(event) and (redaction.visible or press.visible or games.visible or shop.visible):
+    var bench := workshop_open()
+    var challenge := _games != null and _games.visible
+    var relay := _press != null and _press.visible
+    var counter := _redaction != null and _redaction.visible
+    if Bindings.back_click(event) and (counter or relay or challenge or bench):
         event = Bindings.shortcut(KEY_ESCAPE)
     if event is InputEventMouseButton and event.pressed:
-        if shop.visible:
-            shop.pointer(event)
-        elif games.visible:
-            games.pointer(event)
-    if redaction.visible or press.visible:
+        if bench:
+            _shop.pointer(event)
+        elif challenge:
+            _games.pointer(event)
+    if counter or relay:
         if event is InputEventKey and event.pressed and not event.echo:
-            var panel: Node = press if press.visible else redaction
+            var panel: Node = _press if relay else _redaction
             panel.key(Bindings.code(event))
         return true
     if event is InputEventKey and not event.is_echo():
         var button: int = Bindings.code(event)
         if button in [KEY_E, KEY_ENTER, KEY_KP_ENTER]:
             salvage.listen(event)
-        if games.visible:
-            games.handle_key(event)
+        if challenge:
+            _games.handle_key(event)
             return true
-        if shop.visible:
-            shop.handle_key(event)
+        if bench:
+            _shop.handle_key(event)
             return true
-    if shop.visible or games.visible:
+    if bench or challenge:
         return true
     if not event is InputEventKey or not event.pressed or event.echo:
         return false

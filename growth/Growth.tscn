@@ -29,19 +29,12 @@
 
 [node name="Growth" type="Node2D"]
 script = ExtResource("script")
+workshop_scene = ExtResource("shop")
+challenges_scene = ExtResource("games")
+redaction_scene = ExtResource("counter")
+press_scene = ExtResource("press")
 
 [node name="Visuals" parent="." instance=ExtResource("visuals")]
-
-[node name="Workshop" parent="." instance=ExtResource("shop")]
-visible = false
-
-[node name="Challenges" parent="." instance=ExtResource("games")]
-visible = false
-
-[node name="Redaction" parent="." instance=ExtResource("counter")]
-
-[node name="Press" parent="." instance=ExtResource("press")]
-visible = false
 
 [node name="Proof" parent="." instance=ExtResource("proof")]
 

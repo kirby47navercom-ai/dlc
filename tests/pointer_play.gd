@@ -66,7 +66,7 @@ func testimony() -> void:
 
 
 func devices() -> void:
-    var panel = city.get_node("Machines")
+    var panel = city.machines
     for id in ["board", "rail", "scale", "type0", "lens0", "reverse"]:
         city._mode(city.Mode.MACHINE)
         panel.open_device(id)

@@ -9,6 +9,13 @@ func _watch_entry(node: Node) -> void:
         alley_entries += 1
 
 
+func check_closed_panels() -> void:
+    check(not city.growth.panel_open() and game.save_reason().is_empty(), "fresh field can save")
+    for path in ["Book", "Machines", "Growth/Workshop", "Growth/Press", "Growth/Redaction",
+            "Growth/Challenges", "Growth/Dossier/Pages"]:
+        check(not city.has_node(path), "loading the street should not construct " + path)
+
+
 func current_town() -> void:
     await frames(35)
     sync_game()
@@ -36,6 +43,7 @@ func play() -> void:
     check(alley_entries == 0 and game.book.stage == game.Stage.SOLVED and game.hero == city.hero,
             "legacy city continue restores the first record without constructing the alley")
     check(game.hud == city.hud and game.growth == city.growth, "quick and direct routes expose the active interface")
+    check_closed_panels()
     check(absf(actor.position.x - city.street.get_node("Spawn").position.x) < 1, "old save still uses the street entrance")
     await field_checks()
     await resume_checks()
@@ -109,6 +117,7 @@ func resume_checks() -> void:
     await current_town()
     check(absf(actor.position.x - 4650.0) < 1.0 and actor.facing < 0, "quicksave restored at the same street position")
     check(Journal.City.street_point(journal.current.city) == here, "startup checkpoint keeps restored location")
+    check_closed_panels()
     key(KEY_D, true)
     await frames(15)
     check(absf(actor.velocity.x) > 1.0 and city.street_position().is_empty(), "running cannot leave an unsafe bookmark")
@@ -135,6 +144,7 @@ func resume_checks() -> void:
     await accept()
     await current_town()
     check(absf(actor.position.x - 4650.0) < 1.0 and actor.facing < 0, "separate manual slot still restores in place")
+    check_closed_panels()
 
 
 func pickup_checkpoint() -> void:
@@ -204,7 +214,7 @@ func book_checks() -> void:
     city.state.earn(600, 2600)
     city.state.unlock_old(["UI_GUIDE", "UI_MAP", "UI_BOARD"])
     city.apply_growth()
-    var volume = city.get_node("Book")
+    var volume = city.notebook
     var shop = city.growth.shop
     await tap(KEY_TAB)
     await tap(KEY_LEFT)

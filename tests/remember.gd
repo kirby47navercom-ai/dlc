@@ -194,7 +194,7 @@ func test_scrub() -> void:
 
 
 func test_machine() -> void:
-    var panel=city.get_node("Machines")
+    var panel=city.machines
     var toggle=panel.get_node("Console/Instructions/Fast")
     city._mode(city.Mode.MACHINE)
     panel.open_device("type0")

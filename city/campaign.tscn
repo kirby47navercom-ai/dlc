@@ -62,6 +62,8 @@ shader = ExtResource("sun")
 
 [node name="Campaign" type="Node2D" ]
 script = ExtResource("logic")
+book_scene = ExtResource("Book")
+machines_scene = ExtResource("Machines")
 ask_question = "남은 이야기를 조금 더 여쭤봐도 될까요?"
 station_question = "배달부가 가리키던 곳이 어디였나요?"
 repeat_question = "조금 전 하신 말씀을 한 번 더 들려주시겠어요?"
@@ -207,12 +209,6 @@ color = Color(0.09,0.35,0.56,0)
 [node name="HUD" parent="." instance=ExtResource("HUD")]
 
 [node name="ClimbNote" parent="HUD" instance=ExtResource("climb_note")]
-
-[node name="Book" parent="." instance=ExtResource("Book")]
-visible = false
-
-[node name="Machines" parent="." instance=ExtResource("Machines")]
-visible = false
 
 [node name="Soundscape" parent="." instance=ExtResource("Soundscape")]
 

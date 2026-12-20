@@ -7,6 +7,30 @@ const BENCH := preload("res://art/slices/desk.tres")
 const ORDER := [[], ["board","rail"], ["scale"], ["prism0","prism1","prism2","Vault"],
         ["type0","type1","type2"], ["switch0","switch1","switch2","switch3","Archive"],
         ["lens0","lens1","lens2","reverse"]]
+@export_group("도시 화면")
+@export var book_scene: PackedScene
+@export var machines_scene: PackedScene
+var notebook: CanvasLayer:
+    get:
+        if not notebook:
+            notebook = book_scene.instantiate()
+            notebook.hide()
+            add_child(notebook)
+            $PixelLayer.refresh_backdrops()
+            notebook.closed.connect(_leave_book)
+            notebook.freight_requested.connect(_take_cart)
+            notebook.badges_requested.connect(_open_badges)
+            notebook.sound.connect(music.cue)
+        return notebook
+var machines: CanvasLayer:
+    get:
+        if not machines:
+            machines = machines_scene.instantiate()
+            machines.hide()
+            add_child(machines)
+            machines.finished.connect(_finish_machine)
+            machines.sound.connect(music.cue)
+        return machines
 @export_group("심문 및 수집 완료")
 @export var ask_question: String
 @export var station_question: String
@@ -33,12 +57,6 @@ func _ready() -> void:
     hud.insight.finished.connect(_focus_line)
     if hud.preferences:
         hud.preferences.changed.connect(_light_preference)
-    $Book.closed.connect(_leave_book)
-    $Book.freight_requested.connect(_take_cart)
-    $Book.badges_requested.connect(_open_badges)
-    $Book.sound.connect(music.cue)
-    $Machines.finished.connect(_finish_machine)
-    $Machines.sound.connect(music.cue)
     record.save_path = save_path
     if initial_growth:
         record.growth = initial_growth
@@ -217,7 +235,7 @@ func _input(event: InputEvent) -> void:
     if wheel and mode in [Mode.BOOK,Mode.ASK,Mode.PROOF]:
         event = Bindings.shortcut(KEY_D if wheel > 0 else KEY_A)
     if event is InputEventMouseButton and mode == Mode.MACHINE:
-        $Machines.pointer(event)
+        machines.pointer(event)
         return
     var click: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT
     if not event is InputEventKey and not (mode == Mode.TALK and click):
@@ -278,7 +296,7 @@ func _input(event: InputEvent) -> void:
             elif ok:
                 _submit_proof()
         Mode.BOOK:
-            $Book.handle_key(event)
+            notebook.handle_key(event)
         Mode.REPAIR:
             if key == KEY_C:
                 growth.open()
@@ -287,7 +305,7 @@ func _input(event: InputEvent) -> void:
             elif ok:
                 _repair()
         Mode.MACHINE:
-            $Machines.handle_key(event)
+            machines.handle_key(event)
         Mode.CREDITS:
             if ok or key == KEY_ESCAPE:
                 _finish_roll()
@@ -296,8 +314,8 @@ func _input(event: InputEvent) -> void:
                 hud.explain(_need(RESTORED_KEYS[key]))
             elif key in [KEY_TAB, KEY_M]:
                 _mode(Mode.BOOK)
-                $Book.tracked=growth.dossier.registry.tracked_district()
-                $Book.open(key == KEY_M, story, record, goal())
+                notebook.tracked=growth.dossier.registry.tracked_district()
+                notebook.open(key == KEY_M, story, record, goal())
             elif ok:
                 _interact()
             elif key == KEY_Q and state.has("SYS_THERM"):
@@ -346,14 +364,14 @@ func _input(event: InputEvent) -> void:
 
 
 func _open_badges() -> void:
-    if mode == Mode.BOOK and not growth.shop.visible:
+    if mode == Mode.BOOK and not growth.workshop_open():
         growth.open(true)
 
 
 func return_to_book() -> void:
     _mode(Mode.BOOK)
-    $Book.tracked = growth.dossier.registry.tracked_district()
-    $Book.resume(goal())
+    notebook.tracked = growth.dossier.registry.tracked_district()
+    notebook.resume(goal())
 
 
 func _take_cart(destination: int) -> void:
@@ -633,9 +651,9 @@ func _operate(id: String) -> void:
         _reward("won", chapter.solved)
     elif id == _next_device() and id not in ["Vault", "Archive"]:
         _mode(Mode.MACHINE)
-        $Machines.assisted = state.linked("SYS")
-        $Machines.backups = state.backups()
-        $Machines.open_device(id)
+        machines.assisted = state.linked("SYS")
+        machines.backups = state.backups()
+        machines.open_device(id)
     else:
         hud.hint(goal())
 
@@ -742,9 +760,9 @@ func replay_stamp() -> void:
         return
     _practice = true
     _mode(Mode.MACHINE)
-    $Machines.assisted = state.linked("SYS")
-    $Machines.backups = state.backups()
-    $Machines.open_device("reverse")
+    machines.assisted = state.linked("SYS")
+    machines.backups = state.backups()
+    machines.open_device("reverse")
 
 
 func _bench() -> void:

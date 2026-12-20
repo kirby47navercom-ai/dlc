@@ -50,11 +50,19 @@ During the first investigation, tap E, Enter, numpad Enter or X on the controlle
 
 Open Badges with B or the Case Log with N from your bag or casebook. Back takes you to the clue, page or stop you were looking at. In the field, Esc clears an active route. Press F10 to pause without losing the route.
 
+On the theory board, drag a thread from a statement pin on the left to an evidence pin on the right. You can also click the two pins in order. Right-click to drop a loose thread. If a pin already has a thread, confirm before moving it.
+
 The Workbench remembers the last part you selected on each tab while it stays open. Select **View Prerequisite** or click the required part’s name to find it without spending stamps. Esc or **Return** takes you back one step at a time.
 
 During dialogue, click or press E, Enter or Space once to reveal the whole line and again to continue. Click **Backlog**, scroll up or press Up, W or Page Up to revisit up to eight previous lines from this conversation. Esc or right-click takes you back to the current line. Restore **Clue Highlights** to get the backlog back after the incident.
 
 **Settings → Keys** has three pages. Use Page Up, Page Down or the page buttons. Select an action and press a letter, Shift, Space, Tab or F1–F9. If the key is in use, the assignments swap. Both actions and their new keys appear below the list. Esc cancels a pending assignment. The menu remembers your page and row until you leave Settings. **Reset keys** on the last page restores only the keyboard layout. **Defaults** resets all settings, including language. Neither affects case progress.
+
+## Display and audio
+
+Open **Settings → Display → FPS Limit** to cap rendering at 30, 60, 90, 120, 144, 165 or 240 FPS. **Default** keeps the launch settings. VSync and any lower launch limit still apply. With automatic pausing on, switching to another window caps rendering at 30 FPS until you return. Restoring the film in a case works independently of this setting.
+
+In **Settings → Audio**, scroll over a volume slider or its percentage to change the level in steps of five. You can also hold Left or Right. Home sets the selected volume to 0% and End sets it to 100%.
 
 ## Taking the tram
 
@@ -65,6 +73,8 @@ The next tram arrives four seconds after you get off. You can leave the map open
 ## Save and resume
 
 Before you load, overwrite, delete or start over, check the chapter, district and time in the prompt. A recovered backup is marked in the heading. The prompt starts on **Cancel**. Double-clicking a slot won't confirm the action.
+
+In **Save** and **Load**, use Home or Page Up to jump to the first available slot. End or Page Down jumps to the last one.
 
 If **Save Data Changed** appears, the save or its backup changed while you were deciding. The game has canceled the action. Check the chapter and time again before choosing a slot.
 

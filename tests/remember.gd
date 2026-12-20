@@ -16,7 +16,11 @@ func cue(ch: int, part: String, line: int, mark: String, shot := "") -> void:
     check(body.get_content_height()<=body.size.y+2,"body "+mark)
     var english: bool = body.tr("해결") != "해결"
     if mark=="type":
-        check(("[u]recipient" if english else "[u]수취인") in body.text,"ink overprint")
+        var altered := "unidentified" if english else "신원 미상"
+        check("[u]"+altered+"[/u]" in body.text.replace("\n"," "),"ink overprint")
+        var note: Label = ink.get_node("Annotation/Words")
+        check(note.is_visible_in_tree() and altered in note.tr(note.text),"annotation names the altered text")
+        check(body.get_parsed_text().replace("\n"," ")==body.tr(city.hud._spoken),"overprint preserves testimony")
     if mark=="toby":
         check(("[u]newspaper" if english else "[u]신문사") in body.text,"unprompted defense")
     if shot:
@@ -59,8 +63,10 @@ func test_lines() -> void:
     archive.prove("loop")
     await cue(3,"talk",4,"loop","loop")
     await cue(2,"talk",3,"")
+    await cue(4,"talk",4,"")
     archive.prove("type")
     await cue(4,"talk",4,"type","type")
+    check(ink._highlight("신원\n미상","신원 미상").contains("[u]신원\n미상[/u]"),"line wrap keeps the whole phrase")
     archive.prove("toby")
     await cue(5,"talk",3,"toby","toby")
     archive.prove("ledger")
@@ -102,19 +108,42 @@ func check_mass(lines: String, restored: bool, capture := false) -> void:
     city._field()
 
 
-func measurements() -> void:
+func clock_readings() -> void:
     var pages=city.growth.dossier.FILES
     var body:RichTextLabel=city.hud.get_node("Screen/Talk/Body")
     city._say(pages.page("watch").result)
     await frames(16)
     var english := body.tr("해결") != "해결"
     check(("[u]10:20[/u]" if english else "[u]10시 20분[/u]") in body.text,"recovered clock marks the exact time")
-    await tap()
+    check(body.get_parsed_text().replace("\n"," ")==body.tr(city.hud._spoken),"watch testimony")
+    city._field()
+    # The watch only dates the impact. Comparing it with the timetable gives
+    # the two boundaries of the missing interval in the next reconstruction.
+    city._say(pages.page("time").result)
+    await frames(16)
+    var arrival := "10:20" if english else "10시 20분"
     var departure := "10:30" if english else "10시 30분"
-    var gap := "ten minutes" if english else "열 분"
-    check("[u]"+departure+"[/u]" in body.text and "[u]"+gap+"[/u]" in body.text,"the missing interval")
+    var gap := "ten-minute" if english else "열 분"
+    var marked := body.text.replace("\n"," ")
+    for term in [arrival,departure,gap]:
+        check("[u]"+term+"[/u]" in marked,"the missing interval "+term)
     check(body.get_parsed_text().replace("\n"," ")==body.tr(city.hud._spoken),"no changes to testimony")
     city._field()
+
+
+func measurements() -> void:
+    var pages=city.growth.dossier.FILES
+    await clock_readings()
+    var previous := TranslationServer.get_locale()
+    var english := preload("res://interface/language/lexicon.gd").new()
+    english.configure(true)
+    TranslationServer.add_translation(english)
+    TranslationServer.set_locale("en")
+    await clock_readings()
+    await cue(4,"talk",4,"type")
+    await cue(5,"talk",3,"toby")
+    TranslationServer.remove_translation(english)
+    TranslationServer.set_locale(previous)
     var field: String=city.story.get_child(2).clues[0]
     var notebook: String=pages.page("lead").opening
     await check_mass(field,false)

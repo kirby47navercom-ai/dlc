@@ -3,7 +3,8 @@ extends Control
 @export_group("말이 끊긴 자리")
 @export var waiting := "도착 칸 직전 표정 끊김"
 @export var rewind := "벽 뒤 직후 인사 되감김"
-@export var changed := "수취인 활자만 잉크 겹침"
+@export var changed := "‘신원 미상’ 위에 겹친 잉크"
+@export var altered_name := "신원 미상"
 @export var shelter := "묻기 전 신문사부터 감쌈"
 @export var underlying := "맑음 밑 사고·항의 밑글"
 @export var safety := "복원 기록 이중 보관 표식"
@@ -14,7 +15,7 @@ extends Control
 @export var vermilion := Color("993422")
 var _times:=RegEx.create_from_string(r"(?i)(?:[0-9]+시\s*)?[0-9]+분|열\s+분|\b[0-9]{1,2}:[0-9]{2}\b|\b(?:ten|10)[- ]minutes?\b")
 var _weights:=RegEx.create_from_string(r"[0-9]+(?:\.[0-9]+)?\s*kg")
-var _news:=RegEx.create_from_string(r"(?i)\b(?:recipient|obituary|arrival (?:box|slot|column)|not a single person|accidental death|dead|death|clear skies|sunny)\b")
+var _news:=RegEx.create_from_string(r"(?i)\b(?:recipient|obituary|unidentified|arrival\s+(?:box|slot|column)|not\s+a\s+single\s+person|accidental\s+death|dead|death|clear\s+skies|sunny)\b")
 var _motion: Tween
 var _paper: ShaderMaterial
 var _key := ""
@@ -111,7 +112,7 @@ func read(speaker: String, original: String, wrapped: String, guest: TextureRect
         _mark("ledger",underlying,pencil)
     elif proof.proved("diary") and ("기록은 이중" in original or "우표와 업적" in original):
         _mark("diary",safety,pencil)
-    elif proof.proved("type") and speaker=="레오" and "수취인" in original:
+    elif proof.proved("type") and speaker=="레오" and altered_name and altered_name in original:
         _mark("type",changed,vermilion)
     elif greeting and proof.proved("loop"):
         _mark("loop",rewind,pencil,guest.material)
@@ -125,15 +126,29 @@ func read(speaker: String, original: String, wrapped: String, guest: TextureRect
         if proof.proved("replace"):
             wrapped=_weights.sub(wrapped,reading,true)
     if proof.proved("type"):
+        wrapped=_highlight(wrapped,altered_name)
         for word in typeset:
-            if word and word in wrapped:
-                wrapped=wrapped.replace(word,_emboss(word))
+            wrapped=_highlight(wrapped,word)
         if TranslationServer.get_locale().begins_with("en"):
             wrapped = _news.sub(wrapped,_emboss("$0"),true)
     if protect:
         wrapped=wrapped.replace("신문사",_emboss("신문사"))
         wrapped=wrapped.replace("newspaper",_emboss("newspaper"))
     return wrapped
+
+
+func _highlight(text: String, word: String) -> String:
+    if word.is_empty():
+        return text
+    if word in text:
+        return text.replace(word,_emboss(word))
+    # The dialogue fitter can insert a single line break inside the evidence.
+    if "\n" in text and " " in word:
+        var at := text.replace("\n"," ").find(word)
+        if at >= 0:
+            var span := text.substr(at,word.length())
+            return text.replace(span,_emboss(span))
+    return text
 
 
 func _emboss(word: String) -> String:

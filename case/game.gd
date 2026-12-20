@@ -88,6 +88,7 @@ func _ready() -> void:
                 _menu(Mode.END)
             else:
                 _continue_city()
+                return
         else:
             _field(_hint())
             growth.dossier.registry.point_out()
@@ -671,22 +672,17 @@ func _hint() -> String:
 
 func _continue_city() -> void:
     _set_mode(Mode.BUSY)
-    $Epilogue.hide()
-    $PixelLayer.hide()
-    $PixelLayer/Optics.set_process(false)
     growth.active = false
-    growth.hide()
-    remove_child(growth)
-    growth.queue_free()
     world.camera.enabled = false
-    world.hide()
-    world.process_mode = Node.PROCESS_MODE_DISABLED
-    remove_child(world)
-    world.queue_free()
-    hud.hide()
-    for sound in audio.get_children():
-        if sound is AudioStreamPlayer:
-            sound.stop()
+    stop_audio()
+    # Only the investigation record travels on the tram. Retire the first
+    # street's input, type and sound listeners before attaching the city.
+    for retired: Node in [growth, world, hud, $PixelLayer, $Epilogue, $FirstSteps, text, audio]:
+        remove_child(retired)
+        retired.queue_free()
+    world = null
+    audio = null
+    text = null
     city = preload("res://city/campaign.tscn").instantiate()
     city.initial_growth = book.growth
     city.save_path = book.save_path + ".city"
@@ -698,6 +694,8 @@ func _continue_city() -> void:
 func _use_city() -> void:
     mode = Mode.BUSY
     hero = city.hero
+    hud = city.hud
+    growth = city.growth
     set_process(false)
     set_process_input(false)
 
@@ -780,14 +778,11 @@ func stop_audio() -> void:
 func _close() -> void:
     if city:
         city.save_now()
-        city.get_node("Soundscape").stop_all()
     elif book.stage != Stage.NORMAL and mode != Mode.RESUME and mode != Mode.CONFIRM:
         _save()
     # Release active streams while the mixer and scene tree are both alive.
     process_mode = Node.PROCESS_MODE_DISABLED
-    for player in audio.get_children():
-        if player is AudioStreamPlayer:
-            player.stop()
+    stop_audio()
     var deadline := Time.get_ticks_msec() + 100
     while Time.get_ticks_msec() < deadline:
         await get_tree().process_frame

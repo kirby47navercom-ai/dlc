@@ -35,6 +35,7 @@ func play() -> void:
     await current_town()
     check(alley_entries == 0 and game.book.stage == game.Stage.SOLVED and game.hero == city.hero,
             "legacy city continue restores the first record without constructing the alley")
+    check(game.hud == city.hud and game.growth == city.growth, "quick and direct routes expose the active interface")
     check(absf(actor.position.x - city.street.get_node("Spawn").position.x) < 1, "old save still uses the street entrance")
     await field_checks()
     await resume_checks()

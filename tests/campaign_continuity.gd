@@ -146,12 +146,17 @@ func post_office() -> void:
     var initial: Dictionary = book.growth.snapshot().duplicate(true)
     deposits=initial.runs.get("posted",0)
     check(initial.xp==175+6*deposits and initial.stamps==5+deposits,"net first case reward")
+    var previous_screen: WeakRef = weakref(game.hud)
     await tap()
     await frames(8)
     city = game.city
     actor = city.hero
     await dialogue()
     check(city.state == book.growth and city.record.growth == book.growth, "handoff instance")
+    check(not previous_screen.get_ref() and game.hud == city.hud and game.growth == city.growth,
+            "only the current city's interface and input handlers survive the tram")
+    check(not game.has_node("Sound") and not game.has_node("Epilogue") and not game.has_node("PixelLayer"),
+            "first street audio and screen effects are released")
     check(city.state.xp == initial.xp and city.state.stamps == initial.stamps, "handoff balance")
     check(city.state.owned.keys() == initial.owned and city.state.pixels() == 9 and city.state.research.closed(0), "no legacy grants")
     await tap(KEY_M)

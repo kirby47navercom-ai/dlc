@@ -69,7 +69,17 @@ func _catalogs() -> void:
         "단서 조합과 탐지":["ui.book.017"],
         "검열 역전":["ui.campaign.011","Canal.restored.1"],
         "검수 작업대":["ui.game.020","First.hints.3"],
-        "설계자 일지":["ui.catalog.008","Station.diary.0","Foundry.diary.0","Greenhouse.diary.0"]
+        "설계자 일지":["ui.catalog.008","Station.diary.0","Foundry.diary.0","Greenhouse.diary.0"],
+        "설계자":["Memo.0","Memo.1","Roof5.diary.1"],
+        "작업대":["First.first_desk.1","First.first_desk.2"],
+        "송장":["First.invoice.0","Case0.ink.result.2","Foundry.clues.0.0","Case4.edit.hint.0"],
+        "유리 온실":["Foundry.quiet_journal.0","Case2.cart.result.1","Case4.paper.result.0",
+            "Letter1.ending.3","Letter1.ending.4","Investigation3.b.0","Investigation3.tips.1"],
+        "공중 인쇄소":["Greenhouse.solved.2","Case3.flower.result.2"],
+        "태양 편집기":["Press.journal.0","Press.journal_known.0","Tower.intro.0"],
+        "수조":["Investigation1.start.1","Investigation1.cards.1","Investigation1.tips.1"],
+        "기억 말소":["Tower.notes.1","Case6.order.opening.0","Case6.order.follow_up.0"],
+        "신원 미상":["Press.talk.3","Case4.roller.opening.1","ui.imprint.003"]
     }
     for term: String in mentions:
         for id: String in mentions[term]:

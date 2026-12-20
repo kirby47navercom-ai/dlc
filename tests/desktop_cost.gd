@@ -1,0 +1,126 @@
+extends "res://tests/field_comfort.gd"
+## Optional desktop benchmark. Run without --fixed-fps. Each event is timed twice,
+## first until dispatch returns and then as the worst interval across the next frames.
+## These are process timings. They do not measure controller or display latency.
+const Mapping := preload("res://interface/keys/bindings.gd")
+
+var _times := {}
+var _loops := 9
+var _last := 0
+var _peak := 0
+
+
+func _frame() -> void:
+    if _last:
+        var now := Time.get_ticks_usec()
+        _peak = maxi(_peak, now - _last)
+        _last = now
+
+
+func _sample(id: String, us: int) -> void:
+    if not _times.has(id):
+        _times[id] = []
+    _times[id].append(us)
+
+
+func _press(code: Key, down: bool) -> void:
+    key(code, down)
+    Input.flush_buffered_events()
+
+
+func _measure(id: String, action: Callable, release := KEY_NONE) -> void:
+    _peak = 0
+    _last = Time.get_ticks_usec()
+    var start := _last
+    action.call()
+    var elapsed := Time.get_ticks_usec() - start
+    await frames(2)
+    if release != KEY_NONE:
+        _press(release, false)
+    await frames(3 if release == KEY_NONE else 7)
+    _last = 0
+    if not id.is_empty():
+        _sample(id + "/dispatch", elapsed)
+        _sample(id + "/peak", _peak)
+
+
+func _devices(layer: String) -> void:
+    await frames(24)
+    var pad := app.get_node("Gamepad")
+    for turn in _loops + 1:
+        for active in [true,false]:
+            await _measure(layer if turn else "", pad._select_pad.bind(active))
+            check(Mapping.using_pad == active, layer + " changed input device")
+
+
+func _reload(measured: bool) -> void:
+    actor.position.x = 4220.0
+    await frames(10)
+    await _measure("F9" if measured else "", _press.bind(KEY_F9, true), KEY_F9)
+    check(menu.dialog.visible,"load confirmation")
+    await tap(KEY_RIGHT)
+    await _measure("reload" if measured else "", _press.bind(KEY_E, true), KEY_E)
+    await current_town()
+    check(absf(actor.position.x - 2714.0) < 1.0, "restored street position")
+    await _measure("F5" if measured else "", _press.bind(KEY_F5, true), KEY_F5)
+    await _measure("pause" if measured else "", _press.bind(KEY_F10, true), KEY_F10)
+    check(paused and menu.page == menu.Page.PAUSE, "pause menu")
+    await frames(18)
+    await _measure("slots" if measured else "", menu._show_page.bind(menu.Page.LOAD))
+    check(menu.saves.visible and menu.saves.entries.size() == 8, "all slots")
+    await tap(KEY_ESCAPE)
+    await _measure("resume" if measured else "", _press.bind(KEY_ESCAPE, true), KEY_ESCAPE)
+    check(not paused and menu.page == menu.Page.PLAY, "back to the game")
+
+
+func play() -> void:
+    for arg in OS.get_cmdline_user_args():
+        if arg.begins_with("--loops="):
+            _loops = clampi(int(arg.trim_prefix("--loops=")), 1, 100)
+    if DirAccess.make_dir_absolute(folder) != OK:
+        quit(1)
+        return
+    var path := folder.path_join(Journal.LEGACY)
+    put(path, '{"version":1,"stage":6,"evidence":31,"solved":7,"x":4400}')
+    put(path + ".city", '{"version":1,"level":1,"zone":1,"flags":{}}')
+    await boot()
+    process_frame.connect(_frame)
+    node_added.connect(_watch_entry)
+    await choose("Continue")
+    await current_town()
+    await _devices("field/ko")
+    prefs.change("locale",1)
+    await _devices("field/en")
+    await tap(KEY_TAB)
+    check(city.mode == city.Mode.BOOK, "notebook")
+    await _devices("book/en")
+    await tap(KEY_ESCAPE)
+    city.growth.open()
+    await _devices("workshop/en")
+    check(city.growth.shop.visible, "workshop")
+    prefs.change("locale",0)
+    await _devices("workshop/ko")
+    await tap(KEY_ESCAPE)
+    actor.position.x = 2714.0
+    await frames(24)
+    # Fill manual and fast slots twice to include the cost of backup checks.
+    for generation in 2:
+        await tap(KEY_F5)
+        for slot in range(1, Journal.COUNT + 1):
+            check(menu.journal.store(slot), "seed manual save")
+    for turn in _loops + 1:
+        await _reload(turn > 0)
+        if failures:
+            break
+    check(alley_entries == 0,"town loads bypass the opening alley")
+    node_added.disconnect(_watch_entry)
+    process_frame.disconnect(_frame)
+    print("Renderer ", DisplayServer.get_name(), " loops ", _loops, " plus warm-up")
+    for id in _times:
+        var times: Array = _times[id]
+        times.sort()
+        var mid: int = times.size() / 2
+        var median: float = (times[mid] + times[(times.size() - 1) / 2]) * 0.0005
+        print("%s ms median %.3f max %.3f" % [id, median, times[-1] * .001])
+    print("Desktop benchmark · %d checks, %d failures" % [checks, failures])
+    await close_desktop()

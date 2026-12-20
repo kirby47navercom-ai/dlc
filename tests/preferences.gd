@@ -25,6 +25,28 @@ func make_options() -> Node:
     return options
 
 
+func focus_rates(options: Node) -> void:
+    var original := Engine.max_fps
+    var ticks := Engine.physics_ticks_per_second
+    options.use_window = true
+    for cap: int in [0, 20, 144]:
+        Engine.max_fps = cap
+        options.focus(false)
+        options.focus(false)
+        check(Engine.max_fps == (20 if cap == 20 else options.background_fps), "only lower high background rates")
+        options.focus(true)
+        check(Engine.max_fps == cap, "multiple focus events preserve the previous cap")
+    options.change("focus_pause", 0, false)
+    options.focus(false)
+    check(Engine.max_fps == 144, "unpaused play retains the selected frame limit")
+    options.change("focus_pause", 1, false)
+    check(Engine.max_fps == options.background_fps, "idle limit follows auto-pause")
+    options.focus(true)
+    check(Engine.physics_ticks_per_second == ticks, "physics clock untouched")
+    options.use_window = false
+    Engine.max_fps = original
+
+
 func _run() -> void:
     if DirAccess.make_dir_absolute(folder) != OK:
         quit(1)
@@ -35,6 +57,7 @@ func _run() -> void:
     root.add_child(game)
     await process_frame
     check(options.values == Options.DEFAULTS, "default settings")
+    focus_rates(options)
     var music := AudioServer.get_bus_index("Music")
     var effects := AudioServer.get_bus_index("Effects")
     check(music > 0 and effects > 0 and effects != music, "audio bus layout")

@@ -24,6 +24,7 @@ const DEFAULTS := {"mode":0, "windowed":0, "size":1, "sync":1, "volume":100, "mu
         "tutorial":1}
 const LIMITS := {"mode":2, "size":5, "pace":3, "volume":100, "music":100, "effects":100, "type_size":2}
 
+@export_range(10, 60, 1) var background_fps := 30
 var values := DEFAULTS.duplicate()
 var storage := "user://preferences.json"
 var slot := Slot.new()
@@ -32,6 +33,7 @@ var _locale := -1
 var _previous_locale := ""
 var use_window := true
 var _unfocused := false
+var _foreground_limit := -1
 var _dirty := false
 
 
@@ -51,6 +53,8 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+    _unfocused = false
+    _frame_limit()
     TranslationServer.remove_translation(language)
     TranslationServer.set_locale(_previous_locale)
     Bindings.apply({})
@@ -124,7 +128,20 @@ func _decode(data: Dictionary) -> Dictionary:
 
 func focus(active: bool) -> void:
     _unfocused = not active
+    _frame_limit()
     _mixer()
+
+
+func _frame_limit() -> void:
+    # The player may have opted to keep playing during focus loss. Leave
+    # those frames, the physics clock and the foreground vsync setting alone.
+    if use_window and _unfocused and values.focus_pause:
+        if _foreground_limit < 0:
+            _foreground_limit = Engine.max_fps
+        Engine.max_fps = background_fps if not _foreground_limit else mini(_foreground_limit, background_fps)
+    elif _foreground_limit >= 0:
+        Engine.max_fps = _foreground_limit
+        _foreground_limit = -1
 
 
 func _mixer() -> void:
@@ -178,6 +195,7 @@ func _vsync() -> void:
 func _apply_all() -> void:
     _apply_language()
     _display()
+    _frame_limit()
     _mixer()
     changed.emit()
 
@@ -204,6 +222,8 @@ func change(key: String, amount: int, commit := true) -> void:
         _dirty = true
         if key in BUS or key == "mute":
             _mixer()
+        elif key == "focus_pause":
+            _frame_limit()
         elif key == "sync":
             _vsync()
         elif key in ["mode", "size"]:

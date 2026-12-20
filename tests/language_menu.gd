@@ -35,7 +35,18 @@ func play() -> void:
     await photo("03_english")
     for category in ["Screen","Sound","Play","Keys"]:
         await click(menu.options.get_node("Tabs/"+category))
+        if category=="Screen":
+            var rate: Button = menu.options.get_node("Display/frame_limit")
+            rate.grab_focus()
+            check(tr(rate.caption)=="FPS Limit" and tr(rate.get_node("Value").text)=="Default",
+                    "translated frame cap and default")
+            await tap(KEY_RIGHT)
+            await tap(KEY_RIGHT)
+            check(rate.get_node("Value").text=="60 FPS","frame cap units")
         await photo("03_"+category.to_lower())
+        if category=="Screen":
+            await tap(KEY_LEFT)
+            await tap(KEY_LEFT)
     for page in [1,2]:
         await tap(KEY_PAGEDOWN)
         check(menu.options.bindings.page == page, "English shortcuts page "+str(page+1))

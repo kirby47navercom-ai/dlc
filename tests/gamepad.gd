@@ -84,6 +84,15 @@ func play() -> void:
     await press(JOY_BUTTON_A)
     check(menu.page == Menu.Page.OPTIONS, "confirm settings")
     await stick_navigation()
+    for i in 3:
+        await press(JOY_BUTTON_DPAD_DOWN)
+    await press(JOY_BUTTON_DPAD_LEFT)
+    check(menu.options.get_node("Display/frame_limit").has_focus() and prefs.values.frame_limit == prefs.LIMITS.frame_limit,
+            "pad reaches the highest frame cap in one tap")
+    await press(JOY_BUTTON_DPAD_RIGHT)
+    check(prefs.values.frame_limit == 0,"pad returns to the default cap")
+    for i in 3:
+        await press(JOY_BUTTON_DPAD_UP)
     await press(JOY_BUTTON_DPAD_RIGHT)
     check(prefs.values.mode == 1, "no double press")
     button(JOY_BUTTON_LEFT_SHOULDER,true)

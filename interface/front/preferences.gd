@@ -18,11 +18,13 @@ const LETTERS := [0, 24, 43, 72]
 const LANGUAGES := ["한국어", "English"]
 const SCALE_NAMES := ["기본", "크게", "아주 크게"]
 const POINTS := [25, 30, 35]
+const FRAME_RATES := [0, 30, 60, 90, 120, 144, 165, 240]
 const BUS := {"volume":"Master", "music":"Music", "effects":"Effects"}
 const DEFAULTS := {"mode":0, "windowed":0, "size":1, "sync":1, "volume":100, "music":100, "effects":100,
         "mute":1, "focus_pause":1, "pace":0, "motion":0, "soft_light":0, "locale":0, "type_size":0,
-        "tutorial":1}
-const LIMITS := {"mode":2, "size":5, "pace":3, "volume":100, "music":100, "effects":100, "type_size":2}
+        "tutorial":1, "frame_limit":0}
+const LIMITS := {"mode":2, "size":5, "pace":3, "volume":100, "music":100, "effects":100, "type_size":2,
+        "frame_limit":7}
 
 @export_range(10, 60, 1) var background_fps := 30
 var values := DEFAULTS.duplicate()
@@ -33,7 +35,7 @@ var _locale := -1
 var _previous_locale := ""
 var use_window := true
 var _unfocused := false
-var _foreground_limit := -1
+var _previous_limit := -1
 var _dirty := false
 
 
@@ -54,7 +56,7 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
     _unfocused = false
-    _frame_limit()
+    _frame_limit(true)
     TranslationServer.remove_translation(language)
     TranslationServer.set_locale(_previous_locale)
     Bindings.apply({})
@@ -136,16 +138,20 @@ func auto_pause_needed() -> bool:
     return _unfocused and values.focus_pause != 0
 
 
-func _frame_limit() -> void:
-    # The player may have opted to keep playing during focus loss. Leave
-    # those frames, the physics clock and the foreground vsync setting alone.
-    if use_window and auto_pause_needed():
-        if _foreground_limit < 0:
-            _foreground_limit = Engine.max_fps
-        Engine.max_fps = background_fps if not _foreground_limit else mini(_foreground_limit, background_fps)
-    elif _foreground_limit >= 0:
-        Engine.max_fps = _foreground_limit
-        _foreground_limit = -1
+func _frame_limit(releasing := false) -> void:
+    # Remember any launch cap once across device changes and focus transitions.
+    # This controls presentation only. The investigation and restored film keep
+    # their own clocks even when the player chooses a low rendering rate.
+    var requested: int = FRAME_RATES[values.frame_limit] if use_window and not releasing else 0
+    if use_window and not releasing and auto_pause_needed():
+        requested = mini(requested, background_fps) if requested else background_fps
+    if requested:
+        if _previous_limit < 0:
+            _previous_limit = Engine.max_fps
+        Engine.max_fps = mini(requested, _previous_limit) if _previous_limit else requested
+    elif _previous_limit >= 0:
+        Engine.max_fps = _previous_limit
+        _previous_limit = -1
 
 
 func _mixer() -> void:
@@ -226,7 +232,7 @@ func change(key: String, amount: int, commit := true) -> void:
         _dirty = true
         if key in BUS or key == "mute":
             _mixer()
-        elif key == "focus_pause":
+        elif key in ["focus_pause", "frame_limit"]:
             _frame_limit()
         elif key == "sync":
             _vsync()

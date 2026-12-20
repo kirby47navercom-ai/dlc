@@ -221,6 +221,8 @@ lines = Dictionary[String, PackedStringArray]({
 "ui.options.001": PackedStringArray("전체 화면은 모니터 크기에 맞춰 게임의 가로세로 비율을 유지한다.", "Fullscreen fits your display while preserving the game's aspect ratio."),
 "ui.options.002": PackedStringArray("모니터에 들어가는 창 크기만 고를 수 있다.", "Only window sizes that fit your monitor can be selected."),
 "ui.options.003": PackedStringArray("출력 시점을 모니터에 맞춰 화면 갈라짐을 줄인다.", "Syncs frame output to your monitor to reduce screen tearing."),
+"ui.frame_limit.name": PackedStringArray("최대 프레임 수", "FPS Limit"),
+"ui.frame_limit.note": PackedStringArray("초당 그릴 화면 수를 정한다. 낮추면 그래픽 부하를 줄일 수 있다.", "Caps frames per second. A lower cap can reduce GPU load."),
 "ui.options.004": PackedStringArray("모든 소리의 크기를 함께 조절한다.", "Adjusts the overall volume of all game audio."),
 "ui.options.005": PackedStringArray("메뉴와 각 거리에서 흐르는 음악의 크기를 조절한다.", "Adjusts music volume across menus and city districts."),
 "ui.options.006": PackedStringArray("발소리, 도시의 소음, 장치와 메뉴의 효과음을 조절한다.", "Adjusts footsteps, city ambience, device, and menu sound effects."),

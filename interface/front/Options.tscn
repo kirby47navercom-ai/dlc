@@ -101,6 +101,14 @@ offset_bottom = 267
 caption = "수직 동기화"
 setting = "sync"
 
+[node name="frame_limit" parent="Display" instance=ExtResource("row")]
+offset_left = 0
+offset_top = 270
+offset_right = 1040
+offset_bottom = 357
+caption = "최대 프레임 수"
+setting = "frame_limit"
+
 [node name="Mixer" type="Control" parent="."]
 offset_left = 24
 offset_top = 91

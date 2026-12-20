@@ -114,8 +114,15 @@ func run() -> void:
     check(root.mode == Window.MODE_WINDOWED and root.borderless and root.size==before,"back to previous size and mode")
     prefs.change("sync",0)
     check(DisplayServer.window_get_vsync_mode() == DisplayServer.VSYNC_DISABLED,"disable sync")
+    var initial_cap := Engine.max_fps
+    var physics := Engine.physics_ticks_per_second
+    prefs.change("frame_limit",prefs.FRAME_RATES.find(60))
+    await settle()
+    check(Engine.max_fps == (mini(60,initial_cap) if initial_cap else 60), "apply the cap in a real window")
+    check(DisplayServer.window_get_vsync_mode() == DisplayServer.VSYNC_DISABLED,"cap leaves sync alone")
     prefs.reset_defaults()
     await settle()
+    check(Engine.max_fps == initial_cap and Engine.physics_ticks_per_second == physics,"restore cap and physics")
     check(not root.borderless and root.mode == Window.MODE_WINDOWED,"reset display")
     check(DisplayServer.window_get_vsync_mode() == DisplayServer.VSYNC_ENABLED,"restore sync")
     print("Desktop display · ",largest+1," sizes, ",full," fullscreen, ",failures," failures")

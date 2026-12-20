@@ -9,6 +9,7 @@ const NOTES := {
     "mode":"전체 화면은 모니터 크기에 맞춰 게임의 가로세로 비율을 유지한다.",
     "size":"모니터에 들어가는 창 크기만 고를 수 있다.",
     "sync":"출력 시점을 모니터에 맞춰 화면 갈라짐을 줄인다.",
+    "frame_limit":"초당 그릴 화면 수를 정한다. 낮추면 그래픽 부하를 줄일 수 있다.",
     "volume":"모든 소리의 크기를 함께 조절한다.",
     "music":"메뉴와 각 거리에서 흐르는 음악의 크기를 조절한다.",
     "effects":"발소리, 도시의 소음, 장치와 메뉴의 효과음을 조절한다.",
@@ -152,6 +153,7 @@ func refresh() -> void:
         var output: Label = row.get_node("Value")
         match key:
             "mode": output.text = Player.MODES[value]
+            "frame_limit": output.text = "%d FPS" % Player.FRAME_RATES[value] if value else "기본"
             "size":
                 var screen: Vector2i = Player.SIZES[value]
                 var locked: bool = player.values.mode == 2

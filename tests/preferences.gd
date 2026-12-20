@@ -42,6 +42,28 @@ func focus_rates(options: Node) -> void:
     options.change("focus_pause", 1, false)
     check(Engine.max_fps == options.background_fps, "idle limit follows auto-pause")
     options.focus(true)
+    check(Options.FRAME_RATES.size() == Options.LIMITS.frame_limit + 1,"all frame caps are selectable")
+    for index in Options.FRAME_RATES.size():
+        options.change("frame_limit", index, false)
+        var rate: int = Options.FRAME_RATES[index]
+        var expected := mini(144,rate) if rate else 144
+        check(Engine.max_fps == expected,"respect launch rate with cap %d" % rate)
+        options.focus(false)
+        check(Engine.max_fps == options.background_fps,"idle limit and choice %d" % rate)
+        options.focus(true)
+        check(Engine.max_fps == expected,"return to the chosen rate %d" % rate)
+    options.focus(false)
+    options.change("frame_limit", Options.FRAME_RATES.find(60), false)
+    check(Engine.max_fps == options.background_fps, "changing a limit while away stays idle")
+    options.focus(true)
+    check(Engine.max_fps == 60, "new choice on return")
+    options.change("frame_limit",0,false)
+    check(Engine.max_fps == 144, "switch off restores launch cap")
+    Engine.max_fps = 0
+    options.change("frame_limit", Options.FRAME_RATES.find(120), false)
+    check(Engine.max_fps == 120, "limit uncapped window")
+    options.change("frame_limit",0,false)
+    check(Engine.max_fps == 0, "return to unlimited")
     check(Engine.physics_ticks_per_second == ticks, "physics clock untouched")
     options.use_window = false
     Engine.max_fps = original
@@ -57,6 +79,12 @@ func _run() -> void:
     root.add_child(game)
     await process_frame
     check(options.values == Options.DEFAULTS, "default settings")
+    var legacy := Options.DEFAULTS.duplicate()
+    legacy.erase("frame_limit")
+    legacy.music = 81
+    var decoded: Dictionary = options._decode({"version":Options.Slot.VERSION,"options":legacy})
+    check(decoded.get("options",{}).get("frame_limit") == 0 and decoded.options.music == 81,
+            "pre-limit preferences preserve the mix")
     focus_rates(options)
     var music := AudioServer.get_bus_index("Music")
     var effects := AudioServer.get_bus_index("Effects")
@@ -92,6 +120,7 @@ func _run() -> void:
     options.change("pace", 0)
     check(text.visible_ratio == 1.0, "instant option")
     options.change("volume", 42, false)
+    options.change("frame_limit", Options.FRAME_RATES.find(90), false)
     check(options.flush(), "flush slider")
     var saved: Dictionary = options.values.duplicate()
     for player in game.find_children("*", "AudioStreamPlayer", true, false):
@@ -120,7 +149,12 @@ func _run() -> void:
     options = make_options()
     check(options.slot.restored_from_backup and options.values == saved, "invalid enum backed up")
     options.reset_defaults()
+    var launch := Engine.max_fps
+    options.use_window = true
+    options.change("frame_limit",Options.FRAME_RATES.find(60),false)
+    options.focus(false)
     options.free()
+    check(Engine.max_fps == launch, "closing a paused window restores its original limit")
     for name in DirAccess.get_files_at(folder):
         DirAccess.remove_absolute(folder.path_join(name))
     DirAccess.remove_absolute(folder)

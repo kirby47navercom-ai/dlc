@@ -1,5 +1,6 @@
 extends CanvasLayer
 const Bindings := preload("res://interface/keys/bindings.gd")
+const Pointer := preload("res://interface/keys/pointer.gd")
 ## 수사 기록은 게임과 한 슬롯에 저장한다. 대사 중에는 지면을 덮어 필드를 그대로 보여 준다.
 const Registry = preload("res://casework/registry.gd")
 const Lab = preload("res://casework/models/bench.gd")
@@ -8,6 +9,7 @@ const FILES = Registry.FILES
 const Argument = preload("res://casework/models/argument.gd")
 const Revision=preload("res://casework/models/revision.gd")
 enum View { INDEX, LAB, BOARD, REVIEW, REASON, CORRECTION }
+@export_range(2.0, 20.0, 0.5, "suffix:px") var pin_drag_distance := 8.0
 var argument
 @onready var spread := $Spread
 @onready var turn := $Turn
@@ -113,7 +115,7 @@ func _unfold(next: View, step := 1) -> void:
         spread.appear()
     elif next!=view:
         turn.begin(step,false)
-    _drag = Vector2.INF
+    release_drag()
     view = next
     spread.show_page([spread.index,spread.lab,spread.panel,spread.review,spread.reason,spread.revision][next])
     if fresh:
@@ -132,8 +134,7 @@ func _fold(enter_film := false) -> void:
     spread.set_process(false)
     hide()
     set_process(false)
-    _drag = Vector2.INF
-    _origin = Vector2.INF
+    release_drag()
 
 
 func _return_field(hint := "", back := false) -> void:
@@ -501,6 +502,8 @@ func _testimony() -> void:
 func key(input: int) -> void:
     if not visible:
         return
+    if view==View.BOARD and _drag.is_finite():
+        release_drag()
     var code := KEY_E if input in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE] else input
     var dx := int(code in [KEY_RIGHT,KEY_D])-int(code in [KEY_LEFT,KEY_A])
     var dy := int(code in [KEY_DOWN,KEY_S])-int(code in [KEY_UP,KEY_W])
@@ -635,7 +638,35 @@ func key(input: int) -> void:
 
 
 func release_drag() -> void:
+    if view==View.BOARD and _drag.is_finite():
+        spread.pull_thread()
     _drag = Vector2.INF
+    _origin = Vector2.INF
+
+
+func _finding(at: Vector2) -> int:
+    var rows: Control = spread.panel.get_node("Findings")
+    for row in rows.get_children():
+        if Pointer.contains(row,at):
+            return row.get_index()
+    return -1
+
+
+func _thread(at: Vector2, drop: bool) -> void:
+    var target := _finding(at)
+    if drop:
+        var moved := at.distance_to(_drag) > pin_drag_distance
+        release_drag()
+        if target >= 0:
+            board.target = target
+            key(KEY_E)
+        elif moved:
+            key(KEY_X)
+        return
+    spread.pull_thread(at if target < 0 else Vector2.INF)
+    if target >= 0 and target != board.target:
+        board.target = target
+        spread.theory(board)
 
 
 func handle(event: InputEvent) -> bool:
@@ -646,9 +677,17 @@ func handle(event: InputEvent) -> bool:
             key(Bindings.code(event))
     elif event is InputEventMouseButton:
         if event.button_index==MOUSE_BUTTON_LEFT and not event.pressed:
-            _drag = Vector2.INF
+            if view==View.BOARD and _drag.is_finite():
+                _thread(event.position,true)
+            else:
+                release_drag()
         elif event.pressed:
             _click(event.position,event.button_index)
+    elif event is InputEventMouseMotion and _drag.is_finite() and view==View.BOARD:
+        if not (event.button_mask & MOUSE_BUTTON_MASK_LEFT):
+            release_drag()
+        elif event.position.distance_to(_drag) > pin_drag_distance:
+            _thread(event.position,false)
     elif event is InputEventMouseMotion and _drag.is_finite() and view==View.LAB and model and model.kind=="overlay":
         # A release outside the window may not have generated a button event.
         if not (event.button_mask & MOUSE_BUTTON_MASK_LEFT):
@@ -666,9 +705,17 @@ func handle(event: InputEvent) -> bool:
     return true
 
 
+func _over(page_control: Control, targets: Array, at: Vector2) -> bool:
+    for target in targets:
+        if Pointer.contains(page_control.get_node(target),at):
+            return true
+    return false
+
+
 func _click(at: Vector2, button: int) -> void:
     if button in [MOUSE_BUTTON_WHEEL_DOWN,MOUSE_BUTTON_WHEEL_UP]:
-        if view==View.REASON and at.x<805:
+        if view==View.REASON and not argument.proofs.is_empty() and (
+                spread.reason.get_global_transform_with_canvas().affine_inverse()*at).x < spread.reason.size.x*0.5:
             key(KEY_D if button==MOUSE_BUTTON_WHEEL_DOWN else KEY_A)
         elif view==View.LAB and model.study and model.kind in ["stamp","film"]:
             key(KEY_D if button==MOUSE_BUTTON_WHEEL_DOWN else KEY_A)
@@ -680,28 +727,30 @@ func _click(at: Vector2, button: int) -> void:
             key(KEY_S if button==MOUSE_BUTTON_WHEEL_DOWN else KEY_W)
         return
     if button==MOUSE_BUTTON_RIGHT:
-        if view==View.LAB and model.kind in ["overlay","mirror","pipe"]:
+        if view==View.BOARD and board.inking:
+            key(KEY_X)
+        elif view==View.LAB and model.kind in ["overlay","mirror","pipe"]:
             key(KEY_F)
         else:
             key(KEY_ESCAPE)
         return
     if button!=MOUSE_BUTTON_LEFT:
         return
-    if spread.commands.get_global_rect().has_point(at):
+    if Pointer.contains(spread.commands,at):
         return
     match view:
         View.INDEX:
             for row in spread.index.get_node("List").get_children():
-                if row.get_global_rect().has_point(at):
+                if Pointer.contains(row,at):
                     if choice==row.get_index():
                         key(KEY_E)
                     else:
                         _navigate(ch,row.get_index())
                     return
-            if spread.index.get_node("Tape").get_global_rect().has_point(at):
+            if Pointer.contains(spread.index.get_node("Tape"),at):
                 _navigate(ch,6)
                 key(KEY_E)
-            elif at.x>825 and at.x<1500 and at.y<786:
+            elif _over(spread.index,["Question","Exhibit","Subhead","Note","Steps","Hint","Alternative"],at):
                 key(KEY_E)
         View.LAB:
             var gauge = spread.gauge
@@ -737,15 +786,19 @@ func _click(at: Vector2, button: int) -> void:
         View.CORRECTION:
             var edit: Revision=board.revision
             if edit.stage==Revision.Stage.OLD:
-                if Rect2(140,52,1322,173).has_point(at):
+                var paper: Control = spread.revision
+                var local: Vector2 = paper.get_global_transform_with_canvas().affine_inverse() * at
+                var pins: Rect2 = paper.get_node("OldPin").get_rect().merge(paper.get_node("QuestionPin").get_rect())
+                if pins.has_point(local) or _over(paper,["Assumption","Observation","Finding"],at):
                     key(KEY_X)
             elif edit.stage==Revision.Stage.PAIRED:
-                key(KEY_E)
+                if _over(spread.revision,["Finding","StateSlip","Observation"],at):
+                    key(KEY_E)
             else:
                 for side in 2:
                     for i in 3:
                         var card: Control=spread.revision.papers[side].get_child(i)
-                        if card.get_global_rect().has_point(at):
+                        if Pointer.contains(card,at):
                             edit.side=side
                             if side:
                                 edit.second=i
@@ -755,38 +808,52 @@ func _click(at: Vector2, button: int) -> void:
                             return
         View.BOARD:
             if data.closed(ch):
-                if at.x>810 and at.y>637:
-                    _revise()
-                else:
-                    _index()
+                if _over(spread.panel,["Undertext","Help"],at):
+                    key(KEY_F)
+                elif _over(spread.panel,["FootWash","Status"],at):
+                    key(KEY_E)
                 return
-            if at.x>810 and at.y<199:
+            if _over(spread.panel,["Theory","Top","Version"],at):
                 key(KEY_D)
                 return
-            for i in 6:
-                if spread.panel.get_node("Claims").get_child(i).get_global_rect().has_point(at):
-                    board.row=i
+            for row in spread.panel.get_node("Claims").get_children():
+                if Pointer.contains(row,at):
+                    board.row=row.get_index()
                     board.inking=false
                     key(KEY_E)
+                    _drag=at
                     return
-                if spread.panel.get_node("Findings").get_child(i).get_global_rect().has_point(at):
-                    if not board.inking:
-                        board.anchor(board.row)
-                    board.target=i
-                    key(KEY_E)
-                    return
+            var target := _finding(at)
+            if target>=0:
+                if not board.inking:
+                    board.anchor(board.row)
+                board.target=target
+                key(KEY_E)
         View.REASON:
             for i in 2:
-                if spread.reason.get_node("Claim%d" % i).get_global_rect().has_point(at):
+                if Pointer.contains(spread.reason.get_node("Claim%d" % i),at):
                     if argument.row==i:
                         key(KEY_E)
                     else:
                         key(KEY_S)
                     return
-            if spread.reason.get_node("Source").get_global_rect().has_point(at):
-                key(KEY_A if at.x<430 else KEY_D)
+            var source: Control = spread.reason.get_node("Source")
+            if not argument.proofs.is_empty() and Pointer.contains(source,at):
+                var local := source.get_global_transform_with_canvas().affine_inverse()*at
+                key(KEY_A if local.x<source.size.x*0.5 else KEY_D)
         View.REVIEW:
-            key(KEY_E)
+            if spread.insert.visible:
+                if Pointer.contains(spread.insert,at):
+                    key(KEY_E)
+            elif _over(spread.review,["Next","Hint","NextKeys"],at):
+                if not _recent and registry.related(page.id):
+                    key(KEY_R)
+                else:
+                    ch = registry.chapter()
+                    choice = registry.recommend()
+                    key(KEY_E)
+            elif _over(spread.review,["Title","Card","Finding","Count"],at):
+                key(KEY_E)
 
 
 func gate(id: String) -> bool:

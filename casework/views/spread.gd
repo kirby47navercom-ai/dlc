@@ -410,6 +410,14 @@ func correct_memo(board, archived: bool) -> void:
     commands_for(revision.display(board.revision,archived))
 
 
+func pull_thread(at := Vector2.INF) -> void:
+    var active = $Board/Thread.board
+    if active and active.inking:
+        var ink: TextureRect = $Board/Findings.get_child(active.target).get_node("Ink")
+        ink.modulate = Color("e9cd9742") if at.is_finite() else Color("aadfceba")
+    $Board/Thread.pull(at)
+
+
 func theory(board, message := "", archived := false) -> void:
     var folder: Resource = board.book
     $Board/Version.text = Paragraph.balance($Board/Version,folder.hypotheses[board.versions[board.theory]])

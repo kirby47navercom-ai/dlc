@@ -1,4 +1,5 @@
 extends "res://tests/automation.gd"
+const Mouse := preload("res://tests/pointer_input.gd")
 ## Read every scrap at its real width, then replay the same correction through the archive.
 var sheet
 var paper
@@ -28,6 +29,29 @@ func click_at(control: Control) -> void:
     await frames(3)
 
 
+func drag_pin(source: Control, to: Vector2, lose_button := false) -> void:
+    var press := InputEventMouseButton.new()
+    press.button_index = MOUSE_BUTTON_LEFT
+    press.pressed = true
+    press.position = Mouse.center(source)
+    root.push_input(press,true)
+    await frames(2)
+    var drag := InputEventMouseMotion.new()
+    drag.button_mask = MOUSE_BUTTON_MASK_LEFT
+    drag.position = press.position.lerp(to,0.5)
+    root.push_input(drag,true)
+    await frames(1)
+    drag.position = to
+    if lose_button:
+        drag.button_mask = 0
+    root.push_input(drag,true)
+    await frames(1)
+    press.pressed = false
+    press.position = to
+    root.push_input(press,true)
+    await frames(2)
+
+
 func pin_selection() -> void:
     var data=city.state.research
     for page in sheet.FILES.files[0].pages:
@@ -38,6 +62,13 @@ func pin_selection() -> void:
     sheet._entry()
     await frames(27)
     var board=sheet.board
+    var theory: int = board.theory
+    var corner := Vector2(1580,15)
+    await Mouse.send(self,corner)
+    check(board.theory == theory,"the margin cannot switch hypotheses")
+    await Mouse.hit(sheet.spread.panel.get_node("Version"))
+    check(board.theory == (theory+1)%3,"switch on the hypothesis itself")
+    await tap(KEY_A)
     await tap()
     await tap()
     await tap()
@@ -54,7 +85,25 @@ func pin_selection() -> void:
     check(board.wire(2)==0 and board.wire(0)==-1,"second click deliberately moves the pin")
     await tap(KEY_X)
     check(board.wire(0)==0 and board.wire(2)==-1,"undo restores the displaced wire")
+    var source: Control = sheet.spread.panel.get_node("Claims/Row2/Pin")
+    var target := Mouse.center(rows.get_node("Row4/Pin"))
+    await drag_pin(source,target,true)
+    check(board.wire(2)==-1 and not sheet._drag.is_finite(),"outside release drops no pin")
+    await drag_pin(source,corner)
+    check(not board.inking and board.linked()==2,"empty drop cancels just this thread")
+    await drag_pin(source,Mouse.center(rows.get_node("Row0/Pin")))
+    check(board.replacing and board.wire(0)==0,"drag still needs consent to move an occupied pin")
+    await Mouse.send(self,corner,MOUSE_BUTTON_RIGHT)
+    check(sheet.view==sheet.View.BOARD and not board.inking and board.wire(0)==0,
+            "right click keeps the board and cancels the preview")
+    await drag_pin(source,target)
+    check(board.wire(2)==4 and board.linked()==3,"drag between the two pins")
+    await tap(KEY_X)
+    check(board.wire(2)==-1 and board.linked()==2,"drag undo leaves the first two threads intact")
     await tap(KEY_ESCAPE)
+    await frames(20)
+    await Mouse.send(self,Vector2(1490,12))
+    check(sheet.visible and sheet.view==sheet.View.INDEX,"margin does not open a page")
 
 
 func assemble(chapter: int) -> void:
@@ -104,6 +153,8 @@ func assemble(chapter: int) -> void:
     await click_at(paper.papers[1].get_child(second))
     await frames(26)
     check(edit.stage==edit.Stage.PAIRED and not data.closed(chapter),"matched correction")
+    await Mouse.send(self,Vector2(17,27))
+    check(sheet.view==sheet.View.CORRECTION and not data.closed(chapter),"margin cannot report the case")
     readable(paper)
     if chapter in [0,4,6]:
         await snap("reopen_answer_"+str(chapter))
@@ -120,7 +171,13 @@ func assemble(chapter: int) -> void:
     sheet.ch=chapter
     sheet.choice=6
     sheet._entry()
-    await tap(KEY_F)
+    if chapter == 0:
+        await frames(25)
+        await Mouse.send(self,Vector2(1562,774))
+        check(sheet.view==sheet.View.BOARD,"archive margin leaves the finished board open")
+        await Mouse.hit(sheet.spread.panel.get_node("Help"))
+    else:
+        await tap(KEY_F)
     check(sheet.view==sheet.View.CORRECTION and sheet.board.revision.supported(),"archive")
     await tap()
     check(sheet.view==sheet.View.INDEX,"from archive to list")

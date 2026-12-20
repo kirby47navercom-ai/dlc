@@ -5,6 +5,14 @@ extends Control
 var board
 var _stretch := 1.0
 var _latest := -1
+var _loose := Vector2.INF
+
+
+func pull(point := Vector2.INF) -> void:
+    var end := get_global_transform_with_canvas().affine_inverse() * point if point.is_finite() else Vector2.INF
+    if end != _loose:
+        _loose = end
+        queue_redraw()
 
 
 func show_links(value) -> void:
@@ -31,7 +39,7 @@ func _process(delta: float) -> void:
 
 func _pin(side: String, index: int) -> Vector2:
     var anchor: Control = get_parent().get_node("%s/Row%d/Pin" % [side,index])
-    return anchor.global_position + anchor.size * Vector2(.5,.36) - global_position
+    return get_global_transform().affine_inverse() * (anchor.get_global_transform() * (anchor.size * Vector2(.5,.36)))
 
 
 func _draw() -> void:
@@ -47,7 +55,8 @@ func _draw() -> void:
         if j<0:
             continue
         var a := _pin("Claims",i)
-        var b := _pin("Findings",j)
+        var free_end := preview and _loose.is_finite()
+        var b := _loose if free_end else _pin("Findings",j)
         var tint := Color("ba7325") if preview else thread
         if board.reviewed and not preview and board.correct(i):
             tint = verified
@@ -58,7 +67,7 @@ func _draw() -> void:
             var u := n/24.0
             threadline.append(a.lerp(b,u)+Vector2(0,sin(u*PI)*(8+(i%3)*4)))
         if preview:
-            var accent: Color = thread if board.occupied() else verified
+            var accent: Color = thread if not free_end and board.occupied() else verified
             draw_polyline(threadline,Color("fff4d9db"),6.0,true)
             for n in range(0,24,2):
                 draw_line(threadline[n],threadline[n+1],accent,4.0,true)

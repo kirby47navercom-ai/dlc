@@ -6,6 +6,8 @@ var live := DisplayServer.get_name() != "headless"
 var worst_objects := 0
 var orphans := 0
 var elapsed := PackedInt64Array()
+var interactions := PackedInt64Array()
+var transitions := PackedInt64Array()
 var previous := 0
 var phase := "reload"
 var peaks := {}
@@ -41,10 +43,33 @@ func measure() -> void:
     if previous:
         var dt := now - previous
         elapsed.append(dt)
+        if phase in ["travel", "reload", "unload"]:
+            transitions.append(dt)
+        else:
+            interactions.append(dt)
         peaks[phase] = maxi(peaks.get(phase,0),dt)
         if dt > 16667:
             over_budget[phase] = int(over_budget.get(phase,0)) + 1
     previous = now
+
+
+func report_intervals(label: String, samples: PackedInt64Array) -> void:
+    var count := samples.size()
+    if not count:
+        return
+    # Keep scene rebuilds separate from stutter during an interaction.
+    # Tally only after playback so sorting and output cannot affect the samples.
+    samples.sort()
+    var slow := 0
+    var stalled := 0
+    for usec in samples:
+        if usec > 16667:
+            slow += 1
+        if usec > 50000:
+            stalled += 1
+    print("INTERVALS %s n=%d p50=%.3f p95=%.3f p99=%.3f max=%.3f over16=%d over50=%d" % [
+        label, count, samples[count / 2] * .001, samples[int(count * .95)] * .001,
+        samples[int(count * .99)] * .001, samples[-1] * .001, slow, stalled])
 
 
 func footprint() -> Array:
@@ -154,6 +179,9 @@ func play() -> void:
     if live:
         process_frame.disconnect(measure)
     if not elapsed.is_empty():
+        check(interactions.size() + transitions.size() == elapsed.size(), "every frame counted once")
+        report_intervals("interactions", interactions)
+        report_intervals("switching", transitions)
         print("Peak frame usec by phase ",peaks,"  >16.67ms counts ",over_budget)
         elapsed.sort()
         print("Render intervals incl. scene changes n=",elapsed.size()," ms median/p95/p99/max ",

@@ -30,10 +30,16 @@ const MENUS := {
 
 @export_range(0.4,0.95,0.01) var press_threshold := 0.56
 @export_range(0.08,0.4,0.01) var release_threshold := 0.32
+@export_range(0,24,1) var mouse_threshold := 6.0
 @onready var menu := $"../Menu"
 @onready var prefs := $"../Preferences"
 var _held := {}
 var _focused := true
+var _active_device := -1
+var _mouse_motion := Vector2.ZERO
+var _sticks := {}
+var _queued := {}
+var _tilted := {}
 
 
 func _ready() -> void:
@@ -48,7 +54,9 @@ func _exit_tree() -> void:
     _release_all()
 
 
-func _select_pad(active: bool) -> void:
+func _select_pad(active: bool, device := -1) -> void:
+    _active_device = device if active else -1
+    _mouse_motion = Vector2.ZERO
     if Bindings.using_pad != active:
         Bindings.using_pad = active
         prefs.keycaps_changed.emit()
@@ -63,20 +71,40 @@ func _blur() -> void:
 
 func _connection(device: int, connected: bool) -> void:
     if not connected:
-        if Bindings.using_pad and menu.page == menu.Page.PLAY:
-            menu.pause_game()
+        var active := _active_device == device
+        if menu.page == menu.Page.PLAY:
+            # A pointer can take over the prompts without releasing a pad's
+            # held comparison. Pause before unplugging can submit that clue.
+            for id: Vector2i in _held:
+                if id.x == device and _held[id] != KEY_NONE:
+                    active = true
+                    break
+            if active:
+                menu.pause_game()
         _release_all(device)
-        if Input.get_connected_joypads().is_empty():
+        if _active_device == device:
             _select_pad(false)
 
 
 func _release_all(device := -1) -> void:
+    for state in [_sticks, _queued, _tilted]:
+        if device == -1:
+            state.clear()
+        else:
+            state.erase(device)
     for id: Vector2i in _held.keys():
         if device == -1 or id.x == device:
             _button(id, false)
 
 
 func _input(event: InputEvent) -> void:
+    if event is InputEventMouseMotion and Bindings.using_pad:
+        _mouse_motion += event.relative
+        if not event.button_mask and _mouse_motion.length() < mouse_threshold:
+            get_viewport().set_input_as_handled()
+        else:
+            _select_pad(false)
+        return
     if event is InputEventKey or event is InputEventMouseButton:
         if event.is_action_released(&"inspect") and Input.is_action_pressed(&"inspect"):
             # Do not submit a held clue until both devices have let go.
@@ -92,18 +120,65 @@ func _input(event: InputEvent) -> void:
         return
     var device := event.device
     if event is InputEventJoypadButton:
+        _navigate_stick(device)
         _button(Vector2i(device, event.button_index), event.pressed)
         return
     var strength: float = event.axis_value
     match event.axis:
-        JOY_AXIS_LEFT_X:
-            _axis(device, STICK_LEFT, -strength)
-            _axis(device, STICK_RIGHT, strength)
-        JOY_AXIS_LEFT_Y:
-            _axis(device, STICK_UP, -strength)
-            _axis(device, STICK_DOWN, strength)
+        JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y: _stick(device, event.axis, strength)
         JOY_AXIS_TRIGGER_LEFT: _axis(device, LT, strength)
         JOY_AXIS_TRIGGER_RIGHT: _axis(device, RT, strength)
+
+
+func _navigating() -> bool:
+    if menu.page != menu.Page.PLAY:
+        return menu.page != menu.Page.GUIDE or not menu.controls.practice.visible
+    var scene: Node = menu.game.city if menu.game.city else menu.game
+    if menu.game.city:
+        return scene.mode in [scene.Mode.BOOK, scene.Mode.ASK, scene.Mode.WORKSHOP, scene.Mode.PROOF]
+    return scene.mode in [scene.Mode.BAG, scene.Mode.BENCH, scene.Mode.CONFIRM, scene.Mode.RESUME]
+
+
+func _stick(device: int, axis: int, strength: float) -> void:
+    var value: Vector2 = _sticks.get(device, Vector2.ZERO)
+    value[axis] = strength
+    _sticks[device] = value
+    if not _tilted.has(device) and not _navigating():
+        # Walking, climbing, exercises and timed controls keep their two held axes.
+        _queued.erase(device)
+        _axis(device, STICK_LEFT if axis == JOY_AXIS_LEFT_X else STICK_UP, -strength)
+        _axis(device, STICK_RIGHT if axis == JOY_AXIS_LEFT_X else STICK_DOWN, strength)
+        return
+    for direction in range(STICK_LEFT, STICK_DOWN + 1):
+        var id := Vector2i(device, direction)
+        if _held.has(id):
+            # A field direction held while opening a page is not a menu choice.
+            _button(id, false)
+            _tilted[device] = true
+    var amount := maxf(absf(value.x), absf(value.y))
+    if amount < release_threshold:
+        _navigate_stick(device)
+        _tilted.erase(device)
+    elif amount > press_threshold and not _tilted.has(device):
+        # X and Y arrive separately. Choose the stronger one at the end of
+        # this input batch, once per tilt, even if the other axis trails off.
+        if not _queued.has(device):
+            _navigate_stick.call_deferred(device)
+        if absf(value.x) > absf(value.y):
+            _queued[device] = STICK_LEFT if value.x < 0 else STICK_RIGHT
+        else:
+            _queued[device] = STICK_UP if value.y < 0 else STICK_DOWN
+
+
+func _navigate_stick(device: int) -> void:
+    if not _queued.has(device):
+        return
+    var id := Vector2i(device, _queued[device])
+    _queued.erase(device)
+    if _focused and _navigating():
+        _tilted[device] = true
+        _button(id, true)
+        _button(id, false)
 
 
 func _axis(device: int, button: int, value: float) -> void:
@@ -136,12 +211,12 @@ func _button(id: Vector2i, down: bool) -> void:
         return
     var raw: int
     if down:
-        _select_pad(true)
         # Remember the physical code until release, even after changing menus,
         # rebinding an action, or letting go of a modifier before the button.
         raw = Bindings.physical(_logical(id))
         if raw == KEY_NONE and id.y not in [LT, JOY_BUTTON_LEFT_SHOULDER]:
             return
+        _select_pad(true, id.x)
         var already_down := _held.values().has(raw)
         _held[id] = raw
         if already_down:

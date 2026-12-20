@@ -799,7 +799,7 @@ func _input(event: InputEvent) -> void:
         if previous:
             options.switch(options.page - 1)
             return
-        if options.handle(code, focus):
+        if options.handle(code, focus, event.echo):
             return
     elif page == Page.GUIDE:
         if controls.practice.visible:
@@ -851,8 +851,8 @@ func _scroll(event: InputEventMouseButton) -> void:
                 options.switch(options.page + step)
             elif options.bindings.visible:
                 options.bindings.turn(step)
-            else:
-                return # Leave native wheel handling on audio sliders intact.
+            elif not options.scroll_volume(event, step):
+                return
         Page.TITLE, Page.PAUSE:
             if not rail.get_global_rect().has_point(event.position):
                 return

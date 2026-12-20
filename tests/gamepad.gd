@@ -29,6 +29,39 @@ func press(id: int) -> void:
     await frames(2)
 
 
+func stick_navigation() -> void:
+    await frames(20)
+    var display = menu.options.get_node("Display")
+    axis(JOY_AXIS_LEFT_X, 0.61)
+    axis(JOY_AXIS_LEFT_Y, 0.91)
+    await frames(4)
+    check(display.get_node("size").has_focus() and prefs.values.mode == 0,
+            "a vertical diagonal moves to the next row without changing the window")
+    axis(JOY_AXIS_LEFT_Y, 0)
+    await frames(2)
+    check(prefs.values.size == 1, "the trailing horizontal axis cannot adjust the next row")
+    axis(JOY_AXIS_LEFT_X, 0)
+    axis(JOY_AXIS_LEFT_Y, 0.60)
+    axis(JOY_AXIS_LEFT_X, 0.85)
+    await frames(4)
+    check(display.get_node("size").has_focus() and prefs.values.size == 2,
+            "a horizontal diagonal changes a single value")
+    axis(JOY_AXIS_LEFT_X, 0)
+    axis(JOY_AXIS_LEFT_Y, 0)
+    await press(JOY_BUTTON_DPAD_LEFT)
+    await press(JOY_BUTTON_DPAD_UP)
+    var motion := InputEventMouseMotion.new()
+    motion.position = display.get_node("size/Less").get_global_rect().get_center()
+    motion.relative = Vector2(1, 1)
+    root.push_input(motion, true)
+    check(Keys.using_pad and display.get_node("mode").has_focus(), "minor mouse jitter cannot steal pad focus")
+    motion.relative = Vector2(16, 1)
+    root.push_input(motion, true)
+    await frames(2)
+    check(not Keys.using_pad and display.get_node("size").has_focus(), "deliberate motion returns pointer control")
+    await press(JOY_BUTTON_DPAD_UP)
+
+
 func play() -> void:
     if DirAccess.make_dir_absolute(folder) != OK:
         quit(1)
@@ -38,6 +71,8 @@ func play() -> void:
     print("Physical gamepads detected: ", Input.get_connected_joypads().size())
     axis(JOY_AXIS_LEFT_Y,0.12)
     check(not Keys.using_pad and menu.items.get_node("New").has_focus(), "stick noise ignored")
+    await press(JOY_BUTTON_GUIDE)
+    check(not Keys.using_pad, "unassigned buttons cannot change prompts")
     axis(JOY_AXIS_LEFT_Y,0.85)
     await frames(3)
     check(Keys.using_pad and menu.items.get_node("Options").has_focus(), "stick skips disabled Load")
@@ -48,6 +83,7 @@ func play() -> void:
     axis(JOY_AXIS_LEFT_Y,0)
     await press(JOY_BUTTON_A)
     check(menu.page == Menu.Page.OPTIONS, "confirm settings")
+    await stick_navigation()
     await press(JOY_BUTTON_DPAD_RIGHT)
     check(prefs.values.mode == 1, "no double press")
     button(JOY_BUTTON_LEFT_SHOULDER,true)
@@ -105,6 +141,8 @@ func play() -> void:
     var x: float = actor.position.x
     axis(JOY_AXIS_LEFT_X,0.98)
     await frames(19)
+    pad._connection(DEVICE+1,false)
+    check(not paused and Keys.using_pad and Input.is_action_pressed("right"), "disconnecting a spare pad preserves play")
     button(JOY_BUTTON_DPAD_RIGHT,true)
     axis(JOY_AXIS_LEFT_X,0)
     await frames(3)

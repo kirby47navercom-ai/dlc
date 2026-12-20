@@ -1,6 +1,53 @@
 extends "res://tests/front_end.gd"
 ## A mixed-device path from the native entry point through the first choice.
 const Mouse := preload("res://tests/pointer_input.gd")
+var previews := 0
+
+
+func repeated_direction(code: Key) -> void:
+    var event := InputEventKey.new()
+    event.physical_keycode = code
+    event.keycode = code
+    event.pressed = true
+    event.echo = true
+    root.push_input(event, true)
+
+
+func mixer_input() -> void:
+    await choose("Options")
+    await frames(20)
+    var options = menu.options
+    options.audition.connect(func() -> void: previews += 1)
+    repeated_direction(KEY_RIGHT)
+    check(prefs.values.mode == 0, "auto-repeat cannot cycle window modes")
+    await tap(KEY_TAB)
+    var master: Button = options.get_node("Mixer/volume")
+    var music: Button = options.get_node("Mixer/music")
+    var effects: Button = options.get_node("Mixer/effects")
+    await Mouse.hit(master.get_node("Level"), MOUSE_BUTTON_WHEEL_DOWN)
+    check(prefs.values.volume == 95 and master.has_focus(), "wheel takes one five-point step on its own row")
+    await Mouse.hit(music.get_node("Percent"), MOUSE_BUTTON_WHEEL_DOWN)
+    check(prefs.values.music == 95 and prefs.values.volume == 95 and music.has_focus(), "percentage targets only music")
+    await Mouse.hit(effects.get_node("Level"), MOUSE_BUTTON_WHEEL_UP)
+    check(prefs.values.effects == 100 and previews == 1, "no sound preview at the upper limit")
+    await tap(KEY_HOME)
+    check(prefs.values.effects == 0, "Home sets selected channel to zero")
+    var heard := previews
+    for i in 12:
+        repeated_direction(KEY_LEFT)
+    check(previews == heard, "no extra previews at the lower limit")
+    await tap(KEY_END)
+    await frames(64)
+    check(not prefs._dirty and prefs.values.effects == 100, "volume changes settle to disk")
+    var saved := FileAccess.get_file_as_string(prefs.storage)
+    for i in 8:
+        repeated_direction(KEY_LEFT)
+    check(prefs._dirty and prefs.values.effects == 60 and saved == FileAccess.get_file_as_string(prefs.storage),
+            "immediate feedback without writing every adjustment")
+    await tap(KEY_ESCAPE)
+    var restored: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(prefs.storage))
+    check(not prefs._dirty and restored.options.effects == 60, "leaving settings commits even before timeout")
+    prefs.reset_defaults()
 
 
 func chord(code: Key, shift := false, alt := false) -> void:
@@ -77,6 +124,7 @@ func play() -> void:
     check(menu.controls.page == 2, "the parked pointer does not take focus back")
     await Mouse.send(self, Vector2(950, 400), MOUSE_BUTTON_RIGHT)
     check(menu.page == Menu.Page.TITLE, "back in guide")
+    await mixer_input()
     await click(menu.items.get_node("New"))
     await frames(42)
     if not menu.game:

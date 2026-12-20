@@ -323,3 +323,11 @@ offset_bottom = 594
 mouse_default_cursor_shape = 2
 theme_type_variation = "Seal"
 text = "기본 설정으로"
+
+[node name="SaveVolume" type="Timer" parent="."]
+wait_time = 0.35
+one_shot = true
+
+[node name="SampleInterval" type="Timer" parent="."]
+wait_time = 0.09
+one_shot = true

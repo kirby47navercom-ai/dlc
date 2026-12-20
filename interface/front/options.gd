@@ -44,6 +44,8 @@ func _ready() -> void:
             var slider: HSlider = row.get_node("Level")
             slider.value_changed.connect(_preview.bind(row))
             slider.drag_ended.connect(_release.bind(row))
+            for part in [row.get_node("Less"), row.get_node("More"), slider]:
+                part.gui_input.connect(_point_row.bind(row))
     $Defaults.pressed.connect(defaults_requested.emit)
     for button in [$Hints/Tab, $Hints/Change]:
         Pointer.bind_action(button, _step_tab)
@@ -52,6 +54,14 @@ func _ready() -> void:
     Pointer.bind_action($Hints/A, _step_hint.bind(-1))
     for button in [$Hints/D, $Hints/Modify]:
         Pointer.bind_action(button, _step_hint.bind(1))
+
+
+func _point_row(event: InputEvent, row: Button) -> void:
+    # The two arrows and the slider receive mouse motion instead of the row.
+    # Keep the keyboard target and description aligned with the hovered part.
+    if event is InputEventMouseMotion and event.relative != Vector2.ZERO and not event.button_mask:
+        if not row.disabled and not row.has_focus():
+            row.grab_focus()
 
 
 func _step_tab() -> void:
@@ -77,6 +87,14 @@ func configure(prefs: Node) -> void:
     bindings.player = prefs
     player.changed.connect(refresh)
     player.keycaps_changed.connect(bindings.refresh)
+    $SaveVolume.timeout.connect(player.flush)
+    get_window().focus_exited.connect(_flush_volume)
+
+
+func _flush_volume() -> void:
+    if $Mixer.is_visible_in_tree():
+        $SaveVolume.stop()
+        player.flush()
 
 
 func open() -> void:
@@ -88,6 +106,7 @@ func open() -> void:
 
 
 func switch(index: int) -> void:
+    $SaveVolume.stop()
     player.flush()
     page = posmod(index, groups.size())
     for i in groups.size():
@@ -166,16 +185,42 @@ func step(row: Button, direction: int) -> void:
     var key: String = row.setting
     var value: int = player.values[key]
     if key in Player.BUS:
-        player.change(key, clampi(value + direction * 5, 0, 100))
-        if key != "music":
-            audition.emit()
+        _volume(row, value + direction * 5)
         return
     var high: int = player.largest_size(player.values.mode) if key == "size" else Player.LIMITS.get(key,1)
     player.change(key, posmod(value + direction, high + 1))
 
 
+func _volume(row: Button, requested: int) -> void:
+    var value := clampi(requested, 0, 100)
+    if value == player.values[row.setting]:
+        return
+    # Update the mixer immediately, but write a burst of ticks once.
+    player.change(row.setting, value, false)
+    $SaveVolume.start()
+    _sample(row)
+
+
+func _sample(row: Button) -> void:
+    if row.setting != "music" and $SampleInterval.is_stopped():
+        $SampleInterval.start()
+        audition.emit()
+
+
+func scroll_volume(event: InputEventMouseButton, direction: int) -> bool:
+    if not $Mixer.is_visible_in_tree() or event.button_mask & MOUSE_BUTTON_MASK_LEFT:
+        return false
+    for row in $Mixer.get_children():
+        if row.setting in Player.BUS and (Pointer.contains(row.get_node("Level"), event.position)
+                or Pointer.contains(row.get_node("Percent"), event.position)):
+            step(row, -direction)
+            return true
+    return false
+
+
 func _preview(value: float, row: Button) -> void:
     if not _refreshing:
+        $SaveVolume.stop()
         row.grab_focus()
         player.change(row.setting, roundi(value), false)
 
@@ -183,17 +228,22 @@ func _preview(value: float, row: Button) -> void:
 func _release(changed: bool, row: Button) -> void:
     if changed:
         player.flush()
-        if row.setting != "music":
-            audition.emit()
+        _sample(row)
 
 
-func handle(code: int, focused: Control) -> bool:
+func handle(code: int, focused: Control, echo := false) -> bool:
     if code == KEY_TAB:
         switch(page + 1)
         return true
     if groups[page] == bindings:
         return bindings.handle(code)
-    if code in [KEY_A,KEY_D,KEY_LEFT,KEY_RIGHT] and focused and focused.get_parent() == groups[page]:
-        step(focused, -1 if code in [KEY_A,KEY_LEFT] else 1)
+    if not focused or focused.get_parent() != groups[page]:
+        return false
+    if code in [KEY_HOME, KEY_END] and focused.setting in Player.BUS:
+        _volume(focused, 0 if code == KEY_HOME else 100)
+        return true
+    if code in [KEY_A,KEY_D,KEY_LEFT,KEY_RIGHT]:
+        if not echo or focused.setting in Player.BUS:
+            step(focused, -1 if code in [KEY_A,KEY_LEFT] else 1)
         return true
     return false

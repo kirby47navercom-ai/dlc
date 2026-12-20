@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bsjwe1sljvnm1"
-path="res://.godot/imported/duet2.webp-86f5224d0a7bc1bf20e3920f4f9dd495.ctex"
+path.bptc="res://.godot/imported/duet2.webp-86f5224d0a7bc1bf20e3920f4f9dd495.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/story/duet2.webp"
-dest_files=["res://.godot/imported/duet2.webp-86f5224d0a7bc1bf20e3920f4f9dd495.ctex"]
+dest_files=["res://.godot/imported/duet2.webp-86f5224d0a7bc1bf20e3920f4f9dd495.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

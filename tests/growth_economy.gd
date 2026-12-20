@@ -294,6 +294,11 @@ func persistence() -> void:
     state.badge("ACH_READ")
     var data = JSON.parse_string(JSON.stringify(state.snapshot()))
     check(other.restore(data) and other.stamps == state.stamps and other.xp == state.xp, "JSON roundtrip")
+    var cold := Growth.new()
+    check(cold.restore(data) and cold.entry("OC_SPEED").cost == 35 and other.entry("OC_SPEED").cost == 35,
+            "opening a price list before or after restoring gives the same costs")
+    check(cold.entry("OC_SPEED") != other.entry("OC_SPEED") and Growth.new().entry("OC_SPEED").cost == 5,
+            "restored tuning is private to each save")
     check(other.fame == 4 and other.has("ACH_READ") and other.settings.skip, "badges and preferences")
     check(other.current_chain() == 1 and other.archive["0"].delay == 33.25, "activity snapshot")
     check(other.tune("OC_SPEED") == 10 and other.entry("OC_SPEED").cost == 35, "restore tuning cost")
@@ -301,6 +306,7 @@ func persistence() -> void:
     check(other.archive["0"].delay == 0 and state.archive["0"].delay == 33.25, "independent state")
     for invalid in [{"xp": -1}, {"stamps": 0.25}, {"owned": ["BOGUS"]}, {"tuning": {"OC_SPEED": 11}},
             {"runs":{"route":3}}, {"runs":{"question":18}}, {"runs":{"oc_cd":"bad"}},
+            {"runs":{"read_sample":-1}}, {"runs":{"read_sample":"1"}}, {"runs":{"read_sample":0.5}},
             {"runs":{"stage":0}}, {"archive":{"-1":{"gold":1,"away":false,"mask":24,"delay":0}}}]:
         var bad: Dictionary = data.duplicate(true)
         bad.merge(invalid, true)

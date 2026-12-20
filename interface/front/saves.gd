@@ -21,14 +21,14 @@ func _ready() -> void:
     $Delete.pressed.connect(remove_selected)
 
 
-func populate(source: RefCounted, chapters: Node, save_mode: bool, start := -1) -> void:
+func populate(source: RefCounted, chapters: Node, save_mode: bool, start := -1, automatic: Dictionary = {}) -> void:
     journal = source
     story = chapters
     writing = save_mode
     entries.clear()
     var first_empty := -1
     for i in cards.size():
-        var entry: Dictionary = journal.inspect(i, true)
+        var entry: Dictionary = automatic if i == Journal.AUTO and not automatic.is_empty() else journal.inspect(i, true)
         entries.append(entry)
         _fill(cards[i], entry, i)
         # A damaged manual record still has a Delete action. Empty slots

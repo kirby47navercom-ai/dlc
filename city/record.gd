@@ -173,7 +173,7 @@ func restore() -> bool:
     return true
 
 
-func _decode(data: Dictionary) -> Dictionary:
+static func _decode(data: Dictionary) -> Dictionary:
     if not Slot.supported(data, true) or not data.get("flags") is Dictionary:
         return {}
     for key in ["zone", "level"]:

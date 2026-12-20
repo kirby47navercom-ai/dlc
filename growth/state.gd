@@ -21,7 +21,16 @@ var badges: Array[Resource] = CATALOG.badges
 var levels: PackedInt32Array = CATALOG.levels
 var chatter: PackedStringArray = CATALOG.chatter
 var comments: PackedStringArray = CATALOG.comments
-var tuning: Array[Resource] = []
+var _tuning: Array[Resource] = []
+var tuning: Array[Resource]:
+    get:
+        if _tuning.is_empty():
+            # Only the workbench needs mutable, per-profile price tags.
+            for source in CATALOG.tuning:
+                var item := source.duplicate()
+                item.cost = source.cost + 3 * tune(item.id)
+                _tuning.append(item)
+        return _tuning
 var settings := {"pixel":0, "skip":false, "dusk":false}
 var xp := 0
 var stamps := 0
@@ -38,9 +47,7 @@ var _data := {}
 
 
 func _init() -> void:
-    for item in CATALOG.tuning:
-        tuning.append(item.duplicate())
-    for item in upgrades + badges + tuning:
+    for item in upgrades + badges + CATALOG.tuning:
         _data[item.id] = item
 
 
@@ -49,6 +56,11 @@ func has(id: String) -> bool:
 
 
 func entry(id: String) -> Resource:
+    if id.begins_with("OC_"):
+        for item in tuning:
+            if item.id == id:
+                return item
+        return null
     return _data.get(id)
 
 
@@ -257,7 +269,7 @@ func tune(id: String) -> int:
 
 
 func tuning_open() -> bool:
-    return rank() >= entry("OC_AUTO").level or (has("ECO_CALL") and has("UI_MAP"))
+    return rank() >= _data["OC_AUTO"].level or (has("ECO_CALL") and has("UI_MAP"))
 
 
 func tune_cap(id: String) -> int:
@@ -318,7 +330,7 @@ func purchase(id: String) -> bool:
             fame += 1
         else:
             tuning_levels[id] = tune(id) + 1
-            item.cost = 5 + 3 * tune(id)
+            item.cost = _data[id].cost + 3 * tune(id)
             if id == "OC_AUTO":
                 var delay := sweep_time(tune(id))
                 runs.sweep_cd = minf(runs.get("sweep_cd", delay), delay)
@@ -590,6 +602,12 @@ func restore(data: Variant) -> bool:
             return false
     for key in data.runs:
         var value = data.runs[key]
+        # A late investigation contains hundreds of read-line counters.
+        # They follow the ordinary counter rule, without any special cases.
+        if key is String and key.begins_with("read_"):
+            if not _integer(value):
+                return false
+            continue
         match key:
             "mail_cd", "train_cd", "oc_cd", "chain_time", "sweep_cd", "shard_cd", "shard_walk", "sweep_walk", "offer_x", "commission_cd":
                 if typeof(value) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(value) or value < 0:
@@ -670,8 +688,8 @@ func restore(data: Variant) -> bool:
     tuning_levels = {}
     for id in data.tuning:
         tuning_levels[id] = int(data.tuning[id])
-    for item in tuning:
-        item.cost = 5 + 3 * tune(item.id)
+    for item in _tuning:
+        item.cost = _data[item.id].cost + 3 * tune(item.id)
     return true
 
 

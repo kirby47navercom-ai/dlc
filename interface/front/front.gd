@@ -178,8 +178,9 @@ func _refresh_index() -> void:
         _refresh_records()
 
 
-func _refresh_records() -> bool:
-    var entry: Dictionary = journal.inspect(Journal.AUTO, not game)
+func _refresh_records(entry: Dictionary = {}) -> bool:
+    if entry.is_empty():
+        entry = journal.inspect(Journal.AUTO, not game)
     var available: bool = journal.can_load(entry)
     var load_button: Button = $Rail/Items/Load
     var lost_focus: bool = (load_button.has_focus() and not available) or (
@@ -204,7 +205,7 @@ func _refresh_records() -> bool:
     return available
 
 
-func _index(focus: Control = null) -> void:
+func _index(focus: Control = null, automatic: Dictionary = {}) -> void:
     _changing = true
     var playing := is_instance_valid(game)
     page = Page.PAUSE if playing else Page.TITLE
@@ -222,7 +223,7 @@ func _index(focus: Control = null) -> void:
     $Rail/Items/Save.visible = playing
     $Rail/Items/Continue.text = "계속하기" if playing else "이어하기"
     rail.show()
-    _refresh_records()
+    _refresh_records(automatic)
     if playing:
         var zone: int = game.city.zone if game.city else 0
         var chapter: int = mini(game.city.record.level + 1, 7) if game.city else 1
@@ -244,8 +245,11 @@ func _index(focus: Control = null) -> void:
 
 
 func _show_page(next: Page) -> void:
-    if next == Page.LOAD and not _refresh_records():
-        return
+    var automatic := {}
+    if next == Page.LOAD:
+        automatic = journal.inspect(Journal.AUTO, true)
+        if not _refresh_records(automatic):
+            return
     if next == Page.SAVE:
         var reason: String = game.save_reason()
         if not reason.is_empty():
@@ -265,7 +269,7 @@ func _show_page(next: Page) -> void:
     notices.visible = next == Page.NOTICES
     folio.show()
     match page:
-        Page.SAVE, Page.LOAD: saves.populate(journal, story, page == Page.SAVE)
+        Page.SAVE, Page.LOAD: saves.populate(journal, story, page == Page.SAVE, -1, automatic)
         Page.OPTIONS: options.open()
         Page.GUIDE: controls.switch(0)
         Page.NOTICES: notices.read(0)
@@ -287,7 +291,7 @@ func _back() -> void:
         _index(_before_page)
 
 
-func pause_game() -> void:
+func pause_game(automatic: Dictionary = {}) -> void:
     if page != Page.PLAY or not game or _closing or _changing:
         return
     _hide_toast()
@@ -296,7 +300,7 @@ func pause_game() -> void:
     _inspect_held = Input.is_action_pressed(&"inspect")
     game.interrupt_input()
     get_tree().paused = true
-    _index()
+    _index(null, automatic)
 
 
 func _unpause() -> void:
@@ -480,11 +484,12 @@ func _quick_load() -> void:
     if record.state.is_empty():
         _toast("불러올 빠른 저장 기록이 없다.")
         return
-    if journal.inspect(Journal.AUTO).status == Status.BLOCKED:
+    var automatic: Dictionary = journal.inspect(Journal.AUTO)
+    if automatic.status == Status.BLOCKED:
         _toast("자동 저장 기록이 보호되어 있어 불러올 수 없다.")
         return
     if page == Page.PLAY:
-        pause_game()
+        pause_game(automatic)
         _resume_on_cancel = true
     _ask_load(Journal.QUICK, record)
 
@@ -671,7 +676,7 @@ func _ask(heading: String, body: String, yes: String, action: Callable) -> void:
         _prompt.tween_property($Dialog/Page,"modulate:a",1.0,reveal_time * 0.8).from(0.1)
 
 
-func _dismiss() -> void:
+func _dismiss(refresh := true) -> void:
     _action = Callable()
     dialog.hide()
     if is_instance_valid(_before_dialog) and _before_dialog.is_visible_in_tree():
@@ -679,14 +684,16 @@ func _dismiss() -> void:
     if _resume_on_cancel:
         _resume_on_cancel = false
         _unpause()
-    else:
+    elif refresh:
         _refresh_index()
 
 
 func _confirm() -> void:
     var action := _action
     _resume_on_cancel = false
-    _dismiss()
+    # A confirmed action checks the live revisions itself. Refreshing the
+    # outgoing menu here would open and decode the same files yet again.
+    _dismiss(false)
     if action.is_valid():
         action.call()
 

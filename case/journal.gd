@@ -53,9 +53,7 @@ func _decode(data: Dictionary, preview := false) -> Dictionary:
     if not data.city.is_empty():
         if first.stage != Book.Stage.SOLVED:
             return {}
-        var city := City.new()
-        district = city._decode(data.city)
-        city.free()
+        district = City._decode(data.city)
         if district.is_empty():
             return {}
     return _card(data, first, district) if preview else data
@@ -69,13 +67,11 @@ func _make(first: Dictionary, city: Dictionary, elapsed: int, stamp: int) -> Dic
 func _legacy() -> Dictionary:
     var old := folder.path_join(LEGACY)
     var book := Book.new()
-    var district := City.new()
     var first := Slot.inspect(old, func(data: Dictionary) -> Dictionary:
         return data if not book._decode(data).is_empty() else {})
     var city := Slot.inspect(old + ".city", func(data: Dictionary) -> Dictionary:
-        return data if not district._decode(data).is_empty() else {})
+        return data if not City._decode(data).is_empty() else {})
     book.free()
-    district.free()
     if Status.BLOCKED in [first.status, city.status]:
         return {"status":Status.BLOCKED, "state":{}}
     if first.status == Status.EMPTY and city.status == Status.EMPTY:

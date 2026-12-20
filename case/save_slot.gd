@@ -34,7 +34,7 @@ static func inspect(path: String, decode: Callable) -> Dictionary:
     var primary := reader._read(path, decode)
     # A healthy primary supplies the preview. Still read the backup and
     # check its outer and nested versions before allowing any action.
-    var backup := reader._read(path + ".bak", decode, not primary.is_empty())
+    var backup := reader._read(path + ".bak", decode, primary, not primary.is_empty())
     var result := {"status":Status.EMPTY, "state":{}, "time":0}
     if reader.save_blocked:
         result.status = Status.BLOCKED
@@ -56,7 +56,7 @@ func restore(path: String, decode: Callable) -> Dictionary:
     save_blocked = false
     invalid_path = ""
     var primary := _read(path, decode)
-    var backup := _read(path + ".bak", decode)
+    var backup := _read(path + ".bak", decode, primary)
     if save_blocked:
         return {}
     if not primary.is_empty():
@@ -79,7 +79,7 @@ func save(path: String, data: Dictionary, decode: Callable, protect_damaged := f
     # have been checked for a newer format, an unreadable file or a directory.
     save_blocked = false
     var previous := _read(path, decode)
-    var backup := _read(path + ".bak", decode)
+    var backup := _read(path + ".bak", decode, previous)
     if save_blocked:
         return false
     # Quick saving has no overwrite prompt. Refuse before archiving anything
@@ -132,7 +132,7 @@ static func _newer(data: Dictionary) -> bool:
     return false
 
 
-func _read(path: String, decode: Callable, version_only := false) -> Dictionary:
+func _read(path: String, decode: Callable, primary: Dictionary = {}, version_only := false) -> Dictionary:
     # Open once on the common path. Only a failed open needs extra probes
     # to distinguish an empty slot from a directory or a locked file.
     var file := FileAccess.open(path, FileAccess.READ)
@@ -146,6 +146,10 @@ func _read(path: String, decode: Callable, version_only := false) -> Dictionary:
     if bytes.size() != length:
         save_blocked = true
         return {}
+    # Both files have been opened successfully in this operation. An exact
+    # copy of the validated primary needs no second parse or migration.
+    if not primary.is_empty() and primary.bytes == bytes:
+        return primary
     var json := JSON.new()
     if json.parse(bytes.get_string_from_utf8()) == OK and json.data is Dictionary:
         if _newer(json.data):

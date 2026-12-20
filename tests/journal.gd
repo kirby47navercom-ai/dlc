@@ -32,6 +32,7 @@ func _initialize() -> void:
     _replace()
     _gate_retry()
     _protected_pair()
+    _quick_guard()
     _damage()
     for name in DirAccess.get_files_at(folder):
         check(DirAccess.remove_absolute(folder.path_join(name)) == OK, "remove " + name)
@@ -46,6 +47,10 @@ func _legacy_pair() -> void:
     var district := '{"version":1,"level":1,"zone":1,"flags":{"0:delivery":true}}'
     for i in range(Journal.COUNT + 1):
         check(journal.inspect(i).status == Status.EMPTY, "empty %d" % i)
+    put(path + ".city.bak", '{"version":999}')
+    check(not journal.begin() and not FileAccess.file_exists(journal.path(Journal.AUTO)),
+            "never start over a protected legacy pair when the journal is absent")
+    check(DirAccess.remove_absolute(path + ".city.bak") == OK, "release legacy backup")
     put(path, before)
     put(path + ".city", "{broken")
     put(path + ".city.bak", district)
@@ -188,6 +193,24 @@ func _protected_pair() -> void:
                 "both generations retained for " + part)
     put(backup, JSON.stringify(journal.current))
     check(journal.store(2) and journal.inspect(2).status == Status.READY, "retry a previously blocked slot")
+
+
+func _quick_guard() -> void:
+    var quick := journal.path(Journal.QUICK)
+    var backup := quick + ".bak"
+    var first: Dictionary = journal.inspect(1).state.first
+    for name in [quick, backup]:
+        for broken in ["{", '{"version":999}']:
+            put(name, broken)
+            check(not journal.quick_save(first, false) and FileAccess.get_file_as_string(name) == broken,
+                    "fast save cannot archive the only corrupt or protected generation")
+            check(DirAccess.remove_absolute(name) == OK, "release quick fixture")
+    put(quick, "{")
+    var previous := JSON.stringify(journal.inspect(1).state)
+    put(backup, previous)
+    check(journal.quick_save(first, false) and journal.inspect(Journal.QUICK).status == Status.READY,
+            "valid backup permits a fresh quicksave")
+    check(FileAccess.get_file_as_string(backup) == previous, "good quick backup stays available")
 
 
 func _damage() -> void:

@@ -112,9 +112,18 @@ func resume_checks() -> void:
     await tap(KEY_ESCAPE)
     actor.position.x = 1470.0
     await frames(20)
-    await tap(KEY_F9)
-    await accept()
-    await current_town()
+    var prior := FileAccess.get_sha256(journal.path(Journal.AUTO))
+    var earlier: Dictionary = journal.inspect(Journal.QUICK).state
+    earlier.time -= 7200
+    put(journal.path(Journal.QUICK), JSON.stringify(earlier))
+    for attempt in 2:
+        await tap(KEY_F9)
+        await accept()
+        await current_town()
+        check(journal.current == earlier and journal.inspect(Journal.AUTO).state == earlier,
+                "reload %d preserves the actual save time" % attempt)
+        check(FileAccess.get_sha256(journal.path(Journal.AUTO) + ".bak") == prior,
+                "reload %d keeps the previous autosave as a recovery point" % attempt)
     check(absf(actor.position.x - 4650.0) < 1.0 and actor.facing < 0, "quicksave restored at the same street position")
     check(Journal.City.street_point(journal.current.city) == here, "startup checkpoint keeps restored location")
     check_closed_panels()

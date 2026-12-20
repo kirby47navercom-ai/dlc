@@ -140,8 +140,15 @@ func snapshot(place: Dictionary = {}) -> Dictionary:
     return data
 
 
-func save_game(place: Dictionary = {}) -> bool:
+func save_game(place: Dictionary = {}, first_entry := false) -> bool:
     var data := snapshot(place)
+    # The journal has just committed this slot. Writing it again would replace
+    # the player's last autosave backup and reset the displayed date. Compare
+    # the on-disk representation (JSON numbers, arrays and names) only here.
+    # Repairs, first visits and migrations still need a checkpoint.
+    if first_entry and journal and not journal.current.city.is_empty() and \
+            JSON.parse_string(JSON.stringify(data, "", false, true)) == journal.current.city:
+        return true
     var committed: bool = journal.checkpoint(data, true) if journal else _slot.save(save_path, data, _decode)
     if not committed:
         save_failed.emit()

@@ -86,6 +86,7 @@ func travel(index: int, via_lift := false, on_foot := false, freight := false, p
     _mode(Mode.BUSY)
     _dawn_pending = false
     _clear_light_cues()
+    var first_entry := street == null
     if street:
         $Block.remove_child(street)
         street.queue_free()
@@ -165,7 +166,7 @@ func travel(index: int, via_lift := false, on_foot := false, freight := false, p
         var line := goal()
         # A tracked lead already names its district; naming the street twice crowds the line.
         _field(line if line.begins_with(chapter.region) else chapter.region + "     ·     " + line)
-    record.save_game(place if resuming else {})
+    record.save_game(place if resuming else {}, first_entry)
 
 
 func _arrival_lines() -> String:

@@ -72,7 +72,7 @@ func restore(path: String, decode: Callable) -> Dictionary:
     return backup.state
 
 
-func save(path: String, data: Dictionary, decode: Callable) -> bool:
+func save(path: String, data: Dictionary, decode: Callable, protect_damaged := false) -> bool:
     if decode.call(data).is_empty():
         return false
     # Retry transient I/O errors, but never move either generation until both
@@ -81,6 +81,11 @@ func save(path: String, data: Dictionary, decode: Callable) -> bool:
     var previous := _read(path, decode)
     var backup := _read(path + ".bak", decode)
     if save_blocked:
+        return false
+    # Quick saving has no overwrite prompt. Refuse before archiving anything
+    # when neither generation can be read as an existing save.
+    if protect_damaged and previous.is_empty() and backup.is_empty() and \
+            (FileAccess.file_exists(path) or FileAccess.file_exists(path + ".bak")):
         return false
     if previous.is_empty() and not _archive_invalid(path):
         return false

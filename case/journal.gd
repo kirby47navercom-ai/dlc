@@ -172,8 +172,14 @@ func resume(index: int) -> bool:
 
 
 func _activate(data: Dictionary, write: bool, repair: bool) -> bool:
-    if write and (inspect(AUTO).status == Status.BLOCKED or not _write(AUTO, data)):
-        return false
+    if write:
+        # Slot.save checks both live generations before changing either one.
+        # Only a missing journal can have a separate protected legacy pair.
+        var auto := path(AUTO)
+        if not FileAccess.file_exists(auto) and not FileAccess.file_exists(auto + ".bak") and _legacy().status == Status.BLOCKED:
+            return false
+        if not _write(AUTO, data):
+            return false
     current = data
     _pending_first = {}
     seconds = data.seconds
@@ -189,7 +195,7 @@ func _snapshot(part: Dictionary, town: bool) -> Dictionary:
 
 
 func quick_save(part: Dictionary, town: bool) -> bool:
-    if current.is_empty() or inspect(QUICK).status in [Status.BLOCKED, Status.DAMAGED]:
+    if current.is_empty():
         return false
     return _write(QUICK, _snapshot(part, town))
 
@@ -219,7 +225,7 @@ func store(index: int) -> bool:
 
 
 func _write(index: int, data: Dictionary) -> bool:
-    return Slot.new().save(path(index), data, _decode)
+    return Slot.new().save(path(index), data, _decode, index == QUICK)
 
 
 func erase(index: int) -> bool:

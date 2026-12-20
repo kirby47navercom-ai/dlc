@@ -31,6 +31,11 @@ offset_bottom = 900.0
 mouse_filter = 2
 pivot_offset = Vector2(800,450)
 script = ExtResource("spread")
+experiment_scene = ExtResource("lab")
+board_scene = ExtResource("board")
+review_scene = ExtResource("review")
+reason_scene = ExtResource("reason")
+revision_scene = ExtResource("revision")
 
 [node name="Surface" type="ColorRect" parent="Spread"]
 offset_left = -140.0
@@ -52,22 +57,6 @@ stretch_mode = 0
 material = SubResource("paint")
 
 [node name="Index" parent="Spread" instance=ExtResource("list")]
-
-
-[node name="Experiment" parent="Spread" instance=ExtResource("lab")]
-visible = false
-
-[node name="Board" parent="Spread" instance=ExtResource("board")]
-visible = false
-
-[node name="Review" parent="Spread" instance=ExtResource("review")]
-visible = false
-
-[node name="Reason" parent="Spread" instance=ExtResource("reason")]
-visible = false
-
-[node name="Revision" parent="Spread" instance=ExtResource("revision")]
-visible = false
 
 [node name="Band" type="TextureRect" parent="Spread"]
 offset_left = 84.0

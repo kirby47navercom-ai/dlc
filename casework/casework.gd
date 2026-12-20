@@ -125,7 +125,15 @@ func _unfold(next: View, step := 1) -> void:
         turn.begin(step,false)
     release_drag()
     view = next
-    spread.show_page([spread.index,spread.lab,spread.panel,spread.review,spread.reason,spread.revision][next])
+    # Do not read all the page getters to pick one. Each builds its sheet
+    # on first use and keeps that instance for later page turns.
+    match next:
+        View.INDEX: spread.show_page(spread.index)
+        View.LAB: spread.show_page(spread.lab)
+        View.BOARD: spread.show_page(spread.panel)
+        View.REVIEW: spread.show_page(spread.review)
+        View.REASON: spread.show_page(spread.reason)
+        View.CORRECTION: spread.show_page(spread.revision)
     if fresh:
         turn.prime()
     else:
@@ -138,7 +146,7 @@ func _fold(enter_film := false) -> void:
     _preview_id = ""
     save()
     turn.release()
-    spread.gauge.reset()
+    spread.reset_gauge()
     spread.set_process(false)
     hide()
     set_process(false)

@@ -11,14 +11,43 @@ const GREEN := Color("186363")
 const BROWN := Color("765136")
 @export_range(.08,.4,.01) var settle := .17
 @export_range(.04,.3,.01) var selection := .11
+@export_group("수사 수첩 속지")
+@export var experiment_scene: PackedScene
+@export var board_scene: PackedScene
+@export var review_scene: PackedScene
+@export var reason_scene: PackedScene
+@export var revision_scene: PackedScene
 @onready var index: Control = $Index
-@onready var lab: Control = $Experiment
-@onready var panel: Control = $Board
-@onready var revision = $Revision
-@onready var reason: Control = $Reason
-@onready var review: Control = $Review
-@onready var gauge = $Experiment/Gauge
-@onready var insert=$Review/Enclosure
+@onready var _current: Control = $Index
+var lab: Control:
+    get:
+        if not lab:
+            lab = _sheet(experiment_scene)
+        return lab
+var panel: Control:
+    get:
+        if not panel:
+            panel = _sheet(board_scene)
+        return panel
+var revision: Control:
+    get:
+        if not revision:
+            revision = _sheet(revision_scene)
+        return revision
+var reason: Control:
+    get:
+        if not reason:
+            reason = _sheet(reason_scene)
+        return reason
+var review: Control:
+    get:
+        if not review:
+            review = _sheet(review_scene)
+        return review
+var gauge:
+    get: return lab.get_node("Gauge")
+var insert:
+    get: return review.get_node("Enclosure")
 @onready var commands = $Commands
 @onready var turn := $"../Turn"
 var registry
@@ -35,10 +64,24 @@ func _ready() -> void:
     turn.motion_changed.connect(_settle_motion)
 
 
+func _sheet(scene: PackedScene) -> Control:
+    var sheet: Control = scene.instantiate()
+    sheet.hide()
+    add_child(sheet)
+    move_child(sheet, $Band.get_index())
+    return sheet
+
+
+func reset_gauge() -> void:
+    if has_node("Experiment"):
+        gauge.reset()
+
+
 func _settle_motion() -> void:
     if not turn.reduced:
         return
-    insert.settle()
+    if has_node("Review"):
+        insert.settle()
     for tween in [_tween, _slide, _stamp]:
         if tween and tween.is_running():
             tween.custom_step(1.0)
@@ -50,16 +93,18 @@ func show_page(node: Control) -> void:
     if _slide and _slide.is_valid():
         _slide.custom_step(selection + 0.01)
     _slide = null
-    if insert.visible:
+    if has_node("Review") and insert.visible:
         insert.shut()
-    for child in [index,lab,panel,review,reason,revision]:
-        child.visible = child==node
-    if node!=lab:
-        gauge.reset()
+    if _current != node:
+        _current.hide()
+        _current = node
+        _current.show()
+    if node.name != &"Experiment":
+        reset_gauge()
     _studying = false
     _animation = &""
     _clock = 0.0
-    set_process(node==review or node==index)
+    set_process(node == index or node.name == &"Review")
 
 
 func appear() -> void:
@@ -99,7 +144,7 @@ func commands_for(words: String) -> void:
 
 func _tag(node: Label, message: String, color: Color) -> void:
     if node.autowrap_mode != TextServer.AUTOWRAP_OFF:
-        node.text = Paragraph.balance(node,message,0,node == $Board/Help)
+        node.text = Paragraph.balance(node,message,0,node == get_node_or_null("Board/Help"))
     else:
         node.text = message
     node.add_theme_color_override("font_color",color)

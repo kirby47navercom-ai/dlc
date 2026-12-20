@@ -46,6 +46,8 @@ func play() -> void:
     await tap(KEY_N)
     await frames(28)
     check(screen.visible and screen.view==0 and not actor.can_move,"N opens notebook")
+    for sheet in ["Experiment","Review","Board","Reason","Revision"]:
+        check(not screen.spread.has_node(sheet), "the index does not create " + sheet)
     await snap("lab_index")
     await tap(KEY_D)
     await frames(11)
@@ -53,6 +55,8 @@ func play() -> void:
     await frames(22)
     await tap(KEY_A)
     await frames(24)
+    check(not screen.spread.has_node("Experiment") and not screen.spread.has_node("Review"),
+            "browsing districts leaves the device and review pages closed")
     var seen := {}
     for chapter in screen.FILES.files:
         for page in chapter.pages:

@@ -12,6 +12,8 @@ func _notification(what: int) -> void:
 
 
 func display(message: String, point: int, limit: int, ink: Font = null) -> float:
+    if _request.is_empty():
+        add_to_group(&"binding_lines")
     _request = [message, point, limit, ink]
     var original := message
     message = TranslationServer.translate(original, &"commands")
@@ -63,6 +65,7 @@ func _fit(point: int, limit: int) -> float:
         var space := 0.0
         for cap in part.get_node("Caps").get_children():
             if cap.visible:
+                cap.ensure_label()
                 if space > 0:
                     space += part.get_node("Caps").get_theme_constant("separation")
                 space += cap.custom_minimum_size.x

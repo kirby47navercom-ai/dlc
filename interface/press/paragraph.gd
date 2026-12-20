@@ -35,9 +35,11 @@ static func balance(label: Label, source: String, width := 0.0, fit_height := fa
     return result
 
 
-static func reflow(tree: SceneTree) -> void:
+static func reflow(tree: SceneTree, affected := Callable()) -> void:
     for label: Label in tree.get_nodes_in_group(GROUP):
         var previous: Array = label.get_meta(GROUP)
+        if affected.is_valid() and not affected.call(previous[0]):
+            continue
         if label.text == previous[2]:
             label.text = balance(label, previous[0], previous[1], previous[3])
 

@@ -1,5 +1,53 @@
 extends "res://tests/front_end.gd"
 const Keys := preload("res://interface/keys/bindings.gd")
+const Command := preload("res://interface/keys/Command.tscn")
+
+
+class WatchedLabel extends Label:
+    var translations := 0
+
+    func _notification(what: int) -> void:
+        if what == NOTIFICATION_TRANSLATION_CHANGED:
+            translations += 1
+
+
+func live_legends() -> void:
+    var sheet := Control.new()
+    sheet.hide()
+    var cue := WatchedLabel.new()
+    cue.text = "Q   열감 투시"
+    var story := WatchedLabel.new()
+    story.text = "솔브릿지"
+    var command := Command.instantiate()
+    command.keys = "Q"
+    sheet.add_child(cue)
+    sheet.add_child(story)
+    sheet.add_child(command)
+    root.add_child(sheet)
+    var cap = command.get_node("Caps/First")
+    var glyph: Label = cap.get_node("Top/Glyph")
+    var prior := story.translations
+    var hints := cue.translations
+    var pad = app.get_node("Gamepad")
+    pad._select_pad(true)
+    check(cue.translations > hints and story.translations == prior,
+            "device refresh reaches hidden command text and leaves the story alone")
+    sheet.show()
+    check(glyph.text == "LB+X" and cap.is_processing_input(), "first shown frame uses the current device")
+    sheet.hide()
+    pad._select_pad(false)
+    prefs.rebind(KEY_Q, KEY_SHIFT)
+    sheet.show()
+    check(glyph.text == "Shift" and cap.custom_minimum_size.x > 43.0, "hidden remap refits a wide key")
+    command.keys = "A"
+    check(cap.get_node("Top/Arrow").visible, "switching to a direction restores its arrow")
+    command.arrows = false
+    check(not cap.get_node("Top/Arrow").visible, "turning off a direction updates the same cap")
+    prefs.reset_keys()
+    prefs.change("locale",1,false)
+    check(story.translations > prior and story.tr(story.text) != story.text, "language change still updates all text")
+    prefs.change("locale",0,false)
+    sheet.free()
 
 
 func revisit_tabs() -> void:
@@ -26,6 +74,7 @@ func play() -> void:
         quit(1)
         return
     await boot()
+    live_legends()
     await choose("Options")
     await revisit_tabs()
     for i in 3:

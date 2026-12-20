@@ -8,8 +8,10 @@ static func point_size(font: Font, copy: String, room: float, point: int, minimu
     return point
 
 
-static func reflow(tree: SceneTree) -> void:
+static func reflow(tree: SceneTree, affected := Callable()) -> void:
     for label: Label in tree.get_nodes_in_group(GROUP):
+        if affected.is_valid() and not affected.call(label.text):
+            continue
         var settings: Array = label.get_meta(GROUP)
         line(label, settings[0], settings[1])
 

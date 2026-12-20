@@ -4,28 +4,34 @@ extends HBoxContainer
 signal activated(code: int)
 @export var keys := "E":
     set(value):
+        if keys == value: return
         keys = value
         if is_node_ready(): _update_caps()
 @export var caption := "확인":
     set(value):
+        if caption == value: return
         caption = value
-        if is_node_ready(): _update_ink()
+        if is_node_ready(): _update_caption()
 @export var arrows := true:
     set(value):
+        if arrows == value: return
         arrows = value
         if is_node_ready(): _update_caps()
 @export var clickable := false:
     set(value):
+        if clickable == value: return
         clickable = value
         if is_node_ready(): _update_caps()
 @export var light := false:
     set(value):
+        if light == value: return
         light = value
         if is_node_ready(): _update_ink()
 @export_range(16,32) var point_size := 21:
     set(value):
+        if point_size == value: return
         point_size = value
-        if is_node_ready(): _update_ink()
+        if is_node_ready(): $Caption.add_theme_font_size_override("font_size",point_size)
 
 
 func _ready() -> void:
@@ -33,6 +39,8 @@ func _ready() -> void:
         cap.gui_input.connect(_click.bind(cap))
     $Caption.gui_input.connect(_caption_input)
     _update_caps()
+    _update_caption()
+    $Caption.add_theme_font_size_override("font_size",point_size)
     _update_ink()
 
 
@@ -54,10 +62,12 @@ func _update_caps() -> void:
             cap.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if clickable else Control.CURSOR_ARROW
 
 
-func _update_ink() -> void:
+func _update_caption() -> void:
     $Caption.text = caption
     $Caption.visible = not caption.is_empty()
-    $Caption.add_theme_font_size_override("font_size",point_size)
+
+
+func _update_ink() -> void:
     $Caption.add_theme_color_override("font_color",Color("fff1ce") if light else Color("432b1b"))
     $Caption.add_theme_constant_override("outline_size",4 if light else 0)
     $Caption.add_theme_color_override("font_outline_color",Color("1c1816"))

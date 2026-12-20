@@ -6,39 +6,54 @@ const DIRECTIONS := { "A": KEY_LEFT, "D": KEY_RIGHT, "W": KEY_UP, "S": KEY_DOWN 
 const ANGLES := { "A": PI, "D": 0.0, "W": -PI/2, "S": PI/2 }
 @export var legend := "E":
     set(value):
+        if legend == value: return
         legend = value
-        if is_node_ready():
-            _label()
+        refresh_key()
 @export var arrows := true:
     set(value):
+        if arrows == value: return
         arrows = value
-        if is_node_ready():
-            _label()
+        refresh_key()
 @export_range(0.04,0.4,0.01) var spring := 0.13
-@export var keyboard_only := false
-@export var gamepad_legend := false
+@export var keyboard_only := false:
+    set(value):
+        if keyboard_only == value: return
+        keyboard_only = value
+        refresh_key()
+@export var gamepad_legend := false:
+    set(value):
+        if gamepad_legend == value: return
+        gamepad_legend = value
+        refresh_key()
 var _key := 0
 var _alias := 0
 var _bounce: Tween
+var _pending := true
 
 
 func _ready() -> void:
     visibility_changed.connect(_sync)
     if not Engine.is_editor_hint():
-        var prefs := get_tree().get_first_node_in_group(&"player_preferences")
-        if prefs:
-            prefs.keycaps_changed.connect(_label)
-    _label()
+        add_to_group(&"binding_caps")
     _sync()
+
+
+func refresh_key() -> void:
+    _pending = true
+    if is_node_ready() and (Engine.is_editor_hint() or is_visible_in_tree()):
+        ensure_label()
 
 
 func _sync() -> void:
     var active := is_visible_in_tree() and not Engine.is_editor_hint()
+    if active or Engine.is_editor_hint():
+        ensure_label()
     set_process_input(active)
     if _bounce:
         _bounce.kill()
-    $Top.position.y = 0
-    $Top.modulate = Color.WHITE
+        _bounce = null
+        $Top.position.y = 0
+        $Top.modulate = Color.WHITE
 
 
 func keycode() -> int:
@@ -50,7 +65,12 @@ func keycode() -> int:
     return KEY_ESCAPE if legend == "Esc" else OS.find_keycode_from_string(legend)
 
 
-func _label() -> void:
+## A hidden help page needs no font measurement until it opens. Inline hints
+## may still ask for a cap's width before making their parent visible.
+func ensure_label() -> void:
+    if not _pending:
+        return
+    _pending = false
     _key = keycode()
     _alias = DIRECTIONS.get(legend,0) if arrows and not gamepad_legend else 0
     var code := legend
@@ -59,12 +79,13 @@ func _label() -> void:
         code = Bindings.keyboard_name(_key)
     if pad:
         code = Bindings.PAD.get(_key,code)
-    $Top/Glyph.text = code
     var glyph: Label = $Top/Glyph
+    glyph.text = code
     var font_size := 21 if code.length() < 3 else 18
     if code.length() >= 3 and has_theme_font_size(&"wide_key", &"Keycap"):
         font_size = get_theme_font_size(&"wide_key", &"Keycap")
-    glyph.add_theme_font_size_override("font_size",font_size)
+    if glyph.get_theme_font_size("font_size") != font_size:
+        glyph.add_theme_font_size_override("font_size",font_size)
     var width := glyph.get_theme_font("font").get_string_size(code,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x
     var show_arrow := _alias != 0 and not pad
     $Top/Arrow.visible = show_arrow

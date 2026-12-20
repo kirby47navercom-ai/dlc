@@ -59,13 +59,22 @@ func _exit_tree() -> void:
 
 func _refresh_commands() -> void:
     language.refresh_keys()
-    get_tree().root.propagate_notification(NOTIFICATION_TRANSLATION_CHANGED)
-    _reflow()
+    var tree := get_tree()
+    # Device changes happen mid-input. Measure the new caps before fitting
+    # inline commands and leave the unrelated text and world nodes alone.
+    tree.call_group(&"binding_caps", &"refresh_key")
+    for control in tree.root.find_children("*", "Control", true, false):
+        if not (control is Label or control is Button or control is RichTextLabel):
+            continue
+        if control.can_auto_translate() and language.has_commands(control.text):
+            control.notification(NOTIFICATION_TRANSLATION_CHANGED)
+    tree.notify_group(&"binding_lines", NOTIFICATION_TRANSLATION_CHANGED)
+    _reflow(language.has_commands)
 
 
-func _reflow() -> void:
-    Typeset.reflow(get_tree())
-    Paragraph.reflow(get_tree())
+func _reflow(affected := Callable()) -> void:
+    Typeset.reflow(get_tree(), affected)
+    Paragraph.reflow(get_tree(), affected)
 
 
 func _apply_language() -> void:

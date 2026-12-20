@@ -65,6 +65,10 @@ func refresh_keys() -> void:
     _memo.clear()
 
 
+func has_commands(source: String) -> bool:
+    return _keys.search(source) != null and _korean.search(source) != null
+
+
 # Some controls receive complete, already formatted lines from a model.
 # Match the authored pattern without parsing or rounding the numbers again.
 func _prepare(source: String, target: String) -> void:

@@ -33,6 +33,9 @@ func check_lines(source: Object) -> int:
     for prop in source.get_property_list():
         if not (prop.usage & PROPERTY_USAGE_SCRIPT_VARIABLE):
             continue
+        if prop.type == TYPE_OBJECT:
+            # Reading a panel property would mount it just to look for text.
+            continue
         var value = source.get(prop.name)
         var entries := PackedStringArray()
         if value is String:
@@ -76,6 +79,12 @@ func review() -> void:
     var first := preload("res://case/dialogue.tscn").instantiate()
     var campaign := preload("res://city/campaign.tscn").instantiate()
     var total := check_lines(first) + check_lines(story) + check_lines(campaign)
+    check(not campaign.has_node("Book") and not campaign.has_node("Machines") and not campaign.has_node("LastProof"),
+            "reviewing dialogue should not open the city panels")
+    # Scene previews and tools can ask for a panel before @onready runs.
+    var sound := campaign.get_node("Soundscape")
+    for panel in [campaign.notebook, campaign.machines]:
+        check(panel.sound.is_connected(sound.cue), "sound bound before entering the tree")
     for chapter in story.get_children():
         total += check_lines(chapter)
     for file in preload("res://growth/redaction/archive.tres").files:

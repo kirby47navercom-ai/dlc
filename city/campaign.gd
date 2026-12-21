@@ -28,7 +28,7 @@ var notebook: CanvasLayer:
             notebook.closed.connect(_leave_book)
             notebook.freight_requested.connect(_take_cart)
             notebook.badges_requested.connect(_open_badges)
-            notebook.sound.connect(music.cue)
+            notebook.sound.connect($Soundscape.cue)
         return notebook
 var machines: CanvasLayer:
     get:
@@ -37,7 +37,7 @@ var machines: CanvasLayer:
             machines.hide()
             add_child(machines)
             machines.finished.connect(_finish_machine)
-            machines.sound.connect(music.cue)
+            machines.sound.connect($Soundscape.cue)
         return machines
 @export_group("심문 및 수집 완료")
 @export var ask_question: String

@@ -6,6 +6,7 @@ const Journal := preload("res://case/journal.gd")
 const Status := Journal.Status
 @export var views: Array[Texture2D]
 var writing := false
+var resume_at_gate := false
 var selected := 0
 var entries: Array = []
 var cards: Array = []
@@ -56,6 +57,8 @@ func populate(source: RefCounted, chapters: Node, save_mode: bool, start := -1, 
                     target = i
                     break
     $Note.text = "수동 저장은 아래 여섯 칸에 남긴다." if writing else "조사가 진행될 때 자동으로 저장한다."
+    if writing and resume_at_gate:
+        $Note.text = "불러오면 구역 입구에서 시작한다."
     if target >= 0:
         cards[target].grab_focus()
         _focus(target)

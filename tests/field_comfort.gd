@@ -130,8 +130,27 @@ func resume_checks() -> void:
     check_closed_panels()
     key(KEY_D, true)
     await frames(15)
-    check(absf(actor.velocity.x) > 1.0 and city.street_position().is_empty(), "running cannot leave an unsafe bookmark")
+    check(absf(actor.velocity.x) > 1.0 and city.street_position().is_empty(), "no automatic mark during movement")
+    var stride: Dictionary = city.street_position(true)
+    key(KEY_F5,true)
+    Input.flush_buffered_events()
+    key(KEY_F5,false)
+    check(not stride.is_empty() and Journal.City.street_point(journal.inspect(Journal.QUICK).state.city) == stride,
+            "a deliberate quicksave keeps a clear sidewalk while walking")
+    await tap(KEY_F10)
     key(KEY_D, false)
+    var stopped: Dictionary = city.street_position(true)
+    await choose("Save")
+    check(not stopped.is_empty() and not menu.saves.resume_at_gate, "pause preserves the last safe stride")
+    await tap()
+    check(Journal.City.street_point(journal.inspect(2).state.city) == stopped, "manual save on a frozen stride")
+    await tap(KEY_ESCAPE)
+    await tap(KEY_ESCAPE)
+    await tap(KEY_F9)
+    await accept()
+    await current_town()
+    check(absf(actor.position.x - stride.get("x", -1)) < 1 and actor.facing == 1 and is_zero_approx(actor.velocity.x),
+            "quicksave restores the position without carrying over walking speed")
     await frames(22)
     for value in [null, "old", {"x":"3","zone":1,"facing":1}, {"x":INF,"zone":1,"facing":-1},
             {"x":2240,"zone":0,"facing":1}, {"x":2240,"zone":1,"facing":0}, {"x":-10,"zone":1,"facing":-1}]:
@@ -355,5 +374,31 @@ func district_checks() -> void:
         check(city.zone == district and absf(actor.position.x - x) < 1 and actor.facing == facing,
                 "safe position and facing in district %d" % district)
         check(absf(actor.position.y - ground) < 1, "feet on current ground")
+    key(KEY_A, true)
+    key(KEY_SHIFT, true)
+    Input.flush_buffered_events()
+    for i in 3:
+        await physics_frame
+    check(actor._dash_time > 0 and city.street_position(true).is_empty(), "no pavement mark during the dash")
+    for i in 24:
+        await physics_frame
+    check(actor.velocity.x < -actor.walk_speed and not city.street_position(true).is_empty(),
+            "stable run after the dash saves its position")
+    key(KEY_SHIFT, false)
+    key(KEY_A, false)
+    await frames(8)
     actor.position.y -= 80.0
-    check(city.street_position().is_empty(), "a stale floor contact after leaving the ground is not a street bookmark")
+    check(city.street_position().is_empty() and city.street_position(true).is_empty(),
+            "a stale floor contact after leaving the ground is not a street bookmark")
+    city.travel(0)
+    await frames(22)
+    actor.position = city.street.get_node("Paths/Awning").global_position + Vector2.UP * 2
+    actor.velocity = Vector2.ZERO
+    await frames(24)
+    check(actor.is_on_floor() and city.street_position(true).is_empty(), "roof cannot stamp a sidewalk position")
+    await tap(KEY_F10)
+    await choose("Save")
+    var note: Label = menu.saves.get_node("Note")
+    check(note.is_visible_in_tree() and "구역 입구" in note.text, "roof save explains the entrance before writing")
+    await tap(KEY_ESCAPE)
+    await tap(KEY_ESCAPE)

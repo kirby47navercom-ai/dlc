@@ -140,8 +140,7 @@ func travel(index: int, via_lift := false, on_foot := false, freight := false, p
     $Echo.hide()
     hero.velocity = Vector2.ZERO
     hero.position = street.get_node("Spawn").position
-    var resuming: bool = not place.is_empty() and place.zone == index and has("visited") \
-            and not state.runs.has("unread_case") and not state.runs.get("epilogue_pending", false) \
+    var resuming: bool = not place.is_empty() and place.zone == index and _allows_street_resume() \
             and _clear_sidewalk(place.x)
     if resuming:
         hero.position = Vector2(place.x, street.get_node("Street/Ground").position.y)

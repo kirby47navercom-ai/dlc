@@ -763,7 +763,7 @@ func save_reason() -> String:
 
 func checkpoint() -> bool:
     if city:
-        return city.record.save_game(city.street_position())
+        return city.record.save_game(city.street_position(true))
     if book.stage == Stage.NORMAL and mode == Mode.TALK:
         # Before the first conversation is finished the opening must replay.
         return true

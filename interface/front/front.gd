@@ -267,6 +267,7 @@ func _show_page(next: Page) -> void:
         if not reason.is_empty():
             _tell("저장하기", reason)
             return
+        saves.resume_at_gate = game.city != null and game.city.street_position(true).is_empty()
     _changing = true
     _before_page = get_viewport().gui_get_focus_owner()
     page = next
@@ -495,7 +496,7 @@ func _quick_save() -> void:
     if not reason.is_empty():
         _toast(reason)
         return
-    var data: Dictionary = game.city.record.snapshot(game.city.street_position()) if game.city else game.book.snapshot(game.hero.position.x)
+    var data: Dictionary = game.city.record.snapshot(game.city.street_position(true)) if game.city else game.book.snapshot(game.hero.position.x)
     if journal.quick_save(data, game.city != null):
         _saved_notice("빠른 저장 완료", data if game.city else {})
     else:

@@ -116,6 +116,14 @@ func positioning() -> bool:
     return is_finite(_stand_x)
 
 
+## A pause freezes the last stride too. A requested save may keep those
+## coordinates, but never a dash, a wall kick or a scripted walk.
+func can_mark_pavement(player_save: bool) -> bool:
+    if not is_on_floor() or not is_physics_processing() or positioning() or _dash_time > 0 or _kick_time > 0:
+        return false
+    return can_move if player_save else absf(velocity.x) <= 1
+
+
 func arrive() -> void:
     _stand_x = NAN
     _clear_jump()

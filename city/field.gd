@@ -169,14 +169,18 @@ func mark(id: String) -> bool:
     return record.mark("%d:%s" % [zone, id])
 
 
-func street_position() -> Dictionary:
+func street_position(player_save := false) -> Dictionary:
     if mode != Mode.FIELD or survey.active or reconstruction.active or film_paused or growth.delivery_active():
         return {}
-    if not hero.is_on_floor() or not hero.is_physics_processing() or hero.positioning() or absf(hero.velocity.x) > 1:
+    if not hero.can_mark_pavement(player_save) or not _allows_street_resume():
         return {}
     if absf(hero.position.y - street.get_node("Street/Ground").position.y) > 1.0 or not _clear_sidewalk(hero.position.x):
         return {}
     return {"zone":zone, "x":hero.position.x, "facing":hero.facing}
+
+
+func _allows_street_resume() -> bool:
+    return has("visited") and not state.runs.has("unread_case") and not state.runs.get("epilogue_pending", false)
 
 
 func _clear_sidewalk(x: float) -> bool:

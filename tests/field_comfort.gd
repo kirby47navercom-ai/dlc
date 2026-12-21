@@ -147,11 +147,39 @@ func resume_checks() -> void:
     await tap(KEY_ESCAPE)
     await tap(KEY_ESCAPE)
     await tap(KEY_F9)
-    await accept()
+    key(KEY_RIGHT, true)
+    await frames(4)
+    check(menu.dialog.get_node("Page/Accept").has_focus(), "navigate to confirm load")
+    await tap(KEY_ENTER)
     await current_town()
+    var repeat := InputEventKey.new()
+    repeat.physical_keycode = KEY_RIGHT
+    repeat.keycode = KEY_RIGHT
+    repeat.pressed = true
+    repeat.echo = true
+    Input.parse_input_event(repeat)
+    await frames(12)
     check(absf(actor.position.x - stride.get("x", -1)) < 1 and actor.facing == 1 and is_zero_approx(actor.velocity.x),
-            "quicksave restores the position without carrying over walking speed")
-    await frames(22)
+            "a held confirm direction and its repeats cannot walk away from the restored position")
+    key(KEY_RIGHT, false)
+    await frames(3)
+    await tap(KEY_F9)
+    key(KEY_D, true)
+    await frames(3)
+    await tap(KEY_ESCAPE)
+    await frames(12)
+    check(not paused and absf(actor.position.x - stride.x) < 1, "cancelling quickload keeps menu directions out of play")
+    key(KEY_D, false)
+    await frames(3)
+    key(KEY_D, true)
+    await frames(10)
+    await tap(KEY_F10)
+    var paused_x: float = actor.position.x
+    await tap(KEY_F10)
+    await frames(12)
+    check(paused_x > stride.x and actor.position.x > paused_x, "fresh walk and a pre-existing walk through pause")
+    key(KEY_D, false)
+    await frames(12)
     for value in [null, "old", {"x":"3","zone":1,"facing":1}, {"x":INF,"zone":1,"facing":-1},
             {"x":2240,"zone":0,"facing":1}, {"x":2240,"zone":1,"facing":0}, {"x":-10,"zone":1,"facing":-1}]:
         var partial := saved.duplicate(true)

@@ -9,6 +9,7 @@ const Journal := preload("res://case/journal.gd")
 const Status := Journal.Status
 const NOT_WAITING := -2
 const WAIT_FOR_PRACTICE := -3
+const DIRECTIONS := [&"left", &"right", &"up", &"crouch"]
 enum Page { TITLE, PLAY, PAUSE, SAVE, LOAD, OPTIONS, GUIDE, NOTICES }
 
 @export_group("종이와 잉크")
@@ -49,6 +50,7 @@ var _notice: Tween
 var _fade: Tween
 var _closing := false
 var _inspect_held := false
+var _menu_directions := {}
 var _last_notice := -60.0
 var _last_click := Vector2.INF
 var _click_guard := 0.0
@@ -322,6 +324,7 @@ func _unpause() -> void:
     $Shade.hide()
     _hide_toast()
     page = Page.PLAY
+    _release_directions(false)
     get_tree().paused = false
     game.resume_input(_inspect_held)
 
@@ -451,6 +454,7 @@ func _start(index: int) -> void:
         _leave(true, true)
         return
     if staged:
+        _release_directions(true)
         game.resume_input(false)
     _transition()
     # Focus can leave the title while the loading card is still up.
@@ -831,7 +835,37 @@ func _near_opening_click(point: Vector2) -> bool:
     return dialog.visible and point.distance_squared_to(_last_click) <= repeat_guard_radius * repeat_guard_radius
 
 
+func _release_directions(new_session: bool) -> void:
+    # Keep an uninterrupted walk across a pause, never across a load.
+    for action: StringName in DIRECTIONS:
+        if (new_session or _menu_directions.has(action)) and Input.is_action_pressed(action):
+            _menu_directions[action] = true
+            Input.action_release(action)
+
+
+func _menu_motion(event: InputEventKey) -> bool:
+    if page == Page.PLAY and _menu_directions.is_empty():
+        return false
+    for action: StringName in DIRECTIONS:
+        if not event.is_action(action):
+            continue
+        if not event.echo:
+            if page != Page.PLAY and event.pressed:
+                _menu_directions[action] = true
+            else:
+                _menu_directions.erase(action)
+        elif page == Page.PLAY and _menu_directions.has(action):
+            # Windows key repeat can press a released action again.
+            Input.action_release(action)
+            return true
+        break
+    return false
+
+
 func _input(event: InputEvent) -> void:
+    if event is InputEventKey and _menu_motion(event):
+        get_viewport().set_input_as_handled()
+        return
     if _closing or _changing:
         get_viewport().set_input_as_handled()
         return

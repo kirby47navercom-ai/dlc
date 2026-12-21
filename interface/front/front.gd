@@ -868,13 +868,30 @@ func _release_directions(new_session: bool) -> void:
             Input.action_release(action)
 
 
+func navigating_page() -> bool:
+    if page != Page.PLAY:
+        return page != Page.GUIDE or not controls.practice.visible
+    if not game:
+        return true
+    if game.city:
+        var street: Node = game.city
+        return street.mode in [street.Mode.BOOK, street.Mode.ASK, street.Mode.WORKSHOP, street.Mode.PROOF]
+    return game.mode in [game.Mode.BAG, game.Mode.BENCH, game.Mode.CONFIRM, game.Mode.RESUME]
+
+
 func _menu_motion(event: InputEventKey) -> bool:
-    if page == Page.PLAY and _menu_directions.is_empty():
+    var reading := page == Page.PLAY and navigating_page()
+    if page == Page.PLAY and not reading and _menu_directions.is_empty():
         return false
     for action: StringName in DIRECTIONS:
         if not event.is_action(action):
             continue
-        if not event.echo:
+        if reading and event.pressed:
+            # The open page consumes the event itself. Its held physics
+            # action must not make the detective step off a ledge on close.
+            _menu_directions[action] = true
+            Input.action_release(action)
+        elif not event.echo:
             if page != Page.PLAY and event.pressed:
                 _menu_directions[action] = true
             else:

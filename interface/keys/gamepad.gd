@@ -138,20 +138,11 @@ func _input(event: InputEvent) -> void:
         JOY_AXIS_TRIGGER_RIGHT: _axis(device, RT, strength)
 
 
-func _navigating() -> bool:
-    if menu.page != menu.Page.PLAY:
-        return menu.page != menu.Page.GUIDE or not menu.controls.practice.visible
-    var scene: Node = menu.game.city if menu.game.city else menu.game
-    if menu.game.city:
-        return scene.mode in [scene.Mode.BOOK, scene.Mode.ASK, scene.Mode.WORKSHOP, scene.Mode.PROOF]
-    return scene.mode in [scene.Mode.BAG, scene.Mode.BENCH, scene.Mode.CONFIRM, scene.Mode.RESUME]
-
-
 func _stick(device: int, axis: int, strength: float) -> void:
     var value: Vector2 = _sticks.get(device, Vector2.ZERO)
     value[axis] = strength
     _sticks[device] = value
-    if not _tilted.has(device) and not _navigating():
+    if not _tilted.has(device) and not menu.navigating_page():
         # Walking, climbing, exercises and timed controls keep their two held axes.
         _queued.erase(device)
         _axis(device, STICK_LEFT if axis == JOY_AXIS_LEFT_X else STICK_UP, -strength)
@@ -183,7 +174,7 @@ func _navigate_stick(device: int) -> void:
         return
     var id := Vector2i(device, _queued[device])
     _queued.erase(device)
-    if _focused and _navigating():
+    if _focused and menu.navigating_page():
         _tilted[device] = true
         _button(id, true)
         _button(id, false)

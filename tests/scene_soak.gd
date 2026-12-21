@@ -17,22 +17,27 @@ var baseline: Array = []
 var funds := Vector2i.ZERO
 
 
+## Reuse this late-game fixture in the desktop load and motion probe.
+static func restore_progress(town: Node, verify: Callable) -> void:
+    town.state.earn(520,2200)
+    for k in range(1,7):
+        for id in town.record.REWARDS:
+            town.record.mark("%d:%s" % [k,id])
+        town.record.mark("%d:asked" % k)
+    town.record.mark("square")
+    town.record.level = 7
+    town.state.research.inherit_until(7)
+    town.state.can_fix_owl = true
+    for entry in town.state.upgrades:
+        if entry.id!="SYS_OWL" and not town.state.has(entry.id):
+            verify.call(town.state.purchase(entry.id),"fixture " + entry.id)
+    verify.call(town.state.purchase("SYS_OWL"),"fixture closing repair")
+    town.state.runs.album = town.state.Album.CENTER
+
+
 func prepare() -> void:
     await station()
-    city.state.earn(520,2200)
-    for k in range(1,7):
-        for id in city.record.REWARDS:
-            city.record.mark("%d:%s" % [k,id])
-        city.record.mark("%d:asked" % k)
-    city.record.mark("square")
-    city.record.level = 7
-    city.state.research.inherit_until(7)
-    city.state.can_fix_owl = true
-    for entry in city.state.upgrades:
-        if entry.id!="SYS_OWL" and not city.state.has(entry.id):
-            check(city.state.purchase(entry.id),"fixture " + entry.id)
-    check(city.state.purchase("SYS_OWL"),"fixture closing repair")
-    city.state.runs.album = city.state.Album.CENTER
+    restore_progress(city, check)
     funds = Vector2i(city.state.stamps,city.state.xp)
     check(city.record.save_game(),"save restored game")
     await unload()

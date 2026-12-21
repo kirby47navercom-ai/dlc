@@ -98,16 +98,22 @@ func _reload(measured: bool) -> void:
     check(not paused and menu.page == menu.Page.PLAY, "back to the game")
 
 
-func play() -> void:
+func _configure() -> bool:
     for arg in OS.get_cmdline_user_args():
         if arg.begins_with("--loops="):
             _loops = clampi(int(arg.trim_prefix("--loops=")), 1, 100)
     if DirAccess.make_dir_absolute(folder) != OK:
         quit(1)
-        return
+        return false
     var path := folder.path_join(Journal.LEGACY)
     put(path, '{"version":1,"stage":6,"evidence":31,"solved":7,"x":4400}')
     put(path + ".city", '{"version":1,"level":1,"zone":1,"flags":{}}')
+    return true
+
+
+func play() -> void:
+    if not _configure():
+        return
     await boot()
     process_frame.connect(_frame)
     node_added.connect(_watch_entry)
@@ -140,6 +146,12 @@ func play() -> void:
     check(alley_entries == 0,"town loads bypass the opening alley")
     node_added.disconnect(_watch_entry)
     process_frame.disconnect(_frame)
+    _report()
+    print("Desktop benchmark · %d checks, %d failures" % [checks, failures])
+    await close_desktop()
+
+
+func _report() -> void:
     print("Renderer ", DisplayServer.get_name(), " loops ", _loops, " plus warm-up")
     for id in _times:
         var times: Array = _times[id]
@@ -147,5 +159,3 @@ func play() -> void:
         var mid: int = times.size() / 2
         var median: float = (times[mid] + times[(times.size() - 1) / 2]) * 0.0005
         print("%s ms median %.3f max %.3f" % [id, median, times[-1] * .001])
-    print("Desktop benchmark · %d checks, %d failures" % [checks, failures])
-    await close_desktop()

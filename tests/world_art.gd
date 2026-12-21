@@ -106,7 +106,30 @@ func run() -> void:
     visual._town(0)
     var walker := visual.get_node("Crowd/Walker1") as Node2D
     var original_size := walker.scale
+    var gait: AnimatedSprite2D = walker.get_node("Walker")
+    var camera: Camera2D = city.hero.get_node("Follow")
+    city.hero.position.x = 600
+    camera.reset_smoothing()
+    camera.force_update_scroll()
+    visual._distance = 3250.0
+    visual._town(0)
+    var old_cursor := Vector2(gait.frame, gait.frame_progress)
+    var old_x := walker.position.x
+    visual._town(0.57)
+    check(walker.position.x > old_x + 40 and Vector2(gait.frame, gait.frame_progress) == old_cursor,
+            "a distant walker travels without drawing each step")
     city.hero.global_position = walker.global_position
+    camera.reset_smoothing()
+    camera.force_update_scroll()
+    visual._town(0)
+    var arrived := Vector2(gait.frame, gait.frame_progress)
+    var foot: Sprite2D = walker.get_node("Contacts").get_child(0)
+    var arrived_contact := foot.position
+    # Node2D stores the street coordinate as a float32. Reconstructing the
+    # phase from that coordinate loses a fraction of a thousandth of a pixel.
+    visual._walk_pose(walker, walker.position.x + 120.0, true)
+    check(arrived != old_cursor and arrived.x == gait.frame and absf(arrived.y - gait.frame_progress) < .0001
+            and arrived_contact.distance_to(foot.position) < .001, "camera jump restores the current gait and foot contact")
     for i in 10:
         visual._town(1.0 / 60)
     check(walker.visible and walker.modulate.a < .1 and walker.scale == original_size, "walker crossing the detective")

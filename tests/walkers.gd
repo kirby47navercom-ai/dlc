@@ -134,6 +134,9 @@ func check_motion(world: Node, group: Node2D, hero: Node) -> void:
     world._state = street
     world._hero = hero
     world._strength = 2.0
+    # Keep all eight drawings in view for the frame-by-frame comparison.
+    # world_art.gd covers walking off screen and jumping the camera back.
+    world._width = group.get_viewport_rect().size.x
     group.show()
     world._dress_walkers(0)
     world._town(0.0)

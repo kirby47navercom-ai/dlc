@@ -418,6 +418,8 @@ func _fabric(delta: float) -> void:
 
 func _wake(delta: float) -> void:
     for ghost in $Wake.get_children():
+        if not ghost.visible:
+            continue
         ghost.modulate.a = maxf(ghost.modulate.a - 1.45 * delta, 0)
         ghost.visible = ghost.modulate.a > 0
     _wakes -= delta
@@ -457,16 +459,26 @@ func _town(delta: float) -> void:
         var period := route * 2.0 / _strength
         var show_contacts: bool = _state.has("GFX_03")
         var pace := pass_speed * lerpf(1.0,walking_ratio,_conversation)
+        # Poses and foot shadows are functions of distance. Keep the walk
+        # and fades running off camera, then place the feet before the walker
+        # enters the frame, even when the camera zooms out or jumps.
+        var crowd: Node2D = $Crowd
+        var on_stage := is_inside_tree()
+        var view := Rect2()
+        if on_stage:
+            view = (crowd.get_global_transform_with_canvas().affine_inverse() * get_viewport_rect()).grow(320)
+        var spacing := period / maxi(1, crowd.get_child_count())
         _distance = fmod(_distance + delta * pace, period)
-        for person in $Crowd.get_children():
+        for person in crowd.get_children():
             var i: int = person.get_index()
-            var travelled := fmod(_distance + (i + (.41 if i % 2 == 0 else .01)) * period / $Crowd.get_child_count(), period)
+            var travelled := fmod(_distance + (i + (.41 if i % 2 == 0 else .01)) * spacing, period)
             person.visible = travelled < route
             if not person.visible:
                 continue
             var x := travelled - 120.0
             person.position.x = x if i % 2 == 0 else _width - x
-            _walk_pose(person, travelled, show_contacts)
+            if not on_stage or view.has_point(person.position):
+                _walk_pose(person, travelled, show_contacts)
             var distance := point.distance_to(person.global_position)
             # Passing behind the actors should never add a second face to their silhouette.
             var gap := distance

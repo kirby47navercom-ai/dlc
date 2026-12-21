@@ -82,6 +82,11 @@ func exercise(icon, gesture: Sprite2D, key: String) -> void:
             if icon.texture != rest:
                 check(is_equal_approx(icon.scale.y, actor.rest_size.y), key + " layered breathing")
         city.mode = FIELD.Mode.TALK
+        # This isolated scene has no dialogue runner. Mirror the moment that
+        # HUD.say() puts the letter on screen, including the preceding gap.
+        city._residents_tick(dt, true)
+        check(actor.line.is_empty() and (not gesture or not gesture.visible), key + " hidden letter stays silent")
+        city.hud.talk.show()
         for i in 3 * hz:
             city.clock += dt
             city._residents_tick(dt, true)
@@ -95,6 +100,7 @@ func exercise(icon, gesture: Sprite2D, key: String) -> void:
         check(icon.texture in idle, key + " kept gesturing on a single line")
         city.hud.talk.get_node("Body").text += "."
         city._residents_tick(0.25, true)
+        city.hud.talk.hide()
         city.mode = FIELD.Mode.FIELD
         for i in hz:
             city._residents_tick(dt, true)

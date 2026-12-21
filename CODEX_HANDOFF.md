@@ -1,5 +1,12 @@
 # dlc 개발 기록
 
+## 12월 21일 불러오기와 거리 표시
+
+- [메뉴](interface/front/front.gd)에서 기록을 열 때는 선택한 기록을 먼저 확정한다. 이전 게임을 분리한 뒤 새 게임을 준비하고 거리를 붙이는 동안 입력과 플레이 시간을 멈춘다. 창을 닫아도 이전 장면이 선택한 기록을 덮지 않는다. 새 게임과 통상 구역 이동의 등장 연출은 따로 유지한다.
+- [저장 칸](case/save_slot.gd)의 미리 보기는 두 파일을 매번 새로 읽는다. 같은 바이트만 재사용하고 실제 불러오기와 쓰기 직전에는 다시 해석한다. 저장 날짜를 새로 만들거나 백업을 바꾸는 중복 저장은 [도시 진입 시점](city/record.gd)에서 거른다.
+- 화면을 편집하려면 [수첩](city/book/Notes.tscn), [노선도](city/book/Route.tscn), [사건 기록](casework/views/Pages.tscn), [작업대](growth/ui/Invest.tscn), [업적](growth/ui/Badges.tscn), [관측](reconstruction/survey/Pane.tscn), [필름](growth/film/Exposure.tscn) 씬을 연다. 각 화면은 처음 필요할 때만 생성한다. 표시 여부만 알아볼 때는 화면을 만드는 속성을 직접 읽지 않는다.
+- [거리 연출](growth/world/Visuals.tscn)에서 `Anchors` 아래 구역별 `Memo`를 옮기고 `remark_seconds`로 지나가는 행인의 말풍선 시간을 조절한다. 메모를 옮기면 와이어를 되찾은 뒤에도 양쪽에서 읽히는지 [거리 검사](tests/field_comfort.gd)로 확인한다.
+
 ## 12월 19~20일 조작과 첫 사건
 
 - [시작 메뉴](interface/front/front.gd)는 버튼에 전달된 실제 포인터 이동에만 반응한다. 손을 뗀 채 움직였을 때만 선택을 넘긴다. [메뉴 테마](interface/front/front.tres)의 `Directory`와 `DirectoryIdle`은 포인터 아래에 새 확인창이 떠도 선택된 버튼 한 곳에만 띠를 그린다. [조작 안내](interface/front/controls.gd)에서 다른 탭을 가리킨 뒤 Enter를 누르면 그 탭을 열고, 열린 탭에서 다시 누르면 연습을 시작한다.
@@ -9,7 +16,7 @@
 - [지난 대사](interface/keepsake/Readback.tscn)는 현재 대화에서 출력한 줄만 보관한다. `capacity` 기본값은 8이다. 원문과 일치하는 줄만 언어를 다시 적용한다. 미공개 문구나 아직 검열된 부분은 표시 당시 상태를 지킨다. 기록을 읽을 때 사건의 콜백이나 보상 로직을 실행하지 않는다.
 - [키 그림](interface/keys/command.gd)의 `clickable`을 켜면 키와 설명이 같은 신호를 보낸다. 쌍으로 쓰는 키는 각각의 방향을 유지한다. [클릭 처리](interface/keys/pointer.gd)와 `Bindings.shortcut`을 쓸 때 시스템 키 입력을 합성하지 않는다. 버튼과 바닥이 한 번에 둘 다 반응하지 않도록 겹친 영역을 확인한다.
 - [노선도](city/book/Book.tscn)의 `Route/SelectDelay`에서 행선지 미리보기 지연을 조절한다. 기본값은 0.18초다. 핀과 이름을 직접 누를 때는 지연이 없다. [수첩](city/book/book.gd)은 노선도를 펼친 동안 [게임 상태](growth/state.gd)의 `tick_tram`만 호출한다. 필드 보상과 배달 시간은 멈춰야 한다.
-- [거리](city/field.gd)의 `street_position()`은 정지한 노라가 안전한 보도 위에 있을 때만 구역과 가로 위치, 방향을 돌려준다. [기록](city/record.gd) 속 `city.street`는 선택 항목이다. [도시 진입](city/campaign.gd)에서 현재 씬의 지면과 벽을 다시 확인한다. 이전 기록에 위치가 없거나 통행할 수 없으면 구역 입구에서 시작한다. 구역 이동 직후에는 직전 거리의 좌표를 가져오지 않는다.
+- [거리](city/field.gd)의 `street_position()`은 자동 수거 시 안전한 평지에 멈춘 노라의 위치와 방향을 기록한다. 플레이어가 직접 저장할 때 쓰는 `street_position(true)`는 걷거나 뛰던 중에도 평지라면 같은 자리를 기억한다. [기록](city/record.gd) 속 `city.street`는 선택 항목이다. [도시 진입](city/campaign.gd)에서 현재 씬의 지면과 벽을 다시 확인한다. 이전 기록에 위치가 없거나 통행할 수 없으면 구역 입구에서 시작한다. 구역 이동 직후에는 직전 거리의 좌표를 가져오지 않는다.
 - 추적 대상은 `city.growth.research.tracking`에 단서 ID로 보관한다. 해결한 단서나 아직 열리지 않은 장의 ID를 읽으면 추적만 해제한다. [거리 복귀 검사](tests/field_comfort.gd)는 위치와 추적, 메뉴를 겹쳐 열고 돌아갈 때의 선택, 선행 부품 이동과 언어 변경을 함께 검사한다.
 
 ## 메뉴와 한영 전환
@@ -106,7 +113,7 @@ Godot 4.7.2, 기본 뷰포트 1600×900, GL Compatibility. F5와 Windows 실행 
 
 ## 검증
 
-전체 검사는 [PowerShell 절차](docs/release.md)를 따른다. [검사 목록](tests/checks.psd1)의 기준은 기본 97종, 30·144fps 재검사 32회, 실제 렌더링 41종과 필수 캡처 592장이다. 작업대 전체 화면 14장과 이동 장면 2장(`spring`, `rush`)을 더하면 한 번에 608장이 저장된다. 개별 실행은 프로젝트 루트에서 Godot 실행 파일 경로를 아래 godot 자리에 쓴다. 창 닫기와 오디오 테스트는 실제 경과 시간으로 실행한다.
+전체 검사는 [PowerShell 절차](docs/release.md)를 따른다. [검사 목록](tests/checks.psd1)의 기준은 기본 98종, 30·144fps 재검사 32회, 실제 렌더링 41종과 필수 캡처 592장이다. 작업대 전체 화면 14장과 이동 장면 2장(`spring`, `rush`)을 더하면 한 번에 608장이 저장된다. 개별 실행은 프로젝트 루트에서 Godot 실행 파일 경로를 아래 godot 자리에 쓴다. 창 닫기와 오디오 테스트는 실제 경과 시간으로 실행한다.
 
 - [메뉴와 현장](tests/desktop_input.gd), [단서 제출과 창 전환](tests/evidence_controls.gd), [조작 연습](tests/practice.gd), [지난 대사](tests/readback.gd), [도시의 마우스 입력](tests/pointer_play.gd)을 함께 돌린다. [창 크기 검사](tests/front_display.gd)는 여백을 포함한 창 좌표로 연습 진입과 복귀를 반복한다. 렌더러가 필요하다.
 

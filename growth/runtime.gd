@@ -80,6 +80,7 @@ var _current := -1
 var _report_receipt := ""
 var _wire_collect := false
 var _merge_catch := false
+@onready var _rifts: Array[Node] = $Rifts.get_children()
 
 
 func _ready() -> void:
@@ -686,9 +687,10 @@ func nearest() -> int:
     if state.has("ANI_01"):
         radius *= state.CATALOG.motion_reach
     radius+=salvage.extra_reach()
-    for i in 5:
-        var site := $Rifts.get_child(i)
-        if site.visible and site.position.distance_to(game.hero.position - Vector2(0,84)) < radius:
+    var center: Vector2 = game.hero.position - Vector2(0,84)
+    for i in _rifts.size():
+        var site := _rifts[i]
+        if site.visible and site.position.distance_squared_to(center) < radius * radius:
             return i
     return -1
 
@@ -780,7 +782,7 @@ func _entrance_guide() -> void:
     if is_instance_valid(_letter) and _letter.visible:
         targets.append(_letter.position - Vector2(0,86))
     if targets.is_empty():
-        for site in $Rifts.get_children():
+        for site in _rifts:
             if site.visible: targets.append(site.position)
     var best := INF
     var dest := Vector2.ZERO
@@ -825,10 +827,12 @@ func field_tick(delta: float) -> void:
     var owl: Node2D = game.world.get_node("Owl") if zone == -1 else game.owl
     var offer := near_offer()
     var nearest_x: float = $Salvage/Shard.position.x - game.hero.position.x if $Salvage/Shard.visible else INF
-    for site in $Rifts.get_children():
+    var glow := 0.65 + 0.26 * sin(_clock * 6)
+    var tilt := 0.16 * sin(_clock * 3)
+    for site in _rifts:
         if site.visible:
-            site.get_node("Halo").modulate.a = 0.65+0.26*sin(_clock*6)
-            site.get_node("Fragment").rotation = 0.16*sin(_clock*3)
+            site.get_node("Halo").modulate.a = glow
+            site.get_node("Fragment").rotation = tilt
             var offset: float = site.position.x - game.hero.position.x
             if absf(offset) < absf(nearest_x):
                 nearest_x = offset

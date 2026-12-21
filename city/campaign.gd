@@ -118,6 +118,10 @@ func travel(index: int, via_lift := false, on_foot := false, freight := false, p
     street = districts[index].instantiate()
     $Block.add_child(street)
     points = street.get_node("Points")
+    _spots.clear()
+    for spot in points.get_children():
+        if spot.name != &"Hook":
+            _spots.append(spot)
     roofs = street.get_node("Upper")
     $Detective/Follow.limit_top = roundi(roofs.get_node("SkyLimit").position.y)
     # 좌우 충돌벽 바깥의 보도 폭은 같다. 구역을 갈 때마다 새 거리에서 계산한다.

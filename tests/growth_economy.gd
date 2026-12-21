@@ -60,6 +60,21 @@ func catalog() -> void:
     check(state.fame == 0 and state.stamps == 0, "fame threshold")
     state.earn(0, 801)
     check(state.rank() == 15 and state.fame == 3 and state.stamps == 15, "400 XP prestige intervals")
+    check(state.count_branch("") == 0, "badges are not restored parts")
+    var restored := Growth.new()
+    var empty := restored.snapshot().duplicate(true)
+    for branch: String in SYNERGIES:
+        var amount := 0
+        for part in restored.upgrades:
+            if not part.id.begins_with(branch):
+                continue
+            check(restored.count_branch(branch) == amount, "live branch count before " + part.id)
+            restored.unlock_old([part.id])
+            amount += 1
+            check(restored.linked(branch) == (amount >= SYNERGIES[branch]), "live synergy after " + part.id)
+    check(restored.count_branch("") == 33 and restored.restore(empty), "restore a second profile into the same model")
+    for branch: String in SYNERGIES:
+        check(not restored.linked(branch) and restored.count_branch(branch) == 0, "no previous purchases in " + branch)
 
 
 func choices() -> void:

@@ -53,6 +53,7 @@ var _wind_told := false
 var _shine: Tween
 var _wave: Tween
 var _clockwork: Array[Node] = []
+var _spots: Array[Node2D] = []
 var _traces: Array[Node] = []
 var _street_motion := false
 var _light := Color.TRANSPARENT
@@ -417,11 +418,10 @@ func _needs(id: String) -> String:
 func _nearest() -> Node2D:
     var focus: Node2D
     var best := INF
-    for spot in points.get_children():
-        if spot.name == &"Hook" or not spot.near(hero.position):
-            continue
-        var d := absf(spot.position.x - hero.position.x)
-        if d < best:
+    var feet: Vector2 = hero.global_position
+    for spot in _spots:
+        var d := absf(spot.global_position.x - feet.x)
+        if d < best and d < spot.reach and spot.near(feet):
             best = d
             focus = spot
     return focus

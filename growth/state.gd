@@ -44,6 +44,7 @@ var prior_film := false
 var rare := 0
 var last_badge := ""
 var _data := {}
+var _branch_ids: Dictionary[String, Array] = {}
 
 
 func _init() -> void:
@@ -65,10 +66,12 @@ func entry(id: String) -> Resource:
 
 
 func rank() -> int:
-    var result := 1
-    while result < levels.size() and xp >= levels[result]:
-        result += 1
-    return result
+    if levels.is_empty():
+        return 1
+    # The first threshold is zero. Count thresholds up to and including XP.
+    if xp >= levels[-1]:
+        return levels.size()
+    return maxi(1, levels.bsearch(xp, false))
 
 
 func version() -> String:
@@ -76,9 +79,17 @@ func version() -> String:
 
 
 func count_branch(branch: String) -> int:
+    # Branch membership comes from the catalog. Ownership stays live, even
+    # when an old save is migrated or a restored ability changes immediately.
+    if not _branch_ids.has(branch):
+        var ids: Array[String] = []
+        for item in upgrades:
+            if item.id.begins_with(branch):
+                ids.append(item.id)
+        _branch_ids[branch] = ids
     var total := 0
-    for item in upgrades:
-        if has(item.id) and item.id.begins_with(branch):
+    for id: String in _branch_ids[branch]:
+        if owned.has(id):
             total += 1
     return total
 

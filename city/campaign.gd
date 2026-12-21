@@ -82,13 +82,13 @@ func _ready() -> void:
 ## During a live reload the desktop keeps this branch paused until its
 ## residents and scenery can enter on their own frame.
 func enter_street() -> void:
-    stage_street = false
     if record.has("6:won") and not record.has("square"):
         travel(6)
     else:
         travel(record.zone, false, false, false, record.resume_at)
         if record.level == 7 and state.runs.get("epilogue_pending",false):
             _restore_lens()
+    stage_street = false
     hud.save_status(record)
 
 
@@ -166,7 +166,9 @@ func travel(index: int, via_lift := false, on_foot := false, freight := false, p
     if zone == 0 and record.has("6:won"):
         hud.cinema.prepare()
     apply_growth()
-    if not (state.has("ACH_TRAIN") and state.settings.skip):
+    # The desktop handles its own reveal on load. Do not layer a bright
+    # arrival flash under it, especially when the player reduced motion.
+    if not stage_street and not (state.has("ACH_TRAIN") and state.settings.skip):
         _shine_in(Color(1,0.96,0.81,0.73))
     if record.has("6:won") and not record.has("square"):
         if index == 6:

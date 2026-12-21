@@ -15,6 +15,7 @@ enum Page { TITLE, PLAY, PAUSE, SAVE, LOAD, OPTIONS, GUIDE, NOTICES }
 @export_group("종이와 잉크")
 @export_range(0.05, 0.65, 0.01) var reveal_time := 0.22
 @export_range(0.05, 0.65, 0.01) var transition_time := 0.24
+@export_range(0.05, 0.35, 0.01, "suffix:s") var resume_time := 0.14
 @export_range(0, 96, 1) var slide := 36.0
 @export_range(0.4, 3.0, 0.1) var notice_time := 1.6
 @export_group("확인창")
@@ -414,6 +415,8 @@ func _start(index: int) -> void:
         # Continue can be just as heavy as loading over an existing run.
         # Keep the title or menu visible until the chosen street is ready.
         get_tree().paused = true
+        if replacing or index > 0:
+            _cover_load()
     if replacing:
         if page == Page.PLAY:
             page = Page.PAUSE
@@ -456,7 +459,7 @@ func _start(index: int) -> void:
     if staged:
         _release_directions(true)
         game.resume_input(false)
-    _transition()
+    _transition(staged)
     # Focus can leave the title while the loading card is still up.
     if prefs.auto_pause_needed():
         pause_game()
@@ -819,15 +822,30 @@ func _reveal(panel: Control, home: Vector2, way: Vector2) -> void:
     _motion.tween_property(panel,"modulate:a",1.0,reveal_time * 0.75).from(0.3)
 
 
-func _transition() -> void:
+func _cover_load() -> void:
+    # Carry the question's dimming through the existing preparation frames.
+    # Otherwise the paper underneath flashes white before the new street.
+    if _fade:
+        _fade.kill()
+    $Fade.modulate.a = $Dialog/Shade.color.a
+    $Fade.show()
+    if not prefs.values.motion:
+        _fade = create_tween()
+        _fade.tween_property($Fade, "modulate:a", 0.95, resume_time * 0.5)
+
+
+func _transition(resuming := false) -> void:
     if _fade:
         _fade.kill()
     if prefs.values.motion:
         $Fade.hide()
         return
+    var initial: float = $Fade.modulate.a if resuming and $Fade.visible else 0.95
     $Fade.show()
     _fade = create_tween()
-    _fade.tween_property($Fade,"modulate:a",0.0,transition_time).from(0.95)
+    if resuming:
+        _fade.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+    _fade.tween_property($Fade,"modulate:a",0.0,resume_time if resuming else transition_time).from(initial)
     _fade.tween_callback($Fade.hide)
 
 

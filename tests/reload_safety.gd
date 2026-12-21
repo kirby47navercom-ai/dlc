@@ -27,6 +27,9 @@ func reload_street(interrupt: bool) -> void:
     var step := 0
     while menu._changing and step < 12:
         check(paused and menu.session.get_child_count() <= 1, "one paused input owner")
+        var cover: ColorRect = menu.get_node("Fade")
+        check(cover.visible and cover.modulate.a >= menu.dialog.get_node("Shade").color.a - 0.01,
+                "the bright paper behind the confirmation stays dim through the handoff")
         if interrupt and step == close_step:
             root.close_requested.emit()
             check(menu._quit_after_load, "window close queued for the incoming save")
@@ -50,6 +53,9 @@ func reload_street(interrupt: bool) -> void:
     if interrupt:
         check(menu._closing and not menu.game, "normal close after committing the load")
         return
+    var arriving = menu.game.city
+    check(arriving.get_node("Effects/Light").color.is_equal_approx(arriving._light),
+            "a load does not layer the tram flash over the desktop reveal")
     check(paused and menu.page == menu.Page.PAUSE, "lost focus pauses the incoming session")
     root.focus_entered.emit()
     await frames(4)
@@ -57,6 +63,7 @@ func reload_street(interrupt: bool) -> void:
     await current_town()
     check(not paused and game.get_instance_id() != old_id and absf(actor.position.x - 4650.0) < 1.0,
             "fresh investigation at the selected location")
+    check(not menu.get_node("Fade").visible, "transition stops intercepting clicks")
     check_closed_panels()
 
 

@@ -418,8 +418,7 @@ func _start(index: int) -> void:
         await get_tree().process_frame
         _release_game(false)
         await get_tree().process_frame
-        _retiring.queue_free()
-        _retiring = null
+        _retiring.growth.queue_free()
     _incoming = main.instantiate()
     _incoming.bind_journal(journal, staged)
     if staged:
@@ -428,8 +427,15 @@ func _start(index: int) -> void:
     _incoming = null
     _last_notice = journal.seconds
     session.add_child(game)
-    if staged and game.city:
+    var entering_street: bool = staged and game.city != null
+    if entering_street:
+        if _retiring:
+            _retiring.hud.queue_free()
         await get_tree().process_frame
+    if _retiring:
+        _retiring.free()
+        _retiring = null
+    if entering_street:
         game.city.enter_street()
     $Postcard/Score.stop()
     $Postcard.hide()
@@ -468,10 +474,11 @@ func _release_game(resume := true) -> void:
             game.queue_free()
         else:
             # Already off the tree and unable to write or receive input.
-            # Retire the accumulated workbench and case pages first, then
-            # dispose of the street with the next frame's construction.
+            # Drop the investigation pages first. Releasing every visited
+            # panel together can stall a late-game reload. The remaining
+            # layers retire alongside construction, with no extra waits.
             _retiring = game
-            game.growth.queue_free()
+            game.growth.dossier.queue_free()
         game = null
     if resume:
         get_tree().paused = false

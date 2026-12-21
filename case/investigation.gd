@@ -24,6 +24,7 @@ var stage := Stage.NORMAL
 var evidence := 0
 var solved := 0
 var resume_x := 0.0
+var resume_facing := 1.0
 var original_street := false
 var save_path := "user://postal_case_01.json"
 var journal: RefCounted
@@ -83,18 +84,19 @@ func present(site: int, clue: int) -> bool:
     return true
 
 
-func snapshot(x: float) -> Dictionary:
+func snapshot(x: float, facing := 1.0) -> Dictionary:
     return {"version": Slot.VERSION, "street_layout":2, "growth":growth.snapshot(),
-            "stage":stage, "evidence":evidence, "solved":solved, "x":x}
+            "stage":stage, "evidence":evidence, "solved":solved, "x":x, "facing":facing}
 
 
-func save_at(x: float) -> bool:
-    var data := snapshot(x)
+func save_at(x: float, facing := 1.0) -> bool:
+    var data := snapshot(x, facing)
     var committed: bool = journal.checkpoint(data, false) if journal else _slot.save(save_path, data, _decode)
     if not committed:
         save_failed.emit()
         return false
     resume_x = x
+    resume_facing = facing
     original_street = false
     return true
 
@@ -108,6 +110,7 @@ func restore() -> bool:
     evidence = state.evidence
     solved = state.solved
     resume_x = state.x
+    resume_facing = state.facing
     original_street = state.original_street
     return true
 
@@ -126,10 +129,13 @@ func _decode(data: Dictionary, allow_prologue := false) -> Dictionary:
     var step := int(data.stage)
     var items := int(data.evidence)
     var answers := int(data.solved)
+    # Old saves have no facing. A bad optional pose must not cost a checkpoint.
+    var side = data.get("facing", 1.0)
+    var facing := -1.0 if typeof(side) in [TYPE_FLOAT, TYPE_INT] and side == -1 else 1.0
     if step == Stage.NORMAL and allow_prologue and data.version == Slot.VERSION and items == 0 and answers == 0:
         # A prologue walk has no earned features yet. Never import a forged loadout.
         return {"growth":Growth.new(), "stage":Stage.NORMAL, "evidence":0, "solved":0,
-            "x":float(data.x), "original_street":false}
+            "x":float(data.x), "facing":facing, "original_street":false}
     if step < Stage.CENSORED or step > Stage.SOLVED or answers < 0 or answers > 7:
         return {}
     var required := [0, 0, 3, 15, 31, 31, 31]
@@ -158,7 +164,7 @@ func _decode(data: Dictionary, allow_prologue := false) -> Dictionary:
         restored.research.prove("strap")
         restored.research.prove("ink")
     return {"growth":restored, "stage":step, "evidence":items, "solved":answers,
-            "x":float(data.x), "original_street":layout == 1}
+            "x":float(data.x), "facing":facing, "original_street":layout == 1}
 
 
 func reset_case() -> bool:
@@ -171,5 +177,6 @@ func reset_case() -> bool:
     evidence = 0
     solved = 0
     resume_x = 0.0
+    resume_facing = 1.0
     original_street = false
     return true

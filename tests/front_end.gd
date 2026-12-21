@@ -241,6 +241,7 @@ func prologue_platform() -> void:
     await frames(60)
     var saved: Vector2 = actor.position
     check(actor.is_on_floor() and saved.y < 620, "stand on the unmoved crate")
+    actor.facing = -1
     await tap(KEY_TAB)
     check(game.mode == Mode.BAG and game.checkpoint(), "checkpoint while rereading the original letter")
     check(is_equal_approx(menu.journal.current.first.x, saved.x), "letter does not discard the walk")
@@ -249,6 +250,7 @@ func prologue_platform() -> void:
     sync_game()
     check(game.mode == Mode.FIELD and actor.is_on_floor() and actor.position.distance_to(saved) < 2,
             "prologue reload stands on the solid crate")
+    check(actor.facing == -1 and actor.art.transform.x.x == -1, "alley reload keeps the detective facing left")
     await go(saved.x + 260)
 
 

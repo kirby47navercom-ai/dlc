@@ -74,6 +74,8 @@ func reset_position(x: float) -> void:
         if absf(hero.position.x - center.x) < half.x + hero.get_node("Body").shape.radius:
             hero.position.y = center.y - half.y
     hero.velocity = Vector2.ZERO
+    hero.facing = book.resume_facing if x > 0 else 1.0
+    hero.align_art()
     camera.position.x = _opening_lead() if book.stage == Stage.NORMAL else 0.0
     camera.reset_smoothing()
     camera.force_update_scroll()

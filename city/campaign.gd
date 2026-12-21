@@ -149,6 +149,7 @@ func travel(index: int, via_lift := false, on_foot := false, freight := false, p
     if resuming:
         hero.position = Vector2(place.x, street.get_node("Street/Ground").position.y)
         hero.facing = place.facing
+        hero.align_art()
     elif freight and street.has_node("FreightArrival"):
         hero.position = street.get_node("FreightArrival").position
     elif via_lift:

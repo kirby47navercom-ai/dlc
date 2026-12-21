@@ -290,13 +290,17 @@ func _physics_process(delta: float) -> void:
         _precision_left = _model.CATALOG.landing_window
     if landing_speed > 1130 and is_on_floor() and _model and mobility and not _model.has("ACH_ROOF"):
         _landing = 0.10
-    # 착지 때 무릎이 접히는 깊이는 원화에서 표현한다. 발을 중심으로 방향만 바꾼다.
-    art.transform = Transform2D(Vector2(facing, 0), Vector2.DOWN, art.position)
+    align_art()
     if is_on_floor() and not Input.is_action_pressed(&"jump") and _combo and landing_speed > 50:
         _combo = false
     $Shadow.visible = is_on_floor()
     art.present(delta, get_position_delta().x, is_on_floor(), velocity.y,
             running, _dash_time > 0.0, _still, requested_dx)
+
+
+## 첫 화면이 물리 갱신보다 먼저 그려져도 저장한 방향을 보도록 한다.
+func align_art() -> void:
+    art.transform = Transform2D(Vector2(facing, 0), Vector2.DOWN, art.position)
 
 
 func _play(next: AnimatedSprite2D, animation: StringName) -> void:

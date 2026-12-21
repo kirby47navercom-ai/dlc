@@ -503,7 +503,7 @@ func _quick_save() -> void:
     if not reason.is_empty():
         _toast(reason)
         return
-    var data: Dictionary = game.city.record.snapshot(game.city.street_position(true)) if game.city else game.book.snapshot(game.hero.position.x)
+    var data: Dictionary = game.city.record.snapshot(game.city.street_position(true)) if game.city else game.book.snapshot(game.hero.position.x, game.hero.facing)
     if journal.quick_save(data, game.city != null):
         _saved_notice("빠른 저장 완료", data if game.city else {})
     else:

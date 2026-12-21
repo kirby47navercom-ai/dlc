@@ -156,13 +156,20 @@ func _replace() -> void:
     book.journal = journal
     check(not book.restore() and book.save_at(500) and journal.store(3), "prologue")
     check(book.restore() and book.stage == book.Stage.NORMAL and book.resume_x == 500, "restore prologue walk")
+    var legacy: Dictionary = book.snapshot(500)
+    legacy.erase("facing")
+    check(book._decode(legacy, true).facing == 1, "older walk defaults to right")
+    for bad in [null, false, "-1", {}, 0, -2, -0.9]:
+        legacy.facing = bad
+        check(book._decode(legacy, true).facing == 1, "invalid optional direction keeps a usable walk")
     book.stage = book.Stage.CENSORED
-    check(book.collect(1) and book.save_at(1234) and journal.store(4), "post-censor checkpoint")
+    check(book.collect(1) and book.save_at(1234, -1) and journal.store(4), "post-censor checkpoint")
     check(journal.current.city.is_empty(), "new case has no old district")
     check(journal.resume(1) and journal.seconds == 83 and not journal.current.city.flags.has("1:b"), "restore first town")
     check(FileAccess.get_file_as_bytes(journal.path(1)) == old, "load cannot mutate manual")
     check(journal.resume(2) and journal.current.city.flags.has("1:b"), "restore second town")
     check(journal.resume(4) and book.restore() and book.evidence == 1 and book.resume_x == 1234, "back to first")
+    check(book.resume_facing == -1, "the first case retains its own direction")
     check(journal.current.city.is_empty() and journal.inspect(0).state.city.is_empty(), "load cannot mix campaigns")
     check(not journal.store(0) and not journal.erase(0) and not journal.erase(-1), "manual-only commands")
     check(journal.store(2) and journal.erase(2) and journal.inspect(2).status == Status.EMPTY, "erase both generations")

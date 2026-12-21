@@ -447,7 +447,7 @@ func _inspect() -> void:
 
 
 func _save() -> void:
-    book.save_at(hero.position.x)
+    book.save_at(hero.position.x, hero.facing)
 
 
 func _censor() -> void:
@@ -767,7 +767,7 @@ func checkpoint() -> bool:
     if book.stage == Stage.NORMAL and mode == Mode.TALK:
         # Before the first conversation is finished the opening must replay.
         return true
-    return book.save_at(hero.position.x)
+    return book.save_at(hero.position.x, hero.facing)
 
 
 func stop_audio() -> void:

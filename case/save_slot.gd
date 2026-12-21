@@ -10,11 +10,12 @@ var save_blocked := false
 var invalid_path := ""
 
 
-## A menu may retain one verified generation per card. Never skip the two
-## file reads. A blocked or missing backup can change which actions are safe.
+## A menu may retain one decoded card and the bytes of its version-checked
+## backup. Never skip either file read. A backup alone needs a full decode.
 class Preview:
     const MAX_BYTES := 128 * 1024
     var checked := {}
+    var version_checked := PackedByteArray()
 
 
 static func clear(path: String, include_city := false) -> bool:
@@ -59,7 +60,7 @@ static func inspect(path: String, decode: Callable, preview: Preview = null) -> 
     # A healthy primary supplies the preview. Still read the backup and
     # check its outer and nested versions before allowing any action.
     var ready := not primary.is_empty()
-    var backup := reader._read(path + ".bak", decode, primary if ready else previous, ready)
+    var backup := reader._read(path + ".bak", decode, primary if ready else previous, ready, preview)
     var result := {"status":Status.EMPTY, "state":{}, "time":0}
     if reader.save_blocked:
         result.status = Status.BLOCKED
@@ -77,6 +78,7 @@ static func inspect(path: String, decode: Callable, preview: Preview = null) -> 
         var live: Dictionary = primary if ready else backup
         if result.state.is_empty() or live.bytes.size() > Preview.MAX_BYTES:
             preview.checked = {}
+            preview.version_checked = PackedByteArray()
         else:
             # Keep display code from mutating the validated snapshot.
             preview.checked = live
@@ -174,7 +176,7 @@ static func _newer(data: Dictionary) -> bool:
     return false
 
 
-func _read(path: String, decode: Callable, checked: Dictionary = {}, version_only := false) -> Dictionary:
+func _read(path: String, decode: Callable, checked: Dictionary = {}, version_only := false, preview: Preview = null) -> Dictionary:
     # Open once on the common path. Only a failed open needs extra probes
     # to distinguish an empty slot from a directory or a locked file.
     var file := FileAccess.open(path, FileAccess.READ)
@@ -191,6 +193,13 @@ func _read(path: String, decode: Callable, checked: Dictionary = {}, version_onl
     # Only identical file contents can reuse a validated generation.
     if not checked.is_empty() and checked.bytes == bytes:
         return checked
+    # A successful rotation often leaves the previous primary in .bak.
+    # It was already fully checked, just like the previous preview's backup
+    # was checked for newer versions. Neither can supply a load here.
+    if version_only and preview and (preview.version_checked == bytes or \
+            (not preview.checked.is_empty() and preview.checked.bytes == bytes)):
+        preview.version_checked = bytes
+        return {}
     var json := JSON.new()
     if json.parse(bytes.get_string_from_utf8()) == OK and json.data is Dictionary:
         if _newer(json.data):
@@ -198,6 +207,8 @@ func _read(path: String, decode: Callable, checked: Dictionary = {}, version_onl
             save_blocked = true
             return {}
         if version_only:
+            if preview and bytes.size() <= Preview.MAX_BYTES:
+                preview.version_checked = bytes
             return {}
         var state: Dictionary = decode.call(json.data)
         if not state.is_empty():

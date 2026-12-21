@@ -109,6 +109,17 @@ func _previews() -> void:
     check(DirAccess.remove_absolute(path + ".bak") == OK and
             journal.inspect(Journal.COUNT, true).status == Status.DAMAGED, "a removed backup is never retained")
     put(path, JSON.stringify(current))
+    var invalid := backup.duplicate(true)
+    invalid.city.level = 99
+    put(path + ".bak", JSON.stringify(invalid))
+    for i in 2:
+        check(journal.inspect(Journal.COUNT, true).status == Status.READY, "preview a healthy primary twice")
+    put(path, "{")
+    check(journal.inspect(Journal.COUNT, true).status == Status.DAMAGED,
+            "checking a backup version never validates it as a playable record")
+    put(path, JSON.stringify(current))
+    put(path + ".bak", JSON.stringify(backup))
+    check(journal.inspect(Journal.COUNT, true).status == Status.READY, "valid secondary generation")
     backup.city.version = Slot.VERSION + 1
     put(path + ".bak", JSON.stringify(backup))
     card = journal.inspect(Journal.COUNT, true)

@@ -63,10 +63,17 @@ func play() -> void:
     deny(manual,true)
     await tap()
     check(menu.dialog.visible and paused and not FileAccess.file_exists(manual),"failed manual reported")
+    var written: Dictionary = JSON.parse_string(JSON.stringify(menu.journal.current, "", true, true))
+    check("자동 저장" in menu.dialog.get_node("Page/Body").text and
+            menu.journal.inspect(Journal.AUTO).state == written and written.first.evidence == book.evidence,
+            "the error distinguishes a written automatic checkpoint from the missing manual copy")
     await tap()
     deny(manual,false)
     await tap()
     check(not menu.dialog.visible and menu.journal.inspect(1).status==Journal.Status.READY,"retry manual")
+    check(menu.saves.selected == 1 and menu.saves.cards[1].has_focus() and menu.saves.get_node("Delete").visible and
+            menu.saves.entries[0].state == menu.saves.entries[1].state and
+            menu.saves.entries[1].state == menu.journal.inspect(1).state, "refresh both cards and keep the written slot selected")
     var copy := FileAccess.get_sha256(manual)
     await tap(KEY_ESCAPE)
     await tap(KEY_ESCAPE)

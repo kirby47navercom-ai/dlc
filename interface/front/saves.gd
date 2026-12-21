@@ -33,14 +33,6 @@ func populate(source: RefCounted, chapters: Node, save_mode: bool, start := -1, 
         var entry: Dictionary = automatic if i == Journal.AUTO and not automatic.is_empty() else journal.inspect(i, true)
         entries.append(entry)
         _fill(cards[i], entry, i)
-        # A damaged manual record still has a Delete action. Empty slots
-        # can be written, but cannot be destinations on the Load page.
-        var disabled: bool = entry.status == Status.BLOCKED or (writing and i == 0) or (
-                not writing and entry.state.is_empty() and (i == 0 or entry.status != Status.DAMAGED))
-        cards[i].disabled = disabled
-        cards[i].focus_mode = Control.FOCUS_NONE if disabled else Control.FOCUS_ALL
-        cards[i].mouse_default_cursor_shape = Control.CURSOR_ARROW if disabled else Control.CURSOR_POINTING_HAND
-        cards[i].modulate.a = 0.58 if disabled and entry.status == Status.EMPTY else 1.0
         if first_empty < 0 and i in range(1, Journal.COUNT + 1) and entry.status == Status.EMPTY:
             first_empty = i
     $Quick.visible = not writing and entries[Journal.QUICK].status != Status.EMPTY
@@ -68,6 +60,21 @@ func populate(source: RefCounted, chapters: Node, save_mode: bool, start := -1, 
         $Playtime.hide()
         $Foot.write("새 버전의 기록이거나 접근할 수 없어 덮어쓰지 않는다.")
         get_parent().get_node("Back").grab_focus()
+
+
+func refresh_saved(index: int) -> void:
+    # On this open page only the automatic and chosen records were written.
+    # Reopening or refocusing refreshes all eight. Picking any other card
+    # still compares its current contents with the displayed record.
+    for id: int in [Journal.AUTO, index]:
+        var entry: Dictionary = journal.inspect(id, true)
+        if entry.status != Status.READY:
+            populate(journal, story, true, index)
+            return
+        entries[id] = entry
+        _fill(cards[id], entry, id)
+    cards[index].grab_focus()
+    _focus(index)
 
 
 func move_card(code: int, focus: Control) -> bool:
@@ -120,6 +127,13 @@ func duration(elapsed: int) -> String:
 
 func _fill(card: Button, entry: Dictionary, index: int) -> void:
     var valid: bool = not entry.state.is_empty()
+    # A damaged manual record still has a Delete action. Empty slots
+    # can be written, but cannot be destinations on the Load page.
+    card.disabled = entry.status == Status.BLOCKED or (writing and index == Journal.AUTO) or (
+            not writing and not valid and (index == Journal.AUTO or entry.status != Status.DAMAGED))
+    card.focus_mode = Control.FOCUS_NONE if card.disabled else Control.FOCUS_ALL
+    card.mouse_default_cursor_shape = Control.CURSOR_ARROW if card.disabled else Control.CURSOR_POINTING_HAND
+    card.modulate.a = 0.58 if card.disabled and entry.status == Status.EMPTY else 1.0
     card.get_node("Highlight").hide()
     card.get_node("Index").text = "빠른" if index == Journal.QUICK else ("%02d" % index if index else "자동")
     card.get_node("Photo").visible = valid

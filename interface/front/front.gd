@@ -621,10 +621,17 @@ func _ask_record(index: int, record: Dictionary, title: String, warning: String,
 
 
 func _save_as(index: int) -> void:
-    if not game.save_reason().is_empty() or not game.checkpoint() or not journal.store(index):
+    var reason: String = game.save_reason()
+    if not reason.is_empty():
+        _tell("저장하기", reason)
+        return
+    if not game.checkpoint():
         _tell("저장하지 못했다", "저장 폴더와 남은 공간을 확인한 뒤 다시 시도한다.")
         return
-    saves.populate(journal, story, true, index)
+    if not journal.store(index):
+        _tell("수동 저장 실패", "현재 진행은 자동 저장에 남았다.\n다른 칸을 선택하거나 잠시 후 다시 시도한다.")
+        return
+    saves.refresh_saved(index)
     _saved_notice(tr("%02d번에 저장했다.") % index, journal.current.city)
 
 

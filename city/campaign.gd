@@ -760,8 +760,7 @@ func apply_growth() -> void:
 
 
 func save_now() -> void:
-    # A pickup or repair can trigger another checkpoint immediately after
-    # loading. Apply the same floor and movement checks as a manual save.
+    # Automatic pickups and repairs keep a stationary sidewalk position.
     record.save_game(street_position())
 
 

@@ -250,6 +250,11 @@ func book_checks() -> void:
     city.state.earn(600, 2600)
     city.state.unlock_old(["UI_GUIDE", "UI_MAP", "UI_BOARD"])
     city.apply_growth()
+    actor.position.x = city.street.get_node("Street/East").position.x * 0.61
+    actor.facing = -1
+    await frames(16)
+    var place: Dictionary = city.street_position()
+    check(not place.is_empty(), "start reading on a clear sidewalk")
     var volume = city.notebook
     var shop = city.growth.shop
     await tap(KEY_TAB)
@@ -266,6 +271,8 @@ func book_checks() -> void:
         await tap(command)
         await frames(23)
         check(not volume.visible and (shop.visible if command == KEY_B else city.growth.dossier.visible), "nested shortcut %d" % command)
+        check(city.street_position() == place and city.street_position(true) == place,
+                "the album or case file keeps the street beneath the book")
         await tap(KEY_ESCAPE)
         await frames(12)
         check(volume.visible and not volume._map and volume._at == 0 and volume._cursor == 1 and volume._pair == selected,
@@ -281,15 +288,26 @@ func book_checks() -> void:
     await tap(KEY_N)
     await tap(KEY_N)
     check(volume.visible and volume._map and volume._at == 0, "back from case log preserves the route")
+    check(city.street_position() == place and not game.save_reason().is_empty(),
+            "closing the game from the map can remember the street without enabling a field save")
     await tap(KEY_ESCAPE)
     for command in [KEY_B, KEY_N]:
         await tap(command)
         await tap(KEY_ESCAPE)
         check(city.mode == city.Mode.FIELD and not volume.visible, "direct shortcut always returns to field")
+    await tap(KEY_TAB)
+    await tap(KEY_F10)
+    await choose("Return")
+    await accept()
+    await frames(24)
+    await choose("Continue")
+    await current_town()
+    check(city.street_position() == place and not city.has_node("Book"), "leave while reading, return on foot")
 
 
 func workshop_checks() -> void:
     var shop = city.growth.shop
+    var place: Dictionary = city.street_position()
     city.growth.open()
     await frames(35)
     var paper_clicks := 0
@@ -339,6 +357,8 @@ func workshop_checks() -> void:
     await tap(KEY_ENTER)
     await frames(95)
     check(city.state.has("MOV_DASH") and city.state.stamps == stamps - city.state.entry("MOV_DASH").cost, "deliberate purchase once")
+    check(not place.is_empty() and Journal.City.street_point(menu.journal.inspect(Journal.AUTO).state.city) == place,
+            "buying a part does not drop the position from the checkpoint")
     await tap(KEY_ESCAPE)
     check(shop._row == 3 and shop._required_part().is_empty(), "back recomputes prerequisite")
     await Mouse.hit(shop.get_node("Desk/Close"))

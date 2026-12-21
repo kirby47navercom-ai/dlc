@@ -170,9 +170,15 @@ func mark(id: String) -> bool:
 
 
 func street_position(player_save := false) -> Dictionary:
-    if mode != Mode.FIELD or survey.active or reconstruction.active or film_paused or growth.delivery_active():
+    if reconstruction.active or growth.delivery_active():
         return {}
-    if not hero.can_mark_pavement(player_save) or not _allows_street_resume():
+    # A map, a case page, a lens or a purchase can checkpoint with the
+    # detective still on the same pavement. Resume the street, not the UI.
+    var reading: bool = mode == Mode.BOOK or (mode == Mode.FIELD and (survey.active or film_paused)) \
+            or (mode == Mode.WORKSHOP and (growth.workshop_open() or growth.dossier.visible))
+    if mode != Mode.FIELD and not reading:
+        return {}
+    if not hero.can_mark_pavement(player_save and not reading) or not _allows_street_resume():
         return {}
     if absf(hero.position.y - street.get_node("Street/Ground").position.y) > 1.0 or not _clear_sidewalk(hero.position.x):
         return {}

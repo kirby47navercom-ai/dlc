@@ -146,7 +146,7 @@ position = Vector2(0, 558)
 visible = false
 
 [node name="Memo" type="Marker2D" parent="Anchors/Foundry"]
-position = Vector2(6930, 772)
+position = Vector2(3890, 772)
 
 [node name="Outlet" type="Marker2D" parent="Anchors/Foundry"]
 position = Vector2(5270, 703)
@@ -194,7 +194,7 @@ position = Vector2(0, 300)
 visible = false
 
 [node name="Memo" type="Marker2D" parent="Anchors/Tower"]
-position = Vector2(6090, 772)
+position = Vector2(4540, 772)
 
 [node name="Outlet" type="Marker2D" parent="Anchors/Tower"]
 position = Vector2(5180, 703)

@@ -20,6 +20,8 @@ var _daylight := .0
 @export_range(0, 320, 1, "or_greater", "suffix:px/s") var pass_speed := 96.0
 @export_range(60, 240) var dialogue_space := 148.0
 @export_range(0, 100) var crossing_space := 54.0
+## 곁을 지나간 행인의 한마디를 읽을 시간. 조사 안내와 설계자 메모가 우선한다.
+@export_range(2.0, 6.0, 0.25, "suffix:s") var remark_seconds := 4.5
 ## 걷는 방향을 오른쪽으로 맞춘 원화의 중심 기준 좌표(px). X는 뒷발 끝, Y는 앞발 뒤꿈치.
 ## 지지발이 이동하는 거리에 맞춰 한 걸음의 길이를 정한다.
 @export var walker_foot_span: Dictionary[StringName, Vector2] = {
@@ -68,6 +70,8 @@ var _fabric_phase := 0.0
 var _strength := 1.0
 var _train_time := 2.6
 var _distance := 0.0
+var _passerby: Node2D
+var _remark_left := 0.0
 var _last_line := ""
 var _wing_phase := 0.0
 var _wakes := 0.0
@@ -142,6 +146,7 @@ func bind(game: Node, state, zone: int) -> void:
     $Vent.position = anchors.get_node("Outlet").position
     $Vent.visible = _state.has("SYS_PRESS")
     $Viaduct.position.y = anchors.get_node("HighLine").position.y
+    _passerby = null
     $Voices.hide()
     _grade.set_shader_parameter("shadow", shadows[_index])
     _grade.set_shader_parameter("sunlight", sunlight[_index])
@@ -354,6 +359,7 @@ func _hide_effects() -> void:
     hide()
     $Light.hide()
     $Patch.clear()
+    _passerby = null
     $Voices.hide()
     set_process(false)
 
@@ -441,6 +447,7 @@ func _passerby_line() -> String:
 func _town(delta: float) -> void:
     var speaker: Node2D
     var best := 202.0
+    _remark_left = maxf(0.0, _remark_left - delta)
     var point: Vector2 = _hero.global_position
     if $Crowd.visible:
         # At 1× half the walkers are off stage. Shorten the interval, not the stride.
@@ -468,7 +475,15 @@ func _town(delta: float) -> void:
             var radius := dialogue_space if dialogue else crossing_space
             var opacity := smoothstep(radius, radius + 90.0, gap)
             person.modulate.a = move_toward(person.modulate.a, opacity, delta * (5.0 if dialogue else 14.0))
-            if distance < best and person.modulate.a >= 0.85:
+            if person.modulate.a < 0.85:
+                continue
+            # Wait until the walker has cleared Nora. The fade behind her used
+            # to break a sentence into two flashes of less than a second each.
+            if person == _passerby and _remark_left > 0 and distance < 620.0:
+                best = 0.0
+                speaker = person
+            elif distance < best and (person.global_position.x > point.x) == (i % 2 == 0) \
+                    and absf(_hero.velocity.x) < 1.0 and absf(_hero.velocity.y) < 1.0:
                 best = distance
                 speaker = person
     if $Lectern.visible and point.distance_to($Lectern.global_position) < 181:
@@ -477,13 +492,20 @@ func _town(delta: float) -> void:
             or (_zone>=0 and _game.survey.active)
             or _game.hud.prompt.is_visible_in_tree() or _game.growth.get_node("Overlay/Clock").visible
             or _game.growth.get_node("Overlay/Receipt").visible):
+        _passerby = null
         $Voices.hide()
         return
     var memo: bool = speaker == $Lectern
     var line: String = _state.comments[_index] if memo else _passerby_line()
     if line.is_empty():
+        _passerby = null
         $Voices.hide()
         return
+    if memo:
+        _passerby = null
+    elif _passerby != speaker:
+        _passerby = speaker
+        _remark_left = remark_seconds
     var bubble: PanelContainer = $Voices/Bubble
     var label: Label = $Voices/Bubble/Line
     if _last_line != line:
@@ -491,6 +513,10 @@ func _town(delta: float) -> void:
         label.text = Paragraph.balance(label, line.replace("] ", "]\n"),label.custom_minimum_size.x)
         bubble.reset_size()
     var anchor := speaker.get_global_transform_with_canvas().origin
+    if not memo and (anchor.x < 26 or anchor.x > 1574):
+        _passerby = null
+        $Voices.hide()
+        return
     var x := clampf(anchor.x - bubble.size.x*.5, 26, 1574 - bubble.size.x)
     bubble.position = Vector2(x, anchor.y - bubble.size.y - 259).round()
     $Voices/Tail.position = Vector2(anchor.x,bubble.position.y + bubble.size.y)

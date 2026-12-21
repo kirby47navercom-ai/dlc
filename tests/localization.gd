@@ -89,6 +89,10 @@ func _catalogs() -> void:
     expect(tr("모|두|동|의").replace("|","")==tr("모두 동의").replace(" ","").to_upper(),"four seals")
     expect("empty capsule" in ids["Backup.wharf.observations.0"][1],
         "the wharf observation identifies which object triggered the trap")
+    for index in 7:
+        var header := "[Architect's Memo #%d]" % (index + 1)
+        expect(ids["Memo.%d" % index][1].begins_with(header), "consistent memo header " + header)
+    expect("until today" in ids["AfterStreet.2"][1], "Greta does smile after the last delivery")
     for source in WINDOWS:
         var small := tr(source,&"dial")
         expect(small!=tr(source) and not hangul.search(small), "Short plate " + source)

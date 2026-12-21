@@ -402,9 +402,35 @@ func workshop_checks() -> void:
     check(not shop.visible and city.mode == city.Mode.FIELD, "last back exits")
 
 
+func check_passing_voice(visual: Node, ground: float) -> void:
+    # The street is quiet here, between the two ground clues. Wait for a
+    # walker to pass without ever moving the detective or freezing that walk.
+    actor.position = Vector2(2800, ground)
+    await frames(20)
+    var camera: Camera2D = actor.get_node("Follow")
+    camera.reset_smoothing()
+    camera.force_update_scroll()
+    var speech: CanvasLayer = visual.get_node("Voices")
+    for hz: int in [30, 60, 144]:
+        var dt := 1.0 / hz
+        var duration := 0.0
+        for tick in 60 * hz:
+            visual._town(dt)
+            if speech.visible:
+                duration += dt
+            elif duration > 0:
+                break
+        check(absf(duration - visual.remark_seconds) <= 2.0 * dt, "one readable line at %d fps, got %.2f s" % [hz, duration])
+        for tick in 2 * hz:
+            visual._town(dt)
+            if speech.visible:
+                break
+        check(not speech.visible, "do not repeat the same line behind Nora at %d fps" % hz)
+
+
 func district_checks() -> void:
     city.record.level = 6
-    city.state.unlock_old(["SYS_THERM", "SYS_ECHO", "SYS_REVERT"])
+    city.state.unlock_old(["SYS_THERM", "SYS_ECHO", "SYS_REVERT", "MOV_WIRE", "ECO_TOWN"])
     city.state.research.inherit_until(6)
     for district in range(1, 6):
         for reward in city.record.REWARDS:
@@ -415,6 +441,16 @@ func district_checks() -> void:
         await frames(24)
         check(not menu.journal.current.city.has("street"), "travel clears the previous position")
         var ground: float = city.street.get_node("Street/Ground").position.y
+        var visual: Node = city.growth.get_node("Visuals")
+        var stand: Node2D = visual.get_node("Lectern")
+        for offset in [-160, 0, 160]:
+            actor.position = Vector2(stand.global_position.x + offset, ground)
+            await frames(8)
+            check(stand.visible and visual.get_node("Voices").visible and not city.hud.prompt.is_visible_in_tree()
+                    and "#%d]" % (district + 1) in visual.get_node("Voices/Bubble/Line").text,
+                    "read memo in district %d at offset %d with the wire restored" % [district, offset])
+        if district == 6:
+            await check_passing_voice(visual, ground)
         var x: float = floorf(city.street.get_node("Street/East").position.x * 0.62)
         var facing := -1.0 if district % 2 else 1.0
         actor.position = Vector2(x, ground)

@@ -281,6 +281,32 @@ func _typesetter() -> void:
     machine.free()
 
 
+func _docket_notes() -> void:
+    var plate := preload("res://city/story/negative/lockgate.tscn").instantiate()
+    var docket := plate.get_node("Docket")
+    plate.remove_child(docket)
+    plate.free()
+    root.add_child(docket)
+    var exposure := preload("res://city/story/negative/exposure.gd").new()
+    exposure.sheet = 2
+    exposure.voices = 7
+    exposure.aids = 1 << exposure.Aid.GLOSS
+    docket.apply(exposure)
+    for i in 3:
+        var name_card: Label = docket.get_node("Names/Name%d" % i)
+        var note: Label = docket.get_node("Gloss/Witness%d" % i)
+        var size := note.get_theme_font_size("font_size")
+        var width := note.get_theme_font("font").get_string_size(
+                note.tr(note.text), HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+        var name_bottom := name_card.get_rect().get_center().y + name_card.get_line_height() * 0.5
+        var top := note.get_rect().get_center().y - note.get_line_height() * 0.5
+        expect(note.is_visible_in_tree() and size >= 20 and width <= minf(note.size.x, 187),
+                "Legible invoice note %d" % i)
+        expect(top >= name_bottom + 2 and top + note.get_line_height() <= 201 + 84 * i,
+                "Note clears the name and dashed rule %d" % i)
+    docket.free()
+
+
 func _witness_cards() -> void:
     # Use the actual card and fonts without starting a survey or moving its camera.
     var survey := preload("res://reconstruction/survey/Pane.tscn").instantiate()
@@ -434,6 +460,7 @@ func _check_all() -> void:
     _wrong_turns()
     _overlay_hints()
     _witness_cards()
+    _docket_notes()
     prefs.language.trace = true
     expect(label.text.replace("\n"," ")==tr(source),"Open page reflowed")
     expect(tr("1장")=="1 Stamp" and tr("11장")=="11 Stamps","Stamp counter")
@@ -463,6 +490,7 @@ func _check_all() -> void:
     prefs.reset_keys()
     prefs.change("locale",0,false)
     _witness_cards()
+    _docket_notes()
     expect(label.text==original and tr(source)==source,"Back to the Korean page")
     expect(mark.tr(mark.text) == "검 열" and mark.get_theme_font_size("font_size") == original_size,
             "Korean stamp returns to its authored size")

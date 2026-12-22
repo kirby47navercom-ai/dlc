@@ -71,9 +71,9 @@ stretch_mode = 5
 
 [node name="Title" type="Label" parent="Ticket"]
 offset_left = 112
-offset_top = 10
+offset_top = 6
 offset_right = 229
-offset_bottom = 54
+offset_bottom = 50
 mouse_filter = 2
 theme_override_fonts/font = ExtResource("title")
 theme_override_font_sizes/font_size = 30
@@ -97,9 +97,9 @@ vertical_alignment = 1
 
 [node name="Effect" type="Label" parent="Ticket"]
 offset_left = 111
-offset_top = 52
+offset_top = 55
 offset_right = 325
-offset_bottom = 87
+offset_bottom = 90
 mouse_filter = 2
 theme_override_fonts/font = ExtResource("body")
 theme_override_font_sizes/font_size = 21

@@ -191,13 +191,13 @@ rotation = 0.126
 
 [node name="Sender" type="Label" parent="wing/Slip"]
 offset_left = -117.0
-offset_top = -55.0
+offset_top = -58.0
 offset_right = 117.0
-offset_bottom = -20.0
+offset_bottom = -23.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.47, 0.156, 0.081, 0.93)
 theme_override_fonts/font = ExtResource("title")
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 20
 text = "발신인"
 vertical_alignment = 1
 

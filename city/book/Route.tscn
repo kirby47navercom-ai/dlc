@@ -429,28 +429,28 @@ stretch_mode = 5
 [node name="Title" type="Label" parent="."]
 mouse_filter = 2
 offset_left = 121
-offset_top = 775
+offset_top = 772
 offset_right = 365
-offset_bottom = 822
+offset_bottom = 821
 text = "전차 노선도"
 theme_override_fonts/font = ExtResource("memo")
-theme_override_font_sizes/font_size = 41
+theme_override_font_sizes/font_size = 38
 theme_override_colors/font_color = Color(1, 0.9451, 0.8118, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Keys" parent="." instance=ExtResource("command")]
 offset_left = 44
-offset_top = 826
+offset_top = 828
 offset_right = 380
-offset_bottom = 873
+offset_bottom = 875
 grow_horizontal = 0
 alignment = 1
 light = true
 keys = "A/D"
 caption = "행선지"
 clickable = true
-point_size = 19
+point_size = 20
 
 [node name="Origin" type="Label" parent="."]
 mouse_filter = 2
@@ -460,7 +460,7 @@ offset_right = 821
 offset_bottom = 821
 text = "현재 위치"
 theme_override_fonts/font = ExtResource("folio_body")
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 20
 theme_override_colors/font_color = Color(0.4941, 0.298, 0.1373, 1)
 horizontal_alignment = 0
 vertical_alignment = 1
@@ -507,7 +507,7 @@ offset_right = 1122
 offset_bottom = 867
 text = "운행 중   3 / 7"
 theme_override_fonts/font = ExtResource("folio_body")
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 20
 theme_override_colors/font_color = Color(0.4941, 0.298, 0.1373, 1)
 horizontal_alignment = 0
 vertical_alignment = 1

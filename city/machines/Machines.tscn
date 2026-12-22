@@ -300,9 +300,9 @@ modulate = Color(0.643, 0.843, 0.875, 1)
 
 [node name="Section" type="Label" parent="Console"]
 offset_left = 536
-offset_top = 58
+offset_top = 52
 offset_right = 1064
-offset_bottom = 99
+offset_bottom = 93
 mouse_filter = 2
 theme_override_fonts/font = ExtResource("tag")
 theme_override_colors/font_color = Color(0.631, 0.216, 0.149, 1)
@@ -315,9 +315,9 @@ pivot_offset = Vector2(264, 21)
 
 [node name="Heading" type="Label" parent="Console"]
 offset_left = 518
-offset_top = 95
+offset_top = 100
 offset_right = 1082
-offset_bottom = 160
+offset_bottom = 165
 mouse_filter = 2
 theme_override_fonts/font = ExtResource("title")
 theme_override_colors/font_color = Color(0.259, 0.2, 0.18, 1)

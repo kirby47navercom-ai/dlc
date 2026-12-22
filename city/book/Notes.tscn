@@ -395,9 +395,9 @@ rotation = -0.041
 
 [node name="Heading" type="Label" parent="Case/First"]
 offset_left = 166.0
-offset_top = 2.0
+offset_top = 0.0
 offset_right = 516.0
-offset_bottom = 51.0
+offset_bottom = 48.0
 mouse_filter = 2
 text = "멎은 회중시계"
 theme_override_fonts/font = ExtResource("tag")
@@ -520,9 +520,9 @@ rotation = -0.041
 
 [node name="Heading" type="Label" parent="Case/Second"]
 offset_left = 166.0
-offset_top = 2.0
+offset_top = 0.0
 offset_right = 516.0
-offset_bottom = 51.0
+offset_bottom = 48.0
 mouse_filter = 2
 text = "급제동 쇳가루"
 theme_override_fonts/font = ExtResource("tag")
@@ -671,7 +671,7 @@ mouse_filter = 2
 script = ExtResource("keyline")
 rotation = -0.029
 alignment = 0
-theme_override_constants/separation = 2
+theme_override_constants/separation = 6
 
 [node name="First" parent="Record/Plan" instance=ExtResource("command")]
 layout_mode = 2

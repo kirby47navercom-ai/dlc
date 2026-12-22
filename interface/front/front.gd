@@ -51,6 +51,7 @@ var _prompt: Tween
 var _prompt_ink: Tween
 var _held_motion: Tween
 var _held_button: BaseButton
+var _dragged_outside := false
 var _notice: Tween
 var _fade: Tween
 var _closing := false
@@ -952,6 +953,7 @@ func _release_button(cancel := false) -> void:
     _held_motion = null
     var button := _held_button
     _held_button = null
+    _dragged_outside = false
     if not cancel or not is_instance_valid(button):
         return
     if button.focus_mode == Control.FOCUS_NONE:
@@ -975,6 +977,20 @@ func _repeat_click(event: InputEventMouseButton) -> bool:
     # A release can arrive at a new position without a final motion event.
     # Check the actual release point, even when the engine still shows hover.
     var outside := is_instance_valid(_held_button) and not Pointer.contains(_held_button, event.position)
+    if not event.pressed and _dragged_outside and not outside and is_instance_valid(_held_button):
+        # The up-event can also be the first point back inside. Refresh the
+        # native button's held hover and let it handle the real release.
+        var back := InputEventMouseMotion.new()
+        back.button_mask = MOUSE_BUTTON_MASK_LEFT
+        back.device = event.device
+        back.position = event.position
+        back.global_position = event.global_position
+        get_viewport().push_input(back, true)
+        # Pushing a GUI motion consumes the outer event. Forward the real
+        # release exactly once, including its position and device.
+        _dragged_outside = false
+        get_viewport().push_input(event, true)
+        return true
     _release_button(event.pressed or outside)
     # A page can replace a button with another target under the cursor.
     # Protect both directions (Save -> empty slot, Cancel -> Delete). A
@@ -1083,7 +1099,9 @@ func _input(event: InputEvent) -> void:
         get_viewport().set_input_as_handled()
         return
     if event is InputEventMouseMotion:
-        if _held_button and not (event.button_mask & MOUSE_BUTTON_MASK_LEFT):
+        if _held_button and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
+            _dragged_outside = not Pointer.contains(_held_button, event.position)
+        elif _held_button:
             # A stationary hover refresh can arrive without the button mask.
             # Real unheld motion after a lost release cancels the old press.
             if event.relative != Vector2.ZERO or not event.position.is_equal_approx(_left_down):

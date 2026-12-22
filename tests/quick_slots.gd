@@ -93,7 +93,7 @@ func remove_path(index: int) -> void:
     check(card.has_focus(), "cancel deletion returns to the record")
 
 
-func hold_edge(button: Button, blur := false) -> void:
+func hold_edge(button: Button, blur := false, return_on_up := false) -> void:
     var at := button.get_global_transform_with_canvas() * Vector2(button.size.x / 2, button.size.y - 2)
     var press := InputEventMouseButton.new()
     press.position = at
@@ -113,6 +113,14 @@ func hold_edge(button: Button, blur := false) -> void:
         still.button_mask = MOUSE_BUTTON_MASK_LEFT
         root.push_input(still, true)
         check(button.get_global_rect().has_point(at), "the button remains beneath the held pointer")
+        if return_on_up:
+            # The final movement back to the card is missing. Only the
+            # release carries the actual end of this drag.
+            var outside := InputEventMouseMotion.new()
+            outside.position = Vector2(8, 8)
+            outside.relative = outside.position - at
+            outside.button_mask = MOUSE_BUTTON_MASK_LEFT
+            root.push_input(outside, true)
     await frames(2)
     press.pressed = false
     press.button_mask = 0
@@ -131,6 +139,17 @@ func press_during_reveal() -> void:
         if menu.dialog.visible:
             await tap(KEY_ESCAPE)
     await create_timer(0.30).timeout
+    var clicks := [0]
+    var count := func(): clicks[0] += 1
+    var occupied: Button = menu.saves.cards[3]
+    occupied.pressed.connect(count)
+    await hold_edge(occupied, false, true)
+    occupied.pressed.disconnect(count)
+    check(clicks[0] == 1 and menu.dialog.visible and menu.saves.selected == 3,
+            "releasing back inside the original card activates it exactly once")
+    if menu.dialog.visible:
+        await hold_edge(menu.get_node("Dialog/Page/Cancel"), false, true)
+        check(not menu.dialog.visible, "the same drag can return to Cancel")
     var before: Dictionary = menu.journal.revision(1)
     await hold_edge(menu.saves.cards[1], true)
     check(menu.journal.revision(1) == before and not menu.dialog.visible,

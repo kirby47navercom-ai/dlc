@@ -46,7 +46,11 @@ var _action: Callable
 var _before_dialog: Control
 var _before_page: Control
 var _motion: Tween
+var _ink: Tween
 var _prompt: Tween
+var _prompt_ink: Tween
+var _held_motion: Tween
+var _held_button: Button
 var _notice: Tween
 var _fade: Tween
 var _closing := false
@@ -90,6 +94,7 @@ func _ready() -> void:
     for button in find_children("*", "Button", true, false):
         if button.focus_mode != Control.FOCUS_NONE:
             button.gui_input.connect(_hover.bind(button))
+            button.button_down.connect(_press_button.bind(button))
             button.focus_entered.connect(_focus_sound.bind(button))
             # A stationary pointer behind a new prompt must not paint a second ribbon.
             if button.theme_type_variation == &"Directory":
@@ -128,6 +133,7 @@ func _preferences() -> void:
     $Postcard.moving(not prefs.values.motion)
     if prefs.values.motion:
         _end_reveal()
+        _end_prompt()
 
 
 func _hover(event: InputEvent, button: Button) -> void:
@@ -172,6 +178,7 @@ func _process(delta: float) -> void:
 func _lost_focus() -> void:
     # Moving focus off Accept also disarms a down-event. An up-event can
     # arrive after Alt+Tab, even on the same button that deletes a record.
+    _release_button(true)
     if dialog.visible:
         $Dialog/Page/Cancel.grab_focus()
     _left_down = Vector2.INF
@@ -758,20 +765,26 @@ func _ask(heading: String, body: String, yes: String, action: Callable) -> void:
     $Dialog/Page/Cancel.position.x = 113.0 if action.is_valid() else 276.0
     dialog.show()
     $Dialog/Page/Cancel.grab_focus()
+    _end_prompt()
+    if not prefs.values.motion:
+        _prompt = _slide_in($Dialog/Page, _dialog_home, Vector2.DOWN)
+        _prompt_ink = _fade_in($Dialog/Page, 0.1, 0.8)
+
+
+func _end_prompt() -> void:
     if _prompt:
         _prompt.kill()
+    if _prompt_ink:
+        _prompt_ink.kill()
     $Dialog/Page.position = _dialog_home
     $Dialog/Page.modulate.a = 1.0
-    if not prefs.values.motion:
-        _prompt = create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-        _prompt.tween_property($Dialog/Page,"position",_dialog_home,reveal_time).from(_dialog_home + Vector2(0,slide))
-        _prompt.tween_property($Dialog/Page,"modulate:a",1.0,reveal_time * 0.8).from(0.1)
 
 
 func _dismiss(refresh := true) -> void:
     _guard_transition()
     _action = Callable()
     dialog.hide()
+    _end_prompt()
     if is_instance_valid(_before_dialog) and _before_dialog.is_visible_in_tree():
         _before_dialog.grab_focus()
     if _resume_on_cancel:
@@ -831,6 +844,8 @@ func _toast(line: String) -> void:
 func _end_reveal() -> void:
     if _motion:
         _motion.kill()
+    if _ink:
+        _ink.kill()
     rail.position = _rail_home
     folio.position = _folio_home
     rail.modulate.a = 1.0
@@ -841,9 +856,20 @@ func _reveal(panel: Control, home: Vector2, way: Vector2) -> void:
     _end_reveal()
     if prefs.values.motion:
         return
-    _motion = create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-    _motion.tween_property(panel,"position",home,reveal_time).from(home + way * slide)
-    _motion.tween_property(panel,"modulate:a",1.0,reveal_time * 0.75).from(0.3)
+    _motion = _slide_in(panel, home, way)
+    _ink = _fade_in(panel, 0.3, 0.75)
+
+
+func _slide_in(panel: Control, home: Vector2, way: Vector2) -> Tween:
+    var move := create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+    move.tween_property(panel,"position",home,reveal_time).from(home + way * slide)
+    return move
+
+
+func _fade_in(panel: Control, from: float, duration: float) -> Tween:
+    var ink := create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+    ink.tween_property(panel,"modulate:a",1.0,reveal_time * duration).from(from)
+    return ink
 
 
 func _cover_load() -> void:
@@ -883,26 +909,58 @@ func _near_opening_click(point: Vector2) -> bool:
     return point.distance_squared_to(_opening_click) <= repeat_guard_radius * repeat_guard_radius
 
 
+# A moving sheet can slide its edge out from under a stationary press.
+# Keep its hit rectangles still until release. The ink continues to appear.
+func _press_button(button: Button) -> void:
+    if _left_down == Vector2.INF:
+        return
+    _held_button = button
+    var movement := _prompt if dialog.visible else _motion
+    if movement and movement.is_running():
+        movement.pause()
+        _held_motion = movement
+
+
+func _release_button(cancel := false) -> void:
+    if _held_motion and _held_motion.is_valid():
+        _held_motion.play()
+    _held_motion = null
+    var button := _held_button
+    _held_button = null
+    if not cancel or not is_instance_valid(button) or not button.has_focus():
+        return
+    # A release after a window switch must not write the selected slot.
+    button.release_focus()
+    if dialog.visible:
+        $Dialog/Page/Cancel.grab_focus()
+    elif button.is_visible_in_tree() and not button.disabled:
+        button.grab_focus()
+
+
 func _repeat_click(event: InputEventMouseButton) -> bool:
+    _release_button(event.pressed)
     # A page can replace a button with another target under the cursor.
     # Protect both directions (Save -> empty slot, Cancel -> Delete). A
     # deliberate press elsewhere, or the first pair back in play, ends it.
-    if not event.pressed:
+    if event.pressed:
+        _left_down = event.position
+        _discard_release = (_click_guard > 0.0 or event.double_click) and _near_opening_click(event.position)
+        if page == Page.PLAY or not _discard_release:
+            _opening_click = Vector2.INF
+            _click_guard = 0.0
+        else:
+            _click_guard = repeat_guard_seconds
+        if _discard_release:
+            return true
+    else:
         _left_down = Vector2.INF
         if _discard_release:
             _discard_release = false
             return true
-        _last_click = event.position
-        _click_frame = Engine.get_process_frames()
-        return false
-    _left_down = event.position
-    _discard_release = (_click_guard > 0.0 or event.double_click) and _near_opening_click(event.position)
-    if page == Page.PLAY or not _discard_release:
-        _opening_click = Vector2.INF
-        _click_guard = 0.0
-    else:
-        _click_guard = repeat_guard_seconds
-    return _discard_release
+    # Illustrated prompts act on press. Native buttons act on release.
+    _last_click = event.position
+    _click_frame = Engine.get_process_frames()
+    return false
 
 
 func _release_directions(new_session: bool) -> void:
@@ -979,12 +1037,12 @@ func _input(event: InputEvent) -> void:
         get_viewport().set_input_as_handled()
         return
     if event is InputEventMouseMotion:
-        # A drag outside the window can lose its release without a blur.
-        if dialog.visible and $Dialog/Page/Accept.button_pressed and not (event.button_mask & MOUSE_BUTTON_MASK_LEFT):
-            # A hover refresh at the press position has no button mask.
-            # Real unheld movement still disarms the destructive action.
+        if _held_button and not (event.button_mask & MOUSE_BUTTON_MASK_LEFT):
+            # A stationary hover refresh can arrive without the button mask.
+            # Real unheld motion after a lost release cancels the old press.
             if event.relative != Vector2.ZERO or not event.position.is_equal_approx(_left_down):
-                $Dialog/Page/Cancel.grab_focus()
+                _release_button(true)
+                _left_down = Vector2.INF
             get_viewport().set_input_as_handled()
         return
     if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and _repeat_click(event):

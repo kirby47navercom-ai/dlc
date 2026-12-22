@@ -90,6 +90,51 @@ func remove_path(index: int) -> void:
     check(card.has_focus(), "cancel deletion returns to the record")
 
 
+func hold_edge(button: Button, blur := false) -> void:
+    var at := button.get_global_transform_with_canvas() * Vector2(button.size.x / 2, button.size.y - 2)
+    var press := InputEventMouseButton.new()
+    press.position = at
+    press.button_index = MOUSE_BUTTON_LEFT
+    press.button_mask = MOUSE_BUTTON_MASK_LEFT
+    press.pressed = true
+    root.push_input(press, true)
+    check(button.button_pressed, "visible lower edge can start a press")
+    await create_timer(0.07).timeout
+    if blur:
+        root.focus_exited.emit()
+        await frames(2)
+        root.focus_entered.emit()
+    else:
+        var still := InputEventMouseMotion.new()
+        still.position = at
+        still.button_mask = MOUSE_BUTTON_MASK_LEFT
+        root.push_input(still, true)
+        check(button.get_global_rect().has_point(at), "the button remains beneath the held pointer")
+    await frames(2)
+    press.pressed = false
+    press.button_mask = 0
+    root.push_input(press, true)
+
+
+func press_during_reveal() -> void:
+    menu._show_page(Menu.Page.SAVE)
+    await create_timer(0.04).timeout
+    await hold_edge(menu.saves.cards[3])
+    check(menu.dialog.visible and menu.saves.selected == 3, "select slot while the list is entering")
+    if menu.dialog.visible:
+        await create_timer(0.04).timeout
+        await hold_edge(menu.get_node("Dialog/Page/Cancel"))
+        check(not menu.dialog.visible and menu.page == Menu.Page.SAVE, "cancel while entering")
+        if menu.dialog.visible:
+            await tap(KEY_ESCAPE)
+    await create_timer(0.30).timeout
+    var before: Dictionary = menu.journal.revision(1)
+    await hold_edge(menu.saves.cards[1], true)
+    check(menu.journal.revision(1) == before and not menu.dialog.visible,
+            "an old release after a window switch cannot fill an empty slot")
+    await tap(KEY_ESCAPE)
+
+
 func save_page_clicks() -> void:
     var journal: RefCounted = menu.journal
     var save: Button = menu.items.get_node("Save")
@@ -370,6 +415,7 @@ func play() -> void:
     check(paused and menu.page == Menu.Page.PAUSE and journal.inspect(Journal.QUICK).state.first.x != saved.first.x,
             "F5 in pause replaces quick only, without resuming")
     await save_page_clicks()
+    await press_during_reveal()
     await cover_slot_four()
     await changed_records()
     put(quick,"{damaged")

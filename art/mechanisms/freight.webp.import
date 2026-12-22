@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://k2cpalkxb3lj"
-path="res://.godot/imported/freight.webp-14b95b2696c72dc6f18ee7d2c225434b.ctex"
+path.bptc="res://.godot/imported/freight.webp-14b95b2696c72dc6f18ee7d2c225434b.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/mechanisms/freight.webp"
-dest_files=["res://.godot/imported/freight.webp-14b95b2696c72dc6f18ee7d2c225434b.ctex"]
+dest_files=["res://.godot/imported/freight.webp-14b95b2696c72dc6f18ee7d2c225434b.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

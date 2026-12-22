@@ -46,6 +46,13 @@ func _initialize() -> void:
                     var snapshot:Array=journal.crossings.progress(ch)["ab"[side]]
                     model.open(i,side,snapshot)
                     check(snapshot==model.snapshot(),"same geometry")
+                    model.input(KEY_X)
+                    check(snapshot==model.snapshot() and not model.moved, "undo with no history preserves the save")
+                    if snapshot!=fresh:
+                        model.input(KEY_R)
+                        check(model.snapshot()==fresh, "explicit reset still clears the board")
+                        model.input(KEY_X)
+                        check(snapshot==model.snapshot(),"undo reset on the same open board")
                     n+=1
             check(model.won,"solve "+page.title+str(side)+str(model.snapshot())+model.warning)
             journal.crossings.file(ch,side)

@@ -2700,6 +2700,7 @@ lines = Dictionary[String, PackedStringArray]({
 "ui.Projection.010": PackedStringArray("건너뛴 두 시각을 잇는다.", "Connect the two skipped timestamps."),
 "ui.Projection.011": PackedStringArray("박자 고정", "Lock Beat"),
 "ui.Projection.012": PackedStringArray("초기화", "Reset"),
+"ui.Projection.undo": PackedStringArray("한 수 취소", "Undo"),
 "ui.Projection.013": PackedStringArray("현장", "Scene"),
 "ui.proof.001": PackedStringArray("잃어버린 열 분", "Ten lost minutes"),
 "ui.proof.002": PackedStringArray("새를 고쳐 달란 부탁", "Note to fix the bird"),

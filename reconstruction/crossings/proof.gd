@@ -35,7 +35,7 @@ func open(subject:int,side:int,old:Array=[]) -> void:
     if not old.is_empty() and not _restore(old):reset()
 
 
-func reset() -> void:
+func reset(clear_history:=true) -> void:
     stage=0
     x=0
     y=0
@@ -44,7 +44,7 @@ func reset() -> void:
     hint=false
     won=false
     values=[0,0,0,0]
-    undo.clear()
+    if clear_history:undo.clear()
     if index==1:
         x=2
         y=1
@@ -86,9 +86,10 @@ func _restore(old:Array) -> bool:
     return true
 
 
-func _save() -> void:
+func remember(prior:Array) -> void:
+    if prior==snapshot():return
     if undo.size()>=40:undo.pop_front()
-    undo.append(snapshot())
+    undo.append(prior)
 
 
 func _pin() -> bool:
@@ -104,8 +105,13 @@ func _pin() -> bool:
 func input(code:int) -> void:
     moved=false
     if won:return
+    var back:=code in [KEY_X,KEY_BACKSPACE]
+    # A save contains the latest readings, not the former in-memory history.
+    if back and undo.is_empty():return
     var dx:=int(code in [KEY_D,KEY_RIGHT])-int(code in [KEY_A,KEY_LEFT])
     var dy:=int(code in [KEY_S,KEY_DOWN])-int(code in [KEY_W,KEY_UP])
+    if not dx and not dy and code not in [KEY_E,KEY_ENTER,KEY_KP_ENTER,KEY_SPACE,KEY_H,KEY_R,KEY_F] and not back:
+        return
     sound="blink"
     moved=true
     impact=false
@@ -113,24 +119,25 @@ func input(code:int) -> void:
     if code==KEY_H:
         hint=not hint
         return
-    if code==KEY_X or code==KEY_BACKSPACE:
-        if not undo.is_empty():_restore(undo.pop_back())
-        else:reset()
+    if back:
+        _restore(undo.pop_back())
         return
+    var prior:=snapshot()
     if code==KEY_R:
-        reset()
+        reset(false)
+        remember(prior)
         return
     if code in [KEY_E,KEY_ENTER,KEY_KP_ENTER,KEY_SPACE]:
-        var prior:=snapshot()
         won=_pin()
-        if not won and snapshot()!=prior:undo.append(prior)
+        if not won:remember(prior)
         if not warning.is_empty() and sound=="blink":sound="mute"
         if won:sound=["bell","glass","phase","press","rain"][index]
         return
-    if not dx and not dy and code!=KEY_F:
-        moved=false
-        return
-    _save()
+    _adjust(dx,dy,code==KEY_F)
+    remember(prior)
+
+
+func _adjust(dx:int,dy:int,rotate:bool) -> void:
     match index:
         0:
             x=posmod(x+dx,8)
@@ -143,7 +150,7 @@ func input(code:int) -> void:
                 x=posmod(x+dx,3)
                 values[x]=posmod(values[x]+dy,7)
                 if x<2:values[x+1]=posmod(values[x+1]-dy,7)
-            elif code==KEY_F:
+            elif rotate:
                 values[0]=posmod(values[0]+1,4)
                 sound="glass"
             else:
@@ -157,8 +164,7 @@ func input(code:int) -> void:
         4:
             x=posmod(x+dx,4)
             if route==0 and not marks&(1<<x):
-                values[x]=posmod(values[x]+(1 if code==KEY_F else dy),4)
-    if undo[-1]==snapshot():undo.pop_back()
+                values[x]=posmod(values[x]+(1 if rotate else dy),4)
 
 
 func _watch() -> bool:

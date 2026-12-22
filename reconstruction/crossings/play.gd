@@ -244,6 +244,9 @@ func _refresh() -> void:
     panel.get_node("Measure").text=model.clue() if not model.won else text.benefits[side]+" 복원"
     paper.get_node("Actions").visible=not model.won
     keys.get_node("Pin").caption=model.action()
+    var can_undo: bool = not model.undo.is_empty()
+    keys.get_node("Undo").clickable=can_undo
+    keys.get_node("Undo").modulate.a=1.0 if can_undo else 0.55
     keys.get_node("Help").caption="설명" if model.hint else "도움"
 
 
@@ -276,11 +279,12 @@ func action(code:int) -> void:
         if ok or code==KEY_ESCAPE:_conversation()
         return
     if code in [KEY_ESCAPE,KEY_N]:
-        _save(true)
         if phase==Phase.FOCUS and code!=KEY_N:
+            _save(false)
             walk()
             _save(true)
         else:
+            _save(true)
             director.release_glimpse(Callable())
         return
     if phase==Phase.STREET:

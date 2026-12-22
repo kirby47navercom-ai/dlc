@@ -386,7 +386,7 @@ point_size = 20
 [node name="Undo" instance=ExtResource("key") parent="Stage/Case/Actions/Line"]
 layout_mode = 2
 keys = "X"
-caption = "되돌리기"
+caption = "한 수 취소"
 light = true
 clickable = true
 point_size = 20

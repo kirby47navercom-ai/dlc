@@ -442,8 +442,21 @@ func _check_all() -> void:
     _press_windows(false)
     prefs.change("locale",1,false)
     _press_windows(true)
-    var mark_width := mark.get_theme_font("font").get_string_size(mark.tr(mark.text),
-            HORIZONTAL_ALIGNMENT_LEFT,-1,mark.get_theme_font_size("font_size")).x
+    var mark_font := mark.get_theme_font("font")
+    var mark_size := mark.get_theme_font_size("font_size")
+    var mark_width := mark_font.get_string_size(mark.tr(mark.text),
+            HORIZONTAL_ALIGNMENT_LEFT, -1, mark_size).x
+    # A descending search used to keep every atlas from 99 down to 54.
+    # Check the actual face, independent of renderer memory counters.
+    var intermediate := 0
+    var server := TextServerManager.get_primary_interface()
+    for size in server.font_get_size_cache_list(mark_font.get_rids()[0]):
+        if mark_size < size.x and size.x < original_size:
+            intermediate += 1
+    expect(intermediate <= 4, "Stamp avoids caching unused intermediate font sizes")
+    expect(mark_size == original_size or mark_font.get_string_size(mark.tr(mark.text),
+            HORIZONTAL_ALIGNMENT_LEFT, -1, mark_size + 1).x > mark.size.x - 8.0,
+            "Stamp still uses the largest size that fits")
     expect(mark.tr(mark.text) == "CENSORED" and mark_width <= mark.size.x - 8.0 and
             mark.position.x >= 78 and mark.get_rect().end.x <= 324,"Stamp clears both stars")
     var recipient_width := recipient.get_theme_font("font").get_string_size(recipient.tr(recipient.text),

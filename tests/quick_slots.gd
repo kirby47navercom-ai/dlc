@@ -343,6 +343,22 @@ func changed_records() -> void:
     check(paused and menu.game == game and menu.page == Menu.Page.PAUSE, "changed autosave cancels quickload")
     prefs.change("locale",0,false)
     put(auto, original)
+    var backup := auto + ".bak"
+    var prior := FileAccess.get_file_as_string(backup) if FileAccess.file_exists(backup) else ""
+    var newer := '{"version":99}'
+    put(backup, newer)
+    await tap(KEY_F9)
+    check(paused and not menu.dialog.visible and "보호" in menu.get_node("Toast/Text").text
+            and FileAccess.get_file_as_string(backup) == newer,
+            "a new backup blocks a second quickload even when the primary was previewed")
+    if prior.is_empty():
+        check(DirAccess.remove_absolute(backup) == OK, "remove newer backup fixture")
+    else:
+        put(backup, prior)
+    await tap(KEY_F9)
+    check(menu.dialog.visible and menu.get_node("Dialog/Page/Cancel").has_focus(),
+            "quickload becomes available as soon as the backup is restored")
+    await tap(KEY_ESCAPE)
 
 
 func quick_warnings(path: String) -> void:

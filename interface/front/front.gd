@@ -213,7 +213,9 @@ func _refresh_index() -> void:
 
 func _refresh_records(entry: Dictionary = {}) -> bool:
     if entry.is_empty():
-        entry = journal.inspect(Journal.AUTO, not game)
+        # The pause page and its slot list see the same record in quick
+        # succession. Reuse validation only when the files still match.
+        entry = journal.inspect(Journal.AUTO, true)
     var available: bool = journal.can_load(entry)
     var load_button: Button = $Rail/Items/Load
     var lost_focus: bool = (load_button.has_focus() and not available) or (
@@ -561,7 +563,7 @@ func _quick_load() -> void:
             _:
                 _toast("불러올 빠른 저장 기록이 없다.")
         return
-    var automatic: Dictionary = journal.inspect(Journal.AUTO)
+    var automatic: Dictionary = journal.inspect(Journal.AUTO, true)
     if automatic.status == Status.BLOCKED:
         _toast("자동 저장 기록이 보호되어 있어 불러올 수 없다.")
         return
@@ -671,10 +673,13 @@ func _remove(index: int) -> void:
 
 
 func _refresh_load(index := -1) -> void:
-    if page == Page.LOAD and not journal.can_load():
-        _index()
-        return
-    saves.populate(journal, story, page == Page.SAVE, index)
+    var automatic := {}
+    if page == Page.LOAD:
+        automatic = journal.inspect(Journal.AUTO, true)
+        if not journal.can_load(automatic):
+            _index(null, automatic)
+            return
+    saves.populate(journal, story, page == Page.SAVE, index, automatic)
 
 
 func _erase(index: int) -> void:

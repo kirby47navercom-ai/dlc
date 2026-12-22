@@ -44,13 +44,16 @@ var prior_film := false
 var rare := 0
 var last_badge := ""
 var _badge_xp := -1
-var _data := {}
+static var _data: Dictionary[String, Resource] = {}
 var _branch_ids: Dictionary[String, Array] = {}
 
 
-func _init() -> void:
-    for item in upgrades + badges + CATALOG.tuning:
+# Catalog resources are shared by all saves. Mutable tuning prices live in
+# each profile's own copies, never in this lookup.
+static func _static_init() -> void:
+    for item in CATALOG.upgrades + CATALOG.badges + CATALOG.tuning:
         _data[item.id] = item
+    _data.make_read_only()
 
 
 func has(id: String) -> bool:
@@ -604,7 +607,9 @@ func restore(data: Variant) -> bool:
         if not id is String or not _data.has(id) or id.begins_with("OC_"):
             return false
     for id in data.tuning:
-        if not _data.has(id) or not id.begins_with("OC_") or not _integer(data.tuning[id]) or data.tuning[id] > tune_cap(id):
+        if typeof(id) not in [TYPE_STRING, TYPE_STRING_NAME] or not _data.has(id) or not id.begins_with("OC_"):
+            return false
+        if not _integer(data.tuning[id]) or data.tuning[id] > tune_cap(id):
             return false
     for key in data.archive:
         if key not in ["-1","0","1","2","3","4","5","6"]:

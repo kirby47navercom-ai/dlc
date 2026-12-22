@@ -9,6 +9,7 @@ const TOPICS := [
     ["toby","boots","ledger","bridge","diary","wing"],
     ["sun","order","consent","double","spare","reverse"],
 ]
+static var _chapters: Dictionary[String, int] = {}
 var facts := {}
 var records := {}
 var work := {}
@@ -18,6 +19,13 @@ var distance := 0.0
 var tracking := ""
 var crossings := preload("res://reconstruction/crossings/ledger.gd").new()
 var negatives := preload("res://reconstruction/log.gd").new()
+
+
+static func _static_init() -> void:
+    for i in TOPICS.size():
+        for id: String in TOPICS[i]:
+            _chapters[id] = i
+    _chapters.make_read_only()
 
 
 func proved(id: String) -> bool:
@@ -38,10 +46,7 @@ func prove(id: String) -> bool:
 
 
 func chapter(id: String) -> int:
-    for i in TOPICS.size():
-        if id in TOPICS[i]:
-            return i
-    return -1
+    return _chapters.get(id, -1)
 
 
 func count(ch: int) -> int:
@@ -110,10 +115,13 @@ func restore(data: Variant) -> bool:
         for id in keys:
             if not id is String or chapter(id)<0:
                 return false
+    var snapshot_facts := {}
+    for id in data.facts:
+        snapshot_facts[id] = true
     for ch in TOPICS.size():
         if int(data.sealed) & (1 << ch):
             for id in TOPICS[ch]:
-                if not id in data.facts:
+                if not snapshot_facts.has(id):
                     return false
     for id in data.work:
         var edit = data.work[id]
@@ -137,9 +145,6 @@ func restore(data: Variant) -> bool:
             var step=board.correction
             if not _list_valid(step,4,3) or step.size()!=4 or step[1]>2 or step[2]>2 or step[3]>1:
                 return false
-    var snapshot_facts := {}
-    for id in data.facts:
-        snapshot_facts[id]=true
     var updated := preload("res://reconstruction/log.gd").new()
     if data.has("negatives"):
         if not updated.restore(data.negatives,snapshot_facts):
@@ -154,10 +159,8 @@ func restore(data: Variant) -> bool:
             if int(data.sealed)&(1<<ch):inspected.inherit(ch)
     crossings=inspected
     negatives = updated
-    facts.clear()
+    facts.assign(snapshot_facts)
     records.clear()
-    for id in data.facts:
-        facts[id] = true
     for id in data.records:
         records[id] = true
     work = data.work.duplicate(true)

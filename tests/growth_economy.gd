@@ -318,6 +318,9 @@ func persistence() -> void:
         var fame := state.fame
         check(state.purchase(id) and prior - state.stamps == 35 and state.tune(id) == 10
                 and state.fame == fame + 1, "post-cap prestige " + id)
+    var direct := Growth.new()
+    direct.tuning_levels.OC_SPEED = 1
+    check(Growth.new().restore(direct.snapshot()), "live tuning names before JSON conversion")
     var other := Growth.new()
     check(other.entry("OC_YIELD").cost == 5 and other.tune("OC_YIELD") == 0, "separate tuning per profile")
     var initial := state.stamps
@@ -339,6 +342,7 @@ func persistence() -> void:
     other.tick(34)
     check(other.archive["0"].delay == 0 and state.archive["0"].delay == 33.25, "independent state")
     for invalid in [{"xp": -1}, {"stamps": 0.25}, {"owned": ["BOGUS"]}, {"tuning": {"OC_SPEED": 11}},
+            {"tuning": {1: 1}},
             {"runs":{"route":3}}, {"runs":{"question":18}}, {"runs":{"oc_cd":"bad"}},
             {"runs":{"read_sample":-1}}, {"runs":{"read_sample":"1"}}, {"runs":{"read_sample":0.5}},
             {"runs":{"stage":0}}, {"archive":{"-1":{"gold":1,"away":false,"mask":24,"delay":0}}}]:
@@ -347,7 +351,24 @@ func persistence() -> void:
         check(not other.restore(bad) and other.xp == state.xp, "corrupt snapshot")
 
 
+func proof_history() -> void:
+    var later := Growth.Research.new()
+    var earlier := Growth.Research.new()
+    var bound: Dictionary = earlier.facts
+    later.inherit_until(7)
+    var snapshot := later.snapshot()
+    check(earlier.restore(snapshot) and bound.size() == 42, "all proofs reach the bound notebook")
+    for ch in later.TOPICS.size():
+        for id in later.TOPICS[ch]:
+            check(earlier.chapter(id) == ch and earlier.proved(id), "restored proof " + id)
+    snapshot.facts.erase("strap")
+    check(not earlier.restore(snapshot) and earlier.proved("strap"), "a sealed chapter needs every proof")
+    check(earlier.restore(Growth.Research.new().snapshot()) and bound.is_empty() and later.facts.size() == 42,
+            "switching to an earlier save replaces only that profile's proofs")
+
+
 func _initialize() -> void:
+    proof_history()
     catalog()
     choices()
     opening_budget()

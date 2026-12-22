@@ -1,6 +1,12 @@
 extends "res://tests/automation.gd"
 ## Repeat a full seven-district circuit and reload the same test-only profile.
 ## Optional: -- --loops=20. Frame times are meaningful on a real renderer without --fixed-fps.
+## --headless --script res://tests/scene_soak.gd -- --check-retention --loops=60
+## Check memory after the same scene and audio have both been released.
+const RETAINED_BYTES := 2 * 1024 * 1024
+var check_retention := false
+var initial_bytes := 0
+var initial_resources := 0
 var loops := 3
 var live := DisplayServer.get_name() != "headless"
 var worst_objects := 0
@@ -165,6 +171,19 @@ func circuit(index: int) -> void:
     var count := footprint()
     if index == 0:
         baseline = count
+    if not live:
+        var used := int(Performance.get_monitor(Performance.MEMORY_STATIC))
+        var resources := int(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT))
+        if index == 0:
+            initial_bytes = used
+            initial_resources = resources
+        elif index == loops:
+            print("Released scene: static bytes ",initial_bytes," -> ",used," delta ",used - initial_bytes,
+                ", resources ",initial_resources," -> ",resources)
+            if check_retention:
+                check(mini(initial_bytes,used) > 0, "static memory monitor unavailable")
+                check(used - initial_bytes <= RETAINED_BYTES, "retained more than 2 MiB after unload")
+                check(resources <= initial_resources, "extra resources after unload")
     check(count[0] == baseline[0],"live nodes after unload %s" % str(count))
     check(count[1] <= baseline[1],"new orphan nodes %s" % str(count))
     worst_objects = maxi(worst_objects,count[2] - baseline[2])
@@ -176,7 +195,15 @@ func play() -> void:
     file = "user://soak_%d_%d.json" % [OS.get_process_id(),Time.get_ticks_usec()]
     for arg in OS.get_cmdline_user_args():
         if arg.begins_with("--loops="):
-            loops = clampi(int(arg.trim_prefix("--loops=")),2,200)
+            loops = clampi(int(arg.trim_prefix("--loops=")),2,1000)
+        elif arg == "--check-retention":
+            check_retention = true
+    if check_retention:
+        if live:
+            check(false,"retention requires --headless to exclude renderer and growing frame histories")
+            quit(1)
+            return
+        loops = maxi(loops,50)
     print("Warm-up and ",loops," measured circuits")
     await prepare()
     await circuit(0)

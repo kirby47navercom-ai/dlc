@@ -50,7 +50,14 @@ During the first investigation, tap E, Enter, numpad Enter or X on the controlle
 
 Open Badges with B or the Case Log with N from your bag or casebook. Back takes you to the clue, page or stop you were looking at. In the field, Esc clears an active route. Press F10 to pause without losing the route.
 
-In the opening tips, click a direction to take a step or hold it to keep walking. Click the jump prompt by the crate to clear it. Once the crate has moved, click the climb prompt to jump onto it, then click again to reach the awning.
+### Using the mouse
+
+Open **Controls → Mouse** for illustrated examples. In the opening tips, click a direction to take a step or hold it to keep walking. Click the jump prompt by the crate to clear it. Once the crate has moved, click the climb prompt to jump onto it, then click again to reach the awning. Use the keyboard or a controller to walk freely between prompts.
+
+- **Rooftops** — Click the S prompt to charge a jump. Click it again to cancel. When the bar fills, click Jump. In the air, click T to switch layers. At the top of your jump, watch for the extra jump or upward dash to light up. Steer manually to leave the suggested path.
+- **Reconstructions** — Click the directions at the edge of the screen, the arrow or the ring on the ground. Nora walks to the clue. Click S to duck when prompted, or click the instrument itself to open it.
+- **Stamp timing** — Click the track or press X as the stamp reaches the gold band. The game checks your timing the moment you press.
+- **Day One** — Hold the P prompt to see the street before restoration. Release to return to the street or the same page of your casebook.
 
 The city casebook links to the map, Badges, the Case Log and the portable Workbench once restored. Click the key or its label in the next lead or the controls insert. Check the map and return to the same stop to keep your clue selection.
 
@@ -62,7 +69,11 @@ At a lab bench, click a row label to select it and use the arrows to adjust it. 
 
 On a reconstruction instrument, click a row to select it. Click either end or scroll over the row to change its value. If you reset by mistake, use **Undo Reset** before making another adjustment, running a test or leaving the instrument. During the final check, click any line to revisit that choice. Use **Prove** to submit.
 
-The Workbench remembers the last part you selected on each tab while it stays open. Select **View Prerequisite** or click the required part’s name to find it without spending stamps. Esc or **Return** takes you back one step at a time.
+On the evidence charts, click a cell, drag a marker or scroll to adjust a reading. Right-click during a drag to cancel. If you already released the button, press X to undo the whole drag. Use the action below the chart to test your choice.
+
+The Workbench remembers the last part you selected on each tab while it stays open. Select **View Prerequisite** or click the required part’s name to find it without spending stamps. Esc or **Return** takes you back one step at a time. Once you unlock pixel size in Badges, drag the slider to preview the value. The game saves changes when you release the button.
+
+### Dialogue and keyboard settings
 
 During dialogue, click or press E, Enter or Space once to reveal the whole line and again to continue. Click **Backlog**, scroll up or press Up, W or Page Up to revisit up to eight previous lines from this conversation. Esc or right-click takes you back to the current line. Restore **Clue Highlights** to get the backlog back after the incident.
 

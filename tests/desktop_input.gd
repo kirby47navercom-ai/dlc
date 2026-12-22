@@ -23,6 +23,14 @@ func read_notices() -> void:
     await tap(KEY_ESCAPE)
 
 
+func hover(target: Control) -> void:
+    var motion := InputEventMouseMotion.new()
+    motion.position = Mouse.center(target)
+    motion.relative = Vector2(15, 8)
+    root.push_input(motion, true)
+    await frames(2)
+
+
 func binding_input() -> void:
     await choose("Options")
     await frames(20)
@@ -50,6 +58,16 @@ func binding_input() -> void:
     check(keys.target == KEY_D, "another deliberate click switches the assignment")
     await Mouse.hit(first, MOUSE_BUTTON_RIGHT)
     check(keys.target == KEY_NONE and menu.page == Menu.Page.OPTIONS, "right click exits only capture")
+    var second: Button = keys.get_node("Grid/Slot2")
+    await hover(second)
+    await hover(menu.options.get_node("Defaults"))
+    await Mouse.hit(menu.options.get_node("Hints/Modify"))
+    check(keys.target == KEY_D, "change key uses the last selected action after crossing another control")
+    await hover(first)
+    check(second.has_focus(), "hover cannot move a pending key assignment")
+    await Mouse.hit(menu.options.get_node("Hints/A"))
+    check(keys.target == KEY_NONE, "pressing the change shortcut again cancels the pending assignment")
+    keys.cancel()
     await tap(KEY_ESCAPE)
 
 
@@ -77,6 +95,11 @@ func mixer_input() -> void:
     check(prefs.values.volume == 95 and master.has_focus(), "wheel takes one five-point step on its own row")
     await Mouse.hit(music.get_node("Percent"), MOUSE_BUTTON_WHEEL_DOWN)
     check(prefs.values.music == 95 and prefs.values.volume == 95 and music.has_focus(), "percentage targets only music")
+    await hover(options.get_node("Tabs/Play"))
+    await Mouse.hit(options.get_node("Hints/A"))
+    check(prefs.values.music == 90 and music.has_focus(), "a shortcut restores the described channel after tab hover")
+    await Mouse.hit(music.get_node("Name"), MOUSE_BUTTON_WHEEL_UP)
+    check(prefs.values.music == 95 and prefs.values.volume == 95, "wheel on the channel name adjusts the same slider")
     await Mouse.hit(effects.get_node("Level"), MOUSE_BUTTON_WHEEL_UP)
     check(prefs.values.effects == 100 and previews == 1, "no sound preview at the upper limit")
     await tap(KEY_HOME)

@@ -32,7 +32,7 @@ func reset_position() -> void:
 
 func open() -> void:
     refresh()
-    _restore_slot()
+    selected_slot().grab_focus()
     description.emit(NOTE)
 
 
@@ -40,8 +40,8 @@ func _remember(button: Button) -> void:
     _last_slots[page] = button.get_index()
 
 
-func _restore_slot() -> void:
-    $Grid.get_child(_last_slots.get(page, 0)).grab_focus()
+func selected_slot() -> Button:
+    return $Grid.get_child(_last_slots.get(page, 0))
 
 
 func refresh() -> void:
@@ -62,7 +62,7 @@ func turn(direction: int) -> void:
     target = KEY_NONE
     page = posmod(page+direction, PAGES.size())
     refresh()
-    _restore_slot()
+    selected_slot().grab_focus()
     description.emit(NOTE)
 
 

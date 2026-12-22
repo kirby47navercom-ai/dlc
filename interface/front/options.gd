@@ -74,13 +74,20 @@ func _toggle_window() -> void:
 
 
 func _step_hint(direction: int) -> void:
-    var focus := get_viewport().gui_get_focus_owner()
+    # Moving to the footer can focus a tab or Defaults. Keep the target
+    # consistent with the description still printed above the shortcut.
     if groups[page] == bindings:
-        if not focus or focus.get_parent() != $Bindings/Grid:
-            focus = $Bindings/Grid.get_child(0)
-        focus.pressed.emit()
-    elif focus and focus.get_parent() == groups[page]:
-        step(focus, direction)
+        bindings.selected_slot().pressed.emit()
+    else:
+        step(_selected_row(), direction)
+
+
+func cancel_capture_from_pointer(event: InputEventMouseButton) -> bool:
+    if event.button_index == MOUSE_BUTTON_LEFT and (Pointer.contains($Hints/A, event.position)
+            or Pointer.contains($Hints/Modify, event.position)):
+        bindings.cancel()
+        return true
+    return bindings.cancel_from_pointer(event)
 
 
 func configure(prefs: Node) -> void:
@@ -121,12 +128,17 @@ func switch(index: int) -> void:
         bindings.open()
         return
     refresh()
+    var row := _selected_row()
+    row.grab_focus()
+    _describe(row)
+
+
+func _selected_row() -> Button:
     var group: Control = groups[page]
     var row: Button = _last_rows.get(group, group.get_child(0))
     if row.disabled or not row.visible:
-        row = group.get_child(0)
-    row.grab_focus()
-    _describe(row)
+        return group.get_child(0)
+    return row
 
 
 func _describe_binding(line: String) -> void:
@@ -213,8 +225,7 @@ func scroll_volume(event: InputEventMouseButton, direction: int) -> bool:
     if not $Mixer.is_visible_in_tree() or event.button_mask & MOUSE_BUTTON_MASK_LEFT:
         return false
     for row in $Mixer.get_children():
-        if row.setting in Player.BUS and (Pointer.contains(row.get_node("Level"), event.position)
-                or Pointer.contains(row.get_node("Percent"), event.position)):
+        if row.setting in Player.BUS and Pointer.contains(row, event.position):
             step(row, -direction)
             return true
     return false

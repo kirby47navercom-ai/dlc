@@ -133,6 +133,8 @@ func _hover(event: InputEvent, button: Button) -> void:
         return
     if button.disabled or button.has_focus() or button.focus_mode == Control.FOCUS_NONE:
         return
+    if page == Page.OPTIONS and options.bindings.target != KEY_NONE and not dialog.visible:
+        return
     if dialog.visible and _near_opening_click(button.get_global_transform_with_canvas() * event.position):
         return
     if button.is_visible_in_tree() and (not dialog.visible or dialog.is_ancestor_of(button)):
@@ -939,7 +941,7 @@ func _input(event: InputEvent) -> void:
             get_viewport().set_input_as_handled()
             options.bindings.capture(event)
             return
-        if event is InputEventMouseButton and event.pressed and options.bindings.cancel_from_pointer(event):
+        if event is InputEventMouseButton and event.pressed and options.cancel_capture_from_pointer(event):
             get_viewport().set_input_as_handled()
             return
     if not event.is_pressed():

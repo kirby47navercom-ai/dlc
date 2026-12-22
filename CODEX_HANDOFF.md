@@ -2,8 +2,8 @@
 
 ## 12월 22일 마우스와 화면 배치
 
-- [조작 안내](interface/front/Controls.tscn)의 마우스 탭에 [동작 그림](interface/front/MouseGesture.tscn)을 배치했다. [거리 안내](interface/hud.tscn)는 걷기·점프·조사 등 지금 쓸 수 있는 동작에 입력을 연결한다. 표시가 없는 거리의 자유 이동은 키보드와 패드로 한다.
-- [지붕 안내](city/streets/upper/ClimbDirections.tscn)의 힘 게이지와 공중 동작은 [다음 발판](city/streets/upper/climb_note.gd)에 맞춰 바뀐다. 직접 방향을 입력하면 목표를 향하던 자동 이동을 끝낸다. [현장 재연](reconstruction/Reconstruction.tscn)의 가장자리 안내와 바닥 고리도 같은 목적지를 가리키게 한다.
+- [조작 안내](interface/front/Controls.tscn)의 마우스 탭에 [동작 그림](interface/front/MouseGesture.tscn)을 배치했다. [거리 안내](interface/hud.tscn)의 이동 키는 [키 표기](interface/keys/line.gd)의 `field_hints`에서 읽기 전용으로 구분한다. 이동은 키보드·패드로 하고 가까운 물건의 조사와 장치 조작에는 마우스도 쓴다. 같은 키로 수첩과 장치를 조작할 때는 해당 화면의 클릭 동작을 유지한다.
+- [지붕 안내](city/streets/upper/ClimbDirections.tscn)의 힘 게이지와 공중 동작은 [다음 발판](city/streets/upper/climb_note.gd)에 맞춰 바뀐다. 공중에서 발판을 전환할 때는 T 표시를 클릭해도 된다. [현장 재연](reconstruction/Reconstruction.tscn)의 화살표와 고리는 방향을 알린다. 상호작용 범위에 들어왔을 때만 클릭을 받는다.
 - [작업대](growth/ui/Invest.tscn)에서 부품 이름과 가격을, [필름 보기](growth/film/Viewer.tscn)에서 동작 설명을 편집한다. 업적 이름과 수치의 공통 배치는 [도장](growth/ui/BadgeStamp.tscn) 한 곳에서 고친다. 960×540 창에서도 영어와 긴 키 이름을 확인한다.
 - [검열 직후 화면](growth/raw/Prototype.tscn)과 [필드 인물](art/field_ink.gdshader)의 흑백 단계를 함께 확인한다. 노라의 윤곽이 하늘과 상자 양쪽에서 보이고 복원 전에 세부 색이 드러나지 않아야 한다.
 

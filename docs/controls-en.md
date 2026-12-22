@@ -52,10 +52,10 @@ Open Badges with B or the Case Log with N from your bag or casebook. Back takes 
 
 ### Using the mouse
 
-Open **Controls → Mouse** for illustrated examples. In the opening tips, click a direction to take a step or hold it to keep walking. Click the jump prompt by the crate to clear it. Once the crate has moved, click the climb prompt to jump onto it, then click again to reach the awning. Use the keyboard or a controller to walk freely between prompts.
+Open **Controls → Mouse** for illustrated examples. Use your keyboard or controller to move in the field and in practice. Walk up to a clue, then click the Inspect prompt. Look for the hand cursor over clickable controls.
 
-- **Rooftops** — Click the S prompt to charge a jump. Click it again to cancel. When the bar fills, click Jump. In the air, click T to switch layers. At the top of your jump, watch for the extra jump or upward dash to light up. Steer manually to leave the suggested path.
-- **Reconstructions** — Click the directions at the edge of the screen, the arrow or the ring on the ground. Nora walks to the clue. Click S to duck when prompted, or click the instrument itself to open it.
+- **Rooftops** — Hold S to charge. When the bar fills, jump and release S. In the air, press T or click the layer switch to change platforms. Watch for the extra jump and upward dash cues to light up near the top of your jump, then press the corresponding keys.
+- **Reconstructions** — Follow the arrows and floor rings to your destination. Use S to duck at low passages. Once you reach an instrument, click it or the Inspect prompt.
 - **Stamp timing** — Click the track or press X as the stamp reaches the gold band. The game checks your timing the moment you press.
 - **Day One** — Hold the P prompt to see the street before restoration. Release to return to the street or the same page of your casebook.
 

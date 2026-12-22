@@ -85,6 +85,9 @@ func run() -> void:
     await leap("Decks/Beam", true)
     await leap("Decks/Aurora", true)
     await leap("Decks/Dome", true)
+    # Two physics ticks may share a draw. The first signal precedes the HUD update.
+    await process_frame
+    await process_frame
     check(leaps == 10 and flips == 7 and not note.visible, "all prompts")
     await enter(4)
     game.hud.hint("첫 차양 끝에서 점프    ·    Shift   대시    ·    R   옥상에서 호외 추적")
@@ -93,7 +96,10 @@ func run() -> void:
     var start := hero.position.x
     check(dash.is_visible_in_tree() and dash.keys == "Shift", "press district hint")
     await Mouse.hit(dash)
-    check(hero._dash_time > 0 and absf(hero.position.x-start) > 20, "street dash")
+    check(hero._dash_time > 0, "street dash starts on click")
+    # Mouse.hit spans render frames. At 240 Hz that can be just one physics step.
+    await pause(2)
+    check(absf(hero.position.x-start) > 20, "street dash moves the detective")
     await Mouse.hit(dash)
     await pause(41)
     check(hero._dash_time <= 0 and is_zero_approx(hero.velocity.x), "no queued dash after cooldown")

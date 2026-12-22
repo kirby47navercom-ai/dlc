@@ -52,6 +52,7 @@ func _ready() -> void:
     $Stage.hide()
     $Evidence.hide()
     tint.material=tint.material.duplicate()
+    chart.adjusted.connect(_chart_adjusted)
     for key in keys.get_children():key.activated.connect(action)
     for command in [$Catch/Guide/Walk, $Catch/Guide/Cancel, $Catch/Guide/Back]:
         command.clickable = true
@@ -274,6 +275,9 @@ func _guide(code: int) -> void:
 
 func action(code:int) -> void:
     if phase==Phase.READING:return
+    if phase==Phase.FOCUS and chart.dragging():
+        if code==KEY_ESCAPE:chart.cancel_drag()
+        return
     var ok:=code in [KEY_ENTER,KEY_E,KEY_KP_ENTER,KEY_SPACE]
     if phase==Phase.RESULT:
         if ok or code==KEY_ESCAPE:_conversation()
@@ -318,10 +322,18 @@ func action(code:int) -> void:
     else:_save(false)
 
 
+func _chart_adjusted(finished:bool) -> void:
+    if phase!=Phase.FOCUS:return
+    if finished:_save(false)
+    else:$Bell.play_sample(model.sound)
+    _refresh()
+
+
 func handle(event:InputEvent) -> void:
     if event is InputEventKey and event.pressed and not event.echo:
         action(Bindings.code(event))
     if phase==Phase.FOCUS and event is InputEventMouseButton and event.pressed:
+        if chart.dragging() or chart.on_paper(event.position):return
         if event.button_index==MOUSE_BUTTON_WHEEL_UP:action(KEY_W)
         if event.button_index==MOUSE_BUTTON_WHEEL_DOWN:action(KEY_S)
 

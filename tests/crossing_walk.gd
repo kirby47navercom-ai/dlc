@@ -1,5 +1,7 @@
 extends RefCounted
 const Routes=preload("res://tests/crossing_model.gd")
+const Mouse=preload("res://tests/pointer_input.gd")
+var test_direct:=false
 var view
 var reader
 var host
@@ -33,6 +35,67 @@ func _talk() -> void:
         if pause:await host.frames(90)
         await _press()
     reader.expect(false,"finish memory")
+
+
+func _paper(x:int,y:int) -> Vector2:
+    var p:=Vector2.ZERO
+    match view.index:
+        0:p=Vector2(121+x*94,277) if dir==0 else Vector2(206+x*84,94)
+        1:p=Vector2(252+x*102,94+y*80)
+        2:p=Vector2(239+x*211,170) if dir==0 else Vector2(355+x*51,69+y*48)
+        3:p=Vector2(164+x*286,161)
+        4:p=Vector2(150+x*201,168)
+    return view.chart.get_global_transform_with_canvas()*(p*view.chart.size/Vector2(900,350))
+
+
+func _try_drag() -> void:
+    var before:Array=view.model.snapshot()
+    var depth:int=view.model.undo.size()
+    var a:=_paper(0,0)
+    var b:=_paper(1,0)
+    var c:=_paper(2,0)
+    var axle:bool=view.index==3 or (view.index in [2,4] and dir==0)
+    if axle:
+        var step:=Vector2(23,0) if view.index==3 and dir==0 else Vector2(0,23)
+        b=a+step
+        c=b+step
+    await Mouse.drag(host,[a,b,c])
+    var after:Array=view.model.snapshot()
+    reader.expect(after!=before and view.model.undo.size()==depth+1,"one edit per gesture")
+    if axle:reader.expect(after.slice(5)!=before.slice(5),"drag changes the reading")
+    else:reader.expect(after[1]==2 and after[2]==0,"drag selects the indicated cell")
+    reader.expect(after[0]==before[0] and not view.model.won,"only pin submits")
+    await Mouse.hit(view.keys.get_node("Undo/Caption"))
+    reader.expect(view.model.snapshot()==before,"undo entire drag")
+    var down:=InputEventMouseButton.new()
+    down.button_index=MOUSE_BUTTON_LEFT
+    down.position=b
+    down.pressed=true
+    down.button_mask=MOUSE_BUTTON_MASK_LEFT
+    host.root.push_input(down,true)
+    await host.process_frame
+    reader.expect(view.chart.dragging(),"gesture captured")
+    await Mouse.send(host,c,MOUSE_BUTTON_RIGHT)
+    down.pressed=false
+    down.button_mask=0
+    host.root.push_input(down,true)
+    await host.process_frame
+    reader.expect(view.phase==view.Phase.FOCUS and not view.chart.dragging(),"back cancels only the gesture")
+    reader.expect(view.model.snapshot()==before and view.model.undo.size()==depth,"cancel restores readings and history")
+
+
+func _point_key(k:Key) -> void:
+    if k==KEY_E:
+        await Mouse.hit(view.keys.get_node("Pin/Caption"))
+        return
+    var expected=Routes.Test.new()
+    expected.open(view.index,dir,view.model.snapshot())
+    expected.input(k)
+    var p:=_paper(expected.x,expected.y)
+    if expected.values!=view.model.values:
+        await Mouse.send(host,p,MOUSE_BUTTON_WHEEL_UP if k in [KEY_A,KEY_W] else MOUSE_BUTTON_WHEEL_DOWN)
+    else:await Mouse.send(host,p)
+    reader.expect(view.model.snapshot()==expected.snapshot(),"pointer matches key %s on %s/%s"%[k,view.index,dir])
 
 
 func run(keys,which:int,cap:=false,wait:=false,reenter:=false,pointer:=false) -> void:
@@ -79,10 +142,12 @@ func run(keys,which:int,cap:=false,wait:=false,reenter:=false,pointer:=false) ->
         await _press(KEY_H)
         await _shot("hint")
         await _press(KEY_H)
+        if test_direct:await _try_drag()
     var route:String=Routes.INPUT[view.index][which]
     for j in range(1 if reenter else 0,route.length()):
         var key:Key=Routes.KEYS[route[j]]
-        await _press(key)
+        if test_direct and pointer:await _point_key(key)
+        else:await _press(key)
         if j==floori(route.length()*.53):
             await _shot("operate")
     reader.expect(view.phase==view.Phase.RESULT and view.model.won,"exposure")

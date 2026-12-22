@@ -137,6 +137,21 @@ func input(code:int) -> void:
     remember(prior)
 
 
+func point(cell:Vector2i,steps:int) -> void:
+    # The chart chooses a position. Only the usual pin action evaluates proof.
+    if won:return
+    warning=""
+    sound="blink"
+    impact=false
+    x=cell.x
+    y=cell.y
+    if index==2 and route==1 and steps:
+        values[0]=posmod(values[0]+steps,4)
+        sound="glass"
+    elif index==3:_adjust(steps,0,false)
+    else:_adjust(0,steps,false)
+
+
 func _adjust(dx:int,dy:int,rotate:bool) -> void:
     match index:
         0:

@@ -31,6 +31,7 @@ func play() -> void:
     game.growth.refresh()
     var wait:bool="--readable" in OS.get_cmdline_user_args()
     reader.use(self,game)
+    driver.test_direct=true
     for ch in Ledger.CHAPTERS:
         checkpoint="field evidence "+str(ch)
         var pose:Vector2=game.hero.position

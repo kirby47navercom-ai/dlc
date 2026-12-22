@@ -11,6 +11,10 @@ const GOLD=Color("ffcf74")
 const RED=Color("fb896c")
 const CREAM=Color("fff3d1")
 const BRICK=Color("9c3723")
+signal adjusted(finished:bool)
+const PAPER:=Vector2(900,350)
+const OUT:=Vector2i(-1,-1)
+@export_range(10,60,1,"suffix:px") var drag_step:=23.0
 @export var exhibits:Array[Texture2D]
 @export var sky:Texture2D
 @export var negative:Texture2D
@@ -31,11 +35,24 @@ var elapsed:=0.0
 var _from:=[]
 var _xy:Vector2
 var _progress:=0
+var _origin:Vector2
+var _pitch:Vector2
+var _count:Vector2i
+var _hit:Vector2
+var _hover:=OUT
+var _grab:=OUT
+var _start:Vector2
+var _steps:=0
+var _prior:Array=[]
 
 
 func _ready() -> void:
     _preview()
-    if not Engine.is_editor_hint():set_process(false)
+    if not Engine.is_editor_hint():
+        set_process(false)
+        mouse_exited.connect(func(): _hover=OUT)
+        visibility_changed.connect(func():
+            if not is_visible_in_tree():cancel_drag())
 
 
 func _preview() -> void:
@@ -46,7 +63,19 @@ func _preview() -> void:
 
 
 func assign(model) -> void:
+    _hover=OUT
+    _grab=OUT
     exam=model
+    match exam.index:
+        0:
+            if exam.route==0:_grid(Vector2(121,277),Vector2(94,1),Vector2i(8,1),Vector2(94,68))
+            else:_grid(Vector2(206,172),Vector2(84,1),Vector2i(8,1),Vector2(84,270))
+        1:_grid(Vector2(252,94),Vector2(102,80),Vector2i(5,3),Vector2(102,80))
+        2:
+            if exam.route==0:_grid(Vector2(239,169.5),Vector2(211,1),Vector2i(3,1),Vector2(211,226))
+            else:_grid(Vector2(355,69),Vector2(51,48),Vector2i(7,5),Vector2(51,48))
+        3:_grid(Vector2(164,161),Vector2(286,1),Vector2i(3,1),Vector2(278,272))
+        4:_grid(Vector2(150,168),Vector2(201,1),Vector2i(4,1),Vector2(194,250))
     clock=0
     age=0
     impact=0.0
@@ -56,6 +85,98 @@ func assign(model) -> void:
     _progress=exam.stage
     set_process(true)
     queue_redraw()
+
+
+func _grid(origin:Vector2,pitch:Vector2,count:Vector2i,hit:Vector2) -> void:
+    _origin=origin
+    _pitch=pitch
+    _count=count
+    _hit=hit
+
+
+func _pick(p:Vector2) -> Vector2i:
+    if not exam or exam.won:return OUT
+    var cell:=Vector2i(((p-_origin)/_pitch).round())
+    if _count.y==1:cell.y=0
+    if not Rect2i(Vector2i.ZERO,_count).has_point(cell):return OUT
+    var gap:=(p-_origin-Vector2(cell)*_pitch).abs()*2.0
+    return cell if gap.x<=_hit.x and gap.y<=_hit.y else OUT
+
+
+func _has_point(local:Vector2) -> bool:
+    return size.x>0 and size.y>0 and _pick(local*PAPER/size)!=OUT
+
+
+func on_paper(at:Vector2) -> bool:
+    return Rect2(Vector2.ZERO,size).has_point(get_global_transform_with_canvas().affine_inverse()*at)
+
+
+func dragging() -> bool:
+    return _grab!=OUT
+
+
+func cancel_drag() -> void:
+    if not dragging():return
+    _grab=OUT
+    before()
+    exam._restore(_prior)
+    advance()
+    adjusted.emit(true)
+
+
+func _move(cell:Vector2i,delta:int) -> void:
+    if cell==OUT or (not delta and cell==Vector2i(exam.x,exam.y)):return
+    before()
+    exam.point(cell,delta)
+    advance()
+    adjusted.emit(false)
+
+
+func _drag(p:Vector2) -> void:
+    if exam.index==3 or (exam.index in [2,4] and exam.route==0):
+        var distance:=p.x-_start.x if exam.index==3 and exam.route==0 else p.y-_start.y
+        var steps:=roundi(distance/drag_step)
+        _move(_grab,steps-_steps)
+        _steps=steps
+    else:_move(_pick(p),0)
+
+
+func _finish() -> void:
+    _grab=OUT
+    if _prior==exam.snapshot():return
+    exam.remember(_prior)
+    adjusted.emit(true)
+
+
+func _gui_input(event:InputEvent) -> void:
+    if not event is InputEventMouse or not exam or exam.won:return
+    var p:Vector2=event.position*PAPER/size
+    _hover=_pick(p)
+    if event is InputEventMouseMotion:
+        if dragging():_drag(p)
+        return
+    if not event is InputEventMouseButton:return
+    if not event.pressed:
+        if event.button_index==MOUSE_BUTTON_LEFT and dragging():
+            _drag(p)
+            _finish()
+        return
+    if _hover==OUT or dragging():return
+    _prior=exam.snapshot()
+    if event.button_index==MOUSE_BUTTON_LEFT:
+        _grab=_hover
+        _start=p
+        _steps=0
+        _move(_grab,0)
+    elif event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+        var step:=1 if event.button_index==MOUSE_BUTTON_WHEEL_DOWN else -1
+        if exam.index==0 or (exam.index==4 and exam.route==1):
+            _move(Vector2i(posmod(exam.x+step,_count.x),0),0)
+        elif exam.index==1:
+            _move(Vector2i(_hover.x,posmod(exam.y+step,_count.y)),0)
+        else:_move(_hover,step)
+        _finish()
+    accept_event()
 
 
 func before() -> void:
@@ -81,7 +202,7 @@ func _process(dt:float) -> void:
 
 func _draw() -> void:
     if not exam or exhibits.size()<16:return
-    var k:=size/Vector2(900,350)
+    var k:=size/PAPER
     draw_set_transform(Vector2.ZERO,0.,k)
     match exam.index:
         0:_watch()
@@ -89,6 +210,9 @@ func _draw() -> void:
         2:_sky()
         3:_press()
         4:_hearing()
+    if not exam.won and not dragging() and _hover!=OUT and _hover!=Vector2i(exam.x,exam.y):
+        var center:=_origin+Vector2(_hover)*_pitch
+        _box(center,_hit.x-6,_hit.y-6,AQUA)
     if impact>0:
         draw_rect(Rect2(21,17,858,316),Color(RED if not exam.warning.is_empty() else AQUA,.8*impact),false,3)
     if exam.won:
@@ -113,6 +237,8 @@ func _turn(col:int,modulus:int) -> float:
 
 
 func _notification(what: int) -> void:
+    if what in [NOTIFICATION_WM_WINDOW_FOCUS_OUT, NOTIFICATION_PAUSED]:
+        cancel_drag()
     if what == NOTIFICATION_TRANSLATION_CHANGED:
         queue_redraw()
 
@@ -184,15 +310,15 @@ func _watch() -> void:
             var y:=94+k*88
             draw_line(Vector2(176,y),Vector2(830,y),Color(CREAM,.29),1.8)
             for i in 8:
-                var p:=Vector2(206+int(i*84),y)
+                var p:=Vector2(_origin.x+i*_pitch.x,y)
                 if exam.SWITCH[i]&(1<<k):
                     for j in 12:
                         var v:=3.+sin(j*2.7+clock*2.)*6.+18.*sin(PI*j/12)
                         var pos:=p+Vector2(j*4-22,0)
                         draw_line(pos-Vector2(0,v),pos+Vector2(0,v),GOLD if not k else AQUA,2.4,true)
                 else:draw_circle(p,6,CREAM,false,2,true)
-    var left:=121 if exam.route==0 else 206
-    var stride:=94 if exam.route==0 else 84
+    var left:=_origin.x
+    var stride:=_pitch.x
     for i in 8:
         var p:=Vector2(left+i*stride,277)
         if exam.marks&(1<<i):
@@ -205,8 +331,8 @@ func _watch() -> void:
 
 
 func _shelf() -> void:
-    var corner:=Vector2(252,94)
-    var pitch:=Vector2(102,80)
+    var corner:=_origin
+    var pitch:=_pitch
     for i in 15:
         var p:=corner+Vector2(i%5,floori(i*.2))*pitch
         draw_rect(Rect2(p-Vector2(46,35),Vector2(92,70)),Color("33505a"))
@@ -255,8 +381,8 @@ func _sky() -> void:
     if exam.route==0:
         var original:=negative if exam.won else sky
         for col in 3:
-            var top:=Vector2(137+211*col,62)
             var s:=Vector2(204,215)
+            var top:=_origin+Vector2(_pitch.x*col,0)-s*0.5
             var rect:=Rect2(top,s)
             var offset:float=exam.error_at(col)+_turn(col,7)-exam.values[col]
             var uv:=original.get_size()
@@ -274,17 +400,17 @@ func _sky() -> void:
     else:
         _art(7,Vector2(237,166),275)
         _art(8,Vector2(773,218),160)
-        var spot:=Vector2(355,69)
+        var spot:=_origin
         for j in 5:
             for i in 7:
-                var p:=spot+Vector2(51*i,48*j)
+                var p:=spot+Vector2(i,j)*_pitch
                 draw_circle(p,3,Color(CREAM,.45))
-        var center:=spot+Vector2(5*51,48)
+        var center:=spot+Vector2(5,1)*_pitch
         draw_line(center+Vector2(-32,44),center+Vector2(-32,-44),Color(RED,.75),14,true)
         for i in 2:
             var p:=center+Vector2(0,-26+i*52)
             _diamond(p,AQUA,i==1,1.23)
-        var cursor:=spot+_cursor()*Vector2(51,48)
+        var cursor:=spot+_cursor()*_pitch
         var r:=_turn(0,4)*PI*.5
         _art(9,cursor,144,r,Color(1,1,1,.74))
         for i in 2:_diamond(cursor+Vector2(-26+i*52,0).rotated(r),GOLD,i==1)
@@ -293,7 +419,7 @@ func _sky() -> void:
 
 func _press() -> void:
     for i in 3:
-        var p:=Vector2(164+286*i,161)
+        var p:=_origin+Vector2(_pitch.x*i,0)
         var error:float=exam.error_at(i)+_turn(i,7)-exam.values[i]
         var tilt:=error*12 if exam.route==0 else 0.
         var height:=error*18 if exam.route==1 else 0.
@@ -332,7 +458,7 @@ func _hearing() -> void:
     # Each of the four seals disappears separately as its witness is heard.
     var seals := tr("모|두|동|의").split("|")
     for i in 4:
-        var column:=Vector2(150+i*201,0)
+        var column:=Vector2(_origin.x+i*_pitch.x,0)
         var done:bool=exam.marks&(1<<i)!=0
         var reach:=smoothstep(0.,speed*1.8,elapsed) if _progress<exam.stage and exam.x==i else 1.
         var p:=column+Vector2(0,153+(49*reach if done else 0.))

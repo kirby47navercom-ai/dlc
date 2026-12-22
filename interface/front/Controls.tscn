@@ -600,6 +600,7 @@ mouse_filter = 2
 color = Color(0.6902, 0.4941, 0.3176, 0.6314)
 
 [node name="Tab" parent="." instance=ExtResource("key")]
+reserve_device_width = true
 offset_left = 13
 offset_top = 543
 offset_right = 76

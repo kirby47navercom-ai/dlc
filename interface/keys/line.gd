@@ -74,7 +74,7 @@ func _fit(point: int, limit: int) -> float:
         var space := 0.0
         for cap in part.get_node("Caps").get_children():
             if cap.visible:
-                cap.reserve_device_width = reserve_device_width
+                cap.reserve_device_width = reserve_device_width or part.reserve_device_width or part.clickable
                 cap.ensure_label()
                 if space > 0:
                     space += part.get_node("Caps").get_theme_constant("separation")

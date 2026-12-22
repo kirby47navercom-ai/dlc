@@ -17,6 +17,12 @@ signal activated(code: int)
         if arrows == value: return
         arrows = value
         if is_node_ready(): _update_caps()
+## Keep a non-interactive key from shifting later links in the same row.
+@export var reserve_device_width := false:
+    set(value):
+        if reserve_device_width == value: return
+        reserve_device_width = value
+        if is_node_ready(): _update_caps()
 @export var clickable := false:
     set(value):
         if clickable == value: return
@@ -54,6 +60,9 @@ func _update_caps() -> void:
     $Caption.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if active else Control.CURSOR_ARROW
     for i in 2:
         var cap := $Caps.get_child(i) as Control
+        # Switching from a pad to the pointer must not move the neighbour
+        # under the cursor before the click reaches this key.
+        cap.reserve_device_width = reserve_device_width or clickable
         cap.visible = i < labels.size()
         if cap.visible:
             cap.arrows = arrows

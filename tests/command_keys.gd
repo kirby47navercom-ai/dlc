@@ -172,6 +172,12 @@ func check_field_controls(prefs: Node) -> void:
                     var line := details.get_node(row) as Control
                     check(line.size.x <= 840 and line.get_combined_minimum_size().x <= 840,
                             "%s fits the insert, locale=%d, bindings=%s" % [row,locale,wide])
+                var desk: Control = details.get_node("Action/Desk/Caps/First")
+                var before := desk.get_global_rect()
+                Bindings.using_pad = not Bindings.using_pad
+                prefs.keycaps_changed.emit()
+                await frames(4)
+                check(desk.get_global_rect().is_equal_approx(before), "movement hints cannot shift the workbench link")
                 Bindings.using_pad = false
                 prefs.reset_keys()
     prefs.change("locale",0)

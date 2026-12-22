@@ -220,6 +220,7 @@ theme_override_constants/separation = 16
 
 [node name="Sprint" parent="Action" instance=ExtResource("command")]
 layout_mode = 2
+reserve_device_width = true
 alignment = 1
 keys = "Shift"
 caption = "대시"
@@ -227,6 +228,7 @@ point_size = 20
 
 [node name="Wall" parent="Action" instance=ExtResource("command")]
 layout_mode = 2
+reserve_device_width = true
 alignment = 1
 keys = "Space"
 caption = "벽 도약"

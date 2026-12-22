@@ -286,6 +286,7 @@ theme_override_constants/separation = 10
 
 [node name="Tab" parent="Hints" instance=ExtResource("key")]
 legend = "Tab"
+reserve_device_width = true
 
 [node name="Change" type="Label" parent="Hints"]
 mouse_filter = 2
@@ -298,9 +299,11 @@ vertical_alignment = 1
 
 [node name="A" parent="Hints" instance=ExtResource("key")]
 legend = "A"
+reserve_device_width = true
 
 [node name="D" parent="Hints" instance=ExtResource("key")]
 legend = "D"
+reserve_device_width = true
 
 [node name="Modify" type="Label" parent="Hints"]
 mouse_filter = 2
@@ -313,6 +316,7 @@ vertical_alignment = 1
 
 [node name="F11" parent="Hints" instance=ExtResource("key")]
 legend = "F11"
+reserve_device_width = true
 
 [node name="Full" type="Label" parent="Hints"]
 mouse_filter = 2

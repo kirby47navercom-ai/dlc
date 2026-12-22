@@ -332,6 +332,14 @@ func lead_checks() -> void:
     check(not reg.tracking, "later cases stay out of an earlier route")
 
 
+func click_after_pad(target: Control) -> void:
+    app.get_node("Gamepad")._select_pad(true)
+    await frames(6)
+    var point := Mouse.center(target)
+    await Mouse.send(self, point)
+    check(point.is_equal_approx(Mouse.center(target)), "stable click target after pad input " + str(target.get_path()))
+
+
 func book_checks() -> void:
     city.state.earn(600, 2600)
     city.state.unlock_old(["UI_GUIDE", "UI_MAP", "UI_BOARD"])
@@ -348,7 +356,7 @@ func book_checks() -> void:
     await frames(34)
     await tap(KEY_DOWN)
     check(volume._at == 0 and volume._cursor == 1, "non-default clue on a different page")
-    await tap(KEY_ENTER)
+    await click_after_pad(volume.get_node("Notes/Help/Apply/Caps/First"))
     var selected: int = volume._pair
     check(selected == 2 and volume._cursor == 0, "choosing the second clue points to its partner")
     await tap(KEY_DOWN)
@@ -459,6 +467,10 @@ func workshop_checks() -> void:
     var place: Dictionary = city.street_position()
     city.growth.open()
     await frames(35)
+    await Mouse.hit(shop._tabs[0])
+    await Mouse.hit(shop._rows[1])
+    await click_after_pad(shop.get_node("Desk/Invest/Keys/Option/Caps/Second"))
+    check(shop._row == 2, "clicking Down after a controller cannot select Up")
     var paper_clicks := 0
     var reserve: int = city.state.stamps
     for i in shop._tabs.size():

@@ -30,11 +30,11 @@ var _key := 0
 var _alias := 0
 var _bounce: Tween
 var _pending := true
-var reserve_device_width := false:
+@export var reserve_device_width := false:
     set(value):
         if reserve_device_width != value:
             reserve_device_width = value
-            _pending = true
+            refresh_key()
 
 
 func _ready() -> void:

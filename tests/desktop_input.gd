@@ -34,6 +34,14 @@ func hover(target: Control) -> void:
 func binding_input() -> void:
     await choose("Options")
     await frames(20)
+    var fullscreen: Label = menu.options.get_node("Hints/Full")
+    app.get_node("Gamepad")._select_pad(true)
+    await frames(6)
+    await Mouse.hit(fullscreen)
+    check(prefs.values.mode == 2, "the full-screen label stays under the pointer when leaving a controller")
+    if prefs.values.mode == 2:
+        await Mouse.hit(fullscreen)
+    check(prefs.values.mode == 0, "return to the same window mode")
     var limit: Button = menu.options.get_node("Display/frame_limit")
     await Mouse.hit(limit.get_node("More"))
     check(limit.has_focus() and limit.get_node("Value").text == "30 FPS", "click the frame cap arrow")

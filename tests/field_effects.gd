@@ -21,11 +21,31 @@ func picture(label: String) -> void:
             smallest = minf(smallest,shade)
             largest = maxf(largest,shade)
     check(largest - smallest > 0.23,label+" scene contrast")
+    if label == "lost":
+        check_open_street(frame)
     checked += 1
     if not evidence_dir.is_empty():
         check(frame.save_png(evidence_dir.path_join("fx_"+label+".png")) == OK,"capture")
         frame.resize(960,540,Image.INTERPOLATE_LANCZOS)
         check(frame.save_jpg(evidence_dir.path_join("fx_"+label+".jpg"),0.96) == OK,"thumbnail")
+
+
+func check_open_street(frame: Image) -> void:
+    # Compare the body to the empty street beside it, above the dialogue box.
+    # A bright silhouette alone passes on a bright background too.
+    var feet: Vector2 = game.hero.art.get_global_transform_with_canvas().origin
+    var scale := Vector2(frame.get_size()) / root.get_visible_rect().size
+    var visible_samples := 0
+    var total := 0
+    for y in range(-128, -36, 4):
+        var street := frame.get_pixelv(Vector2i((feet + Vector2(126, y)) * scale))
+        for x in range(-48, 48, 4):
+            var ink := frame.get_pixelv(Vector2i((feet + Vector2(x, y)) * scale))
+            if absf(ink.get_luminance() - street.get_luminance()) > 0.32:
+                visible_samples += 1
+            total += 1
+    print("Street silhouette · ", visible_samples, "/", total, " samples")
+    check(visible_samples > total / 3.0, "Nora stands out after the seizure")
 
 
 func strike() -> void:

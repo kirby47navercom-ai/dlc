@@ -6,7 +6,7 @@
 
 [sub_resource type="ShaderMaterial" id="Silhouette"]
 shader = ExtResource("ink")
-shader_parameter/paper_tone = 0.8
+shader_parameter/paper_tone = 1.0
 
 [sub_resource type="ShaderMaterial" id="Sky"]
 resource_local_to_scene = true

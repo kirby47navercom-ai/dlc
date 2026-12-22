@@ -2,8 +2,15 @@ extends RefCounted
 ## Only the primary and .bak are committed. A leftover .tmp is never a checkpoint.
 const VERSION := 2
 const JOURNAL_FORMAT := "dlc.journal"
+# Even a restored town normally takes a few KiB. Do not allocate an arbitrary
+# file in the menu, or let a bad length replace a possibly newer generation.
+const MAX_FILE_BYTES := 4 * 1024 * 1024
 enum Status { EMPTY, READY, BACKUP, DAMAGED, BLOCKED }
 const SUFFIXES := [".tmp", ".bak.tmp", ".bak", ""]
+
+# Reuse the user directory handle, never the result of a file check. Calling
+# dir_exists_absolute for every missing generation reopens this same folder.
+static var _user_dir: DirAccess
 
 var restored_from_backup := false
 var save_blocked := false
@@ -18,6 +25,15 @@ class Preview:
     var version_checked := PackedByteArray()
 
 
+static func _directory(path: String) -> bool:
+    if path.begins_with("user://"):
+        if not _user_dir:
+            _user_dir = DirAccess.open("user://")
+        if _user_dir:
+            return _user_dir.dir_exists(path)
+    return DirAccess.dir_exists_absolute(path)
+
+
 static func clear(path: String, include_city := false) -> bool:
     # Check both slots before removing anything. Invalid archives are not candidates.
     var targets := PackedStringArray()
@@ -25,7 +41,7 @@ static func clear(path: String, include_city := false) -> bool:
     for suffix in SUFFIXES:
         for base: String in slots:
             var file := base + str(suffix)
-            if DirAccess.dir_exists_absolute(file):
+            if _directory(file):
                 return false
             if FileAccess.file_exists(file):
                 if OS.has_feature("windows") and FileAccess.get_read_only_attribute(file):
@@ -37,10 +53,10 @@ static func clear(path: String, include_city := false) -> bool:
     var moved := PackedStringArray()
     for file in targets:
         var staging := file + suffix
-        if FileAccess.file_exists(staging) or DirAccess.dir_exists_absolute(staging) or \
+        if FileAccess.file_exists(staging) or _directory(staging) or \
                 DirAccess.rename_absolute(file, staging) != OK:
             for original in moved:
-                if not FileAccess.file_exists(original) and not DirAccess.dir_exists_absolute(original):
+                if not FileAccess.file_exists(original) and not _directory(original):
                     DirAccess.rename_absolute(original + suffix, original)
             return false
         moved.append(file)
@@ -122,11 +138,13 @@ func save(path: String, data: Dictionary, decode: Callable, protect_damaged := f
     if protect_damaged and previous.is_empty() and backup.is_empty() and \
             (FileAccess.file_exists(path) or FileAccess.file_exists(path + ".bak")):
         return false
+    var bytes := JSON.stringify(data, "", true, true).to_utf8_buffer()
+    if bytes.size() > MAX_FILE_BYTES:
+        return false
     if previous.is_empty() and not _archive_invalid(path):
         return false
     if backup.is_empty() and not _archive_invalid(path + ".bak"):
         return false
-    var bytes := JSON.stringify(data, "", true, true).to_utf8_buffer()
     if previous.is_empty():
         return _replace(path, bytes)
     if previous.bytes == bytes:
@@ -181,10 +199,14 @@ func _read(path: String, decode: Callable, checked: Dictionary = {}, version_onl
     # to distinguish an empty slot from a directory or a locked file.
     var file := FileAccess.open(path, FileAccess.READ)
     if not file:
-        if FileAccess.get_open_error() != ERR_FILE_NOT_FOUND or DirAccess.dir_exists_absolute(path) or FileAccess.file_exists(path):
+        if FileAccess.get_open_error() != ERR_FILE_NOT_FOUND or _directory(path) or FileAccess.file_exists(path):
             save_blocked = true
         return {}
     var length := file.get_length()
+    if length < 0 or length > MAX_FILE_BYTES:
+        file.close()
+        save_blocked = true
+        return {}
     var bytes := file.get_buffer(length)
     file.close()
     if bytes.size() != length:
@@ -200,12 +222,20 @@ func _read(path: String, decode: Callable, checked: Dictionary = {}, version_onl
             (not preview.checked.is_empty() and preview.checked.bytes == bytes)):
         preview.version_checked = bytes
         return {}
+    var text := bytes.get_string_from_utf8()
     var json := JSON.new()
-    if json.parse(bytes.get_string_from_utf8()) == OK and json.data is Dictionary:
+    if json.parse(text) == OK and json.data is Dictionary:
         if _newer(json.data):
             # A newer release owns this file. Refuse to start writing over it.
             save_blocked = true
             return {}
+        # A NUL can hide a corrupt suffix. Godot can also substitute U+FFFD
+        # for invalid input. Preserve valid Unicode text, including a UTF-8 BOM.
+        if bytes.has(0):
+            return {}
+        if text.contains("\uFFFD") and text.to_utf8_buffer() != bytes:
+            if bytes.slice(0,3) != PackedByteArray([0xef,0xbb,0xbf]) or bytes.slice(3) != text.to_utf8_buffer():
+                return {}
         if version_only:
             if preview and bytes.size() <= Preview.MAX_BYTES:
                 preview.version_checked = bytes
@@ -229,7 +259,7 @@ func _archive_invalid(path: String) -> bool:
 
 static func _stage(path: String, bytes: PackedByteArray) -> bool:
     var temp := path + ".tmp"
-    if DirAccess.dir_exists_absolute(path) or DirAccess.dir_exists_absolute(temp):
+    if _directory(path) or _directory(temp):
         return false
     var file := FileAccess.open(temp, FileAccess.WRITE)
     if not file:

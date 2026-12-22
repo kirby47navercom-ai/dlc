@@ -29,6 +29,7 @@ func _initialize() -> void:
     _legacy_pair()
     _previews()
     _broken_fields()
+    _damaged_header()
     _replace()
     _gate_retry()
     _protected_pair()
@@ -147,6 +148,34 @@ func _broken_fields() -> void:
             put(path, JSON.stringify(data))
             var entry := Slot.inspect(path, journal._decode)
             check(entry.status == Status.BACKUP and entry.state == valid, "backup for malformed " + field)
+
+
+func _damaged_header() -> void:
+    var path := journal.path(Journal.COUNT)
+    var good: Dictionary = journal.inspect(1).state
+    put(path + ".bak", JSON.stringify(good))
+    var damaged := good.duplicate(true)
+    damaged.time = 253402300800
+    put(path,JSON.stringify(damaged))
+    check(journal.inspect(Journal.COUNT,true).status == Status.BACKUP, "invalid date falls back before formatting the slot")
+    var note := good.duplicate(true)
+    note.city.flags["한글\uFFFD"] = true
+    var bytes := JSON.stringify(note).to_utf8_buffer()
+    put(path,bytes.get_string_from_utf8())
+    check(journal.inspect(Journal.COUNT).state == note, "legitimate names may contain a replacement character")
+    bytes.append(0)
+    bytes.append(123)
+    var file := FileAccess.open(path,FileAccess.WRITE)
+    check(file.store_buffer(bytes), "write embedded NUL")
+    file.close()
+    check(journal.inspect(Journal.COUNT,true).status == Status.BACKUP, "do not accept a truncated UTF-8 prefix")
+    file = FileAccess.open(path,FileAccess.WRITE)
+    file.seek(Slot.MAX_FILE_BYTES)
+    check(file.store_8(0), "make an implausibly large record")
+    file.close()
+    check(journal.inspect(Journal.COUNT,true).status == Status.BLOCKED and not journal.store(Journal.COUNT)
+            and not journal.erase(Journal.COUNT), "never load or replace an oversized generation")
+    check(Slot.clear(path), "remove damaged header fixtures")
 
 
 func _replace() -> void:

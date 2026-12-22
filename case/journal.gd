@@ -13,6 +13,7 @@ const COUNT := 6
 const QUICK := COUNT + 1
 const FORMAT := Slot.JOURNAL_FORMAT
 const LEGACY := "postal_case_01.json"
+const LAST_TIMESTAMP := 253402300799 # 9999-12-31 UTC
 
 var folder: String
 var current: Dictionary = {}
@@ -40,6 +41,8 @@ func _whole(value: Variant) -> bool:
 func _decode(data: Dictionary, preview := false) -> Dictionary:
     if not Slot.supported(data) or not Slot.is_journal(data) or not _whole(data.get("time")) \
             or not _whole(data.get("seconds")) or not data.get("first") is Dictionary or not data.get("city") is Dictionary:
+        return {}
+    if data.time > LAST_TIMESTAMP:
         return {}
     if data.first.is_empty():
         if not data.city.is_empty() or not data.get("opening") is bool or not data.opening:

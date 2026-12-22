@@ -80,13 +80,22 @@ func _catalogs() -> void:
         "수조":["Investigation1.start.1","Investigation1.cards.1","Investigation1.tips.1"],
         "배경":["Backup.lockgate.hints.1"],
         "기억 말소":["Tower.notes.1","Case6.order.opening.0","Case6.order.follow_up.0"],
-        "신원 미상":["Press.talk.3","Case4.roller.opening.1","ui.imprint.003"]
+        "신원 미상":["Press.talk.3","Case4.roller.opening.1","ui.imprint.003"],
+        "배달부":["Press.talk.3","Case4.roller.opening.1","Investigation4.original.0"],
+        "모두 동의":["Investigation8.c.0","Investigation8.why.0","Investigation8.findings.2",
+            "Crossing4.caption.1","Tower.interview.1","ui.tower.065"]
     }
     for term: String in mentions:
         for id: String in mentions[term]:
             var copy: String = ids[id][1]
             expect(tr(term).to_lower() in copy.to_lower(), "Shared term " + id)
     expect(tr("모|두|동|의").replace("|","")==tr("모두 동의").replace(" ","").to_upper(),"four seals")
+    # These lines quote the three pieces of movable type the player just set.
+    # Normal narration can still call the same person a courier.
+    for index in 3:
+        var printed: String = ids["Machine.type%d.result" % index][1].trim_suffix(".")
+        for id in ["Case4.roller.result.0", "Press.solved.0", "ui.machines.017"]:
+            expect(printed in ids[id][1], "Quoted type %d in %s" % [index, id])
     expect("empty capsule" in ids["Backup.wharf.observations.0"][1],
         "the wharf observation identifies which object triggered the trap")
     for index in 7:

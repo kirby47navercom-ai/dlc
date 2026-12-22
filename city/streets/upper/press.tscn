@@ -58,7 +58,7 @@ id = "draft"
 title = "옥상 원본 초고"
 location = "인쇄소 옥상 기송관"
 description = "윤전기가 돌기 직전 옥상으로 쏘아 올린 초고가 바람 부는 지붕 통에 걸렸다."
-dialogue = "탐정@4|와이어로 건너뛰고 바람을 타서 겨우 닿았어. 기송관 입구에 초고가 끼어 있네.\n부엉이|옥상 바람이 거세서 자칫하면 날아갈 뻔했어. 젖기 전에 잘 챙겼네."
+dialogue = "탐정@4|와이어로 건너뛰고 바람을 타서 겨우 닿았어. 기송관 입구에 초고가 끼어 있네.\n부엉이|옥상 바람이 거세서 자칫하면 날아갈 뻔했어. 놓치기 전에 잘 챙겼네."
 requires = PackedStringArray("glass")
 
 [node name="Paper" parent="Records/draft" index="1"]

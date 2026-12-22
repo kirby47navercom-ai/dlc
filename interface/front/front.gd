@@ -956,7 +956,7 @@ func _input(event: InputEvent) -> void:
             _back()
         elif page != Page.PLAY and Pointer.wheel(event):
             _scroll(event)
-        elif page == Page.PLAY and event.button_index == MOUSE_BUTTON_RIGHT and game.pause_on_escape():
+        elif page == Page.PLAY and event.button_index == MOUSE_BUTTON_RIGHT and not get_tree().paused and game.pause_on_escape():
             get_viewport().set_input_as_handled()
             pause_game()
         return

@@ -3,7 +3,7 @@ const Bindings := preload("res://interface/keys/bindings.gd")
 const Paragraph := preload("res://interface/press/paragraph.gd")
 const Typeset := preload("res://interface/language/typeset.gd")
 const Ledger := preload("res://city/book/ledger.gd")
-const INSERT_LINKS := ["Action/Map", "Action/Desk", "Action/CaseLog", "Other/Badges"]
+const INSERT_LINKS := ["Action/Map", "Action/Desk", "Action/CaseLog", "Other/Badges", "Compare"]
 ## Route.tscn과 Notes.tscn에서 각 지면을 편집한다. 먼저 펼친 쪽만 준비한다.
 ## 삽화는 우체국부터 각 사건의 단서 A와 B 순으로 넣는다.
 
@@ -170,6 +170,7 @@ func _is_link(keys: String) -> bool:
         "B": return not badges_requested.get_connections().is_empty()
         "M": return _state.has("UI_MAP")
         "C": return _state.has("ECO_CALL") and not reference_requested.get_connections().is_empty()
+        "P": return _state.resonance() == 3 and not reference_requested.get_connections().is_empty()
         "N": return not reference_requested.get_connections().is_empty()
     return false
 
@@ -180,7 +181,11 @@ func _reference(code: int) -> void:
     match code:
         KEY_M: _command(KEY_M)
         KEY_B: badges_requested.emit()
-        KEY_N, KEY_C: reference_requested.emit(code)
+        KEY_N, KEY_C, KEY_P: reference_requested.emit(code)
+
+
+func comparison_available() -> bool:
+    return _details != null and _details.get_node("Compare").is_visible_in_tree()
 
 
 func suspend() -> void:

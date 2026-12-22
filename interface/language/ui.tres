@@ -1212,6 +1212,7 @@ lines = Dictionary[String, PackedStringArray]({
 "ui.Press.005": PackedStringArray("인쇄 시작", "Start Print"),
 "ui.Proof.001": PackedStringArray("검열 첫날", "Day One Censorship"),
 "ui.Proof.002": PackedStringArray("P를 놓으면 현재로 돌아간다.", "Release P to return to the present."),
+"ui.Proof.mouse": PackedStringArray("마우스 버튼을 놓으면 돌아간다.", "Release the button to return."),
 "ui.receipt.001": PackedStringArray("%.2f초", "%.2fs"),
 "ui.receipt.002": PackedStringArray("부엉이 체면    %d / 100", "Otto's Dignity    %d / 100"),
 "ui.Receipt.001": PackedStringArray("유리 도장함   /   특급 배달", "Glass Stamp Case   /   Express Delivery"),

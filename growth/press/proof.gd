@@ -8,6 +8,7 @@ const Bindings := preload("res://interface/keys/bindings.gd")
     "Growth/Visuals/Light","Growth/Visuals/Voices","Growth/Overlay","Growth/Guide"])
 @export var hide_in_street := PackedStringArray(["Vista","Quay","Daylight","Decor","RedLetter","Square"])
 @export_range(0.04,0.35) var reveal_time := 0.16
+@export var mouse_hint := "마우스 버튼을 놓으면 돌아간다."
 var _changed := {}
 var _settings := []
 var _idle: AnimatedSprite2D
@@ -15,7 +16,9 @@ var _pose := 0
 var _fraction := 0.0
 var _motion: Tween
 var _active := false
+var _pointer := false
 @onready var _home: Vector2 = $Clipping.position
+@onready var _key_hint: String = $Clipping/Sub.text
 
 
 func _ready() -> void:
@@ -36,10 +39,14 @@ func _adjust(material: ShaderMaterial, key: StringName, value) -> void:
     material.set_shader_parameter(key,value)
 
 
-func begin(game: Node) -> void:
-    if _active or get_tree().paused or game.mode != game.Mode.FIELD: return
+func begin(game: Node, pointer := false, book: CanvasLayer = null) -> void:
+    if _active or get_tree().paused: return
+    if game.mode != (game.Mode.BOOK if book else game.Mode.FIELD): return
     _active = true
+    _pointer = pointer
+    $Clipping/Sub.text = mouse_hint if pointer else _key_hint
     get_tree().paused = true
+    if book: _temporary(book, false)
     for path in hide_in_city:
         _temporary(game.get_node_or_null(path), false)
     for path in hide_in_street:
@@ -79,9 +86,12 @@ func _input(event: InputEvent) -> void:
     if Bindings.back_click(event):
         restore()
         return
+    if _pointer and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+        restore()
+        return
     if not event is InputEventKey or event.echo: return
     var code: int = Bindings.code(event)
-    if (code == KEY_P and not event.pressed) or (code == KEY_ESCAPE and event.pressed):
+    if (not _pointer and code == KEY_P and not event.pressed) or (code == KEY_ESCAPE and event.pressed):
         restore()
 
 

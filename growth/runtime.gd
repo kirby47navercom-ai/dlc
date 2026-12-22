@@ -306,6 +306,17 @@ func _catch_press(_key: int) -> void:
     salvage.listen(Bindings.shortcut(KEY_E, false))
 
 
+func compare_city(pointer := false) -> bool:
+    if not active or zone < 0 or state.resonance() != 3: return false
+    var book: CanvasLayer
+    if game.mode == game.Mode.BOOK and game.notebook.comparison_available():
+        book = game.notebook
+    elif game.mode != game.Mode.FIELD:
+        return false
+    $Proof.begin(game, pointer, book)
+    return true
+
+
 func handle(event: InputEvent) -> bool:
     if not active:
         return false
@@ -346,8 +357,7 @@ func handle(event: InputEvent) -> bool:
     # priorities before a nearby door, desk or speaker can consume the press.
     if game.mode == game.Mode.FIELD and code in [KEY_ENTER, KEY_KP_ENTER]:
         code = KEY_E
-    if zone >= 0 and code == KEY_P and state.resonance() == 3 and game.mode == game.Mode.FIELD:
-        $Proof.begin(game)
+    if code == KEY_P and compare_city():
         return true
     if _mail > 0 and code != KEY_E:
         # X opens a collectible dialogue by the post office chest, bypassing

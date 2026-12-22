@@ -129,6 +129,7 @@ func compare() -> void:
     check(not paused and not proof.visible and not raw.visible and city.owl.visible, "Key release restores world")
     check(glass.get_shader_parameter("block_size") == block, "Filter restored")
     check(optics.visible, "Restored camera comes back on release")
+    await pointer_comparison(proof)
     optics.hide()
     proof.begin(city)
     root.focus_exited.emit()
@@ -139,6 +140,53 @@ func compare() -> void:
     if paused:
         proof.restore()
         paused = false
+
+
+func pointer_comparison(proof: CanvasLayer) -> void:
+    var mouse = preload("res://tests/pointer_input.gd")
+    city._field("P   누르는 동안 검열 첫날과 비교")
+    await frames(22)
+    var keycap = city.hud.notice.get_node("Input/First/Caps/First")
+    await mouse.hit(keycap)
+    check(not paused and not proof.visible, "release the field keycap without a keyboard")
+    if paused: proof.restore()
+    await tap(KEY_TAB)
+    await frames(25)
+    await tap(KEY_F1)
+    await frames(24)
+    var notebook = city.notebook
+    var page: int = notebook._at
+    var caption: Control = notebook.get_node("Notes/Insert/Details/Compare/Caption")
+    var button := InputEventMouseButton.new()
+    button.button_index = MOUSE_BUTTON_LEFT
+    button.button_mask = MOUSE_BUTTON_MASK_LEFT
+    button.pressed = true
+    button.position = mouse.center(caption)
+    root.push_input(button, true)
+    await process_frame
+    check(paused and proof.visible and not notebook.visible, "inspect Day One from the open insert")
+    check(proof.get_node("Clipping/Sub").text == proof.mouse_hint, "show the correct release gesture")
+    key(KEY_P, false)
+    await process_frame
+    check(paused, "an unrelated key release does not end a pointer hold")
+    button.position = Vector2(18,18)
+    button.button_mask = 0
+    button.pressed = false
+    root.push_input(button, true)
+    await process_frame
+    check(not paused and not proof.visible and caption.is_visible_in_tree() and notebook._at == page,
+            "release off the insert returns to the same spread")
+    if paused: proof.restore()
+    key(KEY_P,true)
+    await process_frame
+    check(paused and proof.visible and proof.get_node("Clipping/Sub").text != proof.mouse_hint, "keyboard hold from the insert")
+    key(KEY_P,false)
+    await process_frame
+    check(not paused and caption.is_visible_in_tree(), "keyboard release also restores the insert")
+    if paused: proof.restore()
+    await tap(KEY_ESCAPE)
+    await tap(KEY_ESCAPE)
+    check(city.mode == city.Mode.FIELD, "back from details and book")
 
 
 func _catch_stamp(rail: Control, target: String) -> void:

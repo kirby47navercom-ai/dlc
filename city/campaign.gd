@@ -205,6 +205,8 @@ func _arrival_lines() -> String:
 func _hud_command(code: int) -> void:
     if not can_process():
         return
+    if code == KEY_P and growth.compare_city(true):
+        return
     if mode == Mode.FIELD and not film_paused and not survey.active and hero.prompt_movement(code):
         return
     _input(Bindings.shortcut(code))

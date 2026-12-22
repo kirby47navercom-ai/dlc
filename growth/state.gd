@@ -44,16 +44,9 @@ var prior_film := false
 var rare := 0
 var last_badge := ""
 var _badge_xp := -1
-static var _data: Dictionary[String, Resource] = {}
+# Mutable tuning prices live in each profile's own copies.
+var _data: Dictionary[String, Resource] = CATALOG.item_index()
 var _branch_ids: Dictionary[String, Array] = {}
-
-
-# Catalog resources are shared by all saves. Mutable tuning prices live in
-# each profile's own copies, never in this lookup.
-static func _static_init() -> void:
-    for item in CATALOG.upgrades + CATALOG.badges + CATALOG.tuning:
-        _data[item.id] = item
-    _data.make_read_only()
 
 
 func has(id: String) -> bool:

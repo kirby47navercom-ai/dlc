@@ -23,6 +23,9 @@ func check(ok: bool, description: String) -> void:
 func catalog() -> void:
     var state := Growth.new()
     check(state.upgrades.size() == 33 and state.badges.size() == 15, "33 upgrades and 15 badges")
+    var index := state.CATALOG.item_index()
+    check(index.is_read_only() and is_same(index, Growth.new().CATALOG.item_index()),
+            "profiles share one immutable index on the catalog resource")
     var totals := {}
     var seen := {}
     var cost := 0

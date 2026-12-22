@@ -55,3 +55,15 @@ const METRE := 40.0
 @export var commission_reward := Vector2i(2, 25)
 @export var commission_seconds := 60.0
 @export var commission_pairs: PackedStringArray
+
+var _by_id: Dictionary[String, Resource] = {}
+
+
+## Build once, after Godot has populated all three exported arrays. Keep the
+## lookup with its resources so closing the game releases them together.
+func item_index() -> Dictionary[String, Resource]:
+    if not _by_id.is_read_only():
+        for item in upgrades + badges + tuning:
+            _by_id[item.id] = item
+        _by_id.make_read_only()
+    return _by_id

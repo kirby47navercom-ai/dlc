@@ -526,7 +526,7 @@ func _invest(feedback := "", just_bought := false) -> void:
         icon.modulate = Color("b8bfd2") if locked and i != _row else Color.WHITE
         line.get_node("Socket").modulate = Color("aac7dd") if locked and i != _row else Color.WHITE
         line.get_node("Name").text = item.title
-        Typeset.line(line.get_node("Name"), 6)
+        Typeset.line(line.get_node("Name"), 12, 18)
         line.get_node("Pointer").visible = i == _row
         line.get_node("Name").add_theme_color_override("font_color", GOLD if i == _row else (MINT if locked else CREAM))
         line.get_node("Done").visible = has_item

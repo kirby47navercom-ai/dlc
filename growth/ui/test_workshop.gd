@@ -312,6 +312,16 @@ func _exercise() -> void:
     shop.open(state, "OC_WORLD")
     await _capture("tuning")
     _click("Switch")
+    for i in state.badges.size():
+        var stamp: Button = shop.get_node("Desk/Badges/List/Medal%d" % i)
+        var icon: TextureRect = stamp.get_node("Icon")
+        var number: Label = stamp.get_node("Number")
+        _check(number.text == "%02d" % (i+1) and number.get_theme_font_size("font_size") >= 18, "Stamp number %d" % i)
+        for piece in ["Number", "Seal", "Pin", "Name"]:
+            _check(not icon.get_rect().intersects(stamp.get_node(piece).get_rect()), "Separate %s from stamp %d" % [piece,i])
+        _click("Badges/List/Medal%d" % i)
+        _check(stamp.button_pressed and shop.get_node("Desk/Badges/Reward/Title").text == state.badges[i].title
+                and shop.get_node("Desk/Badges/Reward/Emblem").texture == icon.texture, "Click stamp %d" % i)
     _click("Badges/List/Medal11")
     _click("Badges/Options/Skip")
     _click("Badges/Options/Dusk")

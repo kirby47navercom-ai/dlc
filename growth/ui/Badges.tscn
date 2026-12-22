@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://growth/ui/BadgeStamp.tscn" id="badge_stamp"]
 [ext_resource type="Script" path="res://interface/language/inscription.gd" id="inscription"]
 [ext_resource type="Texture2D" path="res://art/city/railmap.png" id="railmap"]
 [ext_resource type="Material" path="res://art/cutout.tres" id="edge"]
@@ -7,7 +8,6 @@
 [ext_resource type="Texture2D" path="res://art/slices/owl.tres" id="owl"]
 [ext_resource type="Texture2D" path="res://art/slices/letter.tres" id="letter"]
 [ext_resource type="Texture2D" path="res://art/slices/key.tres" id="key"]
-[ext_resource type="Texture2D" path="res://art/slices/crate.tres" id="crate"]
 [ext_resource type="Texture2D" path="res://art/city/core.tres" id="core"]
 [ext_resource type="Texture2D" path="res://art/city/watch.tres" id="watch"]
 [ext_resource type="Texture2D" path="res://art/city/diary.tres" id="diary"]
@@ -22,17 +22,13 @@
 [ext_resource type="StyleBox" path="res://interface/press/paper.tres" id="folio_paper"]
 [ext_resource type="StyleBox" path="res://interface/press/cover.tres" id="folio_cover"]
 [ext_resource type="Texture2D" path="res://growth/ui/tape.svg" id="tape"]
-[ext_resource type="Texture2D" path="res://growth/ui/peg.svg" id="peg"]
 [ext_resource type="Texture2D" path="res://growth/ui/label_sheet.svg" id="label_sheet"]
 [ext_resource type="Texture2D" path="res://growth/ui/sketch.svg" id="sketch"]
 [ext_resource type="Texture2D" path="res://growth/ui/line.svg" id="line"]
 [ext_resource type="Texture2D" path="res://growth/ui/binder.svg" id="binder"]
-[ext_resource type="Texture2D" path="res://growth/ui/mark.svg" id="mark"]
-[ext_resource type="Texture2D" path="res://growth/ui/stamp_stock.svg" id="stamp_stock"]
 [ext_resource type="Texture2D" path="res://growth/ui/dial.svg" id="dial"]
 [ext_resource type="Texture2D" path="res://growth/ui/press.svg" id="press"]
 [ext_resource type="Font" path="res://interface/press/memo.tres" id="memo"]
-[ext_resource type="Font" path="res://interface/press/number.tres" id="number"]
 [ext_resource type="Font" path="res://interface/press/tag.tres" id="tag"]
 
 [sub_resource type="StyleBoxFlat" id="shadow"]
@@ -72,18 +68,6 @@ border_width_bottom = 1
 
 [sub_resource type="StyleBoxFlat" id="slider_fill"]
 bg_color = Color(0.7412, 0.2784, 0.1804, 1)
-
-[sub_resource type="StyleBoxTexture" id="medal"]
-texture = ExtResource("stamp_stock")
-modulate_color = Color(1, 0.9765, 0.949, 1)
-
-[sub_resource type="StyleBoxTexture" id="medal_hover"]
-texture = ExtResource("stamp_stock")
-modulate_color = Color(1, 0.9176, 0.7176, 1)
-
-[sub_resource type="StyleBoxTexture" id="medal_focus"]
-texture = ExtResource("stamp_stock")
-modulate_color = Color(1, 0.7843, 0.5373, 1)
 
 [node name="Badges" type="Control"]
 mouse_filter = 2
@@ -193,1141 +177,256 @@ offset_top = 111
 offset_right = 756
 offset_bottom = 601
 
-[node name="Medal0" type="Button" parent="List"]
+[node name="Medal0" parent="List" instance=ExtResource("badge_stamp")]
 offset_left = 0
 offset_top = 0
 offset_right = 135
 offset_bottom = 157
-focus_mode = 0
-mouse_default_cursor_shape = 2
-theme_override_styles/normal = SubResource("medal")
-theme_override_styles/hover = SubResource("medal_hover")
-theme_override_styles/pressed = SubResource("medal_focus")
-theme_override_styles/hover_pressed = SubResource("medal_focus")
-theme_override_styles/disabled = SubResource("medal")
-toggle_mode = true
 rotation = -0.023
-pivot_offset = Vector2(67, 78)
 
-[node name="Icon" type="TextureRect" parent="List/Medal0"]
-mouse_filter = 2
-offset_left = 26
-offset_top = 17
-offset_right = 109
-offset_bottom = 96
-texture = ExtResource("crate")
-expand_mode = 1
-stretch_mode = 5
-material = ExtResource("edge")
+[node name="Pin" parent="List/Medal0" index="4"]
+visible = true
 
-[node name="Name" type="Label" parent="List/Medal0"]
-clip_text = true
-mouse_filter = 2
-offset_left = 1
-offset_top = 100
-offset_right = 134
-offset_bottom = 149
-text = "힘이 답이다"
-theme_override_fonts/font = ExtResource("folio_body")
-theme_override_font_sizes/font_size = 17
-theme_override_colors/font_color = Color(0.2275, 0.1882, 0.1804, 1)
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Number" type="Label" parent="List/Medal0"]
-mouse_filter = 2
-offset_left = 6
-offset_top = 12
-offset_right = 46
-offset_bottom = 36
-text = "01"
-theme_override_fonts/font = ExtResource("number")
-theme_override_font_sizes/font_size = 16
-theme_override_colors/font_color = Color(0.4078, 0.302, 0.2196, 1)
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Seal" type="TextureRect" parent="List/Medal0"]
-mouse_filter = 2
-offset_left = 99
-offset_top = 12
-offset_right = 129
-offset_bottom = 42
-texture = ExtResource("mark")
-expand_mode = 1
-stretch_mode = 5
-visible = false
-
-[node name="Pin" type="TextureRect" parent="List/Medal0"]
-mouse_filter = 2
-offset_left = 55
-offset_top = -6
-offset_right = 86
-offset_bottom = 28
-texture = ExtResource("peg")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Medal1" type="Button" parent="List"]
+[node name="Medal1" parent="List" instance=ExtResource("badge_stamp")]
 offset_left = 138
 offset_top = 0
 offset_right = 273
 offset_bottom = 157
-focus_mode = 0
-mouse_default_cursor_shape = 2
-theme_override_styles/normal = SubResource("medal")
-theme_override_styles/hover = SubResource("medal_hover")
-theme_override_styles/pressed = SubResource("medal_focus")
-theme_override_styles/hover_pressed = SubResource("medal_focus")
-theme_override_styles/disabled = SubResource("medal")
-toggle_mode = true
 rotation = 0.015
-pivot_offset = Vector2(67, 78)
 
-[node name="Icon" type="TextureRect" parent="List/Medal1"]
-mouse_filter = 2
-offset_left = 26
-offset_top = 17
-offset_right = 109
-offset_bottom = 96
+[node name="Icon" parent="List/Medal1" index="0"]
 texture = ExtResource("letter")
-expand_mode = 1
-stretch_mode = 5
-material = ExtResource("edge")
 
-[node name="Name" type="Label" parent="List/Medal1"]
-clip_text = true
-mouse_filter = 2
-offset_left = 1
-offset_top = 100
-offset_right = 134
-offset_bottom = 149
+[node name="Name" parent="List/Medal1" index="1"]
 text = "고지대 수색"
-theme_override_fonts/font = ExtResource("folio_body")
-theme_override_font_sizes/font_size = 17
-theme_override_colors/font_color = Color(0.2275, 0.1882, 0.1804, 1)
-horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="Number" type="Label" parent="List/Medal1"]
-mouse_filter = 2
-offset_left = 6
-offset_top = 12
-offset_right = 46
-offset_bottom = 36
+[node name="Number" parent="List/Medal1" index="2"]
 text = "02"
-theme_override_fonts/font = ExtResource("number")
-theme_override_font_sizes/font_size = 16
-theme_override_colors/font_color = Color(0.4078, 0.302, 0.2196, 1)
-horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="Seal" type="TextureRect" parent="List/Medal1"]
-mouse_filter = 2
-offset_left = 99
-offset_top = 12
-offset_right = 129
-offset_bottom = 42
-texture = ExtResource("mark")
-expand_mode = 1
-stretch_mode = 5
-visible = false
-
-[node name="Pin" type="TextureRect" parent="List/Medal1"]
-mouse_filter = 2
-offset_left = 55
-offset_top = -6
-offset_right = 86
-offset_bottom = 28
-texture = ExtResource("peg")
-expand_mode = 1
-stretch_mode = 5
-visible = false
-
-[node name="Medal2" type="Button" parent="List"]
+[node name="Medal2" parent="List" instance=ExtResource("badge_stamp")]
 offset_left = 276
 offset_top = 0
 offset_right = 411
 offset_bottom = 157
-focus_mode = 0
-mouse_default_cursor_shape = 2
-theme_override_styles/normal = SubResource("medal")
-theme_override_styles/hover = SubResource("medal_hover")
-theme_override_styles/pressed = SubResource("medal_focus")
-theme_override_styles/hover_pressed = SubResource("medal_focus")
-theme_override_styles/disabled = SubResource("medal")
-toggle_mode = true
 rotation = 0.038
-pivot_offset = Vector2(67, 78)
 
-[node name="Icon" type="TextureRect" parent="List/Medal2"]
-mouse_filter = 2
-offset_left = 26
-offset_top = 17
-offset_right = 109
-offset_bottom = 96
+[node name="Icon" parent="List/Medal2" index="0"]
 texture = ExtResource("diary")
-expand_mode = 1
-stretch_mode = 5
 material = ExtResource("ink")
 
-[node name="Name" type="Label" parent="List/Medal2"]
-clip_text = true
-mouse_filter = 2
-offset_left = 1
-offset_top = 100
-offset_right = 134
-offset_bottom = 149
+[node name="Name" parent="List/Medal2" index="1"]
 text = "진실의 해상도"
-theme_override_fonts/font = ExtResource("folio_body")
-theme_override_font_sizes/font_size = 17
-theme_override_colors/font_color = Color(0.2275, 0.1882, 0.1804, 1)
-horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="Number" type="Label" parent="List/Medal2"]
-mouse_filter = 2
-offset_left = 6
-offset_top = 12
-offset_right = 46
-offset_bottom = 36
+[node name="Number" parent="List/Medal2" index="2"]
 text = "03"
-theme_override_fonts/font = ExtResource("number")
-theme_override_font_sizes/font_size = 16
-theme_override_colors/font_color = Color(0.4078, 0.302, 0.2196, 1)
-horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="Seal" type="TextureRect" parent="List/Medal2"]
-mouse_filter = 2
-offset_left = 99
-offset_top = 12
-offset_right = 129
-offset_bottom = 42
-texture = ExtResource("mark")
-expand_mode = 1
-stretch_mode = 5
-visible = false
-
-[node name="Pin" type="TextureRect" parent="List/Medal2"]
-mouse_filter = 2
-offset_left = 55
-offset_top = -6
-offset_right = 86
-offset_bottom = 28
-texture = ExtResource("peg")
-expand_mode = 1
-stretch_mode = 5
-visible = false
-
-[node name="Medal3" type="Button" parent="List"]
+[node name="Medal3" parent="List" instance=ExtResource("badge_stamp")]
 offset_left = 414
 offset_top = 0
 offset_right = 549
 offset_bottom = 157
-focus_mode = 0
-mouse_default_cursor_shape = 2
-theme_override_styles/normal = SubResource("medal")
-theme_override_styles/hover = SubResource("medal_hover")
-theme_override_styles/pressed = SubResource("medal_focus")
-theme_override_styles/hover_pressed = SubResource("medal_focus")
-theme_override_styles/disabled = SubResource("medal")
-toggle_mode = true
 rotation = -0.041
-pivot_offset = Vector2(67, 78)
 
-[node name="Icon" type="TextureRect" parent="List/Medal3"]
-mouse_filter = 2
-offset_left = 26
-offset_top = 17
-offset_right = 109
-offset_bottom = 96
+[node name="Icon" parent="List/Medal3" index="0"]
 texture = ExtResource("valve")
-expand_mode = 1
-stretch_mode = 5
 material = ExtResource("ink")
 
-[node name="Name" type="Label" parent="List/Medal3"]
-clip_text = true
-mouse_filter = 2
-offset_left = 1
-offset_top = 100
-offset_right = 134
-offset_bottom = 149
+[node name="Name" parent="List/Medal3" index="1"]
 text = "첫 균열 돌파"
-theme_override_fonts/font = ExtResource("folio_body")
-theme_override_font_sizes/font_size = 17
-theme_override_colors/font_color = Color(0.2275, 0.1882, 0.1804, 1)
-horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="Number" type="Label" parent="List/Medal3"]
-mouse_filter = 2
-offset_left = 6
-offset_top = 12
-offset_right = 46
-offset_bottom = 36
+[node name="Number" parent="List/Medal3" index="2"]
 text = "04"
-theme_override_fonts/font = ExtResource("number")
-theme_override_font_sizes/font_size = 16
-theme_override_colors/font_color = Color(0.4078, 0.302, 0.2196, 1)
-horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="Seal" type="TextureRect" parent="List/Medal3"]
-mouse_filter = 2
-offset_left = 99
-offset_top = 12
-offset_right = 129
-offset_bottom = 42
-texture = ExtResource("mark")
-expand_mode = 1
-stretch_mode = 5
-visible = false
-
-[node name="Pin" type="TextureRect" parent="List/Medal3"]
-mouse_filter = 2
-offset_left = 55
-offset_top = -6
-offset_right = 86
-offset_bottom = 28
-texture = ExtResource("peg")
-expand_mode = 1
-stretch_mode = 5
-visible = false
-
-[node name="Medal4" type="Button" parent="List"]
+[node name="Medal4" parent="List" instance=ExtResource("badge_stamp")]
 offset_left = 552
 offset_top = 0
 offset_right = 687
 offset_bottom = 157
-focus_mode = 0
-mouse_default_cursor_shape = 2
-theme_override_styles/normal = SubResource("medal")
-theme_override_styles/hover = SubResource("medal_hover")
-theme_override_styles/pressed = SubResource("medal_focus")
-theme_override_styles/hover_pressed = SubResource("medal_focus")
-theme_override_styles/disabled = SubResource("medal")
-toggle_mode = true
 rotation = 0.047
-pivot_offset = Vector2(67, 78)
 
-[node name="Icon" type="TextureRect" parent="List/Medal4"]
-mouse_filter = 2
-offset_left = 26
-offset_top = 17
-offset_right = 109
-offset_bottom = 96
+[node name="Icon" parent="List/Medal4" index="0"]
 texture = ExtResource("watch")
-expand_mode = 1
-stretch_mode = 5
 material = ExtResource("ink")
 
-[node name="Name" type="Label" parent="List/Medal4"]
-clip_text = true
-mouse_filter = 2
-offset_left = 1
-offset_top = 100
-offset_right = 134
-offset_bottom = 149
+[node name="Name" parent="List/Medal4" index="1"]
 text = "10분의 증인"
-theme_override_fonts/font = ExtResource("folio_body")
-theme_override_font_sizes/font_size = 17
-theme_override_colors/font_color = Color(0.2275, 0.1882, 0.1804, 1)
-horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="Number" type="Label" parent="List/Medal4"]
-mouse_filter = 2
-offset_left = 6
-offset_top = 12
-offset_right = 46
-offset_bottom = 36
+[node name="Number" parent="List/Medal4" index="2"]
 text = "05"
-theme_override_fonts/font = ExtResource("number")
-theme_override_font_sizes/font_size = 16
-theme_override_colors/font_color = Color(0.4078, 0.302, 0.2196, 1)
-horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="Seal" type="TextureRect" parent="List/Medal4"]
-mouse_filter = 2
-offset_left = 99
-offset_top = 12
-offset_right = 129
-offset_bottom = 42
-texture = ExtResource("mark")
-expand_mode = 1
-stretch_mode = 5
-visible = false
-
-[node name="Pin" type="TextureRect" parent="List/Medal4"]
-mouse_filter = 2
-offset_left = 55
-offset_top = -6
-offset_right = 86
-offset_bottom = 28
-texture = ExtResource("peg")
-expand_mode = 1
-stretch_mode = 5
-visible = false
-
-[node name="Medal5" type="Button" parent="List"]
+[node name="Medal5" parent="List" instance=ExtResource("badge_stamp")]
 offset_left = 0
 offset_top = 166
 offset_right = 135
 offset_bottom = 323
-focus_mode = 0
-mouse_default_cursor_shape = 2
-theme_override_styles/normal = SubResource("medal")
-theme_override_styles/hover = SubResource("medal_hover")
-theme_override_styles/pressed = SubResource("medal_focus")
-theme_override_styles/hover_pressed = SubResource("medal_focus")
-theme_override_styles/disabled = SubResource("medal")
-toggle_mode = true
 rotation = -0.078
-pivot_offset = Vector2(67, 78)
 
-[node name="Icon" type="TextureRect" parent="List/Medal5"]
-mouse_filter = 2
-offset_left = 26
-offset_top = 17
-offset_right = 109
-offset_bottom = 96
+[node name="Icon" parent="List/Medal5" index="0"]
 texture = ExtResource("balance")
-expand_mode = 1
-stretch_mode = 5
 material = ExtResource("ink")
 
-[node name="Name" type="Label" parent="List/Medal5"]
-clip_text = true
-mouse_filter = 2
-offset_left = 1
-offset_top = 100
-offset_right = 134
-offset_bottom = 149
+[node name="Name" parent="List/Medal5" index="1"]
 text = "저울의 눈"
-theme_override_fonts/font = ExtResource("folio_body")
-theme_override_font_sizes/font_size = 17
-theme_override_colors/font_color = Color(0.2275, 0.1882, 0.1804, 1)
-horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="Number" type="Label" parent="List/Medal5"]
-mouse_filter = 2
-offset_left = 6
-offset_top = 12
-offset_right = 46
-offset_bottom = 36
+[node name="Number" parent="List/Medal5" index="2"]
 text = "06"
-theme_override_fonts/font = ExtResource("number")
-theme_override_font_sizes/font_size = 16
-theme_override_colors/font_color = Color(0.4078, 0.302, 0.2196, 1)
-horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="Seal" type="TextureRect" parent="List/Medal5"]
-mouse_filter = 2
-offset_left = 99
-offset_top = 12
-offset_right = 129
-offset_bottom = 42
-texture = ExtResource("mark")
-expand_mode = 1
-stretch_mode = 5
-visible = false
-
-[node name="Pin" type="TextureRect" parent="List/Medal5"]
-mouse_filter = 2
-offset_left = 55
-offset_top = -6
-offset_right = 86
-offset_bottom = 28
-texture = ExtResource("peg")
-expand_mode = 1
-stretch_mode = 5
-visible = false
-
-[node name="Medal6" type="Button" parent="List"]
+[node name="Medal6" parent="List" instance=ExtResource("badge_stamp")]
 offset_left = 138
 offset_top = 166
 offset_right = 273
 offset_bottom = 323
-focus_mode = 0
-mouse_default_cursor_shape = 2
-theme_override_styles/normal = SubResource("medal")
-theme_override_styles/hover = SubResource("medal_hover")
-theme_override_styles/pressed = SubResource("medal_focus")
-theme_override_styles/hover_pressed = SubResource("medal_focus")
-theme_override_styles/disabled = SubResource("medal")
-toggle_mode = true
 rotation = 0.037
-pivot_offset = Vector2(67, 78)
 
-[node name="Icon" type="TextureRect" parent="List/Medal6"]
-mouse_filter = 2
-offset_left = 26
-offset_top = 17
-offset_right = 109
-offset_bottom = 96
+[node name="Icon" parent="List/Medal6" index="0"]
 texture = ExtResource("flowers")
-expand_mode = 1
-stretch_mode = 5
 material = ExtResource("ink")
 
-[node name="Name" type="Label" parent="List/Medal6"]
-clip_text = true
-mouse_filter = 2
-offset_left = 1
-offset_top = 100
-offset_right = 134
-offset_bottom = 149
+[node name="Name" parent="List/Medal6" index="1"]
 text = "빛의 반사"
-theme_override_fonts/font = ExtResource("folio_body")
-theme_override_font_sizes/font_size = 17
-theme_override_colors/font_color = Color(0.2275, 0.1882, 0.1804, 1)
-horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="Number" type="Label" parent="List/Medal6"]
-mouse_filter = 2
-offset_left = 6
-offset_top = 12
-offset_right = 46
-offset_bottom = 36
+[node name="Number" parent="List/Medal6" index="2"]
 text = "07"
-theme_override_fonts/font = ExtResource("number")
-theme_override_font_sizes/font_size = 16
-theme_override_colors/font_color = Color(0.4078, 0.302, 0.2196, 1)
-horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="Seal" type="TextureRect" parent="List/Medal6"]
-mouse_filter = 2
-offset_left = 99
-offset_top = 12
-offset_right = 129
-offset_bottom = 42
-texture = ExtResource("mark")
-expand_mode = 1
-stretch_mode = 5
-visible = false
-
-[node name="Pin" type="TextureRect" parent="List/Medal6"]
-mouse_filter = 2
-offset_left = 55
-offset_top = -6
-offset_right = 86
-offset_bottom = 28
-texture = ExtResource("peg")
-expand_mode = 1
-stretch_mode = 5
-visible = false
-
-[node name="Medal7" type="Button" parent="List"]
+[node name="Medal7" parent="List" instance=ExtResource("badge_stamp")]
 offset_left = 276
 offset_top = 166
 offset_right = 411
 offset_bottom = 323
-focus_mode = 0
-mouse_default_cursor_shape = 2
-theme_override_styles/normal = SubResource("medal")
-theme_override_styles/hover = SubResource("medal_hover")
-theme_override_styles/pressed = SubResource("medal_focus")
-theme_override_styles/hover_pressed = SubResource("medal_focus")
-theme_override_styles/disabled = SubResource("medal")
-toggle_mode = true
 rotation = 0.024
-pivot_offset = Vector2(67, 78)
 
-[node name="Icon" type="TextureRect" parent="List/Medal7"]
-mouse_filter = 2
-offset_left = 26
-offset_top = 17
-offset_right = 109
-offset_bottom = 96
+[node name="Icon" parent="List/Medal7" index="0"]
 texture = ExtResource("type")
-expand_mode = 1
-stretch_mode = 5
 material = ExtResource("ink")
 
-[node name="Name" type="Label" parent="List/Medal7"]
-clip_text = true
-mouse_filter = 2
-offset_left = 1
-offset_top = 100
-offset_right = 134
-offset_bottom = 149
+[node name="Name" parent="List/Medal7" index="1"]
 text = "잉크의 반격"
-theme_override_fonts/font = ExtResource("folio_body")
-theme_override_font_sizes/font_size = 17
-theme_override_colors/font_color = Color(0.2275, 0.1882, 0.1804, 1)
-horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="Number" type="Label" parent="List/Medal7"]
-mouse_filter = 2
-offset_left = 6
-offset_top = 12
-offset_right = 46
-offset_bottom = 36
+[node name="Number" parent="List/Medal7" index="2"]
 text = "08"
-theme_override_fonts/font = ExtResource("number")
-theme_override_font_sizes/font_size = 16
-theme_override_colors/font_color = Color(0.4078, 0.302, 0.2196, 1)
-horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="Seal" type="TextureRect" parent="List/Medal7"]
-mouse_filter = 2
-offset_left = 99
-offset_top = 12
-offset_right = 129
-offset_bottom = 42
-texture = ExtResource("mark")
-expand_mode = 1
-stretch_mode = 5
-visible = false
-
-[node name="Pin" type="TextureRect" parent="List/Medal7"]
-mouse_filter = 2
-offset_left = 55
-offset_top = -6
-offset_right = 86
-offset_bottom = 28
-texture = ExtResource("peg")
-expand_mode = 1
-stretch_mode = 5
-visible = false
-
-[node name="Medal8" type="Button" parent="List"]
+[node name="Medal8" parent="List" instance=ExtResource("badge_stamp")]
 offset_left = 414
 offset_top = 166
 offset_right = 549
 offset_bottom = 323
-focus_mode = 0
-mouse_default_cursor_shape = 2
-theme_override_styles/normal = SubResource("medal")
-theme_override_styles/hover = SubResource("medal_hover")
-theme_override_styles/pressed = SubResource("medal_focus")
-theme_override_styles/hover_pressed = SubResource("medal_focus")
-theme_override_styles/disabled = SubResource("medal")
-toggle_mode = true
 rotation = 0.041
-pivot_offset = Vector2(67, 78)
 
-[node name="Icon" type="TextureRect" parent="List/Medal8"]
-mouse_filter = 2
-offset_left = 26
-offset_top = 17
-offset_right = 109
-offset_bottom = 96
+[node name="Icon" parent="List/Medal8" index="0"]
 texture = ExtResource("circuit")
-expand_mode = 1
-stretch_mode = 5
 material = ExtResource("ink")
 
-[node name="Name" type="Label" parent="List/Medal8"]
-clip_text = true
-mouse_filter = 2
-offset_left = 1
-offset_top = 100
-offset_right = 134
-offset_bottom = 149
+[node name="Name" parent="List/Medal8" index="1"]
 text = "기억의 바닥"
-theme_override_fonts/font = ExtResource("folio_body")
-theme_override_font_sizes/font_size = 17
-theme_override_colors/font_color = Color(0.2275, 0.1882, 0.1804, 1)
-horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="Number" type="Label" parent="List/Medal8"]
-mouse_filter = 2
-offset_left = 6
-offset_top = 12
-offset_right = 46
-offset_bottom = 36
+[node name="Number" parent="List/Medal8" index="2"]
 text = "09"
-theme_override_fonts/font = ExtResource("number")
-theme_override_font_sizes/font_size = 16
-theme_override_colors/font_color = Color(0.4078, 0.302, 0.2196, 1)
-horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="Seal" type="TextureRect" parent="List/Medal8"]
-mouse_filter = 2
-offset_left = 99
-offset_top = 12
-offset_right = 129
-offset_bottom = 42
-texture = ExtResource("mark")
-expand_mode = 1
-stretch_mode = 5
-visible = false
-
-[node name="Pin" type="TextureRect" parent="List/Medal8"]
-mouse_filter = 2
-offset_left = 55
-offset_top = -6
-offset_right = 86
-offset_bottom = 28
-texture = ExtResource("peg")
-expand_mode = 1
-stretch_mode = 5
-visible = false
-
-[node name="Medal9" type="Button" parent="List"]
+[node name="Medal9" parent="List" instance=ExtResource("badge_stamp")]
 offset_left = 552
 offset_top = 166
 offset_right = 687
 offset_bottom = 323
-focus_mode = 0
-mouse_default_cursor_shape = 2
-theme_override_styles/normal = SubResource("medal")
-theme_override_styles/hover = SubResource("medal_hover")
-theme_override_styles/pressed = SubResource("medal_focus")
-theme_override_styles/hover_pressed = SubResource("medal_focus")
-theme_override_styles/disabled = SubResource("medal")
-toggle_mode = true
 rotation = -0.039
-pivot_offset = Vector2(67, 78)
 
-[node name="Icon" type="TextureRect" parent="List/Medal9"]
-mouse_filter = 2
-offset_left = 26
-offset_top = 17
-offset_right = 109
-offset_bottom = 96
+[node name="Icon" parent="List/Medal9" index="0"]
 texture = ExtResource("key")
-expand_mode = 1
-stretch_mode = 5
-material = ExtResource("edge")
 
-[node name="Name" type="Label" parent="List/Medal9"]
-clip_text = true
-mouse_filter = 2
-offset_left = 1
-offset_top = 100
-offset_right = 134
-offset_bottom = 149
+[node name="Name" parent="List/Medal9" index="1"]
 text = "노미스 추리"
-theme_override_fonts/font = ExtResource("folio_body")
-theme_override_font_sizes/font_size = 17
-theme_override_colors/font_color = Color(0.2275, 0.1882, 0.1804, 1)
-horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="Number" type="Label" parent="List/Medal9"]
-mouse_filter = 2
-offset_left = 6
-offset_top = 12
-offset_right = 46
-offset_bottom = 36
+[node name="Number" parent="List/Medal9" index="2"]
 text = "10"
-theme_override_fonts/font = ExtResource("number")
-theme_override_font_sizes/font_size = 16
-theme_override_colors/font_color = Color(0.4078, 0.302, 0.2196, 1)
-horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="Seal" type="TextureRect" parent="List/Medal9"]
-mouse_filter = 2
-offset_left = 99
-offset_top = 12
-offset_right = 129
-offset_bottom = 42
-texture = ExtResource("mark")
-expand_mode = 1
-stretch_mode = 5
-visible = false
-
-[node name="Pin" type="TextureRect" parent="List/Medal9"]
-mouse_filter = 2
-offset_left = 55
-offset_top = -6
-offset_right = 86
-offset_bottom = 28
-texture = ExtResource("peg")
-expand_mode = 1
-stretch_mode = 5
-visible = false
-
-[node name="Medal10" type="Button" parent="List"]
+[node name="Medal10" parent="List" instance=ExtResource("badge_stamp")]
 offset_left = 0
 offset_top = 332
 offset_right = 135
 offset_bottom = 489
-focus_mode = 0
-mouse_default_cursor_shape = 2
-theme_override_styles/normal = SubResource("medal")
-theme_override_styles/hover = SubResource("medal_hover")
-theme_override_styles/pressed = SubResource("medal_focus")
-theme_override_styles/hover_pressed = SubResource("medal_focus")
-theme_override_styles/disabled = SubResource("medal")
-toggle_mode = true
 rotation = 0.024
-pivot_offset = Vector2(67, 78)
 
-[node name="Icon" type="TextureRect" parent="List/Medal10"]
-mouse_filter = 2
-offset_left = 26
-offset_top = 17
-offset_right = 109
-offset_bottom = 96
+[node name="Icon" parent="List/Medal10" index="0"]
 texture = ExtResource("solar")
-expand_mode = 1
-stretch_mode = 5
 material = ExtResource("ink")
 
-[node name="Name" type="Label" parent="List/Medal10"]
-clip_text = true
-mouse_filter = 2
-offset_left = 1
-offset_top = 100
-offset_right = 134
-offset_bottom = 149
+[node name="Name" parent="List/Medal10" index="1"]
 text = "진짜 하늘"
-theme_override_fonts/font = ExtResource("folio_body")
-theme_override_font_sizes/font_size = 17
-theme_override_colors/font_color = Color(0.2275, 0.1882, 0.1804, 1)
-horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="Number" type="Label" parent="List/Medal10"]
-mouse_filter = 2
-offset_left = 6
-offset_top = 12
-offset_right = 46
-offset_bottom = 36
+[node name="Number" parent="List/Medal10" index="2"]
 text = "11"
-theme_override_fonts/font = ExtResource("number")
-theme_override_font_sizes/font_size = 16
-theme_override_colors/font_color = Color(0.4078, 0.302, 0.2196, 1)
-horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="Seal" type="TextureRect" parent="List/Medal10"]
-mouse_filter = 2
-offset_left = 99
-offset_top = 12
-offset_right = 129
-offset_bottom = 42
-texture = ExtResource("mark")
-expand_mode = 1
-stretch_mode = 5
-visible = false
-
-[node name="Pin" type="TextureRect" parent="List/Medal10"]
-mouse_filter = 2
-offset_left = 55
-offset_top = -6
-offset_right = 86
-offset_bottom = 28
-texture = ExtResource("peg")
-expand_mode = 1
-stretch_mode = 5
-visible = false
-
-[node name="Medal11" type="Button" parent="List"]
+[node name="Medal11" parent="List" instance=ExtResource("badge_stamp")]
 offset_left = 138
 offset_top = 332
 offset_right = 273
 offset_bottom = 489
-focus_mode = 0
-mouse_default_cursor_shape = 2
-theme_override_styles/normal = SubResource("medal")
-theme_override_styles/hover = SubResource("medal_hover")
-theme_override_styles/pressed = SubResource("medal_focus")
-theme_override_styles/hover_pressed = SubResource("medal_focus")
-theme_override_styles/disabled = SubResource("medal")
-toggle_mode = true
 rotation = -0.047
-pivot_offset = Vector2(67, 78)
 
-[node name="Icon" type="TextureRect" parent="List/Medal11"]
-mouse_filter = 2
-offset_left = 26
-offset_top = 17
-offset_right = 109
-offset_bottom = 96
+[node name="Icon" parent="List/Medal11" index="0"]
 texture = ExtResource("owl")
-expand_mode = 1
-stretch_mode = 5
-material = ExtResource("edge")
 
-[node name="Name" type="Label" parent="List/Medal11"]
-clip_text = true
-mouse_filter = 2
-offset_left = 1
-offset_top = 100
-offset_right = 134
-offset_bottom = 149
+[node name="Name" parent="List/Medal11" index="1"]
 text = "완전한 해상도"
-theme_override_fonts/font = ExtResource("folio_body")
-theme_override_font_sizes/font_size = 17
-theme_override_colors/font_color = Color(0.2275, 0.1882, 0.1804, 1)
-horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="Number" type="Label" parent="List/Medal11"]
-mouse_filter = 2
-offset_left = 6
-offset_top = 12
-offset_right = 46
-offset_bottom = 36
+[node name="Number" parent="List/Medal11" index="2"]
 text = "12"
-theme_override_fonts/font = ExtResource("number")
-theme_override_font_sizes/font_size = 16
-theme_override_colors/font_color = Color(0.4078, 0.302, 0.2196, 1)
-horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="Seal" type="TextureRect" parent="List/Medal11"]
-mouse_filter = 2
-offset_left = 99
-offset_top = 12
-offset_right = 129
-offset_bottom = 42
-texture = ExtResource("mark")
-expand_mode = 1
-stretch_mode = 5
-visible = false
-
-[node name="Pin" type="TextureRect" parent="List/Medal11"]
-mouse_filter = 2
-offset_left = 55
-offset_top = -6
-offset_right = 86
-offset_bottom = 28
-texture = ExtResource("peg")
-expand_mode = 1
-stretch_mode = 5
-visible = false
-
-[node name="Medal12" type="Button" parent="List"]
+[node name="Medal12" parent="List" instance=ExtResource("badge_stamp")]
 offset_left = 276
 offset_top = 332
 offset_right = 411
 offset_bottom = 489
-focus_mode = 0
-mouse_default_cursor_shape = 2
-theme_override_styles/normal = SubResource("medal")
-theme_override_styles/hover = SubResource("medal_hover")
-theme_override_styles/pressed = SubResource("medal_focus")
-theme_override_styles/hover_pressed = SubResource("medal_focus")
-theme_override_styles/disabled = SubResource("medal")
-toggle_mode = true
 rotation = -0.023
-pivot_offset = Vector2(67, 78)
 
-[node name="Icon" type="TextureRect" parent="List/Medal12"]
-mouse_filter = 2
-offset_left = 26
-offset_top = 17
-offset_right = 109
-offset_bottom = 96
+[node name="Icon" parent="List/Medal12" index="0"]
 texture = ExtResource("watch")
-expand_mode = 1
-stretch_mode = 5
-material = ExtResource("edge")
 
-[node name="Name" type="Label" parent="List/Medal12"]
-clip_text = true
-mouse_filter = 2
-offset_left = 1
-offset_top = 100
-offset_right = 134
-offset_bottom = 149
+[node name="Name" parent="List/Medal12" index="1"]
 text = "역습 간파"
-theme_override_fonts/font = ExtResource("folio_body")
-theme_override_font_sizes/font_size = 17
-theme_override_colors/font_color = Color(0.2275, 0.1882, 0.1804, 1)
-horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="Number" type="Label" parent="List/Medal12"]
-mouse_filter = 2
-offset_left = 6
-offset_top = 12
-offset_right = 46
-offset_bottom = 36
+[node name="Number" parent="List/Medal12" index="2"]
 text = "13"
-theme_override_fonts/font = ExtResource("number")
-theme_override_font_sizes/font_size = 16
-theme_override_colors/font_color = Color(0.4078, 0.302, 0.2196, 1)
-horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="Seal" type="TextureRect" parent="List/Medal12"]
-mouse_filter = 2
-offset_left = 99
-offset_top = 12
-offset_right = 129
-offset_bottom = 42
-texture = ExtResource("mark")
-expand_mode = 1
-stretch_mode = 5
-visible = false
+[node name="Pin" parent="List/Medal12" index="4"]
+visible = true
 
-[node name="Pin" type="TextureRect" parent="List/Medal12"]
-mouse_filter = 2
-offset_left = 55
-offset_top = -6
-offset_right = 86
-offset_bottom = 28
-texture = ExtResource("peg")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Medal13" type="Button" parent="List"]
+[node name="Medal13" parent="List" instance=ExtResource("badge_stamp")]
 offset_left = 414
 offset_top = 332
 offset_right = 549
 offset_bottom = 489
-focus_mode = 0
-mouse_default_cursor_shape = 2
-theme_override_styles/normal = SubResource("medal")
-theme_override_styles/hover = SubResource("medal_hover")
-theme_override_styles/pressed = SubResource("medal_focus")
-theme_override_styles/hover_pressed = SubResource("medal_focus")
-theme_override_styles/disabled = SubResource("medal")
-toggle_mode = true
 rotation = -0.023
-pivot_offset = Vector2(67, 78)
 
-[node name="Icon" type="TextureRect" parent="List/Medal13"]
-mouse_filter = 2
-offset_left = 26
-offset_top = 17
-offset_right = 109
-offset_bottom = 96
+[node name="Icon" parent="List/Medal13" index="0"]
 texture = ExtResource("letter")
-expand_mode = 1
-stretch_mode = 5
-material = ExtResource("edge")
 
-[node name="Name" type="Label" parent="List/Medal13"]
-clip_text = true
-mouse_filter = 2
-offset_left = 1
-offset_top = 100
-offset_right = 134
-offset_bottom = 149
+[node name="Name" parent="List/Medal13" index="1"]
 text = "기록 수호"
-theme_override_fonts/font = ExtResource("folio_body")
-theme_override_font_sizes/font_size = 17
-theme_override_colors/font_color = Color(0.2275, 0.1882, 0.1804, 1)
-horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="Number" type="Label" parent="List/Medal13"]
-mouse_filter = 2
-offset_left = 6
-offset_top = 12
-offset_right = 46
-offset_bottom = 36
+[node name="Number" parent="List/Medal13" index="2"]
 text = "14"
-theme_override_fonts/font = ExtResource("number")
-theme_override_font_sizes/font_size = 16
-theme_override_colors/font_color = Color(0.4078, 0.302, 0.2196, 1)
-horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="Seal" type="TextureRect" parent="List/Medal13"]
-mouse_filter = 2
-offset_left = 99
-offset_top = 12
-offset_right = 129
-offset_bottom = 42
-texture = ExtResource("mark")
-expand_mode = 1
-stretch_mode = 5
-visible = false
+[node name="Pin" parent="List/Medal13" index="4"]
+visible = true
 
-[node name="Pin" type="TextureRect" parent="List/Medal13"]
-mouse_filter = 2
-offset_left = 55
-offset_top = -6
-offset_right = 86
-offset_bottom = 28
-texture = ExtResource("peg")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Medal14" type="Button" parent="List"]
+[node name="Medal14" parent="List" instance=ExtResource("badge_stamp")]
 offset_left = 552
 offset_top = 332
 offset_right = 687
 offset_bottom = 489
-focus_mode = 0
-mouse_default_cursor_shape = 2
-theme_override_styles/normal = SubResource("medal")
-theme_override_styles/hover = SubResource("medal_hover")
-theme_override_styles/pressed = SubResource("medal_focus")
-theme_override_styles/hover_pressed = SubResource("medal_focus")
-theme_override_styles/disabled = SubResource("medal")
-toggle_mode = true
 rotation = -0.023
-pivot_offset = Vector2(67, 78)
 
-[node name="Icon" type="TextureRect" parent="List/Medal14"]
-mouse_filter = 2
-offset_left = 26
-offset_top = 17
-offset_right = 109
-offset_bottom = 96
+[node name="Icon" parent="List/Medal14" index="0"]
 texture = ExtResource("core")
-expand_mode = 1
-stretch_mode = 5
-material = ExtResource("edge")
 
-[node name="Name" type="Label" parent="List/Medal14"]
-clip_text = true
-mouse_filter = 2
-offset_left = 1
-offset_top = 100
-offset_right = 134
-offset_bottom = 149
+[node name="Name" parent="List/Medal14" index="1"]
 text = "봉인 파쇄"
-theme_override_fonts/font = ExtResource("folio_body")
-theme_override_font_sizes/font_size = 17
-theme_override_colors/font_color = Color(0.2275, 0.1882, 0.1804, 1)
-horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="Number" type="Label" parent="List/Medal14"]
-mouse_filter = 2
-offset_left = 6
-offset_top = 12
-offset_right = 46
-offset_bottom = 36
+[node name="Number" parent="List/Medal14" index="2"]
 text = "15"
-theme_override_fonts/font = ExtResource("number")
-theme_override_font_sizes/font_size = 16
-theme_override_colors/font_color = Color(0.4078, 0.302, 0.2196, 1)
-horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="Seal" type="TextureRect" parent="List/Medal14"]
-mouse_filter = 2
-offset_left = 99
-offset_top = 12
-offset_right = 129
-offset_bottom = 42
-texture = ExtResource("mark")
-expand_mode = 1
-stretch_mode = 5
-visible = false
-
-[node name="Pin" type="TextureRect" parent="List/Medal14"]
-mouse_filter = 2
-offset_left = 55
-offset_top = -6
-offset_right = 86
-offset_bottom = 28
-texture = ExtResource("peg")
-expand_mode = 1
-stretch_mode = 5
+[node name="Pin" parent="List/Medal14" index="4"]
+visible = true
 
 [node name="Reward" type="Control" parent="."]
 mouse_filter = 2
@@ -1646,3 +745,19 @@ theme_override_icons/grabber_highlight = ExtResource("dial")
 theme_override_styles/slider = SubResource("slider")
 theme_override_styles/grabber_area = SubResource("slider_fill")
 theme_override_styles/grabber_area_highlight = SubResource("slider_fill")
+
+[editable path="List/Medal0"]
+[editable path="List/Medal1"]
+[editable path="List/Medal2"]
+[editable path="List/Medal3"]
+[editable path="List/Medal4"]
+[editable path="List/Medal5"]
+[editable path="List/Medal6"]
+[editable path="List/Medal7"]
+[editable path="List/Medal8"]
+[editable path="List/Medal9"]
+[editable path="List/Medal10"]
+[editable path="List/Medal11"]
+[editable path="List/Medal12"]
+[editable path="List/Medal13"]
+[editable path="List/Medal14"]

@@ -1,0 +1,96 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://art/cutout.tres" id="edge"]
+[ext_resource type="Texture2D" path="res://art/slices/crate.tres" id="crate"]
+[ext_resource type="Font" path="res://interface/press/body.tres" id="folio_body"]
+[ext_resource type="Texture2D" path="res://growth/ui/peg.svg" id="peg"]
+[ext_resource type="Texture2D" path="res://growth/ui/mark.svg" id="mark"]
+[ext_resource type="Texture2D" path="res://growth/ui/stamp_stock.svg" id="stamp_stock"]
+[ext_resource type="Font" path="res://interface/press/number.tres" id="number"]
+
+[sub_resource type="StyleBoxTexture" id="medal"]
+texture = ExtResource("stamp_stock")
+modulate_color = Color(1, 0.9765, 0.949, 1)
+
+[sub_resource type="StyleBoxTexture" id="medal_hover"]
+texture = ExtResource("stamp_stock")
+modulate_color = Color(1, 0.9176, 0.7176, 1)
+
+[sub_resource type="StyleBoxTexture" id="medal_focus"]
+texture = ExtResource("stamp_stock")
+modulate_color = Color(1, 0.7843, 0.5373, 1)
+
+[node name="BadgeStamp" type="Button"]
+offset_left = 0
+offset_top = 0
+offset_right = 135
+offset_bottom = 157
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("medal")
+theme_override_styles/hover = SubResource("medal_hover")
+theme_override_styles/pressed = SubResource("medal_focus")
+theme_override_styles/hover_pressed = SubResource("medal_focus")
+theme_override_styles/disabled = SubResource("medal")
+toggle_mode = true
+pivot_offset = Vector2(67, 78)
+
+[node name="Icon" type="TextureRect" parent="."]
+mouse_filter = 2
+offset_left = 35
+offset_top = 31
+offset_right = 100
+offset_bottom = 98
+texture = ExtResource("crate")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("edge")
+
+[node name="Name" type="Label" parent="."]
+clip_text = true
+mouse_filter = 2
+offset_left = 1
+offset_top = 100
+offset_right = 134
+offset_bottom = 149
+text = "힘이 답이다"
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.2275, 0.1882, 0.1804, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Number" type="Label" parent="."]
+mouse_filter = 2
+offset_left = 8
+offset_top = 7
+offset_right = 34
+offset_bottom = 39
+text = "01"
+theme_override_fonts/font = ExtResource("number")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.4078, 0.302, 0.2196, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Seal" type="TextureRect" parent="."]
+mouse_filter = 2
+offset_left = 102
+offset_top = 10
+offset_right = 129
+offset_bottom = 37
+texture = ExtResource("mark")
+expand_mode = 1
+stretch_mode = 5
+visible = false
+
+[node name="Pin" type="TextureRect" parent="."]
+mouse_filter = 2
+offset_left = 55
+offset_top = -6
+offset_right = 86
+offset_bottom = 28
+visible = false
+texture = ExtResource("peg")
+expand_mode = 1
+stretch_mode = 5

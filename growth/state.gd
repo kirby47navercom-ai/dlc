@@ -43,6 +43,7 @@ var can_fix_owl := false
 var prior_film := false
 var rare := 0
 var last_badge := ""
+var _badge_xp := -1
 var _data := {}
 var _branch_ids: Dictionary[String, Array] = {}
 
@@ -255,7 +256,7 @@ func _stamp_job(kind: String) -> String:
     if prior == runs.seals:
         return ""
     if runs.seals != 3:
-        return "의뢰 1/2  다음은 " + JOBS[pair[1-index]]
+        return "의뢰 도장 1/2  다음은 " + JOBS[pair[1-index]]
     runs.seals = 0
     var limit := CATALOG.commission_pairs.size() if has("SYS_OWL") else 3
     runs.commission = (int(runs.get("commission", 0)) + 1) % limit
@@ -379,6 +380,7 @@ func badge(id: String) -> void:
     owned[id] = true
     last_badge = entry(id).title
     earn(2, 15)
+    _badge_xp = xp
 
 
 func completion() -> void:
@@ -386,14 +388,18 @@ func completion() -> void:
         badge("ACH_100")
 
 
-func bonus_notice(old_stamps: int, old_xp: int, old_rank: int) -> String:
+func bonus_notice(old_stamps: int, old_xp: int, old_rank: int, job_paid := false) -> String:
     var labels := PackedStringArray()
-    if last_badge:
-        labels.append("업적  " + last_badge)
-        last_badge = ""
+    # A badge from an earlier transaction must not be credited to the next
+    # rift. Badge XP is added immediately and XP never decreases during play.
+    var earned := not last_badge.is_empty() and _badge_xp > old_xp
+    var gain := "우표 +%d     XP +%d" % [stamps-old_stamps, xp-old_xp]
+    labels.append("합계  " + gain if earned or job_paid else gain)
+    if earned:
+        labels.append("업적 달성  " + last_badge)
+    last_badge = ""
     if rank() != old_rank:
         labels.append("게임 " + version() + "   " + CATALOG.level_effects[rank()-1])
-    labels.append("우표 +%d     XP +%d" % [stamps-old_stamps, xp-old_xp])
     return "     ·     ".join(labels)
 
 
@@ -497,17 +503,18 @@ func _reward(kind: String, errors: int, special: bool, chapter: int, precise: bo
         label.overclock = "연쇄 역전" if errors else "연쇄 역전 무실수"
     var combo := "   연계 %d단 +%d%%" % [n, (n-1)*25] if n > 1 else ""
     if passive:
-        label.patrol="자동 회수" + ("   ·   황금 균열" if special else "")
+        label.patrol="황금 균열 자동 회수" if special else "균열 자동 회수"
     if correction:
         label.inspect+="  호외 +2장"
     if red:
-        label.patrol = "주홍 파편 +%d" % CATALOG.red_stamps
+        label.patrol += "  주홍 파편 +%d" % CATALOG.red_stamps
     if precise and kind == "patrol" and has("ANI_03"):
         label.patrol += "  정밀 회수"
-    var first: String = label[kind] + combo
+    var job_paid := not job.is_empty() and int(runs.seals) == 0
+    var first: String = label[kind] + combo + "   ·   " + bonus_notice(before[0],before[1],before[2],job_paid)
     if not job.is_empty():
         first += "   ·   " + job
-    return first + "   ·   " + bonus_notice(before[0],before[1],before[2])
+    return first
 
 
 func tram_wait() -> int:
@@ -685,6 +692,8 @@ func restore(data: Variant) -> bool:
     if data.has("research") and not proofs.restore(data.research):
         return false
     research = proofs
+    last_badge = ""
+    _badge_xp = -1
     xp = int(data.xp)
     stamps = int(data.stamps)
     fame = int(data.fame)

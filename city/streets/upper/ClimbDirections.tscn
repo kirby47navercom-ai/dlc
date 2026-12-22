@@ -47,6 +47,14 @@ layout_mode = 2
 mouse_filter = 2
 color = Color(1, 0.85, 0.59, 0.48)
 
+[node name="Pressure" type="ColorRect" parent="Notes/Rule"]
+visible = false
+offset_top = -2
+offset_bottom = 3
+anchor_right = 0.5
+mouse_filter = 2
+color = Color(1, 0.816, 0.384, 1)
+
 [node name="Charge" type="HBoxContainer" parent="Notes"]
 layout_mode = 2
 mouse_filter = 2
@@ -55,13 +63,13 @@ theme_override_constants/separation = 10
 [node name="Hold" parent="Notes/Charge" instance=ExtResource("key")]
 layout_mode = 2
 keys = "S"
-caption = "꾹 누른 채"
+caption = "꾹 눌러 충전"
 light = true
 
 [node name="Jump" parent="Notes/Charge" instance=ExtResource("key")]
 layout_mode = 2
 keys = "Space"
-caption = "점프"
+caption = "높이 뛰기"
 light = true
 
 [node name="Release" parent="Notes" instance=ExtResource("key")]
@@ -77,7 +85,7 @@ visible = false
 layout_mode = 2
 alignment = 0
 keys = "T"
-caption = "뛴 직후 선화로 전환"
+caption = "점프 후 선화 발판 켜기"
 light = true
 
 [node name="Step" parent="Notes" instance=ExtResource("key")]

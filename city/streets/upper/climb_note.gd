@@ -13,6 +13,7 @@ const Deck=preload("res://city/streets/upper/deck.gd")
 var charge: HBoxContainer
 var hold: Control
 var jump: Control
+var pressure: ColorRect
 var release_key: Control
 var swap: Control
 var step_key: Control
@@ -42,6 +43,7 @@ func _prepare() -> void:
     charge = $Margin/Notes/Charge
     hold = $Margin/Notes/Charge/Hold
     jump = $Margin/Notes/Charge/Jump
+    pressure = $Margin/Notes/Rule/Pressure
     release_key = $Margin/Notes/Release
     swap = $Margin/Notes/ShiftLayer
     step_key = $Margin/Notes/Step
@@ -71,6 +73,7 @@ func clear() -> void:
     _held_in_air=0.0
     if release_key:
         release_key.hide()
+        pressure.hide()
     _remaining=0.0
 
 
@@ -125,7 +128,7 @@ func _landmark(game,site:Node2D,index:int) -> void:
     jet.visible=moves>=2
     swap.visible=_next is Deck and not _next.available
     if _next is Deck and _next.layer!=Deck.Layer.BOTH:
-        swap.caption="뛴 직후 도트로 전환" if _next.layer==Deck.Layer.GRID else "뛴 직후 선화로 전환"
+        swap.caption="점프 후 도트 발판 켜기" if _next.layer==Deck.Layer.GRID else "점프 후 선화 발판 켜기"
     _open(game)
 
 
@@ -166,6 +169,9 @@ func guide(game,delta:float) -> void:
     charge.modulate.a=1.0 if grounded else completed_opacity
     hold.clickable=grounded
     jump.clickable=grounded
+    pressure.visible=grounded and (flight.charge>0 or flight.reserve>0)
+    if pressure.visible:
+        pressure.anchor_right=1.0 if flight.reserve>0 else flight.charge/flight.charge_time
     hold.modulate=ready_ink if hero.crouched else Color.WHITE
     jump.modulate=ready_ink if grounded and flight.reserve>0.0 else Color.WHITE
     swap.clickable=swap.visible and not grounded and not _next.available

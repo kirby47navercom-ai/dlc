@@ -145,7 +145,7 @@ lines = Dictionary[String, PackedStringArray]({
 "fragment.138": PackedStringArray("와이어", "Wire"),
 "fragment.139": PackedStringArray("원래 기록", "Original note"),
 "fragment.140": PackedStringArray("완료 %s", "Done — %s"),
-"fragment.141": PackedStringArray("의뢰 1/2  다음은 %s", "Job 1/2   Next up · %s"),
+"fragment.141": PackedStringArray("의뢰 도장 1/2  다음은 %s", "Job seals 1/2   Next up · %s"),
 "fragment.142": PackedStringArray("배달 A", "Delivery A"),
 "fragment.143": PackedStringArray("배달 B", "Delivery B"),
 "fragment.144": PackedStringArray("배달 C", "Delivery C"),

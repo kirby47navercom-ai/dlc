@@ -235,6 +235,25 @@ func direct_path() -> void:
     city.free()
 
 
+func receipts() -> void:
+    var state := Growth.new()
+    state.badge("ACH_CASE1")
+    state.badge("ACH_DEEP")
+    state.unlock_old(["SYS_INTER"])
+    var notice := state.reward("patrol",0,false,1,false,false,true)
+    check(not "업적" in notice and notice.begins_with("균열 자동 회수   ·   우표 +1     XP +6"), "source of passive pickup")
+    check("의뢰 도장 1/2  다음은 제보" in notice, "first seal tells which task remains")
+    var old := Vector2i(state.stamps,state.xp)
+    notice = state.reward("inspect")
+    var delta := Vector2i(state.stamps,state.xp) - old
+    check("합계  우표 +%d     XP +%d" % [delta.x,delta.y] in notice and "의뢰 완료" in notice
+            and "업적 달성" in notice, "one total includes the new badge and commission")
+    check(not "업적" in state.reward("patrol"), "one-time badge notice")
+    var snapshot := state.snapshot()
+    state.badge("ACH_READ")
+    check(state.restore(snapshot) and not state.last_badge and not "업적" in state.reward("mail"), "restore discards transient receipt")
+
+
 func activities() -> void:
     var state := Growth.new()
     state.reward("patrol")
@@ -333,6 +352,7 @@ func _initialize() -> void:
     choices()
     opening_budget()
     direct_path()
+    receipts()
     activities()
     persistence()
     print("Growth economy: 33 upgrades, 15 badges, 15 levels, 68 opening saves, 39 finale locks, %d failures" % failures)

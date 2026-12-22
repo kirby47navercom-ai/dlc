@@ -13,14 +13,16 @@ func leap(route: String, second := false, rise := false) -> void:
     check(note.visible and note.charge.visible and note._next == target, "arrow toward " + route)
     var start_y := hero.position.y
     await Mouse.hit(note.charge.get_node("Hold/Caption"))
+    check(note.pressure.visible and note.pressure.anchor_right > 0 and note.pressure.anchor_right < 1, "show charge building")
     await pause(23)
-    check(hero.crouched and hero.traversal.reserve > 0, "charge by clicking the caption")
+    check(hero.crouched and hero.traversal.reserve > 0 and note.pressure.anchor_right == 1, "charge by clicking the caption")
     if leaps == 0:
         await Mouse.hit(note.charge.get_node("Hold/Caps/First"))
         check(not hero.crouched, "second click releases")
         await Mouse.hit(note.charge.get_node("Hold"))
         await pause(23)
     await Mouse.hit(note.charge.get_node("Jump/Caps/First"))
+    check(not note.pressure.visible, "release charge at launch")
     check(not hero.is_on_floor() and not hero.crouched and hero.position.y < start_y, "leave " + route)
     if note.swap.visible:
         check(note.swap.clickable and not target.available, "layer available only after launch")

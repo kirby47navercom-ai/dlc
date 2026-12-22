@@ -443,24 +443,24 @@ pivot_offset = Vector2(118, 49)
 theme_override_fonts/font = ExtResource("number")
 
 [node name="Earlier" type="TextureRect" parent="."]
-offset_left = 331
-offset_top = 162
-offset_right = 353
-offset_bottom = 196
+offset_left = 314
+offset_top = 143
+offset_right = 370
+offset_bottom = 215
 mouse_filter = 2
 expand_mode = 1
-stretch_mode = 0
+stretch_mode = 3
 texture = ExtResource("arrow")
 flip_h = true
 
 [node name="Later" type="TextureRect" parent="."]
-offset_left = 628
-offset_top = 162
-offset_right = 650
-offset_bottom = 196
+offset_left = 614
+offset_top = 143
+offset_right = 670
+offset_bottom = 215
 mouse_filter = 2
 expand_mode = 1
-stretch_mode = 0
+stretch_mode = 3
 texture = ExtResource("arrow")
 
 [node name="Elapsed" type="Label" parent="."]

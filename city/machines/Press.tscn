@@ -215,22 +215,22 @@ script = ExtResource("inscription")
 margin = 20.0
 
 [node name="Left" type="TextureRect" parent="."]
-offset_left = 613
-offset_top = 219
-offset_right = 635
-offset_bottom = 253
+offset_left = 596
+offset_top = 200
+offset_right = 652
+offset_bottom = 272
 mouse_filter = 2
 expand_mode = 1
-stretch_mode = 0
+stretch_mode = 3
 texture = ExtResource("arrow")
 flip_h = true
 
 [node name="Right" type="TextureRect" parent="."]
-offset_left = 920
-offset_top = 219
-offset_right = 942
-offset_bottom = 253
+offset_left = 903
+offset_top = 200
+offset_right = 959
+offset_bottom = 272
 mouse_filter = 2
 expand_mode = 1
-stretch_mode = 0
+stretch_mode = 3
 texture = ExtResource("arrow")

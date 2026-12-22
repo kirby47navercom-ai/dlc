@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://city/machines/handle.gd" id="handle"]
+
 [ext_resource type="Script" path="res://city/machines/assembly.gd" id="motion"]
 [ext_resource type="Texture2D" path="res://art/slices/cap.tres" id="hat"]
 [ext_resource type="Texture2D" path="res://art/city/paper.tres" id="paper"]
@@ -92,7 +94,16 @@ polygon = PackedVector2Array(-9,6,-8,-4,8,-4,9,6)
 color = Color(0.91,0.68,0.33,1)
 
 [node name="Seat" type="Node2D" parent="."]
-position = Vector2(800,427)
+position = Vector2(800,436)
+
+[node name="Handle" type="Control" parent="Seat"]
+offset_left = -152.0
+offset_top = -152.0
+offset_right = 152.0
+offset_bottom = 152.0
+mouse_default_cursor_shape = 2
+script = ExtResource("handle")
+rotary = true
 
 [node name="Dial" type="Sprite2D" parent="Seat"]
 texture = ExtResource("dial")

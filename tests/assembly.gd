@@ -1,4 +1,5 @@
 extends "res://tests/automation.gd"
+const Mouse := preload("res://tests/pointer_input.gd")
 ## A local console isolates input and save semantics. The campaign test reaches it through all six districts.
 var panel
 var mechanism
@@ -52,12 +53,27 @@ func core() -> void:
     panel.backups=0
     panel.open_device("reverse")
     check(mechanism.fitting and mechanism.turn==2,"cancel without seating")
+    await frames(16)
+    var handle: Control = mechanism.get_node("Seat/Handle")
+    var pivot := Mouse.center(handle)
+    await Mouse.send(self, pivot + Vector2.LEFT * 108)
+    check(mechanism.turn == 1, "left side of the core winds backwards")
+    await Mouse.send(self, pivot + Vector2.RIGHT * 108)
+    check(mechanism.turn == 2, "right side of the core winds forwards")
+    var arc := PackedVector2Array()
+    for i in 13:
+        arc.append(pivot + Vector2.DOWN.rotated(i * PI / 12.0) * 116.0)
+    await Mouse.drag(self, arc)
+    check(mechanism.turn == 0 and not panel._busy, "half-turn lines up the core without inserting it")
+    await tap(KEY_ESCAPE)
+    panel.open_device("reverse")
+    await frames(16)
     await tap(KEY_D)
     await tap(KEY_D)
     await frames(17)
     await snap("assembly_align")
     check(mechanism.turn==0 and mechanism.get_node("Seat/Contact").visible,"locator")
-    await tap(KEY_KP_ENTER)
+    await Mouse.hit(handle)
     await frames(10)
     await snap("assembly_seating")
     await frames(26)

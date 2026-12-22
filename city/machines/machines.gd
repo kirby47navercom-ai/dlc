@@ -92,9 +92,14 @@ func _ready() -> void:
         Pointer.bind_action(button, _command.bind(KEY_A))
     for button in [$Console/Board/Later, $Console/Press/Right]:
         Pointer.bind_action(button, _command.bind(KEY_D))
-    for dial in [$Console/Board/Arrival, $Console/Press/Selected]:
+    for dial in [$Console/Board/Arrival, $Console/Board/Watch/Outer, $Console/Press/Selected]:
         Pointer.enable(dial,true)
         dial.gui_input.connect(_dial.bind(dial))
+    $Console/Rail/Handle.stepped.connect(_pull_lever)
+    $Console/Rail/Handle.center_pressed.connect(_command.bind(KEY_D))
+    $Console/Rail/Tracks.gui_input.connect(_track)
+    $Console/Assembly/Seat/Handle.stepped.connect(_turn_core)
+    $Console/Assembly/Seat/Handle.center_pressed.connect(_press_core)
     for target in [$Console/Reverse/Counter, $Console/Reverse/Gauge]:
         Pointer.bind_action(target, _command.bind(KEY_X))
     for i in _weights.size():
@@ -262,6 +267,30 @@ func _dial(event: InputEvent, dial: Control) -> void:
     if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
         dial.accept_event()
         _command(KEY_A if event.position.x < dial.size.x * 0.5 else KEY_D)
+
+
+func _pull_lever(direction: int) -> void:
+    if _device == "rail":
+        _choose(clampi(_cursor + direction, 0, 2))
+
+
+func _track(event: InputEvent) -> void:
+    if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+        $Console/Rail/Tracks.accept_event()
+        var y: float = event.position.y + $Console/Rail/Tracks.position.y
+        var origin: float = $Console/Rail/Stop0.get_rect().get_center().y
+        var interval: float = $Console/Rail/Stop1.position.y - $Console/Rail/Stop0.position.y
+        _choose(clampi(roundi((y - origin) / interval), 0, 2))
+
+
+func _turn_core(direction: int) -> void:
+    if assembly.fitting:
+        _command(KEY_A if direction < 0 else KEY_D)
+
+
+func _press_core() -> void:
+    if assembly.fitting:
+        _command(KEY_E if assembly.turn == 0 else KEY_D)
 
 
 func _choose(index: int) -> void:

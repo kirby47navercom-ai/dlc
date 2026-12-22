@@ -81,6 +81,9 @@ func devices() -> void:
                 check(panel._cursor == start, "left arrow")
                 await Mouse.hit(panel.get_node("Console/Board/Later"))
                 check(panel._cursor == dest, "right arrow")
+                var watch: Control = panel.get_node("Console/Board/Watch/Outer")
+                await Mouse.send(self, Mouse.center(watch) + Vector2.LEFT * 46.0)
+                check(panel._cursor == start, "the watch face also steps back")
                 await Mouse.hit(panel.get_node("Console/Instructions").get_child(-1).get_node("Caption"))
                 check(not panel.visible, "click exit caption")
             "type0":
@@ -89,6 +92,17 @@ func devices() -> void:
             "rail":
                 await Mouse.hit(panel.get_node("Console/Rail/Stop%d" % dest))
                 check(panel._cursor == dest, "track stop")
+                var lever: Control = panel.get_node("Console/Rail/Handle")
+                var grip := Mouse.center(lever)
+                await Mouse.hit(lever)
+                check(panel._cursor == 2, "pull lever once")
+                await Mouse.drag(self, [grip, grip + Vector2.UP * 65, grip + Vector2.UP * 150])
+                check(panel._cursor == 0, "pull the lever up two stops without a click on release")
+                await Mouse.drag(self, [grip, grip + Vector2.DOWN * 300])
+                check(panel._cursor == 2, "pulling beyond the last stop never wraps or submits")
+                var middle := Mouse.center(panel.get_node("Console/Rail/Stop1"))
+                await Mouse.send(self, middle + Vector2.LEFT * 220)
+                check(panel._cursor == 1 and not panel._busy, "choose a line directly before locking")
             "scale":
                 await Mouse.hit(panel._weights[dest])
                 check(panel._cursor == dest, "weight")

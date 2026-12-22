@@ -143,9 +143,11 @@ func visit(zone: int, turn: int) -> void:
     check(not city.growth.shop.visible and city.mode == city.Mode.FIELD,"close restored desk")
     phase = "reunion" if zone == 0 else "verdict"
     if zone == 0:
+        check(not city.hud.cinema._queued and not city.hud.cinema.film, "no film for a street visit")
         city._say(city.story.bench,Callable(),city.duet.get_node("Bench"))
         await tap()
         await tap()
+        check(city.hud.cinema.visible and city.hud.cinema.film, "bench film reached")
         await tap()
         await frames(8)
         await settle()
@@ -164,7 +166,8 @@ func visit(zone: int, turn: int) -> void:
         await settle()
     await frames(7)
     check(not city.hud.insight.visible and not city.hud.insight.is_processing(),"cut stopped")
-    check(not city.hud.cinema.visible and not city.hud.cinema.film.is_processing(),"film stopped")
+    var film = city.hud.cinema.film
+    check(not city.hud.cinema.visible and (not film or not film.is_processing()), "film stopped")
     check(not city.hud.talk.visible and city.hero.can_move,"field accepts input")
     check(funds == Vector2i(city.state.stamps,city.state.xp),"no spurious income or spending")
     visits += 1

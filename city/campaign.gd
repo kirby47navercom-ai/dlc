@@ -211,8 +211,6 @@ func travel(index: int, via_lift := false, on_foot := false, freight := false, p
     growth.bind(state,zone)
     hero.arrive()
     growth.dossier.registry.point_out()
-    if zone == 0 and record.has("6:won"):
-        hud.cinema.prepare()
     apply_growth()
     # The desktop handles its own reveal on load. Do not layer a bright
     # arrival flash under it, especially when the player reduced motion.

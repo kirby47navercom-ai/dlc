@@ -7,7 +7,13 @@ var _queued := false
 var film: Node2D
 
 
-func prepare() -> void:
+func _ready() -> void:
+    $Release.timeout.connect(_release)
+
+
+func _prepare() -> void:
+    # The first lines of either conversation give the loader a head start.
+    # Passing the post office after the ending needs no film at all.
     if not film and not _queued:
         _queued = ResourceLoader.load_threaded_request(scene,"PackedScene") == OK
 
@@ -16,6 +22,22 @@ func cancel() -> void:
     if film:
         film.stop()
     hide()
+    if (film or _queued) and $Release.is_stopped():
+        $Release.start()
+
+
+func _release() -> void:
+    if _queued:
+        # Skipping the conversation can outrun a cold disk. Drain the
+        # request when it is ready without stalling the next street.
+        if ResourceLoader.load_threaded_get_status(scene) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+            $Release.start()
+            return
+        ResourceLoader.load_threaded_get(scene)
+        _queued = false
+    if film:
+        film.queue_free()
+        film = null
 
 
 func line(event: StringName, index: int, state: RefCounted) -> void:
@@ -26,11 +48,12 @@ func line(event: StringName, index: int, state: RefCounted) -> void:
         _:
             cancel()
             return
-    if index < start:
-        prepare()
-        return
     if index > start + 1:
         cancel()
+        return
+    $Release.stop()
+    if index < start:
+        _prepare()
         return
     if not film:
         var resource: PackedScene = ResourceLoader.load_threaded_get(scene) if _queued else load(scene)

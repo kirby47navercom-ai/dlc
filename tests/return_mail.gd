@@ -214,11 +214,29 @@ func friends() -> void:
     check(not h.cinema.visible and h.exhibit.get_node("Letter/Imprint").visible,"stamp the same field")
     await capture("seal")
     await advance_city()
-    check(not h.exhibit.visible and not film.is_processing(),"scene clears")
+    check(not h.exhibit.visible and (not is_instance_valid(film) or not film.is_processing()), "scene clears")
     if city.mode == city.Mode.CREDITS:
         await tap()
     await recall(3)
+    await check_released_film(h.cinema)
     await unload()
+
+
+func check_released_film(screen: Node) -> void:
+    var delay: float = screen.get_node("Release").wait_time
+    paused = true
+    await create_timer(delay + 0.1).timeout
+    check(not screen.film and not screen._queued, "release the reunion even on pause")
+    paused = false
+    # Cancel on the first line, before anything has claimed the request.
+    screen.line(&"bench", 1, city.state)
+    check(screen._queued and not screen.film, "warm only as the conversation begins")
+    screen.cancel()
+    for attempt in 4:
+        await create_timer(delay + 0.1).timeout
+        if not screen._queued:
+            break
+    check(not screen._queued and not screen.film and not screen.visible, "release a skipped film")
 
 
 func play() -> void:

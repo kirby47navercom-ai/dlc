@@ -398,6 +398,11 @@ margin = 9.0
 script = ExtResource("cinema")
 visible = false
 
+[node name="Release" type="Timer" parent="Screen/Cinema"]
+process_mode = 3
+wait_time = 1.5
+one_shot = true
+
 [node name="Talk" type="Panel" parent="Screen"]
 visible = false
 offset_left = 148.0

@@ -290,7 +290,19 @@ func _exercise() -> void:
     _check_drawing(state.entry("SYS_OWL"))
     _press(KEY_E)
     _check(state.count_branch("") == 33, "All 33 options")
+    var film_note: Label = shop.get_node("Desk/Invest/Choice/FilmNote")
+    for item in state.upgrades:
+        if not item.id.begins_with("ANI_"):
+            continue
+        shop.open(state, item.id)
+        _check(film_note.is_visible_in_tree() and film_note.get_line_count() <= 2
+                and film_note.get_theme_font_size("font_size") >= 20, "Restored film note " + item.id)
+    shop.refresh("업적 달성")
+    _check(not film_note.visible, "Achievement takes the note area while the receipt is shown")
+    shop.refresh()
+    _check(film_note.visible, "Return to the restored film note")
     shop.open(state, "OC_WORLD")
+    _check(not film_note.visible, "Film note stays off the tuning sheet")
     _check(focus == "OC_WORLD", "Tuning")
     shop.open(state, "OC_AUTO")
     await _capture("sweep")

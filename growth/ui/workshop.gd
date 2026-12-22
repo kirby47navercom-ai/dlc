@@ -599,12 +599,14 @@ func _invest(feedback := "", just_bought := false) -> void:
                 need = "다음 회수까지   %d초   ·   %dm   ·   이동 중 회수" % [left, maxi(distance,0)]
             else:
                 need = "부엉이 자동 회수   ·   일반 균열 유지"
-    if _branch == FILM_TAB:
-        if owned:
-            need = choice.memo
-        elif choice.also_need and reason.is_empty():
+    var film_note: Label = _choice.get_node("FilmNote")
+    film_note.visible = _branch == FILM_TAB and owned and feedback.is_empty()
+    if film_note.visible:
+        film_note.text = Paragraph.balance(film_note, choice.memo, 0, true)
+    if _branch == FILM_TAB and not owned:
+        if choice.also_need and reason.is_empty():
             need = "선행    거리의 몸짓과 탐정·부엉이 원화"
-        if _state.prior_film and not owned:
+        if _state.prior_film:
             need = "원화 보존  ·  추가 기능만 복원한다."
     var prerequisite := _required_part()
     _choice.get_node("Need/Follow").visible = not prerequisite.is_empty()
@@ -745,7 +747,7 @@ func _badge_page() -> void:
         count += int(done)
         line.set_pressed_no_signal(_option < 0 and i == _badge)
         line.get_node("Name").text = item.title
-        Typeset.line(line.get_node("Name"), 6)
+        Typeset.line(line.get_node("Name"), 2)
         var active := _option < 0 and i == _badge
         line.get_node("Number").add_theme_color_override("font_color", VERMILION if active else MUTED)
         line.get_node("Pin").visible = active

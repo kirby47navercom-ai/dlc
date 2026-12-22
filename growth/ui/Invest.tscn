@@ -189,12 +189,12 @@ antialiased = true
 [node name="Count" type="Label" parent="Branches/MOV"]
 mouse_filter = 2
 offset_left = 2
-offset_top = 42
+offset_top = 44
 offset_right = 110
-offset_bottom = 74
+offset_bottom = 76
 text = "0 / 5"
 theme_override_fonts/font = ExtResource("number")
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 20
 theme_override_colors/font_color = Color(0.4078, 0.302, 0.2196, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -239,12 +239,12 @@ antialiased = true
 [node name="Count" type="Label" parent="Branches/SYS"]
 mouse_filter = 2
 offset_left = 2
-offset_top = 42
+offset_top = 44
 offset_right = 110
-offset_bottom = 74
+offset_bottom = 76
 text = "0 / 6"
 theme_override_fonts/font = ExtResource("number")
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 20
 theme_override_colors/font_color = Color(0.4078, 0.302, 0.2196, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -289,12 +289,12 @@ antialiased = true
 [node name="Count" type="Label" parent="Branches/UI"]
 mouse_filter = 2
 offset_left = 2
-offset_top = 42
+offset_top = 44
 offset_right = 110
-offset_bottom = 74
+offset_bottom = 76
 text = "0 / 5"
 theme_override_fonts/font = ExtResource("number")
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 20
 theme_override_colors/font_color = Color(0.4078, 0.302, 0.2196, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -339,12 +339,12 @@ antialiased = true
 [node name="Count" type="Label" parent="Branches/GFX"]
 mouse_filter = 2
 offset_left = 2
-offset_top = 42
+offset_top = 44
 offset_right = 110
-offset_bottom = 74
+offset_bottom = 76
 text = "0 / 7"
 theme_override_fonts/font = ExtResource("number")
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 20
 theme_override_colors/font_color = Color(0.4078, 0.302, 0.2196, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -389,12 +389,12 @@ antialiased = true
 [node name="Count" type="Label" parent="Branches/ECO"]
 mouse_filter = 2
 offset_left = 2
-offset_top = 42
+offset_top = 44
 offset_right = 110
-offset_bottom = 74
+offset_bottom = 76
 text = "0 / 4"
 theme_override_fonts/font = ExtResource("number")
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 20
 theme_override_colors/font_color = Color(0.4078, 0.302, 0.2196, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -439,12 +439,12 @@ antialiased = true
 [node name="Count" type="Label" parent="Branches/ANI"]
 mouse_filter = 2
 offset_left = 2
-offset_top = 42
+offset_top = 44
 offset_right = 110
-offset_bottom = 74
+offset_bottom = 76
 text = "0 / 6"
 theme_override_fonts/font = ExtResource("number")
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 20
 theme_override_colors/font_color = Color(0.4078, 0.302, 0.2196, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -489,12 +489,12 @@ antialiased = true
 [node name="Count" type="Label" parent="Branches/OC"]
 mouse_filter = 2
 offset_left = 2
-offset_top = 42
+offset_top = 44
 offset_right = 110
-offset_bottom = 74
+offset_bottom = 76
 text = "0 / 45"
 theme_override_fonts/font = ExtResource("number")
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 20
 theme_override_colors/font_color = Color(0.4078, 0.302, 0.2196, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -518,7 +518,7 @@ offset_right = 818
 offset_bottom = 73
 text = "튜닝 개방\nLv. 8"
 theme_override_fonts/font = ExtResource("folio_body")
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 20
 theme_override_colors/font_color = Color(0.4078, 0.302, 0.2196, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -1349,7 +1349,7 @@ theme_override_constants/shadow_offset_y = 2
 
 [node name="PriceTag" type="TextureRect" parent="List/Entry0"]
 mouse_filter = 2
-offset_left = 114
+offset_left = 101
 offset_top = 90
 offset_right = 197
 offset_bottom = 134
@@ -1357,23 +1357,23 @@ texture = ExtResource("label_sheet")
 expand_mode = 1
 stretch_mode = 0
 rotation = -0.08
-pivot_offset = Vector2(42, 22)
+pivot_offset = Vector2(48, 22)
 
 [node name="Cost" type="Label" parent="List/Entry0"]
 clip_text = true
 mouse_filter = 2
-offset_left = 116
+offset_left = 104
 offset_top = 90
-offset_right = 192
+offset_right = 194
 offset_bottom = 133
 text = "3장"
 theme_override_fonts/font = ExtResource("folio_body")
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 20
 theme_override_colors/font_color = Color(0.6431, 0.2078, 0.1333, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
 rotation = -0.08
-pivot_offset = Vector2(36, 22)
+pivot_offset = Vector2(45, 22)
 
 [node name="Done" type="TextureRect" parent="List/Entry0"]
 mouse_filter = 2
@@ -1450,7 +1450,7 @@ theme_override_constants/shadow_offset_y = 2
 
 [node name="PriceTag" type="TextureRect" parent="List/Entry1"]
 mouse_filter = 2
-offset_left = 114
+offset_left = 101
 offset_top = 90
 offset_right = 197
 offset_bottom = 134
@@ -1458,23 +1458,23 @@ texture = ExtResource("label_sheet")
 expand_mode = 1
 stretch_mode = 0
 rotation = -0.08
-pivot_offset = Vector2(42, 22)
+pivot_offset = Vector2(48, 22)
 
 [node name="Cost" type="Label" parent="List/Entry1"]
 clip_text = true
 mouse_filter = 2
-offset_left = 116
+offset_left = 104
 offset_top = 90
-offset_right = 192
+offset_right = 194
 offset_bottom = 133
 text = "4장"
 theme_override_fonts/font = ExtResource("folio_body")
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 20
 theme_override_colors/font_color = Color(0.6431, 0.2078, 0.1333, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
 rotation = -0.08
-pivot_offset = Vector2(36, 22)
+pivot_offset = Vector2(45, 22)
 
 [node name="Done" type="TextureRect" parent="List/Entry1"]
 mouse_filter = 2
@@ -1551,7 +1551,7 @@ theme_override_constants/shadow_offset_y = 2
 
 [node name="PriceTag" type="TextureRect" parent="List/Entry2"]
 mouse_filter = 2
-offset_left = 114
+offset_left = 101
 offset_top = 90
 offset_right = 197
 offset_bottom = 134
@@ -1559,23 +1559,23 @@ texture = ExtResource("label_sheet")
 expand_mode = 1
 stretch_mode = 0
 rotation = -0.08
-pivot_offset = Vector2(42, 22)
+pivot_offset = Vector2(48, 22)
 
 [node name="Cost" type="Label" parent="List/Entry2"]
 clip_text = true
 mouse_filter = 2
-offset_left = 116
+offset_left = 104
 offset_top = 90
-offset_right = 192
+offset_right = 194
 offset_bottom = 133
 text = "6장"
 theme_override_fonts/font = ExtResource("folio_body")
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 20
 theme_override_colors/font_color = Color(0.6431, 0.2078, 0.1333, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
 rotation = -0.08
-pivot_offset = Vector2(36, 22)
+pivot_offset = Vector2(45, 22)
 
 [node name="Done" type="TextureRect" parent="List/Entry2"]
 mouse_filter = 2
@@ -1652,7 +1652,7 @@ theme_override_constants/shadow_offset_y = 2
 
 [node name="PriceTag" type="TextureRect" parent="List/Entry3"]
 mouse_filter = 2
-offset_left = 114
+offset_left = 101
 offset_top = 90
 offset_right = 197
 offset_bottom = 134
@@ -1660,23 +1660,23 @@ texture = ExtResource("label_sheet")
 expand_mode = 1
 stretch_mode = 0
 rotation = -0.08
-pivot_offset = Vector2(42, 22)
+pivot_offset = Vector2(48, 22)
 
 [node name="Cost" type="Label" parent="List/Entry3"]
 clip_text = true
 mouse_filter = 2
-offset_left = 116
+offset_left = 104
 offset_top = 90
-offset_right = 192
+offset_right = 194
 offset_bottom = 133
 text = "7장"
 theme_override_fonts/font = ExtResource("folio_body")
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 20
 theme_override_colors/font_color = Color(0.6431, 0.2078, 0.1333, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
 rotation = -0.08
-pivot_offset = Vector2(36, 22)
+pivot_offset = Vector2(45, 22)
 
 [node name="Done" type="TextureRect" parent="List/Entry3"]
 mouse_filter = 2
@@ -1753,7 +1753,7 @@ theme_override_constants/shadow_offset_y = 2
 
 [node name="PriceTag" type="TextureRect" parent="List/Entry4"]
 mouse_filter = 2
-offset_left = 114
+offset_left = 101
 offset_top = 90
 offset_right = 197
 offset_bottom = 134
@@ -1761,23 +1761,23 @@ texture = ExtResource("label_sheet")
 expand_mode = 1
 stretch_mode = 0
 rotation = -0.08
-pivot_offset = Vector2(42, 22)
+pivot_offset = Vector2(48, 22)
 
 [node name="Cost" type="Label" parent="List/Entry4"]
 clip_text = true
 mouse_filter = 2
-offset_left = 116
+offset_left = 104
 offset_top = 90
-offset_right = 192
+offset_right = 194
 offset_bottom = 133
 text = "7장"
 theme_override_fonts/font = ExtResource("folio_body")
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 20
 theme_override_colors/font_color = Color(0.6431, 0.2078, 0.1333, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
 rotation = -0.08
-pivot_offset = Vector2(36, 22)
+pivot_offset = Vector2(45, 22)
 
 [node name="Done" type="TextureRect" parent="List/Entry4"]
 mouse_filter = 2
@@ -1855,7 +1855,7 @@ theme_override_constants/shadow_offset_y = 2
 
 [node name="PriceTag" type="TextureRect" parent="List/Entry5"]
 mouse_filter = 2
-offset_left = 114
+offset_left = 101
 offset_top = 90
 offset_right = 197
 offset_bottom = 134
@@ -1863,23 +1863,23 @@ texture = ExtResource("label_sheet")
 expand_mode = 1
 stretch_mode = 0
 rotation = -0.08
-pivot_offset = Vector2(42, 22)
+pivot_offset = Vector2(48, 22)
 
 [node name="Cost" type="Label" parent="List/Entry5"]
 clip_text = true
 mouse_filter = 2
-offset_left = 116
+offset_left = 104
 offset_top = 90
-offset_right = 192
+offset_right = 194
 offset_bottom = 133
 text = "7장"
 theme_override_fonts/font = ExtResource("folio_body")
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 20
 theme_override_colors/font_color = Color(0.6431, 0.2078, 0.1333, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
 rotation = -0.08
-pivot_offset = Vector2(36, 22)
+pivot_offset = Vector2(45, 22)
 
 [node name="Done" type="TextureRect" parent="List/Entry5"]
 mouse_filter = 2
@@ -1957,7 +1957,7 @@ theme_override_constants/shadow_offset_y = 2
 
 [node name="PriceTag" type="TextureRect" parent="List/Entry6"]
 mouse_filter = 2
-offset_left = 114
+offset_left = 101
 offset_top = 90
 offset_right = 197
 offset_bottom = 134
@@ -1965,23 +1965,23 @@ texture = ExtResource("label_sheet")
 expand_mode = 1
 stretch_mode = 0
 rotation = -0.08
-pivot_offset = Vector2(42, 22)
+pivot_offset = Vector2(48, 22)
 
 [node name="Cost" type="Label" parent="List/Entry6"]
 clip_text = true
 mouse_filter = 2
-offset_left = 116
+offset_left = 104
 offset_top = 90
-offset_right = 192
+offset_right = 194
 offset_bottom = 133
 text = "8장"
 theme_override_fonts/font = ExtResource("folio_body")
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 20
 theme_override_colors/font_color = Color(0.6431, 0.2078, 0.1333, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
 rotation = -0.08
-pivot_offset = Vector2(36, 22)
+pivot_offset = Vector2(45, 22)
 
 [node name="Done" type="TextureRect" parent="List/Entry6"]
 mouse_filter = 2
@@ -2249,6 +2249,20 @@ theme_override_colors/font_color = Color(0.2275, 0.1882, 0.1804, 1)
 horizontal_alignment = 0
 theme_override_constants/line_spacing = -1
 vertical_alignment = 0
+autowrap_mode = 3
+clip_text = true
+
+[node name="FilmNote" type="Label" parent="Choice"]
+visible = false
+mouse_filter = 2
+offset_left = 42
+offset_top = 500
+offset_right = 531
+offset_bottom = 569
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.4078, 0.302, 0.2196, 1)
+vertical_alignment = 1
 autowrap_mode = 3
 clip_text = true
 

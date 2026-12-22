@@ -59,22 +59,22 @@ centered = false
 offset = Vector2(-512, -720)
 
 [node name="DraftBack" type="Panel" parent="."]
-offset_left = 39
-offset_top = 166
-offset_right = 203
-offset_bottom = 195
+offset_left = 25
+offset_top = 164
+offset_right = 217
+offset_bottom = 197
 mouse_filter = 2
 theme_override_styles/panel = SubResource("label")
 
 [node name="DraftText" type="Label" parent="."]
-offset_left = 39
-offset_top = 166
-offset_right = 203
-offset_bottom = 195
+offset_left = 25
+offset_top = 164
+offset_right = 217
+offset_bottom = 197
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.9412, 0.8314, 1)
 theme_override_fonts/font = ExtResource("press")
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 20
 text = "기본 2프레임"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -89,22 +89,22 @@ centered = false
 offset = Vector2(-512, -720)
 
 [node name="ProofBack" type="Panel" parent="."]
-offset_left = 281
-offset_top = 166
-offset_right = 445
-offset_bottom = 195
+offset_left = 267
+offset_top = 164
+offset_right = 459
+offset_bottom = 197
 mouse_filter = 2
 theme_override_styles/panel = SubResource("label")
 
 [node name="ProofText" type="Label" parent="."]
-offset_left = 281
-offset_top = 166
-offset_right = 445
-offset_bottom = 195
+offset_left = 267
+offset_top = 164
+offset_right = 459
+offset_bottom = 197
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.8745, 0.5255, 1)
 theme_override_fonts/font = ExtResource("press")
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 20
 text = "복원 8프레임"
 horizontal_alignment = 1
 vertical_alignment = 1

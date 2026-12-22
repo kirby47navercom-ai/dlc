@@ -105,7 +105,7 @@
     # Nine complete walks with two experiments, a route, a hearing and a roll each.
     renderFrameLimits = @{ 'tests/reconstruction_play' = '35000' }
     captures = @{
-        'mouse_*'=3;
+        'mouse_*'=5;
         'practice_*'=16;
         'recall_*'=5;
         'confirm_*'=4;

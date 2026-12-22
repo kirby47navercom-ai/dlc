@@ -1,7 +1,7 @@
 extends Control
 signal practice_requested
 const Pointer := preload("res://interface/keys/pointer.gd")
-@onready var pages := [$Common, $Evidence, $Tools, $Shortcuts, $PadGuide]
+@onready var pages := [$Common, $Evidence, $Tools, $Shortcuts, $MouseGuide, $PadGuide]
 @onready var practice := $Practice
 @onready var _guide := [$Tabs, $Rule, $Tab, $Move, $Hint, $Start]
 @onready var _hint: String = $Hint.text
@@ -50,6 +50,8 @@ func switch(index: int) -> void:
     $Hint.text = _hint
     if pages[page] == $Shortcuts:
         $Hint.text = "빠른 저장은 자동 기록과 수동 여섯 칸을 덮어쓰지 않는다."
+    elif pages[page] == $MouseGuide:
+        $Hint.text = "이동 안내를 클릭해 한 걸음씩 걷는다.\n자유 이동은 키보드나 패드를 쓴다."
     elif pages[page] == $PadGuide:
         $Hint.text = "패드를 누르면 다른 쪽의 조작 안내도 패드 표시로 바뀐다."
     for i in pages.size():

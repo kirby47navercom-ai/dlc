@@ -10,6 +10,7 @@ func play() -> void:
         quit(1)
         return
     await boot()
+    await gestures()
     await click(menu.items.get_node("New"))
     await frames(54)
     if not menu.game:
@@ -25,6 +26,26 @@ func play() -> void:
     await colour_restore()
     print("Field pointer · %d checks, %d failures" % [checks, failures])
     await close_desktop()
+
+
+func gestures() -> void:
+    await click(menu.items.get_node("Controls"))
+    var guide: Control = menu.controls
+    await Mouse.hit(guide.get_node("Tabs/Mouse"))
+    for language in 2:
+        prefs.change("locale", language, false)
+        await frames(18)
+        var label: Label = guide.get_node("Hint")
+        check(guide.get_node("MouseGuide").is_visible_in_tree() and label.get_line_count() == 2,
+                "movement hint fits both lines")
+        var done := "Click" if language else "이동"
+        check(done in label.tr(label.text), "mouse movement hint matches language")
+        for gesture in guide.get_node("MouseGuide").get_children():
+            check(gesture.get_node("Example").get_line_count() == 1, "gesture fits " + gesture.name)
+        await snap("mouse_guide_" + ("en" if language else "ko"))
+    prefs.change("locale", 0, false)
+    await Mouse.send(self, Vector2(583, 446), MOUSE_BUTTON_RIGHT)
+    check(menu.page == Menu.Page.TITLE, "right-click returns from mouse guide")
 
 
 func opening() -> void:

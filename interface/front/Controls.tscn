@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://interface/front/controls.gd" id="guide"]
 [ext_resource type="PackedScene" path="res://interface/front/Command.tscn" id="command"]
 [ext_resource type="PackedScene" path="res://interface/front/Practice.tscn" id="practice"]
+[ext_resource type="PackedScene" path="res://interface/front/MouseGesture.tscn" id="gesture"]
 
 [node name="Controls" type="Control"]
 offset_left = 0
@@ -23,38 +24,45 @@ offset_top = 3
 offset_right = 1083
 offset_bottom = 60
 alignment = 1
-theme_override_constants/separation = 12
+theme_override_constants/separation = 8
 
 [node name="Base" type="Button" parent="Tabs"]
-custom_minimum_size = Vector2(205, 54)
+custom_minimum_size = Vector2(172, 54)
 mouse_default_cursor_shape = 2
 text = "기본 조작"
 theme_override_fonts/font = ExtResource("title")
 theme_override_font_sizes/font_size = 26
 
 [node name="Detect" type="Button" parent="Tabs"]
-custom_minimum_size = Vector2(205, 54)
+custom_minimum_size = Vector2(172, 54)
 mouse_default_cursor_shape = 2
 text = "조사와 수첩"
 theme_override_fonts/font = ExtResource("title")
 theme_override_font_sizes/font_size = 26
 
 [node name="Travel" type="Button" parent="Tabs"]
-custom_minimum_size = Vector2(205, 54)
+custom_minimum_size = Vector2(172, 54)
 mouse_default_cursor_shape = 2
 text = "이동과 복원"
 theme_override_fonts/font = ExtResource("title")
 theme_override_font_sizes/font_size = 26
 
 [node name="Saves" type="Button" parent="Tabs"]
-custom_minimum_size = Vector2(205, 54)
+custom_minimum_size = Vector2(172, 54)
 mouse_default_cursor_shape = 2
 text = "저장과 기록"
 theme_override_fonts/font = ExtResource("title")
 theme_override_font_sizes/font_size = 26
 
+[node name="Mouse" type="Button" parent="Tabs"]
+custom_minimum_size = Vector2(172, 54)
+mouse_default_cursor_shape = 2
+text = "마우스"
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 26
+
 [node name="Pad" type="Button" parent="Tabs"]
-custom_minimum_size = Vector2(205, 54)
+custom_minimum_size = Vector2(172, 54)
 mouse_default_cursor_shape = 2
 text = "게임패드"
 theme_override_fonts/font = ExtResource("title")
@@ -448,6 +456,36 @@ offset_right = 1084
 offset_bottom = 402
 keys = "F2"
 caption = "복원 장부"
+
+[node name="MouseGuide" type="VBoxContainer" parent="."]
+visible = false
+offset_left = 5
+offset_top = 98
+offset_right = 1085
+offset_bottom = 499
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="Click" parent="MouseGuide" instance=ExtResource("gesture")]
+layout_mode = 2
+
+[node name="Carry" parent="MouseGuide" instance=ExtResource("gesture")]
+layout_mode = 2
+gesture = 1
+title = "끌어 놓기"
+example = "추나 증거물을 집어 장치에 놓는다. 필름은 끌어서 맞춘다."
+
+[node name="Wheel" parent="MouseGuide" instance=ExtResource("gesture")]
+layout_mode = 2
+gesture = 2
+title = "휠 돌리기"
+example = "다이얼 위에서 값을 바꾼다. 필름은 한 컷씩 넘긴다."
+
+[node name="Back" parent="MouseGuide" instance=ExtResource("gesture")]
+layout_mode = 2
+gesture = 3
+title = "오른쪽 클릭"
+example = "이전 화면으로 돌아간다. 교차 조사판에서 끌던 동작을 취소한다."
 
 [node name="PadGuide" type="Control" parent="."]
 offset_top = 100

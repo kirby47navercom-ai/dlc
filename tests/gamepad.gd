@@ -130,6 +130,8 @@ func play() -> void:
     check(menu.controls.get_node("PadGuide/Control1/Keys/First/Top/Glyph").text == "A", "face label independent of keyboard")
     prefs.reset_keys()
     await press(JOY_BUTTON_DPAD_LEFT)
+    check(menu.controls.get_node("MouseGuide").visible, "mouse gestures are available beside gamepad controls")
+    await press(JOY_BUTTON_DPAD_LEFT)
     check(menu.controls.get_node("Shortcuts/Control0/Keys/First/Top/Glyph").text == "LB+←", "quick chord displayed")
     check(menu.controls.get_node("Shortcuts/Control2/Keys/First/Top/Glyph").text == "LT+View", "delete chord displayed")
     await press(JOY_BUTTON_B)

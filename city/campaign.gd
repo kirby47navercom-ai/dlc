@@ -203,15 +203,10 @@ func _arrival_lines() -> String:
     return chapter.intro
 
 
-func _hud_command(code: int, target := NAN, upward := false) -> void:
+func _hud_command(code: int) -> void:
     if not can_process():
         return
     if code == KEY_P and growth.compare_city(true):
-        return
-    if code == KEY_S and mode == Mode.INQUIRY and reconstruction.active and not survey.active:
-        reconstruction.prompt_crouch()
-        return
-    if mode == Mode.FIELD and not film_paused and not survey.active and hero.prompt_movement(code,target,upward):
         return
     _input(Bindings.shortcut(code))
     if code == KEY_E:

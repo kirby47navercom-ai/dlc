@@ -136,7 +136,7 @@ func _ready() -> void:
 
 func _primary_prompt() -> void:
     var first := $Screen/Prompt/Input/First
-    if first.is_visible_in_tree() and not first.keys.is_empty():
+    if first.is_visible_in_tree() and first.clickable:
         command.emit(first.get_node("Caps/First").keycode())
 
 
@@ -664,7 +664,9 @@ func _layout_prompt() -> void:
     var hold := $Screen/Prompt/Hold
     var progress: float = hold.size.x / maxf(1.0, prompt.size.x - 34) if hold.visible else 0.0
     var span: float = row.display(_prompt_value,21,800)
-    Pointer.enable(prompt, row.visible and not row.get_child(0).keys.is_empty())
+    # Only a single action owns the paper around it. Otherwise the disabled
+    # wire hint beside Inspect would fall through to the Inspect button.
+    Pointer.enable(prompt, row.visible and row.get_child(0).clickable and not row.get_child(1).visible)
     label.visible = not row.visible
     label.text = _prompt_value
     label.position.x = 23

@@ -162,6 +162,10 @@ func play() -> void:
                 check(watch.transparency==1,"half exposure")
                 await tap(KEY_F)
                 var before:float=game.hero.position.x
+                var pan=watch.bar.get_node("Line/Pan")
+                check(pan.visible and not pan.clickable, "roaming directions are instructions")
+                await preload("res://tests/pointer_input.gd").hit(pan.get_node("Caps/Second"))
+                check(is_equal_approx(game.hero.position.x,before), "no roaming by pointer")
                 hold(KEY_D,true)
                 await frames(11)
                 hold(KEY_D,false)

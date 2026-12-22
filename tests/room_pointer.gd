@@ -1,5 +1,5 @@
 extends "res://tests/city_play.gd"
-## Walk to each clue through live canvas hit testing. No scripted movement or coordinate writes.
+## Keyboard travel and in-range mouse interactions in every reconstruction room.
 const Mouse = preload("res://tests/pointer_input.gd")
 const Logbook = preload("res://reconstruction/log.gd")
 var film
@@ -38,7 +38,7 @@ func play() -> void:
             if slot==2:
                 for step in film.room.stages.get_child_count():
                     await walk_to_marker(false)
-                    check(film.step==step+1 and not game.hero.pointer_crouch, "complete one step")
+                    check(film.step==step+1 and not game.hero.crouched, "complete one step")
             await walk_to_marker(true)
             check(film.part==film.Part.INSTRUMENT and not film.targets.visible, "open the instrument")
             await tap(KEY_ESCAPE)
@@ -78,21 +78,27 @@ func walk_to_marker(tool:bool) -> void:
     var how:int=1 if tool else node.action
     var first:float=game.hero.position.x
     if not film._near(node):
-        var mark:Control
+        check(not film.ground.visible and not film.object_hit.visible,"remote objects have no active hit area")
         if film.way.visible:
-            mark=film.way
+            check(film.way.mouse_filter==Control.MOUSE_FILTER_IGNORE, "direction label is not a button")
+            await Mouse.hit(film.way)
             used_way+=1
-        elif film.marker.visible and stops%2==0:
-            mark=film.marker
+        elif not film.marks.reached and stops%2==0:
+            await Mouse.send(self,film.marks.get_global_transform_with_canvas()*film.marks.marker_center())
             used_arrow+=1
         else:
-            mark=film.ground
+            await Mouse.send(self, node.get_global_transform_with_canvas().origin)
             used_ring+=1
-        await Mouse.hit(mark)
+        await frames(12)
+        check(is_equal_approx(game.hero.position.x,first) and film.goal()==node,"no walk to distant mark "+str(node.name))
+        var d:=signf(node.global_position.x-first)
+        var toward:=KEY_D if d>0 else KEY_A
+        key(toward,true)
         for f in 780:
-            if film.goal()!=node or film._near(node):break
+            if film.goal()!=node or (node.global_position.x-game.hero.position.x)*d<=6:break
             await physics_frame
-        check(absf(game.hero.position.x-first)>0, "walk through real controls "+str(node.name))
+        key(toward,false)
+        check(absf(game.hero.position.x-first)>0, "walk to "+str(node.name))
     await frames(19)
     if how==0:
         check(node!=film.goal(),"walk through automatic marker")
@@ -100,8 +106,12 @@ func walk_to_marker(tool:bool) -> void:
         check(film.goal()==node and film._near(node) and game.hud.prompt.visible, "stop before acting "+str(node.name))
         var prompt=game.hud.prompt.get_node("Input/First")
         if how==2:
-            check(prompt.keys=="S", "duck prompt")
+            check(prompt.keys=="S" and not prompt.clickable, "duck prompt")
             await Mouse.hit(prompt)
+            check(not game.hero.crouched and film.goal()==node, "prompt cannot duck on behalf of the player")
+            key(KEY_S,true)
+            await frames(6)
+            key(KEY_S,false)
         elif tool:
             var item:Control=film.object_hit
             check(item.visible and absf(Mouse.center(item).x-Mouse.center(game.hud.prompt).x)<=5, "item under prompt")
@@ -110,6 +120,7 @@ func walk_to_marker(tool:bool) -> void:
             check(absf(owl_x-Mouse.center(item).x)>110, "Otto clear of the instrument")
             await Mouse.hit(item)
         else:
+            check(film.ground.visible and prompt.clickable, "in-range inspect target")
             await Mouse.hit(film.ground)
     await frames(3)
     stops+=1

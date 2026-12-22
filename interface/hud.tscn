@@ -244,6 +244,7 @@ offset_right = 228
 offset_bottom = 52
 mouse_filter = 2
 script = ExtResource("keyline")
+field_hints = true
 alignment = 0
 theme_override_constants/separation = 16
 
@@ -322,6 +323,7 @@ offset_right = 623
 offset_bottom = 55
 mouse_filter = 2
 script = ExtResource("keyline")
+field_hints = true
 alignment = 1
 theme_override_constants/separation = 14
 

@@ -17,7 +17,7 @@ const CONFIRM := [KEY_E, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]
 @export var headings := PackedStringArray(["상자까지 걷기", "상자 뛰어넘기", "캡슐 조사하기",
     "첫 복원 고르기", "같은 물건 찾기", "연습 끝"])
 @export var tasks := PackedStringArray([
-    "오른쪽 상자까지 걷는다. 아래 키 그림을 클릭해도 된다.",
+    "키보드나 패드로 오른쪽 상자까지 걷는다.",
     "오른쪽으로 이동하면서 점프한다. 상자에 걸리면 다시 뛸 수 있다.",
     "조사 키를 누르거나 떠 있는 캡슐을 클릭한다.",
     "연습용 우표로 기능 하나를 골라 복원한다.",
@@ -48,7 +48,6 @@ var _confirm_delay := 0.0
 var _pressed_time := 0.0
 var _in_air := 0.0
 var _age := 0.0
-var _auto := 0
 var _fade: Tween
 
 
@@ -95,7 +94,6 @@ func close() -> void:
 
 func release() -> void:
     _keys.clear()
-    _auto = 0
     _hold = KEY_NONE
     _latched = false
     _confirm_delay = 0.0
@@ -118,7 +116,6 @@ func go(next: Step, walking := false) -> void:
         release()
     _age = 0
     _in_air = 0
-    _auto = 0
     cursor = 0
     purchased = false
     actor.position = _base
@@ -153,6 +150,8 @@ func go(next: Step, walking := false) -> void:
     $Note.text = "마우스로는 물건을 고른 뒤 ‘단서 대조’를 클릭한다." if step == Step.MATCH else "연습 중에는 진행 상황이 저장되지 않는다."
     $Note.visible = step != Step.DONE
     $Actions/Move.visible = step in [Step.WALK,Step.JUMP,Step.RESTORE,Step.MATCH]
+    $Actions/Move.clickable = desk.visible
+    $Actions/Act.clickable = step >= Step.INSPECT
     $Actions/Move.caption = "걸어가기" if step <= Step.JUMP else "골라 보기"
     $Actions/Act.visible = step != Step.WALK
     var verbs := ["", "점프", "조사", "복원해 보기", "단서 대조", "다시 연습"]
@@ -228,15 +227,10 @@ func _inspect() -> void:
 
 
 func _click(code: int) -> void:
+    if step <= Step.JUMP:
+        return
     if code in [KEY_A, KEY_D]:
-        var change := 1 if code == KEY_D else -1
-        if step <= Step.JUMP:
-            _auto = change
-        else:
-            _select(cursor + change)
-    elif step == Step.JUMP:
-        _auto = 1
-        _jump()
+        _select(cursor + (1 if code == KEY_D else -1))
     elif step == Step.MATCH:
         _compare()
     else:
@@ -257,7 +251,6 @@ func handle(code: int, down: bool) -> void:
         return
     if code in [KEY_LEFT, KEY_A, KEY_RIGHT, KEY_D, KEY_W, KEY_UP, KEY_S, KEY_DOWN]:
         if step <= Step.JUMP:
-            _auto = 0
             _keys[code] = true
         elif desk.visible:
             _select(cursor + (1 if code in [KEY_RIGHT, KEY_D, KEY_S, KEY_DOWN] else -1))
@@ -312,9 +305,7 @@ func _process(delta: float) -> void:
         $Hold.value = _pressed_time / hold_time
         if _pressed_time >= hold_time:
             $Task.text = "물건을 골랐으면 누르고 있던 키를 뗀다."
-    var direction := _auto
-    if direction == 0:
-        direction = int(_keys.has(KEY_RIGHT) or _keys.has(KEY_D)) - int(_keys.has(KEY_LEFT) or _keys.has(KEY_A))
+    var direction := int(_keys.has(KEY_RIGHT) or _keys.has(KEY_D)) - int(_keys.has(KEY_LEFT) or _keys.has(KEY_A))
     var standing: float = $Street/Takeoff.position.x
     if step <= Step.JUMP and direction:
         var limit: float = $Street/Inspect.position.x if _in_air > 0 else standing

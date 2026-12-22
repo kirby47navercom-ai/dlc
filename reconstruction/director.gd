@@ -27,7 +27,6 @@ var bag:Control:
 @onready var way=$Field/Way
 @onready var targets:Control=$Field/Targets
 @onready var ground:Control=$Field/Targets/Ground
-@onready var marker:Control=$Field/Targets/Marker
 @onready var object_hit:Control=$Field/Targets/Object
 var active:=false
 var replaying:=false
@@ -53,8 +52,8 @@ var _confirm_left:=0.0
 
 
 func _ready() -> void:
-    for hit in [way,ground,marker,object_hit]:
-        Pointer.bind_action(hit,_aim_at_goal)
+    for hit in [ground,object_hit]:
+        Pointer.bind_action(hit,_inspect_here)
 
 
 func prepare_page(page:String) -> void:
@@ -356,10 +355,9 @@ func _show_guide(delta:float) -> void:
         return
     targets.show()
     ground.position=anchor-ground.size*.5
-    marker.visible=not close and not marks.reached
-    if marker.visible:
-        marker.position=marks.get_global_transform_with_canvas()*marks.marker_center()-marker.size*.5
-    object_hit.visible=tool
+    # Direction markers guide the approach. Only a reachable item takes a click.
+    ground.visible=close and (tool or target.action==1)
+    object_hit.visible=close and tool
     var hint:=anchor+Vector2(0,-289)
     if tool:
         var icon:Sprite2D=target.get_node("Icon")
@@ -370,7 +368,7 @@ func _show_guide(delta:float) -> void:
         # actual instrument, which is on the table beside her and Otto.
         hint.x=ink.get_center().x
         hint.y=minf(hint.y,ink.position.y-8)
-    marks.hovered=get_viewport().gui_get_hovered_control() in [ground,marker,object_hit]
+    marks.hovered=ground.visible and get_viewport().gui_get_hovered_control() in [ground,object_hit]
     if close:
         way.hide()
         game.hud.nearby(("S   " if not tool and target.action==2 else "E   ")+caption,hint)
@@ -382,21 +380,12 @@ func _show_guide(delta:float) -> void:
             way.hide()
 
 
-func _aim_at_goal() -> void:
+func _inspect_here() -> void:
     if not active or part!=Part.WALK or game.survey.active or not can_process() or not game.hero.can_move:
         return
     var node:=goal()
-    if not _near(node):
-        game.hero.walk_to_x(node.global_position.x)
-    elif not _ready_for_kit() and node.action==2:
-        game.hero.prompt_movement(KEY_S)
-    else:
+    if _near(node) and (_ready_for_kit() or node.action==1):
         _inspect()
-
-
-func prompt_crouch() -> void:
-    if active and part==Part.WALK and not _ready_for_kit() and goal().action==2 and _near(goal()):
-        _aim_at_goal()
 
 
 func _approach(node:Node2D) -> float:
@@ -428,8 +417,6 @@ func _cross() -> void:
     marks.punch(node.position)
     way.hide()
     targets.hide()
-    if game.hero.pointer_crouch:
-        game.hero.cancel_pointer()
     game.hud.prompt.hide()
     step+=1
     _project()

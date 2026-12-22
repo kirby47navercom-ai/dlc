@@ -101,9 +101,7 @@ func _click_command(code: int) -> void:
     if not active or not can_process():
         return
     if code in [KEY_A, KEY_D, KEY_W, KEY_S]:
-        if roaming:
-            game.hero.prompt_step(code)
-        else:
+        if not roaming:
             _nudge = {KEY_A: Vector2.LEFT, KEY_D: Vector2.RIGHT, KEY_W: Vector2.UP, KEY_S: Vector2.DOWN}[code]
             _nudge_left = pointer_pan_seconds
         return
@@ -372,6 +370,7 @@ func _actions() -> void:
     bar.get_node("Line/Pause").caption="시차 재생" if suspended else "시차 정지"
     bar.get_node("Line/Pan").visible=ranks[Book.LENS]>0
     bar.get_node("Line/Pan").caption="걷기" if roaming else "시점"
+    bar.get_node("Line/Pan").clickable=not roaming
     bar.get_node("Line/Height").visible=ranks[Book.LENS]>0 and not roaming
     var do_it=["다시 듣기","재생" if focused else "멈추기","다음 발판","다음 증언","겹쳐 보기" if not focused else "한 겹 걷기"]
     if achieved(3,1):do_it[Book.LAYER]=["반겹 고정","걷어 내기","겹쳐 보기"][transparency]

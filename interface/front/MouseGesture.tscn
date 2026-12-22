@@ -45,7 +45,7 @@ offset_bottom = 98
 mouse_filter = 1
 script = ExtResource("row")
 title = "왼쪽 클릭"
-example = "버튼이나 키 그림을 누른다. 도장은 금빛 구간에 닿을 때 누른다."
+example = "조사 표시나 메뉴를 누른다. 도장은 금빛 구간에 닿을 때 누른다."
 
 [node name="Diagram" type="Panel" parent="."]
 offset_left = 31

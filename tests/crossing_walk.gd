@@ -122,7 +122,7 @@ func run(keys,which:int,cap:=false,wait:=false,reenter:=false,pointer:=false) ->
             var cap_name:="Second" if gap>0 else "First"
             await preload("res://tests/pointer_input.gd").hit(view.get_node("Catch/Guide/Walk/Caps/"+cap_name))
             await host.frames(18)
-            reader.expect(absf(to-game.hero.position.x)<absf(gap)-1,"click walks toward observation")
+            reader.expect(is_equal_approx(to-game.hero.position.x,gap),"the direction hint is read-only")
         if absf(gap)>108:
             _hold(k,true)
             for step in 222:

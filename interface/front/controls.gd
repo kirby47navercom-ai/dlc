@@ -51,7 +51,7 @@ func switch(index: int) -> void:
     if pages[page] == $Shortcuts:
         $Hint.text = "빠른 저장은 자동 기록과 수동 여섯 칸을 덮어쓰지 않는다."
     elif pages[page] == $MouseGuide:
-        $Hint.text = "이동 안내를 클릭해 한 걸음씩 걷는다.\n자유 이동은 키보드나 패드를 쓴다."
+        $Hint.text = "이동과 점프는 키보드나 패드로 한다.\n가까이 다가가 조사 표시를 클릭한다."
     elif pages[page] == $PadGuide:
         $Hint.text = "패드를 누르면 다른 쪽의 조작 안내도 패드 표시로 바뀐다."
     for i in pages.size():

@@ -54,7 +54,7 @@ func _ready() -> void:
     tint.material=tint.material.duplicate()
     chart.adjusted.connect(_chart_adjusted)
     for key in keys.get_children():key.activated.connect(action)
-    for command in [$Catch/Guide/Walk, $Catch/Guide/Cancel, $Catch/Guide/Back]:
+    for command in [$Catch/Guide/Cancel, $Catch/Guide/Back]:
         command.clickable = true
         command.activated.connect(_guide)
     for i in 2:
@@ -267,10 +267,7 @@ func _save(fast:bool) -> void:
 func _guide(code: int) -> void:
     if phase != Phase.STREET or not can_process():
         return
-    if code in [KEY_A, KEY_D]:
-        game.hero.prompt_step(code)
-    else:
-        action(code)
+    action(code)
 
 
 func action(code:int) -> void:

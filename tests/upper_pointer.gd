@@ -6,51 +6,68 @@ var leaps := 0
 var flips := 0
 
 
-# No repositioning. Each leap uses the shown keycap and the live physics clock.
+# Keep the guide, pressure meter and layer button. Never steer the detective
+# by clicking an illustrated movement key, even on a live jump.
 func leap(route: String, second := false, rise := false) -> void:
     await pause(4)
     var target: Node2D = game.roofs.get_node(route)
     check(note.visible and note.charge.visible and note._next == target, "arrow toward " + route)
-    var start_y := hero.position.y
-    await Mouse.hit(note.charge.get_node("Hold/Caption"))
-    check(note.pressure.visible and note.pressure.anchor_right > 0 and note.pressure.anchor_right < 1, "show charge building")
-    await pause(23)
-    check(hero.crouched and hero.traversal.reserve > 0 and note.pressure.anchor_right == 1, "charge by clicking the caption")
-    if leaps == 0:
-        await Mouse.hit(note.charge.get_node("Hold/Caps/First"))
-        check(not hero.crouched, "second click releases")
-        await Mouse.hit(note.charge.get_node("Hold"))
-        await pause(23)
-    await Mouse.hit(note.charge.get_node("Jump/Caps/First"))
-    check(not note.pressure.visible, "release charge at launch")
-    check(not hero.is_on_floor() and not hero.crouched and hero.position.y < start_y, "leave " + route)
-    if note.swap.visible:
-        check(note.swap.clickable and not target.available, "layer available only after launch")
-        await Mouse.hit(note.swap)
-        check(target.available and not note.swap.clickable, "activate platform once")
-        flips += 1
-    if second:
-        await apex()
-        check(note.step_key.modulate == note.ready_ink, "air step cue")
-        await Mouse.hit(note.step_key)
-        check(hero.traversal.stepped and hero.velocity.y < 0 and not note.step_key.clickable, "air step")
-    if rise:
-        await apex()
-        check(note.jet.modulate == note.ready_ink, "up dash cue")
-        await Mouse.hit(note.jet.get_node("Dash/Caption"))
-        check(hero.traversal.aimed and hero.traversal.vector == Vector2.UP and not note.jet.get_node("Up").clickable, "aim up")
-    for tick in 240:
-        if hero.is_on_floor():break
-        await physics_frame
+    var start := hero.position
+    for cmd in [note.hold, note.jump, note.step_key, note.up, note.dash]:
+        check(not cmd.clickable and cmd.mouse_filter == Control.MOUSE_FILTER_IGNORE,
+                "passive movement cue " + cmd.name)
+    await Mouse.hit(note.hold.get_node("Caption"))
+    await Mouse.hit(note.jump.get_node("Caps/First"))
+    await pause(8)
+    check(hero.position.is_equal_approx(start) and not hero.crouched and not note.pressure.visible,
+            "no jump or charge on a click")
+    var swap: bool = note.swap.visible
+    var hits := flips
+    watch_jump(second, rise, swap)
+    await pilot.leap_to(target, second, rise)
+    check(flips == hits + int(swap), "one layer switch when needed")
     check(hero.is_on_floor() and absf(hero.global_position.y - target.global_position.y) < 2, "land " + route)
     leaps += 1
 
 
-func apex() -> void:
-    for tick in 118:
-        if hero.velocity.y >= -95: return
+func watch_jump(second: bool, rise: bool, swap: bool) -> void:
+    await pause(12)
+    check(note.pressure.visible and note.pressure.anchor_right > 0 and note.pressure.anchor_right < 1,
+            "charge with the crouch key")
+    await pause(11)
+    check(hero.crouched and hero.traversal.reserve > 0, "charge ready")
+    for tick in 10:
         await physics_frame
-    check(false, "apex")
+        if hero.is_on_floor() or note.pressure.visible:
+            continue
+        if swap:
+            if not note.swap.clickable:
+                continue
+            var at := Mouse.center(note.swap)
+            for down in [true,false]:
+                var click := InputEventMouseButton.new()
+                click.button_index = MOUSE_BUTTON_LEFT
+                click.pressed = down
+                click.position = at
+                root.push_input(click,true)
+            check(note._next.available, "the layer button still switches the deck")
+            flips += 1
+        break
+    check(not hero.is_on_floor() and not note.pressure.visible, "release charge at launch")
+    if second:
+        await cue(note.step_key)
+    if rise:
+        await cue(note.jet)
+
+
+func cue(command: Control) -> void:
+    for tick in 140:
+        await physics_frame
+        if command.modulate == note.ready_ink:
+            check(not note.step_key.clickable and not note.up.clickable and not note.dash.clickable,
+                    "apex cue shows timing without steering")
+            return
+    check(false, "missing apex cue "+command.name)
 
 
 func run() -> void:
@@ -65,13 +82,6 @@ func run() -> void:
     await enter(0)
     await pilot.walk_to(868)
     await leap("../Paths/Awning")
-    await pause(4)
-    await Mouse.hit(note.charge.get_node("Jump"))
-    key(KEY_A, true)
-    await pause(4)
-    check(hero.velocity.x < 0 and not is_finite(hero._pointer_goal), "direction overrides the target")
-    key(KEY_A, false)
-    await pause(80)
     await leap("Decks/PunchLoft", true, true)
     await enter(5)
     await pilot.walk_to(5300)
@@ -96,12 +106,18 @@ func run() -> void:
     var start := hero.position.x
     check(dash.is_visible_in_tree() and dash.keys == "Shift", "press district hint")
     await Mouse.hit(dash)
-    check(hero._dash_time > 0, "street dash starts on click")
-    # Mouse.hit spans render frames. At 240 Hz that can be just one physics step.
-    await pause(2)
-    check(absf(hero.position.x-start) > 20, "street dash moves the detective")
+    await pause(25)
+    check(not dash.clickable and is_equal_approx(hero.position.x, start) and hero._dash_time <= 0,
+            "street dash is a hint")
+    await tap(KEY_SHIFT)
+    await pause(3)
+    check(hero._dash_time > 0 and absf(hero.position.x-start) > 20, "direct input dashes")
     await Mouse.hit(dash)
     await pause(41)
     check(hero._dash_time <= 0 and is_zero_approx(hero.velocity.x), "no queued dash after cooldown")
-    print("PASS %d rooftop leaps, %d midair layer changes by mouse" % [leaps,flips])
+    game.hud.hint("황동 고리 아래에서 F   와이어")
+    await pause(15)
+    var wire: Control = game.hud.notice.get_node("Input/Second")
+    check(wire.is_visible_in_tree() and wire.keys == "F" and not wire.clickable, "wire key is a cue")
+    print("PASS %d keyboard leaps, %d mouse layer switches, no pointer movement" % [leaps,flips])
     await finish_route()

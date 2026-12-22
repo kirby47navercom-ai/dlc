@@ -1,5 +1,5 @@
 extends "res://tests/front_end.gd"
-## Real keycaps and captions, with the same camera and collisions as the alley.
+## Street instructions are inert. Nearby interaction buttons still receive real pointer events.
 const Mouse := preload("res://tests/pointer_input.gd")
 var action: Control
 var notice: Control
@@ -53,7 +53,7 @@ func gestures() -> void:
         var label: Label = guide.get_node("Hint")
         check(guide.get_node("MouseGuide").is_visible_in_tree() and label.get_line_count() == 2,
                 "movement hint fits both lines")
-        var done := "Click" if language else "이동"
+        var done := "keyboard or controller" if language else "키보드나 패드"
         check(done in label.tr(label.text), "mouse movement hint matches language")
         for gesture in guide.get_node("MouseGuide").get_children():
             check(gesture.get_node("Example").get_line_count() == 1, "gesture fits " + gesture.name)
@@ -99,55 +99,74 @@ func opening() -> void:
     await frames(21)
     check(game.mode == Mode.FIELD and actor.position.is_equal_approx(game.world.spawn),
             "closing dialogue does not walk or jump through the new tip")
-    var x: float = actor.position.x
+    var start: Vector2 = actor.position
     var move := notice.get_node("First")
     await hold_notice(move.get_node("Caps/First"))
+    check(not move.clickable and move.get_node("Caption").mouse_filter == Control.MOUSE_FILTER_IGNORE,
+            "no hand cursor on direction hints")
     await Mouse.hit(move.get_node("Caps/First"))
     await frames(17)
-    check(actor.position.x < x - 45.0, "move left")
+    check(actor.position.is_equal_approx(start), "no step on the left cap")
     check(prefs.rebind(KEY_D, KEY_J), "change right to J")
     prefs.change("locale", 1)
-    await frames(6)
+    game.hud.lesson(game.text.controls, 5, true)
+    await frames(12)
     await Mouse.hit(move.get_node("Caps/Second"))
-    await frames(17)
-    check(absf(actor.position.x - x) < 9, "remapped right cap")
     await Mouse.hit(notice.get_node("Second/Caption"))
     await frames(13)
-    check(actor.position.y < game.world.spawn.y - 100, "English jump caption")
-    await frames(53)
+    check(actor.position.is_equal_approx(start) and actor.is_on_floor(), "remapped right and English jump are passive")
+    key(KEY_J, true)
+    await frames(10)
+    key(KEY_J, false)
+    await frames(4)
+    check(actor.position.x > start.x + 35, "the rebound direction still works")
     prefs.reset_keys()
     prefs.change("locale", 0)
     game.hud.lesson(game.text.controls, 5, true)
     await frames(14)
+    var floor_x: float = actor.position.x
     await Mouse.hit(move.get_node("Caption"))
-    await frames(18)
-    check(actor.position.x > x + 44, "movement caption has a default direction")
-    await Mouse.hit(move.get_node("Caps/Second"))
-    await frames(22)
-    check(action.is_visible_in_tree(), "first crate reached from the title by clicks")
-    await Mouse.hit(action.get_node("Caption"))
-    await frames(90)
+    await Mouse.drag(self, [Vector2(1400, 750), Vector2(100, 690), Vector2(420, 790)])
+    await Mouse.send(self, Vector2(1550, 812))
+    await frames(24)
+    check(actor.position.x == floor_x and actor.is_on_floor(), "empty pavement, drag and walk label do not move")
+    await go(930, false)
+    await frames(10)
+    await inert_jump()
+    await tap(KEY_SPACE)
+    await go(1320)
+    await frames(42)
     check(actor.is_on_floor() and actor.position.x > alley_x("Crate") and not action.is_visible_in_tree(),
-            "clear the crate in one leap and retire the prompt")
+            "clear the crate with keys and retire the prompt")
     await snap("mouse_across")
+
+
+func inert_jump() -> void:
+    var start: Vector2 = actor.position
+    check(action.is_visible_in_tree() and action.keys == "Space" and not action.clickable,
+            "jump key is an instruction")
+    check(game.hud.prompt.mouse_filter == Control.MOUSE_FILTER_IGNORE, "the prompt border cannot jump")
+    for part in ["Caption", "Caps/First"]:
+        await Mouse.hit(action.get_node(part))
+        await frames(12)
+        check(actor.is_on_floor() and actor.position.is_equal_approx(start), "no jump from " + part)
 
 
 func boxes() -> void:
     var crate: Node2D = game.world.spots.get_node("Crate")
-    game.world.reset_position(crate.position.x + crate.reach - 5.0)
-    await frames(18)
-    await Mouse.hit(action.get_node("Caps/First"))
-    await frames(92)
+    await go(crate.position.x + crate.reach - 7.0, false)
+    await frames(15)
+    await inert_jump()
+    await tap(KEY_F10)
+    check(paused, "pause at a walk instruction")
+    await tap(KEY_F10)
+    var paused_at: Vector2 = actor.position
+    await frames(46)
+    check(actor.position == paused_at and actor.position.x > crate.position.x, "no deferred walk after resume")
+    await tap(KEY_SPACE)
+    await go(895)
+    await frames(36)
     check(actor.position.x < crate.position.x - crate.reach and actor.is_on_floor(), "cross back to the left")
-    game.world.reset_position(crate.position.x - crate.reach + 5.0)
-    await frames(24)
-    await Mouse.hit(action.get_node("Caption"))
-    await frames(10)
-    await tap(KEY_F10)
-    check(paused and not is_finite(actor._pointer_goal), "pausing cancels the destination")
-    await tap(KEY_F10)
-    await frames(64)
-    check(actor.is_on_floor() and actor.position.x < crate.position.x, "no deferred walk after resume")
     book.stage = Stage.CENSORED
     game.growth.bind(book.growth, -1)
     game.world.apply_stage()
@@ -164,18 +183,23 @@ func boxes() -> void:
     game.world.apply_stage()
     game._field()
     for side in [-1, 1]:
-        game.world.reset_position(crate.position.x + side * (crate.reach - 5.0))
+        game.world.reset_position(crate.position.x + side * 139.0)
         await frames(24)
-        await Mouse.hit(action.get_node("Caption"))
-        await frames(72)
+        await inert_jump()
+        await tap(KEY_SPACE)
+        await go(crate.position.x, false)
+        await frames(38)
         check(game._on_moved_crate() and action.is_visible_in_tree(), "climb onto box from %d" % side)
         if side == 1:
             await snap("mouse_crate")
             await check_silhouette()
-        await Mouse.hit(action.get_node("Caps/First"))
-        await frames(80)
+        await inert_jump()
+        await tap(KEY_SPACE)
+        await frames(8)
+        await go(548, false)
+        await frames(30)
         check(actor.is_on_floor() and game.world.nearby() == game.world.spots.get_node("Awning"),
-                "second climb is a separate jump onto the canopy")
+                "second jump onto the canopy")
     await snap("mouse_canopy")
     await Mouse.hit(action.get_node("Caption"))
     check(book.found(4), "inspect the invoice from the canopy")
@@ -188,8 +212,12 @@ func drain() -> void:
     check(action.is_visible_in_tree() and action.keys == "S", "crouch prompt")
     await Mouse.hit(action.get_node("Caption"))
     await frames(12)
-    check(actor.crouched and action.keys == "E", "swap to inspect")
+    check(not actor.crouched and not action.clickable and action.keys == "S", "no click to crouch")
+    key(KEY_S, true)
+    await frames(8)
+    check(actor.crouched and action.clickable and action.keys == "E", "swap to inspect")
     await Mouse.hit(action.get_node("Caption"))
+    key(KEY_S, false)
     check(book.found(8), "inspect through the crouch prompt")
     await finish_lines()
 

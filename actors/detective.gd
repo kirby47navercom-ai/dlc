@@ -30,13 +30,6 @@ var mobility := true:
             mobility = value
             _clear_jump()
 var crouched := false
-var pointer_crouch := false
-enum DashRequest { NONE, FORWARD, UP }
-var _pointer_dash := DashRequest.NONE
-var _pointer_direction := 0.0
-var _pointer_time := 0.0
-var _pointer_goal := NAN
-@export_range(0.1, 0.5, 0.01) var pointer_step_seconds := 0.23
 var examining := false
 var facing := 1.0
 var _stand_x := NAN
@@ -93,7 +86,6 @@ func precision_pickup() -> bool:
 
 
 func _clear_jump() -> void:
-    cancel_pointer()
     _grace = 0.0
     _jump_buffer = 0.0
     _ignore_jump = Input.is_action_pressed(&"jump") or Input.is_action_just_pressed(&"jump")
@@ -169,52 +161,6 @@ func wire_release() -> void:
     _combo = _model and _model.has("MOV_FLOW")
 
 
-func cancel_pointer() -> void:
-    pointer_crouch = false
-    _pointer_dash = DashRequest.NONE
-    _pointer_time = 0.0
-    _pointer_direction = 0.0
-    _pointer_goal = NAN
-
-
-func prompt_step(code: int) -> void:
-    if can_move:
-        cancel_pointer()
-        _pointer_direction = -1.0 if code == KEY_A else 1.0
-        _pointer_time = pointer_step_seconds
-
-
-func walk_to_x(target: float) -> void:
-    if can_move:
-        cancel_pointer()
-        _pointer_goal = target
-
-
-func prompt_jump(target := NAN) -> void:
-    if can_move and mobility:
-        pointer_crouch = false
-        _jump_buffer = jump_buffer_time
-        if is_finite(target):
-            walk_to_x(target)
-
-
-func prompt_movement(code: int, target := NAN, upward := false) -> bool:
-    match code:
-        KEY_A, KEY_D:
-            prompt_step(code)
-        KEY_SPACE when mobility:
-            prompt_jump(target)
-        KEY_S when mobility and can_move:
-            var engage := not pointer_crouch
-            cancel_pointer()
-            pointer_crouch = engage
-        KEY_SHIFT when mobility and can_move and boost:
-            _pointer_dash = DashRequest.UP if upward else DashRequest.FORWARD
-        _:
-            return false
-    return true
-
-
 func _physics_process(delta: float) -> void:
     if can_move:
         _boost_time = maxf(0.0, _boost_time - delta)
@@ -222,24 +168,8 @@ func _physics_process(delta: float) -> void:
     _landing = maxf(0.0, _landing - delta)
     var can_step := can_move and _landing <= 0.0
     var direction := Input.get_axis(left_action, right_action) if can_step else 0.0
-    if is_finite(_pointer_goal):
-        # Keep the same collisions, acceleration modifiers and landing recovery as
-        # keyboard play. An explicit direction or a solid wall ends the walk.
-        var remaining := _pointer_goal - global_position.x
-        if direction or not can_move or Input.is_action_pressed(&"crouch") or absf(remaining) < 0.5:
-            cancel_pointer()
-        elif can_step:
-            direction = signf(remaining)
-    if _pointer_direction:
-        _pointer_time = maxf(0, _pointer_time - delta)
-        if direction or not can_move or (_pointer_time <= 0 and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)):
-            cancel_pointer()
-        elif can_step:
-            direction = _pointer_direction
     var running := mobility and Input.is_action_pressed(&"sprint")
-    if direction != 0.0 or Input.is_action_just_pressed(&"jump") or Input.is_action_pressed(&"crouch") or not is_on_floor():
-        pointer_crouch = false
-    crouched = can_move and mobility and is_on_floor() and (pointer_crouch or Input.is_action_pressed(&"crouch"))
+    crouched = can_move and mobility and is_on_floor() and Input.is_action_pressed(&"crouch")
     if crouched:
         direction = 0.0
     var grounded := is_on_floor()
@@ -260,17 +190,9 @@ func _physics_process(delta: float) -> void:
     if not can_move:
         _dash_time = 0.0
         _kick_time = 0.0
-    # Consume the click exactly once, including on cooldown. A missed upward
-    # dash must not become a horizontal one on the ground.
-    var upward := _pointer_dash == DashRequest.UP
-    var requested := _pointer_dash != DashRequest.NONE
-    _pointer_dash = DashRequest.NONE
-    if upward and (grounded or traversal.aimed or not traversal.unlocked("roller")):
-        requested = false
-        upward = false
-    var start_dash := boost and mobility and can_move and _dash_wait <= 0 and (requested or Input.is_action_just_pressed(&"sprint"))
+    var start_dash := boost and mobility and can_move and _dash_wait <= 0 and Input.is_action_just_pressed(&"sprint")
     if start_dash:
-        if traversal.steer(direction,dash_duration,upward):
+        if traversal.steer(direction,dash_duration):
             _kick_time = 0.0
         _dash_time = dash_duration
         _dash_wait = 0.39 if _model and _model.has("MOV_FLOW") else 0.60
@@ -308,8 +230,6 @@ func _physics_process(delta: float) -> void:
     if _boost_time > 0:
         pace *= 1.1
     velocity.x = direction * (pace * _tuned if mobility else stripped_speed)
-    if is_finite(_pointer_goal):
-        velocity.x = clampf((_pointer_goal - global_position.x) / delta, -absf(velocity.x), absf(velocity.x))
     if not is_zero_approx(direction):
         facing = signf(direction)
     if _kick_time > 0:
@@ -334,8 +254,6 @@ func _physics_process(delta: float) -> void:
     var requested_dx := velocity.x * delta
     var landing_speed := velocity.y
     move_and_slide()
-    if is_finite(_pointer_goal) and is_on_floor() and is_on_wall() and is_zero_approx(velocity.x):
-        cancel_pointer()
     $Wake.emitting = boost and _dash_time > 0
     if not grounded and landing_speed > 250 and is_on_floor() and _model and _model.has("ANI_03"):
         _precision_left = _model.CATALOG.landing_window

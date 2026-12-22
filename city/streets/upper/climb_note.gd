@@ -1,6 +1,6 @@
 extends PanelContainer
-## 수첩이 가리키는 발판을 향해 뛴다. 각 동작과 전환의 타이밍은 플레이어가 정한다.
-signal requested(code: int, target_x: float, upward: bool)
+## 키보드와 패드로 도약한다. 점프 가이드는 현재 자세와 다음 발판을 보여 준다.
+signal requested(code: int)
 const Deck=preload("res://city/streets/upper/deck.gd")
 @export_range(2,12,.25,"suffix:s") var read_time:=5.5
 @export_range(1,6,.25,"suffix:s") var retry_time:=3.0
@@ -52,17 +52,7 @@ func _prepare() -> void:
     dash = $Margin/Notes/Jet/Dash
     title = $Margin/Notes/Heading/Title
     arrow = $Margin/Notes/Heading/Bearing/Arrow
-    for button in [hold,jump,swap,step_key,up,dash]:
-        button.activated.connect(_press)
-
-
-func _press(code:int) -> void:
-    if not visible or not is_instance_valid(_next):return
-    _remaining=read_time
-    if code in [KEY_W,KEY_SHIFT]:
-        requested.emit(KEY_SHIFT,NAN,true)
-    else:
-        requested.emit(code,_next.global_position.x if code==KEY_SPACE else NAN,false)
+    swap.activated.connect(requested.emit)
 
 
 func clear() -> void:
@@ -167,18 +157,12 @@ func guide(game,delta:float) -> void:
     release_key.visible=_held_in_air>=release_delay
     charge.visible=not release_key.visible
     charge.modulate.a=1.0 if grounded else completed_opacity
-    hold.clickable=grounded
-    jump.clickable=grounded
     pressure.visible=grounded and (flight.charge>0 or flight.reserve>0)
     if pressure.visible:
         pressure.anchor_right=1.0 if flight.reserve>0 else flight.charge/flight.charge_time
     hold.modulate=ready_ink if hero.crouched else Color.WHITE
     jump.modulate=ready_ink if grounded and flight.reserve>0.0 else Color.WHITE
     swap.clickable=swap.visible and not grounded and not _next.available
-    step_key.clickable=step_key.visible and not grounded and not flight.stepped
-    var thrust:bool=jet.visible and not grounded and not flight.aimed
-    up.clickable=thrust
-    dash.clickable=thrust
     if _next is Deck and _next.layer!=Deck.Layer.BOTH:
         if grounded and swap.visible==_next.available:
             swap.visible=not _next.available

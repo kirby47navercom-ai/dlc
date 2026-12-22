@@ -334,6 +334,36 @@ func evidence_targets(prefs: Node) -> void:
     prefs.change("locale", 0)
 
 
+func field_targets(prefs: Node) -> void:
+    var hud := preload("res://interface/hud.tscn").instantiate()
+    root.add_child(hud)
+    var selected := []
+    hud.command.connect(func(code: int): selected.append(code))
+    var row: Control = hud.prompt.get_node("Input")
+    for lang in 2:
+        prefs.change("locale", lang, false)
+        for line in ["E   조사     F   와이어", "F   와이어     E   조사", "E   검수 작업대    N   수사 수첩"]:
+            hud.nearby(line, Vector2(800, 510))
+            await frames(6)
+            check(hud.prompt.mouse_filter == Control.MOUSE_FILTER_IGNORE, "separate actions on a shared prompt")
+            for item in row.get_children():
+                if not item.visible:
+                    continue
+                for target in ["Caption", "Caps/First"]:
+                    selected.clear()
+                    await click(item.get_node(target))
+                    var expected := [] if item.keys == "F" else [KEY_N if item.keys == "N" else KEY_E]
+                    check(selected == expected, "field command %s %s %d" % [item.keys, target, lang])
+        hud.nearby("E   조사", Vector2(800, 510))
+        await frames(4)
+        check(hud.prompt.mouse_filter == Control.MOUSE_FILTER_STOP, "single prompt retains its full target")
+        selected.clear()
+        await preload("res://tests/pointer_input.gd").send(self, hud.prompt.global_position + Vector2(5, 22))
+        check(selected == [KEY_E], "single action from the paper edge")
+    hud.free()
+    prefs.change("locale", 0, false)
+
+
 func play() -> void:
     file = "user://command_keys_%d_%d.json" % [OS.get_process_id(),Time.get_ticks_usec()]
     await alley_keys()
@@ -344,6 +374,7 @@ func play() -> void:
     await book_keys(prefs)
     await device_keys()
     await evidence_targets(prefs)
+    await field_targets(prefs)
     prefs.free()
     check(Slot.clear(file + ".controls",true),"isolated key settings")
     await drain_audio()

@@ -6,6 +6,9 @@ var _key := RegEx.create_from_string(KEYS)
 var _request: Array = []
 ## A pointer entering from a controller must still hit the button it was aimed at.
 @export var reserve_device_width := false
+## On street tips, movement keycaps are instructions. In menus the same keys
+## can still turn a page, choose evidence or adjust a device.
+@export var field_hints := false
 
 
 func _notification(what: int) -> void:
@@ -48,6 +51,10 @@ func display(message: String, point: int, limit: int, ink: Font = null) -> float
         if vertical:
             words = words.trim_suffix("·").strip_edges()
         part.assign(binding, " ".join(words.split(" ",false)))
+        if field_hints:
+            var command := binding.replace(" ", "")
+            part.clickable = not command.is_empty() and command not in [
+                "A", "D", "A/D", "S", "W", "W/S", "Space", "Shift", "F"]
         if ink != null:
             part.get_node("Caption").add_theme_font_override("font",ink)
     var width := _fit(point,limit)

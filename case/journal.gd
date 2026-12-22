@@ -21,6 +21,7 @@ var seconds := 0.0
 var recovered := false
 var _pending_first: Dictionary = {}
 var _cards: Dictionary[int, Slot.Preview] = {}
+var _rotations := {AUTO: Slot.Rotation.new(), QUICK: Slot.Rotation.new()}
 
 
 func _init(directory := "user://") -> void:
@@ -234,7 +235,7 @@ func store(index: int) -> bool:
 
 
 func _write(index: int, data: Dictionary) -> bool:
-    return Slot.new().save(path(index), data, _decode, index == QUICK)
+    return Slot.new().save(path(index), data, _decode, index == QUICK, _rotations.get(index))
 
 
 func erase(index: int) -> bool:

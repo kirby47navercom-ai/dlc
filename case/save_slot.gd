@@ -25,6 +25,19 @@ class Preview:
     var version_checked := PackedByteArray()
 
 
+## A journal can recognize its previous primary when it becomes the backup.
+## Keep only fully decoded *disk bytes*, never state to promote or load.
+class Rotation:
+    var _previous := {}
+
+    func for_backup(primary: Dictionary) -> Dictionary:
+        var older := _previous
+        _previous = {}
+        if not primary.is_empty() and primary.bytes.size() <= Preview.MAX_BYTES:
+            _previous = {"bytes": primary.bytes}
+        return primary if older.is_empty() else older
+
+
 static func _directory(path: String) -> bool:
     if path.begins_with("user://"):
         if not _user_dir:
@@ -123,14 +136,16 @@ func restore(path: String, decode: Callable) -> Dictionary:
     return backup.state
 
 
-func save(path: String, data: Dictionary, decode: Callable, protect_damaged := false) -> bool:
+func save(path: String, data: Dictionary, decode: Callable, protect_damaged := false,
+        rotation: Rotation = null) -> bool:
     if decode.call(data).is_empty():
         return false
     # Retry transient I/O errors, but never move either generation until both
     # have been checked for a newer format, an unreadable file or a directory.
     save_blocked = false
     var previous := _read(path, decode)
-    var backup := _read(path + ".bak", decode, previous)
+    var known := rotation.for_backup(previous) if rotation else previous
+    var backup := _read(path + ".bak", decode, known)
     if save_blocked:
         return false
     # Quick saving has no overwrite prompt. Refuse before archiving anything

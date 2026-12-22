@@ -34,6 +34,7 @@ func _initialize() -> void:
     _gate_retry()
     _protected_pair()
     _quick_guard()
+    _rotating()
     _damage()
     for name in DirAccess.get_files_at(folder):
         check(DirAccess.remove_absolute(folder.path_join(name)) == OK, "remove " + name)
@@ -265,6 +266,38 @@ func _quick_guard() -> void:
     check(journal.quick_save(first, false) and journal.inspect(Journal.QUICK).status == Status.READY,
             "valid backup permits a fresh quicksave")
     check(FileAccess.get_file_as_string(backup) == previous, "good quick backup stays available")
+
+
+func _rotating() -> void:
+    var child := folder.path_join("rotation")
+    check(DirAccess.make_dir_absolute(child) == OK, "rotation fixture")
+    var records := Journal.new(child)
+    var first: Dictionary = journal.inspect(1).state.first
+    check(records.begin(), "open isolated journal")
+    for index in [Journal.AUTO, Journal.QUICK]:
+        var save := records.checkpoint if index == Journal.AUTO else records.quick_save
+        var path := records.path(index)
+        var backup := path + ".bak"
+        for turn in 4:
+            records.seconds += 30
+            check(save.call(first, false), "successive checkpoint")
+        var before := FileAccess.get_file_as_string(backup)
+        var future := before.replace('"version":2','"version":9')
+        check(before != future and before.length() == future.length(), "same-size newer version")
+        put(backup, future)
+        var protected := records.revision(index)
+        check(not save.call(first, false) and records.revision(index) == protected, "refuse a newer backup after rotation")
+        put(backup, before)
+        records.seconds += 30
+        var primary := FileAccess.get_file_as_bytes(path)
+        check(save.call(first, false) and primary == FileAccess.get_file_as_bytes(backup), "restore, then rotate the live file")
+        check(DirAccess.remove_absolute(path) == OK and records.inspect(index).status == Status.BACKUP,
+                "freshly read predecessor can stand alone")
+        check(DirAccess.remove_absolute(backup) == OK and records.inspect(index).status == Status.EMPTY,
+                "remembered bytes cannot resurrect a deleted backup")
+        check(save.call(first, false) and not FileAccess.file_exists(backup), "no old generation carried across deletion")
+        check(Slot.clear(path), "remove rotating pair")
+    check(DirAccess.remove_absolute(child) == OK, "remove rotation fixture")
 
 
 func _damage() -> void:

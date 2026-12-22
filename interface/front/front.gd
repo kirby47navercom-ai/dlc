@@ -529,6 +529,8 @@ func _quick_save() -> void:
         return
     var data: Dictionary = game.city.record.snapshot(game.city.street_position(true)) if game.city else game.book.snapshot(game.hero.position.x, game.hero.facing)
     if journal.quick_save(data, game.city != null):
+        if page == Page.PAUSE and $Rail/Items/Load.disabled:
+            _refresh_records()
         _saved_notice("빠른 저장 완료", data if game.city else {})
     else:
         match journal.inspect(Journal.QUICK).status:
@@ -900,6 +902,10 @@ func _transition(resuming := false) -> void:
 
 
 func _guard_transition() -> void:
+    # A keyboard command may complete an action while its mouse button is
+    # still down. The eventual release must not run it a second time.
+    if _held_button:
+        _release_button(true)
     var from_mouse := _click_frame == Engine.get_process_frames()
     _opening_click = _last_click if from_mouse else Vector2.INF
     _click_guard = repeat_guard_seconds if from_mouse else 0.0
@@ -929,7 +935,7 @@ func _release_button(cancel := false) -> void:
     _held_button = null
     if not cancel or not is_instance_valid(button) or not button.has_focus():
         return
-    # A release after a window switch must not write the selected slot.
+    # Losing focus disarms the native press without consuming the release.
     button.release_focus()
     if dialog.visible:
         $Dialog/Page/Cancel.grab_focus()
@@ -938,7 +944,10 @@ func _release_button(cancel := false) -> void:
 
 
 func _repeat_click(event: InputEventMouseButton) -> bool:
-    _release_button(event.pressed)
+    # A release can arrive at a new position without a final motion event.
+    # Check the actual release point, even when the engine still shows hover.
+    var outside := is_instance_valid(_held_button) and not Pointer.contains(_held_button, event.position)
+    _release_button(event.pressed or outside)
     # A page can replace a button with another target under the cursor.
     # Protect both directions (Save -> empty slot, Cancel -> Delete). A
     # deliberate press elsewhere, or the first pair back in play, ends it.

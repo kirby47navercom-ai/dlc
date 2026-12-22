@@ -29,7 +29,7 @@ func identify(index: int, action: String, location: String) -> void:
     single_ribbon(menu.get_node("Dialog/Page/Cancel"), menu.get_node("Dialog/Page/Accept"))
 
 
-func interrupted_delete(index: int, blur: bool) -> void:
+func interrupted_delete(index: int, cause: String) -> void:
     await frames(18)
     var accept_button: Button = menu.get_node("Dialog/Page/Accept")
     var at := Mouse.center(accept_button)
@@ -41,7 +41,10 @@ func interrupted_delete(index: int, blur: bool) -> void:
     root.push_input(press, true)
     await frames(2)
     check(accept_button.button_pressed, "delete was armed")
-    if blur:
+    if cause == "outside release":
+        # No intermediate motion event. The up position must still count.
+        press.position = Mouse.center(menu.get_node("Dialog/Page/Cancel"))
+    elif cause == "blur":
         root.focus_exited.emit()
         await frames(3)
         root.focus_entered.emit()
@@ -57,7 +60,7 @@ func interrupted_delete(index: int, blur: bool) -> void:
     await frames(3)
     check(FileAccess.file_exists(menu.journal.path(index)) and menu.dialog.visible
             and menu.get_node("Dialog/Page/Cancel").has_focus(),
-            "a late release cannot delete a record after %s" % ("blur" if blur else "lost pointer capture"))
+            "a late release cannot delete a record after %s" % cause)
 
 
 func remove_path(index: int) -> void:
@@ -83,8 +86,8 @@ func remove_path(index: int) -> void:
     await Mouse.hit(button)
     check(menu.dialog.visible and menu.saves.selected == index and menu.get_node("Dialog/Page/Cancel").has_focus(),
             "click opens a reversible prompt for the same save")
-    await interrupted_delete(index, true)
-    await interrupted_delete(index, false)
+    for cause in ["blur", "lost pointer capture", "outside release"]:
+        await interrupted_delete(index, cause)
     await tap(KEY_ESCAPE)
     await frames(15)
     check(card.has_focus(), "cancel deletion returns to the record")
@@ -132,6 +135,20 @@ func press_during_reveal() -> void:
     await hold_edge(menu.saves.cards[1], true)
     check(menu.journal.revision(1) == before and not menu.dialog.visible,
             "an old release after a window switch cannot fill an empty slot")
+    var press := InputEventMouseButton.new()
+    press.position = Mouse.center(menu.saves.cards[1])
+    press.button_index = MOUSE_BUTTON_LEFT
+    press.button_mask = MOUSE_BUTTON_MASK_LEFT
+    press.pressed = true
+    root.push_input(press, true)
+    await tap(KEY_ENTER)
+    check(menu.journal.inspect(1).status == Journal.Status.READY, "keyboard writes while the button is held")
+    press.pressed = false
+    press.button_mask = 0
+    root.push_input(press, true)
+    await frames(3)
+    check(not menu.dialog.visible, "a late release cannot ask to overwrite the save just made")
+    check(menu.journal.erase(1), "remove mixed press fixture")
     await tap(KEY_ESCAPE)
 
 
@@ -386,6 +403,14 @@ func play() -> void:
     await tap(KEY_F5)
     check(not actor.is_on_floor() and not FileAccess.file_exists(quick), "cannot save mid-jump")
     await frames(90)
+    check(Journal.Slot.clear(auto), "simulate removal of the only local record")
+    await tap(KEY_F10)
+    check(load_button.disabled, "nothing to load while paused")
+    await tap(KEY_F5)
+    check(not load_button.disabled and load_button.focus_mode == Control.FOCUS_ALL and journal.can_load(),
+            "a first quicksave enables Load immediately without closing pause")
+    await tap(KEY_ESCAPE)
+    check(game.checkpoint() and journal.erase(Journal.QUICK), "restore automatic-only fixture")
     check(journal.store(3), "prepare manual")
     var before := FileAccess.get_sha256(auto)
     var manual_sha := FileAccess.get_sha256(manual)

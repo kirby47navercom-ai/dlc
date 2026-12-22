@@ -2,6 +2,11 @@
 
 [ext_resource type="Script" path="res://growth/raw/presentation.gd" id="raw"]
 [ext_resource type="Shader" path="res://growth/raw/grid.gdshader" id="shader"]
+[ext_resource type="Shader" path="res://art/field_ink.gdshader" id="ink"]
+
+[sub_resource type="ShaderMaterial" id="Silhouette"]
+shader = ExtResource("ink")
+shader_parameter/paper_tone = 0.8
 
 [sub_resource type="ShaderMaterial" id="Sky"]
 resource_local_to_scene = true
@@ -15,6 +20,7 @@ shader_parameter/span = Vector2(6600, 155)
 
 [node name="Prototype" type="Node2D"]
 script = ExtResource("raw")
+silhouette = SubResource("Silhouette")
 z_index = -50
 
 [node name="Backdrop" type="ColorRect" parent="."]

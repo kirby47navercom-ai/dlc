@@ -22,6 +22,7 @@ func play() -> void:
     await opening()
     await boxes()
     await drain()
+    await colour_restore()
     print("Field pointer · %d checks, %d failures" % [checks, failures])
     await close_desktop()
 
@@ -105,6 +106,7 @@ func boxes() -> void:
         check(game._on_moved_crate() and action.is_visible_in_tree(), "climb onto box from %d" % side)
         if side == 1:
             await snap("mouse_crate")
+            await check_silhouette()
         await Mouse.hit(action.get_node("Caps/First"))
         await frames(80)
         check(actor.is_on_floor() and game.world.nearby() == game.world.spots.get_node("Awning"),
@@ -125,3 +127,37 @@ func drain() -> void:
     await Mouse.hit(action.get_node("Caption"))
     check(book.found(8), "inspect through the crouch prompt")
     await finish_lines()
+
+
+func check_silhouette() -> void:
+    check(actor.clip.use_parent_material, "neutral print before the first pigment")
+    if evidence_dir.is_empty():
+        return
+    await RenderingServer.frame_post_draw
+    var frame := root.get_texture().get_image()
+    var scale := Vector2(frame.get_size()) / root.get_visible_rect().size
+    var feet: Vector2 = actor.art.get_global_transform_with_canvas().origin
+    var light := 0
+    var total := 0
+    # Sample the body, excluding the white prompt and the crate underneath.
+    for y in range(-128, -22, 4):
+        for x in range(-50, 50, 4):
+            var ink := frame.get_pixelv(Vector2i((feet + Vector2(x, y)) * scale))
+            if ink.r > 0.62 and absf(ink.r - ink.g) < 0.03 and absf(ink.b - ink.g) < 0.03:
+                light += 1
+            total += 1
+    check(light > total / 3.0, "Nora stands out from the unpainted canopy")
+
+
+func colour_restore() -> void:
+    book.growth.earn(20, 500)
+    game.growth._preview("GFX_01")
+    check(not actor.clip.use_parent_material, "preview restores the actual picture")
+    game.growth._preview("")
+    check(actor.clip.use_parent_material, "leaving the preview returns to paper")
+    check(book.growth.purchase("GFX_01"), "restore pigment")
+    game.growth.refresh()
+    await frames(8)
+    for clip in actor.art.get_children():
+        if clip is AnimatedSprite2D:
+            check(not clip.use_parent_material and clip.material != null, "restored pose %s" % clip.name)

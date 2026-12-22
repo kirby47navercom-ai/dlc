@@ -1,6 +1,7 @@
 extends Node2D
 ## Keep physics and input responsive. Only the presentation of the actor and camera is stepped.
 @export var frame_rates := PackedInt32Array([6,12,12,12,24,24,30,30,60])
+@export var silhouette: ShaderMaterial
 var game
 var state
 var hero
@@ -56,6 +57,14 @@ func refresh(preview := "") -> void:
             if point.has_node("Shadow"):
                 point.get_node("Shadow").visible = grade >= 3
     hero.get_node("Shadow").modulate.a = float(grade >= 3)
+    # At zero colour the actor and the timber both collapse to the same ink.
+    # Borrow the paper tone without replacing individual animation materials.
+    var art: Node2D = hero.get_node("Art")
+    var paper := grade == 0 and silhouette != null
+    art.material = silhouette if paper else null
+    for pose in art.get_children():
+        if pose is AnimatedSprite2D:
+            pose.use_parent_material = paper
     camera.position_smoothing_enabled = rank >= 3
     var material: ShaderMaterial = game.get_node("PixelLayer/Resolution").material
     material.set_shader_parameter("grade",grade)

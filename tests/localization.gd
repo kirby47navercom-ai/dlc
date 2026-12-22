@@ -429,6 +429,13 @@ func _check_all() -> void:
     expect(label.text.replace("\n"," ")==tr(source),"Open page reflowed")
     expect(tr("1장")=="1 Stamp" and tr("11장")=="11 Stamps","Stamp counter")
     expect(tr("Esc  보관")=="Esc  Close" and tr("보관")=="Store","File away the book or store an item")
+    # The manual and shared actions are translated together, then separated
+    # into individual labels when the player changes input devices.
+    var lab_actions := "    E  검증    X  되돌리기    H  도움    Esc  목록"
+    expect(tr("목록") == "Back to List", "Lab return caption after rebinding")
+    for keys in preload("res://casework/manual.tres").keys:
+        var lab := tr(keys + lab_actions, &"commands")
+        expect(not hangul.search(lab) and lab.ends_with("Esc  Back to List"), lab)
     for tasks in ["균열 + 제보", "완료 배달 + 균열", "역전 + 완료 배달"]:
         var display := tr("%s    ·    우표 2장과 25 XP" % tasks)
         expect(not hangul.search(display) and "25 XP" in display, display)

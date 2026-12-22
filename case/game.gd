@@ -745,10 +745,9 @@ func interrupt_input() -> void:
 
 
 func resume_input(inspect_held: bool) -> void:
-    # A menu press must not jump or submit a clue on behalf of the player.
+    # Keep an existing jump buffer across pause unless the menu used the jump key.
     var scene: Node = city if city else self
-    if Input.is_action_pressed(&"jump") or Input.is_action_just_pressed(&"jump"):
-        scene.hero._clear_jump()
+    scene.hero.reset_motion_input(false)
     # An E used for Continue is a new press, even if it is down on this frame.
     if not inspect_held or not Input.is_action_pressed(&"inspect"):
         scene.growth.cancel_hold()

@@ -592,6 +592,63 @@ func check_passing_voice(visual: Node, ground: float) -> void:
         check(not speech.visible, "do not repeat the same line behind Nora at %d fps" % hz)
 
 
+func check_menu_motion() -> void:
+    var here: Vector2 = actor.position
+    var talk: String = city.story.get_child(1).talk
+    city._say(talk)
+    for i in 16:
+        if city.mode != city.Mode.TALK:
+            break
+        await tap(KEY_ENTER)
+    check(city.mode == city.Mode.FIELD and actor.boost, "reread with dash restored")
+    for skip in [KEY_SHIFT, KEY_J]:
+        if skip == KEY_J:
+            check(prefs.rebind(KEY_SHIFT, KEY_J), "replace the shared dash and skip key")
+        city._say(talk)
+        check(city.hud.imprint.may_skip(), "a finished conversation can be skipped")
+        await tap(skip)
+        await frames(18)
+        check(city.mode == city.Mode.FIELD and actor.position.is_equal_approx(here) and actor._dash_wait <= 0.0,
+                "skipping dialogue cannot also dash with %s" % OS.get_keycode_string(skip))
+    prefs.reset_keys()
+    city._say(talk)
+    for down in [true, false]:
+        var shoulder := InputEventJoypadButton.new()
+        shoulder.device = 137
+        shoulder.button_index = JOY_BUTTON_RIGHT_SHOULDER
+        shoulder.pressed = down
+        Input.parse_input_event(shoulder)
+        Input.flush_buffered_events()
+    await frames(4)
+    check(city.mode == city.Mode.FIELD and actor.position.is_equal_approx(here) and actor._dash_wait <= 0.0,
+            "a short controller skip cannot dash one physics tick later")
+    city._say(talk.get_slice("\n", 0))
+    city.hud.finish_line()
+    key(KEY_SPACE, true)
+    key(KEY_SPACE, false)
+    Input.flush_buffered_events()
+    await frames(3)
+    check(city.mode == city.Mode.FIELD and actor.position.is_equal_approx(here) and actor.is_on_floor(),
+            "a quick Space to finish dialogue cannot queue a jump")
+    await tap(KEY_SPACE)
+    check(not actor.is_on_floor() and actor.velocity.y < 0.0, "a fresh jump after confirming dialogue works")
+    await frames(75)
+    here = actor.position
+    for panel in [KEY_TAB, KEY_F10]:
+        await tap(panel)
+        await frames(28)
+        check(paused or city.mode == city.Mode.BOOK, "overlay opens before the combined press")
+        key(KEY_SHIFT, true)
+        key(KEY_ESCAPE, true)
+        Input.flush_buffered_events()
+        await frames(10)
+        key(KEY_SHIFT, false)
+        key(KEY_ESCAPE, false)
+        await frames(12)
+        check(not paused and city.mode == city.Mode.FIELD and actor.position.is_equal_approx(here) and actor._dash_wait <= 0.0,
+                "closing %s while pressing Shift cannot spend a dash" % OS.get_keycode_string(panel))
+
+
 func district_checks() -> void:
     city.record.level = 6
     city.state.unlock_old(["SYS_THERM", "SYS_ECHO", "SYS_REVERT", "MOV_WIRE", "ECO_TOWN"])
@@ -629,6 +686,7 @@ func district_checks() -> void:
         check(city.zone == district and absf(actor.position.x - x) < 1 and actor.facing == facing,
                 "safe position and facing in district %d" % district)
         check(absf(actor.position.y - ground) < 1, "feet on current ground")
+    await check_menu_motion()
     key(KEY_A, true)
     key(KEY_SHIFT, true)
     Input.flush_buffered_events()

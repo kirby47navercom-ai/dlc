@@ -23,19 +23,20 @@ var can_move := true:
         if can_move != value:
             can_move = value
             _stand_x = NAN
-            _clear_jump()
+            reset_motion_input()
 var mobility := true:
     set(value):
         if mobility != value:
             mobility = value
-            _clear_jump()
+            reset_motion_input()
 var crouched := false
 var examining := false
 var facing := 1.0
 var _stand_x := NAN
 var _grace := 0.0
 var _jump_buffer := 0.0
-var _ignore_jump := false
+var _menu_jump_frame := -1
+var _menu_dash_frame := -1
 var boost := false
 var wind := 0.0
 var _dash_time := 0.0
@@ -85,10 +86,18 @@ func precision_pickup() -> bool:
     return true
 
 
-func _clear_jump() -> void:
-    _grace = 0.0
-    _jump_buffer = 0.0
-    _ignore_jump = Input.is_action_pressed(&"jump") or Input.is_action_just_pressed(&"jump")
+func reset_motion_input(clear_jump := true) -> void:
+    # Space and Shift also confirm or skip dialogue. A press and release can
+    # both arrive before the edge is visible to the next physics tick.
+    var next_tick := Engine.get_physics_frames() + 1
+    var jump := Input.is_action_pressed(&"jump") or Input.is_action_just_pressed(&"jump")
+    if jump:
+        _menu_jump_frame = next_tick
+    if Input.is_action_pressed(&"sprint") or Input.is_action_just_pressed(&"sprint"):
+        _menu_dash_frame = next_tick
+    if clear_jump or jump:
+        _grace = 0.0
+        _jump_buffer = 0.0
 
 
 ## 조작 중 장치를 가리지 않도록 물리 이동과 기존 보행 원화를 그대로 사용한다.
@@ -121,7 +130,7 @@ func can_mark_pavement(player_save: bool) -> bool:
 
 func arrive() -> void:
     _stand_x = NAN
-    _clear_jump()
+    reset_motion_input()
     art.reset_motion()
     traversal.reset()
     _dash_wait = 0.0
@@ -180,9 +189,8 @@ func _physics_process(delta: float) -> void:
     else:
         velocity.y += gravity * delta
     _jump_buffer = maxf(0.0, _jump_buffer - delta)
-    if _ignore_jump:
-        _ignore_jump = Input.is_action_pressed(&"jump")
-    elif can_move and mobility and Input.is_action_just_pressed(&"jump"):
+    if (can_move and mobility and Input.is_action_just_pressed(&"jump")
+            and Engine.get_physics_frames() > _menu_jump_frame):
         _jump_buffer = jump_buffer_time
     _dash_time -= delta
     _dash_wait -= delta
@@ -190,7 +198,8 @@ func _physics_process(delta: float) -> void:
     if not can_move:
         _dash_time = 0.0
         _kick_time = 0.0
-    var start_dash := boost and mobility and can_move and _dash_wait <= 0 and Input.is_action_just_pressed(&"sprint")
+    var start_dash := (boost and mobility and can_move and _dash_wait <= 0
+            and Input.is_action_just_pressed(&"sprint") and Engine.get_physics_frames() > _menu_dash_frame)
     if start_dash:
         if traversal.steer(direction,dash_duration):
             _kick_time = 0.0

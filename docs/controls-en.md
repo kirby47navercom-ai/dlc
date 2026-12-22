@@ -50,6 +50,10 @@ During the first investigation, tap E, Enter, numpad Enter or X on the controlle
 
 Open Badges with B or the Case Log with N from your bag or casebook. Back takes you to the clue, page or stop you were looking at. In the field, Esc clears an active route. Press F10 to pause without losing the route.
 
+In the opening tips, click a direction to take a step or hold it to keep walking. Click the jump prompt by the crate to clear it. Once the crate has moved, click the climb prompt to jump onto it, then click again to reach the awning.
+
+The city casebook links to the map, Badges, the Case Log and the portable Workbench once restored. Click the key or its label in the next lead or the controls insert. Check the map and return to the same stop to keep your clue selection.
+
 On the theory board, drag a thread from a statement pin on the left to an evidence pin on the right. You can also click the two pins in order. Right-click to drop a loose thread. If a pin already has a thread, confirm before moving it.
 
 The Workbench remembers the last part you selected on each tab while it stays open. Select **View Prerequisite** or click the required part’s name to find it without spending stamps. Esc or **Return** takes you back one step at a time.

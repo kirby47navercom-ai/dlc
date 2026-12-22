@@ -28,6 +28,7 @@ var notebook: CanvasLayer:
             notebook.closed.connect(_leave_book)
             notebook.freight_requested.connect(_take_cart)
             notebook.badges_requested.connect(_open_badges)
+            notebook.reference_requested.connect(_hud_command)
             notebook.sound.connect($Soundscape.cue)
         return notebook
 var machines: CanvasLayer:

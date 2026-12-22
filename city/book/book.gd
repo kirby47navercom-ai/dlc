@@ -3,6 +3,7 @@ const Bindings := preload("res://interface/keys/bindings.gd")
 const Paragraph := preload("res://interface/press/paragraph.gd")
 const Typeset := preload("res://interface/language/typeset.gd")
 const Ledger := preload("res://city/book/ledger.gd")
+const INSERT_LINKS := ["Action/Map", "Action/Desk", "Action/CaseLog", "Other/Badges"]
 ## Route.tscn과 Notes.tscn에서 각 지면을 편집한다. 먼저 펼친 쪽만 준비한다.
 ## 삽화는 우체국부터 각 사건의 단서 A와 B 순으로 넣는다.
 
@@ -10,6 +11,7 @@ signal route_mounted
 signal closed(destination: int)
 signal freight_requested(destination: int)
 signal badges_requested()
+signal reference_requested(code: int)
 signal sound(id: StringName)
 
 @export var illustrations: Array[Texture2D]
@@ -54,6 +56,7 @@ var _last := 0
 var _cursor := 0
 var _pair := 0
 var _map := false
+var _mapped_case := -1
 var _found := [false, false]
 
 
@@ -81,6 +84,8 @@ func _bind_notes() -> void:
     _reader.frame_changed.connect($Turn.refresh)
     for prompt in [$Notes/Help/Page, $Notes/Help/Pick, $Notes/Help/Apply]:
         prompt.activated.connect(_command)
+    for part in $Notes/Record/Plan.get_children():
+        part.activated.connect(_reference)
     $Notes/Case/Archive.pressed.connect(_read_letter)
     for i in _slots.size():
         _slots[i].pressed.connect(_choose.bind(i))
@@ -128,7 +133,7 @@ func open(is_map: bool, story: Node, record: Node, goal: String) -> void:
     _at = record.zone
     _objective = goal
     show()
-    _switch(is_map)
+    _switch(is_map, true)
 
 
 func _prepare_notes() -> void:
@@ -152,8 +157,30 @@ func _goal(goal: String) -> void:
     lead.text = Paragraph.balance(lead, objective)
     var plan := $Notes/Record/Plan
     plan.display(objective, 28, int(lead.size.x) - 4, lead.get_theme_font("font"))
+    # Only link destinations. An instruction to question someone must not
+    # press E on whatever happens to be standing behind the book.
+    for part in plan.get_children():
+        part.clickable = part.visible and _is_link(part.keys)
     lead.visible = not plan.visible
     $Notes/Record/Arrow.visible = (not plan.visible and lead.get_line_count() <= 3) or (plan.visible and plan.get_combined_minimum_size().y <= 138)
+
+
+func _is_link(keys: String) -> bool:
+    match keys:
+        "B": return not badges_requested.get_connections().is_empty()
+        "M": return _state.has("UI_MAP")
+        "C": return _state.has("ECO_CALL") and not reference_requested.get_connections().is_empty()
+        "N": return not reference_requested.get_connections().is_empty()
+    return false
+
+
+func _reference(code: int) -> void:
+    if not visible or _map or _accounts_open() or $Exhibit.visible:
+        return
+    match code:
+        KEY_M: _command(KEY_M)
+        KEY_B: badges_requested.emit()
+        KEY_N, KEY_C: reference_requested.emit(code)
 
 
 func suspend() -> void:
@@ -167,15 +194,14 @@ func resume(goal: String) -> void:
     # unfinished comparison, open insert, and selected tram stop.
     _objective = goal
     if not _map:
-        _goal(goal)
+        var ledger_open := _accounts_open()
+        _prepare_notes()
+        _case(true)
+        if ledger_open:
+            _ledger_page(true)
     show()
     if _map:
         _route()
-    else:
-        _record_page()
-        _focus_slots()
-        if _accounts_open():
-            _accounts.display(_state)
     set_process(_wait_seconds > 0 if _map else _reader.visible)
 
 
@@ -266,6 +292,8 @@ func _command(key: int) -> void:
     if not _map and $Notes/Insert.visible:
         if key in [KEY_TAB, KEY_ESCAPE]:
             _toggle_details()
+        elif key == KEY_M and _state.has("UI_MAP"):
+            _switch(true)
         return
     match key:
         KEY_ESCAPE:
@@ -336,16 +364,19 @@ func _set_details(active: bool) -> void:
             _details = details_scene.instantiate()
             $Notes/Insert.add_child(_details)
             _details.get_node("Back").pressed.connect(_toggle_details)
+            for path in INSERT_LINKS:
+                _details.get_node(path).activated.connect(_reference)
         _fill_details()
     $Notes/Curtain.visible = active
     $Notes/Insert.visible = active
     $PageMotion.details(active)
 
 
-func _switch(to_map: bool) -> void:
+func _switch(to_map: bool, initial := false) -> void:
     _set_details(false)
     _map = to_map
     if _map:
+        _mapped_case = -1 if initial else _at
         if not _route_sheet:
             _bind_route()
         if _accounts_open():
@@ -356,13 +387,15 @@ func _switch(to_map: bool) -> void:
         _route_sheet.visible = _map
     if _notes:
         _notes.visible = not _map
-    _turn(0)
+    # Looking at a route need not undo a half-finished clue pairing. A new
+    # destination still opens its own page, with its own evidence.
+    _turn(0, not initial and not _map and _at == _mapped_case)
     set_process(_wait_seconds > 0 if _map else _reader.visible)
     var pin: Control = _pins[_record.zone].get_node("Point") if _map else null
     $PageMotion.open_page(_map, _state.has("UI_GUIDE"), pin)
 
 
-func _turn(step: int) -> void:
+func _turn(step: int, keep_selection := false) -> void:
     _cancel_preview()
     if _map or not step or not _last or not $PageMotion.turn(step):
         sound.emit(&"select")
@@ -370,7 +403,7 @@ func _turn(step: int) -> void:
     if _map:
         _route()
     else:
-        _case()
+        _case(keep_selection)
 
 
 func _cancel_preview() -> void:
@@ -513,7 +546,7 @@ func _marked(tag: String) -> bool:
     return _record.has("%d:%s" % [_at, tag])
 
 
-func _case() -> void:
+func _case(keep_selection := false) -> void:
     var chapter := _story.get_child(_at)
     var complete := _at == 0 or _marked("won")
     _page.get_node("Index").text = "사건 수첩    %02d / %02d" % [_at + 1, _last + 1]
@@ -530,7 +563,8 @@ func _case() -> void:
     if _at > 0 and _marked("npc"):
         _page.get_node("Snapshot/Place").text += "   /   " + chapter.speaker
     _page.get_node("Stamp/Status").text = "해결" if complete else "조사 중"
-    _pair = 0
+    if not keep_selection:
+        _pair = 0
     for i in 2:
         _found[i] = _at == 0 or _marked("a" if i == 0 else "b")
         var card: Button = _slots[i]
@@ -555,7 +589,8 @@ func _case() -> void:
                     note = note.replace(term, "[color=#895300][b]" + term + "[/b][/color]")
         text.text = note
         card.get_node("Tape").visible = _found[i]
-    _cursor = 1 if _found[1] and not _found[0] else 0
+    if not keep_selection:
+        _cursor = 1 if _found[1] and not _found[0] else 0
     _focus_slots()
     _record_page()
 
@@ -673,6 +708,9 @@ func _record_page() -> void:
 
 
 func _fill_details() -> void:
+    for path in INSERT_LINKS:
+        var link := _details.get_node(path)
+        link.clickable = _is_link(link.keys)
     _details.get_node("Stamps").text = "우표  %d" % _record.stamps()
     _details.get_node("Xp").text = "XP  %d" % _record.xp()
     var solved := 1

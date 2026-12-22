@@ -75,7 +75,7 @@ var _rank_time := 15.0
 var _guide_due := false
 var _clock := 0.0
 var _before := 0
-var _badges_from_book := false
+var _from_book := false
 var _current := -1
 var _report_receipt := ""
 var _wire_collect := false
@@ -252,8 +252,8 @@ func open(badges := false) -> void:
         state.runs.desk_used = true
         game.save_now()
     _before = game.book.stage if zone < 0 else game.record.level
-    _badges_from_book = badges and game.mode == (game.Mode.BAG if zone < 0 else game.Mode.BOOK)
-    if _badges_from_book and zone >= 0:
+    _from_book = (badges and game.mode == game.Mode.BAG) if zone < 0 else game.mode == game.Mode.BOOK
+    if _from_book and zone >= 0:
         game.get_node("Book").suspend()
     if zone >= 0:
         state.can_fix_owl = zone == 0 and game.record.has("square") and game._nearest() == game.points.get_node("Desk")
@@ -284,8 +284,10 @@ func _buy(id: String) -> void:
 
 func _close() -> void:
     $Visuals/Patch.skip_print()
-    if _badges_from_book:
-        _badges_from_book = false
+    # Installing the last part always starts the ending, even from a book link.
+    var nested := _from_book
+    _from_book = false
+    if nested and (zone < 0 or game.record.level == _before):
         game.return_to_book()
     else:
         game.close_growth(_before)
@@ -370,6 +372,9 @@ func handle(event: InputEvent) -> bool:
     # The notebook's next-lead card names N, so N opens the casebook from there too.
     if code == KEY_N and game.mode == (game.Mode.BAG if zone < 0 else game.Mode.BOOK) and dossier.registry.accessible():
         dossier.open()
+        return true
+    if zone >= 0 and game.mode == game.Mode.BOOK and code == KEY_C and state.has("ECO_CALL"):
+        open()
         return true
     if game.mode != game.Mode.FIELD:
         return false

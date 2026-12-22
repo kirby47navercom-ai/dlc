@@ -311,6 +311,7 @@ func book_checks() -> void:
     await Mouse.send(self, Vector2(811,555), MOUSE_BUTTON_RIGHT)
     await frames(16)
     check(volume.visible and volume._cursor == 1, "right click back to book")
+    await book_links(volume, selected)
     await tap(KEY_M)
     await frames(20)
     await tap(KEY_N)
@@ -338,6 +339,61 @@ func book_checks() -> void:
     await choose("Continue")
     await current_town()
     check(city.street_position() == place and not city.has_node("Book"), "leave while reading, return on foot")
+
+
+func book_links(volume: Node, selected: int) -> void:
+    var shop = city.growth.shop
+    var diary = city.growth.dossier
+    var insert := volume.get_node("Notes/Insert")
+    var lead := volume.get_node("Notes/Record/Plan/First")
+    var funds: int = city.state.stamps
+    # The insert can be mounted before a portable bench is installed.
+    await Mouse.hit(volume.get_node("Notes/Details"))
+    await frames(24)
+    check(insert.visible and not volume._details.get_node("Action/Desk").visible, "portable link starts locked")
+    await tap(KEY_C)
+    check(not shop.visible and insert.visible, "cannot use a locked shortcut")
+    await tap(KEY_ESCAPE)
+    city.state.unlock_old(["ECO_CALL"])
+    await frames(15)
+    for pair in [["B","업적"], ["N","수사 수첩"], ["C","작업대"]]:
+        volume._goal(pair[0]+"   "+pair[1])
+        await frames(6)
+        await Mouse.hit(lead.get_node("Caption"))
+        await frames(22)
+        check(not volume.visible and (diary.visible if pair[0] == "N" else shop.visible),
+                "the next lead opens " + pair[1])
+        if shop.visible:
+            check(shop._read_only == (pair[0] == "B"), "book and bench are distinct")
+        await Mouse.send(self, Vector2(90, 812), MOUSE_BUTTON_RIGHT)
+        await frames(16)
+        check(volume.visible and volume._pair == selected and volume._cursor == 1, "reference keeps the pairing")
+    volume._goal("E   조사하기")
+    await frames(6)
+    check(not lead.clickable, "a field instruction cannot inspect behind the book")
+    volume._goal("M   노선도")
+    await frames(6)
+    await Mouse.hit(lead.get_node("Caps/First"))
+    await frames(18)
+    check(volume._map, "map from the next lead")
+    await Mouse.hit(volume.get_node("Route/ToPages"))
+    await frames(22)
+    check(not volume._map and volume._pair == selected and volume._cursor == 1, "same stop keeps the pair")
+    await Mouse.hit(volume.get_node("Notes/Details"))
+    await frames(23)
+    for path in ["Action/CaseLog", "Action/Desk", "Other/Badges"]:
+        await Mouse.hit(volume._details.get_node(path + "/Caps/First"))
+        await frames(20)
+        check(not volume.visible and (diary.visible if path == "Action/CaseLog" else shop.visible), "insert " + path)
+        await tap(KEY_ESCAPE)
+        await frames(15)
+        check(volume.visible and insert.visible and volume._pair == selected, "back to insert")
+    await Mouse.hit(volume._details.get_node("Action/Map/Caption"))
+    await frames(19)
+    check(volume._map and not insert.visible, "map replaces insert")
+    await tap(KEY_TAB)
+    await frames(16)
+    check(not volume._map and volume._pair == selected and city.state.stamps == funds, "no unwanted purchase or lost comparison")
 
 
 func workshop_checks() -> void:

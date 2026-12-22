@@ -4,6 +4,8 @@ extends BoxContainer
 const KEYS := r"(?<!\S)(?<!배달 )(?<!등급 )(?<!Delivery )(?<!Rank )(A\s*/\s*D|W\s*/\s*S|Tab|Space|Shift|Enter|Esc|F1[01]|F[1259]|[ADEFCBVGHLMNPQRTWXSZ])(?=$|\s|[,.!?)]|으?로|[를을])"
 var _key := RegEx.create_from_string(KEYS)
 var _request: Array = []
+## A pointer entering from a controller must still hit the button it was aimed at.
+@export var reserve_device_width := false
 
 
 func _notification(what: int) -> void:
@@ -65,6 +67,7 @@ func _fit(point: int, limit: int) -> float:
         var space := 0.0
         for cap in part.get_node("Caps").get_children():
             if cap.visible:
+                cap.reserve_device_width = reserve_device_width
                 cap.ensure_label()
                 if space > 0:
                     space += part.get_node("Caps").get_theme_constant("separation")

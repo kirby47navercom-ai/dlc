@@ -30,6 +30,11 @@ var _key := 0
 var _alias := 0
 var _bounce: Tween
 var _pending := true
+var reserve_device_width := false:
+    set(value):
+        if reserve_device_width != value:
+            reserve_device_width = value
+            _pending = true
 
 
 func _ready() -> void:
@@ -66,6 +71,17 @@ func keycode() -> int:
     return KEY_ESCAPE if legend == "Esc" else OS.find_keycode_from_string(legend)
 
 
+func _point_size(code: String) -> int:
+    if code.length() < 3:
+        return 21
+    return maxi(20, get_theme_font_size(&"wide_key", &"Keycap")) if has_theme_font_size(&"wide_key", &"Keycap") else 20
+
+
+func _face_width(font: Font, code: String, point: int, arrow: bool) -> float:
+    var width := ceilf(font.get_string_size(code,HORIZONTAL_ALIGNMENT_LEFT,-1,point).x)
+    return maxf(59.0,width+39.0) if arrow else maxf(43.0,width+23.0)
+
+
 ## Keep the slot, material and hit area even on a hidden page. The editor
 ## previews the face immediately. In play, draw and measure it on demand.
 func ensure_label() -> void:
@@ -80,19 +96,22 @@ func ensure_label() -> void:
     var pad := not Engine.is_editor_hint() and Bindings.using_pad and not keyboard_only and not gamepad_legend
     if not Engine.is_editor_hint() and not gamepad_legend and Bindings.CAPTIONS.has(_key):
         code = Bindings.keyboard_name(_key)
+    var keyboard := code
     if pad:
         code = Bindings.PAD.get(_key,code)
     var glyph: Label = $Top/Glyph
     glyph.text = code
-    var font_size := 21 if code.length() < 3 else 20
-    if code.length() >= 3 and has_theme_font_size(&"wide_key", &"Keycap"):
-        font_size = maxi(font_size, get_theme_font_size(&"wide_key", &"Keycap"))
+    var font_size := _point_size(code)
     if glyph.get_theme_font_size("font_size") != font_size:
         glyph.add_theme_font_size_override("font_size",font_size)
-    var width := glyph.get_theme_font("font").get_string_size(code,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x
+    var font := glyph.get_theme_font("font")
     var show_arrow := _alias != 0 and not pad
     $Top/Arrow.visible = show_arrow
-    custom_minimum_size.x = maxf(59.0,ceilf(width)+39.0) if show_arrow else maxf(43.0,ceilf(width)+23.0)
+    var width := _face_width(font,code,font_size,show_arrow)
+    if reserve_device_width and not keyboard_only and not gamepad_legend:
+        var other: String = keyboard if pad else Bindings.PAD.get(_key,keyboard)
+        width = maxf(width,_face_width(font,other,_point_size(other),pad and _alias != 0))
+    custom_minimum_size.x = width
     var reverse := legend == "A"
     glyph.offset_left = 21.0 if show_arrow and reverse else 0.0
     glyph.offset_right = -21.0 if show_arrow and not reverse else 0.0

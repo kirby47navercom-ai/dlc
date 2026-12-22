@@ -78,6 +78,7 @@ mouse_filter = 2
 alignment = 1
 theme_override_constants/separation = 25
 script = ExtResource("line")
+reserve_device_width = true
 
 [node name="Cmd0" parent="Spread/Commands" instance=ExtResource("command")]
 clickable = true

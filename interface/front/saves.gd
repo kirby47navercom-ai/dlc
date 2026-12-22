@@ -12,6 +12,7 @@ var entries: Array = []
 var cards: Array = []
 var story: Node
 var journal: RefCounted
+@onready var filled_y: float = $Auto/Site.position.y
 
 
 func _ready() -> void:
@@ -139,7 +140,7 @@ func _fill(card: Button, entry: Dictionary, index: int) -> void:
     card.get_node("Photo").visible = valid
     card.get_node("Letter").visible = not valid
     var site := card.get_node("Site")
-    site.position.y = 8 if valid else 37
+    site.position.y = filled_y if valid else 37.0
     card.get_node("Date").visible = valid
     card.get_node("Progress").visible = valid
     if not valid:

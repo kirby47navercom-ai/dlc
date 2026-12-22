@@ -26,9 +26,9 @@ mouse_filter = 2
 
 [node name="District" type="Label" parent="."]
 offset_left = 153.0
-offset_top = 75.0
+offset_top = 69.0
 offset_right = 589.0
-offset_bottom = 110.0
+offset_bottom = 108.0
 mouse_filter = 2
 text = "우체국 하역 골목"
 theme_override_fonts/font = ExtResource("face_tag")
@@ -39,9 +39,9 @@ horizontal_alignment = 0
 
 [node name="Serial" type="Label" parent="."]
 offset_left = 565.0
-offset_top = 78.0
+offset_top = 72.0
 offset_right = 735.0
-offset_bottom = 112.0
+offset_bottom = 106.0
 mouse_filter = 2
 text = "01   /   07"
 theme_override_fonts/font = ExtResource("face_number")

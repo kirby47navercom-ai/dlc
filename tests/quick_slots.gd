@@ -43,6 +43,12 @@ func remove_path(index: int) -> void:
             "the pointer path to Delete stays on the chosen save")
     check(card.get_node("Date").get_global_rect().end.x < button.get_global_rect().position.x,
             "Delete leaves the visible date clear")
+    var stamp: Label = card.get_node("Date")
+    var hint: Control = button.get_node("Hint")
+    check(stamp.get_theme_font_size("font_size") >= 20 and stamp.get_line_count() == 1,
+            "the full timestamp stays legible at the smallest window size")
+    check(button.get_global_rect().encloses(hint.get_global_rect()) and hint.scale == Vector2.ONE,
+            "the entire delete caption and key fit the hit area at native scale")
     await Mouse.hit(button)
     check(menu.dialog.visible and menu.saves.selected == index and menu.get_node("Dialog/Page/Cancel").has_focus(),
             "click opens a reversible prompt for the same save")

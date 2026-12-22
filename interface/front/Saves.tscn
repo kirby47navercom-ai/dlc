@@ -126,17 +126,15 @@ script = ExtResource("inscription")
 
 [node name="Delete" type="Button" parent="."]
 offset_left = 375
-offset_top = 206
+offset_top = 203
 offset_right = 523
-offset_bottom = 242
+offset_bottom = 247
 mouse_default_cursor_shape = 2
 accessibility_name = "지우기"
 
 [node name="Hint" type="HBoxContainer" parent="Delete"]
-offset_top = 1
-offset_right = 197
-offset_bottom = 45
-scale = Vector2(0.75, 0.75)
+anchor_right = 1.0
+anchor_bottom = 1.0
 mouse_filter = 2
 alignment = 1
 theme_override_constants/separation = 7
@@ -149,6 +147,6 @@ legend = "Del"
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.54, 0.19, 0.12, 1)
-theme_override_font_sizes/font_size = 23
+theme_override_font_sizes/font_size = 21
 text = "지우기"
 vertical_alignment = 1

@@ -493,10 +493,8 @@ func chapter(number: int, title: String, region: String) -> void:
     if _chapter_motion:
         _chapter_motion.kill()
     var sheet := $Screen/Chapter
-    sheet.get_node("Index").text = "제%d화    /    %s" % [number,region]
-    var heading: Label = sheet.get_node("Title")
-    heading.text = title
-    fit(heading, 327, 37)
+    sheet.get_node("Index").write("제%d화    /    %s" % [number,region])
+    sheet.get_node("Title").write(title)
     sheet.show()
     sheet.modulate.a = 1
     sheet.position.x = 0

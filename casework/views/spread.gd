@@ -282,7 +282,7 @@ func contents(ch: int, selected: int, move := false) -> void:
     $Index/Note.text = Paragraph.balance($Index/Note,note)
     $Index/Question.text = Paragraph.balance($Index/Question,$Index/Question.text,0,true)
     $Index/Steps.text = Paragraph.balance($Index/Steps,status,0,true)
-    var key_width: float = $Index/Hint.display(hint,19,540)
+    var key_width: float = $Index/Hint.display(hint,21,540)
     $Index/Alternative.visible = key_width<=0
     $Index/Alternative.text = hint if hint else ("수사 규칙   %d / 42" % registry.data.facts.size())
     var paging := "A / D  사건    " if registry.chapter()>0 else ""

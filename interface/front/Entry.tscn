@@ -121,9 +121,9 @@ vertical_alignment = 1
 
 [node name="Site" type="Label" parent="."]
 offset_left = 163
-offset_top = 8
+offset_top = 5
 offset_right = 514
-offset_bottom = 47
+offset_bottom = 44
 mouse_filter = 2
 theme_override_fonts/font = ExtResource("title")
 theme_override_font_sizes/font_size = 26
@@ -155,8 +155,8 @@ offset_top = 76
 offset_right = 373
 offset_bottom = 107
 mouse_filter = 2
-theme_override_fonts/font = ExtResource("number")
-theme_override_font_sizes/font_size = 18
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 20
 theme_override_colors/font_color = Color(0.3059, 0.2549, 0.2039, 1)
 text = "2026-12-14  10:15"
 horizontal_alignment = 0
@@ -165,4 +165,4 @@ clip_text = true
 script = ExtResource("inscription")
 
 [node name="RemoveHere" type="Marker2D" parent="."]
-position = Vector2(375, 73)
+position = Vector2(375, 70)

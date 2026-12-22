@@ -189,7 +189,10 @@ func travel(index: int, via_lift := false, on_foot := false, freight := false, p
         var line := goal()
         # A tracked lead already names its district; naming the street twice crowds the line.
         _field(line if line.begins_with(chapter.region) else chapter.region + "     ·     " + line)
-    record.save_game(place if resuming else {}, first_entry)
+    if first_entry or resuming:
+        record.save_game(place if resuming else {}, first_entry)
+    else:
+        record.save_arrival()
 
 
 func _arrival_lines() -> String:

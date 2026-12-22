@@ -16,7 +16,12 @@ const LEGACY := "postal_case_01.json"
 const LAST_TIMESTAMP := 253402300799 # 9999-12-31 UTC
 
 var folder: String
-var current: Dictionary = {}
+var current: Dictionary = {}:
+    get:
+        if _arrival:
+            finish_arrival()
+        return current
+var _arrival: Slot.Pending
 var seconds := 0.0
 var recovered := false
 var _pending_first: Dictionary = {}
@@ -35,11 +40,11 @@ func path(index: int) -> String:
     return folder.path_join("auto.json" if index == AUTO else "manual_%02d.json" % index)
 
 
-func _whole(value: Variant) -> bool:
+static func _whole(value: Variant) -> bool:
     return typeof(value) in [TYPE_FLOAT, TYPE_INT] and is_finite(value) and value >= 0 and value == int(value)
 
 
-func _decode(data: Dictionary, preview := false) -> Dictionary:
+static func _decode(data: Dictionary, preview := false) -> Dictionary:
     if not Slot.supported(data) or not Slot.is_journal(data) or not _whole(data.get("time")) \
             or not _whole(data.get("seconds")) or not data.get("first") is Dictionary or not data.get("city") is Dictionary:
         return {}
@@ -49,9 +54,7 @@ func _decode(data: Dictionary, preview := false) -> Dictionary:
         if not data.city.is_empty() or not data.get("opening") is bool or not data.opening:
             return {}
         return _card(data, {}, {}) if preview else data
-    var book := Book.new()
-    var first: Dictionary = book._decode(data.first, true)
-    book.free()
+    var first := Book.decode_record(data.first, true)
     if first.is_empty():
         return {}
     var district: Dictionary = {}
@@ -94,6 +97,8 @@ func _legacy() -> Dictionary:
 
 
 func inspect(index: int, preview := false) -> Dictionary:
+    if index == AUTO:
+        finish_arrival()
     # Reuse identical menu prints only. Actual loads, erasures and writes
     # always decode their own source and never consult the card.
     if preview and not _cards.has(index):
@@ -111,6 +116,8 @@ func inspect(index: int, preview := false) -> Dictionary:
 ## A confirmation may stay open while another process replaces either
 ## generation. Modification times alone cannot distinguish same-second writes.
 func revision(index: int) -> Dictionary:
+    if index == AUTO:
+        finish_arrival()
     var names := [path(index)]
     if index == AUTO and not FileAccess.file_exists(path(AUTO)) and not FileAccess.file_exists(path(AUTO) + ".bak"):
         names.append(folder.path_join(LEGACY))
@@ -153,7 +160,7 @@ func _local_date(data: Dictionary) -> String:
     return Time.get_datetime_string_from_unix_time(local_time, true)
 
 
-func _card(data: Dictionary, first: Dictionary, town: Dictionary) -> Dictionary:
+static func _card(data: Dictionary, first: Dictionary, town: Dictionary) -> Dictionary:
     var zone: int = town.get("zone", 0)
     var chapter := mini(int(town.get("level", 0)) + 1, 7)
     var growth = town.growth if not town.is_empty() else (first.growth if not first.is_empty() else Book.Growth.new())
@@ -175,6 +182,7 @@ func _can_replace_auto() -> bool:
 
 
 func begin() -> bool:
+    finish_arrival()
     var data := _make({}, {}, 0, int(Time.get_unix_time_from_system()))
     if not _can_replace_auto() or not _write(AUTO, data):
         return false
@@ -182,6 +190,7 @@ func begin() -> bool:
 
 
 func resume(index: int) -> bool:
+    finish_arrival()
     if index != AUTO and not _can_replace_auto():
         return false
     var entry := Slot.resume_to(path(index), path(AUTO), _decode, _rotations[AUTO])
@@ -215,6 +224,32 @@ func quick_save(part: Dictionary, town: bool) -> bool:
     return _write(QUICK, _snapshot(part, town))
 
 
+## Capture the arrival now, including the old chapter, timer and reward state.
+## All other writes stay synchronous. They join this one before reading current.
+func save_arrival(part: Dictionary) -> void:
+    finish_arrival()
+    if current.is_empty():
+        failed.emit()
+        return
+    var data := _snapshot(part, true)
+    _arrival = Slot.Pending.new()
+    _arrival.start(Slot.new(), path(AUTO), data, _decode, _rotations[AUTO])
+
+
+func finish_arrival(wait := true) -> bool:
+    if not _arrival:
+        return true
+    if not wait and not _arrival.ready():
+        return false
+    var job := _arrival
+    _arrival = null
+    if job.finish():
+        _committed(job.snapshot)
+    else:
+        failed.emit()
+    return true
+
+
 func checkpoint(part: Dictionary, town: bool) -> bool:
     if current.is_empty():
         return false
@@ -227,10 +262,14 @@ func checkpoint(part: Dictionary, town: bool) -> bool:
         failed.emit()
         return false
     # snapshot() includes live dictionaries. Keep the last commit independent of play.
-    current = data.duplicate(true)
+    _committed(data.duplicate(true))
+    return true
+
+
+func _committed(data: Dictionary) -> void:
+    current = data
     _pending_first = {}
     saved.emit()
-    return true
 
 
 func store(index: int) -> bool:

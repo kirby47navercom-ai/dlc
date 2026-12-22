@@ -5,6 +5,7 @@ signal save_failed
 const Slot := preload("res://case/save_slot.gd")
 const LastProof := preload("res://city/story/negative/exposure.gd")
 var _slot := Slot.new()
+var _arrival: Slot.Pending
 var restored_from_backup: bool:
     get: return _slot.restored_from_backup
 var save_blocked: bool:
@@ -37,6 +38,19 @@ func _init() -> void:
     # Standalone city scene starts with the first case completed.
     growth.migrate_city(1,{},0,0,100)
     growth.research.inherit_until(1)
+
+
+func _ready() -> void:
+    set_process(false)
+
+
+func _exit_tree() -> void:
+    _finish_arrival()
+
+
+func _process(_delta: float) -> void:
+    if _finish_arrival(false):
+        set_process(false)
 
 
 func has(tag: String) -> bool:
@@ -140,7 +154,38 @@ func snapshot(place: Dictionary = {}) -> Dictionary:
     return data
 
 
+## Only travel uses the background writer. A second trip, a synchronous
+## checkpoint or leaving the tree must settle the previous arrival first.
+func save_arrival() -> void:
+    if not is_inside_tree():
+        # A detached record has no frame or exit callback to join a task.
+        save_game()
+        return
+    _finish_arrival()
+    if journal:
+        journal.save_arrival(snapshot())
+    else:
+        _arrival = Slot.Pending.new()
+        _arrival.start(_slot, save_path, snapshot(), _decode)
+    set_process(true)
+
+
+func _finish_arrival(wait := true) -> bool:
+    if journal:
+        return journal.finish_arrival(wait)
+    if not _arrival:
+        return true
+    if not wait and not _arrival.ready():
+        return false
+    var job := _arrival
+    _arrival = null
+    if not job.finish():
+        save_failed.emit()
+    return true
+
+
 func save_game(place: Dictionary = {}, first_entry := false) -> bool:
+    _finish_arrival()
     var data := snapshot(place)
     # The journal has just committed this slot. Writing it again would replace
     # the player's last autosave backup and reset the displayed date. Compare
@@ -157,6 +202,7 @@ func save_game(place: Dictionary = {}, first_entry := false) -> bool:
 
 
 func restore() -> bool:
+    _finish_arrival()
     resume_at = {}
     var state := _decode(journal.current.city) if journal else _slot.restore(save_path, _decode)
     if state.is_empty():

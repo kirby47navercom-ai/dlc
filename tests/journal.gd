@@ -23,10 +23,15 @@ func put(path: String, contents: String) -> void:
 
 
 func _initialize() -> void:
+    _test.call_deferred()
+
+
+func _test() -> void:
     if DirAccess.make_dir_absolute(folder) != OK:
         quit(1)
         return
     _legacy_pair()
+    _arrivals()
     _previews()
     _broken_fields()
     _damaged_header()
@@ -83,6 +88,101 @@ func _legacy_pair() -> void:
     check(city.save_game() and journal.store(2), "independent second record")
     check(journal.summary(journal.inspect(2)).seconds == 83, "elapsed time")
     city.free()
+
+
+## A trip may be followed immediately by a menu, a new save, a load or exit.
+## Do not wait a fixed number of frames. Each operation must order itself.
+func _arrivals() -> void:
+    var dir := folder.path_join("arrival")
+    check(DirAccess.make_dir_absolute(dir) == OK, "arrival directory")
+    var other := Journal.new(dir)
+    var auto := other.path(Journal.AUTO)
+    var town := Journal.City.new()
+    root.add_child(town)
+    check(town.is_inside_tree(), "test the actual tree exit signal")
+    town.journal = other
+    var tally := {"saved":0, "failed":0}
+    other.saved.connect(func():
+        check(OS.get_thread_caller_id() == OS.get_main_thread_id(), "save notice on main thread")
+        tally.saved += 1
+    )
+    other.failed.connect(func():
+        check(OS.get_thread_caller_id() == OS.get_main_thread_id(), "failure notice on main thread")
+        tally.failed += 1
+    )
+    put(auto, FileAccess.get_file_as_string(journal.path(2)))
+    check(other.resume(Journal.AUTO) and town.restore(), "arrive with solved first chapter")
+    other.seconds = 861.9
+    town.zone = 0
+    town.save_arrival()
+    town.zone = 1
+    town.mark("moved")
+    town.growth.earn(6, 10)
+    other.seconds = 900
+    check(tally.saved == 0, "no optimistic success notice")
+    check(other.store(1) and tally.saved == 1, "manual copy waits for the arrival")
+    var shown: Dictionary = other.inspect(1).state
+    check(shown.seconds == 861 and shown.city.zone == 0 and not shown.city.flags.has("moved")
+            and shown.city.growth.stamps == town.growth.stamps - 6, "frozen arrival snapshot")
+    town.save_arrival()
+    check(other.inspect(Journal.AUTO, true).state.city.zone == 1 and tally.saved == 2,
+            "opening a save list sees the latest destination")
+    var first := FileAccess.get_file_as_bytes(auto)
+    town.zone = 0
+    town.save_arrival()
+    var current := other.revision(Journal.AUTO)
+    check(current[auto] == FileAccess.get_sha256(auto) and FileAccess.get_file_as_bytes(auto + ".bak") == first,
+            "revision and rotated predecessor describe the completed transfer")
+    town.zone = 1
+    town.save_arrival()
+    town.zone = 0
+    town.save_arrival()
+    check(other.current.city.zone == 0 and tally.saved == 5 and tally.failed == 0, "consecutive arrivals serialize")
+    check(JSON.parse_string(FileAccess.get_file_as_string(auto + ".bak")).city.zone == 1, "last correct predecessor")
+    town.zone = 1
+    town.save_arrival()
+    town.zone = 0
+    check(town.save_game() and other.current.city.zone == 0 and tally.saved == 7, "next checkpoint wins")
+    town.zone = 1
+    town.save_arrival()
+    check(other.resume(1) and other.current == shown and tally.saved == 8, "load waits for pending checkpoint")
+    var disk := FileAccess.get_file_as_bytes(auto)
+    check(DirAccess.make_dir_absolute(auto + ".tmp") == OK, "obstruct the writer")
+    town.save_arrival()
+    check(other.current == shown and tally.failed == 1 and tally.saved == 8
+            and FileAccess.get_file_as_bytes(auto) == disk, "failed trip leaves the prior current and primary")
+    check(DirAccess.remove_absolute(auto + ".tmp") == OK, "unblock the writer")
+    put(auto + ".bak", '{"version":99}')
+    town.save_arrival()
+    check(other.finish_arrival() and tally.failed == 2 and FileAccess.get_file_as_bytes(auto) == disk
+            and FileAccess.get_file_as_string(auto + ".bak") == '{"version":99}', "future backup stays protected")
+    check(DirAccess.remove_absolute(auto + ".bak") == OK, "release the protected fixture")
+    town.save_arrival()
+    check(other.begin() and other.current.city.is_empty() and tally.saved == 9, "new game cannot be replaced by a late save")
+    # The frame loop may never tick again after an immediate exit.
+    check(other.resume(1) and town.restore(), "reopen before exit")
+    town.zone = 1
+    town.save_arrival()
+    root.remove_child(town)
+    check(tally.saved == 10 and JSON.parse_string(FileAccess.get_file_as_string(auto)).city.zone == 1,
+            "leaving the scene settles the last journal save")
+    town.journal = null
+    town.save_path = dir.path_join("standalone.json")
+    root.add_child(town)
+    town.zone = 0
+    town.save_arrival()
+    town.zone = 1
+    root.remove_child(town)
+    check(JSON.parse_string(FileAccess.get_file_as_string(town.save_path)).zone == 0,
+            "standalone scene exit also waits for its original snapshot")
+    town.save_arrival()
+    check(JSON.parse_string(FileAccess.get_file_as_string(town.save_path)).zone == 1,
+            "outside the tree an arrival finishes synchronously")
+    town.free()
+    for name in DirAccess.get_files_at(dir):
+        check(not name.ends_with(".tmp"), "no staged files left on exit")
+        check(DirAccess.remove_absolute(dir.path_join(name)) == OK, "clean arrival fixture")
+    check(DirAccess.remove_absolute(dir) == OK, "remove arrival folder")
 
 
 func _previews() -> void:

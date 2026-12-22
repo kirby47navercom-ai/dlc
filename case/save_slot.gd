@@ -38,8 +38,34 @@ class Rotation:
         return primary if older.is_empty() else older
 
 
+## One immutable save per owner. The worker never touches the scene, the
+## player's live dictionaries, or a UI signal. Join before using the slot again.
+class Pending:
+    var snapshot: Dictionary
+    var _id := -1
+    var _ok := false
+
+    func start(slot: RefCounted, path: String, data: Dictionary, validate: Callable,
+            rotation: Rotation = null) -> void:
+        snapshot = data.duplicate(true)
+        _id = WorkerThreadPool.add_task(_write.bind(slot, path, validate, rotation), false, "Save district")
+
+    func _write(slot: RefCounted, path: String, validate: Callable, rotation: Rotation) -> void:
+        _ok = slot.save(path, snapshot, validate, false, rotation)
+
+    func ready() -> bool:
+        return _id < 0 or WorkerThreadPool.is_task_completed(_id)
+
+    func finish() -> bool:
+        if _id >= 0:
+            WorkerThreadPool.wait_for_task_completion(_id)
+            _id = -1
+        return _ok
+
+
 static func _directory(path: String) -> bool:
-    if path.begins_with("user://"):
+    # The cached directory handle belongs to the main thread.
+    if path.begins_with("user://") and OS.get_thread_caller_id() == OS.get_main_thread_id():
         if not _user_dir:
             _user_dir = DirAccess.open("user://")
         if _user_dir:

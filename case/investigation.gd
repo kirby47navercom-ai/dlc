@@ -16,8 +16,10 @@ enum Clue {PLATE = 1, STRAP = 2, INVOICE = 4, TRACK = 8, READ = 16}
 enum Site {HAT = 1, TUBE = 2, DRAIN = 4}
 
 @export_group("단서별 보상 · 쇠판, 턱끈, 송장, 발자국, 판독")
-@export var stamp_reward := PackedInt32Array([2, 2, 3, 3, 2])
-@export var xp_reward := PackedInt32Array([15, 15, 25, 25, 20])
+const DEFAULT_STAMPS := [2, 2, 3, 3, 2]
+const DEFAULT_XP := [15, 15, 25, 25, 20]
+@export var stamp_reward := PackedInt32Array(DEFAULT_STAMPS)
+@export var xp_reward := PackedInt32Array(DEFAULT_XP)
 const Growth := preload("res://growth/state.gd")
 var growth := Growth.new()
 var stage := Stage.NORMAL
@@ -116,6 +118,12 @@ func restore() -> bool:
 
 
 func _decode(data: Dictionary, allow_prologue := false) -> Dictionary:
+    return decode_record(data, allow_prologue, stamp_reward, xp_reward)
+
+
+## The journal validates old records without creating a scene node on a worker.
+static func decode_record(data: Dictionary, allow_prologue: bool, stamps_by_clue := PackedInt32Array(DEFAULT_STAMPS),
+        xp_by_clue := PackedInt32Array(DEFAULT_XP)) -> Dictionary:
     if not Slot.supported(data, true):
         return {}
     var layout = data.get("street_layout", 1)
@@ -150,8 +158,8 @@ func _decode(data: Dictionary, allow_prologue := false) -> Dictionary:
         var points := 0
         for i in 5:
             if items & (1 << i):
-                earned += stamp_reward[i]
-                points += xp_reward[i]
+                earned += stamps_by_clue[i]
+                points += xp_by_clue[i]
         restored.migrate_first(step, items, earned, points, [0,0,3,8,12,12,12][step])
     else:
         if not restored.restore(data.get("growth")):

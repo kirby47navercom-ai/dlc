@@ -770,13 +770,13 @@ func save_reason() -> String:
     return ""
 
 
-func checkpoint() -> bool:
+func checkpoint(manual: Book.Slot.ManualSave = null) -> bool:
     if city:
-        return city.record.save_game(city.street_position(true))
+        return city.record.save_game(city.street_position(true), false, manual)
     if book.stage == Stage.NORMAL and mode == Mode.TALK:
         # Before the first conversation is finished the opening must replay.
         return true
-    return book.save_at(hero.position.x, hero.facing)
+    return book.save_at(hero.position.x, hero.facing, manual)
 
 
 func stop_audio() -> void:

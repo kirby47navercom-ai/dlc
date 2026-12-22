@@ -91,9 +91,9 @@ func snapshot(x: float, facing := 1.0) -> Dictionary:
             "stage":stage, "evidence":evidence, "solved":solved, "x":x, "facing":facing}
 
 
-func save_at(x: float, facing := 1.0) -> bool:
+func save_at(x: float, facing := 1.0, manual: Slot.ManualSave = null) -> bool:
     var data := snapshot(x, facing)
-    var committed: bool = journal.checkpoint(data, false) if journal else _slot.save(save_path, data, _decode)
+    var committed: bool = journal.checkpoint(data, false, manual) if journal else _slot.save(save_path, data, _decode)
     if not committed:
         save_failed.emit()
         return false

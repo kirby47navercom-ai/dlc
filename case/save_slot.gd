@@ -44,6 +44,18 @@ class Rotation:
         return primary if older.is_empty() else older
 
 
+## The manual destination only lives for the current save command.
+## The autosave must succeed before we touch this second file.
+class ManualSave:
+    var path: String
+    var rotation: Rotation
+    var written := false
+
+    func _init(destination: String, history: Rotation) -> void:
+        path = destination
+        rotation = history
+
+
 ## One immutable save per owner. The worker never touches the scene, the
 ## player's live dictionaries, or a UI signal. Join before using the slot again.
 class Pending:
@@ -199,13 +211,21 @@ func restore(path: String, decode: Callable) -> Dictionary:
 
 
 func save(path: String, data: Dictionary, decode: Callable, protect_damaged := false,
-        rotation: Rotation = null) -> bool:
+        rotation: Rotation = null, manual: ManualSave = null) -> bool:
+    if manual:
+        manual.written = false
     if decode.call(data).is_empty():
         return false
     var bytes := JSON.stringify(data, "", true, true).to_utf8_buffer()
     if bytes.size() > MAX_FILE_BYTES:
         return false
-    return _write_checked(path, bytes, decode, protect_damaged, rotation)
+    if not _write_checked(path, bytes, decode, protect_damaged, rotation):
+        return false
+    if manual:
+        # The exact validated bytes are common. Backups and version
+        # checks belong to each destination independently.
+        manual.written = new()._write_checked(manual.path, bytes, decode, false, manual.rotation)
+    return true
 
 
 func _write_checked(path: String, bytes: PackedByteArray, decode: Callable, protect_damaged: bool,

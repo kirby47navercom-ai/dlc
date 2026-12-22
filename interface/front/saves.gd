@@ -75,7 +75,8 @@ func refresh_saved(index: int) -> void:
     # Reopening or refocusing refreshes all eight. Picking any other card
     # still compares its current contents with the displayed record.
     for id: int in [Journal.AUTO, index]:
-        var entry: Dictionary = journal.inspect(id, true)
+        var entry: Dictionary = (journal.inspect(id, true) if id == Journal.AUTO
+                else journal.inspect_manual_copy(id))
         if entry.status != Status.READY:
             populate(journal, story, true, index)
             return

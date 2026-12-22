@@ -116,6 +116,17 @@ func inspect(index: int, preview := false) -> Dictionary:
     return entry
 
 
+## A just-written manual save usually mirrors the autosave. Only share
+## its private, validated preview when a new read finds identical bytes.
+func inspect_manual_copy(index: int) -> Dictionary:
+    if index in range(1, COUNT + 1) and _cards.has(AUTO) and _cards.has(index):
+        var previous := _cards[index].checked
+        if not previous.is_empty():
+            _cards[index].version_checked = previous.bytes
+        _cards[index].checked = _cards[AUTO].checked
+    return inspect(index, true)
+
+
 ## A confirmation may stay open while another process replaces either
 ## generation. Modification times alone cannot distinguish same-second writes.
 func revision(index: int) -> Dictionary:
@@ -256,11 +267,17 @@ func finish_checkpoint(wait := true) -> bool:
     return true
 
 
-func checkpoint(part: Dictionary, town: bool) -> bool:
+func manual_save(index: int) -> Slot.ManualSave:
+    if index not in range(1, COUNT + 1):
+        return null
+    return Slot.ManualSave.new(path(index), _rotations[index])
+
+
+func checkpoint(part: Dictionary, town: bool, manual: Slot.ManualSave = null) -> bool:
     if current.is_empty():
         return false
     var data := _snapshot(part, town)
-    if not _write(AUTO, data):
+    if not _write(AUTO, data, manual):
         # The gate can open while storage is unavailable. The first scene is
         # then discarded, and a city checkpoint requires its solved snapshot.
         if not town and not _decode(data).is_empty() and not part.is_empty() and part.stage == Book.Stage.SOLVED:
@@ -284,8 +301,8 @@ func store(index: int) -> bool:
     return _write(index, current)
 
 
-func _write(index: int, data: Dictionary) -> bool:
-    return Slot.new().save(path(index), data, _decode, index == QUICK, _rotations[index])
+func _write(index: int, data: Dictionary, manual: Slot.ManualSave = null) -> bool:
+    return Slot.new().save(path(index), data, _decode, index == QUICK, _rotations[index], manual)
 
 
 func erase(index: int) -> bool:

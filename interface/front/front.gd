@@ -666,10 +666,11 @@ func _save_as(index: int) -> void:
     if not reason.is_empty():
         _tell("저장하기", reason)
         return
-    if not game.checkpoint():
+    var manual: Journal.Slot.ManualSave = journal.manual_save(index)
+    if not manual or not game.checkpoint(manual):
         _tell("저장하지 못했다", "저장 폴더와 남은 공간을 확인한 뒤 다시 시도한다.")
         return
-    if not journal.store(index):
+    if not manual.written:
         _tell("수동 저장 실패", "현재 진행은 자동 저장에 남았다.\n다른 칸을 선택하거나 잠시 후 다시 시도한다.")
         return
     _guard_transition()

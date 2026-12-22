@@ -190,7 +190,7 @@ func _finish_checkpoint(wait := true) -> bool:
     return true
 
 
-func save_game(place: Dictionary = {}, first_entry := false) -> bool:
+func save_game(place: Dictionary = {}, first_entry := false, manual: Slot.ManualSave = null) -> bool:
     _finish_checkpoint()
     var data := snapshot(place)
     # The journal has just committed this slot. Writing it again would replace
@@ -200,7 +200,7 @@ func save_game(place: Dictionary = {}, first_entry := false) -> bool:
     if first_entry and journal and not journal.current.city.is_empty() and \
             JSON.parse_string(JSON.stringify(data, "", false, true)) == journal.current.city:
         return true
-    var committed: bool = journal.checkpoint(data, true) if journal else _slot.save(save_path, data, _decode)
+    var committed: bool = journal.checkpoint(data, true, manual) if journal else _slot.save(save_path, data, _decode)
     if not committed:
         save_failed.emit()
         return false

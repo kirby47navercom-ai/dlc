@@ -40,6 +40,7 @@ func _test() -> void:
     _protected_pair()
     _quick_guard()
     _rotating()
+    _manual_pair()
     _transfers()
     _damage()
     for name in DirAccess.get_files_at(folder):
@@ -441,6 +442,47 @@ func _rotating() -> void:
         check(save.call(first, false) and not FileAccess.file_exists(backup), "no old generation carried across deletion")
         check(Slot.clear(path), "remove rotating pair")
     check(DirAccess.remove_absolute(child) == OK, "remove rotation fixture")
+
+
+func _manual_pair() -> void:
+    var child := folder.path_join("paired")
+    check(DirAccess.make_dir_absolute(child) == OK, "manual fixture")
+    var records := Journal.new(child)
+    var first: Dictionary = journal.inspect(1).state.first
+    var auto := records.path(Journal.AUTO)
+    var target := records.path(4)
+    var manual := records.manual_save(4)
+    check(records.manual_save(0) == null and records.manual_save(Journal.QUICK) == null,
+            "only manual slots may accompany a checkpoint")
+    check(records.begin() and records.store(4), "opening in both slots")
+    var opening := FileAccess.get_file_as_string(target)
+    records.seconds = 17
+    check(records.checkpoint(first, false), "an independent autosave")
+    var prior := FileAccess.get_file_as_string(auto)
+    records.seconds = 24
+    check(records.checkpoint(first, false, manual) and manual.written, "write a manual copy")
+    check(FileAccess.get_file_as_bytes(auto) == FileAccess.get_file_as_bytes(target)
+            and FileAccess.get_file_as_string(target + ".bak") == opening
+            and FileAccess.get_file_as_string(auto + ".bak") == prior, "same payload, distinct predecessors")
+    records.inspect(4, true)
+    records.inspect(0, true)
+    var shown := records.inspect_manual_copy(4)
+    shown.state.clear()
+    check(int(records.inspect(0, true).state.seconds) == 24, "display copies cannot change one another")
+    put(target, prior)
+    check(int(records.inspect_manual_copy(4).state.seconds) == 17, "a different file beats a preview hint")
+    put(target + ".bak", '{"version":999}')
+    var protected := records.revision(4)
+    records.seconds = 35
+    check(records.checkpoint(first, false, manual) and not manual.written
+            and records.revision(4) == protected and int(records.inspect(0).state.seconds) == 35,
+            "a protected manual backup leaves the autosave intact")
+    put(target + ".bak", opening)
+    put(auto + ".bak", '{"version":999}')
+    protected = records.revision(4)
+    check(not records.checkpoint(first, false, manual) and not manual.written
+            and records.revision(4) == protected, "failed autosave cannot rotate a manual file")
+    check(Slot.clear(auto) and Slot.clear(target) and DirAccess.remove_absolute(child) == OK, "remove manual fixture")
 
 
 func _transfers() -> void:

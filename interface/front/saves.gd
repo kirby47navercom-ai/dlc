@@ -16,12 +16,19 @@ var journal: RefCounted
 
 
 func _ready() -> void:
+    # These are independent display copies of up to eight decoded saves.
+    # The journal keeps its bounded previews for the next time we open.
+    hidden.connect(_close_list)
     cards = [$Auto] + $List.get_children() + [$Quick]
     for i in cards.size():
         cards[i].pressed.connect(_pick.bind(i))
         cards[i].focus_entered.connect(_focus.bind(i))
     $Delete.pressed.connect(remove_selected)
     $List.sort_children.connect(_align_delete)
+
+
+func _close_list() -> void:
+    entries.clear()
 
 
 func populate(source: RefCounted, chapters: Node, save_mode: bool, start := -1, automatic: Dictionary = {}) -> void:

@@ -73,6 +73,7 @@ func _confirm(label: String, target: float) -> void:
         _sample(label + "/longest", _longest)
     await current_town()
     check(game.get_instance_id() != old and actor.position.x > target + 0.1, "walked in new session")
+    check(menu.saves.entries.is_empty(), "no hidden save cards retained after loading")
     check(not menu.get_node("Fade").visible, "reveal no longer covers the field")
     check(city.record.level == 7 and city.state.resonance() == 3, "all repairs restored")
     check_closed_panels()

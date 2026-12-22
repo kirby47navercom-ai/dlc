@@ -76,6 +76,7 @@ func play() -> void:
             menu.saves.entries[1].state == menu.journal.inspect(1).state, "refresh both cards and keep the written slot selected")
     var copy := FileAccess.get_sha256(manual)
     await tap(KEY_ESCAPE)
+    check(menu.saves.entries.is_empty(), "closing Save releases all display copies")
     await tap(KEY_ESCAPE)
     await frames(130)
     var previous := FileAccess.get_sha256(auto)

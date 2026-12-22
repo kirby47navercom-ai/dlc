@@ -69,7 +69,16 @@ func guide() -> void:
     if menu.page != Menu.Page.GUIDE:
         return
     await click_window(menu.controls.get_node("Start"))
-    check(menu.controls.practice.visible, "practice " + size)
+    # A cold start can still be decoding the practice actor. Only wait for
+    # this click's loading card, never for a missing click or an error dialog.
+    var deadline := Time.get_ticks_msec() + 15000
+    while menu._requested == Menu.WAIT_FOR_PRACTICE and menu.get_node("Transit").visible \
+            and Time.get_ticks_msec() < deadline:
+        OS.delay_msec(1)
+        await process_frame
+    check(menu.controls.practice.visible and not menu.get_node("Transit").visible, "practice " + size)
+    if not menu.controls.practice.visible:
+        return
     await click_window(menu.controls.get_node("Practice/Next"))
     check(menu.controls.practice.step == 1, "next exercise " + size)
     await click_window(menu.get_node("Folio/Back"))

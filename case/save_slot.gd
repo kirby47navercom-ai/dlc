@@ -25,10 +25,16 @@ class Preview:
     var version_checked := PackedByteArray()
 
 
-## A journal can recognize its previous primary when it becomes the backup.
-## Keep only fully decoded *disk bytes*, never state to promote or load.
+## A journal can recognize a promoted autosave and the primary that became
+## its backup. Keep only fully decoded disk bytes, never state to load.
 class Rotation:
     var _previous := {}
+    var promoted := {}
+
+    func remember_promotion(bytes: PackedByteArray) -> void:
+        # Only after a fresh disk read and a successful promotion. The next
+        # write must reread both files and match the bytes before reuse.
+        promoted = {"bytes":bytes} if bytes.size() <= Preview.MAX_BYTES else {}
 
     func for_backup(primary: Dictionary) -> Dictionary:
         var older := _previous
@@ -124,6 +130,8 @@ static func resume_to(path: String, automatic: String, decode: Callable, rotatio
     if path != automatic or entry.status == Status.BACKUP:
         if not new()._write_checked(automatic, entry.bytes, decode, false, rotation):
             return {"status":Status.BLOCKED, "state":{}}
+    if rotation:
+        rotation.remember_promotion(entry.bytes)
     entry.erase("bytes")
     return entry
 
@@ -199,7 +207,7 @@ func _write_checked(path: String, bytes: PackedByteArray, decode: Callable, prot
     # Retry transient I/O errors, but never move either generation until both
     # have been checked for a newer format, an unreadable file or a directory.
     save_blocked = false
-    var previous := _read(path, decode)
+    var previous := _read(path, decode, rotation.promoted if rotation else {})
     var known := rotation.for_backup(previous) if rotation else previous
     var backup := _read(path + ".bak", decode, known)
     if save_blocked:

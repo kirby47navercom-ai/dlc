@@ -430,6 +430,22 @@ func _transfers() -> void:
         put(auto + ".bak", before.get_string_from_utf8())
         check(other.resume(slot) and FileAccess.get_file_as_bytes(auto + ".bak") == before,
                 "loading an identical copy cannot displace a distinct backup")
+        # Matching the last promoted file can avoid duplicate decoding. A
+        # replacement of exactly the same length must still be checked afresh.
+        var future := source.replace('"version": 2', '"version": 9')
+        check(future != source and future.length() == source.length(), "same-size protected generation")
+        for target in [auto, auto + ".bak"]:
+            var original := FileAccess.get_file_as_string(target)
+            put(target, future)
+            var protected := other.revision(Journal.AUTO)
+            check(not other.resume(slot) and other.revision(Journal.AUTO) == protected,
+                    "check both live files after promotion")
+            put(target, original)
+        var replacement := source.replace('"seconds": ' + str(data.seconds), '"seconds": 482')
+        check(replacement != source and replacement.length() == source.length(), "same-size replacement")
+        put(auto, replacement)
+        check(other.resume(slot) and FileAccess.get_file_as_string(auto + ".bak") == replacement,
+                "rotate the live predecessor even after a promotion")
         put(path + ".bak", source)
         put(path, "{truncated")
         check(other.resume(slot) and other.recovered and FileAccess.get_file_as_bytes(auto) == bytes,

@@ -35,6 +35,7 @@ func _initialize() -> void:
     _protected_pair()
     _quick_guard()
     _rotating()
+    _transfers()
     _damage()
     for name in DirAccess.get_files_at(folder):
         check(DirAccess.remove_absolute(folder.path_join(name)) == OK, "remove " + name)
@@ -298,6 +299,55 @@ func _rotating() -> void:
         check(save.call(first, false) and not FileAccess.file_exists(backup), "no old generation carried across deletion")
         check(Slot.clear(path), "remove rotating pair")
     check(DirAccess.remove_absolute(child) == OK, "remove rotation fixture")
+
+
+func _transfers() -> void:
+    var dir := folder.path_join("transfers")
+    if DirAccess.make_dir_absolute(dir) != OK:
+        check(false, "private transfer folder")
+        return
+    var other := Journal.new(dir)
+    check(other.begin(), "initial autosave")
+    var auto := other.path(Journal.AUTO)
+    for slot in [2, Journal.QUICK]:
+        var path := other.path(slot)
+        var before := FileAccess.get_file_as_bytes(auto)
+        var data := other.current.duplicate(true)
+        data.seconds = 300 + slot
+        var source := JSON.stringify(data, "  ", false, true) + "\n"
+        var bytes := source.to_utf8_buffer()
+        put(path, source)
+        var card := other.inspect(slot, true)
+        check(card.state.seconds == data.seconds and not card.has("bytes"), "separate display data")
+        card.state.seconds = 0
+        check(other.resume(slot) and other.seconds == data.seconds and not other.recovered,
+                "a fresh disk read selects the committed record")
+        check(FileAccess.get_file_as_bytes(auto) == bytes and FileAccess.get_file_as_bytes(auto + ".bak") == before,
+                "preserve the source bytes and the previous autosave")
+        # An existing save made on another machine can have different
+        # whitespace and spellings for numbers in all three files.
+        put(auto, source)
+        put(auto + ".bak", before.get_string_from_utf8())
+        check(other.resume(slot) and FileAccess.get_file_as_bytes(auto + ".bak") == before,
+                "loading an identical copy cannot displace a distinct backup")
+        put(path + ".bak", source)
+        put(path, "{truncated")
+        check(other.resume(slot) and other.recovered and FileAccess.get_file_as_bytes(auto) == bytes,
+                "recover the exact manual or quick backup")
+        check(FileAccess.get_file_as_string(path) == "{truncated", "never rewrite the source slot")
+        var active := FileAccess.get_file_as_bytes(auto)
+        put(path, '{"version":99}')
+        check(not other.resume(slot) and FileAccess.get_file_as_bytes(auto) == active,
+                "a protected primary takes precedence over a readable backup")
+    var good := (JSON.stringify(other.current, "  ", false, true) + "\n").to_utf8_buffer()
+    put(auto + ".bak", good.get_string_from_utf8())
+    put(auto, "{truncated")
+    check(other.resume(Journal.AUTO) and other.recovered and FileAccess.get_file_as_bytes(auto) == good,
+            "repair the autosave without altering the backup representation")
+    check(FileAccess.get_file_as_bytes(auto + ".bak") == good, "retain the last recoverable generation")
+    for file in DirAccess.get_files_at(dir):
+        check(DirAccess.remove_absolute(dir.path_join(file)) == OK, "clean transfer fixture")
+    check(DirAccess.remove_absolute(dir) == OK, "remove transfer folder")
 
 
 func _damage() -> void:

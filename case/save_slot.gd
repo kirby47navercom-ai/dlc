@@ -83,6 +83,26 @@ static func clear(path: String, include_city := false) -> bool:
 # Browsing a menu must never promote, rename or delete a file. Check both
 # generations so even a newer backup is protected from explicit replacement.
 static func inspect(path: String, decode: Callable, preview: Preview = null) -> Dictionary:
+    var entry := _committed(path, decode, preview)
+    entry.erase("bytes")
+    return entry
+
+
+## Only a fresh, fully decoded generation can be promoted to the autosave.
+## Re-encoding numbers can change the bytes of an otherwise identical file,
+## displacing the previous backup even when this slot is already current.
+static func resume_to(path: String, automatic: String, decode: Callable, rotation: Rotation) -> Dictionary:
+    var entry := _committed(path, decode, null)
+    if entry.state.is_empty():
+        return entry
+    if path != automatic or entry.status == Status.BACKUP:
+        if not new()._write_checked(automatic, entry.bytes, decode, false, rotation):
+            return {"status":Status.BLOCKED, "state":{}}
+    entry.erase("bytes")
+    return entry
+
+
+static func _committed(path: String, decode: Callable, preview: Preview) -> Dictionary:
     var reader := new()
     var previous: Dictionary = preview.checked if preview else {}
     var primary := reader._read(path, decode, previous)
@@ -96,10 +116,12 @@ static func inspect(path: String, decode: Callable, preview: Preview = null) -> 
     elif not primary.is_empty():
         result.status = Status.READY
         result.state = primary.state
+        result.bytes = primary.bytes
         result.time = FileAccess.get_modified_time(path)
     elif not backup.is_empty():
         result.status = Status.BACKUP
         result.state = backup.state
+        result.bytes = backup.bytes
         result.time = FileAccess.get_modified_time(path + ".bak")
     elif FileAccess.file_exists(path) or FileAccess.file_exists(path + ".bak"):
         result.status = Status.DAMAGED
@@ -140,6 +162,14 @@ func save(path: String, data: Dictionary, decode: Callable, protect_damaged := f
         rotation: Rotation = null) -> bool:
     if decode.call(data).is_empty():
         return false
+    var bytes := JSON.stringify(data, "", true, true).to_utf8_buffer()
+    if bytes.size() > MAX_FILE_BYTES:
+        return false
+    return _write_checked(path, bytes, decode, protect_damaged, rotation)
+
+
+func _write_checked(path: String, bytes: PackedByteArray, decode: Callable, protect_damaged: bool,
+        rotation: Rotation) -> bool:
     # Retry transient I/O errors, but never move either generation until both
     # have been checked for a newer format, an unreadable file or a directory.
     save_blocked = false
@@ -152,9 +182,6 @@ func save(path: String, data: Dictionary, decode: Callable, protect_damaged := f
     # when neither generation can be read as an existing save.
     if protect_damaged and previous.is_empty() and backup.is_empty() and \
             (FileAccess.file_exists(path) or FileAccess.file_exists(path + ".bak")):
-        return false
-    var bytes := JSON.stringify(data, "", true, true).to_utf8_buffer()
-    if bytes.size() > MAX_FILE_BYTES:
         return false
     if previous.is_empty() and not _archive_invalid(path):
         return false

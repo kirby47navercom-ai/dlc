@@ -167,29 +167,34 @@ func _card(data: Dictionary, first: Dictionary, town: Dictionary) -> Dictionary:
 
 # Call only after confirmation. Commit BEFORE discarding the running scene.
 # Never change the active checkpoint on a failed write or a failed load.
+func _can_replace_auto() -> bool:
+    # Slot checks both live generations before writing. Only an absent
+    # journal can have a separate protected legacy pair.
+    var auto := path(AUTO)
+    return FileAccess.file_exists(auto) or FileAccess.file_exists(auto + ".bak") or _legacy().status != Status.BLOCKED
+
+
 func begin() -> bool:
     var data := _make({}, {}, 0, int(Time.get_unix_time_from_system()))
-    return _activate(data, true, false)
+    if not _can_replace_auto() or not _write(AUTO, data):
+        return false
+    return _activate(data, false)
 
 
 func resume(index: int) -> bool:
-    var entry := inspect(index)
+    if index != AUTO and not _can_replace_auto():
+        return false
+    var entry := Slot.resume_to(path(index), path(AUTO), _decode, _rotations[AUTO])
+    if index == AUTO and entry.status == Status.EMPTY:
+        entry = _legacy()
+        if entry.state.is_empty() or not _write(AUTO, entry.state):
+            return false
     if entry.state.is_empty():
         return false
-    var repair: bool = entry.status == Status.BACKUP
-    var write: bool = index != AUTO or repair or entry.get("legacy", false)
-    return _activate(entry.state, write, repair)
+    return _activate(entry.state, entry.status == Status.BACKUP)
 
 
-func _activate(data: Dictionary, write: bool, repair: bool) -> bool:
-    if write:
-        # Slot.save checks both live generations before changing either one.
-        # Only a missing journal can have a separate protected legacy pair.
-        var auto := path(AUTO)
-        if not FileAccess.file_exists(auto) and not FileAccess.file_exists(auto + ".bak") and _legacy().status == Status.BLOCKED:
-            return false
-        if not _write(AUTO, data):
-            return false
+func _activate(data: Dictionary, repair: bool) -> bool:
     current = data
     _pending_first = {}
     seconds = data.seconds

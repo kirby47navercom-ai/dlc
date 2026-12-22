@@ -6,7 +6,6 @@
 [ext_resource type="Script" path="res://city/story/cinema.gd" id="cinema"]
 [ext_resource type="PackedScene" path="res://case/post/Exhibit.tscn" id="mail"]
 [ext_resource type="Shader" path="res://case/post/lens.gdshader" id="lens_shader"]
-[ext_resource type="Shader" path="res://case/post/strap.gdshader" id="leather"]
 [ext_resource type="PackedScene" path="res://interface/insight/Insight.tscn" id="insight"]
 [ext_resource type="Script" path="res://interface/keepsake/motion.gd" id="motion"]
 [ext_resource type="Theme" path="res://interface/lettering.tres" id="skin"]
@@ -20,22 +19,12 @@
 [ext_resource type="AtlasTexture" path="res://art/dialogue/otto.tres" id="owl"]
 [ext_resource type="Script" path="res://interface/keepsake/otto.gd" id="reply"]
 [ext_resource type="Texture2D" path="res://art/slices/plate.tres" id="plate"]
-[ext_resource type="Texture2D" path="res://art/slices/strap.tres" id="strap"]
-[ext_resource type="Texture2D" path="res://art/slices/letter.tres" id="letter"]
-[ext_resource type="Texture2D" path="res://art/slices/print.tres" id="print"]
-
 [ext_resource type="Shader" path="res://growth/ui/graphite.gdshader" id="gray"]
-
 [ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
 [ext_resource type="Font" path="res://interface/press/title.tres" id="title"]
-[ext_resource type="StyleBox" path="res://interface/press/paper.tres" id="paper"]
 [ext_resource type="Texture2D" path="res://interface/keepsake/dialogue.svg" id="p_letter"]
-[ext_resource type="Texture2D" path="res://interface/keepsake/pins.svg" id="p_dial"]
-[ext_resource type="Texture2D" path="res://interface/keepsake/snapshot.svg" id="p_mat"]
-[ext_resource type="Texture2D" path="res://interface/keepsake/postmark.svg" id="p_cancel"]
 [ext_resource type="Texture2D" path="res://interface/keepsake/pointer.svg" id="p_pointer"]
 [ext_resource type="Texture2D" path="res://interface/keepsake/chapter.svg" id="p_chapter"]
-
 [ext_resource type="Font" path="res://interface/press/memo.tres" id="memo"]
 [ext_resource type="Font" path="res://interface/press/tag.tres" id="tag"]
 [ext_resource type="StyleBox" path="res://interface/keepsake/bubble.tres" id="bubble"]
@@ -47,9 +36,11 @@
 [ext_resource type="Texture2D" path="res://interface/keepsake/wash.svg" id="wash"]
 [ext_resource type="Texture2D" path="res://interface/keepsake/paint.svg" id="paint"]
 [ext_resource type="Texture2D" path="res://interface/keepsake/grid.svg" id="grid"]
-
 [ext_resource type="Texture2D" path="res://interface/keepsake/pin.svg" id="pin"]
 [ext_resource type="Texture2D" path="res://interface/keepsake/ribbon.svg" id="ribbon"]
+[ext_resource type="PackedScene" path="res://interface/keepsake/EvidenceRing.tscn" id="ring"]
+[ext_resource type="PackedScene" path="res://interface/keepsake/CaseCard.tscn" id="card"]
+[ext_resource type="Texture2D" path="res://art/slices/strap.tres" id="strap"]
 
 [sub_resource type="ShaderMaterial" id="sticker"]
 resource_local_to_scene = true
@@ -69,11 +60,6 @@ shader = ExtResource("gray")
 resource_local_to_scene = true
 shader = ExtResource("art_ink")
 
-[sub_resource type="ShaderMaterial" id="strap"]
-resource_local_to_scene = true
-shader = ExtResource("leather")
-shader_parameter/buckle_only = false
-
 [sub_resource type="ShaderMaterial" id="glass"]
 resource_local_to_scene = true
 shader = ExtResource("lens_shader")
@@ -87,9 +73,6 @@ border_width_top = 2
 border_width_bottom = 2
 
 [sub_resource type="StyleBoxEmpty" id="none"]
-
-[sub_resource type="StyleBoxFlat" id="trim"]
-bg_color = Color(0.47,0.31,0.23,0.46)
 
 [sub_resource type="StyleBoxFlat" id="cell"]
 bg_color = Color(1,0.99,0.967,1)
@@ -123,7 +106,6 @@ corner_detail = 12
 shadow_size = 6
 shadow_offset = Vector2(0, 5)
 
-
 [sub_resource type="Gradient" id="shade"]
 offsets = PackedFloat32Array(0,0.6,1)
 colors = PackedColorArray(0.15,0.12,0.09,0, 0.13,0.09,0.1,0.22, 0.13,0.07,0.06,0.58)
@@ -138,6 +120,9 @@ height = 240
 [node name="HUD" type="CanvasLayer" ]
 layer = 6
 script = ExtResource("script")
+card_scene = ExtResource("card")
+ring_scene = ExtResource("ring")
+leather_sample = ExtResource("strap")
 speaker_names = {"탐정":"노라", "부엉이":"오토"}
 sticker = SubResource("sticker")
 cast = ExtResource("cast")
@@ -632,404 +617,6 @@ offset_top = 356.0
 offset_right = 1001.0
 offset_bottom = 544.0
 rotation = -0.21
-
-[node name="Card" type="Panel" parent="Screen"]
-visible = false
-offset_left = 285.0
-offset_top = 241.0
-offset_right = 1315.0
-offset_bottom = 659.0
-mouse_filter = 2
-theme_override_styles/panel = ExtResource("paper")
-pivot_offset = Vector2(515,209)
-
-[node name="Draft" type="Control" parent="Screen/Card"]
-visible = false
-offset_left = 0.0
-offset_top = 0.0
-offset_right = 1030.0
-offset_bottom = 418.0
-mouse_filter = 2
-
-[node name="Grid" type="TextureRect" parent="Screen/Card/Draft"]
-offset_left = 2.0
-offset_top = 2.0
-offset_right = 1028.0
-offset_bottom = 416.0
-mouse_filter = 2
-texture = ExtResource("grid")
-expand_mode = 1
-texture_repeat = 2
-stretch_mode = 1
-
-[node name="Rule" type="ColorRect" parent="Screen/Card/Draft"]
-offset_left = 38.0
-offset_top = 95.0
-offset_right = 992.0
-offset_bottom = 96.0
-mouse_filter = 2
-color = Color(0.30,0.30,0.30,0.54)
-
-[node name="Foot" type="ColorRect" parent="Screen/Card/Draft"]
-offset_left = 38.0
-offset_top = 338.0
-offset_right = 992.0
-offset_bottom = 339.0
-mouse_filter = 2
-color = Color(0.30,0.30,0.30,0.54)
-
-[node name="Accent" type="ColorRect" parent="Screen/Card/Draft"]
-offset_left = 38.0
-offset_top = 93.0
-offset_right = 249.0
-offset_bottom = 97.0
-mouse_filter = 2
-color = Color(0.30,0.30,0.30,0.54)
-
-[node name="Cancel" type="TextureRect" parent="Screen/Card/Draft"]
-offset_left = 722.0
-offset_top = 90.0
-offset_right = 962.0
-offset_bottom = 306.0
-mouse_filter = 2
-texture = ExtResource("p_cancel")
-expand_mode = 1
-stretch_mode = 5
-material = SubResource("gray")
-modulate = Color(1,1,1,0.52)
-
-[node name="Mat" type="TextureRect" parent="Screen/Card"]
-offset_left = 9.0
-offset_top = 29.0
-offset_right = 290.0
-offset_bottom = 328.0
-mouse_filter = 2
-texture = ExtResource("p_mat")
-expand_mode = 1
-
-[node name="Seal" type="TextureRect" parent="Screen/Card"]
-pivot_offset = Vector2(86, 50)
-offset_left = 823.0
-offset_top = 12.0
-offset_right = 995.0
-offset_bottom = 111.0
-mouse_filter = 2
-texture = ExtResource("p_cancel")
-expand_mode = 1
-modulate = Color(1,1,1,0.36)
-
-[node name="Category" type="Label" parent="Screen/Card"]
-offset_left = 313.0
-offset_top = 35.0
-offset_right = 945.0
-offset_bottom = 90.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.49,0.23,0.15,1)
-theme_override_fonts/font = ExtResource("memo")
-theme_override_font_sizes/font_size = 35
-text = "기송관 우체국     /     제1화"
-horizontal_alignment = 0
-vertical_alignment = 1
-
-[node name="Rule" type="Panel" parent="Screen/Card"]
-offset_left = 314.0
-offset_top = 95.0
-offset_right = 959.0
-offset_bottom = 97.0
-mouse_filter = 2
-theme_override_styles/panel = SubResource("trim")
-
-[node name="Item" type="TextureRect" parent="Screen/Card" ]
-offset_left = 44.0
-offset_top = 103.0
-offset_right = 254.0
-offset_bottom = 291.0
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-texture = ExtResource("letter")
-texture_filter = 4
-material = SubResource("evidence_ink")
-
-[node name="PortraitBase" type="Panel" parent="Screen/Card"]
-visible = false
-offset_left = 42.0
-offset_top = 290.0
-offset_right = 256.0
-offset_bottom = 292.0
-mouse_filter = 2
-theme_override_styles/panel = SubResource("trim")
-
-[node name="Title" type="Label" parent="Screen/Card"]
-offset_left = 311.0
-offset_top = 106.0
-offset_right = 973.0
-offset_bottom = 167.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.249,0.169,0.134,1)
-theme_override_fonts/font = ExtResource("title")
-theme_override_font_sizes/font_size = 36
-text = "공중에 뜬 배달 모자"
-horizontal_alignment = 0
-vertical_alignment = 1
-
-[node name="Body" type="RichTextLabel" parent="Screen/Card"]
-offset_left = 315.0
-offset_top = 167.0
-offset_right = 965.0
-offset_bottom = 326.0
-mouse_filter = 2
-theme_override_colors/default_color = Color(0.249,0.169,0.134,1)
-theme_override_fonts/normal_font = ExtResource("body")
-theme_override_fonts/bold_font = ExtResource("title")
-theme_override_font_sizes/normal_font_size = 24
-theme_override_font_sizes/bold_font_size = 24
-theme_override_constants/line_separation = 3
-bbcode_enabled = true
-scroll_active = false
-text = "단서 기록"
-vertical_alignment = 1
-autowrap_mode = 3
-
-[node name="Foot" type="Panel" parent="Screen/Card"]
-offset_left = 46.0
-offset_top = 339.0
-offset_right = 984.0
-offset_bottom = 340.0
-mouse_filter = 2
-theme_override_styles/panel = SubResource("trim")
-
-[node name="Keys" type="Label" parent="Screen/Card"]
-offset_left = 45.0
-offset_top = 343.0
-offset_right = 985.0
-offset_bottom = 396.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.249,0.169,0.134,1)
-theme_override_fonts/font = ExtResource("body")
-theme_override_font_sizes/font_size = 21
-text = "E   이어하기       R   처음부터"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Actions" type="HBoxContainer" parent="Screen/Card"]
-offset_left = 40.0
-offset_top = 345.0
-offset_right = 990.0
-offset_bottom = 397.0
-mouse_filter = 2
-theme_override_constants/separation = 26
-alignment = 1
-script = ExtResource("keyline")
-
-[node name="Action0" parent="Screen/Card/Actions" instance=ExtResource("command")]
-layout_mode = 2
-
-[node name="Action1" parent="Screen/Card/Actions" instance=ExtResource("command")]
-layout_mode = 2
-
-[node name="Action2" parent="Screen/Card/Actions" instance=ExtResource("command")]
-layout_mode = 2
-
-[node name="Action3" parent="Screen/Card/Actions" instance=ExtResource("command")]
-visible = false
-layout_mode = 2
-
-[node name="Action4" parent="Screen/Card/Actions" instance=ExtResource("command")]
-visible = false
-layout_mode = 2
-
-[node name="Ring" type="Control" parent="Screen"]
-visible = false
-offset_left = 580.0
-offset_top = 50.0
-offset_right = 1020.0
-offset_bottom = 413.0
-mouse_filter = 2
-pivot_offset = Vector2(220,174)
-
-[node name="Dial" type="TextureRect" parent="Screen/Ring"]
-offset_left = -43.0
-offset_top = -45.0
-offset_right = 483.0
-offset_bottom = 393.0
-mouse_filter = 2
-texture = ExtResource("p_dial")
-expand_mode = 1
-
-[node name="Name" type="Label" parent="Screen/Ring"]
-offset_left = 133.0
-offset_top = 143.0
-offset_right = 307.0
-offset_bottom = 202.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.249,0.169,0.134,1)
-theme_override_fonts/font = ExtResource("tag")
-theme_override_font_sizes/font_size = 29
-text = "붉은 송장"
-horizontal_alignment = 1
-vertical_alignment = 1
-clip_text = true
-script = ExtResource("inscription")
-
-[node name="Slot0" type="Panel" parent="Screen/Ring" ]
-offset_left = 167.0
-offset_top = -30.0
-offset_right = 273.0
-offset_bottom = 76.0
-mouse_filter = 2
-theme_override_styles/panel = SubResource("cell")
-pivot_offset = Vector2(53, 53)
-rotation = 0.039
-
-[node name="Icon" type="TextureRect" parent="Screen/Ring/Slot0" ]
-offset_left = 13.0
-offset_top = 14.0
-offset_right = 93.0
-offset_bottom = 92.0
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-texture = ExtResource("plate")
-material = SubResource("evidence_ink")
-
-[node name="Tack" type="TextureRect" parent="Screen/Ring/Slot0"]
-offset_left = 39.0
-offset_top = -9.0
-offset_right = 67.0
-offset_bottom = 21.0
-mouse_filter = 2
-texture = ExtResource("pin")
-expand_mode = 1
-
-[node name="Slot1" type="Panel" parent="Screen/Ring" ]
-offset_left = 326.0
-offset_top = 121.0
-offset_right = 432.0
-offset_bottom = 227.0
-mouse_filter = 2
-theme_override_styles/panel = SubResource("cell")
-pivot_offset = Vector2(53, 53)
-rotation = -0.054
-
-[node name="Icon" type="TextureRect" parent="Screen/Ring/Slot1" ]
-offset_left = 13.0
-offset_top = 14.0
-offset_right = 93.0
-offset_bottom = 92.0
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-texture = ExtResource("strap")
-material = SubResource("strap")
-
-[node name="Tack" type="TextureRect" parent="Screen/Ring/Slot1"]
-offset_left = 39.0
-offset_top = -9.0
-offset_right = 67.0
-offset_bottom = 21.0
-mouse_filter = 2
-texture = ExtResource("pin")
-expand_mode = 1
-
-[node name="Slot2" type="Panel" parent="Screen/Ring" ]
-offset_left = 167.0
-offset_top = 272.0
-offset_right = 273.0
-offset_bottom = 378.0
-mouse_filter = 2
-theme_override_styles/panel = SubResource("cell")
-pivot_offset = Vector2(53, 53)
-rotation = 0.066
-
-[node name="Icon" type="TextureRect" parent="Screen/Ring/Slot2" ]
-offset_left = 13.0
-offset_top = 14.0
-offset_right = 93.0
-offset_bottom = 92.0
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-texture = ExtResource("letter")
-texture_filter = 4
-material = SubResource("evidence_ink")
-
-[node name="Tack" type="TextureRect" parent="Screen/Ring/Slot2"]
-offset_left = 39.0
-offset_top = -9.0
-offset_right = 67.0
-offset_bottom = 21.0
-mouse_filter = 2
-texture = ExtResource("pin")
-expand_mode = 1
-
-[node name="Slot3" type="Panel" parent="Screen/Ring" ]
-offset_left = 8.0
-offset_top = 121.0
-offset_right = 114.0
-offset_bottom = 227.0
-mouse_filter = 2
-theme_override_styles/panel = SubResource("cell")
-pivot_offset = Vector2(53, 53)
-rotation = -0.035
-
-[node name="Icon" type="TextureRect" parent="Screen/Ring/Slot3" ]
-offset_left = 13.0
-offset_top = 14.0
-offset_right = 93.0
-offset_bottom = 92.0
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-texture = ExtResource("print")
-material = SubResource("evidence_ink")
-
-[node name="Tack" type="TextureRect" parent="Screen/Ring/Slot3"]
-offset_left = 39.0
-offset_top = -9.0
-offset_right = 67.0
-offset_bottom = 21.0
-mouse_filter = 2
-texture = ExtResource("pin")
-expand_mode = 1
-
-[node name="RingKeys" type="Panel" parent="Screen/Ring"]
-offset_left = -74.0
-offset_top = 394.0
-offset_right = 514.0
-offset_bottom = 458.0
-mouse_filter = 2
-theme_override_styles/panel = ExtResource("bubble")
-
-[node name="Instruction" type="HBoxContainer" parent="Screen/Ring"]
-offset_left = -67
-offset_top = 393
-offset_right = 507
-offset_bottom = 456
-mouse_filter = 2
-alignment = 1
-theme_override_constants/separation = 26
-
-[node name="Turn" parent="Screen/Ring/Instruction" instance=ExtResource("command")]
-layout_mode = 2
-alignment = 1
-keys = "A/D"
-caption = "선택"
-point_size = 20
-
-[node name="Apply" parent="Screen/Ring/Instruction" instance=ExtResource("command")]
-layout_mode = 2
-alignment = 1
-keys = "E"
-caption = "떼어 대조"
-point_size = 20
-
-[node name="Leave" parent="Screen/Ring/Instruction" instance=ExtResource("command")]
-layout_mode = 2
-alignment = 1
-keys = "Esc"
-caption = "취소"
-point_size = 20
 
 [node name="Matched" type="Panel" parent="Screen"]
 visible = false

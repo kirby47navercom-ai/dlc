@@ -170,6 +170,7 @@ func run() -> void:
     hud.hint("기송관 우체국   /   1화")
     hud.nearby("E   조사", Vector2(800, 630))
     check(not hud.get_node("Screen/Talk/Detective").visible, "Hide portrait")
+    check(not hud.has_node("Screen/Card") and not hud.has_node("Screen/Ring"), "no unopened evidence panels in the field")
     for box in [hud.talk, hud.card, hud.notice, hud.prompt]:
         check(box.get_theme_stylebox("panel") == hud.draft, "Simple frame")
     await capture("plain")
@@ -183,10 +184,13 @@ func run() -> void:
     hud.panel("단서 가방", "붉은 송장", summary, "A / D   넘기기      B   업적      Tab   닫기", LETTER)
     var body := hud.card.get_node("Body") as RichTextLabel
     check(hud.card.get_node("Item").material == hud.lens and body.text == summary, "Evidence lens")
+    check(not hud.has_node("Screen/Ring"), "lens alone does not construct the evidence ring")
     await capture("lens")
     hud.clear()
     hud.select(1, "잘린 턱끈", Vector2(680, 750))
     check(hud.ring.visible and hud.ring.scale.x < 1, "Radial entry animation")
+    check(hud.card.get_index() < hud.ring.get_index() and hud.ring.get_index() < hud.get_node("Screen/Matched").get_index(),
+            "the active evidence and pinned match are drawn above the card")
     await create_timer(0.32).timeout
     hud.select(2, "붉은 송장", Vector2(680, 750))
     check(hud.ring.scale.is_equal_approx(Vector2.ONE), "Ring input cannot restart animation")

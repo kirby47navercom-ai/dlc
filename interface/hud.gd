@@ -22,7 +22,10 @@ const PENCIL := Color("303030")
 var _stickers: Dictionary[Texture2D, ShaderMaterial] = {}
 var _chapter_motion: Tween
 var _pick: Tween
-@onready var _ring_instructions: String = $Screen/Ring/Instruction/Apply.caption
+@export var card_scene: PackedScene
+@export var ring_scene: PackedScene
+@export var leather_sample: Texture2D
+var _ring_instructions := ""
 @export var argument_center := Vector2(1180, 905)
 @export_range(0.06,0.35,0.005,"suffix:s") var pin_time := 0.16
 var _match: Tween
@@ -68,8 +71,18 @@ var _question_count := 0
 @onready var talk := $Screen/Talk
 @onready var imprint := $Screen/Talk/Imprint
 @onready var readback := $Screen/Talk/Readback
-@onready var card := $Screen/Card
-@onready var ring := $Screen/Ring
+var _card: Panel
+var _ring: Control
+var card: Panel:
+    get:
+        if not _card:
+            _mount_card()
+        return _card
+var ring: Control:
+    get:
+        if not _ring:
+            _mount_ring()
+        return _ring
 @onready var stamp := $Screen/Stamp
 @onready var notice := $Screen/Notice
 @onready var prompt := $Screen/Prompt
@@ -98,14 +111,8 @@ var _language := 0
 
 func _ready() -> void:
     $Screen/Talk/Imprint/Skip.activated.connect(command.emit)
-    for bar in [$Screen/Card/Actions, $Screen/Ring/Instruction, $Screen/Prompt/Input, $Screen/Notice/Input,
-            $Screen/Duration/Scrub/Commands]:
-        for action in bar.get_children():
-            action.clickable = true
-            action.activated.connect(command.emit)
-    for i in 4:
-        Pointer.bind_action(ring.get_node("Slot%d" % i), evidence_picked.emit.bind(i))
-    $Screen/Card/Body.gui_input.connect(_question_input)
+    for bar in [$Screen/Prompt/Input, $Screen/Notice/Input, $Screen/Duration/Scrub/Commands]:
+        _bind_actions(bar)
     Pointer.bind_action(prompt, _primary_prompt)
     Pointer.enable(prompt,false)
     preferences = get_tree().get_first_node_in_group(&"player_preferences")
@@ -113,12 +120,38 @@ func _ready() -> void:
         preferences.changed.connect(_apply_reading)
         preferences.keycaps_changed.connect(_refit_prompts)
         _apply_reading()
-    for panel_node in [talk, notice, prompt, card]:
+    for panel_node in [talk, notice, prompt]:
         _styles[panel_node] = panel_node.get_theme_stylebox("panel")
-    for label in [$Screen/Card/Category, $Screen/Card/Body, $Screen/Card/Title, $Screen/Card/Item,
-            $Screen/Talk/Speaker, $Screen/Talk/Body, $Screen/Talk/Guest, $Screen/Talk/Letter, $Screen/Talk/Veil]:
+    for label in [$Screen/Talk/Speaker, $Screen/Talk/Body, $Screen/Talk/Guest, $Screen/Talk/Letter, $Screen/Talk/Veil]:
         _original[label] = label.get_rect()
-    _closed_style = $Screen/Ring/Slot0.get_theme_stylebox("panel")
+    insight.finished.connect(_read_after_cut)
+    $ExpressionCue.timeout.connect(_react_to_line)
+    $Screen/Talk/Detective.material = _cutout($Screen/Talk/Detective.texture)
+    $Screen/Talk/Owl.material = _cutout($Screen/Talk/Owl.texture)
+    clear()
+
+
+func _bind_actions(bar: Control) -> void:
+    for action in bar.get_children():
+        action.clickable = true
+        action.activated.connect(command.emit)
+
+
+# The field uses the prompt and speech immediately. Mount each evidence
+# page once, in its original drawing order, only when it is first opened.
+func _mount_card() -> void:
+    _card = card_scene.instantiate()
+    _card.hide()
+    screen.add_child(_card)
+    screen.move_child(_card, _ring.get_index() if _ring else $Screen/Matched.get_index())
+    motion.bind_card(_card)
+    _bind_actions($Screen/Card/Actions)
+    $Screen/Card/Body.gui_input.connect(_question_input)
+    _styles[_card] = _card.get_theme_stylebox("panel")
+    if not _decorated:
+        _card.add_theme_stylebox_override("panel", draft)
+    for label in [$Screen/Card/Category, $Screen/Card/Body, $Screen/Card/Title, $Screen/Card/Item]:
+        _original[label] = label.get_rect()
     _portraits = $Screen/Card/Item.material
     for pose in wide_poses:
         if pose is AtlasTexture:
@@ -127,11 +160,20 @@ func _ready() -> void:
             var edge := soft_edges.duplicate() as ShaderMaterial
             edge.set_shader_parameter("span", span)
             _soft_frames[pose] = edge
-    insight.finished.connect(_read_after_cut)
-    $ExpressionCue.timeout.connect(_react_to_line)
-    $Screen/Talk/Detective.material = _cutout($Screen/Talk/Detective.texture)
-    $Screen/Talk/Owl.material = _cutout($Screen/Talk/Owl.texture)
-    clear()
+    _paint_card()
+
+
+func _mount_ring() -> void:
+    _ring = ring_scene.instantiate()
+    _ring.hide()
+    screen.add_child(_ring)
+    screen.move_child(_ring, $Screen/Matched.get_index())
+    _bind_actions($Screen/Ring/Instruction)
+    _ring_instructions = $Screen/Ring/Instruction/Apply.caption
+    _closed_style = $Screen/Ring/Slot0.get_theme_stylebox("panel")
+    for i in 4:
+        Pointer.bind_action(_ring.get_node("Slot%d" % i), evidence_picked.emit.bind(i))
+    _paint_ring()
 
 
 func _primary_prompt() -> void:
@@ -206,29 +248,48 @@ func _apply_reading() -> void:
             motion.speech(false, false, _decorated, _scene == &"exchange")
 
 
+func _paint_actions(bar: Control) -> void:
+    for action in bar.get_children():
+        for cap in action.get_node("Caps").get_children():
+            cap.material = null if _painted else graphite
+        action.get_node("Caption").material = null if _painted else graphite
+
+
+func _paint_card() -> void:
+    for item in [_card, $Screen/Card/Mat, $Screen/Card/Seal]:
+        item.material = null if _painted else graphite
+    _paint_actions($Screen/Card/Actions)
+    _portraits.set_shader_parameter("painted",_painted)
+    for edge in _soft_frames.values():
+        edge.set_shader_parameter("painted",_painted)
+
+
+func _paint_ring() -> void:
+    for item in [$Screen/Ring/Dial, $Screen/Ring/RingKeys]:
+        item.material = null if _painted else graphite
+    _paint_actions($Screen/Ring/Instruction)
+    for i in 4:
+        var slot := _ring.get_node("Slot%d" % i)
+        slot.material = null if _painted else graphite
+        slot.get_node("Tack").material = null if _painted else graphite
+        slot.get_node("Icon").material.set_shader_parameter("painted",_painted)
+
+
 func _apply_art(state: RefCounted) -> void:
     _decorated = state == null or _has("UI_GUIDE") or _has("GFX_03") or _has("SYS_INTER")
     # UI restores the function. Paint, edging and taped portraits return with the art.
     _painted = state == null or _has("GFX_01")
     for material in _stickers.values():
         material.set_shader_parameter("painted", _painted)
-    for art in [talk, card, notice, prompt, $Screen/Talk/Badge, $Screen/Talk/Letter,
-            $Screen/Talk/Return, $Screen/Card/Mat, $Screen/Card/Seal,
-            $Screen/Prompt/Pointer, $Screen/Ring/Dial, $Screen/Ring/RingKeys]:
+    for art in [talk, notice, prompt, $Screen/Talk/Badge, $Screen/Talk/Letter,
+            $Screen/Talk/Return, $Screen/Prompt/Pointer]:
         art.material = null if _painted else graphite
-    for bar in [$Screen/Card/Actions,$Screen/Prompt/Input,$Screen/Notice/Input,$Screen/Ring/Instruction]:
-        for action in bar.get_children():
-            for cap in action.get_node("Caps").get_children():
-                cap.material = null if _painted else graphite
-            action.get_node("Caption").material = null if _painted else graphite
-    for i in 4:
-        var slot := ring.get_node("Slot%d" % i)
-        slot.material = null if _painted else graphite
-        slot.get_node("Tack").material = null if _painted else graphite
-    _portraits.set_shader_parameter("painted",_painted)
-    for edge in _soft_frames.values():
-        edge.set_shader_parameter("painted",_painted)
-    $Screen/Ring/Slot1/Icon.material.set_shader_parameter("painted",_painted)
+    _paint_actions($Screen/Prompt/Input)
+    _paint_actions($Screen/Notice/Input)
+    if _card:
+        _paint_card()
+    if _ring:
+        _paint_ring()
     detect_lies = _has("UI_BOARD")
     expressive = state == null or _has("GFX_03")
     for box in _styles:
@@ -263,7 +324,7 @@ func _apply_art(state: RefCounted) -> void:
     if talk.visible:
         _speech()
         motion.speech(false, false, _decorated, _scene == &"exchange")
-    if card.visible:
+    if _card and _card.visible:
         _paper()
 
 
@@ -418,7 +479,7 @@ func _paper() -> void:
             region = Rect2(atlas.region.position / size, atlas.region.size / size)
         lens.set_shader_parameter("region", Vector4(region.position.x, region.position.y, region.size.x, region.size.y))
         lens.set_shader_parameter("brass", _painted)
-        lens.set_shader_parameter("leather", image.texture == $Screen/Ring/Slot1/Icon.texture)
+        lens.set_shader_parameter("leather", image.texture == leather_sample)
         lens.set_shader_parameter("center", Vector2(0.32, 0.52))
         if _sweep:
             _sweep.kill()
@@ -454,7 +515,7 @@ func _input(event: InputEvent) -> void:
             _leave_notice()
     elif _over_notice and event is InputEventKey and event.pressed:
         _leave_notice()
-    if card.visible and _bag and _has("UI_LENS") and event is InputEventMouseMotion:
+    if _card and _card.visible and _bag and _has("UI_LENS") and event is InputEventMouseMotion:
         var image := $Screen/Card/Item
         var local: Vector2 = image.get_local_mouse_position()
         if Rect2(Vector2.ZERO, image.size).has_point(local):
@@ -487,9 +548,10 @@ func clear() -> void:
     $Screen/Prompt/Hold.hide()
     _prompt_value = ""
     _is_direction = false
-    $Screen/Ring/Instruction/Apply.caption = _ring_instructions
-    ring.scale = Vector2.ONE
-    ring.modulate = Color.WHITE
+    if _ring:
+        $Screen/Ring/Instruction/Apply.caption = _ring_instructions
+        _ring.scale = Vector2.ONE
+        _ring.modulate = Color.WHITE
     for layer in screen.get_children():
         layer.hide()
     _lines.clear()
@@ -645,7 +707,7 @@ func hint(line: String, duration := 2.6, direction := false) -> void:
 
 
 func nearby(line: String, anchor: Vector2) -> void:
-    prompt.visible = not line.is_empty() and not (talk.visible or card.visible or ring.visible)
+    prompt.visible = not line.is_empty() and not (talk.visible or (_card and _card.visible) or (_ring and _ring.visible))
     if not prompt.visible:
         return
     if _is_direction:

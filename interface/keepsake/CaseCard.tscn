@@ -1,0 +1,231 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://interface/keys/line.gd" id="keyline"]
+[ext_resource type="Theme" path="res://interface/lettering.tres" id="skin"]
+[ext_resource type="Shader" path="res://art/cutout.gdshader" id="art_ink"]
+[ext_resource type="Texture2D" path="res://art/slices/letter.tres" id="letter"]
+[ext_resource type="Shader" path="res://growth/ui/graphite.gdshader" id="gray"]
+[ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
+[ext_resource type="Font" path="res://interface/press/title.tres" id="title"]
+[ext_resource type="StyleBox" path="res://interface/press/paper.tres" id="paper"]
+[ext_resource type="Texture2D" path="res://interface/keepsake/snapshot.svg" id="p_mat"]
+[ext_resource type="Texture2D" path="res://interface/keepsake/postmark.svg" id="p_cancel"]
+[ext_resource type="Font" path="res://interface/press/memo.tres" id="memo"]
+[ext_resource type="PackedScene" path="res://interface/keys/Command.tscn" id="command"]
+[ext_resource type="Texture2D" path="res://interface/keepsake/grid.svg" id="grid"]
+
+[sub_resource type="ShaderMaterial" id="gray"]
+shader = ExtResource("gray")
+
+[sub_resource type="ShaderMaterial" id="evidence_ink"]
+resource_local_to_scene = true
+shader = ExtResource("art_ink")
+
+[sub_resource type="StyleBoxFlat" id="trim"]
+bg_color = Color(0.47,0.31,0.23,0.46)
+
+[node name="Card" type="Panel"]
+offset_left = 285.0
+offset_top = 241.0
+offset_right = 1315.0
+offset_bottom = 659.0
+mouse_filter = 2
+theme = ExtResource("skin")
+theme_override_styles/panel = ExtResource("paper")
+pivot_offset = Vector2(515,209)
+
+[node name="Draft" type="Control" parent="."]
+visible = false
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 1030.0
+offset_bottom = 418.0
+mouse_filter = 2
+
+[node name="Grid" type="TextureRect" parent="Draft"]
+offset_left = 2.0
+offset_top = 2.0
+offset_right = 1028.0
+offset_bottom = 416.0
+mouse_filter = 2
+texture = ExtResource("grid")
+expand_mode = 1
+texture_repeat = 2
+stretch_mode = 1
+
+[node name="Rule" type="ColorRect" parent="Draft"]
+offset_left = 38.0
+offset_top = 95.0
+offset_right = 992.0
+offset_bottom = 96.0
+mouse_filter = 2
+color = Color(0.30,0.30,0.30,0.54)
+
+[node name="Foot" type="ColorRect" parent="Draft"]
+offset_left = 38.0
+offset_top = 338.0
+offset_right = 992.0
+offset_bottom = 339.0
+mouse_filter = 2
+color = Color(0.30,0.30,0.30,0.54)
+
+[node name="Accent" type="ColorRect" parent="Draft"]
+offset_left = 38.0
+offset_top = 93.0
+offset_right = 249.0
+offset_bottom = 97.0
+mouse_filter = 2
+color = Color(0.30,0.30,0.30,0.54)
+
+[node name="Cancel" type="TextureRect" parent="Draft"]
+offset_left = 722.0
+offset_top = 90.0
+offset_right = 962.0
+offset_bottom = 306.0
+mouse_filter = 2
+texture = ExtResource("p_cancel")
+expand_mode = 1
+stretch_mode = 5
+material = SubResource("gray")
+modulate = Color(1,1,1,0.52)
+
+[node name="Mat" type="TextureRect" parent="."]
+offset_left = 9.0
+offset_top = 29.0
+offset_right = 290.0
+offset_bottom = 328.0
+mouse_filter = 2
+texture = ExtResource("p_mat")
+expand_mode = 1
+
+[node name="Seal" type="TextureRect" parent="."]
+pivot_offset = Vector2(86, 50)
+offset_left = 823.0
+offset_top = 12.0
+offset_right = 995.0
+offset_bottom = 111.0
+mouse_filter = 2
+texture = ExtResource("p_cancel")
+expand_mode = 1
+modulate = Color(1,1,1,0.36)
+
+[node name="Category" type="Label" parent="."]
+offset_left = 313.0
+offset_top = 35.0
+offset_right = 945.0
+offset_bottom = 90.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.49,0.23,0.15,1)
+theme_override_fonts/font = ExtResource("memo")
+theme_override_font_sizes/font_size = 35
+text = "기송관 우체국     /     제1화"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Rule" type="Panel" parent="."]
+offset_left = 314.0
+offset_top = 95.0
+offset_right = 959.0
+offset_bottom = 97.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("trim")
+
+[node name="Item" type="TextureRect" parent="." ]
+offset_left = 44.0
+offset_top = 103.0
+offset_right = 254.0
+offset_bottom = 291.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("letter")
+texture_filter = 4
+material = SubResource("evidence_ink")
+
+[node name="PortraitBase" type="Panel" parent="."]
+visible = false
+offset_left = 42.0
+offset_top = 290.0
+offset_right = 256.0
+offset_bottom = 292.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("trim")
+
+[node name="Title" type="Label" parent="."]
+offset_left = 311.0
+offset_top = 106.0
+offset_right = 973.0
+offset_bottom = 167.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.249,0.169,0.134,1)
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 36
+text = "공중에 뜬 배달 모자"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Body" type="RichTextLabel" parent="."]
+offset_left = 315.0
+offset_top = 167.0
+offset_right = 965.0
+offset_bottom = 326.0
+mouse_filter = 2
+theme_override_colors/default_color = Color(0.249,0.169,0.134,1)
+theme_override_fonts/normal_font = ExtResource("body")
+theme_override_fonts/bold_font = ExtResource("title")
+theme_override_font_sizes/normal_font_size = 24
+theme_override_font_sizes/bold_font_size = 24
+theme_override_constants/line_separation = 3
+bbcode_enabled = true
+scroll_active = false
+text = "단서 기록"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Foot" type="Panel" parent="."]
+offset_left = 46.0
+offset_top = 339.0
+offset_right = 984.0
+offset_bottom = 340.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("trim")
+
+[node name="Keys" type="Label" parent="."]
+offset_left = 45.0
+offset_top = 343.0
+offset_right = 985.0
+offset_bottom = 396.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.249,0.169,0.134,1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 21
+text = "E   이어하기       R   처음부터"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Actions" type="HBoxContainer" parent="."]
+offset_left = 40.0
+offset_top = 345.0
+offset_right = 990.0
+offset_bottom = 397.0
+mouse_filter = 2
+theme_override_constants/separation = 26
+alignment = 1
+script = ExtResource("keyline")
+
+[node name="Action0" parent="Actions" instance=ExtResource("command")]
+layout_mode = 2
+
+[node name="Action1" parent="Actions" instance=ExtResource("command")]
+layout_mode = 2
+
+[node name="Action2" parent="Actions" instance=ExtResource("command")]
+layout_mode = 2
+
+[node name="Action3" parent="Actions" instance=ExtResource("command")]
+visible = false
+layout_mode = 2
+
+[node name="Action4" parent="Actions" instance=ExtResource("command")]
+visible = false
+layout_mode = 2

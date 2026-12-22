@@ -13,7 +13,7 @@ func check_closed_panels() -> void:
     check(not city.growth.panel_open() and game.save_reason().is_empty(), "fresh field can save")
     for path in ["Book", "Machines", "Growth/Workshop", "Growth/Press", "Growth/Redaction",
             "Growth/Challenges", "Growth/Dossier/Pages", "LastProof", "Survey/Pane", "Reconstruction/Tools/Drawer",
-            "HUD/ClimbNote/Margin"]:
+            "HUD/ClimbNote/Margin", "HUD/Screen/Card", "HUD/Screen/Ring", "Credits"]:
         check(not city.has_node(path), "loading the street should not construct " + path)
 
 

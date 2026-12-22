@@ -25,15 +25,15 @@ extends Node
 
 @onready var _talk: Panel = $"../Screen/Talk"
 @onready var _arrow: Label = $"../Screen/Talk/Arrow"
-@onready var _card: Panel = $"../Screen/Card"
+var _card: Panel
 @onready var _shade: ColorRect = $"../Screen/Shade"
 @onready var _prompt: Panel = $"../Screen/Prompt"
 @onready var _pointer: TextureRect = $"../Screen/Prompt/Pointer"
 @onready var _dial: Panel = $"../Screen/Duration"
 @onready var _arrow_x := _arrow.position.x
 @onready var _baseline := _talk.position.y
-@onready var _home := _card.position
-@onready var _photo := [_card.get_node("Mat"), _card.get_node("Item"), _card.get_node("PortraitBase")]
+var _home: Vector2
+var _photo: Array[Control] = []
 
 var enabled := true
 var _entry: Tween
@@ -50,7 +50,10 @@ var _prompt_up := false
 var _dial_up := false
 
 
-func _ready() -> void:
+func bind_card(card: Panel) -> void:
+    _card = card
+    _home = card.position
+    _photo = [card.get_node("Mat"), card.get_node("Item"), card.get_node("PortraitBase")]
     for item in _photo:
         _starts[item] = item.position
 
@@ -72,7 +75,7 @@ func _reset_cut() -> void:
 
 
 func stop() -> void:
-    if _card.visible:
+    if _card and _card.visible:
         # Both campaign controllers clear and rebuild their current page in one input event.
         _closed_frame = Engine.get_process_frames()
         _was_interview = _card.get_node("PortraitBase").visible
@@ -80,12 +83,14 @@ func stop() -> void:
         if tween:
             tween.kill()
     _reset_cut()
-    for item in [_talk, _card, _prompt, _dial, _pointer]:
+    for item in [_talk, _prompt, _dial, _pointer]:
         _still(item)
-    for item in _photo:
-        item.position = _starts[item]
-    _card.position = _home
-    _card.get_node("Seal").scale = Vector2.ONE
+    if _card:
+        _still(_card)
+        for item in _photo:
+            item.position = _starts[item]
+        _card.position = _home
+        _card.get_node("Seal").scale = Vector2.ONE
     _shade.modulate.a = 1.0
     _talk.position.y = _baseline
     _arrow.position.x = _arrow_x

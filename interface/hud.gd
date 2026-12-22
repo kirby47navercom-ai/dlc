@@ -96,7 +96,7 @@ var _language := 0
 
 func _ready() -> void:
     $Screen/Talk/Imprint/Skip.activated.connect(command.emit)
-    for bar in [$Screen/Card/Actions, $Screen/Ring/Instruction, $Screen/Prompt/Input,
+    for bar in [$Screen/Card/Actions, $Screen/Ring/Instruction, $Screen/Prompt/Input, $Screen/Notice/Input,
             $Screen/Duration/Scrub/Commands]:
         for action in bar.get_children():
             action.clickable = true

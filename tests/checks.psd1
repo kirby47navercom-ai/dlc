@@ -11,6 +11,7 @@
         'tests/front_campaign'
         'tests/front_end'
         'tests/desktop_input'
+        'tests/field_pointer'
         'tests/evidence_controls'
         'tests/practice'
         'tests/readback'
@@ -104,6 +105,7 @@
     # Nine complete walks with two experiments, a route, a hearing and a roll each.
     renderFrameLimits = @{ 'tests/reconstruction_play' = '35000' }
     captures = @{
+        'mouse_*'=3;
         'practice_*'=16;
         'recall_*'=5;
         'confirm_*'=4;
@@ -114,6 +116,7 @@
         'cross_*'=55; 'survey_*'=9; 'apparatus_*'=42; 'interior_*'=58; 'cast_cels'=1; 'develop_*'=17; 'rewatch_*'=25;
         'route_*'=12; 'fx_*'=18; '*_study'=14; 'leaf_*'=38; 'insight_*'=12; 'post_*'=16; 'keys_*'=12; 'gear_*'=18; 'street_*'=16; 'jump_HookLanding'=1; 'jump_Roof0'=1}
     rendered = @{
+        'tests/field_pointer' = 'Field pointer · .*0 failures'
         'tests/pointer_play' = 'Pointer play · .*0 failures'
         'tests/evidence_controls' = 'Evidence controls · .*0 failures'
         'tests/field_comfort' = 'Field comfort · .*0 failures'

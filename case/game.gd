@@ -170,13 +170,8 @@ func _menu(which: Mode) -> void:
 func _hud_command(code: int) -> void:
     if not can_process() or city:
         return
-    if mode == Mode.FIELD:
-        if code == KEY_SPACE:
-            hero.prompt_jump()
-            return
-        if code == KEY_S and hero.mobility:
-            hero.pointer_crouch = true
-            return
+    if mode == Mode.FIELD and hero.prompt_movement(code, _jump_target() if code == KEY_SPACE else NAN):
+        return
     if mode == Mode.RING and code == KEY_E:
         _submit()
         return
@@ -231,6 +226,9 @@ func _input(event: InputEvent) -> void:
         return
     var e := event.is_action_pressed(&"inspect")
     var click: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT
+    if click and (mode == Mode.TALK or hud.exhibit.visible):
+        # A last line can reveal a clickable direction under the same press.
+        get_viewport().set_input_as_handled()
     var key: int = Bindings.code(event) if event is InputEventKey else KEY_NONE
     var accept: bool = e or (click and (mode == Mode.TALK or hud.exhibit.visible)) or key in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]
     var cancel := event.is_action_pressed(&"ui_cancel")
@@ -335,8 +333,34 @@ func _process(delta: float) -> void:
     $FirstSteps.watch(delta)
 
 
+func _on_moved_crate() -> bool:
+    if book.stage != Stage.MOBILITY or book.found(Clue.INVOICE) or not hero.is_on_floor():
+        return false
+    var hull: CollisionShape2D = $World/Spots/Crate/Box/Hull
+    var top: float = hull.global_position.y - hull.shape.size.y * 0.5
+    return absf(hero.global_position.y - top) < 2.0 and \
+            absf(hero.global_position.x - hull.global_position.x) <= $World/Spots/Crate.reach
+
+
+func _jump_target() -> float:
+    # A single pointer cannot hold D while pressing Space. Each click takes
+    # one physical jump, first onto the box and then onto the awning.
+    if _on_moved_crate():
+        return $World/Spots/Awning.global_position.x
+    var crate := $World/Spots/Crate
+    if hero.is_on_floor() and crate.contains(hero.global_position):
+        if book.stage == Stage.NORMAL:
+            var side := 1.0 if hero.global_position.x < crate.global_position.x else -1.0
+            return crate.global_position.x + side * (crate.reach + hero.get_node("Body").shape.radius)
+        if book.stage == Stage.MOBILITY and not book.found(Clue.INVOICE):
+            return crate.global_position.x
+    return NAN
+
+
 func _field_prompt(delta: float) -> void:
     var spot: Node2D = world.nearby()
+    if not spot and _on_moved_crate():
+        spot = $World/Spots/Crate
     if _holding > 0:
         if not spot or PROOF_SITES.get(spot.name, 0) != _site:
             _holding = 0

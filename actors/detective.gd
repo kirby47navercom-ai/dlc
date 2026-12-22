@@ -33,6 +33,7 @@ var crouched := false
 var pointer_crouch := false
 var _pointer_direction := 0.0
 var _pointer_time := 0.0
+var _pointer_goal := NAN
 @export_range(0.1, 0.5, 0.01) var pointer_step_seconds := 0.23
 var examining := false
 var facing := 1.0
@@ -170,18 +171,42 @@ func cancel_pointer() -> void:
     pointer_crouch = false
     _pointer_time = 0.0
     _pointer_direction = 0.0
+    _pointer_goal = NAN
 
 
 func prompt_step(code: int) -> void:
     if can_move:
+        cancel_pointer()
         _pointer_direction = -1.0 if code == KEY_A else 1.0
         _pointer_time = pointer_step_seconds
 
 
-func prompt_jump() -> void:
+func walk_to_x(target: float) -> void:
+    if can_move:
+        cancel_pointer()
+        _pointer_goal = target
+
+
+func prompt_jump(target := NAN) -> void:
     if can_move and mobility:
         pointer_crouch = false
         _jump_buffer = jump_buffer_time
+        if is_finite(target):
+            walk_to_x(target)
+
+
+func prompt_movement(code: int, target := NAN) -> bool:
+    match code:
+        KEY_A, KEY_D:
+            prompt_step(code)
+        KEY_SPACE when mobility:
+            prompt_jump(target)
+        KEY_S when mobility and can_move:
+            cancel_pointer()
+            pointer_crouch = true
+        _:
+            return false
+    return true
 
 
 func _physics_process(delta: float) -> void:
@@ -191,6 +216,14 @@ func _physics_process(delta: float) -> void:
     _landing = maxf(0.0, _landing - delta)
     var can_step := can_move and _landing <= 0.0
     var direction := Input.get_axis(left_action, right_action) if can_step else 0.0
+    if is_finite(_pointer_goal):
+        # Keep the same collisions, acceleration modifiers and landing recovery as
+        # keyboard play. An explicit direction or a solid wall ends the walk.
+        var remaining := _pointer_goal - global_position.x
+        if direction or not can_move or Input.is_action_pressed(&"crouch") or absf(remaining) < 0.5:
+            cancel_pointer()
+        elif can_step:
+            direction = signf(remaining)
     if _pointer_direction:
         _pointer_time = maxf(0, _pointer_time - delta)
         if direction or not can_move or (_pointer_time <= 0 and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)):
@@ -261,6 +294,8 @@ func _physics_process(delta: float) -> void:
     if _boost_time > 0:
         pace *= 1.1
     velocity.x = direction * (pace * _tuned if mobility else stripped_speed)
+    if is_finite(_pointer_goal):
+        velocity.x = clampf((_pointer_goal - global_position.x) / delta, -absf(velocity.x), absf(velocity.x))
     if not is_zero_approx(direction):
         facing = signf(direction)
     if _kick_time > 0:
@@ -285,6 +320,8 @@ func _physics_process(delta: float) -> void:
     var requested_dx := velocity.x * delta
     var landing_speed := velocity.y
     move_and_slide()
+    if is_finite(_pointer_goal) and is_on_floor() and is_on_wall() and is_zero_approx(velocity.x):
+        cancel_pointer()
     $Wake.emitting = boost and _dash_time > 0
     if not grounded and landing_speed > 250 and is_on_floor() and _model and _model.has("ANI_03"):
         _precision_left = _model.CATALOG.landing_window

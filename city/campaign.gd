@@ -204,6 +204,8 @@ func _arrival_lines() -> String:
 func _hud_command(code: int) -> void:
     if not can_process():
         return
+    if mode == Mode.FIELD and not film_paused and not survey.active and hero.prompt_movement(code):
+        return
     _input(Bindings.shortcut(code))
     if code == KEY_E:
         growth.salvage.listen(Bindings.shortcut(code, false))
@@ -264,6 +266,8 @@ func _input(event: InputEvent) -> void:
     var click: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT
     if not event is InputEventKey and not (mode == Mode.TALK and click):
         return
+    if click:
+        get_viewport().set_input_as_handled()
     var key: int = KEY_E if click else Bindings.code(event)
     var ok := key in [KEY_E, KEY_ENTER, KEY_KP_ENTER] or (key == KEY_SPACE and mode != Mode.FIELD)
     match mode:

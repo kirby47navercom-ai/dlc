@@ -61,7 +61,7 @@ static func missed_release(tree: SceneTree, slider: HSlider, blur := false) -> f
     return held
 
 
-static func drag(tree: SceneTree, points: PackedVector2Array) -> void:
+static func drag(tree: SceneTree, points: PackedVector2Array, finish_on_release := false) -> void:
     assert(points.size() >= 2)
     var down := InputEventMouseButton.new()
     down.position = points[0]
@@ -71,6 +71,14 @@ static func drag(tree: SceneTree, points: PackedVector2Array) -> void:
     tree.root.push_input(down, true)
     await tree.process_frame
     for i in range(1, points.size()):
+        if finish_on_release and i == points.size() - 1:
+            # A stationary hover update arrives without a mask. Only the
+            # up-event below supplies the actual end of this drag.
+            var hover := InputEventMouseMotion.new()
+            hover.position = points[i - 1]
+            tree.root.push_input(hover, true)
+            await tree.process_frame
+            break
         var move := InputEventMouseMotion.new()
         move.position = points[i]
         move.relative = points[i] - points[i - 1]

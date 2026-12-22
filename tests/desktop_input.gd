@@ -114,6 +114,14 @@ func mixer_input() -> void:
         check(last > 30 and last < 60 and slider.value == last and prefs.values.music == int(last),
                 "unheld pointer motion cannot raise the volume after a lost release")
         check(not prefs._dirty, "the last deliberate level is saved")
+    var center := Mouse.center(slider)
+    var delta := Vector2(slider.size.x * 0.30, 0)
+    await Mouse.drag(self, [center - delta, center, center + delta], true)
+    check(slider.value > 70 and slider.value < 90 and prefs.values.music == int(slider.value) and not prefs._dirty,
+            "a fast drag saves the release point even if its last motion was coalesced")
+    await Mouse.drag(self, [center, center - delta * 2], true)
+    check(slider.value == 0 and prefs.values.music == 0 and not prefs._dirty,
+            "a fast drag beyond the left end reaches silence")
     await Mouse.drag(self, [Mouse.center(slider), Mouse.center(slider) + Vector2(slider.size.x * 0.5, 0)])
     check(prefs.values.music == 100 and not prefs._dirty, "a fresh music drag can reach full volume")
     await Mouse.hit(effects.get_node("Level"), MOUSE_BUTTON_WHEEL_UP)

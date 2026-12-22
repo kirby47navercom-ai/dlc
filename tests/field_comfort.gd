@@ -621,6 +621,9 @@ func pixel_control() -> void:
             "an interrupted pixel preview rolls back even after a late release")
     await Mouse.hit(bar)
     check(applied.size() == 3 and city.state.settings.pixel == int(bar.value), "the next click still commits")
+    await Mouse.drag(self, [path[1], center, path[8]], true)
+    check(applied.size() == 4 and bar.value > 7 and city.state.settings.pixel == int(bar.value),
+            "a hover refresh does not cancel the drag and release commits the final pixel value once")
     shop.settings_changed.disconnect(note)
     var applied_pixel: int = city.state.settings.pixel
     check(menu.journal.inspect(Journal.AUTO).state.city.growth.settings.pixel == applied_pixel,

@@ -19,13 +19,26 @@ static func contains(target: Control, point: Vector2) -> bool:
 
 ## Find the native recipient before a drag or a missed motion can change
 ## hover. Decorative children may pass the event to an ancestor button.
-static func button_at_press(viewport: Viewport, point: Vector2) -> BaseButton:
-    var hit := viewport.gui_get_hovered_control()
+static func button_at_press(hit: Control, point: Vector2) -> BaseButton:
     while hit and not hit is BaseButton and hit.mouse_filter == Control.MOUSE_FILTER_PASS:
         hit = hit.get_parent_control()
     if hit is BaseButton and not hit.disabled and contains(hit, point):
         return hit
     return null
+
+
+## Windows can coalesce a return to a held button or the last movement
+## of a slider into mouse-up. Give the native control that missing sample.
+## Pushing the motion consumes the outer event, so forward the original
+## release exactly once. The caller records its position before forwarding.
+static func finish_drag(viewport: Viewport, release: InputEventMouseButton) -> void:
+    var motion := InputEventMouseMotion.new()
+    motion.device = release.device
+    motion.position = release.position
+    motion.global_position = release.global_position
+    motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+    viewport.push_input(motion, true)
+    viewport.push_input(release, true)
 
 
 static func _press(event: InputEvent, target: Control, action: Callable) -> void:

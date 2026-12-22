@@ -51,7 +51,7 @@ var _prompt: Tween
 var _prompt_ink: Tween
 var _held_motion: Tween
 var _held_button: BaseButton
-var _dragged_outside := false
+var _held_slider: HSlider
 var _notice: Tween
 var _fade: Tween
 var _closing := false
@@ -59,7 +59,7 @@ var _inspect_held := false
 var _menu_directions := {}
 var _window_keys: Dictionary[int, bool] = {}
 var _last_notice := -60.0
-var _left_down := Vector2.INF
+var _held_position := Vector2.INF
 var _last_click := Vector2.INF
 var _opening_click := Vector2.INF
 var _discard_release := false
@@ -182,7 +182,7 @@ func _lost_focus() -> void:
     _release_button(true)
     if dialog.visible:
         $Dialog/Page/Cancel.grab_focus()
-    _left_down = Vector2.INF
+    _held_position = Vector2.INF
     options.bindings.cancel()
     if page == Page.GUIDE and controls.practice.visible:
         controls.practice.release()
@@ -337,7 +337,7 @@ func pause_game(automatic: Dictionary = {}) -> void:
         return
     _hide_toast()
     _release_button(true)
-    _left_down = Vector2.INF
+    _held_position = Vector2.INF
     # A held comparison can already have paused the world. Give the pause
     # menu exclusive input before opening a failed-save confirmation.
     _inspect_held = Input.is_action_pressed(&"inspect")
@@ -924,7 +924,7 @@ func _transition(resuming := false) -> void:
 func _guard_transition() -> void:
     # A keyboard command may complete an action while its mouse button is
     # still down. The eventual release must not run it a second time.
-    if _held_button:
+    if _held_button or _held_slider:
         _release_button(true)
     var from_mouse := _click_frame == Engine.get_process_frames()
     _opening_click = _last_click if from_mouse else Vector2.INF
@@ -938,7 +938,7 @@ func _near_opening_click(point: Vector2) -> bool:
 # A moving sheet can slide its edge out from under a stationary press.
 # Keep its hit rectangles still until release. The ink continues to appear.
 func _press_button(button: Button) -> void:
-    if _left_down == Vector2.INF:
+    if _held_position == Vector2.INF:
         return
     _held_button = button
     var movement := _prompt if dialog.visible else _motion
@@ -953,7 +953,7 @@ func _release_button(cancel := false) -> void:
     _held_motion = null
     var button := _held_button
     _held_button = null
-    _dragged_outside = false
+    _held_slider = null
     if not cancel or not is_instance_valid(button):
         return
     if button.focus_mode == Control.FOCUS_NONE:
@@ -977,26 +977,19 @@ func _repeat_click(event: InputEventMouseButton) -> bool:
     # A release can arrive at a new position without a final motion event.
     # Check the actual release point, even when the engine still shows hover.
     var outside := is_instance_valid(_held_button) and not Pointer.contains(_held_button, event.position)
-    if not event.pressed and _dragged_outside and not outside and is_instance_valid(_held_button):
-        # The up-event can also be the first point back inside. Refresh the
-        # native button's held hover and let it handle the real release.
-        var back := InputEventMouseMotion.new()
-        back.button_mask = MOUSE_BUTTON_MASK_LEFT
-        back.device = event.device
-        back.position = event.position
-        back.global_position = event.global_position
-        get_viewport().push_input(back, true)
-        # Pushing a GUI motion consumes the outer event. Forward the real
-        # release exactly once, including its position and device.
-        _dragged_outside = false
-        get_viewport().push_input(event, true)
-        return true
+    if not event.pressed and not outside and not event.position.is_equal_approx(_held_position):
+        var returned := is_instance_valid(_held_button) and not Pointer.contains(_held_button, _held_position)
+        var slid := is_instance_valid(_held_slider) and _held_slider.editable and _held_slider.is_visible_in_tree()
+        if returned or slid:
+            _held_position = event.position
+            Pointer.finish_drag(get_viewport(), event)
+            return true
     _release_button(event.pressed or outside)
     # A page can replace a button with another target under the cursor.
     # Protect both directions (Save -> empty slot, Cancel -> Delete). A
     # deliberate press elsewhere, or the first pair back in play, ends it.
     if event.pressed:
-        _left_down = event.position
+        _held_position = event.position
         _discard_release = (_click_guard > 0.0 or event.double_click) and _near_opening_click(event.position)
         if page == Page.PLAY or not _discard_release:
             _opening_click = Vector2.INF
@@ -1005,10 +998,13 @@ func _repeat_click(event: InputEventMouseButton) -> bool:
             _click_guard = repeat_guard_seconds
         if _discard_release:
             return true
-        if page == Page.PLAY:
-            _held_button = Pointer.button_at_press(get_viewport(), event.position)
+        var hit := get_viewport().gui_get_hovered_control()
+        if hit is HSlider and hit.editable and Pointer.contains(hit, event.position):
+            _held_slider = hit
+        elif page == Page.PLAY:
+            _held_button = Pointer.button_at_press(hit, event.position)
     else:
-        _left_down = Vector2.INF
+        _held_position = Vector2.INF
         if _discard_release:
             _discard_release = false
             return true
@@ -1087,11 +1083,11 @@ func _window_shortcut(event: InputEventKey) -> bool:
 func _input(event: InputEvent) -> void:
     # A wheel step or a mapped key can replace the selection behind the
     # same Restore button. The original mouse release no longer applies.
-    if page == Page.PLAY and _held_button and event.is_pressed() and not event.is_echo():
+    if page == Page.PLAY and (_held_button or _held_slider) and event.is_pressed() and not event.is_echo():
         if Pointer.wheel(event) or Bindings.back_click(event) or (event is InputEventKey
                 and Bindings.code(event) not in [KEY_NONE, KEY_SHIFT, KEY_CTRL, KEY_ALT, KEY_META]):
             _release_button(true)
-            _left_down = Vector2.INF
+            _held_position = Vector2.INF
     if event is InputEventKey and (_window_shortcut(event) or _menu_motion(event)):
         get_viewport().set_input_as_handled()
         return
@@ -1099,15 +1095,18 @@ func _input(event: InputEvent) -> void:
         get_viewport().set_input_as_handled()
         return
     if event is InputEventMouseMotion:
-        if _held_button and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
-            _dragged_outside = not Pointer.contains(_held_button, event.position)
-        elif _held_button:
-            # A stationary hover refresh can arrive without the button mask.
-            # Real unheld motion after a lost release cancels the old press.
-            if event.relative != Vector2.ZERO or not event.position.is_equal_approx(_left_down):
+        if _held_button or _held_slider:
+            if event.button_mask & MOUSE_BUTTON_MASK_LEFT:
+                _held_position = event.position
+            elif event.relative == Vector2.ZERO and event.position.is_equal_approx(_held_position):
+                # An unpressed, stationary hover refresh is not a drag cancellation.
+                get_viewport().set_input_as_handled()
+            else:
+                # Forward unheld movement to the slider's own rollback guard.
+                if _held_button:
+                    get_viewport().set_input_as_handled()
                 _release_button(true)
-                _left_down = Vector2.INF
-            get_viewport().set_input_as_handled()
+                _held_position = Vector2.INF
         return
     if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and _repeat_click(event):
         get_viewport().set_input_as_handled()

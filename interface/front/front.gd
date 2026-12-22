@@ -54,6 +54,7 @@ var _inspect_held := false
 var _menu_directions := {}
 var _window_keys: Dictionary[int, bool] = {}
 var _last_notice := -60.0
+var _left_down := Vector2.INF
 var _last_click := Vector2.INF
 var _opening_click := Vector2.INF
 var _discard_release := false
@@ -138,7 +139,7 @@ func _hover(event: InputEvent, button: Button) -> void:
         return
     if page == Page.OPTIONS and options.bindings.target != KEY_NONE and not dialog.visible:
         return
-    if dialog.visible and _near_opening_click(button.get_global_transform_with_canvas() * event.position):
+    if _click_guard > 0.0 and _near_opening_click(button.get_global_transform_with_canvas() * event.position):
         return
     if button.is_visible_in_tree() and (not dialog.visible or dialog.is_ancestor_of(button)):
         button.grab_focus()
@@ -173,6 +174,7 @@ func _lost_focus() -> void:
     # arrive after Alt+Tab, even on the same button that deletes a record.
     if dialog.visible:
         $Dialog/Page/Cancel.grab_focus()
+    _left_down = Vector2.INF
     options.bindings.cancel()
     if page == Page.GUIDE and controls.practice.visible:
         controls.practice.release()
@@ -230,6 +232,7 @@ func _refresh_records(entry: Dictionary = {}) -> bool:
 
 
 func _index(focus: Control = null, automatic: Dictionary = {}) -> void:
+    _guard_transition()
     _changing = true
     var playing := is_instance_valid(game)
     page = Page.PAUSE if playing else Page.TITLE
@@ -280,6 +283,7 @@ func _show_page(next: Page) -> void:
             _tell("저장하기", reason)
             return
         saves.resume_at_gate = game.city != null and game.city.street_position(true).is_empty()
+    _guard_transition()
     _changing = true
     _before_page = get_viewport().gui_get_focus_owner()
     page = next
@@ -383,6 +387,7 @@ func _practice_ready() -> void:
 
 
 func _cancel_start() -> void:
+    _guard_transition()
     _requested = NOT_WAITING
     _waiting_records = {}
     $Transit.hide()
@@ -643,6 +648,7 @@ func _save_as(index: int) -> void:
     if not journal.store(index):
         _tell("수동 저장 실패", "현재 진행은 자동 저장에 남았다.\n다른 칸을 선택하거나 잠시 후 다시 시도한다.")
         return
+    _guard_transition()
     saves.refresh_saved(index)
     _saved_notice(tr("%02d번에 저장했다.") % index, journal.current.city)
 
@@ -763,6 +769,7 @@ func _ask(heading: String, body: String, yes: String, action: Callable) -> void:
 
 
 func _dismiss(refresh := true) -> void:
+    _guard_transition()
     _action = Callable()
     dialog.hide()
     if is_instance_valid(_before_dialog) and _before_dialog.is_visible_in_tree():
@@ -877,21 +884,23 @@ func _near_opening_click(point: Vector2) -> bool:
 
 
 func _repeat_click(event: InputEventMouseButton) -> bool:
-    # A second press can land on Accept under a slot, or advance the dialogue
-    # under Resume. Keep protecting a prompt, but swallow just one pair in play.
+    # A page can replace a button with another target under the cursor.
+    # Protect both directions (Save -> empty slot, Cancel -> Delete). A
+    # deliberate press elsewhere, or the first pair back in play, ends it.
     if not event.pressed:
+        _left_down = Vector2.INF
         if _discard_release:
             _discard_release = false
             return true
         _last_click = event.position
         _click_frame = Engine.get_process_frames()
         return false
-    var playing := page == Page.PLAY
-    var guarded: bool = playing or dialog.visible or _requested != NOT_WAITING
-    _discard_release = guarded and (_click_guard > 0.0 or event.double_click) and _near_opening_click(event.position)
-    if playing:
+    _left_down = event.position
+    _discard_release = (_click_guard > 0.0 or event.double_click) and _near_opening_click(event.position)
+    if page == Page.PLAY or not _discard_release:
         _opening_click = Vector2.INF
-    elif _discard_release:
+        _click_guard = 0.0
+    else:
         _click_guard = repeat_guard_seconds
     return _discard_release
 
@@ -972,7 +981,10 @@ func _input(event: InputEvent) -> void:
     if event is InputEventMouseMotion:
         # A drag outside the window can lose its release without a blur.
         if dialog.visible and $Dialog/Page/Accept.button_pressed and not (event.button_mask & MOUSE_BUTTON_MASK_LEFT):
-            $Dialog/Page/Cancel.grab_focus()
+            # A hover refresh at the press position has no button mask.
+            # Real unheld movement still disarms the destructive action.
+            if event.relative != Vector2.ZERO or not event.position.is_equal_approx(_left_down):
+                $Dialog/Page/Cancel.grab_focus()
             get_viewport().set_input_as_handled()
         return
     if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and _repeat_click(event):

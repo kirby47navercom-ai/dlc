@@ -90,6 +90,56 @@ func remove_path(index: int) -> void:
     check(card.has_focus(), "cancel deletion returns to the record")
 
 
+func save_page_clicks() -> void:
+    var journal: RefCounted = menu.journal
+    var save: Button = menu.items.get_node("Save")
+    await frames(20)
+    # The right half of Save sits over the first manual slot.
+    var at := Mouse.center(save) + Vector2(72, 0)
+    var before: Dictionary = journal.revision(1)
+    await Mouse.send(self, at)
+    await Mouse.send(self, at + Vector2.RIGHT)
+    check(menu.page == Menu.Page.SAVE and not menu.dialog.visible and journal.revision(1) == before,
+            "double-clicking Save opens the list without writing the slot below")
+    if menu.dialog.visible:
+        await tap(KEY_ESCAPE)
+    await frames(22)
+    var third: Button = menu.saves.cards[3]
+    var third_hash: Dictionary = journal.revision(3)
+    await Mouse.hit(third)
+    await frames(22)
+    var cancel: Button = menu.get_node("Dialog/Page/Cancel")
+    at = Mouse.center(cancel)
+    check(menu.dialog.visible and third.get_global_rect().has_point(at), "Cancel covers slot three")
+    await Mouse.send(self, at)
+    await Mouse.send(self, at + Vector2.ONE)
+    check(not menu.dialog.visible and journal.revision(3) == third_hash,
+            "the second Cancel cannot choose a card or its Delete button")
+    if menu.dialog.visible:
+        await tap(KEY_ESCAPE)
+    await tap(KEY_ESCAPE)
+
+
+func confirm_without_moving(button: Button) -> void:
+    var at := Mouse.center(button)
+    var press := InputEventMouseButton.new()
+    press.position = at
+    press.button_index = MOUSE_BUTTON_LEFT
+    press.button_mask = MOUSE_BUTTON_MASK_LEFT
+    press.pressed = true
+    root.push_input(press, true)
+    await process_frame
+    # A stationary hover refresh can arrive without the physical button mask.
+    var still := InputEventMouseMotion.new()
+    still.position = at
+    root.push_input(still, true)
+    await process_frame
+    press.pressed = false
+    press.button_mask = 0
+    root.push_input(press, true)
+    await process_frame
+
+
 func cover_slot_four() -> void:
     var journal: RefCounted = menu.journal
     check(journal.store(4), "prepare overlapping slot")
@@ -118,12 +168,28 @@ func cover_slot_four() -> void:
                 "Post Office Alley" if writing else "우체국 하역 골목")
         if writing:
             await snap("confirm_overwrite")
-            await Mouse.hit(accept_button)
+            await confirm_without_moving(accept_button)
             check(not menu.dialog.visible and menu.page == Menu.Page.SAVE,
-                    "a deliberate click at another point can confirm immediately")
+                    "stationary pointer refresh preserves a deliberate press on overwrite")
+            if menu.dialog.visible:
+                await tap(KEY_ESCAPE)
+            else:
+                var after: Dictionary = journal.revision(4)
+                await Mouse.send(self, Mouse.center(accept_button))
+                check(not menu.dialog.visible and journal.revision(4) == after,
+                        "repeating a confirmation cannot reopen slot four")
+                if menu.dialog.visible:
+                    await tap(KEY_ESCAPE)
         else:
             await frames(16)
             await snap("confirm_load")
+            await frames(24)
+            var hover := InputEventMouseMotion.new()
+            hover.position = at + Vector2(4, 1)
+            hover.relative = Vector2(2, 0)
+            root.push_input(hover, true)
+            check(accept_button.has_focus(), "after the double-click interval the covered area responds to hover")
+            await tap(KEY_LEFT)
             await tap(KEY_RIGHT)
             single_ribbon(accept_button, menu.get_node("Dialog/Page/Cancel"))
             await tap(KEY_LEFT)
@@ -303,6 +369,7 @@ func play() -> void:
     await tap(KEY_F5)
     check(paused and menu.page == Menu.Page.PAUSE and journal.inspect(Journal.QUICK).state.first.x != saved.first.x,
             "F5 in pause replaces quick only, without resuming")
+    await save_page_clicks()
     await cover_slot_four()
     await changed_records()
     put(quick,"{damaged")

@@ -374,7 +374,7 @@ func handle(event: InputEvent) -> bool:
         return game.mode != game.Mode.FIELD
     # A letter is a modal view over the bag or book. Let that view own the
     # keys until it closes, including shortcuts to the album and casebook.
-    if zone >= 0 and game.mode == game.Mode.BOOK and game.get_node("Book/Exhibit").visible:
+    if zone >= 0 and game.mode == game.Mode.BOOK and game.notebook.exhibit_open():
         return false
     if zone < 0 and game.mode == game.Mode.BAG and game.hud.exhibit_open():
         return false

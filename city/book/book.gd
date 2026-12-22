@@ -23,6 +23,8 @@ signal sound(id: StringName)
 @export var notes_scene: PackedScene
 @export var ledger_scene: PackedScene
 @export var details_scene: PackedScene
+@export var archive_scene: PackedScene
+var _exhibit: Control
 var _accounts: Control
 var _details: Control
 
@@ -63,7 +65,6 @@ var _found := [false, false]
 func _ready() -> void:
     hide()
     set_process(false)
-    $Exhibit.gui_input.connect(_letter_click)
     visibility_changed.connect(_cancel_preview)
 
 
@@ -125,7 +126,7 @@ func _bind_route() -> void:
 func open(is_map: bool, story: Node, record: Node, goal: String) -> void:
     if is_map and not record.growth.has("UI_MAP"):
         return
-    $Exhibit.cancel()
+    _close_letter()
     _story = story
     _record = record
     _state = record.growth
@@ -176,7 +177,7 @@ func _is_link(keys: String) -> bool:
 
 
 func _reference(code: int) -> void:
-    if not visible or _map or _accounts_open() or $Exhibit.visible:
+    if not visible or _map or _accounts_open() or exhibit_open():
         return
     match code:
         KEY_M: _command(KEY_M)
@@ -229,7 +230,7 @@ func _close(destination := -1) -> void:
     if not visible:
         return
     _set_details(false)
-    $Exhibit.cancel()
+    _close_letter()
     set_process(false)
     hide()
     closed.emit(destination)
@@ -247,23 +248,36 @@ func _process(delta: float) -> void:
         if not left:
             set_process(false)
         return
-    if $Turn.visible or _accounts_open() or $Notes/Insert.visible or $Exhibit.visible:
+    if $Turn.visible or _accounts_open() or $Notes/Insert.visible or exhibit_open():
         return
     var count := _reader.hframes * _reader.vframes
     _reading_time = fmod(_reading_time + delta*reading_fps,count)
     _reader.frame = int(_reading_time)
 
 
+func exhibit_open() -> bool:
+    return _exhibit != null and _exhibit.visible
+
+
+func _close_letter() -> void:
+    if _exhibit:
+        _exhibit.cancel()
+
+
 func _read_letter() -> void:
     if _at != 0 or _map or $Notes/Insert.visible or _accounts_open():
         return
     $Turn.cancel()
-    $Exhibit.archive(_record.level == 7,_state)
+    if not _exhibit:
+        _exhibit = archive_scene.instantiate()
+        add_child(_exhibit)
+        _exhibit.gui_input.connect(_letter_click)
+    _exhibit.archive(_record.level == 7, _state)
 
 
 func _letter_click(event: InputEvent) -> void:
     if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-        $Exhibit.cancel()
+        _close_letter()
         get_viewport().set_input_as_handled()
 
 
@@ -274,9 +288,9 @@ func handle_key(event: InputEventKey) -> void:
 
 
 func _command(key: int) -> void:
-    if $Exhibit.visible:
+    if exhibit_open():
         if key in [KEY_E,KEY_ESCAPE,KEY_TAB,KEY_ENTER,KEY_KP_ENTER,KEY_SPACE,KEY_F]:
-            $Exhibit.cancel()
+            _close_letter()
         return
     if key == KEY_F and _map:
         _freight()
@@ -529,7 +543,7 @@ func _freight() -> void:
     if not visible or not _map or not _record.freight(_at):
         return
     _set_details(false)
-    $Exhibit.cancel()
+    _close_letter()
     set_process(false)
     hide()
     freight_requested.emit(_at)

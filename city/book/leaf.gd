@@ -2,6 +2,7 @@ extends Node2D
 ## 책등을 따라 휘는 한 장. 앞면은 마지막으로 그린 지면, 뒷면은 실제 다음 지면이다.
 signal motion_changed
 @export_group("종이")
+@export var print_size := Vector2i(1600, 900)
 @export var extent := Vector2(679,760)
 @export_range(0,16,.5) var gutter := 6.0
 @export_range(0,2.4,.01) var curl := 1.58
@@ -28,6 +29,7 @@ func _ready() -> void:
     hide()
     for surface in [cache,_writer]:
         RenderingServer.viewport_attach_canvas(surface.get_viewport_rid(),get_canvas())
+    $Release.timeout.connect(_shrink)
     _preferences = get_tree().get_first_node_in_group(&"player_preferences")
     if _preferences:
         _preferences.changed.connect(_motion_setting)
@@ -41,7 +43,7 @@ func _motion_setting() -> void:
     reduced = next
     if reduced:
         cancel()
-        _writer.render_target_update_mode = SubViewport.UPDATE_DISABLED
+        _shrink()
     elif _opening >= 0:
         prime()
     motion_changed.emit()
@@ -54,6 +56,7 @@ func _exit_tree() -> void:
 
 func prime() -> void:
     # Enable only with an open, restored book. Keep the latest visible illustration.
+    $Release.stop()
     _opening = Engine.get_frames_drawn()
     _changed = -1
     refresh()
@@ -63,6 +66,8 @@ func refresh() -> void:
     # Only ink changes need another draw, even with a 144 Hz display.
     if reduced or _opening < 0 or _writer.render_target_update_mode == SubViewport.UPDATE_ONCE:
         return
+    if _writer.size != print_size:
+        _writer.size = print_size
     _writer.render_target_update_mode = SubViewport.UPDATE_ONCE
     if not RenderingServer.frame_post_draw.is_connected(_dry):
         RenderingServer.frame_post_draw.connect(_dry, CONNECT_ONE_SHOT)
@@ -77,6 +82,17 @@ func release() -> void:
     cancel()
     _writer.render_target_update_mode = SubViewport.UPDATE_DISABLED
     _opening = -1
+    # Allow quick reopen and route changes to reuse the same pages.
+    if _writer.size == print_size and $Release.is_stopped():
+        $Release.start()
+
+
+func _shrink() -> void:
+    # Each 1600 x 900 target reserves color and depth even when disabled.
+    # The next visible print restores the original resolution before drawing.
+    for surface in [cache, _writer]:
+        surface.render_target_update_mode = SubViewport.UPDATE_DISABLED
+        surface.size = Vector2i(2, 2)
 
 
 func _freeze() -> Texture2D:

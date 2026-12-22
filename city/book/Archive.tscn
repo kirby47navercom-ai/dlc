@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://case/post/Exhibit.tscn" id="letter"]
+
+[node name="Exhibit" instance=ExtResource("letter")]
+visibility_layer = 2
+visible = false
+mouse_filter = 0

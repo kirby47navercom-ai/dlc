@@ -29,12 +29,16 @@ visibility_layer = 2
 position = Vector2(800,421)
 script = ExtResource("controller")
 
+[node name="Release" type="Timer" parent="."]
+process_mode = 3
+one_shot = true
+
 [node name="LastSpread" type="SubViewport" parent="."]
 disable_3d = true
 canvas_cull_mask = 1
 gui_disable_input = true
 transparent_bg = true
-size = Vector2i(1600,900)
+size = Vector2i(2, 2)
 render_target_update_mode = 0
 
 [node name="NextPrint" type="SubViewport" parent="."]
@@ -42,7 +46,7 @@ disable_3d = true
 canvas_cull_mask = 1
 gui_disable_input = true
 transparent_bg = true
-size = Vector2i(1600,900)
+size = Vector2i(2, 2)
 render_target_update_mode = 0
 
 [node name="NextSpread" type="BackBufferCopy" parent="."]

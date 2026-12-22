@@ -96,6 +96,12 @@ func released(leaf: Node, tag: String) -> void:
     check(leaf._writer.render_target_update_mode == SubViewport.UPDATE_DISABLED,tag + " stops drawing")
 
 
+func small_surfaces(leaf: Node, tag: String) -> void:
+    for target in [leaf.cache, leaf._writer]:
+        check(target.size == Vector2i(2, 2) and target.render_target_update_mode == SubViewport.UPDATE_DISABLED,
+                tag + " leaves no full-size print")
+
+
 func inspect_turn(tag: String, code: Key, dir: int, tower := false) -> void:
     var leaf := (machine if tower else book).get_node("Turn")
     var rendered := DisplayServer.get_name() != "headless"
@@ -134,7 +140,8 @@ func inspect_turn(tag: String, code: Key, dir: int, tower := false) -> void:
         check(difference(mid,old,LIFT) > .012,tag + " free corner rises")
         check(difference(mid,old,Rect2i(0,0,70,645)) < .001,tag + " fixed desk")
     else:
-        await frames(68)
+        # A fixed frame count can sample an unfinished turn on a 240 Hz run.
+        await create_timer(maxf(leaf.index_time, leaf.normal) + 0.05).timeout
     rested(leaf,tag)
 
 
@@ -152,6 +159,8 @@ func run() -> void:
     press(KEY_D)
     check(first != book._at,"Navigation available before restoration")
     released(leaf,"Locked")
+    small_surfaces(leaf, "Locked book")
+    check(not book.has_node("Exhibit"), "letter press stays unmounted until a letter is read")
     press(KEY_F2)
     released(leaf,"Locked ledger")
     press(KEY_F2)
@@ -169,7 +178,11 @@ func run() -> void:
     record.repair()
     book.open(false,story,record,story.bench.split("\n")[0].get_slice("|",1))
     await frames(68)
+    check(leaf._writer.size == leaf.print_size and leaf.cache.size == Vector2i(2, 2),
+            "only one surface before turning")
     await inspect_turn("case",KEY_D,1)
+    if DisplayServer.get_name() != "headless":
+        check(leaf.cache.size == leaf.print_size, "frozen side draws at full size")
     check(page.position == origin and book._at == 2,"Next case without translation")
     await inspect_turn("back",KEY_A,-1)
     check(page.position == origin and book._at == 1,"Previous case without translation")
@@ -182,7 +195,7 @@ func run() -> void:
     moving(leaf,1,"Click")
     click(page.get_node("Prev"))
     moving(leaf,-1,"Click during turn")
-    await frames(38)
+    await create_timer(leaf.quick + 0.05).timeout
     rested(leaf,"Rapid finish")
     first = book._at
     press(KEY_D,true)
@@ -206,10 +219,29 @@ func run() -> void:
     press(KEY_ESCAPE)
     released(leaf,"Close")
     check(not leaf.get_node("Rustle").playing,"No sound after dismissal")
+    # Shorten just the test timer. A rapid reopen must cancel a scheduled release.
+    var release: Timer = leaf.get_node("Release")
+    check(not release.is_stopped(), "close schedules the release")
+    release.start(0.05)
+    book.open(false,story,record,"")
+    await frames(12)
+    check(release.is_stopped() and leaf._writer.size == leaf.print_size, "reopen keeps the latest page")
+    press(KEY_ESCAPE)
+    paused = true
+    await create_timer(0.10).timeout
+    paused = false
+    small_surfaces(leaf, "Closed during pause")
+    book.open(true,story,record,"")
+    small_surfaces(leaf, "Map")
+    press(KEY_TAB)
+    await frames(55)
+    check(release.is_stopped() and leaf._writer.size == leaf.print_size, "print available again")
+    press(KEY_ESCAPE)
     root.add_child(machine)
     machine.open_relay(false,false)
     machine.key(KEY_E)
     released(machine.get_node("Turn"),"Tower before restoration")
+    small_surfaces(machine.get_node("Turn"), "Locked tower")
     machine.key(KEY_ESCAPE)
     machine.open_relay(true,true)
     await frames(68)

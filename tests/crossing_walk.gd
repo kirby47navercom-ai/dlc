@@ -72,10 +72,45 @@ func _try_drag() -> void:
     down.position=b
     down.pressed=true
     down.button_mask=MOUSE_BUTTON_MASK_LEFT
+    for destination in [c, Vector2(22,24)]:
+        host.root.push_input(down,true)
+        await host.process_frame
+        reader.expect(view.chart.dragging(),"gesture captured")
+        var motion:=InputEventMouseMotion.new()
+        motion.position=c
+        motion.relative=c-b
+        motion.button_mask=MOUSE_BUTTON_MASK_LEFT
+        host.root.push_input(motion,true)
+        await host.process_frame
+        reader.expect(view.chart.dragging(),"a held drag continues")
+        # The left button was released outside the window. The first motion
+        # back on the page must leave no pending edit, even outside the chart.
+        motion.button_mask=0
+        motion.position=destination
+        motion.relative=Vector2(3,2)
+        host.root.push_input(motion,true)
+        await host.process_frame
+        reader.expect(not view.chart.dragging() and view.model.snapshot()==before and view.model.undo.size()==depth,
+                "lost release restores the reading without changing undo")
+        var late:InputEventMouseButton=down.duplicate()
+        late.pressed=false
+        late.button_mask=0
+        late.position=destination
+        host.root.push_input(late,true)
+        await host.process_frame
+        reader.expect(view.model.snapshot()==before and view.model.undo.size()==depth,"a late release cannot commit")
     host.root.push_input(down,true)
     await host.process_frame
-    reader.expect(view.chart.dragging(),"gesture captured")
-    await Mouse.send(host,c,MOUSE_BUTTON_RIGHT)
+    reader.expect(view.chart.dragging(),"gesture recaptured")
+    for pressed in [true,false]:
+        var right:=InputEventMouseButton.new()
+        right.position=c
+        right.button_index=MOUSE_BUTTON_RIGHT
+        right.button_mask=MOUSE_BUTTON_MASK_LEFT
+        if pressed:right.button_mask|=MOUSE_BUTTON_MASK_RIGHT
+        right.pressed=pressed
+        host.root.push_input(right,true)
+        await host.process_frame
     down.pressed=false
     down.button_mask=0
     host.root.push_input(down,true)

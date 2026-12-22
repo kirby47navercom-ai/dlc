@@ -327,6 +327,10 @@ func _chart_adjusted(finished:bool) -> void:
 
 
 func handle(event:InputEvent) -> void:
+    # A release outside the window can be missed. Catch the first unheld
+    # motion even off the paper so the unfinished reading cannot block keys.
+    if phase==Phase.FOCUS and event is InputEventMouseMotion and not (event.button_mask & MOUSE_BUTTON_MASK_LEFT):
+        chart.cancel_drag()
     if event is InputEventKey and event.pressed and not event.echo:
         action(Bindings.code(event))
     if phase==Phase.FOCUS and event is InputEventMouseButton and event.pressed:

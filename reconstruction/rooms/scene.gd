@@ -6,6 +6,8 @@ extends Node2D
 @export_range(1,20,.1) var look_speed:=8.0
 ## 도구를 지나칠 때만 윤곽을 연하게 한다. 발판, 단서, 황동 조사 원은 그대로 둔다.
 @export_range(0.25,1.0,.01) var crossing_opacity:=.46
+## 낮은 물건도 조사 표시와 그 사이를 오토가 가리지 않도록 자리를 비운다.
+@export var companion_clearance:=Vector2(134,230)
 @export var visitor:String
 @export var episode:=0
 @onready var stages:Node2D=$Route
@@ -73,7 +75,7 @@ func companion_offset(actor) -> Vector2:
     for prop in _props:
         if not prop.visible:continue
         var gap:Vector2=perch-prop.get_node("Icon").global_position
-        if absf(gap.x)<134.0 and absf(gap.y)<132.0:
+        if absf(gap.x)<companion_clearance.x and absf(gap.y)<companion_clearance.y:
             offset.x=-offset.x
             break
     return offset

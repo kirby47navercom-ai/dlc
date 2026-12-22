@@ -13,7 +13,7 @@ func _ready() -> void:
     hide()
 
 
-func point(at:Vector2,title:String,gap:float) -> void:
+func point(at:Vector2,title:String,gap:float,animate:=true) -> void:
     # 상호작용 범위까지의 수평 거리. 숫자만 바뀔 때 종이가 다시 펼쳐지지 않는다.
     var metres:=maxi(1,ceili(gap/Catalog.METRE))
     if _metres!=metres:
@@ -31,6 +31,11 @@ func point(at:Vector2,title:String,gap:float) -> void:
     $Distance.position.x=size.x-52-$Distance.size.x if right else 52
     $Rule.position.x=$Label.position.x+$Label.size.x+4 if right else $Label.position.x-6
     if _motion:_motion.kill()
+    if not animate:
+        position=Vector2(x,_origin.y)
+        modulate.a=1.0
+        show()
+        return
     position=Vector2(x+(14 if right else -14),_origin.y)
     modulate.a=.24
     show()

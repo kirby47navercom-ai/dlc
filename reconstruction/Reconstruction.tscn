@@ -45,12 +45,39 @@ script = ExtResource("loader")
 [node name="Field" type="CanvasLayer" parent="."]
 layer = 5
 
+[node name="Targets" type="Control" parent="Field"]
+visible = false
+offset_right = 1600
+offset_bottom = 900
+mouse_filter = 2
+
+[node name="Ground" type="Control" parent="Field/Targets"]
+offset_left = 700
+offset_top = 774
+offset_right = 900
+offset_bottom = 856
+mouse_default_cursor_shape = 2
+
+[node name="Marker" type="Control" parent="Field/Targets"]
+offset_left = 764
+offset_top = 477
+offset_right = 836
+offset_bottom = 549
+mouse_default_cursor_shape = 2
+
+[node name="Object" type="Control" parent="Field/Targets"]
+offset_left = 870
+offset_top = 524
+offset_right = 1040
+offset_bottom = 718
+mouse_default_cursor_shape = 2
+
 [node name="Way" type="Control" parent="Field"]
 offset_left = 30
 offset_top = 115
 offset_right = 452
 offset_bottom = 186
-mouse_filter = 2
+mouse_default_cursor_shape = 2
 script = ExtResource("guide")
 
 [node name="Varnish" type="Panel" parent="Field/Way"]

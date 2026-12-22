@@ -1,5 +1,6 @@
 extends Node2D
 const Bindings := preload("res://interface/keys/bindings.gd")
+const Pointer := preload("res://interface/keys/pointer.gd")
 ## 수첩에서 원래 현장으로. 현재 거리와 노라의 실제 이동 노드를 보존하고 재연이 끝나면 돌려준다.
 const Logbook=preload("res://reconstruction/log.gd")
 const Kit=preload("res://reconstruction/devices/kit.gd")
@@ -24,6 +25,10 @@ var bag:Control:
 @onready var loader=$FilmLoader
 @onready var still=$Field/Still
 @onready var way=$Field/Way
+@onready var targets:Control=$Field/Targets
+@onready var ground:Control=$Field/Targets/Ground
+@onready var marker:Control=$Field/Targets/Marker
+@onready var object_hit:Control=$Field/Targets/Object
 var active:=false
 var replaying:=false
 var part:=Part.WALK
@@ -45,6 +50,11 @@ var _cut:=0
 var _result_left:=0.
 var _report:=-1
 var _confirm_left:=0.0
+
+
+func _ready() -> void:
+    for hit in [way,ground,marker,object_hit]:
+        Pointer.bind_action(hit,_aim_at_goal)
 
 
 func prepare_page(page:String) -> void:
@@ -204,6 +214,7 @@ func _uninstall() -> void:
     bag.show_confirm_ready(1.0)
     _delay=0
     way.hide()
+    targets.hide()
     still.clear()
     loader.prepare()
     bag.dismiss(true)
@@ -270,6 +281,7 @@ func _remember(now:=false) -> void:
 func _read(lines:String,after:Callable) -> void:
     part=Part.READING
     way.hide()
+    targets.hide()
     if bag.visible:bag.dismiss()
     game._say(lines,after)
 
@@ -342,15 +354,49 @@ func _show_guide(delta:float) -> void:
     if not tool and close and (target.action==0 or target.action==2 and (game.hero.crouched or not game.hero.mobility)):
         _cross()
         return
+    targets.show()
+    ground.position=anchor-ground.size*.5
+    marker.visible=not close and not marks.reached
+    if marker.visible:
+        marker.position=marks.get_global_transform_with_canvas()*marks.marker_center()-marker.size*.5
+    object_hit.visible=tool
+    var hint:=anchor+Vector2(0,-289)
+    if tool:
+        var icon:Sprite2D=target.get_node("Icon")
+        var ink:Rect2=icon.get_global_transform_with_canvas()*icon.get_rect()
+        object_hit.position=ink.position
+        object_hit.size=ink.size
+        # The brass circle is where Nora stands. Point the prompt at the
+        # actual instrument, which is on the table beside her and Otto.
+        hint.x=ink.get_center().x
+        hint.y=minf(hint.y,ink.position.y-8)
+    marks.hovered=get_viewport().gui_get_hovered_control() in [ground,marker,object_hit]
     if close:
         way.hide()
-        game.hud.nearby(("S   " if not tool and target.action==2 else "E   ")+caption,anchor+Vector2(0,-289))
+        game.hud.nearby(("S   " if not tool and target.action==2 else "E   ")+caption,hint)
     else:
         game.hud.prompt.hide()
         if anchor.x<117 or anchor.x>1483:
-            way.point(anchor,caption,_approach(target))
+            way.point(anchor,caption,_approach(target),game.hud.motion.enabled)
         else:
             way.hide()
+
+
+func _aim_at_goal() -> void:
+    if not active or part!=Part.WALK or game.survey.active or not can_process() or not game.hero.can_move:
+        return
+    var node:=goal()
+    if not _near(node):
+        game.hero.walk_to_x(node.global_position.x)
+    elif not _ready_for_kit() and node.action==2:
+        game.hero.prompt_movement(KEY_S)
+    else:
+        _inspect()
+
+
+func prompt_crouch() -> void:
+    if active and part==Part.WALK and not _ready_for_kit() and goal().action==2 and _near(goal()):
+        _aim_at_goal()
 
 
 func _approach(node:Node2D) -> float:
@@ -366,7 +412,7 @@ func _inspect() -> void:
     var node:=goal()
     if not _near(node):
         var focus:=node.get_global_transform_with_canvas().origin
-        way.point(focus,account.stations[slot] if _ready_for_kit() else node.caption,_approach(node))
+        way.point(focus,account.stations[slot] if _ready_for_kit() else node.caption,_approach(node),game.hud.motion.enabled)
         return
     if _ready_for_kit():
         node.wind()
@@ -381,6 +427,9 @@ func _cross() -> void:
     if mover:mover.wind()
     marks.punch(node.position)
     way.hide()
+    targets.hide()
+    if game.hero.pointer_crouch:
+        game.hero.cancel_pointer()
     game.hud.prompt.hide()
     step+=1
     _project()
@@ -394,6 +443,7 @@ func _cross() -> void:
 func _open() -> void:
     part=Part.INSTRUMENT
     way.hide()
+    targets.hide()
     game._mode(game.Mode.INQUIRY)
     model=Kit.instrument(episode,slot,journal.recalled(episode))
     bag.measure(model)

@@ -42,6 +42,7 @@
         'tests/reconstruction_proofs'
         'tests/reconstruction_devices'
         'tests/reconstruction_rooms'
+        'tests/room_pointer'
         'tests/reconstruction_play'
         'tests/survey'
         'tests/crossing_play'

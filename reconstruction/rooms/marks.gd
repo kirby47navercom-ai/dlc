@@ -22,6 +22,7 @@ var reached:=false
 var trail:=0.0
 var _cool:=0.0
 var _wake:=0.0
+var hovered:=false
 @onready var room=get_parent()
 @onready var y:float=room.get_node("Start").position.y
 
@@ -82,6 +83,11 @@ func _prop(tex:Texture2D,pos:Vector2,r:float,tint:=Color.WHITE) -> void:
     draw_texture_rect(tex,Rect2(pos-dim*.5,dim),false,tint)
 
 
+func marker_center() -> Vector2:
+    var height:float=-625.0 if in_trial and room.feed and step==1 else -302.0
+    return aim+Vector2(0,height+sin(t*3.0)*5.0)
+
+
 func _draw() -> void:
     if not visible:return
     if in_trial:
@@ -94,10 +100,9 @@ func _draw() -> void:
             7: _threshold()
     if aim!=Vector2.ZERO:
         var intensity:=.5+.5*cos(t*4.0)
-        var glow:=Color(BRASS,trace_opacity*(.66+intensity*.34))
+        var glow:=LIME if hovered else Color(BRASS,trace_opacity*(.66+intensity*.34))
         if not reached:
-            var height:float=-625.0 if in_trial and room.feed and step==1 else -302.0
-            var bob:=aim+Vector2(0,height+sin(t*3.0)*5.0)
+            var bob:=marker_center()
             draw_circle(bob,21,Color(NIGHT,.82),true,-1,true)
             draw_arc(bob,20,0,TAU,32,glow,2.5,true)
             draw_line(bob+Vector2(-9,-3),bob+Vector2(0,7),glow,3.5,true)

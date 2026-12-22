@@ -166,7 +166,7 @@ func start() -> void:
     game.hero.can_move=false
     game.hud.prompt.hide()
     game.hud.notice.hide()
-    for item in [game.growth.get_node("Overlay"),game.growth.get_node("Pulse"),game.reconstruction.way]:
+    for item in [game.growth.get_node("Overlay"),game.growth.get_node("Pulse"),game.reconstruction.get_node("Field")]:
         _veil(item,0.0)
     if not _back:game.growth.get_node("Guide").cancel()
     veil.show()
@@ -184,7 +184,7 @@ func start() -> void:
 
 func _veil(item,alpha:float) -> void:
     if not item or _changed.has(item):return
-    if item is CanvasLayer or item==game.reconstruction.way:
+    if item is CanvasLayer:
         _changed[item]=item.visible
         item.hide()
         return
@@ -195,7 +195,7 @@ func _veil(item,alpha:float) -> void:
 func _clear() -> void:
     for item in _changed:
         if not is_instance_valid(item):continue
-        if item is CanvasLayer or item==game.reconstruction.way:item.visible=_changed[item]
+        if item is CanvasLayer:item.visible=_changed[item]
         else:item.modulate.a=_changed[item]
     _changed.clear()
 

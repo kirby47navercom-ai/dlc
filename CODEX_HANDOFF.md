@@ -1,5 +1,14 @@
 # dlc 개발 기록
 
+## 12월 22일 마우스와 화면 배치
+
+- [조작 안내](interface/front/Controls.tscn)의 마우스 탭에 [동작 그림](interface/front/MouseGesture.tscn)을 배치했다. [거리 안내](interface/hud.tscn)는 걷기·점프·조사 등 지금 쓸 수 있는 동작에 입력을 연결한다. 표시가 없는 거리의 자유 이동은 키보드와 패드로 한다.
+- [지붕 안내](city/streets/upper/ClimbDirections.tscn)의 힘 게이지와 공중 동작은 [다음 발판](city/streets/upper/climb_note.gd)에 맞춰 바뀐다. 직접 방향을 입력하면 목표를 향하던 자동 이동을 끝낸다. [현장 재연](reconstruction/Reconstruction.tscn)의 가장자리 안내와 바닥 고리도 같은 목적지를 가리키게 한다.
+- [작업대](growth/ui/Invest.tscn)에서 부품 이름과 가격을, [필름 보기](growth/film/Viewer.tscn)에서 동작 설명을 편집한다. 업적 이름과 수치의 공통 배치는 [도장](growth/ui/BadgeStamp.tscn) 한 곳에서 고친다. 960×540 창에서도 영어와 긴 키 이름을 확인한다.
+- [검열 직후 화면](growth/raw/Prototype.tscn)과 [필드 인물](art/field_ink.gdshader)의 흑백 단계를 함께 확인한다. 노라의 윤곽이 하늘과 상자 양쪽에서 보이고 복원 전에 세부 색이 드러나지 않아야 한다.
+
+클릭과 취소를 다시 확인하는 순서는 [재현 기록](DEBUG_HANDOFF.md)에 있다. [플레이 테스트](docs/playtest-2026-12.md)와 [성능 측정](docs/performance.md)은 실행 조건별로 기록한다.
+
 ## 12월 21일 불러오기와 거리 표시
 
 - [메뉴](interface/front/front.gd)에서 기록을 열 때는 선택한 기록을 먼저 확정한다. 이전 게임을 분리한 뒤 새 게임을 준비하고 거리를 붙이는 동안 입력과 플레이 시간을 멈춘다. 창을 닫아도 이전 장면이 선택한 기록을 덮지 않는다. 새 게임과 통상 구역 이동의 등장 연출은 따로 유지한다.
@@ -113,7 +122,7 @@ Godot 4.7.2, 기본 뷰포트 1600×900, GL Compatibility. F5와 Windows 실행 
 
 ## 검증
 
-전체 검사는 [PowerShell 절차](docs/release.md)를 따른다. [검사 목록](tests/checks.psd1)의 기준은 기본 98종, 30·144fps 재검사 32회, 실제 렌더링 41종과 필수 캡처 592장이다. 작업대 전체 화면 14장과 이동 장면 2장(`spring`, `rush`)을 더하면 한 번에 608장이 저장된다. 개별 실행은 프로젝트 루트에서 Godot 실행 파일 경로를 아래 godot 자리에 쓴다. 창 닫기와 오디오 테스트는 실제 경과 시간으로 실행한다.
+전체 검사는 [PowerShell 절차](docs/release.md)를 따른다. [검사 목록](tests/checks.psd1)의 기준은 기본 101종, 30·144 FPS 재검사 34회, 실제 렌더링 42종과 필수 캡처 597장이다. 작업대 전체 화면 14장과 이동 장면 2장(`spring`, `rush`)을 더하면 한 번에 613장이 저장된다. 개별 실행은 프로젝트 루트에서 Godot 실행 파일 경로를 아래 godot 자리에 쓴다. 창 닫기와 오디오 테스트는 실제 경과 시간으로 실행한다.
 
 - [메뉴와 현장](tests/desktop_input.gd), [단서 제출과 창 전환](tests/evidence_controls.gd), [조작 연습](tests/practice.gd), [지난 대사](tests/readback.gd), [도시의 마우스 입력](tests/pointer_play.gd)을 함께 돌린다. [창 크기 검사](tests/front_display.gd)는 여백을 포함한 창 좌표로 연습 진입과 복귀를 반복한다. 렌더러가 필요하다.
 

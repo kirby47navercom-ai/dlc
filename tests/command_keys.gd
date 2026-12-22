@@ -294,6 +294,46 @@ func device_keys() -> void:
     await unload()
 
 
+func evidence_targets(prefs: Node) -> void:
+    var pages := preload("res://casework/views/Pages.tscn").instantiate()
+    root.add_child(pages)
+    var spread = pages.get_node("Spread")
+    var line = spread.commands
+    var received: Array[int] = []
+    for button in line.get_children():
+        button.activated.connect(func(code: int) -> void: received.append(code))
+    for locale in [0, 1]:
+        prefs.change("locale", locale)
+        for keys in spread.Manual.keys:
+            spread.commands_for(keys + "    E  검증    X  되돌리기    H  도움    Esc  목록")
+            var targets := {}
+            for pad in [true, false]:
+                Bindings.using_pad = pad
+                prefs.keycaps_changed.emit()
+                await frames(4)
+                for button in line.get_children():
+                    if not button.visible:
+                        continue
+                    for node in ["Caps/First", "Caps/Second", "Caption"]:
+                        var target: Control = button.get_node(node)
+                        if not target.is_visible_in_tree():
+                            continue
+                        var area := target.get_global_rect()
+                        check(root.get_visible_rect().encloses(area), "on screen " + keys)
+                        if pad:
+                            targets[target] = area
+                        else:
+                            check(targets.get(target) == area, "stable pointer target " + keys)
+            # The English Stop label used to move past the cursor on mouse motion.
+            if keys.begins_with("R "):
+                var stop: Control = line.get_child(0).get_node("Caption")
+                received.clear()
+                await preload("res://tests/pointer_input.gd").send(self, targets[stop].get_center())
+                check(received == [KEY_R], "one click at the controller-era film caption")
+    pages.free()
+    prefs.change("locale", 0)
+
+
 func play() -> void:
     file = "user://command_keys_%d_%d.json" % [OS.get_process_id(),Time.get_ticks_usec()]
     await alley_keys()
@@ -303,6 +343,7 @@ func play() -> void:
     root.add_child(prefs)
     await book_keys(prefs)
     await device_keys()
+    await evidence_targets(prefs)
     prefs.free()
     check(Slot.clear(file + ".controls",true),"isolated key settings")
     await drain_audio()

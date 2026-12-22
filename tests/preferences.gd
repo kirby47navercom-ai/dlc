@@ -158,6 +158,11 @@ func _run() -> void:
     for name in DirAccess.get_files_at(folder):
         DirAccess.remove_absolute(folder.path_join(name))
     DirAccess.remove_absolute(folder)
-    await create_timer(0.15).timeout
+    # With --fixed-fps, nine frames can end before even one audio mix.
+    # Let the mixer release the dialogue streams before tearing down Godot.
+    var deadline := Time.get_ticks_msec() + 220
+    while Time.get_ticks_msec() < deadline:
+        OS.delay_msec(2)
+        await process_frame
     print("Player preferences · %d checks, %d failures" % [checks, failures])
     quit(int(failures != 0))

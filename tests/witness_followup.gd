@@ -3,6 +3,7 @@ extends "res://tests/automation.gd"
 ## hit testing in both languages, replay, and the return to the newspaper office.
 const Mouse := preload("res://tests/pointer_input.gd")
 const Record := preload("res://city/record.gd")
+const QUESTIONS := preload("res://casework/files.tres")
 var language := 0
 var scenes := 0
 var cases := 0
@@ -98,7 +99,7 @@ func notebook(known: bool) -> void:
             check(note.get_parsed_text().replace("\n", " ") == area.notes[i], "initial observation " + expected)
         volume._choose(i)
     var result: Label = volume.get_node("Notes/Case/Connection")
-    var summary: String = area.link if known else area.FILES.page(area.link_proof).question
+    var summary: String = area.link if known else QUESTIONS.page(area.link_proof).question
     if city.record.level == 7:
         summary = area.after_link
     check(result.text == summary, "deduction %s" % summary)

@@ -3,9 +3,19 @@ const GROUP := &"localized_headings"
 
 
 static func point_size(font: Font, copy: String, room: float, point: int, minimum := 15) -> int:
-    while point > minimum and font.get_string_size(copy, HORIZONTAL_ALIGNMENT_LEFT,-1,point).x > room:
-        point -= 1
-    return point
+    if point <= minimum:
+        return point
+    var width := font.get_string_size(copy, HORIZONTAL_ALIGNMENT_LEFT, -1, point).x
+    if width <= room or width <= 0.0:
+        return point
+    # Each tested size can allocate a permanent glyph atlas. Jump near the
+    # answer, then measure neighbours to account for hinting and rounding.
+    var fit := clampi(floori(point * room / width), minimum, point - 1)
+    while fit > minimum and font.get_string_size(copy, HORIZONTAL_ALIGNMENT_LEFT, -1, fit).x > room:
+        fit -= 1
+    while fit + 1 < point and font.get_string_size(copy, HORIZONTAL_ALIGNMENT_LEFT, -1, fit + 1).x <= room:
+        fit += 1
+    return fit
 
 
 static func reflow(tree: SceneTree, affected := Callable()) -> void:

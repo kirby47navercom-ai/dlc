@@ -342,6 +342,39 @@ func click_after_pad(target: Control) -> void:
     check(point.is_equal_approx(Mouse.center(target)), "stable click target after pad input " + str(target.get_path()))
 
 
+func interrupted_click(button: BaseButton, interruption: String) -> void:
+    var at := Mouse.center(button)
+    var down := InputEventMouseButton.new()
+    down.button_index = MOUSE_BUTTON_LEFT
+    down.button_mask = MOUSE_BUTTON_MASK_LEFT
+    down.pressed = true
+    down.position = at
+    root.push_input(down, true)
+    await frames(2)
+    check(button.button_pressed, "%s starts a native press" % interruption)
+    var up := InputEventMouseButton.new()
+    up.button_index = MOUSE_BUTTON_LEFT
+    up.position = at
+    match interruption:
+        "outside":
+            # Windows can deliver the new position only in the mouse-up.
+            up.position = Vector2(8, 8)
+        "pause":
+            await tap(KEY_F10)
+            await frames(16)
+            await tap(KEY_ESCAPE)
+        "wheel":
+            var step := InputEventMouseButton.new()
+            step.button_index = MOUSE_BUTTON_WHEEL_DOWN
+            step.pressed = true
+            step.position = at
+            root.push_input(step, true)
+        "key":
+            await tap(KEY_S)
+    root.push_input(up, true)
+    await frames(12)
+
+
 func book_checks() -> void:
     city.state.earn(600, 2600)
     city.state.unlock_old(["UI_GUIDE", "UI_MAP", "UI_BOARD"])
@@ -358,6 +391,8 @@ func book_checks() -> void:
     await frames(34)
     await tap(KEY_DOWN)
     check(volume._at == 0 and volume._cursor == 1, "non-default clue on a different page")
+    await interrupted_click(volume.get_node("Notes/Case/Next"), "pause")
+    check(volume._at == 0 and volume._cursor == 1, "resuming cancels the old page turn")
     await click_after_pad(volume.get_node("Notes/Help/Apply/Caps/First"))
     var selected: int = volume._pair
     check(selected == 2 and volume._cursor == 0, "choosing the second clue points to its partner")
@@ -475,6 +510,13 @@ func workshop_checks() -> void:
     check(shop._row == 2, "clicking Down after a controller cannot select Up")
     var paper_clicks := 0
     var reserve: int = city.state.stamps
+    for interruption in ["outside", "wheel", "key"]:
+        if interruption != "outside":
+            await Mouse.hit(shop._rows[1])
+        await frames(30)
+        await interrupted_click(shop._choice.get_node("Restore"), interruption)
+        check(shop._row == 2 and not city.state.has("MOV_DASH") and city.state.stamps == reserve,
+                "a changed selection or a release outside must not buy the dash · " + interruption)
     for i in shop._tabs.size():
         if not shop._tabs[i].visible:
             continue

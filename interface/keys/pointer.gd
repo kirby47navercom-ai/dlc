@@ -17,6 +17,17 @@ static func contains(target: Control, point: Vector2) -> bool:
             target.get_global_transform_with_canvas().affine_inverse() * point)
 
 
+## Find the native recipient before a drag or a missed motion can change
+## hover. Decorative children may pass the event to an ancestor button.
+static func button_at_press(viewport: Viewport, point: Vector2) -> BaseButton:
+    var hit := viewport.gui_get_hovered_control()
+    while hit and not hit is BaseButton and hit.mouse_filter == Control.MOUSE_FILTER_PASS:
+        hit = hit.get_parent_control()
+    if hit is BaseButton and not hit.disabled and contains(hit, point):
+        return hit
+    return null
+
+
 static func _press(event: InputEvent, target: Control, action: Callable) -> void:
     if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
         target.accept_event()

@@ -50,7 +50,7 @@ var _ink: Tween
 var _prompt: Tween
 var _prompt_ink: Tween
 var _held_motion: Tween
-var _held_button: Button
+var _held_button: BaseButton
 var _notice: Tween
 var _fade: Tween
 var _closing := false
@@ -333,6 +333,8 @@ func pause_game(automatic: Dictionary = {}) -> void:
     if page != Page.PLAY or not game or _closing or _changing:
         return
     _hide_toast()
+    _release_button(true)
+    _left_down = Vector2.INF
     # A held comparison can already have paused the world. Give the pause
     # menu exclusive input before opening a failed-save confirmation.
     _inspect_held = Input.is_action_pressed(&"inspect")
@@ -938,7 +940,16 @@ func _release_button(cancel := false) -> void:
     _held_motion = null
     var button := _held_button
     _held_button = null
-    if not cancel or not is_instance_valid(button) or not button.has_focus():
+    if not cancel or not is_instance_valid(button):
+        return
+    if button.focus_mode == Control.FOCUS_NONE:
+        # Focusless field controls need to abandon their native press without
+        # changing the current toggle selection.
+        if not button.disabled:
+            button.disabled = true
+            button.disabled = false
+        return
+    if not button.has_focus():
         return
     # Losing focus disarms the native press without consuming the release.
     button.release_focus()
@@ -966,6 +977,8 @@ func _repeat_click(event: InputEventMouseButton) -> bool:
             _click_guard = repeat_guard_seconds
         if _discard_release:
             return true
+        if page == Page.PLAY:
+            _held_button = Pointer.button_at_press(get_viewport(), event.position)
     else:
         _left_down = Vector2.INF
         if _discard_release:
@@ -1044,6 +1057,13 @@ func _window_shortcut(event: InputEventKey) -> bool:
 
 
 func _input(event: InputEvent) -> void:
+    # A wheel step or a mapped key can replace the selection behind the
+    # same Restore button. The original mouse release no longer applies.
+    if page == Page.PLAY and _held_button and event.is_pressed() and not event.is_echo():
+        if Pointer.wheel(event) or Bindings.back_click(event) or (event is InputEventKey
+                and Bindings.code(event) not in [KEY_NONE, KEY_SHIFT, KEY_CTRL, KEY_ALT, KEY_META]):
+            _release_button(true)
+            _left_down = Vector2.INF
     if event is InputEventKey and (_window_shortcut(event) or _menu_motion(event)):
         get_viewport().set_input_as_handled()
         return

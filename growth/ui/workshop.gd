@@ -132,6 +132,7 @@ func _bind_badges() -> void:
     _slider.drag_started.connect(_start_slide)
     _slider.value_changed.connect(_preview_slide)
     _slider.drag_ended.connect(_end_slide)
+    _slider.gui_input.connect(Pointer.guard_slider.bind(_slider, _cancel_slide))
 
 
 func frame_field(background: Texture2D, shade: Color, sun: Color, flags: Dictionary, petals: bool) -> void:

@@ -572,6 +572,9 @@ func pixel_control() -> void:
     click.button_mask = 0
     root.push_input(click, true)
     check(shop.visible and not shop._sliding and bar.value == 10 and applied.size() == 2, "escape cancels a pending drag")
+    var preview := await Mouse.missed_release(self, bar)
+    check(preview != 10 and bar.value == 10 and not shop._sliding and applied.size() == 2,
+            "an interrupted pixel preview rolls back even after a late release")
     await Mouse.hit(bar)
     check(applied.size() == 3 and city.state.settings.pixel == int(bar.value), "the next click still commits")
     shop.settings_changed.disconnect(note)

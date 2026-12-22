@@ -27,6 +27,7 @@ const NOTES := {
 var player: Node
 var page := 0
 var _refreshing := false
+var _previewing := false
 var _last_rows := {}
 
 
@@ -45,6 +46,7 @@ func _ready() -> void:
             var slider: HSlider = row.get_node("Level")
             slider.value_changed.connect(_preview.bind(row))
             slider.drag_ended.connect(_release.bind(row))
+            slider.gui_input.connect(Pointer.guard_slider.bind(slider, _interrupt_volume))
             for part in [row.get_node("Less"), row.get_node("More"), slider]:
                 part.gui_input.connect(_point_row.bind(row))
     $Defaults.pressed.connect(defaults_requested.emit)
@@ -100,6 +102,7 @@ func configure(prefs: Node) -> void:
 
 
 func _flush_volume() -> void:
+    _previewing = false
     if $Mixer.is_visible_in_tree():
         $SaveVolume.stop()
         player.flush()
@@ -114,6 +117,7 @@ func open() -> void:
 
 
 func switch(index: int) -> void:
+    _previewing = false
     $SaveVolume.stop()
     player.flush()
     page = posmod(index, groups.size())
@@ -233,14 +237,23 @@ func scroll_volume(event: InputEventMouseButton, direction: int) -> bool:
 
 func _preview(value: float, row: Button) -> void:
     if not _refreshing:
+        _previewing = true
         $SaveVolume.stop()
         row.grab_focus()
         player.change(row.setting, roundi(value), false)
 
 
+func _interrupt_volume() -> void:
+    if _previewing:
+        _flush_volume()
+
+
 func _release(changed: bool, row: Button) -> void:
+    if not _previewing:
+        return
+    _previewing = false
+    player.flush()
     if changed:
-        player.flush()
         _sample(row)
 
 

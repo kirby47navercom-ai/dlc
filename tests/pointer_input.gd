@@ -26,6 +26,41 @@ static func hit(item: Control, which := MOUSE_BUTTON_LEFT) -> void:
     await send(item.get_tree(), center(item), which)
 
 
+## An up-event can be lost outside the window. A later one must not
+## commit the cursor's new position after the free motion.
+static func missed_release(tree: SceneTree, slider: HSlider, blur := false) -> float:
+    var origin := center(slider)
+    var delta := Vector2(slider.size.x * 0.30, 0)
+    var key := InputEventMouseButton.new()
+    key.button_index = MOUSE_BUTTON_LEFT
+    key.position = origin - delta
+    key.button_mask = MOUSE_BUTTON_MASK_LEFT
+    key.pressed = true
+    tree.root.push_input(key, true)
+    await tree.process_frame
+    var motion := InputEventMouseMotion.new()
+    motion.position = origin
+    motion.relative = delta
+    motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+    tree.root.push_input(motion, true)
+    await tree.process_frame
+    var held := slider.value
+    if blur:
+        tree.root.focus_exited.emit()
+        await tree.process_frame
+        tree.root.focus_entered.emit()
+    motion.position = origin + delta
+    motion.button_mask = 0
+    tree.root.push_input(motion, true)
+    await tree.process_frame
+    key.position = motion.position
+    key.button_mask = 0
+    key.pressed = false
+    tree.root.push_input(key, true)
+    await tree.process_frame
+    return held
+
+
 static func drag(tree: SceneTree, points: PackedVector2Array) -> void:
     assert(points.size() >= 2)
     var down := InputEventMouseButton.new()

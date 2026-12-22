@@ -108,6 +108,14 @@ func mixer_input() -> void:
     check(prefs.values.music == 90 and music.has_focus(), "a shortcut restores the described channel after tab hover")
     await Mouse.hit(music.get_node("Name"), MOUSE_BUTTON_WHEEL_UP)
     check(prefs.values.music == 95 and prefs.values.volume == 95, "wheel on the channel name adjusts the same slider")
+    var slider: HSlider = music.get_node("Level")
+    for blur in [false, true]:
+        var last := await Mouse.missed_release(self, slider, blur)
+        check(last > 30 and last < 60 and slider.value == last and prefs.values.music == int(last),
+                "unheld pointer motion cannot raise the volume after a lost release")
+        check(not prefs._dirty, "the last deliberate level is saved")
+    await Mouse.drag(self, [Mouse.center(slider), Mouse.center(slider) + Vector2(slider.size.x * 0.5, 0)])
+    check(prefs.values.music == 100 and not prefs._dirty, "a fresh music drag can reach full volume")
     await Mouse.hit(effects.get_node("Level"), MOUSE_BUTTON_WHEEL_UP)
     check(prefs.values.effects == 100 and previews == 1, "no sound preview at the upper limit")
     await tap(KEY_HOME)

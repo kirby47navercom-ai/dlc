@@ -25,6 +25,14 @@ static func _press(event: InputEvent, target: Control, action: Callable) -> void
         action.call()
 
 
+## A native slider can still be holding a press after the pointer left the
+## window. Stop free motion before it changes the thumb or plays a sample.
+static func guard_slider(event: InputEvent, slider: HSlider, interrupted: Callable) -> void:
+    if event is InputEventMouseMotion and not (event.button_mask & MOUSE_BUTTON_MASK_LEFT):
+        slider.accept_event()
+        interrupted.call()
+
+
 static func wheel(event: InputEvent) -> int:
     if event is InputEventMouseButton and event.pressed:
         if event.button_index == MOUSE_BUTTON_WHEEL_UP:

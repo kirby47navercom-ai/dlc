@@ -23,7 +23,7 @@ func rows() -> Array:
             r.append(["접점   %02d"%(i+1),PINS[values[i]]])
     elif slot==1:
         for i in 6:
-            r.append(["%d     %s"%[i+1,manual.original[i]],manual.edited[i]+("    ◆" if mark&(1<<i) else "")])
+            r.append([manual.original[i],manual.edited[i]+("    ◆" if mark&(1<<i) else "")])
     else:
         r=[["인쇄 원고","정정판" if values[0] else "부고판"],["인쇄소 동력","연결" if values[1] else "분리"],
             ["외부 구리 선","연결" if values[2] else "분리"]]

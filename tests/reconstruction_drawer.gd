@@ -4,6 +4,8 @@ const Kit=preload("res://reconstruction/devices/kit.gd")
 const Debate=preload("res://reconstruction/argument.gd")
 const Logbook=preload("res://reconstruction/log.gd")
 const Actions=preload("res://tests/reconstruction_inputs.gd")
+const Preferences=preload("res://interface/front/preferences.gd")
+const Bindings=preload("res://interface/keys/bindings.gd")
 var folder:=""
 var drawer
 var count:=0
@@ -52,6 +54,48 @@ func snap(name:String) -> void:
     count+=1
 
 
+func _check_controls() -> void:
+    # Exercise the longest bindings on the same drawer, with and without Undo Reset.
+    var prefs := Preferences.new()
+    prefs.storage="user://reconstruction_controls_%d_%d.json" % [OS.get_process_id(), Time.get_ticks_usec()]
+    prefs.use_window=false
+    root.add_child(prefs)
+    var bar: Control=drawer.get_node("Commands")
+    var region:=Rect2(76,720,872,100)
+    for lang in 2:
+        prefs.change("locale",lang,false)
+        for device in 3:
+            prefs.reset_keys()
+            if device==2:
+                for pair in [[KEY_A,KEY_SHIFT],[KEY_D,KEY_SPACE],[KEY_W,KEY_TAB],[KEY_E,KEY_F5],[KEY_R,KEY_F6],[KEY_H,KEY_F9]]:
+                    if not prefs.rebind(pair[0],pair[1]):fail("remap "+str(pair))
+            Bindings.using_pad=device==1
+            prefs.keycaps_changed.emit()
+            for i in 9:
+                for slot in 3:
+                    var model=Kit.instrument(i,slot)
+                    model.input(KEY_D)
+                    model.input(KEY_H)
+                    for reset in 2:
+                        model.input(KEY_R)
+                        drawer.measure(model)
+                        await process_frame
+                        await process_frame
+                        var id:="%d/%d/%d/%d/%d"%[lang,device,i,slot,reset]
+                        if not region.encloses(bar.get_global_rect()):fail("command panel "+id)
+                        var rects:Array[Rect2]=[]
+                        for button in bar.get_children():
+                            if not button.visible:continue
+                            var rect:Rect2=button.get_global_rect()
+                            if not region.encloses(rect):fail("command edge "+id)
+                            for other in rects:
+                                if rect.intersects(other):fail("command overlap "+id)
+                            rects.append(rect)
+    var path:=prefs.storage
+    prefs.free()
+    preload("res://case/save_slot.gd").clear(path)
+
+
 func _test() -> void:
     drawer=Drawer.instantiate()
     root.add_child(drawer)
@@ -87,6 +131,7 @@ func _test() -> void:
             drawer.debate(debate)
             await snap("cross"+str(i))
         logbook.inherit({Logbook.PAGES[i]:true})
+    await _check_controls()
     drawer.queue_free()
     await process_frame
     await process_frame

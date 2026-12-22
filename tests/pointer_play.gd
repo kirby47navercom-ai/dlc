@@ -22,6 +22,7 @@ func play() -> void:
     await testimony()
     await devices()
     await challenges()
+    await reconstruction_pointer()
     await unload()
     Slot.clear(file + ".city")
     await late_controls()
@@ -203,6 +204,58 @@ func challenges() -> void:
     await Mouse.send(self, Vector2(245,425), MOUSE_BUTTON_RIGHT)
     check(not run.visible, "right click cancels challenge")
     await frames(15)
+
+
+func reconstruction_pointer() -> void:
+    var d = city.reconstruction
+    var journal = city.state.research.negatives
+    var entry: String = journal.PAGES[0]
+    check(journal.choose(0, 0), "start field measurements")
+    d.begin(entry, city._field)
+    await frames(18)
+    d._open()
+    await frames(18)
+    var row: Control = d.bag.get_node("Choices/Pick2")
+    var subject := Mouse.center(row.get_node("Subject"))
+    var minus := row.get_global_transform_with_canvas() * Vector2(18, row.size.y * 0.5)
+    var plus := row.get_global_transform_with_canvas() * Vector2(row.size.x - 18, row.size.y * 0.5)
+    await Mouse.send(self, subject)
+    check(d.model.cursor == 1 and d.model.weight() == 0, "a label selects a tray without shifting any weight")
+    await Mouse.send(self, plus)
+    check(d.model.cursor == 1 and d.model.weight() == 4, "right chevron moves the selected weight")
+    await Mouse.send(self, minus)
+    check(d.model.weight() == 0, "left chevron restores the selected weight")
+    await Mouse.send(self, subject, MOUSE_BUTTON_WHEEL_UP)
+    check(d.model.cursor == 1 and d.model.weight() == 4, "wheel changes the pointed measurement")
+    await Mouse.hit(d.bag.get_node("Commands/Reset"))
+    check(d.model.weight() == 0, "reset clears the test bench")
+    await Mouse.hit(d.bag.get_node("Commands/Reset"))
+    check(d.model.weight() == 4 and d.model.cursor == 1, "undo reset recalls the readings and row")
+    await Mouse.send(self, subject, MOUSE_BUTTON_RIGHT)
+    check(d.part == d.Part.WALK, "right click over a reading returns to the site without adjusting")
+    if d.part != d.Part.WALK:
+        await tap(KEY_ESCAPE)
+    await frames(14)
+    d._open()
+    await frames(18)
+    check(d.model.weight() == 4, "reopening the device keeps the same weight")
+    await tap(KEY_ESCAPE)
+    await frames(15)
+    for step in 3:
+        check(journal.step(0,step), "test fixture for the final review")
+    d._argue()
+    await frames(28)
+    var debate = d.debate
+    for choice in [1,0,1]:
+        debate.cursor = debate.choices().find(choice)
+        d.key(KEY_E)
+    await frames(18)
+    check(debate.question == 3, "ready to review")
+    await Mouse.hit(row)
+    check(debate.question == 1 and debate.checks == 0 and debate.picks == [1,0,1],
+            "a line in the final review opens that decision instead of submitting the case")
+    await tap(KEY_ESCAPE)
+    await frames(23)
 
 
 func late_controls() -> void:

@@ -26,7 +26,7 @@ func rows() -> Array:
         match slot:
             0: r.append([JARS[i],"%d / %d칸    %s"%[v,SIZE[i],"붓는 쪽" if selected==i else ""]])
             1: r.append([["출발 종","첫 밸브","둘째 밸브"][i],"%02d 번째 눈금"%(v+1)])
-            _: r.append(["%d    %s"%[i+1,LAYERS[v]],MARKS[v]])
+            _: r.append([LAYERS[v],MARKS[v]])
     return r
 
 

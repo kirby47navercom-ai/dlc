@@ -2873,6 +2873,8 @@ lines = Dictionary[String, PackedStringArray]({
 "ui.fragments.020": PackedStringArray("%s 기록의 절단면이 열두 시에서 벗어났다. 이 판부터 안쪽으로 맞춘다.", "The cut on the %s plate is off 12 o'clock. Align this plate first, then work inward."),
 "ui.instrument.001": PackedStringArray("다른 핀을 먼저 뽑아 자리를 만든다.", "Remove another pin first to free a slot."),
 "ui.instrument.002": PackedStringArray("이 장치의 측정값을 처음으로 돌렸다.", "Reset this instrument's readings."),
+"ui.instrument.003": PackedStringArray("초기화 전 측정값을 복구했다.", "Restored the readings from before the reset."),
+"ui.instrument.004": PackedStringArray("초기화 취소", "Undo Reset"),
 "ui.otto.001": PackedStringArray("문고리", "Door Latch"),
 "ui.otto.002": PackedStringArray("전달 도장", "Delivery Stamp"),
 "ui.otto.003": PackedStringArray("렌즈 정지", "Lens Halted"),

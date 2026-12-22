@@ -19,6 +19,7 @@ var bag:Control:
             $Tools.add_child(bag)
             bag.command.connect(key)
             bag.picked.connect(_point)
+            bag.revise.connect(_revise)
         return bag
 @onready var loader=$FilmLoader
 @onready var still=$Field/Still
@@ -549,13 +550,22 @@ func _point(i:int) -> void:
             bag.invest(account,episode,journal,choice)
         Part.INSTRUMENT:
             model.cursor=clampi(i,0,model.rows().size()-1)
-            _remember()
             bag.measure(model)
             bag.get_node("Counter").text=_ordinal()
         Part.CLAIM:
             if debate.question==3 and not debate.cross:return
-            debate.move(i-debate.cursor)
+            # Moving the mouse over a row must not clear a failed proof's explanation.
+            debate.cursor=clampi(i,0,debate.choices().size()-1)
             bag.debate(debate)
+
+
+func _revise(index:int) -> void:
+    if not active or part!=Part.CLAIM or debate.question!=3 or debate.cross:
+        return
+    debate.select(index)
+    bag.debate(debate)
+    game.music.cue(&"select")
+    _remember()
 
 
 func key(code:int) -> void:
@@ -591,8 +601,6 @@ func key(code:int) -> void:
 
 func handle(event:InputEvent) -> void:
     if Bindings.back_click(event):
-        if part == Part.INSTRUMENT and bag.adjusts_at(event.position):
-            return
         get_viewport().set_input_as_handled()
         if part == Part.GLIMPSE:
             room.handle(Bindings.shortcut(KEY_ESCAPE))
@@ -605,5 +613,12 @@ func handle(event:InputEvent) -> void:
     if event is InputEventKey and event.pressed and not event.echo:
         key(Bindings.code(event))
     if event is InputEventMouseButton and event.pressed and part!=Part.WALK:
+        if part == Part.INSTRUMENT and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+            var row: int = bag.row_at(event.position)
+            if row >= 0:
+                get_viewport().set_input_as_handled()
+                model.cursor = row
+                key(KEY_A if event.button_index == MOUSE_BUTTON_WHEEL_UP else KEY_D)
+                return
         if event.button_index==MOUSE_BUTTON_WHEEL_UP:key(KEY_W)
         if event.button_index==MOUSE_BUTTON_WHEEL_DOWN:key(KEY_S)

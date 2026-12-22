@@ -26,7 +26,7 @@ func rows() -> Array:
                 r.append(["%d박    위치 %02d     %s"%[p[0],p[1],p[2]],"오른쪽" if values[i] else "왼쪽"])
         1:
             for i in 6:
-                r.append(["%02d   %s"%[i+1,WORDS[i]],PALM[i]+("    ◆" if mark&(1<<i) else "")])
+                r.append([WORDS[i],PALM[i]+("    ◆" if mark&(1<<i) else "")])
         _:
             r=[["큰 거울","%d칸"%values[0]],["작은 거울","%d칸"%values[1]]]
     return r

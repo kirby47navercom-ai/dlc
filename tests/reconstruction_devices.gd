@@ -49,6 +49,13 @@ func _initialize() -> void:
                 logbook.step(i,prev)
             for n in keys.size():
                 var before=item.snapshot()
+                var experiment=Kit.instrument(i,slot,before)
+                experiment.input(KEY_R)
+                if experiment.can_restore():
+                    experiment.input(KEY_H)
+                    experiment.input(KEY_R)
+                    if experiment.can_restore() or experiment.snapshot()!=before:
+                        _fail("undo reset changed a reading "+id+" at "+str(n))
                 logbook.remember(i,slot,before)
                 var copy=Logbook.new()
                 if not copy.restore(JSON.parse_string(JSON.stringify(logbook.entries)),{}):

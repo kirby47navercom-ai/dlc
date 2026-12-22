@@ -3,6 +3,7 @@ extends Control
 ## 손잡이와 황동 클립은 지면에 고정한다. 도구가 바뀔 때는 장치와 잉크만 교체한다.
 signal command(code:int)
 signal picked(index:int)
+signal revise(index:int)
 const Paragraph=preload("res://interface/press/paragraph.gd")
 const Kit=preload("res://reconstruction/devices/kit.gd")
 const Logbook=preload("res://reconstruction/log.gd")
@@ -66,6 +67,10 @@ func _point(index:int) -> void:
 
 
 func _hit(index:int,side:int) -> void:
+    if not _active:return
+    if _type=="proof" and _target<0:
+        revise.emit(index)
+        return
     _point(index)
     _command(KEY_E if side==0 else (KEY_A if side<0 else KEY_D))
 
@@ -193,16 +198,16 @@ func _list(rows:Array,selected:int,shifts:bool,check:Array=[]) -> void:
                     shifts,i,0 if check.is_empty() else check[i])
 
 
-func adjusts_at(at: Vector2) -> bool:
+func row_at(at: Vector2) -> int:
     for option in $Choices.get_children():
         if option.is_visible_in_tree() and option.sided and Rect2(Vector2.ZERO,option.size).has_point(
                 option.get_global_transform_with_canvas().affine_inverse() * at):
-            return true
-    return false
+            return option.get_index()
+    return -1
 
 
 func _commands(adj:String,verb:String,hint:=false,reset:=false,back:=false) -> void:
-    $Commands/Move.visible=_size>1
+    $Commands/Move.visible=_size>1 and _target>=0
     $Commands/Move.assign("W/S","선택")
     $Commands/Turn.visible=not adj.is_empty()
     if not adj.is_empty():$Commands/Turn.assign("A/D",adj)
@@ -210,6 +215,7 @@ func _commands(adj:String,verb:String,hint:=false,reset:=false,back:=false) -> v
     $Commands/Help.assign("X" if back else "H","고치기" if back else "도움")
     $Commands/Submit.assign("E",verb)
     $Commands/Reset.visible=reset
+    $Commands.columns=3 if reset else 2+int($Commands/Move.visible)+int($Commands/Help.visible)
 
 
 func _pick_illustration(book:Resource,slot:int) -> void:
@@ -247,8 +253,8 @@ func develop(item,ordinal:String,seconds:float) -> void:
     $Counter.text=ordinal
     _list(item.rows(),-1,false)
     _commands("","계속")
-    $Commands/Move.hide()
     $Commands/Close.hide()
+    $Commands.columns=1
     $Page/Note.text="수첩에 남길 관측"
     _lines($Page/Message,item.manual.findings[item.slot],23,130)
     if _print:_print.kill()
@@ -272,6 +278,7 @@ func measure(item,strike:=false) -> void:
     $Chart.set_state(item.chart(),item.cursor,strike)
     _list(item.rows(),item.cursor,true)
     _commands(item.adjustment(),item.verb(),true,true)
+    $Commands/Reset.caption = "초기화 취소" if item.can_restore() else "초기화"
     _pick_illustration(book,slot)
     $Page/Caption.text="관찰 방법" if item.hint==0 else ("첫 번째 힌트" if item.hint==1 else "두 번째 힌트")
     _lines($Page/Observation,item.instruction() if item.hint==0 else item.clue(),23,137)
@@ -316,4 +323,3 @@ func debate(model) -> void:
         alert="가설   "+model.current_text(0)
     _lines($Page/Caution,alert,21,103)
     _commands("","입증" if review else ("답하기" if model.cross else "고르기"),false,false,question>0)
-    $Commands/Move.visible=not review

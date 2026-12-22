@@ -23,7 +23,7 @@ func rows() -> Array:
     var r:=[]
     for i in 5:
         var v:int=values[i]
-        r.append(["%d     %s"%[i+1,WET[v]],SOUND[v]])
+        r.append([WET[v],SOUND[v]])
     return r
 
 

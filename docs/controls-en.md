@@ -60,6 +60,8 @@ On the theory board, drag a thread from a statement pin on the left to an eviden
 
 At a lab bench, click a row label to select it and use the arrows to adjust it. Drag a timeline strip to change the order, or drag the copy over the original to align two sheets. One press of X undoes the whole drag. Use the wheel over a mirror, pipe or sheet to rotate it. Right-click or press Esc to return to the list.
 
+On a reconstruction instrument, click a row to select it. Click either end or scroll over the row to change its value. If you reset by mistake, use **Undo Reset** before making another adjustment, running a test or leaving the instrument. During the final check, click any line to revisit that choice. Use **Prove** to submit.
+
 The Workbench remembers the last part you selected on each tab while it stays open. Select **View Prerequisite** or click the required part’s name to find it without spending stamps. Esc or **Return** takes you back one step at a time.
 
 During dialogue, click or press E, Enter or Space once to reveal the whole line and again to continue. Click **Backlog**, scroll up or press Up, W or Page Up to revisit up to eight previous lines from this conversation. Esc or right-click takes you back to the current line. Restore **Clue Highlights** to get the backlog back after the incident.

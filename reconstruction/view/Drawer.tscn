@@ -135,62 +135,75 @@ offset_top = 255
 offset_right = 820
 offset_bottom = 306
 
-[node name="Commands" type="HBoxContainer" parent="."]
+[node name="Commands" type="GridContainer" parent="."]
 offset_left = 79
-offset_top = 748
+offset_top = 724
 offset_right = 933
-offset_bottom = 799
-alignment = 1
+offset_bottom = 816
+columns = 3
 mouse_filter = 1
-theme_override_constants/separation = 15
+theme_override_constants/h_separation = 18
+theme_override_constants/v_separation = 4
 
 [node name="Move" instance=ExtResource("key") parent="Commands"]
 layout_mode = 2
+size_flags_horizontal = 6
+size_flags_vertical = 6
 keys = "W/S"
 caption = "선택"
 light = true
 clickable = true
-point_size = 19
+point_size = 21
 
 [node name="Turn" instance=ExtResource("key") parent="Commands"]
 layout_mode = 2
+size_flags_horizontal = 6
+size_flags_vertical = 6
 keys = "A/D"
 caption = "조절"
 light = true
 clickable = true
-point_size = 19
+point_size = 21
 
 [node name="Submit" instance=ExtResource("key") parent="Commands"]
 layout_mode = 2
+size_flags_horizontal = 6
+size_flags_vertical = 6
 keys = "E"
 caption = "확인"
 light = true
 clickable = true
-point_size = 19
+point_size = 21
 
 [node name="Help" instance=ExtResource("key") parent="Commands"]
 layout_mode = 2
+size_flags_horizontal = 6
+size_flags_vertical = 6
 keys = "H"
 caption = "도움"
 light = true
 clickable = true
-point_size = 19
+point_size = 21
 
 [node name="Reset" instance=ExtResource("key") parent="Commands"]
 layout_mode = 2
+size_flags_horizontal = 6
+size_flags_vertical = 6
 keys = "R"
 caption = "초기화"
 light = true
 clickable = true
-point_size = 19
+point_size = 21
 
 [node name="Close" instance=ExtResource("key") parent="Commands"]
 layout_mode = 2
+size_flags_horizontal = 6
+size_flags_vertical = 6
 keys = "Esc"
 caption = "접기"
 light = true
 clickable = true
-point_size = 19
+point_size = 21
 
 [node name="Page" type="Control" parent="."]
 offset_left = 1062

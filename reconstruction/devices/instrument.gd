@@ -18,6 +18,7 @@ var changed := false
 var pulse := 0
 var sound := ""
 var manual: Resource
+var _before_reset: Dictionary = {}
 
 
 func open(index: int, data: Resource, prior: Dictionary={}) -> void:
@@ -49,6 +50,7 @@ func snapshot() -> Dictionary:
 
 
 func reset() -> void:
+    _before_reset = {}
     phase=0
     mark=0
     selected=-1
@@ -126,8 +128,31 @@ func note(line:String, cue:="") -> bool:
     return false
 
 
+func can_restore() -> bool:
+    return not _before_reset.is_empty()
+
+
+func _reset_or_restore() -> void:
+    # Keep the measurements for this open instrument until another edit.
+    # Save files still contain only the player's current readings.
+    if can_restore():
+        open(slot, manual, _before_reset)
+        note("초기화 전 측정값을 복구했다.")
+    else:
+        var before := snapshot()
+        reset()
+        if before != snapshot():
+            _before_reset = before
+        note("이 장치의 측정값을 처음으로 돌렸다.")
+    changed = true
+
+
 func input(code:int) -> bool:
     if solved:
+        return false
+    if code not in [KEY_W,KEY_UP,KEY_S,KEY_DOWN,KEY_A,KEY_LEFT,KEY_D,KEY_RIGHT,
+            KEY_E,KEY_KP_ENTER,KEY_ENTER,KEY_SPACE,KEY_H,KEY_R]:
+        changed=false
         return false
     changed=true
     sound=""
@@ -137,18 +162,16 @@ func input(code:int) -> bool:
         KEY_W,KEY_UP,KEY_S,KEY_DOWN:
             cursor=posmod(cursor+(1 if code in [KEY_DOWN,KEY_S] else -1),rows().size())
         KEY_A,KEY_LEFT,KEY_D,KEY_RIGHT:
+            _before_reset.clear()
             turn(1 if code in [KEY_RIGHT,KEY_D] else -1)
         KEY_E,KEY_KP_ENTER,KEY_ENTER,KEY_SPACE:
+            _before_reset.clear()
             pulse+=1
             solved=verify()
         KEY_H:
             hint=(hint+1)%3
         KEY_R:
-            reset()
-            changed=true
-            note("이 장치의 측정값을 처음으로 돌렸다.")
-        _:
-            changed=false
+            _reset_or_restore()
     return solved
 
 

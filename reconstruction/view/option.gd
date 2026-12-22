@@ -2,6 +2,7 @@
 extends Control
 signal touched(index:int,side:int)
 signal pointed(index:int)
+@export_range(38, 62, 1, "suffix:px") var edge_width := 52.0
 var active:=false
 var sided:=false
 var mark:=0
@@ -53,9 +54,9 @@ func _draw() -> void:
         draw_circle(Vector2(size.x-27,size.y*.51),8,c,true,-1,true)
     if active and sided:
         for n in [-1,1]:
-            var anchor:=Vector2(14 if n<0 else size.x-20,size.y*.50)
-            var bend:=anchor+Vector2(n*6,0)
-            draw_polyline(PackedVector2Array([anchor+Vector2(0,-7),bend,anchor+Vector2(0,7)]),Color("ffe5af"),2.3,true)
+            var anchor:=Vector2(16 if n<0 else size.x-26,size.y*.50)
+            var bend:=anchor+Vector2(n*8,0)
+            draw_polyline(PackedVector2Array([anchor+Vector2(0,-10),bend,anchor+Vector2(0,10)]),Color("ffe5af"),3.0,true)
 
 
 func _ready() -> void:
@@ -65,10 +66,15 @@ func _ready() -> void:
 func _gui_input(event:InputEvent) -> void:
     if event is InputEventMouseMotion and event.relative.length_squared()>0:
         pointed.emit(get_index())
-    if event is InputEventMouseButton and event.pressed and (
-            event.button_index==MOUSE_BUTTON_LEFT or (sided and event.button_index==MOUSE_BUTTON_RIGHT)):
-        var side:=0
-        if sided:
-            side=-1 if event.button_index==MOUSE_BUTTON_RIGHT or event.position.x<size.x/2 else 1
-        touched.emit(get_index(),side)
-        accept_event()
+    if not event is InputEventMouseButton or not event.pressed or event.button_index!=MOUSE_BUTTON_LEFT:
+        return
+    accept_event()
+    if sided:
+        if event.position.x < edge_width:
+            touched.emit(get_index(),-1)
+        elif event.position.x > size.x-edge_width:
+            touched.emit(get_index(),1)
+        else:
+            pointed.emit(get_index())
+    elif not event.double_click:
+        touched.emit(get_index(),0)

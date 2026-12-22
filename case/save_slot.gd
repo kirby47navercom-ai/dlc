@@ -25,16 +25,16 @@ class Preview:
     var version_checked := PackedByteArray()
 
 
-## A journal can recognize a promoted autosave and the primary that became
-## its backup. Keep only fully decoded disk bytes, never state to load.
+## Remember the validated primary and its predecessor per slot. The next
+## write can compare disk contents, but has no cached state it could load.
 class Rotation:
     var _previous := {}
-    var promoted := {}
+    var primary_checked := {}
 
-    func remember_promotion(bytes: PackedByteArray) -> void:
-        # Only after a fresh disk read and a successful promotion. The next
+    func remember_generation(bytes: PackedByteArray) -> void:
+        # Only after a fresh disk read and full validation. The next
         # write must reread both files and match the bytes before reuse.
-        promoted = {"bytes":bytes} if bytes.size() <= Preview.MAX_BYTES else {}
+        primary_checked = {"bytes":bytes} if bytes.size() <= Preview.MAX_BYTES else {}
 
     func for_backup(primary: Dictionary) -> Dictionary:
         var older := _previous
@@ -114,8 +114,10 @@ static func clear(path: String, include_city := false) -> bool:
 
 # Browsing a menu must never promote, rename or delete a file. Check both
 # generations so even a newer backup is protected from explicit replacement.
-static func inspect(path: String, decode: Callable, preview: Preview = null) -> Dictionary:
+static func inspect(path: String, decode: Callable, preview: Preview = null, rotation: Rotation = null) -> Dictionary:
     var entry := _committed(path, decode, preview)
+    if rotation and entry.status == Status.READY:
+        rotation.remember_generation(entry.bytes)
     entry.erase("bytes")
     return entry
 
@@ -131,7 +133,7 @@ static func resume_to(path: String, automatic: String, decode: Callable, rotatio
         if not new()._write_checked(automatic, entry.bytes, decode, false, rotation):
             return {"status":Status.BLOCKED, "state":{}}
     if rotation:
-        rotation.remember_promotion(entry.bytes)
+        rotation.remember_generation(entry.bytes)
     entry.erase("bytes")
     return entry
 
@@ -207,7 +209,7 @@ func _write_checked(path: String, bytes: PackedByteArray, decode: Callable, prot
     # Retry transient I/O errors, but never move either generation until both
     # have been checked for a newer format, an unreadable file or a directory.
     save_blocked = false
-    var previous := _read(path, decode, rotation.promoted if rotation else {})
+    var previous := _read(path, decode, rotation.primary_checked if rotation else {})
     var known := rotation.for_backup(previous) if rotation else previous
     var backup := _read(path + ".bak", decode, known)
     if save_blocked:

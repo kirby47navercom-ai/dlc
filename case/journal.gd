@@ -26,11 +26,13 @@ var seconds := 0.0
 var recovered := false
 var _pending_first: Dictionary = {}
 var _cards: Dictionary[int, Slot.Preview] = {}
-var _rotations := {AUTO: Slot.Rotation.new(), QUICK: Slot.Rotation.new()}
+var _rotations: Array[Slot.Rotation] = []
 
 
 func _init(directory := "user://") -> void:
     folder = directory
+    for index in QUICK + 1:
+        _rotations.append(Slot.Rotation.new())
 
 
 func path(index: int) -> String:
@@ -99,11 +101,12 @@ func _legacy() -> Dictionary:
 func inspect(index: int, preview := false) -> Dictionary:
     if index == AUTO:
         finish_arrival()
-    # Reuse identical menu prints only. Actual loads, erasures and writes
-    # always decode their own source and never consult the card.
+    # A preview can prove which raw bytes passed validation for a later
+    # overwrite. No load, write or erase uses the card's displayed state.
     if preview and not _cards.has(index):
         _cards[index] = Slot.Preview.new()
-    var entry := Slot.inspect(path(index), _decode.bind(preview), _cards[index] if preview else null)
+    var entry := Slot.inspect(path(index), _decode.bind(preview), _cards[index] if preview else null,
+            _rotations[index] if preview else null)
     if index == AUTO and entry.status == Status.EMPTY:
         return _legacy()
     if preview and not entry.state.is_empty():
@@ -279,7 +282,7 @@ func store(index: int) -> bool:
 
 
 func _write(index: int, data: Dictionary) -> bool:
-    return Slot.new().save(path(index), data, _decode, index == QUICK, _rotations.get(index))
+    return Slot.new().save(path(index), data, _decode, index == QUICK, _rotations[index])
 
 
 func erase(index: int) -> bool:

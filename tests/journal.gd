@@ -229,6 +229,36 @@ func _previews() -> void:
     check(card.status == Status.BLOCKED and card.state.is_empty() and journal.summary(card).is_empty(),
             "a healthy primary cannot hide a newer nested backup")
     check(Slot.clear(path), "remove private card fixtures")
+    var writer := Journal.new(folder)
+    writer.current = backup.duplicate(true)
+    writer.current.city.version = Slot.VERSION
+    var source := JSON.stringify(current)
+    var protected := current.duplicate(true)
+    protected.city.version = float(Slot.VERSION + 1)
+    var future := JSON.stringify(protected)
+    check(future.length() == source.length() and future != source, "same-size protected card")
+    put(path, source)
+    put(path + ".bak", source)
+    for target in [path, path + ".bak"]:
+        card = writer.inspect(Journal.COUNT, true)
+        check(card.status == Status.READY, "preview before manual overwrite")
+        card.state.city.flags.clear()
+        put(target, future)
+        var revision := writer.revision(Journal.COUNT)
+        check(not writer.store(Journal.COUNT) and writer.revision(Journal.COUNT) == revision,
+                "even after a full preview a newer primary or backup blocks a write")
+        put(target, source)
+    card = writer.inspect(Journal.COUNT, true)
+    card.state.city.flags.clear()
+    var changed := JSON.stringify(next)
+    put(path, changed)
+    check(writer.store(Journal.COUNT) and FileAccess.get_file_as_string(path + ".bak") == changed,
+            "rotate the file actually on disk, independent of the old preview")
+    check(writer.inspect(Journal.COUNT, true).summary.seconds == 100, "refresh the written generation")
+    put(path, source)
+    check(writer.store(Journal.COUNT) and FileAccess.get_file_as_string(path + ".bak") == source,
+            "another slot write must rotate the new predecessor")
+    check(Slot.clear(path), "clear overwrite fixtures")
 
 
 func _broken_fields() -> void:

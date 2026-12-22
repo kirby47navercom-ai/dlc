@@ -270,6 +270,10 @@ func _read_letter() -> void:
     $Turn.cancel()
     if not _exhibit:
         _exhibit = archive_scene.instantiate()
+        # Keep the original letter scene. In the notebook it owns the
+        # click and stays off the two page-printing viewports.
+        _exhibit.visibility_layer = $Turn.visibility_layer
+        _exhibit.mouse_filter = Control.MOUSE_FILTER_STOP
         add_child(_exhibit)
         _exhibit.gui_input.connect(_letter_click)
     _exhibit.archive(_record.level == 7, _state)

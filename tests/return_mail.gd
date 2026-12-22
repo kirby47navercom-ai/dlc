@@ -2,6 +2,8 @@ extends "res://tests/automation.gd"
 ## Godot --script res://tests/return_mail.gd -- --capture-dir=<directory>
 ## Test an early reading, the mandatory challenge and the same document after delivery.
 
+const Mouse := preload("res://tests/pointer_input.gd")
+
 var live := DisplayServer.get_name() != "headless"
 var drawn := 0
 
@@ -59,7 +61,11 @@ func advance_city() -> void:
 
 func recall(expected: int) -> void:
     var diary = city.notebook
-    diary.open(false,city.story,city.record,city.goal())
+    if expected == 3:
+        await tap(KEY_TAB)
+        check(city.mode == city.Mode.BOOK and diary.visible, "open notebook on the street")
+    else:
+        diary.open(false,city.story,city.record,city.goal())
     diary._turn(-diary._at)
     await frames(28)
     check(diary._at == 0 and city.story.conclusion(city.record) == expected,"state of first conclusion")
@@ -88,6 +94,18 @@ func recall(expected: int) -> void:
         input.physical_keycode = KEY_ESCAPE
         diary.handle_key(input)
         check(not letter.visible,"archive closes")
+        input.physical_keycode = KEY_F
+        diary.handle_key(input)
+        await frames(32)
+        var close: Control = letter.get_node("Ask/Close")
+        var page := Rect2(Vector2.ZERO, letter.size)
+        check(letter.visibility_layer == diary.get_node("Turn").visibility_layer
+                and close.is_visible_in_tree() and page.encloses(close.get_global_rect())
+                and close.get_global_rect().position.y > 0.5 * page.size.y,
+                "letter close prompt stays beneath the receipt and outside the page prints")
+        await Mouse.hit(close)
+        check(not letter.visible and diary.visible and diary._at == 0,
+                "clicking the receipt closes only the letter")
     diary._close()
     await frames(4)
     check(not diary.is_processing(),"no hidden film")
@@ -217,6 +235,12 @@ func friends() -> void:
     check(not h.exhibit.visible and (not is_instance_valid(film) or not film.is_processing()), "scene clears")
     if city.mode == city.Mode.CREDITS:
         await tap()
+    # The final restored feature can still start the album stamp scene.
+    # Reach the street before testing real pointer delivery to the notebook.
+    await advance_city()
+    if city.mode == city.Mode.WORKSHOP:
+        await tap(KEY_ESCAPE)
+    check(city.mode == city.Mode.FIELD, "back on the street after the end roll")
     await recall(3)
     await check_released_film(h.cinema)
     await unload()

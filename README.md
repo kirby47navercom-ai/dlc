@@ -22,7 +22,7 @@
 
 ## 시작하기
 
-Windows 배포본은 압축을 풀고 `dlc.exe`를 실행한다. Godot 4.7.2에서는 [project.godot](project.godot)을 열고 F5를 누른다. 1600×900 화면을 기본 1280×720 창에 맞춰 표시한다. [한글 네 서체와 계기판용 숫자](interface/type/README.md)가 들어 있다.
+Windows 배포본은 압축을 풀고 `dlc.exe`를 실행한다. 편집할 때는 Godot 4.7.2에서 [project.godot](project.godot)을 열고 F5를 누른다. Windows 실행 파일은 Godot 4.8로 별도 폴더에서 만든다. 1600×900 화면을 기본 1280×720 창에 맞춰 표시한다. [한글 네 서체와 계기판용 숫자](interface/type/README.md)가 들어 있다.
 
 솔브릿지의 우편엽서에서 **새로 시작**을 고른다. 메뉴는 방향키나 W·A·S·D로 움직이고 Enter 또는 E로 선택한다. 마우스로 항목을 눌러도 된다. Esc와 마우스 오른쪽 단추로 한 단계 돌아간다. 처음에 편지 모양의 진행 표시가 보이면 준비 중이다. 이때 취소해도 저장은 바뀌지 않는다.
 
@@ -255,10 +255,10 @@ Shift를 누르고 놓을 때 [가속과 감속](docs/pace.jpg)에 따라 상체
 - [복원 설계도](growth/catalog.tres)에서 레벨, 가격, 제보와 주민 대사를 바꾼다. [전체 복원 장면](growth/Growth.tscn), [작업대](growth/ui/Workshop.tscn), [균열·배달 위치](growth/Routes.tscn), [반복 도전](growth/challenges/Challenges.tscn), [도시 연출](growth/world/Visuals.tscn)은 개별 씬으로 편집한다.
 - [필드 연출](growth/world/Feedback.tscn)의 복원 파동, 연계 톱니, 급송 표시와 다섯 가지 효과음을 조절할 수 있다. 첫 골목의 미세 파편은 [Growth](growth/Growth.tscn)의 `Salvage/Shard`에서 확인한다.
 - [첫 사건](scenes/main.tscn)의 `World/Spots`와 [도시의 일곱 씬](city/streets)의 `Points`, `Paths`, `Decor`에서 조사 지점과 발판, 장식을 직접 옮긴다.
-- [탐정](actors/detective.tscn)의 `Art`에서 SD 캐릭터의 보폭과 전환 시간, 자식 노드의 SpriteFrames에서 동작을 편집한다. [부엉이](actors/companion.tscn)의 추종 지연과 부유 높이는 루트에서 바꾼다. [대화창](interface/hud.tscn)의 `Screen` 아래에서 대사, 심문, 단서 링과 근접 안내를 편집한다. [편지와 초상화 장식](interface/keepsake), [종이와 공통 글꼴](interface/press)을 씬에서 조절할 수 있다.
+- [탐정](actors/detective.tscn)의 `Art`에서 SD 캐릭터의 보폭과 전환 시간, 자식 노드의 SpriteFrames에서 동작을 편집한다. [부엉이](actors/companion.tscn)의 추종 지연과 부유 높이는 루트에서 바꾼다. [대화창](interface/hud.tscn)의 `Screen` 아래에서 대사, 심문과 근접 안내를 편집한다. [증거 선택판](interface/keepsake/EvidenceRing.tscn)과 [지난 대사](interface/keepsake/Readback.tscn)는 각각의 씬을 연다. [편지와 초상화 장식](interface/keepsake), [종이와 공통 글꼴](interface/press)을 씬에서 조절할 수 있다.
 - [1화 대사](case/dialogue.tscn)와 [도시 이야기](city/story/Story.tscn)의 인스펙터에서 대사를 수정한다. 한 줄에 `화자|내용`으로 쓴다. 거짓 증언은 화자 앞에 `!`를 붙인다. 표정이 바뀌는 대사는 `탐정@1>3/650`처럼 시작 표정, 다음 표정, 전환 시각(ms)을 지정한다. [도시 진행](city/campaign.tscn)의 심문 및 수집 완료 그룹에서 질문과 마지막 대사를 편집한다.
 - [지도와 수첩](city/book/Book.tscn), [장치](city/machines/Machines.tscn), [구역 음악](audio/city/Soundscape.tscn)은 독립된 씬이다. 수첩 기본 화면은 `Notes`, 별지는 `Notes/Insert`, 지도는 `Route`의 눈 아이콘을 켜서 확인한다.
 - [추리 연출](interface/insight/Insight.tscn)의 `Hae`와 `Gyeol`에서 글자의 위치와 크기를 조절한다. [의뢰장](case/post/Exhibit.tscn), [스토리 영상 제작 기록](docs/art/story.md)도 함께 참고한다.
-- [도시 진행](city/campaign.tscn)에서 구역 씬, 잔상 시간, 와이어 사정거리, 크레딧을 편집한다. 복원 판정과 저장 형식은 [개발 기록](CODEX_HANDOFF.md)에 정리했다.
+- [도시 진행](city/campaign.tscn)에서 구역 씬, 잔상 시간과 와이어 사정거리를 편집한다. [엔딩 자막](city/story/Credits.tscn)에서 글과 그림을 조정한다. 복원 판정과 저장 형식은 [개발 기록](CODEX_HANDOFF.md)에 정리했다.
 
 Windows x86-64용 [내보내기 설정](export_presets.cfg)을 사용한다. 실행 파일과 실제 게임 녹화본은 로컬 `exports/`에 둔다. 정식 이름을 정하기 전까지 실행 파일과 창 제목, 저장 폴더는 `dlc`를 유지한다.

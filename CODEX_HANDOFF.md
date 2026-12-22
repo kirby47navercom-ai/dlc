@@ -1,5 +1,13 @@
 # dlc 개발 기록
 
+## 12월 22일 저장과 장면 수명
+
+- [저장 칸](case/save_slot.gd)에서 불러올 때 주 파일과 백업을 모두 확인한다. 수동·빠른 저장을 불러오거나 자동 저장을 복구할 때는 선택한 파일의 검증된 바이트를 자동 저장으로 옮긴다. 같은 기록을 다시 불러와도 이전 백업이 유지된다. 미리보기 데이터는 불러오기와 쓰기에 사용하지 않는다.
+- [저장 기록](case/journal.gd)은 자동·빠른 저장마다 직전 검증 파일 한 개를 128KiB까지 기억한다. 두 파일은 항상 다시 읽는다. 백업이 이전 주 파일과 완전히 같을 때만 중복 검증을 생략한다. 일반 게임 기록은 수~수십 KiB다. 4MiB를 넘는 파일은 보호한다.
+- [조작 연습](interface/front/Practice.tscn)의 `Street`에서 `Floor`, `Takeoff`, `Landing`, `Crate/TopLeft`를 옮기면 바닥과 상자 기준점이 바뀐다. 점프 높이와 체공 시간은 연습장 루트, 미리 누른 점프를 기억하는 시간은 [탐정](actors/detective.tscn)의 `jump_buffer_time`에서 조절한다.
+- [의뢰장](case/post/Exhibit.tscn)과 [지난 대사](interface/keepsake/Readback.tscn)는 처음 열 때 [HUD](interface/hud.tscn)에 붙는다. [필름 인쇄](reconstruction/view/ImprintPress.tscn)의 `Imprints`에서 증거 도장 위치를 수정한다. [재연](reconstruction/Reconstruction.tscn)의 `press_scene`이 재생 시 불러온다.
+- [복원 목록](growth/catalog.gd)이 품목 색인을 한 번 만든다. 복원 가격과 명칭은 [설계도](growth/catalog.tres)에서 수정한다. 튜닝 가격은 진행별 복사본에서 계산한다.
+
 ## 12월 22일 마우스와 화면 배치
 
 - [조작 안내](interface/front/Controls.tscn)의 마우스 탭에 [동작 그림](interface/front/MouseGesture.tscn)을 배치했다. [거리 안내](interface/hud.tscn)의 이동 키는 [키 표기](interface/keys/line.gd)의 `field_hints`에서 읽기 전용으로 구분한다. 이동은 키보드·패드로 하고 가까운 물건의 조사와 장치 조작에는 마우스도 쓴다. 같은 키로 수첩과 장치를 조작할 때는 해당 화면의 클릭 동작을 유지한다.
@@ -54,7 +62,7 @@
 
 ## 실행 구조
 
-Godot 4.7.2, 기본 뷰포트 1600×900, GL Compatibility. F5와 Windows 실행 파일은 [시작 씬](scenes/application.tscn)의 메뉴를 연다. 새로 시작하거나 저장을 고르면 `Session` 아래에 [첫 사건](scenes/main.tscn)을 한 번만 붙인다. 1화 완료 화면에서 E를 누르면 기존 월드와 카메라를 해제하고 [도시](city/campaign.tscn)를 연다. 스태프롤 뒤에도 도시가 유지된다. 편집 위치는 [README](README.md)에서 확인한다.
+기본 뷰포트는 1600×900이고 GL 호환 렌더러를 쓴다. 소스 검사는 Godot 4.7.2, Windows 배포 검사는 별도 폴더의 4.8에서 진행한다. F5와 Windows 실행 파일은 [시작 씬](scenes/application.tscn)의 메뉴를 연다. 새로 시작하거나 저장을 고르면 `Session` 아래에 [첫 사건](scenes/main.tscn)을 한 번만 붙인다. 1화 완료 화면에서 E를 누르면 기존 월드와 카메라를 해제하고 [도시](city/campaign.tscn)를 연다. 스태프롤 뒤에도 도시가 유지된다. 편집 위치는 [README](README.md)에서 확인한다.
 
 - [메뉴](interface/front/front.gd)는 `PROCESS_MODE_ALWAYS`인 CanvasLayer다. `Session`은 일시정지에 따라 멈춘다. Esc는 창을 닫거나 길 안내를 접는 데 먼저 쓴다. F10은 장치와 연출 도중에도 쓴다. [준비](interface/front/arrival.gd)는 타이틀에서 리소스만 읽는다. Esc로 취소하면 새 게임이나 수동 기록의 적용을 보류한다.
 - [설정](interface/front/preferences.gd)은 별도의 `user://preferences.json`을 사용한다. [오디오 버스](default_bus_layout.tres)는 Master 아래 Music과 Effects로 나뉜다. 게임에서 잃은 소리는 음량 설정을 바꿔도 되살아나지 않는다.

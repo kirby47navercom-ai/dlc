@@ -6,7 +6,7 @@
 
 입력 전환, 저장, 구역 이동과 그래픽 메모리 비교 절차는 [Windows 성능과 반복 실행 기록](performance.md)에 있다.
 
-Godot 4.7.2와 해당 버전의 Windows 내보내기 템플릿, PowerShell 7.2 이상이 필요하다. 아래 예시는 Godot 실행 파일이 PATH에 있을 때 사용한다. 다른 위치에서는 `-Godot`에 실행 파일의 경로를 전달한다.
+PowerShell 7.2 이상을 사용한다. 소스 검사는 Godot 4.7.2에서, Windows 빌드는 Godot 4.8 정식판과 같은 버전의 Windows x64 내보내기 템플릿으로 진행한다. 엔진을 바꾸면 이미지 가져오기 설정이 다시 기록될 수 있다. 빌드용 폴더를 따로 두고 같은 커밋을 사용한다. 각 폴더에서 사용하는 엔진을 `-Godot`에 지정한다. 아래 `godot`은 해당 폴더에서 쓸 실행 파일을 가리킨다.
 
 ```powershell
 ./tests/full_check.ps1 -Godot godot

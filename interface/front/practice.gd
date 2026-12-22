@@ -1,7 +1,6 @@
 extends Control
 ## A miniature stage in the guide. It owns no campaign, journal or currency.
 ## The scene markers define the approach, takeoff and landing positions.
-signal back
 enum Step { WALK, JUMP, INSPECT, RESTORE, MATCH, DONE }
 const CATALOG := preload("res://growth/catalog.tres")
 const FEATURES := ["MOV_BASE", "GFX_01", "UI_LENS"]
@@ -27,8 +26,10 @@ const CONFIRM := [KEY_E, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]
     "점프를 되찾았다. 이제 상자에 올라설 수 있다.",
     "색이 돌아왔다. 노라의 금빛 옷이 보인다.",
     "가방을 되찾았다. 이제 단서를 확대해 볼 수 있다."])
-@onready var actor := $Street/Actor
-@onready var nora := $Street/Actor/Nora
+@onready var _top: Vector2 = $Street/Crate.transform * $Street/Crate/TopLeft.position
+@onready var _far_edge: float = $Street/Crate.position.x * 2.0 - _top.x
+@onready var actor: Node2D = $Street/Actor
+@onready var nora: AnimatedSprite2D = $Street/Actor/Nora
 @onready var desk := $Street/Desk
 @onready var cards := $Street/Desk/Cards.get_children()
 @onready var capsule := $Street/Capsule
@@ -46,7 +47,11 @@ var _hold := KEY_NONE
 var _latched := false
 var _confirm_delay := 0.0
 var _pressed_time := 0.0
-var _in_air := 0.0
+var _airborne := false
+var _vertical_speed := 0.0
+var _jump_window: float
+var _buffered := 0.0
+var _landing := 0.0
 var _age := 0.0
 var _fade: Tween
 
@@ -55,7 +60,6 @@ func _ready() -> void:
     set_process(false)
     $Prev.pressed.connect(turn.bind(-1))
     $Next.pressed.connect(turn.bind(1))
-    $Back.activated.connect(func(_key: int): back.emit())
     $Actions/Move.activated.connect(_click)
     $Actions/Act.activated.connect(_click)
     capsule.pressed.connect(_inspect)
@@ -74,6 +78,7 @@ func open(actor_scene: PackedScene) -> void:
         # Same original frames and pivot as the street. Don't load the actor
         # on title boot or run a second character's physics while paused.
         var body: Node = actor_scene.instantiate()
+        _jump_window = body.jump_buffer_time
         for sprite: AnimatedSprite2D in body.get_node("Art").get_children():
             for key in sprite.sprite_frames.get_animation_names():
                 _frames[key] = sprite.sprite_frames
@@ -94,6 +99,7 @@ func close() -> void:
 
 func release() -> void:
     _keys.clear()
+    _buffered = 0.0
     _hold = KEY_NONE
     _latched = false
     _confirm_delay = 0.0
@@ -115,7 +121,10 @@ func go(next: Step, walking := false) -> void:
     if not walking:
         release()
     _age = 0
-    _in_air = 0
+    _airborne = false
+    _vertical_speed = 0.0
+    _landing = 0.0
+    $Street/Actor/Shadow.position.y = 0.0
     cursor = 0
     purchased = false
     actor.position = _base
@@ -141,14 +150,14 @@ func go(next: Step, walking := false) -> void:
     $Street/Success/Seal.scale = Vector2.ONE
     desk.visible = step in [Step.RESTORE, Step.MATCH]
     desk.get_node("Sample").visible = step == Step.MATCH
-    desk.get_node("Wallet").visible = step == Step.RESTORE
+    $Footer/Wallet.visible = step == Step.RESTORE
     $Counter.text = "%02d / %02d" % [mini(step + 1, Step.DONE), Step.DONE]
     $Heading.text = headings[step]
     $Task.text = tasks[step]
     $Prev.disabled = step == Step.WALK
     $Next.disabled = step >= Step.MATCH
-    $Note.text = "마우스로는 물건을 고른 뒤 ‘단서 대조’를 클릭한다." if step == Step.MATCH else "연습 중에는 진행 상황이 저장되지 않는다."
-    $Note.visible = step != Step.DONE
+    $Footer/Note.text = "마우스로는 물건을 고른 뒤 ‘단서 대조’를 클릭한다." if step == Step.MATCH else "연습 중에는 진행 상황이 저장되지 않는다."
+    $Footer/Note.visible = step != Step.DONE
     $Actions/Move.visible = step in [Step.WALK,Step.JUMP,Step.RESTORE,Step.MATCH]
     $Actions/Move.clickable = desk.visible
     $Actions/Act.clickable = step >= Step.INSPECT
@@ -178,7 +187,7 @@ func _reset_cards() -> void:
         card.get_node("Icon").position.y = 19 if step == Step.RESTORE else 56
         card.get_node("Name").text = item.title if step == Step.RESTORE else ""
         card.get_node("Cost").text = tr("%d장") % item.cost if step == Step.RESTORE else ""
-    desk.get_node("Wallet/Count").text = tr("연습 우표  %d장") % _budget
+    $Footer/Wallet/Count.text = tr("연습 우표  %d장") % _budget
     _select(0)
 
 
@@ -204,9 +213,9 @@ func _restore() -> void:
     $Actions/Act.caption = "다음 동작"
     for card in cards:
         card.disabled = true
-    desk.get_node("Wallet/Count").text = tr("연습 우표  %d장") % (_budget - _entries[cursor].cost)
+    $Footer/Wallet/Count.text = tr("연습 우표  %d장") % (_budget - _entries[cursor].cost)
     if cursor == 0:
-        _in_air = air_time
+        _jump()
     elif cursor == 1:
         nora.modulate = Color.WHITE
     else:
@@ -258,9 +267,9 @@ func handle(code: int, down: bool) -> void:
     if not code in CONFIRM:
         return
     match step:
-        Step.JUMP:
+        Step.WALK, Step.JUMP:
             if code in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]:
-                _jump()
+                _buffered = _jump_window
         Step.INSPECT:
             _inspect()
         Step.RESTORE:
@@ -279,8 +288,49 @@ func handle(code: int, down: bool) -> void:
 
 
 func _jump() -> void:
-    if _in_air <= 0:
-        _in_air = air_time
+    # Keep the same apex in the miniature stage when jumping off the box.
+    var rise := maxf(0.0, jump_height - (_base.y - actor.position.y))
+    _vertical_speed = -4.0 * sqrt(jump_height * rise) / air_time
+    _airborne = true
+    _buffered = 0.0
+    _landing = 0.0
+
+
+func _move(direction: int, delta: float) -> void:
+    var standing: float = $Street/Takeoff.position.x
+    var limit: float = $Street/Inspect.position.x
+    var left := _base.x - 58
+    if actor.position.y > _top.y:
+        if actor.position.x >= _far_edge:
+            left = _far_edge
+        else:
+            limit = _top.x if _airborne else maxf(standing, actor.position.x)
+    actor.position.x = clampf(actor.position.x + direction * speed * delta, left, limit)
+    nora.flip_h = direction < 0
+    if step == Step.WALK and actor.position.x >= standing:
+        go(Step.JUMP, true)
+
+
+func _flight(delta: float) -> void:
+    var above := (step == Step.JUMP and actor.position.x >= _top.x and actor.position.x <= _far_edge
+            and actor.position.y <= _top.y)
+    var ground := _top.y if above else _base.y
+    if not _airborne and actor.position.y >= ground:
+        return
+    _airborne = true
+    var acceleration := 8.0 * jump_height / (air_time * air_time)
+    actor.position.y += (_vertical_speed + 0.5 * acceleration * delta) * delta
+    _vertical_speed += acceleration * delta
+    if _vertical_speed >= 0.0 and actor.position.y >= ground:
+        actor.position.y = ground
+        _vertical_speed = 0.0
+        _airborne = false
+        _landing = 0.18
+        _pose(&"land")
+    else:
+        var apex := 0.8 * jump_height / air_time
+        _pose(&"apex" if absf(_vertical_speed) < apex else (&"up" if _vertical_speed < 0 else &"down"))
+    $Street/Actor/Shadow.position.y = ground - actor.position.y
 
 
 func _pose(key: StringName) -> void:
@@ -306,29 +356,24 @@ func _process(delta: float) -> void:
         if _pressed_time >= hold_time:
             $Task.text = "물건을 골랐으면 누르고 있던 키를 뗀다."
     var direction := int(_keys.has(KEY_RIGHT) or _keys.has(KEY_D)) - int(_keys.has(KEY_LEFT) or _keys.has(KEY_A))
-    var standing: float = $Street/Takeoff.position.x
+    var x: float = actor.position.x
     if step <= Step.JUMP and direction:
-        var limit: float = $Street/Inspect.position.x if _in_air > 0 else standing
-        actor.position.x = clampf(actor.position.x + direction * speed * delta, _base.x - 58, limit)
-        nora.flip_h = direction < 0
-        if step == Step.WALK and actor.position.x >= standing:
-            go(Step.JUMP, true)
+        _move(direction, delta)
+    if step == Step.JUMP and _buffered > 0.0 and not _airborne:
+        _jump()
+    _buffered = maxf(0.0, _buffered - delta)
+    _landing = maxf(0.0, _landing - delta)
+    if step == Step.JUMP or _airborne:
+        _flight(delta)
+        if _airborne:
             return
-    if _in_air > 0:
-        _in_air = maxf(0, _in_air - delta)
-        var t := 1.0 - _in_air / air_time
-        nora.position.y = -4.0 * jump_height * t * (1.0 - t)
-        _pose(&"up" if t < 0.4 else (&"apex" if t < 0.58 else &"down"))
-        if _in_air <= 0 and step == Step.JUMP:
-            if actor.position.x >= $Street/Landing.position.x:
-                go(Step.INSPECT, true)
-            else:
-                go(Step.JUMP, true)
-        return
-    if step == Step.INSPECT and nora.animation == &"land" and _age < 0.18:
+        if step == Step.JUMP and actor.position.x >= $Street/Landing.position.x:
+            go(Step.INSPECT, true)
+            return
+    if _landing > 0.0 or (step == Step.INSPECT and _age < 0.18 and nora.animation == &"land"):
         return
     if step <= Step.JUMP:
-        _pose(&"walk" if direction and actor.position.x < standing else &"idle")
+        _pose(&"walk" if not is_equal_approx(x, actor.position.x) else &"idle")
     elif purchased and cursor == 2:
         _pose(&"look")
     else:

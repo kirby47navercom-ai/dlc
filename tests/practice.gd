@@ -27,6 +27,7 @@ func play() -> void:
         check(false, "Enter should start practice")
         quit(1)
         return
+    await landing_checks()
     await keyboard_path()
     await mouse_path()
     await controller_path()
@@ -55,6 +56,43 @@ func long_bindings() -> void:
     await frames(4)
 
 
+func landing_checks() -> void:
+    var edge: float = lesson.get_node("Street/Takeoff").position.x
+    var floor_y: float = lesson.get_node("Street/Floor").position.y
+    key(KEY_D, true)
+    for i in 55:
+        if lesson.actor.position.x >= edge - lesson.speed * 0.085:
+            break
+        await frames(1)
+    check(lesson.step == Step.WALK, "early jump before the crate")
+    await tap(KEY_SPACE)
+    await frames(20)
+    key(KEY_D, false)
+    await frames(3)
+    var x: float = lesson.actor.position.x
+    check(lesson.step == Step.JUMP and lesson._airborne and x > edge + 60, "take the early jump on approach")
+    await frames(36)
+    check(lesson.step == Step.JUMP and not lesson._airborne and is_equal_approx(lesson.actor.position.x, x)
+            and is_equal_approx(lesson.actor.position.y, lesson._top.y),
+            "a short jump lands on the box without moving the character back")
+    await photo("crate")
+    key(KEY_D, true)
+    await frames(42)
+    key(KEY_D, false)
+    await frames(6)
+    check(lesson.step == Step.INSPECT and is_equal_approx(lesson.actor.position.y, floor_y),
+            "walk off and touch down before inspecting")
+    lesson.go(Step.JUMP)
+    await tap(KEY_SPACE)
+    await frames(38)
+    await tap(KEY_SPACE)
+    await frames(12)
+    check(lesson._airborne and lesson._vertical_speed < 0.0, "buffer another jump just before landing")
+    lesson.go(Step.WALK)
+    await frames(8)
+    check(not lesson._airborne and is_equal_approx(lesson.actor.position.y, floor_y), "changing exercise drops queued movement")
+
+
 func keyboard_path() -> void:
     await photo("walk")
     check(lesson.step == Step.WALK, "walk lesson")
@@ -65,6 +103,22 @@ func keyboard_path() -> void:
     await tap(KEY_SPACE)
     await frames(50)
     check(lesson.step == Step.JUMP, "jumping in place allows retry")
+    var edge: float = lesson.get_node("Street/Takeoff").position.x
+    key(KEY_LEFT, true)
+    await frames(18)
+    key(KEY_LEFT, false)
+    await frames(4)
+    var setback: Vector2 = lesson.actor.position
+    check(setback.x < edge - 50 and lesson.nora.flip_h, "back up for another attempt")
+    await tap(KEY_SPACE)
+    await frames(52)
+    check(lesson.step == Step.JUMP and lesson.actor.position.is_equal_approx(setback) and lesson.nora.flip_h,
+            "retrying from behind the crate preserves the landing point and facing")
+    key(KEY_RIGHT, true)
+    await frames(25)
+    key(KEY_RIGHT, false)
+    await frames(2)
+    check(is_equal_approx(lesson.actor.position.x, edge), "return to takeoff on foot")
     key(KEY_RIGHT, true)
     await tap(KEY_SPACE)
     await photo("jump")
@@ -143,7 +197,7 @@ func mouse_path() -> void:
     check(lesson.step == Step.JUMP, "walk to the crate")
     await Mouse.hit(act.get_node("Caps/First"))
     await frames(15)
-    check(lesson.step == Step.JUMP and not act.clickable and lesson._in_air == 0,
+    check(lesson.step == Step.JUMP and not act.clickable and not lesson._airborne,
             "the jump guide is an instruction")
     key(KEY_RIGHT, true)
     await tap(KEY_SPACE)
@@ -168,7 +222,7 @@ func mouse_path() -> void:
     await Mouse.hit(act.get_node("Caption"))
     check(lesson.step == Step.DONE, "complete the evidence board by mouse")
     await photo("done_en")
-    await Mouse.hit(lesson.get_node("Back/Caption"))
+    await Mouse.hit(menu.get_node("Folio/Back"))
     check(not lesson.visible and menu.page == Menu.Page.GUIDE, "click back caption")
     await Mouse.hit(guide.get_node("Start"))
     await Mouse.hit(lesson.get_node("Next"))
@@ -180,7 +234,13 @@ func mouse_path() -> void:
     await tap(KEY_J)
     check(lesson.step == Step.RESTORE, "remapped action")
     await tap(KEY_J)
-    check(lesson.purchased and lesson._in_air > 0, "jump preview")
+    check(lesson.purchased and lesson._airborne, "jump preview")
+    await photo("jump_preview_en")
+    var wallet: Control = lesson.get_node("Footer/Wallet")
+    check(wallet.is_visible_in_tree() and not wallet.get_global_rect().intersects(lesson.get_node("Street").get_global_rect()),
+            "stamps cannot cover Nora at the apex of the jump preview")
+    check(not lesson.has_node("Back") and menu.get_node("Folio/Back").is_visible_in_tree(),
+            "only the shared return button is needed")
     await Mouse.send(self, Vector2(820, 431), MOUSE_BUTTON_RIGHT)
     check(not lesson.visible and guide.visible, "right click to guide")
     await tap(KEY_ESCAPE)

@@ -14,7 +14,6 @@ func _ready() -> void:
     for button in [$Tab,$Move]:
         Pointer.bind_action(button, _next)
     $Start.pressed.connect(practice_requested.emit)
-    practice.back.connect(end_practice)
 
 
 func begin_practice(actor: PackedScene) -> void:

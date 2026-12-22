@@ -108,7 +108,7 @@
     renderFrameLimits = @{ 'tests/reconstruction_play' = '35000' }
     captures = @{
         'mouse_*'=5;
-        'practice_*'=16;
+        'practice_*'=18;
         'recall_*'=5;
         'confirm_*'=4;
         'language_*'=24;

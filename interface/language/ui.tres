@@ -51,7 +51,6 @@ lines = Dictionary[String, PackedStringArray]({
 "ui.Practice.walkcap": PackedStringArray("걸어가기", "Walk"),
 "ui.Practice.compare": PackedStringArray("단서 대조", "Compare"),
 "ui.Practice.verify": PackedStringArray("복원해 보기", "Restore"),
-"ui.Practice.back": PackedStringArray("조작표로", "Controls"),
 "ui.Tutorial.setting": PackedStringArray("첫 사건 조작 안내", "First case tips"),
 "ui.Tutorial.setting_detail": PackedStringArray("처음 배우는 조작을 현장에서 안내한다. 조작표에서 다시 연습할 수 있다.", "Get tips as you play. You can practice anytime in Controls."),
 "ui.Tutorial.refute": PackedStringArray("반박하기", "Challenge"),

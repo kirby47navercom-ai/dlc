@@ -67,7 +67,13 @@ extends Node
 @export_multiline var quiet_diary: String
 
 
-const FILES = preload("res://casework/files.tres")
+# The title uses only region names. Arrival warms the evidence pages and
+# their animation sheets in the background before any investigation runs.
+var files: Resource:
+    get:
+        if not files:
+            files = load("res://casework/files.tres")
+        return files
 
 
 func identified(slot: int, research: RefCounted) -> bool:
@@ -82,7 +88,7 @@ func clue_name(slot: int, research: RefCounted) -> String:
 
 func clue_note(slot: int, research: RefCounted) -> String:
     if identified(slot,research):
-        var item: Resource = FILES.page(clue_proofs[slot])
+        var item: Resource = files.page(clue_proofs[slot])
         return item.brief if item.brief else item.finding
     return notes[slot]
 
@@ -91,5 +97,5 @@ func connection(research: RefCounted, delivered: bool) -> String:
     if delivered and after_link:
         return after_link
     if link_proof and not research.proved(link_proof):
-        return FILES.page(link_proof).question
+        return files.page(link_proof).question
     return link

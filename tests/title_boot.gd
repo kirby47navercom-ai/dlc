@@ -71,6 +71,9 @@ func run() -> void:
     if not launch():
         return
     var arrival := menu.get_node("Arrival")
+    check(not ResourceLoader.has_cached("res://casework/files.tres")
+            and not ResourceLoader.has_cached("res://art/mechanisms/doors.webp"),
+            "reading district names on the title should not decode the investigation reels")
     var start := Time.get_ticks_msec()
     key(KEY_ENTER)
     check(menu.get_node("Transit").visible and not menu.game,"start awaits resources")
@@ -103,6 +106,7 @@ func run() -> void:
         last = now
         frames += 1
     check(arrival.done and frames > 1 and menu.game != null, "finish in background")
+    check(ResourceLoader.has_cached("res://casework/files.tres"), "evidence pages ready before entering the field")
     if menu.game:
         var seconds: float = menu.journal.seconds
         for i in 8:

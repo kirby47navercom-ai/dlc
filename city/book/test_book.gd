@@ -199,7 +199,7 @@ func run() -> void:
             var n := 0 if slot == "First" else 1
             var original: String = chapter.notes[n]
             if index != 0:
-                var verified: Resource = chapter.FILES.page(chapter.clue_proofs[n])
+                var verified: Resource = chapter.files.page(chapter.clue_proofs[n])
                 original = verified.brief if verified.brief else verified.finding
                 check(book.get_node("Notes/Case/" + slot + "/Heading").text == chapter.revealed_names[n], "Updated title")
             check(note.get_parsed_text().replace("\n", " ") == tr(original), "All evidence readable")

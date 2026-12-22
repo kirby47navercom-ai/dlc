@@ -14,7 +14,7 @@ func check_closed_panels() -> void:
     for path in ["Book", "Machines", "Growth/Workshop", "Growth/Press", "Growth/Redaction",
             "Growth/Challenges", "Growth/Dossier/Pages", "LastProof", "Survey/Pane", "Reconstruction/Tools/Drawer",
             "HUD/ClimbNote/Margin", "HUD/Screen/Card", "HUD/Screen/Ring",
-            "HUD/Screen/Exhibit", "Credits"]:
+            "HUD/Screen/Exhibit", "Reconstruction/Field/Still/Print", "Credits"]:
         check(not city.has_node(path), "loading the street should not construct " + path)
 
 

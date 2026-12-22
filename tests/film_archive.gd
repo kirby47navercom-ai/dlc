@@ -98,8 +98,11 @@ func to_line(index:int) -> void:
 func inspect_print() -> void:
     var still=cinema.still
     var art:Sprite2D=still.get_node("Art")
-    var marks=still.marks
+    check(not still.press and not still.has_node("Print"), "closed films do not allocate the print surface")
     var sheet:Texture2D=load(cinema.Kit.file(0).film)
+    still.roll(sheet,0,"pause")
+    var marks=still.marks
+    still.clear()
     var ticket:Node2D=marks.get_node("pause/Ticket")
     var dial:Node2D=marks.get_node("pause/Dial")
     check(absf(dial.get_node("Hour").rotation_degrees+50.0)<0.1 and
@@ -114,6 +117,7 @@ func inspect_print() -> void:
             "three aligned holes from one die")
     for stage in range(-1,5):
         still.roll(sheet,stage,"pause")
+        check(still.marks == marks, "reuse the same press on a different animation tier")
         var cells:Dictionary={0:true}
         var origin:Vector2=ticket.position
         var raised:=false

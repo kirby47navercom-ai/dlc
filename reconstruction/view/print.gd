@@ -1,5 +1,6 @@
 extends Control
 ## 물증 한 점과 그 위에 찍힌 자국을 같은 종이에 인화한다.
+@export var press_scene: PackedScene
 @export_range(6,24) var rate:=12
 @export_range(.08,1.4,.01) var unfold:=.34
 @export_range(-10.0,10.0,.1) var tilt_degrees:=-1.6
@@ -9,19 +10,29 @@ var _motion:Tween
 var _base:=Vector2.ZERO
 var _ran:=false
 var _stride:=0
-@onready var press: SubViewport = $Print
-@onready var marks = $Print/Imprints
+var press: SubViewport
+var marks: Node
 
 
 func _ready() -> void:
     _base=position
     $Art.material=$Art.material.duplicate()
-    $Art.material.set_shader_parameter("proof_marks",press.get_texture())
     clear()
+
+
+# Keep the 896 × 512 print surface out of ordinary streets. A single
+# press serves all subsequent films in this session.
+func _mount_press() -> void:
+    press = press_scene.instantiate()
+    add_child(press)
+    marks = press.get_node("Imprints")
+    $Art.material.set_shader_parameter("proof_marks", press.get_texture())
 
 
 func roll(sheet:Texture2D,stage:int,id:StringName) -> void:
     if _ran:return
+    if not press:
+        _mount_press()
     _ran=true
     _stride=[0,6,4,2,1][clampi(stage,0,4)]
     if _motion:_motion.kill()
@@ -75,5 +86,6 @@ func clear() -> void:
     set_process(false)
     $Art.texture=null
     $Art.material.set_shader_parameter("has_marks",false)
-    press.render_target_update_mode=SubViewport.UPDATE_DISABLED
-    marks.select(&"")
+    if press:
+        press.render_target_update_mode=SubViewport.UPDATE_DISABLED
+        marks.select(&"")

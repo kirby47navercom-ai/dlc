@@ -14,7 +14,7 @@
 [ext_resource type="StyleBox" path="res://interface/press/paper.tres" id="paper"]
 [ext_resource type="Texture2D" path="res://city/book/tape.svg" id="tape"]
 [ext_resource type="Script" path="res://reconstruction/view/print.gd" id="print"]
-[ext_resource type="PackedScene" path="res://reconstruction/view/Imprints.tscn" id="marks"]
+[ext_resource type="PackedScene" path="res://reconstruction/view/ImprintPress.tscn" id="marks"]
 [ext_resource type="Shader" path="res://reconstruction/view/ink.gdshader" id="ink"]
 [ext_resource type="Script" path="res://reconstruction/resonance.gd" id="sound"]
 
@@ -128,6 +128,7 @@ visible = false
 pivot_offset = Vector2(410,247)
 mouse_filter = 2
 script = ExtResource("print")
+press_scene = ExtResource("marks")
 
 [node name="Shadow" type="Panel" parent="Field/Still"]
 offset_left = 0
@@ -152,16 +153,6 @@ texture_filter = 2
 hframes = 6
 vframes = 6
 material = SubResource("Ink")
-
-[node name="Print" type="SubViewport" parent="Field/Still"]
-disable_3d = true
-transparent_bg = true
-gui_disable_input = true
-handle_input_locally = false
-size = Vector2i(896, 512)
-render_target_update_mode = 0
-
-[node name="Imprints" parent="Field/Still/Print" instance=ExtResource("marks")]
 
 [node name="Top" type="TextureRect" parent="Field/Still"]
 offset_left = -58

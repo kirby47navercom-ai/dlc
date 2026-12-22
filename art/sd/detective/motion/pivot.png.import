@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bsc8ork1je0s7"
-path="res://.godot/imported/pivot.png-18c10afffafd1e89871e829c17280828.ctex"
+path.bptc="res://.godot/imported/pivot.png-18c10afffafd1e89871e829c17280828.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/sd/detective/motion/pivot.png"
-dest_files=["res://.godot/imported/pivot.png-18c10afffafd1e89871e829c17280828.ctex"]
+dest_files=["res://.godot/imported/pivot.png-18c10afffafd1e89871e829c17280828.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

@@ -580,7 +580,13 @@ func pixel_control() -> void:
     await Mouse.hit(bar)
     check(applied.size() == 3 and city.state.settings.pixel == int(bar.value), "the next click still commits")
     shop.settings_changed.disconnect(note)
+    var applied_pixel: int = city.state.settings.pixel
+    check(menu.journal.inspect(Journal.AUTO).state.city.growth.settings.pixel == applied_pixel,
+            "the latest slider setting is readable as soon as the change is committed")
     await tap(KEY_ESCAPE)
+    var written: Dictionary = menu.journal.inspect(Journal.AUTO).state.city
+    check(written.growth.settings.pixel == applied_pixel and Journal.City.street_point(written) == city.street_position(),
+            "leaving badges preserves the setting and safe pavement position")
 
 
 func check_passing_voice(visual: Node, ground: float) -> void:

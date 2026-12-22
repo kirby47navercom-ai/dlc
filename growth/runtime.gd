@@ -32,7 +32,7 @@ var shop: CanvasLayer:
             _shop.part_seated.connect($Visuals.patch)
             _shop.closed.connect(_close)
             _shop.sound.connect(_cue)
-            _shop.settings_changed.connect(_update)
+            _shop.settings_changed.connect(_update.bind(true))
             _shop.preview.connect(_preview)
             if game and game.has_node("PixelLayer"):
                 game.get_node("PixelLayer").refresh_backdrops()
@@ -193,10 +193,13 @@ func proven(id: String) -> String:
     return line
 
 
-func _update() -> void:
+func _update(background := false) -> void:
     game.apply_growth()
     refresh()
-    game.save_now()
+    if background and zone >= 0:
+        game.record.queue_checkpoint(game.street_position())
+    else:
+        game.save_now()
 
 
 func _preview(id: String) -> void:
@@ -293,7 +296,9 @@ func _close() -> void:
         game.return_to_book()
     else:
         game.close_growth(_before)
-    _update()
+    # Keep purchases and the final repair synchronous. Returning to the
+    # street or notebook need not wait for a second disk write.
+    _update(zone >= 0 and game.record.level == _before)
 
 
 func _catch_press(_key: int) -> void:

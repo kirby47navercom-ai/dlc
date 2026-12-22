@@ -233,7 +233,7 @@ func travel(index: int, via_lift := false, on_foot := false, freight := false, p
     if first_entry or resuming:
         record.save_game(place if resuming else {}, first_entry)
     else:
-        record.save_arrival()
+        record.queue_checkpoint()
 
 
 func _arrival_lines() -> String:

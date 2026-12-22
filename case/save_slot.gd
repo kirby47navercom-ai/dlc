@@ -54,7 +54,7 @@ class Pending:
     func start(slot: RefCounted, path: String, data: Dictionary, validate: Callable,
             rotation: Rotation = null) -> void:
         snapshot = data.duplicate(true)
-        _id = WorkerThreadPool.add_task(_write.bind(slot, path, validate, rotation), false, "Save district")
+        _id = WorkerThreadPool.add_task(_write.bind(slot, path, validate, rotation), false, "Save city checkpoint")
 
     func _write(slot: RefCounted, path: String, validate: Callable, rotation: Rotation) -> void:
         _ok = slot.save(path, snapshot, validate, false, rotation)

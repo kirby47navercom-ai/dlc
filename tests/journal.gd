@@ -114,7 +114,7 @@ func _arrivals() -> void:
     check(other.resume(Journal.AUTO) and town.restore(), "arrive with solved first chapter")
     other.seconds = 861.9
     town.zone = 0
-    town.save_arrival()
+    town.queue_checkpoint()
     town.zone = 1
     town.mark("moved")
     town.growth.earn(6, 10)
@@ -124,60 +124,72 @@ func _arrivals() -> void:
     var shown: Dictionary = other.inspect(1).state
     check(shown.seconds == 861 and shown.city.zone == 0 and not shown.city.flags.has("moved")
             and shown.city.growth.stamps == town.growth.stamps - 6, "frozen arrival snapshot")
-    town.save_arrival()
+    town.queue_checkpoint()
     check(other.inspect(Journal.AUTO, true).state.city.zone == 1 and tally.saved == 2,
             "opening a save list sees the latest destination")
     var first := FileAccess.get_file_as_bytes(auto)
     town.zone = 0
-    town.save_arrival()
+    town.queue_checkpoint()
     var current := other.revision(Journal.AUTO)
     check(current[auto] == FileAccess.get_sha256(auto) and FileAccess.get_file_as_bytes(auto + ".bak") == first,
             "revision and rotated predecessor describe the completed transfer")
     town.zone = 1
-    town.save_arrival()
+    town.queue_checkpoint()
     town.zone = 0
-    town.save_arrival()
+    town.queue_checkpoint()
     check(other.current.city.zone == 0 and tally.saved == 5 and tally.failed == 0, "consecutive arrivals serialize")
     check(JSON.parse_string(FileAccess.get_file_as_string(auto + ".bak")).city.zone == 1, "last correct predecessor")
     town.zone = 1
-    town.save_arrival()
+    town.queue_checkpoint()
     town.zone = 0
     check(town.save_game() and other.current.city.zone == 0 and tally.saved == 7, "next checkpoint wins")
     town.zone = 1
-    town.save_arrival()
+    town.queue_checkpoint()
     check(other.resume(1) and other.current == shown and tally.saved == 8, "load waits for pending checkpoint")
     var disk := FileAccess.get_file_as_bytes(auto)
     check(DirAccess.make_dir_absolute(auto + ".tmp") == OK, "obstruct the writer")
-    town.save_arrival()
+    town.queue_checkpoint()
     check(other.current == shown and tally.failed == 1 and tally.saved == 8
             and FileAccess.get_file_as_bytes(auto) == disk, "failed trip leaves the prior current and primary")
     check(DirAccess.remove_absolute(auto + ".tmp") == OK, "unblock the writer")
     put(auto + ".bak", '{"version":99}')
-    town.save_arrival()
-    check(other.finish_arrival() and tally.failed == 2 and FileAccess.get_file_as_bytes(auto) == disk
+    town.queue_checkpoint()
+    check(other.finish_checkpoint() and tally.failed == 2 and FileAccess.get_file_as_bytes(auto) == disk
             and FileAccess.get_file_as_string(auto + ".bak") == '{"version":99}', "future backup stays protected")
     check(DirAccess.remove_absolute(auto + ".bak") == OK, "release the protected fixture")
-    town.save_arrival()
+    town.queue_checkpoint()
     check(other.begin() and other.current.city.is_empty() and tally.saved == 9, "new game cannot be replaced by a late save")
     # The frame loop may never tick again after an immediate exit.
     check(other.resume(1) and town.restore(), "reopen before exit")
     town.zone = 1
-    town.save_arrival()
+    var pavement := {"zone":1, "x":1742.25, "facing":-1.0}
+    town.growth.settings.pixel = 9
+    town.queue_checkpoint(pavement)
+    pavement.x = 3100.0
+    town.growth.settings.pixel = 4
     root.remove_child(town)
-    check(tally.saved == 10 and JSON.parse_string(FileAccess.get_file_as_string(auto)).city.zone == 1,
-            "leaving the scene settles the last journal save")
+    var on_exit: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(auto)).city
+    check(tally.saved == 10 and on_exit.zone == 1 and on_exit.street.x == 1742.25
+            and on_exit.street.facing == -1 and on_exit.growth.settings.pixel == 9,
+            "leaving settles the position and workshop settings captured before play resumed")
     town.journal = null
     town.save_path = dir.path_join("standalone.json")
     root.add_child(town)
     town.zone = 0
-    town.save_arrival()
+    town.queue_checkpoint()
     town.zone = 1
     root.remove_child(town)
     check(JSON.parse_string(FileAccess.get_file_as_string(town.save_path)).zone == 0,
             "standalone scene exit also waits for its original snapshot")
-    town.save_arrival()
+    town.queue_checkpoint()
     check(JSON.parse_string(FileAccess.get_file_as_string(town.save_path)).zone == 1,
             "outside the tree an arrival finishes synchronously")
+    root.add_child(town)
+    put(town.save_path + ".bak", '{"version":99}')
+    town.zone = 0
+    town.queue_checkpoint()
+    check(town.save_blocked and not town._pending and JSON.parse_string(FileAccess.get_file_as_string(town.save_path)).zone == 1,
+            "status read waits for the standalone writer and reports a protected backup")
     town.free()
     for name in DirAccess.get_files_at(dir):
         check(not name.ends_with(".tmp"), "no staged files left on exit")

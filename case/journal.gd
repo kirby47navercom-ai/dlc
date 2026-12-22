@@ -18,10 +18,10 @@ const LAST_TIMESTAMP := 253402300799 # 9999-12-31 UTC
 var folder: String
 var current: Dictionary = {}:
     get:
-        if _arrival:
-            finish_arrival()
+        if _pending_city:
+            finish_checkpoint()
         return current
-var _arrival: Slot.Pending
+var _pending_city: Slot.Pending
 var seconds := 0.0
 var recovered := false
 var _pending_first: Dictionary = {}
@@ -100,7 +100,7 @@ func _legacy() -> Dictionary:
 
 func inspect(index: int, preview := false) -> Dictionary:
     if index == AUTO:
-        finish_arrival()
+        finish_checkpoint()
     # A preview can prove which raw bytes passed validation for a later
     # overwrite. No load, write or erase uses the card's displayed state.
     if preview and not _cards.has(index):
@@ -120,7 +120,7 @@ func inspect(index: int, preview := false) -> Dictionary:
 ## generation. Modification times alone cannot distinguish same-second writes.
 func revision(index: int) -> Dictionary:
     if index == AUTO:
-        finish_arrival()
+        finish_checkpoint()
     var names := [path(index)]
     if index == AUTO and not FileAccess.file_exists(path(AUTO)) and not FileAccess.file_exists(path(AUTO) + ".bak"):
         names.append(folder.path_join(LEGACY))
@@ -185,7 +185,7 @@ func _can_replace_auto() -> bool:
 
 
 func begin() -> bool:
-    finish_arrival()
+    finish_checkpoint()
     var data := _make({}, {}, 0, int(Time.get_unix_time_from_system()))
     if not _can_replace_auto() or not _write(AUTO, data):
         return false
@@ -193,7 +193,7 @@ func begin() -> bool:
 
 
 func resume(index: int) -> bool:
-    finish_arrival()
+    finish_checkpoint()
     if index != AUTO and not _can_replace_auto():
         return false
     var entry := Slot.resume_to(path(index), path(AUTO), _decode, _rotations[AUTO])
@@ -227,25 +227,25 @@ func quick_save(part: Dictionary, town: bool) -> bool:
     return _write(QUICK, _snapshot(part, town))
 
 
-## Capture the arrival now, including the old chapter, timer and reward state.
+## Freeze a city checkpoint now, including the first chapter, timer and rewards.
 ## All other writes stay synchronous. They join this one before reading current.
-func save_arrival(part: Dictionary) -> void:
-    finish_arrival()
+func queue_city_checkpoint(part: Dictionary) -> void:
+    finish_checkpoint()
     if current.is_empty():
         failed.emit()
         return
     var data := _snapshot(part, true)
-    _arrival = Slot.Pending.new()
-    _arrival.start(Slot.new(), path(AUTO), data, _decode, _rotations[AUTO])
+    _pending_city = Slot.Pending.new()
+    _pending_city.start(Slot.new(), path(AUTO), data, _decode, _rotations[AUTO])
 
 
-func finish_arrival(wait := true) -> bool:
-    if not _arrival:
+func finish_checkpoint(wait := true) -> bool:
+    if not _pending_city:
         return true
-    if not wait and not _arrival.ready():
+    if not wait and not _pending_city.ready():
         return false
-    var job := _arrival
-    _arrival = null
+    var job := _pending_city
+    _pending_city = null
     if job.finish():
         _committed(job.snapshot)
     else:

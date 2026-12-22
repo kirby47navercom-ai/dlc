@@ -5,13 +5,19 @@ signal save_failed
 const Slot := preload("res://case/save_slot.gd")
 const LastProof := preload("res://city/story/negative/exposure.gd")
 var _slot := Slot.new()
-var _arrival: Slot.Pending
+var _pending: Slot.Pending
 var restored_from_backup: bool:
     get: return _slot.restored_from_backup
 var save_blocked: bool:
-    get: return _slot.save_blocked
+    get:
+        if _pending:
+            _finish_checkpoint()
+        return _slot.save_blocked
 var invalid_path: String:
-    get: return _slot.invalid_path
+    get:
+        if _pending:
+            _finish_checkpoint()
+        return _slot.invalid_path
 
 const LAST_LEVEL := 7
 const REWARDS := {"npc": 2, "a": 2, "b": 2, "won": 4}
@@ -45,11 +51,11 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-    _finish_arrival()
+    _finish_checkpoint()
 
 
 func _process(_delta: float) -> void:
-    if _finish_arrival(false):
+    if _finish_checkpoint(false):
         set_process(false)
 
 
@@ -154,38 +160,38 @@ func snapshot(place: Dictionary = {}) -> Dictionary:
     return data
 
 
-## Only travel uses the background writer. A second trip, a synchronous
-## checkpoint or leaving the tree must settle the previous arrival first.
-func save_arrival() -> void:
+## Queue a street arrival or workshop checkpoint. Another write, a restore
+## or leaving the tree must settle the previous snapshot first.
+func queue_checkpoint(place: Dictionary = {}) -> void:
     if not is_inside_tree():
         # A detached record has no frame or exit callback to join a task.
-        save_game()
+        save_game(place)
         return
-    _finish_arrival()
+    _finish_checkpoint()
     if journal:
-        journal.save_arrival(snapshot())
+        journal.queue_city_checkpoint(snapshot(place))
     else:
-        _arrival = Slot.Pending.new()
-        _arrival.start(_slot, save_path, snapshot(), _decode)
+        _pending = Slot.Pending.new()
+        _pending.start(_slot, save_path, snapshot(place), _decode)
     set_process(true)
 
 
-func _finish_arrival(wait := true) -> bool:
+func _finish_checkpoint(wait := true) -> bool:
     if journal:
-        return journal.finish_arrival(wait)
-    if not _arrival:
+        return journal.finish_checkpoint(wait)
+    if not _pending:
         return true
-    if not wait and not _arrival.ready():
+    if not wait and not _pending.ready():
         return false
-    var job := _arrival
-    _arrival = null
+    var job := _pending
+    _pending = null
     if not job.finish():
         save_failed.emit()
     return true
 
 
 func save_game(place: Dictionary = {}, first_entry := false) -> bool:
-    _finish_arrival()
+    _finish_checkpoint()
     var data := snapshot(place)
     # The journal has just committed this slot. Writing it again would replace
     # the player's last autosave backup and reset the displayed date. Compare
@@ -202,7 +208,7 @@ func save_game(place: Dictionary = {}, first_entry := false) -> bool:
 
 
 func restore() -> bool:
-    _finish_arrival()
+    _finish_checkpoint()
     resume_at = {}
     var state := _decode(journal.current.city) if journal else _slot.restore(save_path, _decode)
     if state.is_empty():

@@ -442,7 +442,7 @@ lines = Dictionary[String, PackedStringArray]({
 "Case0.trail.on_restore.0": PackedStringArray("발끝 무게가 돌아오니 공중에서도 아래로 딱 내려꽂을 수 있네.", "Weight's back in my heels—now I can drop straight down from midair."),
 "Case0.trail.on_restore.1": PackedStringArray("진흙 웅덩이 앞에서 너무 세게 찍진 마. 내 깃털에 튀어.", "Mind the puddle. I'd rather keep the mud off my feathers."),
 "Case0.tube.opening.0": PackedStringArray("아까 손대자마자 함정이 터진 빈 캡슐이야. 톡 치면 깡통처럼 울려.", "Here's the empty capsule that set off the trap. Tap it. Hear that tinny ring?"),
-"Case0.tube.opening.1": PackedStringArray("8kg짜리 짐 나르던 통 치고는 속이 너무 허전한데.", "Awfully empty for a capsule meant to haul 8kg of cargo."),
+"Case0.tube.opening.1": PackedStringArray("8kg짜리 짐 나르던 통치고는 속이 너무 허전한데.", "Awfully empty for a capsule meant to haul 8kg of cargo."),
 "Case0.tube.opening.2": PackedStringArray("기송관 밸브 옆을 봐. 얇은 구리 배선이 천장 자석까지 이어져 있어.", "Check beside the tube valve—a thin copper wire runs up to the magnet."),
 "Case0.tube.opening.3": PackedStringArray("우편 보내는 관이 왜 자석이랑 물려 있을까. 압력 흐름을 따져 보자.", "Why wire a mail tube to a ceiling magnet? Let's trace the pressure."),
 "Case0.tube.result.0": PackedStringArray("화물 통을 비워 압력 스위치로 썼어. 자석 회로랑 맞물려 있네.", "The empty capsule acts as a pressure switch, wired straight into the magnet."),

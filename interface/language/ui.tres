@@ -2584,7 +2584,7 @@ lines = Dictionary[String, PackedStringArray]({
 "ui.spread.042": PackedStringArray("W / S  물증    E", "W / S  Proof    E"),
 "ui.spread.043": PackedStringArray("Esc  덮기", "Esc  Close"),
 "ui.spread.044": PackedStringArray("검증    %02d  /  %02d", "Verify    %02d  /  %02d"),
-"ui.spread.045": PackedStringArray("E  검증    X  취소    H  도움    Esc  보관", "E  Verify    X  Cancel    H  Hint    Esc  Close"),
+"ui.spread.045": PackedStringArray("E  검증    X  되돌리기    H  도움    Esc  목록", "E  Verify    X  Undo    H  Hint    Esc  Back to List"),
 "ui.spread.046": PackedStringArray("A / D  표본    W / S  조명    F  탁본", "A / D  Sample    W / S  Light    F  Rub"),
 "ui.spread.047": PackedStringArray("채취   %d", "Picked   %d"),
 "ui.spread.048": PackedStringArray("왼쪽 빛은 홈을, 오른쪽 빛은 밑글자를 비춘다.", "Left light reveals grooves, and right light reveals under-text."),

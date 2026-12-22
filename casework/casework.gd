@@ -41,6 +41,7 @@ var _continued := Callable()
 var _from_book := false
 var _drag := Vector2.INF
 var _origin := Vector2.INF
+var _slide_changed := false
 var _recent := false
 var _ink := 0
 var _arrived := false
@@ -518,7 +519,7 @@ func _testimony() -> void:
 func key(input: int) -> void:
     if not visible:
         return
-    if view==View.BOARD and _drag.is_finite():
+    if _drag.is_finite():
         release_drag()
     var code := KEY_E if input in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE] else input
     var dx := int(code in [KEY_RIGHT,KEY_D])-int(code in [KEY_LEFT,KEY_A])
@@ -562,8 +563,6 @@ func key(input: int) -> void:
             if code==KEY_E:
                 _check_lab()
                 return
-            if dx or dy or code==KEY_X:
-                release_drag()
             if dx or dy:
                 model.adjust(dx,dy)
             elif code==KEY_X:
@@ -656,6 +655,11 @@ func key(input: int) -> void:
 func release_drag() -> void:
     if view==View.BOARD and _drag.is_finite():
         spread.pull_thread()
+    if view == View.LAB and _drag.is_finite():
+        spread.gauge.drop_row = -1
+        if _slide_changed and model:
+            model.finish_slide()
+    _slide_changed = false
     _drag = Vector2.INF
     _origin = Vector2.INF
 
@@ -695,6 +699,9 @@ func handle(event: InputEvent) -> bool:
         if event.button_index==MOUSE_BUTTON_LEFT and not event.pressed:
             if view==View.BOARD and _drag.is_finite():
                 _thread(event.position,true)
+            elif view == View.LAB and _drag.is_finite():
+                _drag_device(event.position, true)
+                release_drag()
             else:
                 release_drag()
         elif event.pressed:
@@ -704,21 +711,33 @@ func handle(event: InputEvent) -> bool:
             release_drag()
         elif event.position.distance_to(_drag) > pin_drag_distance:
             _thread(event.position,false)
-    elif event is InputEventMouseMotion and _drag.is_finite() and view==View.LAB and model and model.kind=="overlay":
+    elif event is InputEventMouseMotion and _drag.is_finite() and view == View.LAB:
         # A release outside the window may not have generated a button event.
         if not (event.button_mask & MOUSE_BUTTON_MASK_LEFT):
             release_drag()
             return true
-        var point: Vector2 = spread.gauge.get_global_transform_with_canvas().affine_inverse()*event.position
-        var dest := ((_origin+point-_drag)/21.0).round()
-        var k: int = 3*model.plate
-        for i in 2:
-            var diff := clampi(int(dest[i]),0,8)-int(model.values[k+i])
-            for j in absi(diff):
-                model.adjust(signi(diff) if i==0 else 0,signi(diff) if i==1 else 0)
-        _memory()
-        spread.update_device(model,tips)
+        _drag_device(event.position, false)
     return true
+
+
+func _drag_device(at: Vector2, drop: bool) -> void:
+    var gauge = spread.gauge
+    var point: Vector2 = gauge.get_global_transform_with_canvas().affine_inverse() * at
+    if model.kind == "order":
+        gauge.drop_row = gauge.row_at(point) if point.distance_to(_drag) > pin_drag_distance else -1
+        if not drop or not model.place_strip(gauge.drop_row):
+            return
+        _cue(&"latch")
+        gauge.mark_turn()
+    elif model.kind == "overlay":
+        var dest := Vector2i((_origin + (point - _drag) / gauge.sheet_spacing).round())
+        if not model.slide_sheet(dest, not _slide_changed):
+            return
+        _slide_changed = true
+    else:
+        return
+    _memory()
+    spread.update_device(model,tips)
 
 
 func _over(page_control: Control, targets: Array, at: Vector2) -> bool:
@@ -729,14 +748,28 @@ func _over(page_control: Control, targets: Array, at: Vector2) -> bool:
 
 
 func _click(at: Vector2, button: int) -> void:
+    if view == View.LAB and _drag.is_finite():
+        if button in [MOUSE_BUTTON_WHEEL_DOWN, MOUSE_BUTTON_WHEEL_UP]:
+            return
+        release_drag()
     if button in [MOUSE_BUTTON_WHEEL_DOWN,MOUSE_BUTTON_WHEEL_UP]:
         if view==View.REASON and not argument.proofs.is_empty() and (
                 spread.reason.get_global_transform_with_canvas().affine_inverse()*at).x < spread.reason.size.x*0.5:
             key(KEY_D if button==MOUSE_BUTTON_WHEEL_DOWN else KEY_A)
+        elif view == View.LAB and not Pointer.contains(spread.gauge, at):
+            return
         elif view==View.LAB and model.study and model.kind in ["stamp","film"]:
             key(KEY_D if button==MOUSE_BUTTON_WHEEL_DOWN else KEY_A)
         elif view==View.LAB and (model.network or model.kind=="overlay"):
+            if model.network:
+                var gauge = spread.gauge
+                var cell: int = gauge.pick_cell(gauge.get_global_transform_with_canvas().affine_inverse() * at)
+                if cell < 0 or model.network.period(cell) == 1:
+                    return
+                model.focus = cell
             model.action(1 if button==MOUSE_BUTTON_WHEEL_DOWN else -1)
+            _cue()
+            spread.gauge.mark_turn()
             _memory()
             spread.update_device(model,tips)
         else:
@@ -745,8 +778,6 @@ func _click(at: Vector2, button: int) -> void:
     if button==MOUSE_BUTTON_RIGHT:
         if view==View.BOARD and board.inking:
             key(KEY_X)
-        elif view==View.LAB and model.kind in ["overlay","mirror","pipe"]:
-            key(KEY_F)
         else:
             key(KEY_ESCAPE)
         return
@@ -790,14 +821,20 @@ func _click(at: Vector2, button: int) -> void:
             elif model.kind=="overlay":
                 _drag = local
                 var k: int = model.plate*3
-                _origin = Vector2(model.values[k],model.values[k+1])*21
+                _origin = Vector2(model.values[k],model.values[k+1])
             else:
-                model.focus = clampi(floori(local.y*4/gauge.size.y),0,3)
-                if local.x<=205:
-                    key(KEY_A)
-                elif local.x>411:
-                    key(KEY_D)
+                var row: int = gauge.row_at(local)
+                var step: int = gauge.arrow_at(local)
+                var changed: bool = model.focus != row
+                model.focus = row
+                if step:
+                    key(KEY_A if step < 0 else KEY_D)
                 else:
+                    if model.kind == "order":
+                        _drag = local
+                    if changed:
+                        _cue()
+                        _memory()
                     spread.update_device(model,tips)
         View.CORRECTION:
             var edit: Revision=board.revision

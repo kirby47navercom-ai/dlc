@@ -56,6 +56,8 @@ The city casebook links to the map, Badges, the Case Log and the portable Workbe
 
 On the theory board, drag a thread from a statement pin on the left to an evidence pin on the right. You can also click the two pins in order. Right-click to drop a loose thread. If a pin already has a thread, confirm before moving it.
 
+At a lab bench, click a row label to select it and use the arrows to adjust it. Drag a timeline strip to change the order, or drag the copy over the original to align two sheets. One press of X undoes the whole drag. Use the wheel over a mirror, pipe or sheet to rotate it. Right-click or press Esc to return to the list.
+
 The Workbench remembers the last part you selected on each tab while it stays open. Select **View Prerequisite** or click the required part’s name to find it without spending stamps. Esc or **Return** takes you back one step at a time.
 
 During dialogue, click or press E, Enter or Space once to reveal the whole line and again to continue. Click **Backlog**, scroll up or press Up, W or Page Up to revisit up to eight previous lines from this conversation. Esc or right-click takes you back to the current line. Restore **Clue Highlights** to get the backlog back after the incident.

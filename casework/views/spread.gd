@@ -307,7 +307,7 @@ func experiment(model, tips: int) -> void:
     var keys: String = Manual.keys[index_kind]
     if model.kind=="film" and model.paused:
         keys = keys.replace("정지","재생")
-    commands_for(keys+"    E  검증    X  취소    H  도움    Esc  보관")
+    commands_for(keys+"    E  검증    X  되돌리기    H  도움    Esc  목록")
 
 
 func _inspect(study, tips: int, warning: String) -> void:
@@ -351,7 +351,7 @@ func _inspect(study, tips: int, warning: String) -> void:
     var note: String=sample.memo if not tips else sample.tip if tips==1 else sample.hint
     $Experiment/Memo.text=Paragraph.balance($Experiment/Memo,note)
     _tag($Experiment/Comment,warning if warning else comment,RED if warning else INK)
-    commands_for(labels+"    E  검증    X  취소    H  도움    Esc  보관")
+    commands_for(labels+"    E  검증    X  되돌리기    H  도움    Esc  목록")
     gauge.queue_redraw()
 
 

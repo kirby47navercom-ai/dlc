@@ -1,7 +1,79 @@
 extends "res://tests/automation.gd"
 ## 이 테스트는 진척을 건너뛰어 9종의 실험과 기록, 결론의 배치를 살핀다.
 const Paragraph = preload("res://interface/press/paragraph.gd")
+const Mouse := preload("res://tests/pointer_input.gd")
 var screen
+
+
+func drag_gauge(start: Vector2, offset: Vector2) -> void:
+    var xf: Transform2D = screen.spread.gauge.get_global_transform_with_canvas()
+    var down := InputEventMouseButton.new()
+    down.position = xf * start
+    down.pressed = true
+    down.button_index = MOUSE_BUTTON_LEFT
+    root.push_input(down, true)
+    await frames(2)
+    for i in range(1,9):
+        var move := InputEventMouseMotion.new()
+        move.position = xf * (start + offset * (i/8.0))
+        move.relative = offset/8.0
+        move.button_mask = MOUSE_BUTTON_MASK_LEFT
+        root.push_input(move, true)
+        await frames(1)
+    var up := InputEventMouseButton.new()
+    up.position = xf * (start + offset)
+    up.button_index = MOUSE_BUTTON_LEFT
+    root.push_input(up, true)
+    await frames(3)
+
+
+func check_pointer() -> void:
+    var lab = screen.model
+    var gauge: Control = screen.spread.gauge
+    var xf := gauge.get_global_transform_with_canvas()
+    var row_height := gauge.size.y / 4.0
+    var base: PackedInt32Array = lab.values.duplicate()
+    if lab.study:
+        return
+    if lab.network:
+        var board = lab.network
+        var before: PackedInt32Array = board.rotations.duplicate()
+        for i in board.rotations.size():
+            if i == lab.focus or board.period(i) <= 1:
+                continue
+            var cell := Vector2(board.cell(i)) + Vector2(0.5,0.5)
+            await Mouse.send(self, xf * (gauge._start() + cell * gauge._unit()), MOUSE_BUTTON_WHEEL_DOWN)
+            check(lab.focus == i and board.rotations[i] != before[i], "wheel rotates the pointed " + lab.kind)
+            await tap(KEY_X)
+            check(board.rotations == before, "undo the wheel action")
+            return
+        check(false, "rotating network fixture")
+    elif lab.kind == "overlay":
+        var delta := Vector2(3 if base[0]<5 else -3, 2 if base[1]<5 else -2)
+        await drag_gauge(gauge.size/2.0, delta * gauge.sheet_spacing)
+        check(lab.values != base and lab.history.size() == 1, "a diagonal drag is one edit")
+        await tap(KEY_X)
+        check(lab.values == base and lab.history.is_empty(), "restore both axes at once")
+        await Mouse.send(self, Vector2(202,400), MOUSE_BUTTON_WHEEL_DOWN)
+        check(lab.values == base, "the left-hand notes do not turn the plate")
+        await Mouse.send(self, Vector2(202,400), MOUSE_BUTTON_RIGHT)
+        check(lab.values == base and screen.view == screen.View.INDEX, "back leaves the plate intact")
+    elif lab.kind == "order":
+        var grip := Vector2(518, row_height*0.5)
+        await drag_gauge(grip, Vector2(0, row_height*3))
+        check(lab.focus == 3 and lab.values == PackedInt32Array([base[1],base[2],base[3],base[0]]),
+                "drag first strip to the end without scrambling the others")
+        await tap(KEY_X)
+        check(lab.values == base and lab.focus == 0, "undo the whole move")
+        await drag_gauge(grip, Vector2(0, gauge.size.y))
+        check(lab.values == base and not screen._drag.is_finite(), "release outside cancels reordering")
+    else:
+        await Mouse.send(self, xf * Vector2(87, row_height*2.5))
+        check(lab.values == base and lab.focus == 2, "row label selects without changing " + lab.kind)
+        await Mouse.send(self, xf * Vector2(gauge.row_arrows.y, row_height*2.5))
+        check(lab.values[2] == posmod(base[2]+1,lab.period), "printed right arrow edits one step")
+        await tap(KEY_X)
+        check(lab.values == base, "undo row edit")
 
 
 func drag_layers() -> void:
@@ -77,6 +149,7 @@ func play() -> void:
                 if kind in ["overlay","film","order","mirror"]:
                     await snap("lab_tip_"+kind)
                 check(screen.visible and screen.spread.lab.visible,kind)
+                await check_pointer()
     check(seen.size()==9,"all experiments")
     await drag_layers()
     screen.model=null

@@ -12,7 +12,7 @@ var plate := 0
 var values := PackedInt32Array()
 var reference := PackedInt32Array()
 var period := 9
-var history: Array[Vector2i] = []
+var history: Array[Dictionary] = []
 var network
 var cursor := 0
 var paused := false
@@ -71,17 +71,56 @@ func swap(a: int, b: int) -> void:
     values[b] = old
 
 
+func _keep() -> void:
+    # A pointer gesture can change both axes or reorder several strips.
+    # Preserve the short row of values as one edit, independent of mouse rate.
+    if network:
+        history.append({"focus":focus, "rotation":network.rotations[focus]})
+    else:
+        history.append({"focus":focus, "plate":plate, "values":values.duplicate()})
+    if history.size() > 128:
+        history.pop_front()
+
+
+func place_strip(row: int) -> bool:
+    if kind != "order" or row < 0 or row >= values.size() or row == focus:
+        return false
+    _keep()
+    var strip := values[focus]
+    values.remove_at(focus)
+    values.insert(row, strip)
+    focus = row
+    return true
+
+
+func slide_sheet(point: Vector2i, start: bool) -> bool:
+    var at := plate * 3
+    point = point.clampi(0, period - 1)
+    if point == Vector2i(values[at], values[at + 1]):
+        return false
+    if start:
+        _keep()
+    values[at] = point.x
+    values[at + 1] = point.y
+    return true
+
+
+func finish_slide() -> void:
+    if kind == "overlay" and not history.is_empty() and history.back().values == values:
+        history.pop_back()
+
+
 func _update(index: int, value: int) -> void:
     if value == values[index]:
         return
-    history.append(Vector2i(index,values[index]))
+    _keep()
     values[index] = value
 
 
 func _turn(delta: int) -> void:
     if network.period(focus) == 1:
         return
-    history.append(Vector2i(focus,network.rotations[focus]))
+    _keep()
     network.rotate(focus,delta)
 
 
@@ -99,15 +138,13 @@ func adjust(dx: int, dy: int) -> void:
         focus = posmod(focus + dy,4)
         if dx:
             var next := posmod(focus+dx,4)
-            history.append(Vector2i(focus,next))
+            _keep()
             swap(focus,next)
             focus = next
     else:
         focus = posmod(focus+dy,4)
         if dx:
             _update(focus,posmod(values[focus]+dx,period))
-    if history.size() > 128:
-        history.pop_front()
 
 
 func action(step := 1) -> void:
@@ -121,8 +158,6 @@ func action(step := 1) -> void:
         _update(k,posmod(values[k]+step,4))
     elif kind == "film":
         paused = not paused
-    if history.size() > 128:
-        history.pop_front()
 
 
 func undo() -> void:
@@ -131,20 +166,14 @@ func undo() -> void:
         return
     if history.is_empty():
         return
-    var last: Vector2i = history.pop_back()
+    var last: Dictionary = history.pop_back()
+    focus = last.focus
     if network:
-        focus = last.x
-        network.rotations[focus] = last.y
+        network.rotations[focus] = last.rotation
         network.trace()
-    elif kind == "order":
-        focus = last.x
-        swap(last.x,last.y)
     else:
-        if kind == "overlay":
-            plate = floori(last.x/3.0)
-        else:
-            focus = last.x
-        values[last.x] = last.y
+        plate = last.plate
+        values = last.values
 
 
 func layer_ready() -> bool:

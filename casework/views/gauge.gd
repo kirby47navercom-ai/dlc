@@ -15,6 +15,11 @@ const Bench = preload("res://casework/models/bench.gd")
 @export var rust := Color("a03424")
 @export var cyan := Color("7ae2e3")
 @export_range(10,24,1) var frame_rate := 12.0
+@export_group("마우스 조작")
+@export var row_arrows := Vector2(185,543)
+@export var order_arrows := Vector2(78,558)
+@export_range(18,32,1) var arrow_radius := 24.0
+@export_range(16,26,1) var sheet_spacing := 21.0
 @export_group("편집기 미리 보기")
 @export var specimen: Resource = preload("res://casework/chapters/station.tres"):
     set(value):
@@ -37,6 +42,7 @@ var _load := 0.0
 var _press := 0.0
 var _prev_degree := 0.0
 var _last_plate := -1
+var drop_row := -1
 var known := {}
 
 
@@ -62,6 +68,7 @@ func _preview() -> void:
 
 func display(tool, facts: Dictionary) -> void:
     if model != tool:
+        drop_row = -1
         _load = 1.0
         _press = 0.0
         _reel_clock = 0.0
@@ -69,6 +76,8 @@ func display(tool, facts: Dictionary) -> void:
     $Tray.display(model)
     known = facts
     _active = model!=null
+    if not Engine.is_editor_hint() and model:
+        mouse_default_cursor_shape = CURSOR_DRAG if model.kind == "overlay" else CURSOR_POINTING_HAND
     set_process(_active and not model.study)
     queue_redraw()
 
@@ -152,6 +161,21 @@ func _draw() -> void:
         _lanes()
 
 
+func row_at(point: Vector2) -> int:
+    if not Rect2(Vector2.ZERO, size).has_point(point):
+        return -1
+    return floori(point.y * 4.0 / size.y)
+
+
+func arrow_at(point: Vector2) -> int:
+    var arrows := order_arrows if model.kind == "order" else row_arrows
+    if absf(point.x - arrows.x) <= arrow_radius:
+        return -1
+    if absf(point.x - arrows.y) <= arrow_radius:
+        return 1
+    return 0
+
+
 func _lanes() -> void:
     var step := size.y/4.0
     for i in 4:
@@ -177,14 +201,18 @@ func _lanes() -> void:
                     draw_line(Vector2(486-4*l,y+9),Vector2(490-4*l,y-9),Color(chip,.76),2.5,true)
             for k in 3:
                 draw_line(Vector2(505,y+7*k-7),Vector2(532,y+7*k-7),light,2.3,true)
-            _arrows(y,selected,78,558)
+            _arrows(y,selected,order_arrows)
+            if drop_row == i and not selected:
+                var edge := y + (0.45 if i > model.focus else -0.45) * step
+                draw_line(Vector2(15,edge),Vector2(size.x-15,edge),rust,4,true)
+                _stud(Vector2(15,edge),6,rust)
             continue
         _text(model.page.captions[i],Vector2(92,y),138,face,21,dark)
         var now: int = model.reading(i)
         var goal: int = model.reading(i,true)
         var correct := now==goal
         var mark := text_color if correct else light
-        _arrows(y,selected,185,543)
+        _arrows(y,selected,row_arrows)
         match model.kind:
             "stamp":
                 for row in 2:
@@ -235,12 +263,11 @@ func _lanes() -> void:
     draw_set_transform(Vector2.ZERO)
 
 
-func _arrows(y: float, active: bool, left: float, right: float) -> void:
-    if not active:
-        return
+func _arrows(y: float, active: bool, arrows: Vector2) -> void:
+    var tint := brass if active else Color(rust, 0.67)
     for side in [-1,1]:
-        var p := Vector2(left if side<0 else right,y)
-        draw_polyline(PackedVector2Array([p+Vector2(-6*side,-9),p,p+Vector2(-6*side,9)]),brass,2.7,true)
+        var p := Vector2(arrows.x if side<0 else arrows.y,y)
+        draw_polyline(PackedVector2Array([p+Vector2(-6*side,-9),p,p+Vector2(-6*side,9)]),tint,2.7,true)
 
 
 func _dial(at: Vector2, tick: int, target: int, n: int, tint: Color, mark: Color) -> void:
@@ -284,7 +311,7 @@ func _cel(center: Vector2, number: int, tint: Color) -> void:
 
 func _overlap() -> void:
     var origin := size/2.0
-    var spacing := 21.0
+    var spacing := sheet_spacing
     for x in range(-10,11):
         for y in range(-6,7):
             draw_circle(origin+Vector2(x,y)*spacing,1.2,Color(ivory,0.35))

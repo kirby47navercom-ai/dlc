@@ -169,6 +169,10 @@ func _process(delta: float) -> void:
 
 
 func _lost_focus() -> void:
+    # Moving focus off Accept also disarms a down-event. An up-event can
+    # arrive after Alt+Tab, even on the same button that deletes a record.
+    if dialog.visible:
+        $Dialog/Page/Cancel.grab_focus()
     options.bindings.cancel()
     if page == Page.GUIDE and controls.practice.visible:
         controls.practice.release()
@@ -964,6 +968,12 @@ func _input(event: InputEvent) -> void:
         return
     if _closing or _changing:
         get_viewport().set_input_as_handled()
+        return
+    if event is InputEventMouseMotion:
+        # A drag outside the window can lose its release without a blur.
+        if dialog.visible and $Dialog/Page/Accept.button_pressed and not (event.button_mask & MOUSE_BUTTON_MASK_LEFT):
+            $Dialog/Page/Cancel.grab_focus()
+            get_viewport().set_input_as_handled()
         return
     if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and _repeat_click(event):
         get_viewport().set_input_as_handled()

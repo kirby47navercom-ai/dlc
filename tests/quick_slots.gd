@@ -29,6 +29,37 @@ func identify(index: int, action: String, location: String) -> void:
     single_ribbon(menu.get_node("Dialog/Page/Cancel"), menu.get_node("Dialog/Page/Accept"))
 
 
+func interrupted_delete(index: int, blur: bool) -> void:
+    await frames(18)
+    var accept_button: Button = menu.get_node("Dialog/Page/Accept")
+    var at := Mouse.center(accept_button)
+    var press := InputEventMouseButton.new()
+    press.position = at
+    press.button_index = MOUSE_BUTTON_LEFT
+    press.button_mask = MOUSE_BUTTON_MASK_LEFT
+    press.pressed = true
+    root.push_input(press, true)
+    await frames(2)
+    check(accept_button.button_pressed, "delete was armed")
+    if blur:
+        root.focus_exited.emit()
+        await frames(3)
+        root.focus_entered.emit()
+    else:
+        var motion := InputEventMouseMotion.new()
+        motion.position = at + Vector2.RIGHT
+        motion.relative = Vector2.RIGHT
+        root.push_input(motion, true)
+    await frames(3)
+    press.pressed = false
+    press.button_mask = 0
+    root.push_input(press, true)
+    await frames(3)
+    check(FileAccess.file_exists(menu.journal.path(index)) and menu.dialog.visible
+            and menu.get_node("Dialog/Page/Cancel").has_focus(),
+            "a late release cannot delete a record after %s" % ("blur" if blur else "lost pointer capture"))
+
+
 func remove_path(index: int) -> void:
     var card: Button = menu.saves.cards[index]
     var button: Button = menu.saves.get_node("Delete")
@@ -52,6 +83,8 @@ func remove_path(index: int) -> void:
     await Mouse.hit(button)
     check(menu.dialog.visible and menu.saves.selected == index and menu.get_node("Dialog/Page/Cancel").has_focus(),
             "click opens a reversible prompt for the same save")
+    await interrupted_delete(index, true)
+    await interrupted_delete(index, false)
     await tap(KEY_ESCAPE)
     await frames(15)
     check(card.has_focus(), "cancel deletion returns to the record")

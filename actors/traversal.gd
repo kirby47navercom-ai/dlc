@@ -123,13 +123,13 @@ func air_step() -> bool:
     return true
 
 
-func steer(horizontal: float, duration: float) -> bool:
+func steer(horizontal: float, duration: float, upward := false) -> bool:
     if aimed or actor.is_on_floor() or not unlocked("roller"):
         return false
-    var vertical := Input.get_axis(&"up",&"crouch")
+    var vertical := -1.0 if upward else Input.get_axis(&"up",&"crouch")
     if is_zero_approx(vertical):
         return false
-    vector = Vector2(horizontal,vertical).normalized()
+    vector = Vector2.UP if upward else Vector2(horizontal,vertical).normalized()
     aimed = true
     plunging = false
     _jet_left = duration

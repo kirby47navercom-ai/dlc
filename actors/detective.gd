@@ -31,6 +31,8 @@ var mobility := true:
             _clear_jump()
 var crouched := false
 var pointer_crouch := false
+enum DashRequest { NONE, FORWARD, UP }
+var _pointer_dash := DashRequest.NONE
 var _pointer_direction := 0.0
 var _pointer_time := 0.0
 var _pointer_goal := NAN
@@ -169,6 +171,7 @@ func wire_release() -> void:
 
 func cancel_pointer() -> void:
     pointer_crouch = false
+    _pointer_dash = DashRequest.NONE
     _pointer_time = 0.0
     _pointer_direction = 0.0
     _pointer_goal = NAN
@@ -195,15 +198,18 @@ func prompt_jump(target := NAN) -> void:
             walk_to_x(target)
 
 
-func prompt_movement(code: int, target := NAN) -> bool:
+func prompt_movement(code: int, target := NAN, upward := false) -> bool:
     match code:
         KEY_A, KEY_D:
             prompt_step(code)
         KEY_SPACE when mobility:
             prompt_jump(target)
         KEY_S when mobility and can_move:
+            var engage := not pointer_crouch
             cancel_pointer()
-            pointer_crouch = true
+            pointer_crouch = engage
+        KEY_SHIFT when mobility and can_move and boost:
+            _pointer_dash = DashRequest.UP if upward else DashRequest.FORWARD
         _:
             return false
     return true
@@ -254,9 +260,17 @@ func _physics_process(delta: float) -> void:
     if not can_move:
         _dash_time = 0.0
         _kick_time = 0.0
-    var start_dash := boost and mobility and can_move and _dash_wait <= 0 and Input.is_action_just_pressed(&"sprint")
+    # Consume the click exactly once, including on cooldown. A missed upward
+    # dash must not become a horizontal one on the ground.
+    var upward := _pointer_dash == DashRequest.UP
+    var requested := _pointer_dash != DashRequest.NONE
+    _pointer_dash = DashRequest.NONE
+    if upward and (grounded or traversal.aimed or not traversal.unlocked("roller")):
+        requested = false
+        upward = false
+    var start_dash := boost and mobility and can_move and _dash_wait <= 0 and (requested or Input.is_action_just_pressed(&"sprint"))
     if start_dash:
-        if traversal.steer(direction,dash_duration):
+        if traversal.steer(direction,dash_duration,upward):
             _kick_time = 0.0
         _dash_time = dash_duration
         _dash_wait = 0.39 if _model and _model.has("MOV_FLOW") else 0.60

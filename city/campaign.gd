@@ -58,6 +58,7 @@ var stage_street := false
 
 func _ready() -> void:
     hud.command.connect(_hud_command)
+    $HUD/ClimbNote.requested.connect(_hud_command)
     var home := $Credits/Roll/Leaf/Hint/Action
     home.clickable = true
     home.activated.connect(_hud_command)
@@ -202,12 +203,12 @@ func _arrival_lines() -> String:
     return chapter.intro
 
 
-func _hud_command(code: int) -> void:
+func _hud_command(code: int, target := NAN, upward := false) -> void:
     if not can_process():
         return
     if code == KEY_P and growth.compare_city(true):
         return
-    if mode == Mode.FIELD and not film_paused and not survey.active and hero.prompt_movement(code):
+    if mode == Mode.FIELD and not film_paused and not survey.active and hero.prompt_movement(code,target,upward):
         return
     _input(Bindings.shortcut(code))
     if code == KEY_E:

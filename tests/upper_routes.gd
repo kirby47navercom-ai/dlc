@@ -24,21 +24,25 @@ func capture(id: String) -> void:
     rendered += 1
 
 
-func run() -> void:
+func begin_route(level: int) -> void:
     game = Campaign.instantiate()
     game.save_path = file
     root.add_child(game)
     hero = game.hero
     pilot.bind(self,game)
-    game.record.level = 5
+    game.record.level = level
     for z in 7:
         for event in ["visited","npc","a","b","asked"]:
             game.record.mark("%d:%s" % [z,event])
     # The city decoder requires the four milestones of every prior case.
     for district in range(1,game.record.level):
         game.record.flags["%d:won"%district]=true
+    game.state.earn(400,2000)
+
+
+func run() -> void:
+    begin_route(5)
     var data = game.state
-    data.earn(400,2000)
     data.unlock_old(["MOV_BASE","GFX_01","GFX_02","GFX_03","ANI_01","ANI_02","UI_GUIDE"])
     data.research.prove("weight")
     await enter(1)
@@ -185,6 +189,10 @@ func run() -> void:
     replay.free()
     check(pilot.lowest_headroom>275,"upper jump clearance %.0f" % pilot.lowest_headroom)
     print("PASS 15 upper records, 7 streets, %d screenshots. Minimum height %.1f" % [rendered,pilot.lowest_headroom])
+    await finish_route()
+
+
+func finish_route() -> void:
     game.music.stop_all()
     game.queue_free()
     var until := Time.get_ticks_msec() + 250

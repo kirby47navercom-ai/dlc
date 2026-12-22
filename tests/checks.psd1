@@ -36,6 +36,7 @@
         'tests/movement_test'
         'tests/traversal'
         'tests/upper_routes'
+        'tests/upper_pointer'
         'tests/case_test'
         'tests/reconstruction_log'
         'tests/reconstruction_proofs'

@@ -173,7 +173,7 @@ func verify_checkpoint(offer: bool) -> void:
 
 
 func backtrack(zone: int, exit_name: String, destination: int, arrival: String) -> void:
-    city.travel(zone)
+    await city.travel(zone)
     city._field()
     actor.position = city.points.get_node(exit_name).position
     actor.velocity = Vector2.ZERO
@@ -208,7 +208,7 @@ func play() -> void:
             check(city.state.purchase(part.id), "street fixture " + part.id)
     city.state.last_badge = ""
     for index in 7:
-        city.travel(index)
+        await city.travel(index)
         city._field()
         await frames(34 if live else 4)
         check(city.zone == index, "entry %d" % index)

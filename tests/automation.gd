@@ -214,7 +214,7 @@ func sweep(pointer := false) -> void:
     check(s.stamps == after+2 and s.runs.chain_time > time+19 and s.runs.chain_time <= 90.0, "chain extended")
     for i in 4:
         check(s.purchase("OC_AUTO"), "upgrade for remote sweep")
-    city.travel(0)
+    await city.travel(0)
     city._field()
     field.field_tick(26)
     var prior := Vector2i(s.stamps,s.xp)

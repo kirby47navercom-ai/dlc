@@ -38,7 +38,7 @@ func tap(code: Key) -> void:
 
 
 func enter(zone: int) -> void:
-    game.travel(zone)
+    await game.travel(zone)
     game._field()
     for i in 4:
         await physics_frame

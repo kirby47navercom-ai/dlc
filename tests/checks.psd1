@@ -100,6 +100,7 @@
         'tests/return_mail'
         'tests/last_proof'
         'tests/command_keys'
+        'tests/district_switch'
         'tests/scene_soak'
     )
     realTime = @('tests/window_close','audio/city/test_soundscape','city/book/test_book','city/machines/test_record')

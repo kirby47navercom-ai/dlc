@@ -15,6 +15,9 @@ var elapsed := PackedInt64Array()
 var interactions := PackedInt64Array()
 var transitions := PackedInt64Array()
 var previous := 0
+var previous_draw := 0
+var longest_draw := 0
+var trip_draws := PackedInt64Array()
 var phase := "reload"
 var peaks := {}
 var over_budget := {}
@@ -64,6 +67,15 @@ func measure() -> void:
     previous = now
 
 
+## An arrival can land between the process signal and the actual draw.
+## Track the widest gap between completed draws once per trip as well.
+func measure_draw() -> void:
+    var now := Time.get_ticks_usec()
+    if previous_draw and phase == "travel":
+        longest_draw = maxi(longest_draw, now - previous_draw)
+    previous_draw = now
+
+
 func report_intervals(label: String, samples: PackedInt64Array) -> void:
     var count := samples.size()
     if not count:
@@ -101,8 +113,12 @@ func settle() -> void:
 
 func visit(zone: int, turn: int) -> void:
     phase = "travel"
+    longest_draw = 0
     city.travel(zone)
     await frames(12)
+    if live and turn > 0:
+        check(longest_draw > 0, "no draw during trip %d" % zone)
+        trip_draws.append(longest_draw)
     check(city.mode == city.Mode.FIELD and city.record.zone == zone,"travel %d" % zone)
     phase = "journal"
     await tap(KEY_TAB)
@@ -209,11 +225,15 @@ func play() -> void:
     await circuit(0)
     if live:
         process_frame.connect(measure)
+        RenderingServer.frame_post_draw.connect(measure_draw)
     for index in range(1,loops+1):
         if failures: break
         await circuit(index)
     if live:
         process_frame.disconnect(measure)
+        RenderingServer.frame_post_draw.disconnect(measure_draw)
+        check(trip_draws.size() == 7 * loops, "one draw sample per measured arrival")
+        report_intervals("longest_draw_per_trip", trip_draws)
     if not elapsed.is_empty():
         check(interactions.size() + transitions.size() == elapsed.size(), "every frame counted once")
         report_intervals("interactions", interactions)

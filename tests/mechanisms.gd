@@ -194,7 +194,7 @@ func arrive(index: int, id: String) -> void:
     for tag in ["npc","a","b","asked"]:
         city.record.mark("%d:%s" % [index,tag])
     city.state.last_badge = ""
-    city.travel(index)
+    await city.travel(index)
     city._field()
     actor.position = city.points.get_node(id).position - Vector2(95,0)
     actor.velocity = Vector2.ZERO

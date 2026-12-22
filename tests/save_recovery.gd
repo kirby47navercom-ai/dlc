@@ -273,7 +273,7 @@ func _activities() -> bool:
     game = await _interrupt(game)
     _check(game.state.runs.question == -1 and game.state.runs.mistakes == 0 and game.state.has_report(question)
             and game.state.stamps == stamps and game.state.xp == earned, "forced exit keeps a solved report and payout")
-    game.growth._deliver()
+    await game.growth._deliver()
     _check(game.zone == 0 and game.growth._mail > 0, "delivery in progress")
     game = await _interrupt(game)
     _check(game.zone == 0 and game.mode == game.Mode.FIELD and game.growth._mail == 0, "delivery timer reset")

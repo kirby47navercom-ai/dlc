@@ -88,13 +88,13 @@ func run() -> void:
     game._continue_city()
     var city = game.city
     city.record.level = 6
-    city.travel(1)
+    await city.travel(1)
     check(not city.street.get_node("Decor/lamp1/Light").visible, "premature light")
     check(not city.points.get_node("Copper/Icon/Route").visible, "premature sign")
     for id in ["GFX_04", "GFX_05", "GFX_06", "GFX_07", "UI_MAP", "SYS_REVERT"]:
         city.state.owned[id] = true
     for index in 7:
-        city.travel(index)
+        await city.travel(index)
         city._field()
         await physics_frame
         var lens: ShaderMaterial = city.get_node("PixelLayer/Resolution").material

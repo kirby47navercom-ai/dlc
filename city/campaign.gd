@@ -55,6 +55,39 @@ var _choice := 0
 var _proof := 0
 var _credits: Tween
 var stage_street := false
+var _arriving: Node2D
+var _retired: Node2D
+var _depart_frame := -1
+
+
+## Detach the old colliders immediately. Destroy the off-tree nodes after
+## the destination has drawn. Keep at most one outgoing district.
+func _remove_street() -> void:
+    $Block.remove_child(street)
+    if _retired:
+        _retired.free()
+    else:
+        get_tree().process_frame.connect(_release_street)
+    _retired = street
+    _depart_frame = Engine.get_process_frames()
+
+
+func _release_street() -> void:
+    if Engine.get_process_frames() == _depart_frame:
+        return
+    get_tree().process_frame.disconnect(_release_street)
+    _retired.queue_free()
+    _retired = null
+
+
+func _exit_tree() -> void:
+    if _arriving:
+        _arriving.free()
+        _arriving = null
+    if _retired:
+        get_tree().process_frame.disconnect(_release_street)
+        _retired.free()
+        _retired = null
 
 
 func _ready() -> void:
@@ -93,6 +126,8 @@ func enter_street() -> void:
 
 
 func travel(index: int, via_lift := false, on_foot := false, freight := false, place: Dictionary = {}) -> void:
+    if _arriving:
+        return
     if index < 0 or index > mini(record.level, 6):
         hud.hint("노선 폐쇄    ·    " + goal(), 4.2)
         return
@@ -105,9 +140,16 @@ func travel(index: int, via_lift := false, on_foot := false, freight := false, p
     _clear_light_cues()
     var first_entry := street == null
     if street:
-        $Block.remove_child(street)
-        street.queue_free()
         music.cue(&"travel")
+        # Leave the old street visible while preparing the next one. An
+        # input or physics callback may still be in this render frame.
+        _arriving = districts[index].instantiate()
+        var began := Engine.get_process_frames()
+        while Engine.get_process_frames() == began or not can_process():
+            await get_tree().process_frame
+            if not _arriving or not is_inside_tree():
+                return
+        _remove_street()
     _last_goal = ""
     _wind_told = false
     _old_wind = false
@@ -115,7 +157,8 @@ func travel(index: int, via_lift := false, on_foot := false, freight := false, p
     zone = index
     record.zone = index
     chapter = story.get_child(index)
-    street = districts[index].instantiate()
+    street = _arriving if _arriving else districts[index].instantiate()
+    _arriving = null
     $Block.add_child(street)
     points = street.get_node("Points")
     _spots.clear()
@@ -412,8 +455,8 @@ func _take_cart(destination: int) -> void:
     if not record.freight(destination):
         _field(goal())
         return
-    travel(destination,false,false,true)
-    if mode==Mode.FIELD:
+    await travel(destination,false,false,true)
+    if is_inside_tree() and mode == Mode.FIELD:
         hud.hint(chapter.region+"    ·    화물 적재대",1.75)
 
 
@@ -428,8 +471,8 @@ func _leave_book(destination: int) -> void:
         else:
             var departure := zone
             state.runs.train_cd = 4.0
-            travel(destination)
-            if departure==1 or destination==1:
+            await travel(destination)
+            if is_inside_tree() and (departure == 1 or destination == 1):
                 growth.asides.boarded()
     else:
         _field()
@@ -858,7 +901,7 @@ func _dawn() -> void:
 
 func _leave_square() -> void:
     record.mark("square")
-    travel(0)
+    await travel(0)
 
 
 func _restore_lens() -> void:

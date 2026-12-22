@@ -104,7 +104,7 @@ func street() -> void:
             if not city.state.has(item.id) and not city.state.reason(item.id):
                 city.state.purchase(item.id)
     check(city.state.purchase("ANI_01"),"first wing film")
-    city.travel(1)
+    await city.travel(1)
     city._field()
     fx = city.get_node("Growth/Visuals")
     patch = fx.get_node("Patch")
@@ -156,7 +156,7 @@ func street() -> void:
     city.state.research.inherit_until(7)
     city.state.unlock_old(["SYS_OWL"])
     check(city.record.save_game(),"completed pre-film fixture")
-    city.travel(0)
+    await city.travel(0)
     city._field()
     check(not mark.visible and not patch.get_node("Scan").visible,"travel cancels ink")
 

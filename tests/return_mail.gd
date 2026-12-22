@@ -111,7 +111,7 @@ func canal() -> void:
     await recall(0)
     for i in 4:
         next_district()
-    city.travel(5)
+    await city.travel(5)
     await advance_city()
     await recall(1)
     actor.position = city.points.get_node("NPC").position - Vector2(125,0)
@@ -181,7 +181,7 @@ func friends() -> void:
     city.state.research.inherit_until(7)
     for id in city.record.REWARDS:
         city.record.mark("6:"+id)
-    city.travel(0)
+    await city.travel(0)
     city._field()
     actor.position = city.points.get_node("Desk").position
     actor.get_node("Follow").reset_smoothing()

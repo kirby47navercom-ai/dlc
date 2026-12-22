@@ -13,7 +13,7 @@ func conversation() -> void:
 
 
 func visit(zone: int, index: int) -> void:
-    city.travel(zone)
+    await city.travel(zone)
     await conversation()
     var seal := city.street.get_node("RedLetter") as Node2D
     check(seal.is_visible_in_tree() and city.growth._case == index, "Visible in district %d" % zone)

@@ -154,7 +154,8 @@ func bind(progress, index: int) -> void:
     if _shop:
         _frame_workshop()
     $Prototype.bind(game,state,zone)
-    refresh()
+    # Both visual layers just refreshed during bind.
+    _refresh_sites()
 
 
 func _frame_workshop() -> void:
@@ -614,9 +615,13 @@ func _rescue_needed() -> bool:
 func refresh() -> void:
     if not active:
         return
-    _refresh_letter()
     $Visuals.refresh()
     $Prototype.refresh()
+    _refresh_sites()
+
+
+func _refresh_sites() -> void:
+    _refresh_letter()
     _current = int(state.runs.get("question",-1))
     var unlocked: bool = state.rank() >= 2 and (zone >= 0 or game.book.found(3))
     $Rifts.visible = unlocked
@@ -762,7 +767,9 @@ func _deliver() -> void:
         _rank_time = 15.0 + 3*int(state.has("MOV_AGILE")) + 3*int(state.linked("MOV"))
         if state.has("ANI_02"):
             _rank_time += state.CATALOG.motion_mail_seconds
-        game.travel(0)
+        await game.travel(0)
+        if not is_inside_tree():
+            return
         # A first visit opens the district intro or a pending testimony. The mail clock
         # only runs in FIELD, so let that dialogue play instead of clearing it.
         if game.mode in [game.Mode.BUSY, game.Mode.FIELD]:

@@ -76,7 +76,7 @@ func start() -> void:
         if item.id != "SYS_OWL" and not city.state.has(item.id):
             check(city.state.purchase(item.id), "Precondition " + item.id)
     check(city.state.count_branch("") == 32 and city.state.resonance() == 2, "32 upgrades")
-    city.travel(0)
+    await city.travel(0)
     for i in 15:
         if city.mode==city.Mode.FIELD:break
         await tap()

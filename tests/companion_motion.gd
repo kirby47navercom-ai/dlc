@@ -97,7 +97,7 @@ func residents(city) -> void:
         for key in city.record.REWARDS:
             city.record.mark("%d:%s" % [district, key])
     for zone in range(1, 7):
-        city.travel(zone)
+        await city.travel(zone)
         city._mode(city.Mode.BUSY)
         var npc: Node2D = city.points.get_node("NPC")
         var idle: Sprite2D = npc.get_node("Icon")
@@ -133,7 +133,7 @@ func residents(city) -> void:
     for key in city.record.REWARDS:
         city.record.mark("6:" + key)
     city.growth.get_node("Pulse").show()
-    city.travel(1)
+    await city.travel(1)
     var box: Sprite2D = city.growth.get_node("Postbox")
     check(box.visible and is_zero_approx(box.modulate.a) and not city.growth.get_node("Pulse").visible, "clear last guest")
     var rifts: Node2D = city.growth.get_node("Rifts")
@@ -146,16 +146,16 @@ func residents(city) -> void:
     city._process(0.2)
     check(stopped == city.owl.texture, "broken owl stays still")
     check(city.street.get_node("Square/Guest4").visible and city._residents.size() == 5, "station gathering")
-    city._leave_square()
+    await city._leave_square()
     check(city.zone == 0 and rifts.visible and rifts.modulate.a == 1.0, "rifts on departure")
-    city.travel(1)
+    await city.travel(1)
     check(rifts.visible and rifts.modulate.a == 1.0, "rifts on return")
     check(box.visible and box.modulate.a == 1.0, "postbox on return")
     city.state.research.inherit_until(7)
     city.state.unlock_old(["SYS_OWL"])
     check(city.record.repair(), "repair")
     for zone in [0, 1]:
-        city.travel(zone)
+        await city.travel(zone)
         city._field()
         city._process(0.1)
         check(rifts.visible and rifts.modulate.a == 1.0, "rifts after credits")
@@ -198,7 +198,7 @@ func run() -> void:
     check(game.world.owl.texture == game.world.owl.drawings.get_frame_texture(&"flight", 0), "v0.1 stopped wing")
     game.book.growth.migrate_city(6, {}, 0, 80, 700)
     game._continue_city()
-    residents(game.city)
+    await residents(game.city)
     game.city.music.stop_all()
     game.queue_free()
     var deadline := Time.get_ticks_msec() + 250

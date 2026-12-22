@@ -58,7 +58,7 @@ func origin() -> void:
         if item.id != "SYS_OWL" and not city.state.has(item.id):
             check(city.state.purchase(item.id), "Precondition " + item.id)
     check(city.state.count_branch("") == 32 and city.state.resonance() == 2, "32 upgrades")
-    city.travel(0)
+    await city.travel(0)
     await conversation()
     city.hero.position = city.points.get_node("Desk").position
     await frames(9)
@@ -207,7 +207,7 @@ func _catch_stamp(rail: Control, target: String) -> void:
 
 func relay() -> void:
     phase = "relay"
-    city.travel(6)
+    await city.travel(6)
     await conversation()
     await frames(6)
     check(city.growth.get_node("Guide").visible, "Paper trail on arrival")
@@ -297,13 +297,13 @@ func relay() -> void:
 
 func mail() -> void:
     phase = "mail"
-    city.travel(1)
+    await city.travel(1)
     await conversation()
     var growth = city.growth
     var receipt = growth.get_node("Overlay/Receipt")
     for grade in [true,false]:
         city.state.tick(62.0)
-        if city.zone != 1: city.travel(1)
+        if city.zone != 1: await city.travel(1)
         await conversation()
         city.hero.position = growth.get_node("Postbox").position + Vector2(0,103)
         await frames(3)

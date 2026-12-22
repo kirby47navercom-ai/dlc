@@ -237,7 +237,17 @@ func cancel() -> void:
     _cancel_pan()
 
 
+func _leave_pan() -> void:
+    # A camera pan ending with L, Esc or a click must stop at the lens.
+    # Roaming already moves the actor and should keep its stride.
+    if not roaming:
+        for direction: StringName in [&"left", &"right", &"up", &"crouch"]:
+            if Input.is_action_pressed(direction):
+                Input.action_release(direction)
+
+
 func _close() -> void:
+    _leave_pan()
     _nudge = Vector2.ZERO
     active=false
     veil.hide()
@@ -338,6 +348,7 @@ func apply_perk() -> void:
             _track()
         Book.LAYER:
             if not game.hero.is_on_floor():return
+            _leave_pan()
             roaming=not roaming
             pan=Vector2.ZERO
             _target=null

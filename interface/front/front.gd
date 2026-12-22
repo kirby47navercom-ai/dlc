@@ -873,16 +873,15 @@ func _release_directions(new_session: bool) -> void:
 func navigating_page() -> bool:
     if page != Page.PLAY:
         return page != Page.GUIDE or not controls.practice.visible
-    if not game:
+    if not game or not game.hero:
         return true
-    if game.city:
-        var street: Node = game.city
-        return street.mode in [street.Mode.BOOK, street.Mode.ASK, street.Mode.WORKSHOP, street.Mode.PROOF]
-    return game.mode in [game.Mode.BAG, game.Mode.BENCH, game.Mode.CONFIRM, game.Mode.RESUME]
+    # INQUIRY alternates between walking and working at an instrument. The
+    # glass needs both stick axes, including while Nora is standing still.
+    return not game.hero.can_move and not (game.city and game.city.survey.active)
 
 
 func _menu_motion(event: InputEventKey) -> bool:
-    var reading := page == Page.PLAY and navigating_page()
+    var reading: bool = page == Page.PLAY and game != null and game.hero != null and not game.hero.can_move
     if page == Page.PLAY and not reading and _menu_directions.is_empty():
         return false
     for action: StringName in DIRECTIONS:
@@ -892,7 +891,8 @@ func _menu_motion(event: InputEventKey) -> bool:
             # The open page consumes the event itself. Its held physics
             # action must not make the detective step off a ledge on close.
             _menu_directions[action] = true
-            Input.action_release(action)
+            if not (game.city and game.city.survey.active):
+                Input.action_release(action)
         elif not event.echo:
             if page != Page.PLAY and event.pressed:
                 _menu_directions[action] = true

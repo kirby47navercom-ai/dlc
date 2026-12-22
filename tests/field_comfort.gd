@@ -57,6 +57,9 @@ func play() -> void:
     await workshop_checks()
     await district_checks()
     await pixel_control()
+    city.travel(1)
+    await frames(28)
+    await closed_direction_checks()
     print("Field comfort · %d checks, %d failures" % [checks, failures])
     await close_desktop()
 
@@ -90,6 +93,60 @@ func field_checks() -> void:
     city.growth._mail = 0.0
     city.growth.get_node("Overlay/Clock").hide()
     await frames(22)
+
+
+func closed_direction_checks() -> void:
+    # Modal keyboard input and a held lens pan end with the panel. Alternate
+    # mouse and keyboard cancellation, then inject the next Windows repeat.
+    var at: float = actor.position.x
+    for panel in ["board", "report", "lens", "dialogue", "film"]:
+        match panel:
+            "board":
+                city._mode(city.Mode.MACHINE)
+                city.machines.open_device("board")
+            "report": city._mode(city.Mode.REPAIR)
+            "lens":
+                city.state.research.negatives.choose(1, 0)
+                await tap(KEY_L)
+                check(city.survey.active, "opened the inspection lens")
+            "dialogue": city._say(city.chapter.talk)
+            "film":
+                city.state.research.prove("time")
+                city._replay()
+                await tap(KEY_R)
+                check(city.film_paused, "opened frame review")
+        await frames(16)
+        key(KEY_RIGHT, true)
+        await frames(10)
+        if panel == "lens":
+            check(city.survey.pan.x > 25 and is_equal_approx(actor.position.x, at), "only the camera moves")
+        if panel == "dialogue":
+            for line in 20:
+                if city.mode != city.Mode.TALK:
+                    break
+                await tap()
+        elif panel in ["board", "lens"]:
+            await Mouse.send(self, Vector2(530, 320), MOUSE_BUTTON_RIGHT)
+        else:
+            await tap(KEY_ESCAPE)
+        var repeat := InputEventKey.new()
+        repeat.physical_keycode = KEY_RIGHT
+        repeat.keycode = KEY_RIGHT
+        repeat.pressed = true
+        repeat.echo = true
+        Input.parse_input_event(repeat)
+        await frames(10)
+        check(not paused and actor.can_move and not city.survey.active and city.mode == city.Mode.FIELD,
+                "closed " + panel)
+        check(is_equal_approx(at, actor.position.x) and not Input.is_action_pressed(&"right"),
+                "held direction and repeat stay inside " + panel)
+        key(KEY_RIGHT, false)
+        await frames(3)
+    key(KEY_RIGHT, true)
+    await frames(8)
+    check(actor.position.x > at + 10, "deliberate next step after closing a panel")
+    key(KEY_RIGHT, false)
+    await frames(10)
 
 
 func resume_checks() -> void:

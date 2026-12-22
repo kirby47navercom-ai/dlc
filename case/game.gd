@@ -208,7 +208,7 @@ func _input(event: InputEvent) -> void:
     if Bindings.back_click(event):
         event = Bindings.shortcut(KEY_ESCAPE)
     var wheel := Pointer.wheel(event)
-    if wheel and mode in [Mode.BAG,Mode.RING] and not hud.exhibit.visible:
+    if wheel and mode in [Mode.BAG,Mode.RING] and not hud.exhibit_open():
         event = Bindings.shortcut(KEY_D if wheel > 0 else KEY_A)
     if event.is_action_released(&"inspect"):
         if mode == Mode.RING and not _pointer_ring and not Input.is_action_pressed(&"inspect"):
@@ -224,11 +224,11 @@ func _input(event: InputEvent) -> void:
         return
     var e := event.is_action_pressed(&"inspect")
     var click: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT
-    if click and (mode == Mode.TALK or hud.exhibit.visible):
+    if click and (mode == Mode.TALK or hud.exhibit_open()):
         # A last line can reveal a clickable direction under the same press.
         get_viewport().set_input_as_handled()
     var key: int = Bindings.code(event) if event is InputEventKey else KEY_NONE
-    var accept: bool = e or (click and (mode == Mode.TALK or hud.exhibit.visible)) or key in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]
+    var accept: bool = e or (click and (mode == Mode.TALK or hud.exhibit_open())) or key in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]
     var cancel := event.is_action_pressed(&"ui_cancel")
     var tab := event.is_action_pressed(&"satchel")
     var restart: bool = not book.journal and key == KEY_R
@@ -270,7 +270,7 @@ func _input(event: InputEvent) -> void:
                     hud.hint("기록을 지울 수 없다. 저장 폴더 확인이 필요하다.")
         Mode.BAG:
             var letter := key == KEY_F
-            if hud.exhibit.visible:
+            if hud.exhibit_open():
                 if accept or cancel or tab or letter:
                     if book.stage == Stage.NORMAL:
                         _field(_hint())

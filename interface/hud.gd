@@ -5,6 +5,7 @@ signal evidence_picked(index: int)
 signal question_picked(index: int)
 signal line_started(scene: StringName, number: int)
 const Pointer := preload("res://interface/keys/pointer.gd")
+const Exhibit := preload("res://case/post/exhibit.gd")
 
 @export var draft: StyleBoxFlat
 @export var selected_slot: StyleBoxFlat
@@ -24,6 +25,8 @@ var _chapter_motion: Tween
 var _pick: Tween
 @export var card_scene: PackedScene
 @export var ring_scene: PackedScene
+@export var exhibit_scene: PackedScene
+@export var readback_scene: PackedScene
 @export var leather_sample: Texture2D
 var _ring_instructions := ""
 @export var argument_center := Vector2(1180, 905)
@@ -64,13 +67,27 @@ var _body := ""
 var _question_count := 0
 
 @onready var cinema := $Screen/Cinema
-@onready var exhibit := $Screen/Exhibit
 @onready var insight := $Screen/Insight
 @onready var motion := $PaperMotion
 @onready var screen := $Screen
 @onready var talk := $Screen/Talk
 @onready var imprint := $Screen/Talk/Imprint
-@onready var readback := $Screen/Talk/Readback
+var _exhibit: Control
+var _readback: Control
+var exhibit: Control:
+    get:
+        if not _exhibit:
+            _exhibit = exhibit_scene.instantiate()
+            _exhibit.hide()
+            screen.add_child(_exhibit)
+            screen.move_child(_exhibit, talk.get_index())
+        return _exhibit
+var readback: Control:
+    get:
+        if not _readback:
+            _readback = readback_scene.instantiate()
+            talk.add_child(_readback)
+        return _readback
 var _card: Panel
 var _ring: Control
 var card: Panel:
@@ -525,14 +542,24 @@ func _input(event: InputEvent) -> void:
             lens.set_shader_parameter("center", center)
 
 
+func exhibit_open() -> bool:
+    return _exhibit != null and _exhibit.visible
+
+
+func _clear_dialogue_art() -> void:
+    if _readback:
+        _readback.reset()
+    if _exhibit:
+        _exhibit.cancel()
+    cinema.cancel()
+
+
 func clear() -> void:
     finish_line()
-    readback.reset()
+    _clear_dialogue_art()
     imprint.reset()
     _scene = &""
     _line_number = 0
-    exhibit.cancel()
-    cinema.cancel()
     insight.cancel()
     $Fit.stop()
     stamp.reset()
@@ -847,9 +874,7 @@ func advance() -> bool:
     _second_pose = 0
     if _lines.is_empty():
         imprint.finish()
-        readback.reset()
-        exhibit.cancel()
-        cinema.cancel()
+        _clear_dialogue_art()
         talk.hide()
         return false
     if talk.visible and (_growth == null or _has("UI_GUIDE")):
@@ -878,9 +903,11 @@ func advance() -> bool:
     _spoken = line[-1]
     _line_number += 1
     line_started.emit(_scene, _line_number)
-    exhibit.line(_scene, _line_number, _growth)
+    var shot := Exhibit.shot_for(_scene, _line_number)
+    if shot != (_exhibit.shot if _exhibit else Exhibit.Shot.NONE):
+        exhibit.present(shot, _growth)
     cinema.line(_scene, _line_number, _growth)
-    if exhibit.visible:
+    if exhibit_open():
         $Screen/Chapter.hide()
     _speech()
     if _pace > 0:

@@ -18,6 +18,7 @@ func play() -> void:
     await frames(48)
     sync_game()
     var hud = game.hud
+    check(not hud.has_node("Screen/Exhibit"), "the street opens before the first printed document")
     var page = hud.readback
     var body = page.get_node("Sheet/Line")
     var old = hud._spoken
@@ -26,6 +27,7 @@ func play() -> void:
     check(not page.sheet.visible and hud._line_number == 1, "PageUp on the first line")
     await tap(KEY_SPACE)
     await photo("tab")
+    check(hud.exhibit_open() and hud.exhibit.get_index() + 1 == hud.talk.get_index(), "the letter folds behind the dialogue")
     check(page.tab.visible and page._lines.size() == 1, "only last completed line available")
     var mark: Dictionary = book.growth.snapshot().duplicate(true)
     var second = hud._spoken

@@ -122,6 +122,8 @@ layer = 6
 script = ExtResource("script")
 card_scene = ExtResource("card")
 ring_scene = ExtResource("ring")
+exhibit_scene = ExtResource("mail")
+readback_scene = ExtResource("readback")
 leather_sample = ExtResource("strap")
 speaker_names = {"탐정":"노라", "부엉이":"오토"}
 sticker = SubResource("sticker")
@@ -396,9 +398,6 @@ margin = 9.0
 script = ExtResource("cinema")
 visible = false
 
-[node name="Exhibit" parent="Screen" instance=ExtResource("mail")]
-visible = false
-
 [node name="Talk" type="Panel" parent="Screen"]
 visible = false
 offset_left = 148.0
@@ -599,8 +598,6 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Imprint" parent="Screen/Talk" instance=ExtResource("imprint")]
-
-[node name="Readback" parent="Screen/Talk" instance=ExtResource("readback")]
 
 [node name="Shade" type="ColorRect" parent="Screen" ]
 offset_left = 0.0

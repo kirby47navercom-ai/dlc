@@ -13,7 +13,8 @@ func check_closed_panels() -> void:
     check(not city.growth.panel_open() and game.save_reason().is_empty(), "fresh field can save")
     for path in ["Book", "Machines", "Growth/Workshop", "Growth/Press", "Growth/Redaction",
             "Growth/Challenges", "Growth/Dossier/Pages", "LastProof", "Survey/Pane", "Reconstruction/Tools/Drawer",
-            "HUD/ClimbNote/Margin", "HUD/Screen/Card", "HUD/Screen/Ring", "Credits"]:
+            "HUD/ClimbNote/Margin", "HUD/Screen/Card", "HUD/Screen/Ring",
+            "HUD/Screen/Exhibit", "Credits"]:
         check(not city.has_node(path), "loading the street should not construct " + path)
 
 
@@ -179,6 +180,7 @@ func resume_checks() -> void:
         await tap(KEY_F9)
         await accept()
         await current_town()
+        check(not city.hud.has_node("Screen/Talk/Readback"), "a silent reload needs no dialogue history")
         check(journal.current == earlier and journal.inspect(Journal.AUTO).state == earlier,
                 "reload %d preserves the actual save time" % attempt)
         check(FileAccess.get_sha256(journal.path(Journal.AUTO) + ".bak") == prior,

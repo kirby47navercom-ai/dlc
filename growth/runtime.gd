@@ -375,7 +375,7 @@ func handle(event: InputEvent) -> bool:
     # keys until it closes, including shortcuts to the album and casebook.
     if zone >= 0 and game.mode == game.Mode.BOOK and game.get_node("Book/Exhibit").visible:
         return false
-    if zone < 0 and game.mode == game.Mode.BAG and game.hud.exhibit.visible:
+    if zone < 0 and game.mode == game.Mode.BAG and game.hud.exhibit_open():
         return false
     if code == KEY_B and game.mode in [game.Mode.FIELD,game.Mode.BAG if zone == -1 else game.Mode.BOOK]:
         open(true)

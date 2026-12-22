@@ -52,7 +52,7 @@ func cancel() -> void:
         sound.stop()
 
 
-func line(scene: StringName, number: int, state: RefCounted) -> void:
+static func shot_for(scene: StringName, number: int) -> Shot:
     var next := Shot.NONE
     match scene:
         &"arrival":
@@ -73,8 +73,7 @@ func line(scene: StringName, number: int, state: RefCounted) -> void:
         &"repair":
             if number == 9:
                 next = Shot.DELIVER
-    if next != shot:
-        present(next, state)
+    return next
 
 
 func archive(closed: bool, state: RefCounted) -> void:

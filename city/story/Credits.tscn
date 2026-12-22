@@ -1,0 +1,195 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://interface/language/inscription.gd" id="inscription"]
+[ext_resource type="PackedScene" path="res://interface/keys/Command.tscn" id="command"]
+[ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
+[ext_resource type="Font" path="res://interface/press/title.tres" id="title"]
+[ext_resource type="StyleBox" path="res://interface/press/slip.tres" id="slip"]
+[ext_resource type="Font" path="res://interface/press/memo.tres" id="memo"]
+[ext_resource type="Font" path="res://interface/press/tag.tres" id="tag"]
+[ext_resource type="Texture2D" path="res://city/book/album.png" id="album"]
+[ext_resource type="Texture2D" path="res://city/book/marginalia.png" id="marginalia"]
+[ext_resource type="Texture2D" path="res://city/book/scrap.svg" id="scrap"]
+[ext_resource type="Texture2D" path="res://city/book/tape.svg" id="tape"]
+[ext_resource type="Texture2D" path="res://city/book/underline.svg" id="underline"]
+
+[node name="Credits" type="CanvasLayer"]
+layer = 40
+
+[node name="Backdrop" type="ColorRect" parent="." ]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 1600.0
+offset_bottom = 900.0
+mouse_filter = 2
+color = Color(0.083,0.056,0.043,0.72)
+
+[node name="Roll" type="Control" parent="." ]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 1600.0
+offset_bottom = 900.0
+mouse_filter = 2
+
+[node name="Leaf" type="Control" parent="Roll"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 1600.0
+offset_bottom = 900.0
+mouse_filter = 2
+
+[node name="Binding" type="TextureRect" parent="Roll/Leaf"]
+offset_left = 46.0
+offset_top = 26.0
+offset_right = 1554.0
+offset_bottom = 874.0
+mouse_filter = 2
+texture = ExtResource("album")
+expand_mode = 1
+
+[node name="Stamp" type="TextureRect" parent="Roll/Leaf"]
+offset_left = 179.0
+offset_top = 142.0
+offset_right = 696.0
+offset_bottom = 651.0
+mouse_filter = 2
+texture = ExtResource("marginalia")
+expand_mode = 1
+stretch_mode = 5
+texture_filter = 4
+
+[node name="Cast" type="Label" parent="Roll/Leaf"]
+offset_left = 132.0
+offset_top = 658.0
+offset_right = 747.0
+offset_bottom = 720.0
+mouse_filter = 2
+text = "탐정과 태엽 부엉이"
+theme_override_fonts/font = ExtResource("memo")
+theme_override_font_sizes/font_size = 44
+theme_override_colors/font_color = Color(0.105,0.257,0.358,1)
+horizontal_alignment = 1
+vertical_alignment = 1
+rotation = -0.022
+
+[node name="Mark" type="TextureRect" parent="Roll/Leaf"]
+offset_left = 278.0
+offset_top = 712.0
+offset_right = 583.0
+offset_bottom = 729.0
+mouse_filter = 2
+texture = ExtResource("underline")
+expand_mode = 1
+
+[node name="Over" type="Label" parent="Roll/Leaf"]
+offset_left = 846.0
+offset_top = 132.0
+offset_right = 1427.0
+offset_bottom = 206.0
+mouse_filter = 2
+text = "일곱 번째 사건     /     종착역"
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 31
+theme_override_colors/font_color = Color(0.627,0.216,0.133,1)
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Title" type="Label" parent="Roll/Leaf"]
+offset_left = 832.0
+offset_top = 190.0
+offset_right = 1442.0
+offset_bottom = 305.0
+mouse_filter = 2
+text = "가짜 맑음의 끝"
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 62
+theme_override_colors/font_color = Color(0.216,0.149,0.112,1)
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Rule" type="TextureRect" parent="Roll/Leaf"]
+offset_left = 908.0
+offset_top = 290.0
+offset_right = 1376.0
+offset_bottom = 309.0
+mouse_filter = 2
+texture = ExtResource("underline")
+expand_mode = 1
+
+[node name="Guests" type="Label" parent="Roll/Leaf"]
+offset_left = 841.0
+offset_top = 330.0
+offset_right = 1431.0
+offset_bottom = 408.0
+mouse_filter = 2
+text = "마르코   그레타   클라라   레오   토비   베르너"
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 31
+theme_override_colors/font_color = Color(0.105,0.257,0.358,1)
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Postcard" type="TextureRect" parent="Roll/Leaf"]
+offset_left = 889.0
+offset_top = 444.0
+offset_right = 1380.0
+offset_bottom = 655.0
+mouse_filter = 2
+texture = ExtResource("scrap")
+expand_mode = 1
+rotation = -0.026
+
+[node name="Tape" type="TextureRect" parent="Roll/Leaf"]
+offset_left = 1062.0
+offset_top = 415.0
+offset_right = 1232.0
+offset_bottom = 453.0
+mouse_filter = 2
+texture = ExtResource("tape")
+expand_mode = 1
+rotation = 0.027
+
+[node name="Studio" type="Label" parent="Roll/Leaf"]
+offset_left = 903.0
+offset_top = 464.0
+offset_right = 1369.0
+offset_bottom = 611.0
+mouse_filter = 2
+text = "사건 설계와 대사   Antigravity\n제작   Codex\n엔진   Godot"
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 25
+theme_override_colors/font_color = Color(0.216,0.149,0.112,1)
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_constants/line_spacing = 9
+rotation = -0.026
+
+[node name="Hint" type="Panel" parent="Roll/Leaf"]
+offset_left = 906.0
+offset_top = 699.0
+offset_right = 1225.0
+offset_bottom = 762.0
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("slip")
+
+[node name="Action" parent="Roll/Leaf/Hint" instance=ExtResource("command")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+keys = "E/Esc"
+caption = "마을로 돌아가기"
+light = true
+clickable = true
+point_size = 21

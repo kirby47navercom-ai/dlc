@@ -11,6 +11,7 @@ const ORDER := [[], ["board","rail"], ["scale"], ["prism0","prism1","prism2","Va
 @export var book_scene: PackedScene
 @export var machines_scene: PackedScene
 @export var last_proof_scene: PackedScene
+@export var credits_scene: PackedScene
 var last_proof: CanvasLayer:
     get:
         if not last_proof:
@@ -59,9 +60,6 @@ var stage_street := false
 func _ready() -> void:
     hud.command.connect(_hud_command)
     $HUD/ClimbNote.requested.connect(_hud_command)
-    var home := $Credits/Roll/Leaf/Hint/Action
-    home.clickable = true
-    home.activated.connect(_hud_command)
     hud.question_picked.connect(_pick_question)
     hud.line_started.connect(_story_sound)
     hud.evidence_picked.connect(_pick_proof)
@@ -883,7 +881,8 @@ func _reunion() -> void:
 func _roll() -> void:
     _mode(Mode.CREDITS)
     music.visit(7, true)
-    $Credits.show()
+    add_child(credits_scene.instantiate())
+    $Credits/Roll/Leaf/Hint/Action.activated.connect(_hud_command)
     $Credits/Roll.position.y = 85
     _credits = create_tween()
     _credits.tween_property($Credits/Roll, "position:y", 0.0, 0.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
@@ -896,6 +895,7 @@ func _finish_roll() -> void:
     record.save_game()
     _credits.kill()
     $Credits.hide()
+    $Credits.queue_free()
     music.visit(0, true)
     _field("사건 종결    ·    B   남은 업적 확인")
 

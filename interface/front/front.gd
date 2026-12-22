@@ -41,7 +41,12 @@ enum Page { TITLE, PLAY, PAUSE, SAVE, LOAD, OPTIONS, GUIDE, NOTICES }
 var directory := "user://"
 var journal: RefCounted
 var game: Node
-var page := Page.TITLE
+var page := Page.TITLE:
+    set(value):
+        page = value
+        # The loading guard owns input until the swap is complete. Shield
+        # the new field, but let an open menu receive its first click.
+        $Fade.mouse_filter = Control.MOUSE_FILTER_STOP if page == Page.PLAY else Control.MOUSE_FILTER_IGNORE
 var _action: Callable
 var _before_dialog: Control
 var _before_page: Control

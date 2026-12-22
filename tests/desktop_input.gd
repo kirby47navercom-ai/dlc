@@ -233,6 +233,29 @@ func opening_clicks() -> bool:
     return true
 
 
+func return_clicks() -> void:
+    # Keep each fade visible long enough for a full press at 30 FPS too.
+    menu.transition_time = 0.65
+    menu.resume_time = 0.35
+    await tap(KEY_F10)
+    await choose("Return")
+    await accept()
+    await frames(12)
+    var fade: ColorRect = menu.get_node("Fade")
+    check(menu.page == Menu.Page.TITLE and fade.visible, "title is ready while fading in")
+    await Mouse.hit(menu.items.get_node("Continue"))
+    await frames(5)
+    if not menu.game:
+        check(false, "Continue receives a click before the title fade ends")
+        return
+    check(menu.page == Menu.Page.PLAY and fade.visible and fade.mouse_filter == Control.MOUSE_FILTER_STOP,
+            "a new field still shields its controls during the transition")
+    await tap(KEY_F10)
+    check(menu.page == Menu.Page.PAUSE and fade.visible, "pause over the field fade")
+    await Mouse.hit(menu.items.get_node("Save"))
+    check(menu.page == Menu.Page.SAVE and menu.saves.visible, "Save receives the first click on a new pause page")
+
+
 func play() -> void:
     if DirAccess.make_dir_absolute(folder) != OK:
         quit(1)
@@ -390,5 +413,6 @@ func play() -> void:
     await frames(20)
     await Mouse.send(self, Vector2(140, 534), MOUSE_BUTTON_RIGHT)
     check(not paused and game.mode == Mode.FIELD, "right click resumes once")
+    await return_clicks()
     print("Desktop inputs · %d checks, %d failures" % [checks, failures])
     await close_desktop()

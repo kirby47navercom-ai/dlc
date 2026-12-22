@@ -599,7 +599,7 @@ lines = Dictionary[String, PackedStringArray]({
 "Crossing0.start.1": PackedStringArray("양손에 시계를 하나씩 쥐고 다니는 분이 열 분을 통째로 놓쳤네.", "A man carrying two watches lost ten whole minutes."),
 "Crossing0.start.2": PackedStringArray("전광판이랑 2번 선로 쪽을 훑어 보자. 거기 박자가 남아 있어.", "Let's check the board and Track 2. The timing's still there."),
 "Crossing0.route_a.0": PackedStringArray("양손 시계는 멀쩡히 가는데, 10시 30분 앞 열 분만 기억이 툭 끊겨.", "Both watches kept running—his memory cuts out only for the ten minutes before 10:30."),
-"Crossing0.route_a.1": PackedStringArray("시계가 늦은 게 아니야. 눈앞 열 분이 통째로 빠져 나갔네.", "His watches aren't slow—ten minutes vanished right under his nose."),
+"Crossing0.route_a.1": PackedStringArray("시계가 늦은 게 아니야. 눈앞 열 분이 통째로 빠져나갔네.", "His watches aren't slow—ten minutes vanished right under his nose."),
 "Crossing0.route_b.0": PackedStringArray("2번 선로 분기기가 울릴 때, 필름 속 시계 째깍임만 뚝 끊겨.", "When the Track 2 switch clangs, only the watch ticks on the film cut out."),
 "Crossing0.route_b.1": PackedStringArray("수레가 지나간 바로 그 열 분만 소리가 비어 있네.", "Silent for the exact ten minutes that cart rolled through."),
 "Crossing0.finish.0": PackedStringArray("역장님, 두 시계는 멀쩡해요. 그 열 분 기억만 통째로 비어 있어요.", "Your watches are fine, sir. It's only those ten minutes of memory that are missing."),

@@ -202,6 +202,7 @@ offset_left = 90.0
 offset_top = 44.0
 offset_right = 228.0
 offset_bottom = 172.0
+pivot_offset = Vector2(69, 64)
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5

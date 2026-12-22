@@ -102,9 +102,10 @@ func _ready() -> void:
     $Console/Assembly/Seat/Handle.center_pressed.connect(_press_core)
     for target in [$Console/Reverse/Counter, $Console/Reverse/Gauge]:
         Pointer.bind_action(target, _command.bind(KEY_X))
+    console.picked.connect(_choose)
+    console.submitted.connect(_command.bind(KEY_E))
     for i in _weights.size():
-        for plate in [_weights[i], $Console/Rail.get_node("Stop%d" % i), $Console/Lens.get_node("Socket%d" % i)]:
-            Pointer.bind_action(plate, _choose.bind(i))
+        Pointer.bind_action($Console/Rail.get_node("Stop%d" % i), _choose.bind(i))
         _weight_y.append(_weights[i].position.y)
         _loop_y.append(_loops[i].position.y)
     hide()
@@ -259,7 +260,7 @@ func _finish_panel() -> void:
 
 func pointer(event: InputEventMouseButton) -> void:
     var step := Pointer.wheel(event)
-    if step and visible and not _busy:
+    if step and visible and not _busy and not console.holding():
         _command(KEY_A if step < 0 else KEY_D)
 
 
@@ -315,6 +316,10 @@ func handle_key(event: InputEventKey) -> void:
 
 
 func _command(key: int) -> void:
+    if console.holding():
+        console.cancel()
+        if key == KEY_ESCAPE:
+            return
     if visible and key==KEY_SHIFT and $Console/Instructions/Fast.visible:
         _fast=not _fast
         $Console/Instructions/Fast.caption="보통 속도" if _fast else "빠르게"
@@ -475,11 +480,14 @@ func _finish_device() -> void:
         var evidence: TextureRect = get_node("Console/Lens/Socket%d/Item" % _cursor)
         var image_copy := $Console/Lens/Evidence
         image_copy.texture = evidence.texture
-        image_copy.global_position = evidence.global_position
+        var from: Vector2 = console.drop_position
+        if not from.is_finite():
+            from = evidence.get_global_transform_with_canvas() * (evidence.size * 0.5)
+        image_copy.position = $Console/Lens.get_global_transform_with_canvas().affine_inverse() * from - image_copy.pivot_offset
         evidence.hide()
         image_copy.show()
         image_copy.scale = Vector2.ONE
-        var center: Vector2 = $Console/Lens/Light.get_rect().get_center()
+        var center: Vector2 = $Console/Lens/Light.get_rect().get_center() - image_copy.pivot_offset
         _ending.tween_property(image_copy, "position", center, success_duration).set_trans(Tween.TRANS_QUAD)
         _ending.parallel().tween_property(image_copy, "scale", Vector2.ZERO, success_duration)
         _ending.parallel().tween_property($Console/Lens/Projection, "progress", 1.0, success_duration)
@@ -545,6 +553,7 @@ func _redraw(tween: bool) -> void:
         "scale":
             $Console/Scale.select(_cursor)
             var loaded := _row.name == &"load"
+            console.use_right_tray(loaded)
             $Console/Scale/Pan0/Value.write("추  8 kg" if loaded else "왼쪽")
             var reading := "오른쪽"
             $Console/Scale/Log.text = "오른쪽에 올릴 물건" if loaded else "왼쪽에 올릴 표준추"
@@ -604,6 +613,7 @@ func _redraw(tween: bool) -> void:
 
 
 func _rest_motion() -> void:
+    console.cancel()
     assembly.reset()
     $Console/Partner.show()
     _intro.reset()

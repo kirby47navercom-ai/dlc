@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" path="res://art/slices/owl.tres" id="owl"]
 
 [ext_resource type="Script" path="res://city/machines/machines.gd" id="game"]
+[ext_resource type="Script" path="res://city/machines/transfer.gd" id="transfer"]
 [ext_resource type="Script" path="res://city/machines/instrument.gd" id="data"]
 [ext_resource type="PackedScene" path="res://city/machines/Board.tscn" id="Board"]
 [ext_resource type="PackedScene" path="res://city/machines/Rail.tscn" id="Rail"]
@@ -227,6 +228,7 @@ offset_right = 1600
 offset_bottom = 900
 mouse_filter = 2
 theme = ExtResource("theme")
+script = ExtResource("transfer")
 
 [node name="Shadow" type="TextureRect" parent="Console"]
 offset_left = 123

@@ -54,6 +54,8 @@ In the opening tips, click a direction to take a step or hold it to keep walking
 
 The city casebook links to the map, Badges, the Case Log and the portable Workbench once restored. Click the key or its label in the next lead or the controls insert. Check the map and return to the same stop to keep your clue selection.
 
+Pull the lever up or down, or click a track, then lock the switch. Drag a weight to the indicated pan or a piece of evidence to the projector. You can also click the item, then its destination. Right-click during a drag to let go. To fit the core, drag around the rim or click either side to turn it. Click the center once the marks line up.
+
 On the theory board, drag a thread from a statement pin on the left to an evidence pin on the right. You can also click the two pins in order. Right-click to drop a loose thread. If a pin already has a thread, confirm before moving it.
 
 At a lab bench, click a row label to select it and use the arrows to adjust it. Drag a timeline strip to change the order, or drag the copy over the original to align two sheets. One press of X undoes the whole drag. Use the wheel over a mirror, pipe or sheet to rotate it. Right-click or press Esc to return to the list.

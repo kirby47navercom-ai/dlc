@@ -155,6 +155,20 @@ offset_bottom = 27
 mouse_filter = 2
 color = Color(1, 0.843, 0.526, 1)
 
+[node name="LeftTray" type="Control" parent="."]
+offset_left = 30.0
+offset_top = 20.0
+offset_right = 198.0
+offset_bottom = 305.0
+mouse_filter = 2
+
+[node name="RightTray" type="Control" parent="."]
+offset_left = 198.0
+offset_top = 20.0
+offset_right = 356.0
+offset_bottom = 305.0
+mouse_filter = 2
+
 [node name="Hook" type="Node2D" parent="."]
 position = Vector2(522, 28)
 

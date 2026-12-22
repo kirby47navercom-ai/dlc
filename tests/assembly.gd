@@ -26,8 +26,20 @@ func lenses() -> void:
             check(mechanism.locks[j].get_node("Item").visible==(j<i),"prior locks only")
         if i==2:
             await snap("assembly_retry")
-        await tap(KEY_A if i==1 else KEY_D)
-        await tap()
+        if i == 1:
+            var socket: Control = panel.get_node("Console/Lens/Socket2")
+            var item: Control = socket.get_node("Item")
+            var from := Mouse.center(item)
+            var to := Mouse.center(panel.get_node("Console/Lens/Projection"))
+            await Mouse.drag(self, [from, from.lerp(to, 0.5), to])
+            check(panel._cursor == 2 and panel._busy, "carry evidence from an unselected socket to the projector")
+            var transferred: Control = panel.get_node("Console/Lens/Evidence")
+            check(Mouse.center(transferred).distance_to(to) < 16.0, "projection starts where the hand let go")
+        else:
+            await tap(KEY_D)
+            await tap()
+            check(Mouse.center(panel.get_node("Console/Lens/Evidence")).x > 750.0,
+                    "a keyboard submission starts at its socket even after a pointer drop")
         await frames(8)
         if i==2:
             await snap("assembly_last")
@@ -46,7 +58,7 @@ func core() -> void:
         check(sprite.texture.get_width()*sprite.vframes==sprite.texture.get_height()*sprite.hframes,"square cells")
     await snap("assembly_core")
     await tap(KEY_A)
-    await tap()
+    await tap(KEY_KP_ENTER)
     await tap(KEY_X)
     check(mechanism.fitting and not panel._busy and not city.state.runs.has("fitted_axis"),"bad angle")
     await tap(KEY_ESCAPE)

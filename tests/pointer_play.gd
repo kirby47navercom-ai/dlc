@@ -106,9 +106,33 @@ func devices() -> void:
             "scale":
                 await Mouse.hit(panel._weights[dest])
                 check(panel._cursor == dest, "weight")
+                var arm: Control = panel._weights[dest]
+                var home := arm.position
+                var left := Mouse.center(panel.get_node("Console/Scale/LeftTray"))
+                var right := Mouse.center(panel.get_node("Console/Scale/RightTray"))
+                var pickup := Mouse.center(arm)
+                await Mouse.drag(self, [pickup, pickup.lerp(right, 0.6), right])
+                check(panel._row.name == &"scale" and arm.position == home and not panel.console.holding(),
+                        "dropping over the other pan returns the weight without an answer")
+                await Mouse.drag(self, [pickup, pickup.lerp(left, 0.6), left])
+                check(panel._row.name == &"load" and not panel._busy and not panel.console.holding(),
+                        "carry the 8 kg weight onto the left pan")
+                await Mouse.hit(panel._loops[1])
+                check(panel._cursor == 1, "the hook above a weight is also selectable")
+                await Mouse.send(self, left)
+                check(panel.feedback.text == panel._row.clue, "the previous pan stops accepting answers")
+                await Mouse.send(self, right)
+                check(panel.feedback.text == panel._row.correction and not panel._busy,
+                        "press the active pan to test the selected cargo")
             "lens0":
                 await Mouse.hit(panel.get_node("Console/Lens/Socket%d" % dest))
                 check(panel._cursor == dest, "lens socket")
+                var item: Control = panel.get_node("Console/Lens/Socket%d/Item" % dest)
+                var start_pos := item.position
+                var outside := Vector2(1476,726)
+                await Mouse.drag(self, [Mouse.center(item), outside])
+                check(item.position == start_pos and not panel._busy and item.visible,
+                        "dropping outside a projector keeps the lens available")
         if panel.visible:
             await Mouse.send(self, Vector2(215,420), MOUSE_BUTTON_RIGHT)
         check(not panel.visible, "back from " + id)

@@ -225,6 +225,8 @@ func _refresh_records(entry: Dictionary = {}) -> bool:
     load_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if available else Control.CURSOR_ARROW
     $Rail/Items/Continue.visible = game != null or not entry.state.is_empty()
     if not game:
+        if not $Arrival.done:
+            $Arrival.warm_opening = entry.state.get("city", {}).is_empty()
         $Rail/Place.write("솔브릿지")
         if entry.status == Status.BLOCKED:
             $Rail/Place.write("자동 저장 기록 보호 중")
@@ -413,19 +415,27 @@ func _ready_to_start() -> void:
         _cancel_start()
         if _unchanged(expected):
             _start(index)
+    # Cancelling or replacing a record during the read keeps the town.
+    if game and game.city and not _changing:
+        $Arrival.leave_opening()
 
 
 func _start(index: int) -> void:
     if _closing or _changing:
         return
+    var ok := false
+    if $Arrival.done and $Arrival.town:
+        if index < 0:
+            ok = $Arrival.can_enter() and journal.begin()
+        else:
+            ok = journal.resume(index, $Arrival.can_enter)
     if not $Arrival.done:
         _waiting_records = _watch_records(maxi(index, Journal.AUTO))
         _wait_for(index)
         return
-    if not $Arrival.scene or not $Arrival.town:
+    if not $Arrival.town or (not ok and $Arrival.opening_failed):
         _tell("게임을 열 수 없다", "게임 파일을 확인해야 한다.")
         return
-    var ok: bool = journal.begin() if index < 0 else journal.resume(index)
     if not ok:
         _tell("기록을 열 수 없다", "기록의 버전과 저장 폴더를 확인해야 한다.\n현재 진행은 그대로 유지한다.")
         return
@@ -461,6 +471,7 @@ func _start(index: int) -> void:
     game = _incoming
     _incoming = null
     _last_notice = journal.seconds
+    game.entered_city.connect($Arrival.leave_opening, CONNECT_ONE_SHOT)
     session.add_child(game)
     var entering_street: bool = staged and game.city != null
     if entering_street:

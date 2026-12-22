@@ -20,6 +20,8 @@ var scene: PackedScene
 var town: PackedScene
 var fraction := 0.0
 var done := false
+var warm_opening := true
+var opening_failed := false
 var _seen := {}
 var _media := PackedStringArray()
 var _queued := PackedStringArray()
@@ -81,14 +83,43 @@ func _prepare() -> void:
         return
     actor = load(actor_scene) as PackedScene
     practice_ready.emit()
+    await _prepare_scenes(warm_opening)
+
+
+## Only the first street uses the lever reel and the alley scenery. A
+## town session can release them until a new game or an older save needs them.
+func leave_opening() -> void:
+    scene = null
+
+
+func can_enter(record: Dictionary = {}) -> bool:
+    if not record.get("city", {}).is_empty():
+        return town != null
+    if not scene and ResourceLoader.has_cached(MAIN):
+        scene = load(MAIN) as PackedScene
+    if not scene and done and not opening_failed:
+        done = false
+        fraction = 0.0
+        _prepare_scenes.call_deferred(true)
+    return scene != null
+
+
+func _prepare_scenes(include_opening: bool) -> void:
     _limit = Time.get_ticks_msec() + frame_budget_ms
-    for file in ROOTS:
-        await _visit(file)
+    if town:
+        await _visit(MAIN)
+    else:
+        for file in ROOTS:
+            if file != MAIN or include_opening:
+                await _visit(file)
     _seen.clear()
     if not await _batch(0.55, 0.99):
         return
-    scene = load(MAIN) as PackedScene
-    town = load(TOWN) as PackedScene
+    if include_opening:
+        scene = load(MAIN) as PackedScene
+        opening_failed = scene == null
+    if not town:
+        town = load(TOWN) as PackedScene
     _loaded.clear()
     fraction = 1.0
     done = true

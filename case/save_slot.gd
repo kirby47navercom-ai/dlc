@@ -125,10 +125,14 @@ static func inspect(path: String, decode: Callable, preview: Preview = null, rot
 ## Only a fresh, fully decoded generation can be promoted to the autosave.
 ## Re-encoding numbers can change the bytes of an otherwise identical file,
 ## displacing the previous backup even when this slot is already current.
-static func resume_to(path: String, automatic: String, decode: Callable, rotation: Rotation) -> Dictionary:
+static func resume_to(path: String, automatic: String, decode: Callable, rotation: Rotation,
+        ready := Callable()) -> Dictionary:
     var entry := _committed(path, decode, null)
     if entry.state.is_empty():
         return entry
+    # Check the exact generation about to be promoted, including backups.
+    if ready.is_valid() and not ready.call(entry.state):
+        return {"status":Status.BLOCKED, "state":{}}
     if path != automatic or entry.status == Status.BACKUP:
         if not new()._write_checked(automatic, entry.bytes, decode, false, rotation):
             return {"status":Status.BLOCKED, "state":{}}

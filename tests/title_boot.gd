@@ -52,10 +52,12 @@ func early_practice(arrival: Node) -> void:
     check(menu.items.get_node("Options").has_focus(), "leave practice and return to the title")
 
 
-func launch() -> bool:
+func launch(prepare := Callable()) -> bool:
     if DirAccess.make_dir_absolute(folder) != OK:
         quit(1)
         return false
+    if prepare.is_valid():
+        prepare.call()
     var scene := load(ProjectSettings.get_setting("application/run/main_scene")) as PackedScene
     app = scene.instantiate()
     menu = app.get_node("Menu")

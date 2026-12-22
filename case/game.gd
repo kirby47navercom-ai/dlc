@@ -1,4 +1,7 @@
 extends Node2D
+
+signal entered_city
+
 const Bindings := preload("res://interface/keys/bindings.gd")
 const Pointer := preload("res://interface/keys/pointer.gd")
 
@@ -709,6 +712,7 @@ func _use_city() -> void:
     growth = city.growth
     set_process(false)
     set_process_input(false)
+    entered_city.emit()
 
 
 func pause_on_escape() -> bool:

@@ -192,14 +192,17 @@ func begin() -> bool:
     return _activate(data, false)
 
 
-func resume(index: int) -> bool:
+## A staged chapter can defer the switch without updating either file.
+func resume(index: int, ready := Callable()) -> bool:
     finish_checkpoint()
     if index != AUTO and not _can_replace_auto():
         return false
-    var entry := Slot.resume_to(path(index), path(AUTO), _decode, _rotations[AUTO])
+    var entry := Slot.resume_to(path(index), path(AUTO), _decode, _rotations[AUTO], ready)
     if index == AUTO and entry.status == Status.EMPTY:
         entry = _legacy()
-        if entry.state.is_empty() or not _write(AUTO, entry.state):
+        if entry.state.is_empty() or (ready.is_valid() and not ready.call(entry.state)):
+            return false
+        if not _write(AUTO, entry.state):
             return false
     if entry.state.is_empty():
         return false

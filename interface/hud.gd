@@ -84,6 +84,8 @@ var wide_poses: Array[Texture2D]:
 @export var soft_edges: ShaderMaterial
 var _soft_frames: Dictionary[Texture2D, Material] = {}
 var _timer: Tween
+var _over_notice := false
+var _waiting_for_exit := false
 var _lines := PackedStringArray()
 var _scene := &""
 var _line_number := 0
@@ -431,7 +433,27 @@ func _action_keys(printed: bool) -> void:
     raw.visible = not row.visible
 
 
+func _leave_notice() -> void:
+    _over_notice = false
+    if _waiting_for_exit:
+        _waiting_for_exit = false
+        if _timer and _timer.is_valid() and not insight.visible:
+            _timer.play()
+
+
+func _notification(what: int) -> void:
+    if _over_notice and what in [NOTIFICATION_WM_MOUSE_EXIT, NOTIFICATION_APPLICATION_FOCUS_OUT]:
+        _leave_notice()
+
+
 func _input(event: InputEvent) -> void:
+    if event is InputEventMouseMotion and notice.visible:
+        if notice.get_global_rect().has_point(event.position):
+            _over_notice = true
+        elif _over_notice:
+            _leave_notice()
+    elif _over_notice and event is InputEventKey and event.pressed:
+        _leave_notice()
     if card.visible and _bag and _has("UI_LENS") and event is InputEventMouseMotion:
         var image := $Screen/Card/Item
         var local: Vector2 = image.get_local_mouse_position()
@@ -583,12 +605,23 @@ func _layout_notice() -> void:
     notice.position.x = roundf((1600.0 - width) * .5)
 
 
+func _before_notice_fade() -> void:
+    # Wait at full opacity, never halfway through the entrance or fade.
+    # Only movement over this specific notice counts, so a stationary cursor
+    # cannot pin the next message that appears at the same position.
+    if _over_notice and notice.visible:
+        _waiting_for_exit = true
+        _timer.pause()
+
+
 func hint(line: String, duration := 2.6, direction := false) -> void:
     if line.strip_edges().is_empty():
         return
     if _timer:
         _timer.kill()
     _is_direction = direction
+    _over_notice = false
+    _waiting_for_exit = false
     _return_tip = ""
     _tutorial_notice = false
     _return_tutorial = false
@@ -603,6 +636,7 @@ func hint(line: String, duration := 2.6, direction := false) -> void:
         _timer.tween_property(notice, "position:y", 37, motion.prompt_time).from(23.0).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
         _timer.parallel().tween_property(notice, "modulate:a", 1.0, motion.prompt_time).from(0.0)
     _timer.tween_interval(duration)
+    _timer.tween_callback(_before_notice_fade)
     if motion.enabled:
         _timer.tween_property(notice, "modulate:a", 0.0, 0.10)
     _timer.tween_callback(notice.hide)
@@ -712,7 +746,7 @@ func match_piece(choice: int) -> void:
 
 
 func _read_after_cut() -> void:
-    if _timer and _timer.is_valid():
+    if _timer and _timer.is_valid() and not _waiting_for_exit:
         _timer.play()
     advance()
 

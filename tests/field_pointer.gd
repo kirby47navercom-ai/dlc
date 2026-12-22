@@ -24,8 +24,23 @@ func play() -> void:
     await boxes()
     await drain()
     await colour_restore()
+    receipt_time()
     print("Field pointer · %d checks, %d failures" % [checks, failures])
     await close_desktop()
+
+
+func receipt_time() -> void:
+    for language in 2:
+        prefs.change("locale", language, false)
+        var state := preload("res://growth/state.gd").new()
+        state.badge("ACH_CASE1")
+        state.badge("ACH_DEEP")
+        state.unlock_old(["SYS_INTER"])
+        var pickup: float = game.growth._receipt_seconds(state.reward("patrol", 0, false, 1, false, false, true))
+        var total: float = game.growth._receipt_seconds(state.reward("inspect"))
+        check(pickup >= 2.4 and total > pickup + 1.5 and total <= game.growth.max_receipt_seconds,
+                "extra time to read the combined badge, level and job with locale %d" % language)
+    prefs.change("locale", 0, false)
 
 
 func gestures() -> void:
@@ -48,6 +63,34 @@ func gestures() -> void:
     check(menu.page == Menu.Page.TITLE, "right-click returns from mouse guide")
 
 
+func hold_notice(cap: Control) -> void:
+    var pointer := InputEventMouseMotion.new()
+    pointer.relative = Vector2(17, -8)
+    for reduced in [1, 0]:
+        prefs.change("motion", reduced, false)
+        game.hud.lesson(game.text.controls, 0.5, true)
+        await frames(18)
+        pointer.position = Mouse.center(cap)
+        root.push_input(pointer, true)
+        await frames(50)
+        check(cap.is_visible_in_tree() and is_equal_approx(game.hud.notice.modulate.a, 1.0),
+                "read a command past its timeout at full opacity")
+        if reduced:
+            pointer.position = Vector2(920, 540)
+            root.push_input(pointer, true)
+            await frames(20)
+            check(not cap.is_visible_in_tree(), "leave the notice to let it close")
+    # No new mouse movement. A replacement must have its own deadline.
+    game.hud.hint(game.text.controls, 0.4)
+    await frames(60)
+    check(not cap.is_visible_in_tree(), "the pointer does not pin a replacement")
+    game.hud.lesson(game.text.controls, 0.5, true)
+    await frames(15)
+    pointer.position = Mouse.center(cap)
+    root.push_input(pointer, true)
+    await frames(45)
+
+
 func opening() -> void:
     for i in 16:
         if game.mode != Mode.TALK:
@@ -58,6 +101,7 @@ func opening() -> void:
             "closing dialogue does not walk or jump through the new tip")
     var x: float = actor.position.x
     var move := notice.get_node("First")
+    await hold_notice(move.get_node("Caps/First"))
     await Mouse.hit(move.get_node("Caps/First"))
     await frames(17)
     check(actor.position.x < x - 45.0, "move left")

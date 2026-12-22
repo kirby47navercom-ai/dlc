@@ -6,6 +6,7 @@ const Bindings := preload("res://interface/keys/bindings.gd")
 @onready var salvage := $Salvage
 @export var offer_reach := 104.0
 @export var offer_delay := 0.4
+@export_range(2.4, 10.0, 0.1, "suffix:s") var max_receipt_seconds := 7.0
 var _grace := 0.0
 
 const Editions = preload("res://growth/press/editions.tres")
@@ -558,8 +559,16 @@ func _pay(kind: String, errors := 0, special := false, rescue := false, passive 
         game.hud.notice.hide()
         $Overlay/Receipt.open(game,special,_elapsed,message)
     else:
-        game.hud.hint(message,2.4)
+        game.hud.hint(message, _receipt_seconds(message))
     _update()
+
+
+func _receipt_seconds(message: String) -> float:
+    # A pickup may also complete a job, unlock an achievement and raise the
+    # version. Count displayed characters, excluding spacing between columns.
+    var letters := tr(message).replace(" ", "").length()
+    var rate := 18.0 if TranslationServer.get_locale().begins_with("en") else 10.0
+    return clampf(letters / rate, 2.4, max_receipt_seconds)
 
 
 func _resonance_bonus(previous: int) -> String:

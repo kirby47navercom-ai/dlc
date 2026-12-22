@@ -158,6 +158,10 @@ func circuit(index: int) -> void:
     phase = "unload"
     await unload()
     await frames(9)
+    # Fixed ticks can run ahead of the audio mixer. Count retained objects
+    # after it releases playback, without delaying live frame measurements.
+    if not live:
+        await drain_audio()
     var count := footprint()
     if index == 0:
         baseline = count

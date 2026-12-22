@@ -58,40 +58,8 @@ func pointer(lab) -> void:
     check(view.history.is_empty() or lab.kind=="stamp","undo pointer edit")
 
 
-# 같은 해법을 마우스로 조작한다. 핀, 조각, 접시를 건드릴 때마다 실제 입력 경로를 거친다.
 func point_solution(lab, moves:Array[Key]) -> void:
-    var row:=0
-    var frame:=0
-    for code in moves:
-        var dx:=int(code==KEY_D)-int(code==KEY_A)
-        var dy:=int(code==KEY_S)-int(code==KEY_W)
-        match lab.kind:
-            "stamp":
-                if dy:
-                    await click_at(Vector2(295+dy*167,38))
-                row=posmod(row+dx,6)
-                if code==KEY_F: await click_at(tray._sample_center(row))
-            "clock":
-                row=posmod(row+dy,4)
-                if not dy:
-                    await click_at(tray._joint_row(row)+Vector2(97*dx,0))
-                    row=posmod(row+dx,4)
-            "spectrum":
-                row=posmod(row+dy,2)
-                if not dy:
-                    var y:float=tray.gate_origin.y+(-103 if row==0 else 103)
-                    var center:float=tray._gate(lab.study.parts[row]).x+(8-lab.study.travel(row))*.5*tray.gate_spacing
-                    await click_at(Vector2(center+dx*55,y))
-            "film":
-                row=posmod(row+dy,2)
-                frame=posmod(frame+dx,6)
-                if dx: await click_at(tray.frame_origin+Vector2(frame*tray.frame_spacing,0))
-                if code==KEY_F: await click_at(tray._film_at(row,frame))
-            "balance":
-                row=posmod(row+dy,lab.study.rows())
-                if not dy:
-                    await click_at(tray._rack(row))
-                    await click_at(tray.fulcrum+Vector2(dx*tray.beam,109))
+    await Steps.point(lab, tray, moves, click_at)
     check(lab.solved(),"mouse solution "+lab.page.id+" "+lab.kind)
     check(lab.snapshot()==sheet.data.work[lab.page.id],"mouse journal "+lab.page.id)
 

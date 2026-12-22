@@ -65,7 +65,9 @@ try {
             $handles.Add([IO.File]::Open($held, [IO.FileMode]::Open, [IO.FileAccess]::Read, $share))
         }
     }
-    Invoke-DlcLockCheck 'held' ($cases.Count * 5)
+    # One queued write plus three assertions for each direction of the paired save.
+    $checkpointChecks = $locks.Count * 7
+    Invoke-DlcLockCheck 'held' ($cases.Count * 5 + $checkpointChecks)
     foreach ($stream in $handles) { $stream.Dispose() }
     $handles.Clear()
     foreach ($file in $readOnly) { [IO.File]::SetAttributes($file, [IO.FileAttributes]::Normal) }
@@ -76,7 +78,8 @@ try {
                 [IO.File]::ReadAllText("$path.city") -cne $city -or
                 [IO.File]::ReadAllText("$path.city.bak") -cne $alley) { throw "기존 기록 변경 $path" }
     }
-    Invoke-DlcLockCheck 'retry' ($cases.Count * 6)
+    # Also read back the previously locked destination after each of the three writes.
+    Invoke-DlcLockCheck 'retry' ($cases.Count * 6 + $checkpointChecks + $locks.Count * 3)
     foreach ($path in $cases.Keys) {
         if ([IO.File]::ReadAllText("$path.bak") -cne $cases[$path][0]) { throw "직전 기록 유실 $path" }
     }

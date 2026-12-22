@@ -17,6 +17,32 @@ func check(ok: bool, label: String) -> void:
         printerr("FAIL ", label)
 
 
+## Repeat with the same Windows locks through the deferred street write and
+## both directions of the paired save. Only one destination is locked.
+func check_checkpoint(kind: String, path: String, label: String, target: Dictionary, locked: bool) -> void:
+    if kind not in ["auto", "manual_01"]:
+        return
+    var other := path + ".other"
+    var automatic := path if kind == "auto" else other
+    if kind == "auto":
+        var pending := Slot.Pending.new()
+        pending.start(Slot.new(), path, target, Journal._decode, Slot.Rotation.new())
+        check(pending.finish() == (not locked), label + " queued checkpoint")
+        if not locked:
+            check(Slot.inspect(path, Journal._decode).state == target, label + " queued contents")
+    var manual := Slot.ManualSave.new(other if kind == "auto" else path, Slot.Rotation.new())
+    var saved := Slot.new().save(automatic, target, Journal._decode, false, Slot.Rotation.new(), manual)
+    # A failed autosave must not touch the manual destination. A failed
+    # manual copy must still leave the new, readable autosave in place.
+    var expected := not locked or kind == "manual_01"
+    check(saved == expected and manual.written == (not locked), label + " paired result")
+    if not locked:
+        check(Slot.inspect(path, Journal._decode).state == target, label + " retried contents")
+    var copy := Slot.inspect(other, Journal._decode)
+    check(copy.state == target if expected else copy.status == Slot.Status.EMPTY, label + " companion file")
+    check(Slot.clear(other), label + " remove companion file")
+
+
 func _initialize() -> void:
     var args := OS.get_cmdline_user_args()
     if args.size() != 2 or not args[1] in ["held", "retry", "erase"]:
@@ -47,6 +73,7 @@ func _initialize() -> void:
             check(card.status == (Slot.Status.BLOCKED if unreadable else Slot.Status.READY), label + " status")
             check(card.state.is_empty() == unreadable, label + " preview")
             check(slot.restore(path, decoder).is_empty() == unreadable, label + " load")
+            check_checkpoint(kind, path, label, target, locked)
             check(slot.save(path, target, decoder) == (not locked), label + " save")
             if locked:
                 check(not Slot.clear(path,true), label + " cannot partially erase a locked pair")

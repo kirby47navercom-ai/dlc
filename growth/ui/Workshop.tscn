@@ -398,8 +398,6 @@ caption = "설정으로 이동"
 clickable = true
 point_size = 21
 
-point_size = 21
-
 [node name="Progress" type="Label" parent="Desk"]
 clip_text = true
 theme_override_colors/font_outline_color = Color(0.045,0.101,0.146,1)

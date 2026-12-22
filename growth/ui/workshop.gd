@@ -51,6 +51,7 @@ var _medals: Array[Node]
 var _reward: Control
 var _options: Array
 var _slider: HSlider
+var _sliding := false
 var _prepare_view: Callable
 
 var _state: RefCounted
@@ -80,6 +81,7 @@ func _ready() -> void:
     $Desk/Switch.pressed.connect(_switch)
     $Desk/Close.pressed.connect(_close)
     $EntryGuard.timeout.connect(_arm_purchase)
+    get_window().focus_exited.connect(_cancel_slide)
 
 
 func _mount(scene: PackedScene) -> Control:
@@ -127,7 +129,9 @@ func _bind_badges() -> void:
         _medals[i].pressed.connect(_pick_badge.bind(i))
     for i in _options.size():
         _options[i].pressed.connect(_change.bind(i))
-    _slider.value_changed.connect(_slide)
+    _slider.drag_started.connect(_start_slide)
+    _slider.value_changed.connect(_preview_slide)
+    _slider.drag_ended.connect(_end_slide)
 
 
 func frame_field(background: Texture2D, shade: Color, sun: Color, flags: Dictionary, petals: bool) -> void:
@@ -221,6 +225,7 @@ func _switch() -> void:
 
 
 func _reset_effects() -> void:
+    _cancel_slide()
     $Motion.reset()
     if not _invest_page:
         return
@@ -236,15 +241,24 @@ func pointer(event: InputEventMouseButton) -> void:
     var step := Pointer.wheel(event)
     if not step or not visible:
         return
-    if _slider and _slider.is_visible_in_tree() and _slider.get_global_rect().has_point(event.position):
-        return
-    if not _show_badges and $Desk/Invest/Branches.get_global_rect().has_point(event.position):
+    get_viewport().set_input_as_handled()
+    if _sliding: return
+    if not _show_badges and Pointer.contains($Desk/Invest/Branches, event.position):
         _move(step, 0)
+    elif _show_badges and Pointer.contains($Desk/Badges/Options, event.position):
+        if Pointer.contains(_slider, event.position):
+            _set_pixel(int(_slider.value) - step)
+        else:
+            # A wheel over settings moves focus and never toggles a preference.
+            for i in _options.size():
+                if Pointer.contains(_options[i], event.position):
+                    _option = clampi((_option if _option >= 0 else i) + step, 0, _options.size() - 1)
+                    _badge_page()
+                    break
     elif _show_badges:
         _pick_badge(posmod(_badge + step, _medals.size()))
     else:
         _move(0, step)
-    get_viewport().set_input_as_handled()
 
 
 func handle_key(event: InputEventKey) -> void:
@@ -254,6 +268,9 @@ func handle_key(event: InputEventKey) -> void:
 
 
 func _command(key: int) -> void:
+    if _sliding:
+        if key == KEY_ESCAPE: _cancel_slide()
+        return
     match key:
         KEY_ESCAPE:
             _close()
@@ -285,7 +302,7 @@ func _move(dx: int, dy: int) -> void:
             _pick_row(posmod(_row + dy, _groups[_branch].size()))
     elif _option >= 0:
         if _option == 2 and dx and _available(2):
-            _slider.value += dx
+            _set_pixel(int(_slider.value) + dx)
             return
         var next := _option + (dx if dx else dy)
         if next < 0 and dy:
@@ -800,10 +817,44 @@ func _change(index: int) -> void:
     settings_changed.emit()
 
 
-func _slide(value: float) -> void:
-    if not visible or not _show_badges or not _available(2):
+func _start_slide() -> void:
+    if not visible or not _show_badges or not _available(2): return
+    _sliding = true
+    if _option != 2:
+        _option = 2
+        _badge_page()
+
+
+func _preview_slide(value: float) -> void:
+    # Redrawing all 15 badges and saving the field on every detent stalls a drag.
+    if not _sliding:
+        _slider.set_value_no_signal(_state.settings.get("pixel", 0))
         return
+    var label: Label = _options[2].get_node("Value")
+    label.text = "%dpx" % int(value) if value else "자동"
+
+
+func _end_slide(_changed: bool) -> void:
+    if not _sliding: return
+    _sliding = false
+    _set_pixel(int(_slider.value))
+
+
+func _cancel_slide() -> void:
+    if not _sliding: return
+    _sliding = false
+    _settings()
+
+
+func _notification(what: int) -> void:
+    if what == NOTIFICATION_PAUSED: _cancel_slide()
+
+
+func _set_pixel(value: int) -> void:
+    if not visible or not _show_badges or not _available(2): return
+    var pixel := clampi(value, int(_slider.min_value), int(_slider.max_value))
+    var changed: bool = pixel != _state.settings.get("pixel", 0)
     _option = 2
-    _state.settings.pixel = int(value)
+    _state.settings.pixel = pixel
     _badge_page()
-    settings_changed.emit()
+    if changed: settings_changed.emit()

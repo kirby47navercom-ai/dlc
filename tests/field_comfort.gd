@@ -56,6 +56,7 @@ func play() -> void:
     await book_checks()
     await workshop_checks()
     await district_checks()
+    await pixel_control()
     print("Field comfort · %d checks, %d failures" % [checks, failures])
     await close_desktop()
 
@@ -434,6 +435,14 @@ func workshop_checks() -> void:
     prefs.change("locale", 1, false)
     await tap(KEY_ESCAPE)
     check(need.tr(need.text).contains("Wire Hook"), "show the localized prerequisite without losing selection")
+    for pair in [[KEY_A,KEY_SHIFT],[KEY_D,KEY_SPACE],[KEY_W,KEY_TAB],[KEY_S,KEY_F8]]:
+        check(prefs.rebind(pair[0], pair[1]), "bind a wide key on the blueprint")
+    await frames(4)
+    var choose_part: Control = shop.get_node("Desk/Invest/Keys/Option")
+    var tally: Control = shop.get_node("Desk/Progress")
+    check(choose_part.get_global_rect().end.x + 8.0 <= tally.get_global_rect().position.x,
+            "remapped English instructions leave the restored count clear")
+    prefs.reset_keys()
     await tap(KEY_F10)
     prefs.change("locale", 0, false)
     await tap(KEY_ESCAPE)
@@ -456,6 +465,48 @@ func workshop_checks() -> void:
     check(shop._row == 4 and shop.visible and shop._trail.is_empty(), "pointer back to original item")
     await tap(KEY_ESCAPE)
     check(not shop.visible and city.mode == city.Mode.FIELD, "last back exits")
+
+
+func pixel_control() -> void:
+    var shop = city.growth.shop
+    city.state.badge("ACH_100")
+    city.state.settings.pixel = 0
+    city.growth.open(true)
+    await frames(34)
+    var bar: HSlider = shop._slider
+    var applied := []
+    var note := func(): applied.append(city.state.settings.pixel)
+    shop.settings_changed.connect(note)
+    var center: Vector2 = Mouse.center(bar)
+    var path := PackedVector2Array()
+    for i in range(1,12):
+        path.append(center + Vector2(bar.size.x * (i / 11.0 - 0.5), 0))
+    await Mouse.drag(self, path)
+    check(applied == [11] and city.state.settings.pixel == 11, "one settings update per full drag")
+    await Mouse.hit(bar, MOUSE_BUTTON_WHEEL_UP)
+    check(applied == [11], "wheel at maximum does not save again")
+    await Mouse.hit(bar, MOUSE_BUTTON_WHEEL_DOWN)
+    check(applied == [11,10] and shop._option == 2, "pixel wheel adjusts only its row")
+    var medal: int = shop._badge
+    await Mouse.hit(shop._options[0], MOUSE_BUTTON_WHEEL_UP)
+    check(shop._option >= 0 and shop._badge == medal and applied.size() == 2, "settings wheel never changes a medal")
+    var click := InputEventMouseButton.new()
+    click.position = center
+    click.button_index = MOUSE_BUTTON_LEFT
+    click.pressed = true
+    click.button_mask = MOUSE_BUTTON_MASK_LEFT
+    root.push_input(click, true)
+    await frames(2)
+    check(shop._sliding and bar.value != 10 and city.state.settings.pixel == 10, "preview precedes save")
+    await tap(KEY_ESCAPE)
+    click.pressed = false
+    click.button_mask = 0
+    root.push_input(click, true)
+    check(shop.visible and not shop._sliding and bar.value == 10 and applied.size() == 2, "escape cancels a pending drag")
+    await Mouse.hit(bar)
+    check(applied.size() == 3 and city.state.settings.pixel == int(bar.value), "the next click still commits")
+    shop.settings_changed.disconnect(note)
+    await tap(KEY_ESCAPE)
 
 
 func check_passing_voice(visual: Node, ground: float) -> void:

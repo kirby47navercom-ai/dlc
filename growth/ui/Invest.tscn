@@ -2346,13 +2346,13 @@ expand_mode = 1
 script = ExtResource("reel")
 
 [node name="Keys" type="HBoxContainer" parent="."]
-offset_left = 51
+offset_left = 32
 offset_top = 634
 offset_right = 581
 offset_bottom = 689
 mouse_filter = 2
 alignment = 0
-theme_override_constants/separation = 36
+theme_override_constants/separation = 22
 
 [node name="Branch" parent="Keys" instance=ExtResource("command")]
 layout_mode = 2

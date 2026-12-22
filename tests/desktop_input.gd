@@ -162,6 +162,47 @@ func check_live_prompt(steps: Node) -> void:
     prefs.change("locale", 0)
 
 
+func left_pair(at: Vector2, double := false) -> void:
+    for down in [true, false]:
+        var click_event := InputEventMouseButton.new()
+        click_event.position = at
+        click_event.pressed = down
+        click_event.button_index = MOUSE_BUTTON_LEFT
+        click_event.double_click = down and double
+        root.push_input(click_event, true)
+        await frames(2)
+
+
+func opening_clicks() -> bool:
+    var start: Button = menu.items.get_node("New")
+    await frames(24)
+    var point := Mouse.center(start)
+    await click(start)
+    await left_pair(point + Vector2(3, -1), true)
+    await frames(15)
+    if not menu.game:
+        check(false, "New opened the story")
+        return false
+    sync_game()
+    check(game.mode == Mode.TALK and game.hud._line_number == 1, "double-click New cannot skip the first line")
+    var resume: Button = menu.items.get_node("Continue")
+    for reduced in [0, 1]:
+        prefs.change("motion", reduced, false)
+        await tap(KEY_F10)
+        await click(resume)
+        await left_pair(Mouse.center(resume), reduced == 0)
+        check(not paused and game.hud._line_number == 1, "a quick repeat on Resume leaves the story intact")
+    prefs.change("motion", 0, false)
+    await tap(KEY_F10)
+    await click(resume)
+    var away := Vector2(865, 717)
+    await left_pair(away)
+    check(game.hud._line_number == 2, "a deliberate click elsewhere advances immediately")
+    await left_pair(away, true)
+    check(game.hud._line_number == 3, "consecutive story clicks still advance normally")
+    return true
+
+
 func play() -> void:
     if DirAccess.make_dir_absolute(folder) != OK:
         quit(1)
@@ -209,13 +250,9 @@ func play() -> void:
     await Mouse.send(self, Vector2(950, 400), MOUSE_BUTTON_RIGHT)
     check(menu.page == Menu.Page.TITLE, "back in guide")
     await mixer_input()
-    await click(menu.items.get_node("New"))
-    await frames(42)
-    if not menu.game:
-        check(false, "New opened the story")
+    if not await opening_clicks():
         quit(1)
         return
-    sync_game()
     var first: int = game.hud._line_number
     await tap(KEY_SPACE)
     check(game.mode == Mode.TALK and game.hud._line_number == first + 1, "Space advances once")

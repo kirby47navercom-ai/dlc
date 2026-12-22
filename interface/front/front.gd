@@ -54,6 +54,8 @@ var _inspect_held := false
 var _menu_directions := {}
 var _last_notice := -60.0
 var _last_click := Vector2.INF
+var _opening_click := Vector2.INF
+var _discard_release := false
 var _click_guard := 0.0
 var _click_frame := -1
 var _changing := false
@@ -322,6 +324,7 @@ func pause_game(automatic: Dictionary = {}) -> void:
 
 
 func _unpause() -> void:
+    _guard_transition()
     _end_reveal()
     rail.hide()
     $Shade.hide()
@@ -351,6 +354,7 @@ func _new_game() -> void:
 
 
 func _wait_for(index: int) -> void:
+    _guard_transition()
     _requested = index
     _before_wait = get_viewport().gui_get_focus_owner()
     $Transit/Card/Caption.text = "조작 연습" if index == WAIT_FOR_PRACTICE else _loading_caption
@@ -404,6 +408,7 @@ func _start(index: int) -> void:
     if not ok:
         _tell("기록을 열 수 없다", "기록의 버전과 저장 폴더를 확인해야 한다.\n현재 진행은 그대로 유지한다.")
         return
+    _guard_transition()
     _changing = true
     prefs.flush()
     _hide_toast()
@@ -729,9 +734,7 @@ func _tell(heading: String, body: String) -> void:
 
 
 func _ask(heading: String, body: String, yes: String, action: Callable) -> void:
-    _click_guard = repeat_guard_seconds if _click_frame == Engine.get_process_frames() else 0.0
-    if _click_guard == 0.0:
-        _last_click = Vector2.INF
+    _guard_transition()
     options.bindings.cancel()
     _before_dialog = get_viewport().gui_get_focus_owner()
     _action = action
@@ -858,8 +861,34 @@ func _transition(resuming := false) -> void:
     _fade.tween_callback($Fade.hide)
 
 
+func _guard_transition() -> void:
+    var from_mouse := _click_frame == Engine.get_process_frames()
+    _opening_click = _last_click if from_mouse else Vector2.INF
+    _click_guard = repeat_guard_seconds if from_mouse else 0.0
+
+
 func _near_opening_click(point: Vector2) -> bool:
-    return dialog.visible and point.distance_squared_to(_last_click) <= repeat_guard_radius * repeat_guard_radius
+    return point.distance_squared_to(_opening_click) <= repeat_guard_radius * repeat_guard_radius
+
+
+func _repeat_click(event: InputEventMouseButton) -> bool:
+    # A second press can land on Accept under a slot, or advance the dialogue
+    # under Resume. Keep protecting a prompt, but swallow just one pair in play.
+    if not event.pressed:
+        if _discard_release:
+            _discard_release = false
+            return true
+        _last_click = event.position
+        _click_frame = Engine.get_process_frames()
+        return false
+    var playing := page == Page.PLAY
+    var guarded: bool = playing or dialog.visible or _requested != NOT_WAITING
+    _discard_release = guarded and (_click_guard > 0.0 or event.double_click) and _near_opening_click(event.position)
+    if playing:
+        _opening_click = Vector2.INF
+    elif _discard_release:
+        _click_guard = repeat_guard_seconds
+    return _discard_release
 
 
 func _release_directions(new_session: bool) -> void:
@@ -913,6 +942,9 @@ func _input(event: InputEvent) -> void:
     if _closing or _changing:
         get_viewport().set_input_as_handled()
         return
+    if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and _repeat_click(event):
+        get_viewport().set_input_as_handled()
+        return
     if _requested != NOT_WAITING:
         if event is InputEventKey:
             if event.is_action_pressed(&"ui_cancel"):
@@ -922,16 +954,6 @@ func _input(event: InputEvent) -> void:
             _cancel_start()
             get_viewport().set_input_as_handled()
         return
-    # A slot can be directly underneath the new prompt's Accept button.
-    # Consume only the repeated click, never a deliberate move to another button.
-    if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-        if event.pressed and (_click_guard > 0 or event.double_click) and _near_opening_click(event.position):
-            _click_guard = repeat_guard_seconds
-            get_viewport().set_input_as_handled()
-            return
-        if not event.pressed and not dialog.visible:
-            _last_click = event.position
-            _click_frame = Engine.get_process_frames()
     # App switching must not turn a page, open the bag or capture Tab as a binding.
     if event is InputEventKey and event.alt_pressed and (event.physical_keycode == KEY_TAB or event.keycode == KEY_TAB):
         get_viewport().set_input_as_handled()

@@ -1,7 +1,8 @@
 extends "res://tests/desktop_cost.gd"
 ## Compare quick and manual reloads with the same 33 restored features.
 ## Run with a renderer and without --fixed-fps for timings. Headless runs
-## check input, positions and progress only. Optional -- --loops=5 --reduced.
+## check input, positions and progress. Optional -- --loops=5 --reduced.
+## Add --sample-memory to log live engine counters after each pair of saves.
 const RestoredTown := preload("res://tests/scene_soak.gd")
 const QUICK_X := 2714.0
 const MANUAL_X := 4650.0
@@ -74,6 +75,8 @@ func _confirm(label: String, target: float) -> void:
     await current_town()
     check(game.get_instance_id() != old and actor.position.x > target + 0.1, "walked in new session")
     check(menu.saves.entries.is_empty(), "no hidden save cards retained after loading")
+    check(menu.session.get_child_count() == 1 and game.get_parent() == menu.session and
+            not menu._retiring and not menu._incoming, "only the selected session remains alive")
     check(not menu.get_node("Fade").visible, "reveal no longer covers the field")
     check(city.record.level == 7 and city.state.resonance() == 3, "all repairs restored")
     check_closed_panels()
@@ -111,6 +114,15 @@ func _trial(manual: bool, measured: bool) -> void:
     await _confirm(label if measured else "", MANUAL_X if manual else QUICK_X)
 
 
+# Always sample at the same quick-save position, outside the timing window.
+# These counters include the running street. Process memory is measured separately.
+func _live_memory(pair: int) -> void:
+    print("Live pair ", pair, " static_bytes=", int(Performance.get_monitor(Performance.MEMORY_STATIC)),
+            " texture_bytes=", int(Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED)),
+            " nodes=", get_node_count(), " orphans=", int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)),
+            " resources=", int(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)))
+
+
 func play() -> void:
     if not _configure():
         return
@@ -132,6 +144,7 @@ func play() -> void:
         await tap(KEY_F5)
     for slot in range(Journal.QUICK + 1):
         check(FileAccess.file_exists(menu.journal.path(slot) + ".bak"), "two generations of each slot")
+    var sample_memory := "--sample-memory" in OS.get_cmdline_user_args()
     for turn in _loops + 1:
         for manual in [true, false]:
             if failures:
@@ -139,6 +152,8 @@ func play() -> void:
             await _trial(manual, turn > 0)
         if failures:
             break
+        if sample_memory:
+            _live_memory(turn)
     if _rendering:
         check(_times.size() == 8, "all timing groups for both save methods")
         for samples: Array in _times.values():

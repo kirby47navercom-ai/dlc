@@ -35,8 +35,7 @@ var facing := 1.0
 var _stand_x := NAN
 var _grace := 0.0
 var _jump_buffer := 0.0
-var _menu_jump_frame := -1
-var _menu_dash_frame := -1
+var _blocked_until: Dictionary[StringName, int] = {}
 var boost := false
 var wind := 0.0
 var _dash_time := 0.0
@@ -86,16 +85,23 @@ func precision_pickup() -> bool:
     return true
 
 
+# Godot keeps the press edge until the physics tick, even when the desktop
+# or a dialogue has already consumed and released the key.
+func consume_motion_press(action: StringName) -> void:
+    _blocked_until[action] = Engine.get_physics_frames() + 1
+
+
+func motion_just_pressed(action: StringName) -> bool:
+    return Input.is_action_just_pressed(action) and Engine.get_physics_frames() > _blocked_until.get(action, -1)
+
+
 func reset_motion_input(clear_jump := true) -> void:
-    # Space and Shift also confirm or skip dialogue. A press and release can
-    # both arrive before the edge is visible to the next physics tick.
-    var next_tick := Engine.get_physics_frames() + 1
-    var jump := Input.is_action_pressed(&"jump") or Input.is_action_just_pressed(&"jump")
-    if jump:
-        _menu_jump_frame = next_tick
-    if Input.is_action_pressed(&"sprint") or Input.is_action_just_pressed(&"sprint"):
-        _menu_dash_frame = next_tick
-    if clear_jump or jump:
+    for action: StringName in [&"jump", &"sprint", &"crouch"]:
+        if Input.is_action_pressed(action) or Input.is_action_just_pressed(action):
+            consume_motion_press(action)
+            if action == &"jump":
+                clear_jump = true
+    if clear_jump:
         _grace = 0.0
         _jump_buffer = 0.0
 
@@ -189,8 +195,7 @@ func _physics_process(delta: float) -> void:
     else:
         velocity.y += gravity * delta
     _jump_buffer = maxf(0.0, _jump_buffer - delta)
-    if (can_move and mobility and Input.is_action_just_pressed(&"jump")
-            and Engine.get_physics_frames() > _menu_jump_frame):
+    if can_move and mobility and motion_just_pressed(&"jump"):
         _jump_buffer = jump_buffer_time
     _dash_time -= delta
     _dash_wait -= delta
@@ -198,8 +203,7 @@ func _physics_process(delta: float) -> void:
     if not can_move:
         _dash_time = 0.0
         _kick_time = 0.0
-    var start_dash := (boost and mobility and can_move and _dash_wait <= 0
-            and Input.is_action_just_pressed(&"sprint") and Engine.get_physics_frames() > _menu_dash_frame)
+    var start_dash := boost and mobility and can_move and _dash_wait <= 0 and motion_just_pressed(&"sprint")
     if start_dash:
         if traversal.steer(direction,dash_duration):
             _kick_time = 0.0

@@ -52,6 +52,7 @@ var _fade: Tween
 var _closing := false
 var _inspect_held := false
 var _menu_directions := {}
+var _window_keys: Dictionary[int, bool] = {}
 var _last_notice := -60.0
 var _last_click := Vector2.INF
 var _opening_click := Vector2.INF
@@ -935,8 +936,30 @@ func _menu_motion(event: InputEventKey) -> bool:
     return false
 
 
+func _window_shortcut(event: InputEventKey) -> bool:
+    var raw := event.physical_keycode if event.physical_keycode else event.keycode
+    if raw not in [KEY_TAB, KEY_F4] or event.has_meta(Bindings.PAD_EVENT):
+        return false
+    if not event.pressed:
+        return _window_keys.erase(raw)
+    # Windows may release Alt first, or lose the release while focus changes.
+    # Discard repeats, but always accept a new deliberate unmodified press.
+    if not event.echo:
+        _window_keys.erase(raw)
+    if event.alt_pressed:
+        _window_keys[raw] = true
+    if not _window_keys.has(raw):
+        return false
+    var action: StringName = Bindings.ACTIONS.get(Bindings.code(event), &"")
+    if action and Input.is_action_pressed(action):
+        if game and game.hero:
+            game.hero.consume_motion_press(action)
+        Input.action_release(action)
+    return true
+
+
 func _input(event: InputEvent) -> void:
-    if event is InputEventKey and _menu_motion(event):
+    if event is InputEventKey and (_window_shortcut(event) or _menu_motion(event)):
         get_viewport().set_input_as_handled()
         return
     if _closing or _changing:
@@ -953,10 +976,6 @@ func _input(event: InputEvent) -> void:
         elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
             _cancel_start()
             get_viewport().set_input_as_handled()
-        return
-    # App switching must not turn a page, open the bag or capture Tab as a binding.
-    if event is InputEventKey and event.alt_pressed and (event.physical_keycode == KEY_TAB or event.keycode == KEY_TAB):
-        get_viewport().set_input_as_handled()
         return
     if page == Page.OPTIONS and not dialog.visible and options.bindings.target != KEY_NONE:
         if event is InputEventKey:

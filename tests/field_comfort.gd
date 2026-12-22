@@ -666,6 +666,49 @@ func check_menu_motion() -> void:
                 "closing %s while pressing Shift cannot spend a dash" % OS.get_keycode_string(panel))
 
 
+func window_press(raw: Key, alt := true, echo := false) -> void:
+    var event := InputEventKey.new()
+    event.physical_keycode = raw
+    event.keycode = raw
+    event.alt_pressed = alt
+    event.pressed = true
+    event.echo = echo
+    Input.parse_input_event(event)
+    Input.flush_buffered_events()
+
+
+func check_window_keys() -> void:
+    for pair in [[KEY_D, KEY_TAB], [KEY_SHIFT, KEY_TAB], [KEY_SPACE, KEY_F4]]:
+        var start: Vector2 = actor.position
+        check(prefs.rebind(pair[0], pair[1]), "assign a key also used by the desktop")
+        window_press(pair[1])
+        for i in 4:
+            await physics_frame
+        window_press(pair[1], false, true)
+        for i in 4:
+            await physics_frame
+        key(pair[1], false)
+        await frames(3)
+        check(actor.position.is_equal_approx(start) and actor._dash_wait <= 0.0 and city.mode == city.Mode.FIELD,
+                "Alt shortcut and late key repeat cannot move the detective with %s" % OS.get_keycode_string(pair[0]))
+        prefs.reset_keys()
+    check(prefs.rebind(KEY_S, KEY_TAB), "crouch on Tab")
+    await tap(KEY_SPACE)
+    window_press(KEY_TAB)
+    for tick in 3:
+        await physics_frame
+    check(not actor.traversal.plunging and actor.velocity.y < 0.0, "changing windows cannot force a dive")
+    key(KEY_TAB, false)
+    await frames(72)
+    key(KEY_TAB, true)
+    for tick in 3:
+        await physics_frame
+    check(actor.crouched, "a fresh Tab can still crouch")
+    key(KEY_TAB, false)
+    await frames(4)
+    prefs.reset_keys()
+
+
 func district_checks() -> void:
     city.record.level = 6
     city.state.unlock_old(["SYS_THERM", "SYS_ECHO", "SYS_REVERT", "MOV_WIRE", "ECO_TOWN"])
@@ -704,6 +747,7 @@ func district_checks() -> void:
                 "safe position and facing in district %d" % district)
         check(absf(actor.position.y - ground) < 1, "feet on current ground")
     await check_menu_motion()
+    await check_window_keys()
     key(KEY_A, true)
     key(KEY_SHIFT, true)
     Input.flush_buffered_events()

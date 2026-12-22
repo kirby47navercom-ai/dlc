@@ -191,7 +191,7 @@ func apply_air(delta: float, horizontal: float, dashing: bool) -> void:
     elif not actor.is_on_floor():
         if previous_ride:
             actor.velocity.y = maxf(actor.velocity.y,-current_exit)
-        if not dashing and Input.is_action_just_pressed(&"crouch") and unlocked("trail"):
+        if not dashing and actor.motion_just_pressed(&"crouch") and unlocked("trail"):
             plunging = true
             burst(Vector2.UP)
         if plunging:

@@ -38,11 +38,11 @@ func _ready() -> void:
     hide()
     set_process(false)
     $Turn.motion_changed.connect(_settle_motion)
-    $Controls/Pick.activated.connect(key)
-    $Controls/Go.pressed.connect(key.bind(KEY_E))
+    $Controls/Row/Pick.activated.connect(key)
+    $Controls/Row/Go.pressed.connect(key.bind(KEY_E))
     $Exit.pressed.connect(key.bind(KEY_ESCAPE))
     for i in 2:
-        picks.get_node("Side%d/Pick" % i).pressed.connect(_choose.bind(i))
+        picks.get_node("Side%d/Pick" % i).pressed.connect(_pick_type.bind(i))
     track.struck.connect(_strike)
     track.sound.connect(sound.emit)
     get_window().focus_exited.connect(_focus.bind(false))
@@ -132,12 +132,10 @@ func _turn(page: Control) -> void:
 func _controls(line: String, button: String, picking := false) -> void:
     track.hide()
     $Controls.show()
-    $Controls/Text.text = line
-    $Controls/Pick.visible = picking
-    $Controls/Text.position.x = 291.0 if picking else 38.0
-    $Controls/Text.size.x = 484.0 if picking else 737.0
-    $Controls/Go/Guide.caption = button
-    $Controls/Go.accessibility_name = button
+    $Controls/Row/Text.text = line
+    $Controls/Row/Pick.visible = picking
+    $Controls/Row/Go/Guide.caption = button
+    $Controls/Row/Go.accessibility_name = button
 
 
 func _draw() -> void:
@@ -179,13 +177,14 @@ func _select(i: int) -> void:
         card.get_node("Frame").modulate = Color.WHITE if i == j else Color("e4d6bb")
 
 
-func _choose(i: int) -> void:
-    if phase != Phase.PICK: return
-    if side != i:
-        _select(i)
-        sound.emit(&"select")
-        return
-    var id: int = offers[i]
+func _pick_type(i: int) -> void:
+    if phase != Phase.PICK or side == i: return
+    _select(i)
+    sound.emit(&"select")
+
+
+func _choose() -> void:
+    var id: int = offers[side]
     cards.append(id)
     if id == 0: spares += Data.spare
     _turn(run)
@@ -290,9 +289,9 @@ func receipt(line: String) -> void:
     var totals := line.rfind("우표 +")
     if totals > 0:
         var title := line.left(totals).strip_edges().trim_suffix("·").strip_edges()
-        $Controls/Text.text = title + "\n" + line.substr(totals)
+        $Controls/Row/Text.text = title + "\n" + line.substr(totals)
     else:
-        $Controls/Text.text = line
+        $Controls/Row/Text.text = line
 
 
 func key(code: int) -> void:
@@ -307,10 +306,9 @@ func key(code: int) -> void:
     elif phase == Phase.PICK:
         match code:
             KEY_A,KEY_D,KEY_LEFT,KEY_RIGHT:
-                _select(1-side)
-                sound.emit(&"select")
+                _pick_type(1-side)
             KEY_E,KEY_ENTER,KEY_KP_ENTER,KEY_SPACE:
-                _choose(side)
+                _choose()
     elif code == KEY_X and phase == Phase.FLY:
         track.strike()
 

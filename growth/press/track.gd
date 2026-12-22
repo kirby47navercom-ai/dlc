@@ -7,6 +7,7 @@ const Data = preload("res://growth/press/editions.tres")
 @export_range(0.12,0.5) var impact_seconds := 0.23
 @onready var start := Vector2($Rail.points[0])
 @onready var end := Vector2($Rail.points[1])
+@onready var instruction: String = $Prompt.text
 var flying := false
 var flight := 1.0
 var window := 0.2
@@ -19,6 +20,13 @@ var _impact: Tween
 
 func _ready() -> void:
     $Hit.pressed.connect(strike)
+
+
+func _gui_input(event: InputEvent) -> void:
+    # Match key-down timing on both the moving stamp and the full paper strip.
+    if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+        accept_event()
+        strike()
 
 
 func clear() -> void:
@@ -46,7 +54,7 @@ func launch(duration: float, success: float, gap: float) -> void:
     $Fly.show()
     $Hit/Guide.caption = "대기"
     $Hit.accessibility_name = $Hit/Guide.caption
-    $Prompt.text = "금빛 구간에서 X로 도장을 받아친다."
+    $Prompt.text = instruction
 
 
 func tick(delta: float) -> void:
@@ -61,7 +69,7 @@ func tick(delta: float) -> void:
         _penalty -= delta
         if _penalty <= 0:
             $Hit.modulate = Color.WHITE
-            $Prompt.text = "금빛 구간에서 X로 도장을 받아친다."
+            $Prompt.text = instruction
     left = maxf(0,left-delta)
     var progress := 1 - left / flight
     $Fly.position = start.lerp(end,progress) - $Fly.size*0.5 - Vector2(0,arc*sin(PI*progress))
@@ -71,7 +79,7 @@ func tick(delta: float) -> void:
         return
     if not _gold and left <= window and _penalty <= 0.0:
         _gold = true
-        $Hit/Guide.caption = "반사"
+        $Hit/Guide.caption = "반사하기"
         $Hit.accessibility_name = $Hit/Guide.caption
         $Hit.modulate = Color(1.35,1.22,0.70)
         $Gold.modulate.a = 1.0

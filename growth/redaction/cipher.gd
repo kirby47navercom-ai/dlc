@@ -1,6 +1,7 @@
 extends Control
 ## 자물쇠 안에서만 투자 순위를 읽는다. 보유 목록과 필드 조작은 바꾸지 않는다.
 signal input_key(key: int)
+const Pointer := preload("res://interface/keys/pointer.gd")
 const Archive = preload("res://growth/redaction/archive.tres")
 const TOOLS = {
     "MOV":preload("res://art/slices/key.tres"), "SYS":preload("res://art/city/watch.tres"),
@@ -21,6 +22,7 @@ var slower := false
 var show_check := false
 var _frames := [null,null]
 var _turns := [null,null,null]
+var _typed_last := false
 @onready var _reels := [$Dial0,$Dial1,$Dial2]
 @onready var _sheets := [$Slip0,$Slip1]
 
@@ -28,6 +30,7 @@ var _turns := [null,null,null]
 func _ready() -> void:
     for i in 3:
         _reels[i].get_node("Pick").pressed.connect(_pick.bind(i))
+        _reels[i].get_node("Pick").gui_input.connect(_wheel.bind(i))
     for i in 2:
         _sheets[i].get_node("Scan").pressed.connect(_click_scan.bind(i))
 
@@ -36,7 +39,16 @@ func _click_scan(i: int) -> void:
     input_key.emit(KEY_Q if i == 0 else KEY_R)
 
 
+func _wheel(event: InputEvent, i: int) -> void:
+    var step := Pointer.wheel(event)
+    if not step: return
+    _reels[i].get_node("Pick").accept_event()
+    cursor = i
+    input_key.emit(KEY_W if step < 0 else KEY_S)
+
+
 func _pick(i: int) -> void:
+    _typed_last = false
     if cursor == i:
         input_key.emit(KEY_W)
     else:
@@ -46,6 +58,7 @@ func _pick(i: int) -> void:
 
 
 func start(state, fresh: bool) -> void:
+    _typed_last = false
     var money: Dictionary = state.invested()
     var branches := money.keys()
     branches.sort_custom(func(a,b):
@@ -92,6 +105,7 @@ func _show_data(i: int) -> void:
     button.text = "판독 완료" if shown[i] else ""
     button.accessibility_name = "판독 완료" if shown[i] else "판독"
     button.disabled = shown[i]
+    button.mouse_default_cursor_shape = Control.CURSOR_ARROW if shown[i] else Control.CURSOR_POINTING_HAND
     for j in 2:
         var note := sheet.get_node("Fact%d" % j) as Control
         note.visible = shown[i] and (i == 0 or j == 0)
@@ -117,6 +131,7 @@ func _scan(i: int) -> void:
     if assisted and shown[0] and shown[1]:
         dials[0] = solution[0]
         cursor = 1
+        _typed_last = false
         _show_digits()
 
 
@@ -138,7 +153,8 @@ func _set_digit(digit: int, move: bool) -> void:
     var motion := create_tween().set_trans(Tween.TRANS_QUAD)
     _turns[i] = motion
     motion.tween_property(_reels[i].get_node("Value"),"position:y",116,0.12).from(126)
-    if move and cursor < 2:
+    _typed_last = move and cursor == 2
+    if move and not _typed_last:
         cursor += 1
     _show_digits()
 
@@ -148,12 +164,13 @@ func key(code: int) -> int:
         KEY_Q, KEY_R:
             _scan(int(code == KEY_R))
         KEY_A, KEY_D, KEY_LEFT, KEY_RIGHT:
+            _typed_last = false
             cursor = posmod(cursor + (1 if code in [KEY_D, KEY_RIGHT] else -1),3)
             _show_digits()
         KEY_W, KEY_S, KEY_UP, KEY_DOWN:
             _set_digit(dials[cursor] + (1 if code in [KEY_W,KEY_UP] else -1), false)
         KEY_BACKSPACE:
-            cursor = maxi(0,cursor - 1)
+            if not _typed_last: cursor = maxi(0,cursor - 1)
             _set_digit(0,false)
         KEY_E:
             if not shown[0] or not shown[1]:
@@ -185,7 +202,7 @@ func tip() -> String:
 
 
 func keys() -> Array:
-    return [["Q/R","판독"],["A/D","자리 선택"],["W/S","조절 · 숫자 키로 입력"]]
+    return [["Q/R","판독"],["A/D","자리 선택"],["W/S","조절 · 숫자 입력"]]
 
 
 func action() -> String:

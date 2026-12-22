@@ -1,6 +1,7 @@
 extends Control
 ## 동일한 셔터로 세 영상을 읽는다. 위조본은 네 컷에 한 번만 새 그림을 남긴다.
 signal input_key(key: int)
+const Pointer := preload("res://interface/keys/pointer.gd")
 @export var subjects: Array[StringName] = [&"Courier", &"Guest", &"Baker", &"Maker"]
 @export_range(0.4, 1.5) var speed := 1.0
 @export_range(0.05, 0.3) var pick_time := 0.14
@@ -20,6 +21,7 @@ func _ready() -> void:
     _reels = get_children()
     for i in _reels.size():
         _reels[i].get_node("Pick").pressed.connect(_choose.bind(i))
+        _reels[i].get_node("Pick").gui_input.connect(_scrub.bind(i))
         _reels[i].get_node("Window/Citizen/Contacts").hide()
 
 
@@ -44,12 +46,21 @@ func start(state, fresh: bool) -> void:
 
 
 func _choose(index: int) -> void:
-    if cursor == index:
-        input_key.emit(KEY_E)
-        return
+    # Only the separate confirmation button submits a suspect.
+    if cursor == index: return
     cursor = index
     _select()
     input_key.emit(KEY_NONE)
+
+
+func _scrub(event: InputEvent, index: int) -> void:
+    var step := Pointer.wheel(event)
+    if not step: return
+    _reels[index].get_node("Pick").accept_event()
+    if cursor != index:
+        cursor = index
+        _select()
+    input_key.emit(KEY_W if step < 0 else KEY_S)
 
 
 func _select() -> void:

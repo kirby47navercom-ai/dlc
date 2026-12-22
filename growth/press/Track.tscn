@@ -40,7 +40,7 @@ offset_left = 0
 offset_top = 0
 offset_right = 1180
 offset_bottom = 157
-mouse_filter = 2
+mouse_default_cursor_shape = 2
 
 [node name="Ticket" type="Panel" parent="."]
 offset_left = 0
@@ -59,7 +59,7 @@ mouse_filter = 2
 theme_override_colors/font_color = Color(0.0941, 0.2157, 0.2784, 1)
 theme_override_fonts/font = ExtResource("body")
 theme_override_font_sizes/font_size = 26
-text = "금빛 구간에서 X로 도장을 받아친다."
+text = "도장이 금빛 구간에 닿으면 이 칸을 클릭하거나 X를 누른다."
 horizontal_alignment = 0
 vertical_alignment = 1
 
@@ -111,6 +111,7 @@ pivot_offset = Vector2(49, 45)
 visible = false
 
 [node name="Hit" type="Button" parent="."]
+action_mode = 0
 offset_left = 870
 offset_top = 39
 offset_right = 1136

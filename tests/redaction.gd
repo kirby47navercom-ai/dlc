@@ -1,6 +1,7 @@
 extends "res://tests/automation.gd"
 ## 실제 거리의 봉투에서 키보드로 세 사건에 진입한다. 이 테스트 전용 저장 하나만 사용한다.
 const Archive = preload("res://growth/redaction/archive.tres")
+const LetterMouse = preload("res://tests/pointer_input.gd")
 var panel
 
 
@@ -61,8 +62,15 @@ func timed_retry() -> void:
 
 func reels() -> void:
     var p = panel._board
+    await LetterMouse.hit(p.get_node("Reel0/Pick"))
+    check(panel.phase == panel.Phase.OBSERVE, "Already selected reel does not submit evidence")
     await tap(KEY_SPACE)
     check(p.held, "Pause film")
+    var at: int = p.frame
+    await LetterMouse.hit(p.get_node("Reel2/Pick"), MOUSE_BUTTON_WHEEL_UP)
+    check(p.held and p.cursor == 2 and p.frame == (at+1)%24, "Wheel inspects one frame on another reel")
+    await LetterMouse.hit(p.get_node("Reel0/Pick"), MOUSE_BUTTON_WHEEL_DOWN)
+    check(p.cursor == 0 and p.frame == at, "Wheel rewinds to the exact frame")
     var cuts := [{},{},{}]
     for frame in 24:
         await tap(KEY_W)
@@ -97,9 +105,8 @@ func slips() -> void:
     await timed_retry()
     await tap(KEY_Q)
     check(p.magnify, "Inspect source")
-    for i in target.x: await tap(KEY_D)
-    await tap(KEY_S)
-    for i in target.y: await tap(KEY_D)
+    await LetterMouse.hit(p._card(0,target.x).get_node("Pick"))
+    await LetterMouse.hit(p._card(1,target.y).get_node("Pick"))
     check(p.columns == target, "Both records selected")
     await tap()
 
@@ -110,12 +117,23 @@ func cipher() -> void:
     check(spent[p.blocked] == spent.values().max() and not p.blocked in p.tools and p.tools[0] != p.tools[1], "Investment-sensitive ban")
     check(p.solution[0] != p.solution[1] and p.solution[0] != p.solution[2] and p.solution[1] != p.solution[2], "Distinct digits")
     var code: Array = p.solution.duplicate()
-    await tap(KEY_Q)
-    await tap(KEY_R)
+    await LetterMouse.hit(p.get_node("Slip0/Scan"))
+    await LetterMouse.hit(p.get_node("Slip1/Scan"))
     check(p.shown == [true,true], "Both clues visible")
     await reject()
     await timed_retry()
     check(code == p.solution and p.shown == [true,true], "Numbers and scans survive retry")
+    var digits: Array = p.dials.duplicate()
+    await LetterMouse.hit(p.get_node("Dial2/Pick"), MOUSE_BUTTON_WHEEL_DOWN)
+    check(p.cursor == 2 and p.dials[2] == posmod(digits[2]-1,10), "Wheel adjusts the hovered dial")
+    await LetterMouse.hit(p.get_node("Dial2/Pick"), MOUSE_BUTTON_WHEEL_UP)
+    check(p.dials == digits, "Wheel reverses without disturbing other digits")
+    await LetterMouse.hit(p.get_node("Dial0/Pick"))
+    for digit in [KEY_4,KEY_5,KEY_6]: await tap(digit)
+    await tap(KEY_BACKSPACE)
+    check(p.dials == [4,5,0] and p.cursor == 2, "Backspace clears the final typed digit first")
+    await tap(KEY_BACKSPACE)
+    check(p.dials == [4,0,0] and p.cursor == 1, "Backspace moves to the penultimate digit")
     for i in 3:
         if p.cursor == 0: break
         await tap(KEY_A)

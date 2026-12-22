@@ -141,6 +141,22 @@ func compare() -> void:
         paused = false
 
 
+func _catch_stamp(rail: Control, target: String) -> void:
+    rail.tick(maxf(0,rail.wait)+rail.left-0.022)
+    check(rail.get_node("Hit/Guide").caption == "반사하기", "Active prompt requests a strike before success")
+    var click := InputEventMouseButton.new()
+    click.position = preload("res://tests/pointer_input.gd").center(rail.get_node(target))
+    click.button_index = MOUSE_BUTTON_LEFT
+    click.button_mask = MOUSE_BUTTON_MASK_LEFT
+    click.pressed = true
+    root.push_input(click, true)
+    check(not rail.flying, target + " catches the stamp on mouse down")
+    rail.tick(0.09)
+    click.pressed = false
+    click.button_mask = 0
+    root.push_input(click, true)
+
+
 func relay() -> void:
     phase = "relay"
     city.travel(6)
@@ -156,8 +172,12 @@ func relay() -> void:
     await conversation()
     check(device.phase == device.Phase.PICK, "Choose a type")
     if device.phase != device.Phase.PICK: return
-    await tap(KEY_D)
-    await tap()
+    await frames(20)
+    var mouse = preload("res://tests/pointer_input.gd")
+    for side in [0, 1, 1]:
+        await mouse.hit(device.picks.get_node("Side%d/Pick" % side))
+        check(device.phase == device.Phase.PICK and device.side == side, "Inspect a type without starting the timer")
+    await mouse.hit(device.get_node("Controls/Row/Go"))
     check(device.cards.size() == 1, "Stack one")
     var rail = device.track
     rail.tick(maxf(0,rail.wait)+0.05)
@@ -200,6 +220,8 @@ func relay() -> void:
                 rail.tick(3.0)
                 protected = true
                 check(device.errors == 0, "Protected miss")
+            elif j < 3:
+                _catch_stamp(rail, ["Hit", "Gold", "Fly"][j])
             else:
                 rail.tick(maxf(0,rail.wait)+rail.left-0.1)
                 await tap(KEY_X)

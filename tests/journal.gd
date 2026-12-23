@@ -34,6 +34,7 @@ func _test() -> void:
     _arrivals()
     _previews()
     _save_page()
+    _running_quick()
     _broken_fields()
     _damaged_header()
     _replace()
@@ -446,6 +447,38 @@ func _quick_guard() -> void:
     check(journal.quick_save(first, false) and journal.inspect(Journal.QUICK).status == Status.READY,
             "valid backup permits a fresh quicksave")
     check(FileAccess.get_file_as_string(backup) == previous, "good quick backup stays available")
+
+
+func _running_quick() -> void:
+    var dir := folder.path_join("running")
+    check(DirAccess.make_dir_absolute(dir) == OK, "separate quick slot")
+    var records := Journal.new(dir)
+    var original: Dictionary = journal.inspect(2).state
+    put(records.path(0), JSON.stringify(original))
+    check(records.resume(0), "start quick test in town")
+    var town: Dictionary = original.city
+    var notices := {"saved":0, "failed":0}
+    records.saved.connect(func(): notices.saved += 1)
+    records.failed.connect(func(): notices.failed += 1)
+    records.seconds = 680
+    var job := records.queue_quick_save(town, true)
+    town.flags["after"] = true
+    records.seconds = 687
+    records.queue_city_checkpoint(town)
+    var page := records.previews()
+    check(job.committed and page[0].state.city.flags.has("after") and page[0].summary.seconds == 687
+            and not page[Journal.QUICK].state.city.flags.has("after") and page[Journal.QUICK].summary.seconds == 680
+            and notices.saved == 1 and notices.failed == 0, "a later automatic arrival and F5 remain independent")
+    var older := records.queue_quick_save(town, true)
+    records.seconds = 696
+    var last := records.queue_quick_save(town, true)
+    check(older.committed and records.resume(Journal.QUICK) and last.committed and records.seconds == 696
+            and JSON.parse_string(FileAccess.get_file_as_string(records.path(Journal.QUICK) + ".bak")).seconds == 687,
+            "consecutive presses and immediate load keep the latest two marks")
+    job = records.queue_quick_save(town, true)
+    check(records.erase(Journal.QUICK) and job.committed and records.revision(Journal.QUICK).is_empty(),
+            "a removed quick slot cannot reappear when its worker finishes")
+    check(Slot.clear(records.path(0)) and DirAccess.remove_absolute(dir) == OK, "remove running fixture")
 
 
 func _rotating() -> void:

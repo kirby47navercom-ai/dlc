@@ -49,6 +49,7 @@ var page := Page.TITLE:
         # the new field, but let an open menu receive its first click.
         $Fade.mouse_filter = Control.MOUSE_FILTER_STOP if page == Page.PLAY else Control.MOUSE_FILTER_IGNORE
 var _writing: Journal.Slot.Pending
+var _quick: Journal.Slot.Pending
 var _destination := -1
 var _writing_notice_at := 0
 var _after_write: Callable
@@ -176,6 +177,8 @@ func _sound(player: AudioStreamPlayer) -> void:
 
 func _process(delta: float) -> void:
     _click_guard = maxf(0.0, _click_guard - delta)
+    if _quick and _quick.ready():
+        _finish_quick()
     if _writing:
         if journal.finish_checkpoint(false):
             _finish_write()
@@ -535,6 +538,7 @@ func _start(index: int) -> void:
 
 
 func _exit_tree() -> void:
+    _finish_quick(false)
     if _writing:
         journal.finish_checkpoint()
     if _incoming:
@@ -544,6 +548,7 @@ func _exit_tree() -> void:
 
 
 func _release_game(resume := true) -> void:
+    _finish_quick(false)
     if game:
         game.stop_audio()
         session.remove_child(game)
@@ -578,20 +583,36 @@ func _quick_save() -> void:
     if not reason.is_empty():
         _toast(reason)
         return
-    var data := _save_part()
-    if journal.quick_save(data, game.city != null):
+    _quick = journal.queue_quick_save(_save_part(), game.city != null)
+    if not _quick:
+        _toast("빠른 저장에 실패했다. 기록과 저장 폴더를 확인한다.")
+
+
+func _finish_quick(notify := true) -> bool:
+    if not _quick:
+        return true
+    # Inspecting the list may already have joined the writer. Always use
+    # the result of this specific key press, even if the player moved.
+    var job := _quick
+    journal.finish_quick()
+    _quick = null
+    if not notify:
+        return job.committed
+    if job.committed:
         if page == Page.PAUSE and $Rail/Items/Load.disabled:
             _refresh_records()
-        _saved_notice("빠른 저장 완료", data if game.city else {})
-    else:
-        match journal.inspect(Journal.QUICK).status:
-            Status.DAMAGED:
-                _toast("손상된 빠른 저장 기록을 불러오기에서 먼저 지운다." if journal.can_load() else
-                        "빠른 저장 기록이 손상됐고 복구할 백업이 없다.")
-            Status.BLOCKED:
-                _toast("빠른 저장 기록이 보호되어 있다. 파일 버전과 저장 폴더를 확인한다.")
-            _:
-                _toast("빠른 저장에 실패했다. 기록과 저장 폴더를 확인한다.")
+        if not _changing and not dialog.visible and page in [Page.PLAY, Page.PAUSE]:
+            _saved_notice("빠른 저장 완료", job.snapshot.city)
+        return true
+    match journal.inspect(Journal.QUICK).status:
+        Status.DAMAGED:
+            _toast("손상된 빠른 저장 기록을 불러오기에서 먼저 지운다." if journal.can_load() else
+                    "빠른 저장 기록이 손상됐고 복구할 백업이 없다.")
+        Status.BLOCKED:
+            _toast("빠른 저장 기록이 보호되어 있다. 파일 버전과 저장 폴더를 확인한다.")
+        _:
+            _toast("빠른 저장에 실패했다. 기록과 저장 폴더를 확인한다.")
+    return false
 
 
 func _saved_notice(message: String, town: Dictionary) -> void:
@@ -602,6 +623,10 @@ func _saved_notice(message: String, town: Dictionary) -> void:
 
 
 func _quick_load() -> void:
+    # An F9 delivered with F5 must never offer a previous, stale mark
+    # as if the failed write had just succeeded.
+    if not _finish_quick():
+        return
     var record: Dictionary = journal.inspect(Journal.QUICK, true)
     if record.state.is_empty():
         match record.status:

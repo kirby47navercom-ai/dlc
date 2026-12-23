@@ -20,14 +20,14 @@ func check(ok: bool, label: String) -> void:
 ## Repeat with the same Windows locks through the deferred street write and
 ## both directions of the paired save. Only one destination is locked.
 func check_checkpoint(kind: String, path: String, label: String, target: Dictionary, locked: bool) -> void:
-    if kind not in ["auto", "manual_01"]:
-        return
-    if kind == "auto":
+    if kind in ["auto", "quick"]:
         var pending := Slot.Pending.new()
-        pending.start(Slot.new(), path, target, Journal._decode, Slot.Rotation.new())
+        pending.start(Slot.new(), path, target, Journal._decode, Slot.Rotation.new(), null, kind == "quick")
         check(pending.finish() == (not locked), label + " queued checkpoint")
         if not locked:
             check(Slot.inspect(path, Journal._decode).state == target, label + " queued contents")
+    if kind not in ["auto", "manual_01"]:
+        return
     for queued in [true, false]:
         var route := label + (" worker" if queued else " sync")
         check_pair(kind, path, route, target, locked, queued)

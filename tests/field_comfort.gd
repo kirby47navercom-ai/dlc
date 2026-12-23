@@ -196,6 +196,11 @@ func resume_checks() -> void:
     key(KEY_F5,true)
     Input.flush_buffered_events()
     key(KEY_F5,false)
+    var at_press: float = actor.position.x
+    check(menu._quick != null and not paused, "walking F5 returns before confirmation")
+    await frames(5)
+    await wait_for_quick()
+    check(actor.position.x > at_press and actor.velocity.x > 0, "the held direction continues during the save")
     check(not stride.is_empty() and Journal.City.street_point(journal.inspect(Journal.QUICK).state.city) == stride,
             "a deliberate quicksave keeps a clear sidewalk while walking")
     await tap(KEY_F10)

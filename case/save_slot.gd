@@ -71,13 +71,14 @@ class Pending:
     var committed := false
 
     func start(slot: RefCounted, path: String, data: Dictionary, validate: Callable,
-            rotation: Rotation = null, copy: ManualSave = null) -> void:
+            rotation: Rotation = null, copy: ManualSave = null, protect_damaged := false) -> void:
         snapshot = data.duplicate(true)
         manual = copy
-        _id = WorkerThreadPool.add_task(_write.bind(slot, path, validate, rotation), false, "Save checkpoint")
+        _id = WorkerThreadPool.add_task(_write.bind(slot, path, validate, rotation, protect_damaged),
+                false, "Save checkpoint")
 
-    func _write(slot: RefCounted, path: String, validate: Callable, rotation: Rotation) -> void:
-        committed = slot.save(path, snapshot, validate, false, rotation, manual)
+    func _write(slot: RefCounted, path: String, validate: Callable, rotation: Rotation, protect_damaged: bool) -> void:
+        committed = slot.save(path, snapshot, validate, protect_damaged, rotation, manual)
 
     func ready() -> bool:
         return _id < 0 or WorkerThreadPool.is_task_completed(_id)

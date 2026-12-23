@@ -22,6 +22,7 @@ var current: Dictionary = {}:
             finish_checkpoint()
         return current
 var _pending: Slot.Pending
+var _quick: Slot.Pending
 var seconds := 0.0
 var recovered := false
 var _pending_first: Dictionary = {}
@@ -100,6 +101,8 @@ func _legacy() -> Dictionary:
 
 
 func _join_slot(index: int) -> void:
+    if index == QUICK:
+        finish_quick()
     if _pending and (index == AUTO or (_pending.manual and path(index) == _pending.manual.path)):
         finish_checkpoint()
 
@@ -129,6 +132,7 @@ func _format_card(entry: Dictionary) -> void:
 ## reads run. Legacy data and local time formatting stay on the main thread.
 func previews(automatic: Dictionary = {}) -> Array[Dictionary]:
     finish_checkpoint()
+    finish_quick()
     var rows: Array[Dictionary] = []
     rows.resize(QUICK + 1)
     var batch := WorkerThreadPool.add_group_task(_read_row.bind(rows), QUICK, 4, false, "Read save cards")
@@ -228,6 +232,7 @@ func _can_replace_auto() -> bool:
 
 func begin() -> bool:
     finish_checkpoint()
+    finish_quick()
     var data := _make({}, {}, 0, int(Time.get_unix_time_from_system()))
     if not _can_replace_auto() or not _write(AUTO, data):
         return false
@@ -237,6 +242,7 @@ func begin() -> bool:
 ## A staged chapter can defer the switch without updating either file.
 func resume(index: int, ready := Callable()) -> bool:
     finish_checkpoint()
+    finish_quick()
     if index != AUTO and not _can_replace_auto():
         return false
     var entry := Slot.resume_to(path(index), path(AUTO), _decode, _rotations[AUTO], ready)
@@ -267,9 +273,26 @@ func _snapshot(part: Dictionary, town: bool) -> Dictionary:
 
 
 func quick_save(part: Dictionary, town: bool) -> bool:
+    return queue_quick_save(part, town) != null and finish_quick()
+
+
+## F5 owns a separate file and rotation. A checkpoint collected during
+## the next stride must never replace this mark, or wait for its disk I/O.
+func queue_quick_save(part: Dictionary, town: bool) -> Slot.Pending:
+    finish_quick()
     if current.is_empty():
-        return false
-    return _write(QUICK, _snapshot(part, town))
+        return null
+    _quick = Slot.Pending.new()
+    _quick.start(Slot.new(), path(QUICK), _snapshot(part, town), _decode, _rotations[QUICK], null, true)
+    return _quick
+
+
+func finish_quick() -> bool:
+    if not _quick:
+        return true
+    var job := _quick
+    _quick = null
+    return job.finish()
 
 
 ## Freeze a city checkpoint now, including the first chapter, timer and rewards.

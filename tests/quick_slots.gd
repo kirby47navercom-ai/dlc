@@ -178,6 +178,30 @@ func _instant_key(code: Key) -> void:
     Input.flush_buffered_events()
 
 
+func quick_followup() -> void:
+    var records: Journal = menu.journal
+    var quick := records.path(Journal.QUICK)
+    var previous := FileAccess.get_file_as_bytes(quick)
+    records.seconds += 37
+    var stamp := int(records.seconds)
+    _instant_key(KEY_F5)
+    _instant_key(KEY_F9)
+    check(not menu._quick and menu.dialog.visible and menu.get_node("Dialog/Page/Cancel").has_focus() and
+            records.inspect(Journal.QUICK).state.seconds == stamp and FileAccess.get_file_as_bytes(quick + ".bak") == previous,
+            "same-frame F9 offers the mark just made by F5")
+    _instant_key(KEY_ESCAPE)
+    check(DirAccess.make_dir_absolute(quick + ".tmp") == OK, "block only the next quick write")
+    records.seconds += 12
+    _instant_key(KEY_F5)
+    _instant_key(KEY_F9)
+    check(not menu._quick and not menu.dialog.visible and "실패" in menu.get_node("Toast/Text").text
+            and records.inspect(Journal.QUICK).state.seconds == stamp, "failed F5 never offers a stale mark as new")
+    check(DirAccess.remove_absolute(quick + ".tmp") == OK, "restore quick save access")
+    _instant_key(KEY_F5)
+    await wait_for_quick()
+    check(records.inspect(Journal.QUICK).state.seconds == stamp + 12, "next F5 retries without leaving pause")
+
+
 func during_write() -> void:
     var source: Journal = menu.journal
     await choose("Save")
@@ -486,7 +510,9 @@ func play() -> void:
     await finish_lines()
     await frames(16)
     await tap(KEY_F5)
-    check(FileAccess.get_file_as_string(quick) == "{broken", "damaged quick record must be preserved")
+    await wait_for_quick()
+    check(FileAccess.get_file_as_string(quick) == "{broken" and "손상" in menu.get_node("Toast/Text").text,
+            "damaged quick record must be preserved and explained")
     check(journal.erase(Journal.QUICK), "explicitly clear bad data")
     await tap(KEY_SPACE)
     await tap(KEY_F5)
@@ -495,9 +521,12 @@ func play() -> void:
     check(Journal.Slot.clear(auto), "simulate removal of the only local record")
     await tap(KEY_F10)
     check(load_button.disabled, "nothing to load while paused")
-    await tap(KEY_F5)
+    _instant_key(KEY_F5)
+    check(menu._quick != null and load_button.disabled, "submit without reporting success or enabling Load early")
+    await wait_for_quick()
     check(not load_button.disabled and load_button.focus_mode == Control.FOCUS_ALL and journal.can_load(),
             "a first quicksave enables Load immediately without closing pause")
+    await quick_followup()
     await tap(KEY_ESCAPE)
     check(game.checkpoint() and journal.erase(Journal.QUICK), "restore automatic-only fixture")
     check(journal.store(3), "prepare manual")

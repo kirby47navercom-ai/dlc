@@ -89,6 +89,7 @@ func play() -> void:
     await finish_lines()
     await frames(18)
     await tap(KEY_F5)
+    await wait_for_quick()
     var quick: String = menu.journal.path(Journal.QUICK)
     var signature := FileAccess.get_sha256(quick)
     await tap(KEY_F10)

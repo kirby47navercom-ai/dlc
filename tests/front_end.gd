@@ -75,13 +75,21 @@ func choose(command: String) -> void:
 
 
 func wait_for_manual() -> void:
+    await _wait_for_save(false)
+
+
+func wait_for_quick() -> void:
+    await _wait_for_save(true)
+
+
+func _wait_for_save(quick: bool) -> void:
     # Observe the UI's completion path. Reading the journal here would
     # join the worker synchronously and skip the behavior under test.
     var deadline := Time.get_ticks_msec() + 5000
-    while menu._writing and Time.get_ticks_msec() < deadline:
+    while (menu._quick if quick else menu._writing) and Time.get_ticks_msec() < deadline:
         await process_frame
-    if menu._writing:
-        check(false, "manual save did not finish")
+    if (menu._quick if quick else menu._writing):
+        check(false, "quick save did not finish" if quick else "manual save did not finish")
 
 
 func accept() -> void:

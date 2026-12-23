@@ -49,6 +49,7 @@ public static class DlcHiddenDesktop {
         IntPtr env, string dir, ref StartupInfo info, out ProcessInfo process);
     [DllImport("kernel32.dll")] static extern uint WaitForSingleObject(IntPtr handle, uint ms);
     [DllImport("kernel32.dll")] static extern bool GetExitCodeProcess(IntPtr handle, out int code);
+    [DllImport("kernel32.dll")] static extern bool GetProcessHandleCount(IntPtr process, out uint count);
     [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr handle);
     [DllImport("kernel32.dll")] static extern bool TerminateProcess(IntPtr handle, int code);
     [DllImport("kernel32.dll", SetLastError = true)] static extern bool SetHandleInformation(SafeFileHandle handle, int mask, int flags);
@@ -80,7 +81,20 @@ public static class DlcHiddenDesktop {
         return sent;
     }
 
-    public static int Run(string command, string directory, string log, uint timeout, bool closeGame) {
+    // Sample only the child we just created. A missing sample stays zero so
+    // the release check can fail after the normal WM_CLOSE and cleanup.
+    static bool ObserveAndClose(IntPtr desk, ProcessInfo child, uint[] samples) {
+        if (WaitForSingleObject(child.process, 5600) != 258) return false;
+        if (samples != null) {
+            for (int i = 0; i < samples.Length; ++i) {
+                if (i > 0 && WaitForSingleObject(child.process, 1000) != 258) return false;
+                if (!GetProcessHandleCount(child.process, out samples[i])) break;
+            }
+        }
+        return CloseGameWindow(desk, child);
+    }
+
+    public static int Run(string command, string directory, string log, uint timeout, bool closeGame, uint[] samples = null) {
         IntPtr desk = CreateDesktop(Name, IntPtr.Zero, IntPtr.Zero, 0, 0x10000000, IntPtr.Zero);
         if (desk == IntPtr.Zero) throw new InvalidOperationException("CreateDesktop " + Marshal.GetLastWin32Error());
         try {
@@ -96,8 +110,7 @@ public static class DlcHiddenDesktop {
                 if (!CreateProcess(null, command, IntPtr.Zero, IntPtr.Zero, true, 0x08000000, IntPtr.Zero, directory, ref info, out p))
                     throw new InvalidOperationException("CreateProcess " + Marshal.GetLastWin32Error());
                 int code;
-                bool requested = !closeGame ||
-                    (WaitForSingleObject(p.process, 5600) == 258 && CloseGameWindow(desk, p));
+                bool requested = !closeGame || ObserveAndClose(desk, p, samples);
                 if (!requested || WaitForSingleObject(p.process, timeout) != 0) {
                     TerminateProcess(p.process, -1);
                     WaitForSingleObject(p.process, 5000);
@@ -114,9 +127,12 @@ public static class DlcHiddenDesktop {
 }
 
 # Same contract as `& $exe @args 2>&1`: returns the output lines and sets $LASTEXITCODE.
+# With -CloseGame, the timeout starts after warm-up, optional sampling and WM_CLOSE.
 # A process still running after -TimeoutMs is terminated and reports exit code -1.
 function Invoke-DlcHidden {
-    param([Parameter(Mandatory)][string]$File, [string[]]$Arguments, [uint32]$TimeoutMs = [uint32]::MaxValue, [switch]$CloseGame)
+    param([Parameter(Mandatory)][string]$File, [string[]]$Arguments, [uint32]$TimeoutMs = [uint32]::MaxValue,
+        [switch]$CloseGame, [uint32[]]$HandleSamples)
+    if ($HandleSamples -and !$CloseGame) { throw '핸들 측정에는 -CloseGame이 필요하다.' }
     $quoted = foreach ($a in @($File) + $Arguments) {
         if ($a -and $a -notmatch '[\s"]') { $a; continue }
         # Windows argv rules: double backslashes before a quote, escape the quote.
@@ -124,7 +140,8 @@ function Invoke-DlcHidden {
     }
     $log = [IO.Path]::GetTempFileName()
     try {
-        $global:LASTEXITCODE = [DlcHiddenDesktop]::Run(($quoted -join ' '), (Get-Location).ProviderPath, $log, $TimeoutMs, $CloseGame.IsPresent)
+        $global:LASTEXITCODE = [DlcHiddenDesktop]::Run(($quoted -join ' '), (Get-Location).ProviderPath,
+            $log, $TimeoutMs, $CloseGame.IsPresent, $HandleSamples)
         Get-Content -LiteralPath $log -Encoding utf8
     } finally {
         Remove-Item -LiteralPath $log -ErrorAction SilentlyContinue

@@ -96,20 +96,9 @@ try {
             if ($count -ne $set.Value) { throw "캡처 수 불일치  $($set.Key)  $count / $($set.Value)" }
         }
         Write-Host 'PASS packaged scene captures'
-
-        # Start the actual release template, independently of the editor binary.
-        $log = Join-Path $work 'windows.log'
-        $argsWin = @('--position','-3000,-3000','--audio-driver','Dummy','--max-fps','60',
-            '--log-file',$log)
-        Invoke-DlcHidden $pack $argsWin -TimeoutMs 30000 -CloseGame | Out-Null
-        if ($LASTEXITCODE -eq -2) { throw '실행한 dlc 창에 정상 종료 요청을 보낼 수 없다.' }
-        if ($LASTEXITCODE -eq -1) { throw '실행 파일이 제한 시간 안에 종료되지 않았다.' }
-        $run = Get-Content -LiteralPath $log -Encoding utf8
-        if ($LASTEXITCODE -ne 0 -or !($run | Select-String 'Godot Engine') -or ($run | Select-String 'ERROR:|WARNING:')) {
-            throw "Windows 실행 기록을 확인한다. $log"
-        }
-        Write-Host 'PASS Windows x64'
     }
+    # The editor and the exported process can select different display drivers.
+    & (Join-Path $PSScriptRoot 'windows_handles.ps1') -Game $pack -Results $work
 } finally {
     Pop-Location
     $env:APPDATA = $oldData

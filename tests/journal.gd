@@ -33,6 +33,7 @@ func _test() -> void:
     _legacy_pair()
     _arrivals()
     _previews()
+    _save_page()
     _broken_fields()
     _damaged_header()
     _replace()
@@ -273,6 +274,40 @@ func _previews() -> void:
     check(writer.store(Journal.COUNT) and FileAccess.get_file_as_string(path + ".bak") == source,
             "another slot write must rotate the new predecessor")
     check(Slot.clear(path), "clear overwrite fixtures")
+
+
+func _save_page() -> void:
+    var dir := folder.path_join("목록")
+    check(DirAccess.make_dir_absolute(dir) == OK, "isolated save page")
+    var records := Journal.new(dir)
+    var data: Dictionary = journal.inspect(2).state
+    for i in Journal.QUICK + 1:
+        data.seconds = 100 + i
+        data.time = 1700000000 + i * 60
+        var path := records.path(i)
+        if i != 2:
+            put(path, "{" if i in [3, 4] else JSON.stringify(data))
+        if i in [1, 3, 5]:
+            put(path + ".bak", '{"version":99}' if i == 5 else JSON.stringify(data))
+    var rows := records.previews()
+    var states := [Status.READY, Status.READY, Status.EMPTY, Status.BACKUP, Status.DAMAGED,
+            Status.BLOCKED, Status.READY, Status.READY]
+    for i in states.size():
+        var one := records.inspect(i)
+        check(rows[i].status == states[i] and rows[i].state == one.state
+                and records.summary(rows[i]) == records.summary(one), "correct card and local date in slot %d" % i)
+    rows[1].summary.seconds = 888
+    rows[3].state.city.flags["edit"] = true
+    data.seconds = 321
+    put(records.path(Journal.QUICK), JSON.stringify(data))
+    put(records.path(1) + ".bak", '{"version":99}')
+    var again := records.previews(records.inspect(Journal.AUTO, true))
+    check(again[1].status == Status.BLOCKED and not again[3].state.city.flags.has("edit")
+            and again[Journal.QUICK].summary.seconds == 321 and rows[Journal.QUICK].summary.seconds == 107,
+            "refresh same-size quick writes and protected backups without sharing rows")
+    for i in states.size():
+        check(Slot.clear(records.path(i)), "remove page fixture %d" % i)
+    check(DirAccess.remove_absolute(dir) == OK, "remove save page directory")
 
 
 func _broken_fields() -> void:

@@ -25,7 +25,7 @@ var _pending: Slot.Pending
 var seconds := 0.0
 var recovered := false
 var _pending_first: Dictionary = {}
-var _cards: Dictionary[int, Slot.Preview] = {}
+var _cards: Array[Slot.Preview] = []
 var _rotations: Array[Slot.Rotation] = []
 
 
@@ -33,6 +33,7 @@ func _init(directory := "user://") -> void:
     folder = directory
     for index in QUICK + 1:
         _rotations.append(Slot.Rotation.new())
+        _cards.append(Slot.Preview.new())
 
 
 func path(index: int) -> String:
@@ -107,23 +108,46 @@ func inspect(index: int, preview := false) -> Dictionary:
     _join_slot(index)
     # A preview can prove which raw bytes passed validation for a later
     # overwrite. No load, write or erase uses the card's displayed state.
-    if preview and not _cards.has(index):
-        _cards[index] = Slot.Preview.new()
     var entry := Slot.inspect(path(index), _decode.bind(preview), _cards[index] if preview else null,
             _rotations[index] if preview else null)
     if index == AUTO and entry.status == Status.EMPTY:
         return _legacy()
-    if preview and not entry.state.is_empty():
+    if preview:
+        _format_card(entry)
+    return entry
+
+
+func _format_card(entry: Dictionary) -> void:
+    if not entry.state.is_empty():
         entry.summary = entry.state.summary
         entry.state = entry.state.data
         entry.summary.date = _local_date(entry.state)
-    return entry
+
+
+## Check each pair again on opening the page, including the backups.
+## Each worker owns one position at a time. The arrays never resize while
+## reads run. Legacy data and local time formatting stay on the main thread.
+func previews(automatic: Dictionary = {}) -> Array[Dictionary]:
+    finish_checkpoint()
+    var rows: Array[Dictionary] = []
+    rows.resize(QUICK + 1)
+    var batch := WorkerThreadPool.add_group_task(_read_row.bind(rows), QUICK, 4, false, "Read save cards")
+    rows[AUTO] = automatic if not automatic.is_empty() else inspect(AUTO, true)
+    WorkerThreadPool.wait_for_group_task_completion(batch)
+    for index in range(1, rows.size()):
+        _format_card(rows[index])
+    return rows
+
+
+func _read_row(offset: int, rows: Array[Dictionary]) -> void:
+    var index := offset + 1
+    rows[index] = Slot.inspect(path(index), _decode.bind(true), _cards[index], _rotations[index])
 
 
 ## A just-written manual save usually mirrors the autosave. Only share
 ## its private, validated preview when a new read finds identical bytes.
 func inspect_manual_copy(index: int) -> Dictionary:
-    if index in range(1, COUNT + 1) and _cards.has(AUTO) and _cards.has(index):
+    if index in range(1, COUNT + 1):
         var previous := _cards[index].checked
         if not previous.is_empty():
             _cards[index].version_checked = previous.bytes

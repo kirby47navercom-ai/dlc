@@ -35,11 +35,10 @@ func populate(source: RefCounted, chapters: Node, save_mode: bool, start := -1, 
     journal = source
     story = chapters
     writing = save_mode
-    entries.clear()
+    entries = journal.previews(automatic)
     var first_empty := -1
     for i in cards.size():
-        var entry: Dictionary = automatic if i == Journal.AUTO and not automatic.is_empty() else journal.inspect(i, true)
-        entries.append(entry)
+        var entry: Dictionary = entries[i]
         _fill(cards[i], entry, i)
         if first_empty < 0 and i in range(1, Journal.COUNT + 1) and entry.status == Status.EMPTY:
             first_empty = i

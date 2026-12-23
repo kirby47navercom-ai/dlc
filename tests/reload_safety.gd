@@ -40,6 +40,10 @@ func reload_street(interrupt: bool) -> void:
         check(not menu.dialog.visible, "repeated input cannot open another confirmation")
         step += 1
         await process_frame
+    # At low rates the handoff can finish one stage earlier. Deliver
+    # the same close event on the first playable frame in that case.
+    if interrupt and step == close_step and not menu._changing:
+        root.close_requested.emit()
     check(not menu._changing and step < 12, "finite handoff")
     check(not menu._incoming and not menu._retiring and not is_instance_id_valid(old_id),
             "no detached session is retained")

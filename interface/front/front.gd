@@ -502,8 +502,13 @@ func _start(index: int) -> void:
         $Shade.show()
         $Shade.color.a = 1.0
         await get_tree().process_frame
+        var started := Time.get_ticks_usec()
         _release_game(false)
-        await get_tree().process_frame
+        # A low frame rate leaves room for both tasks if detaching was
+        # cheap. Keep the separate frame for larger teardowns and fast draws.
+        var slow_frames := (Engine.max_fps > 0 and Engine.max_fps <= 33) or get_process_delta_time() >= 0.03
+        if not slow_frames or Time.get_ticks_usec() - started > 8500:
+            await get_tree().process_frame
         _retiring.growth.queue_free()
     _incoming = main.instantiate()
     _incoming.bind_journal(journal, staged)

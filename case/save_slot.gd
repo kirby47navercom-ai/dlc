@@ -23,6 +23,7 @@ class Preview:
     const MAX_BYTES := 128 * 1024
     var checked := {}
     var version_checked := PackedByteArray()
+    var revision := {}
 
 
 ## Remember the validated primary and its predecessor per slot. The next
@@ -166,7 +167,11 @@ static func resume_to(path: String, automatic: String, decode: Callable, rotatio
 static func _committed(path: String, decode: Callable, preview: Preview) -> Dictionary:
     var reader := new()
     var previous: Dictionary = preview.checked if preview else {}
-    var primary := reader._read(path, decode, previous)
+    if preview:
+        # A visible page keeps the exact generations it read. Do not clear
+        # a dictionary an older page may still be comparing.
+        preview.revision = {}
+    var primary := reader._read(path, decode, previous, false, preview)
     # A healthy primary supplies the preview. Still read the backup and
     # check its outer and nested versions before allowing any action.
     var ready := not primary.is_empty()
@@ -187,6 +192,7 @@ static func _committed(path: String, decode: Callable, preview: Preview) -> Dict
     elif FileAccess.file_exists(path) or FileAccess.file_exists(path + ".bak"):
         result.status = Status.DAMAGED
     if preview:
+        result.revision = preview.revision
         var live: Dictionary = primary if ready else backup
         if result.state.is_empty() or live.bytes.size() > Preview.MAX_BYTES:
             preview.checked = {}
@@ -310,6 +316,34 @@ static func _newer(data: Dictionary) -> bool:
     return false
 
 
+static func _bounded_read(file: FileAccess) -> Variant:
+    var length := file.get_length()
+    if length < 0 or length > MAX_FILE_BYTES:
+        file.close()
+        return null
+    var bytes := file.get_buffer(length)
+    file.close()
+    return bytes if bytes.size() == length else null
+
+
+static func _digest(bytes: PackedByteArray) -> String:
+    var digest := HashingContext.new()
+    digest.start(HashingContext.HASH_SHA256)
+    if not bytes.is_empty():
+        digest.update(bytes)
+    return digest.finish().hex_encode()
+
+
+## A record can grow or become unreadable after the confirmation opens.
+## Never scan an oversized replacement just to detect that it changed.
+static func file_revision(path: String) -> String:
+    var file := FileAccess.open(path, FileAccess.READ)
+    if not file:
+        return ""
+    var bytes: Variant = _bounded_read(file)
+    return _digest(bytes) if bytes != null else ""
+
+
 func _read(path: String, decode: Callable, checked: Dictionary = {}, version_only := false, preview: Preview = null) -> Dictionary:
     # Open once on the common path. Only a failed open needs extra probes
     # to distinguish an empty slot from a directory or a locked file.
@@ -318,16 +352,15 @@ func _read(path: String, decode: Callable, checked: Dictionary = {}, version_onl
         if FileAccess.get_open_error() != ERR_FILE_NOT_FOUND or _directory(path) or FileAccess.file_exists(path):
             save_blocked = true
         return {}
-    var length := file.get_length()
-    if length < 0 or length > MAX_FILE_BYTES:
-        file.close()
+    var contents: Variant = _bounded_read(file)
+    if contents == null:
         save_blocked = true
         return {}
-    var bytes := file.get_buffer(length)
-    file.close()
-    if bytes.size() != length:
-        save_blocked = true
-        return {}
+    var bytes: PackedByteArray = contents
+    if preview:
+        # Hash the bytes already read. A backup can change independently
+        # while the primary still displays exactly the same date and place.
+        preview.revision[path] = _digest(bytes)
     # Only identical file contents can reuse a validated generation.
     if not checked.is_empty() and checked.bytes == bytes:
         return checked

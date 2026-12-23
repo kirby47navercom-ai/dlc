@@ -347,7 +347,10 @@ func _show_page(next: Page) -> void:
 
 func _back() -> void:
     if _writing:
-        _defer_until_saved(_back)
+        # Back cancels the next click, never the write already on disk.
+        # An explicit request to quit the game takes precedence over both.
+        if _after_write != _close_after_write:
+            _after_write = _back
         return
     if dialog.visible:
         _dismiss()
@@ -652,7 +655,7 @@ func _current_card(index: int) -> Dictionary:
         return {}
     var shown: Dictionary = saves.entries[index]
     var record: Dictionary = journal.inspect(index, true)
-    if record.status != shown.status or record.state != shown.state:
+    if record.status != shown.status or record.state != shown.state or record.revision != shown.revision:
         _record_changed()
         return {}
     return record if record.status != Status.BLOCKED else {}
@@ -666,11 +669,19 @@ func _picked(index: int) -> void:
     var record := _current_card(index)
     if record.is_empty():
         return
+    # Loading or saving another slot replaces Auto too. A change since the
+    # list was drawn matters even when the player chose an empty destination.
+    if index != Journal.AUTO:
+        if saves.entries[Journal.AUTO].status == Status.BLOCKED:
+            _tell("저장하지 못했다", "기록의 버전과 저장 폴더를 확인해야 한다.\n현재 진행은 그대로 유지한다.")
+            return
+        if not _unchanged({Journal.AUTO:saves.entries[Journal.AUTO].revision}):
+            return
     if page == Page.SAVE:
         if index < 1 or index > Journal.COUNT:
             return
         if record.status == Status.EMPTY:
-            _save_as(index, {index:{}, Journal.AUTO:journal.revision(Journal.AUTO)})
+            _save_as(index, _watch_records(index))
         else:
             _record_prompt(record, "%02d번 기록에 덮어쓰기" % index, "이 칸의 기록을 현재 진행으로 덮어쓴다.",
                     "덮어쓰기", _save_as.bind(index, _watch_records(index)))
@@ -689,10 +700,16 @@ func _ask_load(index: int, record: Dictionary) -> void:
     _ask_record(index, record, _slot_name(index) + " 불러오기", warning, "불러오기", _start.bind(index))
 
 
+func _shown_revision(index: int) -> Dictionary:
+    if page in [Page.SAVE, Page.LOAD] and not saves.entries.is_empty():
+        return saves.entries[index].revision
+    return journal.revision(index)
+
+
 func _watch_records(index: int, writes_auto := true) -> Dictionary:
-    var expected := {index:journal.revision(index)}
+    var expected := {index:_shown_revision(index)}
     if writes_auto and index != Journal.AUTO:
-        expected[Journal.AUTO] = journal.revision(Journal.AUTO)
+        expected[Journal.AUTO] = _shown_revision(Journal.AUTO)
     return expected
 
 

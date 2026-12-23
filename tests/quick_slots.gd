@@ -230,6 +230,9 @@ func during_write() -> void:
     _instant_key(KEY_RIGHT)
     check(menu.saves.selected == 4, "different empty slot")
     _instant_key(KEY_ENTER)
+    _instant_key(KEY_DOWN)
+    _instant_key(KEY_ENTER)
+    check(menu.saves.selected == 6 and menu._after_write.is_valid(), "queue one more empty slot before Back")
     var back := InputEventMouseButton.new()
     back.button_index = MOUSE_BUTTON_RIGHT
     back.pressed = true
@@ -238,8 +241,9 @@ func during_write() -> void:
     root.push_input(back, true)
     await wait_for_manual()
     check(menu.page == Menu.Page.PAUSE and not menu.dialog.visible
-            and FileAccess.get_file_as_bytes(source.path(4)) == FileAccess.get_file_as_bytes(source.path(0)),
-            "right-click Back during a save runs exactly once after the write")
+            and FileAccess.get_file_as_bytes(source.path(4)) == FileAccess.get_file_as_bytes(source.path(0))
+            and source.inspect(6).status == Journal.Status.EMPTY,
+            "right-click Back keeps the active save, cancels the queued one and leaves exactly once")
     check(source.erase(1) and source.erase(4), "clear immediate input fixtures")
 
 
@@ -410,6 +414,25 @@ func changed_before_click(path: String) -> void:
     await frames(4)
 
 
+func changed_auto_on_page(automatic: String, replacement: String) -> void:
+    var cards: Array = menu.saves.cards
+    var journal: Journal = menu.journal
+    for suffix: String in ["", ".bak"]:
+        var changed := automatic + suffix
+        var before := FileAccess.get_file_as_string(changed) if FileAccess.file_exists(changed) else ""
+        put(changed, replacement)
+        await click(cards[1])
+        await wait_for_manual()
+        check(menu.dialog.visible and not menu.get_node("Dialog/Page/Accept").visible
+                and FileAccess.get_file_as_string(changed) == replacement and journal.revision(1).is_empty(),
+                "an empty destination cannot silently replace a changed automatic generation " + suffix)
+        if before.is_empty():
+            check(DirAccess.remove_absolute(changed) == OK, "clear temporary automatic backup")
+        else:
+            put(changed, before)
+        await tap(KEY_ESCAPE)
+
+
 func changed_records() -> void:
     var journal: RefCounted = menu.journal
     check(journal.store(5), "set aside slot five")
@@ -420,6 +443,7 @@ func changed_records() -> void:
     var auto: String = journal.path(Journal.AUTO)
     var original := FileAccess.get_file_as_string(auto)
     await choose("Save")
+    await changed_auto_on_page(auto, other)
     await changed_before_click(file)
     await click(menu.saves.cards[5])
     await replace_while_confirming(file, other)

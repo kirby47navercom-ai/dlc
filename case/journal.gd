@@ -114,7 +114,10 @@ func inspect(index: int, preview := false) -> Dictionary:
     var entry := Slot.inspect(path(index), _decode.bind(preview), _cards[index] if preview else null,
             _rotations[index] if preview else null)
     if index == AUTO and entry.status == Status.EMPTY:
-        return _legacy()
+        entry = _legacy()
+        if preview:
+            entry.revision = {} if entry.status in [Status.EMPTY, Status.BLOCKED] else revision(AUTO)
+        return entry
     if preview:
         _format_card(entry)
     return entry
@@ -175,7 +178,7 @@ static func _revision(primary: String, legacy := "") -> Dictionary:
     for name: String in names:
         for file: String in [name, name + ".bak"]:
             if FileAccess.file_exists(file):
-                files[file] = FileAccess.get_sha256(file)
+                files[file] = Slot.file_revision(file)
     return files
 
 

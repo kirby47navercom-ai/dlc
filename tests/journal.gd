@@ -295,6 +295,7 @@ func _save_page() -> void:
             Status.BLOCKED, Status.READY, Status.READY]
     for i in states.size():
         var one := records.inspect(i)
+        check(rows[i].revision == records.revision(i), "both generation hashes from the visible card %d" % i)
         check(rows[i].status == states[i] and rows[i].state == one.state
                 and records.summary(rows[i]) == records.summary(one), "correct card and local date in slot %d" % i)
     rows[1].summary.seconds = 888
@@ -303,6 +304,8 @@ func _save_page() -> void:
     put(records.path(Journal.QUICK), JSON.stringify(data))
     put(records.path(1) + ".bak", '{"version":99}')
     var again := records.previews(records.inspect(Journal.AUTO, true))
+    check(again[1].revision != rows[1].revision and again[Journal.QUICK].revision != rows[Journal.QUICK].revision,
+            "the hashes shown at confirmation stay independent of the next read")
     check(again[1].status == Status.BLOCKED and not again[3].state.city.flags.has("edit")
             and again[Journal.QUICK].summary.seconds == 321 and rows[Journal.QUICK].summary.seconds == 107,
             "refresh same-size quick writes and protected backups without sharing rows")
@@ -357,6 +360,10 @@ func _damaged_header() -> void:
     file.close()
     check(journal.inspect(Journal.COUNT,true).status == Status.BLOCKED and not journal.store(Journal.COUNT)
             and not journal.erase(Journal.COUNT), "never load or replace an oversized generation")
+    check(Slot.file_revision(path).is_empty(), "a replacement over the size limit cannot be approved")
+    put(path, "")
+    check(Slot.file_revision(path) == FileAccess.get_sha256(path) and not Slot.file_revision(path).is_empty(),
+            "an empty damaged file is distinct from an unreadable one")
     check(Slot.clear(path), "remove damaged header fixtures")
 
 

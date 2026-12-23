@@ -57,7 +57,25 @@ func run() -> void:
     await create_timer(0.18).timeout
     for track: AudioStreamPlayer in music.get_children() + life.get_children():
         check(track.playing == (track.name == &"Sunrise"), "Abandoned fade for " + str(track.name))
-    city.visit(1, false)
+    city.visit(0, true, true)
+    city.visit(1, false, true)
+    paused = true
+    await physics_frame
+    await physics_frame
+    check(city._index == 7 and not station_life.playing, "Paused arrivals leave the active mix in place")
+    paused = false
+    await physics_frame
+    await physics_frame
+    check(city._index == 1 and station_life.playing and not station_music.playing, "Latest arrival on first live tick")
+    city.visit(0, true, true)
+    city.visit(1, true)
+    await physics_frame
+    await physics_frame
+    check(city._index == 1 and station_music.playing, "Immediate music supersedes a queued arrival")
+    city.visit(2, true, true)
+    city.listen(true)
+    check(city._index == 2 and not city.is_physics_processing(), "Listening applies to the destination")
+    city.visit(1, false, true)
     city.cue(&"travel")
     city.stop_all()
     await create_timer(0.2).timeout

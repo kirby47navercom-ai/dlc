@@ -219,7 +219,7 @@ func travel(index: int, via_lift := false, on_foot := false, freight := false, p
     growth.bind(state,zone)
     hero.arrive()
     growth.dossier.registry.point_out()
-    apply_growth()
+    apply_growth(not first_entry)
     # The desktop handles its own reveal on load. Do not layer a bright
     # arrival flash under it, especially when the player reduced motion.
     if not stage_street and not (state.has("ACH_TRAIN") and state.settings.skip):
@@ -816,11 +816,11 @@ func next_feature() -> String:
     return growth.dossier.registry.next_tool()
 
 
-func apply_growth() -> void:
+func apply_growth(arriving := false) -> void:
     points.get_node("a").caption = chapter.clue_name(0, state.research)
     points.get_node("b").caption = chapter.clue_name(1, state.research)
     music.visit(zone if state.rank() >= 5 or state.has("ECO_TOWN") else -1,
-        state.rank() >= 9 or state.has("ECO_TOWN"))
+        state.rank() >= 9 or state.has("ECO_TOWN"), arriving)
     _visuals()
 
 

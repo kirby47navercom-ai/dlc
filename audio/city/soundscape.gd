@@ -13,9 +13,12 @@ var _fades: Dictionary[AudioStreamPlayer, Tween] = {}
 var _cues: Dictionary[StringName, AudioStreamPlayer] = {}
 var _index := -1
 var _full := false
+var _destination := -1
+var _with_score := false
 
 
 func _ready() -> void:
+    set_physics_process(false)
     for layer in [$Score, $Life]:
         for track: AudioStreamPlayer in layer.get_children():
             _base[track] = track.volume_linear
@@ -23,11 +26,23 @@ func _ready() -> void:
         _cues[effect.name] = effect
 
 
-func visit(index: int, full: bool = true) -> void:
+# A street mounts after physics. Start its two looping streams on the next
+# tick, after the first view, without holding up controls or the travel cue.
+func _physics_process(_delta: float) -> void:
+    visit(_destination, _with_score)
+
+
+func visit(index: int, full := true, arriving := false) -> void:
     if index < -1 or index >=  districts.size():
         push_warning("알 수 없는 음악 구역 번호 %d" % index)
         return
+    set_physics_process(false)
     if index == _index and full == _full:
+        return
+    if arriving and index >= 0:
+        _destination = index
+        _with_score = full
+        set_physics_process(true)
         return
     # A second trip can start before the first fade ends. Leave older
     # departures on their original clocks, unless we return to one.
@@ -45,6 +60,8 @@ func visit(index: int, full: bool = true) -> void:
 
 
 func listen(isolate:bool) -> void:
+    if is_physics_processing():
+        visit(_destination, _with_score)
     if _index<0:return
     # 관측 중에만 현 구역의 생활 소리를 낮춘다. 설정과 전역 버스에는 손대지 않는다.
     var room:AudioStreamPlayer=$Life.get_node(districts[_index])
@@ -83,6 +100,7 @@ func weigh(difference: int) -> void:
 
 
 func stop_all() -> void:
+    set_physics_process(false)
     for fade: Tween in _fades.values():
         fade.kill()
     _fades.clear()

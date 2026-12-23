@@ -46,6 +46,7 @@ var _prompt_anchor := Vector2.ZERO
 @export var lens: ShaderMaterial
 @export var terms: PackedStringArray
 var _growth: RefCounted
+var _art_ready := false
 var _decorated := true
 var _painted := true
 var _styles := {}
@@ -293,9 +294,31 @@ func _paint_ring() -> void:
 
 
 func _apply_art(state: RefCounted) -> void:
-    _decorated = state == null or _has("UI_GUIDE") or _has("GFX_03") or _has("SYS_INTER")
-    # UI restores the function. Paint, edging and taped portraits return with the art.
-    _painted = state == null or _has("GFX_01")
+    # The same HUD survives district changes. Reassigning even the same
+    # font and panel overrides invalidates the text layout in every child.
+    var painted := state == null or _has("GFX_01")
+    var decorated := state == null or _has("UI_GUIDE") or _has("GFX_03") or _has("SYS_INTER")
+    if not _art_ready or painted != _painted:
+        _painted = painted
+        _paint_hud()
+    if not _art_ready or decorated != _decorated:
+        _decorated = decorated
+        _frame_hud()
+    _art_ready = true
+    # Individual unlocks can change a visible line without changing paper.
+    detect_lies = _has("UI_BOARD")
+    expressive = state == null or _has("GFX_03")
+    $Screen/Talk/Wash.visible = expressive
+    $Screen/Talk/Tape.visible = _decorated and (state == null or _has("GFX_02"))
+    _prompt_value = ""
+    if talk.visible:
+        _speech()
+        motion.speech(false, false, _decorated, _scene == &"exchange")
+    if _card and _card.visible:
+        _paper()
+
+
+func _paint_hud() -> void:
     for material in _stickers.values():
         material.set_shader_parameter("painted", _painted)
     for art in [talk, notice, prompt, $Screen/Talk/Badge, $Screen/Talk/Letter,
@@ -307,16 +330,15 @@ func _apply_art(state: RefCounted) -> void:
         _paint_card()
     if _ring:
         _paint_ring()
-    detect_lies = _has("UI_BOARD")
-    expressive = state == null or _has("GFX_03")
+
+
+func _frame_hud() -> void:
     for box in _styles:
         box.add_theme_stylebox_override("panel", _styles[box] if _decorated else draft)
     $Screen/Talk/Letter.visible = _decorated
     $Screen/Talk/Veil.visible = _decorated
     $Screen/Talk/Draft.visible = not _decorated
     $Screen/Talk/Badge.visible = _decorated
-    $Screen/Talk/Wash.visible = expressive
-    $Screen/Talk/Tape.visible = _decorated and (state == null or _has("GFX_02"))
     $Screen/Talk/Return.position = Vector2(1137,84) if _decorated else Vector2(1124,65)
     $Screen/Talk/Imprint/Skip.position.y = 37 if _decorated else 7
     $Screen/Talk/Arrow.visible = _decorated
@@ -337,12 +359,6 @@ func _apply_art(state: RefCounted) -> void:
     $Screen/Talk/Next.position = Vector2(1189, 77) if _decorated else Vector2(1178, 58)
     $Screen/Talk/Next.size.x = 70 if _decorated else 83
     $Screen/Talk/Next.add_theme_font_size_override("font_size", 34 if _decorated else 27)
-    _prompt_value = ""
-    if talk.visible:
-        _speech()
-        motion.speech(false, false, _decorated, _scene == &"exchange")
-    if _card and _card.visible:
-        _paper()
 
 
 func _room(label: Control, with_picture: bool) -> void:

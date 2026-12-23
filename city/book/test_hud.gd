@@ -160,9 +160,30 @@ func transitions() -> void:
     print("HUD transitions, fast input, selection and simultaneous field prompts")
 
 
+func check_field_refresh() -> void:
+    var talk: Panel = hud.talk
+    var changes := [0]
+    var count := func(): changes[0] += 1
+    talk.theme_changed.connect(count)
+    hud.apply_growth(null)
+    hud.apply_growth(null)
+    talk.theme_changed.disconnect(count)
+    check(changes[0] == 0, "The same street art must not rebuild the dialogue theme")
+    var page := preload("res://growth/state.gd").new()
+    page.unlock_old(["UI_GUIDE"])
+    hud.apply_growth(page)
+    var frame := talk.get_theme_stylebox("panel")
+    check(frame != hud.draft and talk.material == hud.graphite, "Decorations can return before color")
+    page.unlock_old(["GFX_01"])
+    hud.apply_growth(page)
+    check(frame == talk.get_theme_stylebox("panel") and talk.material == null, "Paint changed with the same paper")
+    hud.apply_growth(null)
+
+
 func run() -> void:
     root.add_child(hud)
     hud.apply_growth(null)
+    check_field_refresh()
     hud.say("탐정|사건 기록은 이게 다야?")
     check(hud.get_node("Screen/Talk/Detective").visible, "Prologue portrait")
     hud.apply_growth(state)

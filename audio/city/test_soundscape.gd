@@ -40,6 +40,15 @@ func run() -> void:
     city.visit(1, true)
     await create_timer(0.17).timeout
     check(station_music.playing and station_life.volume_linear < original_gain, "Full score entry")
+    city.visit(0)
+    var departing_score: Tween = city._fades[station_music]
+    var departing_life: Tween = city._fades[station_life]
+    city.visit(2)
+    check(city._fades.get(station_music) == departing_score and city._fades.get(station_life) == departing_life,
+            "Another departure must not extend an earlier district's fade")
+    city.visit(1, false)
+    check(city._fades.get(station_life) != departing_life and station_life.playing,
+            "A return during the fade restores the selected layer")
     for i in city.districts.size():
         city.visit(i)
         var selected: AudioStreamPlayer = music.get_node(city.districts[i])

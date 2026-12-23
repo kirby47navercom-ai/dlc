@@ -29,16 +29,19 @@ func visit(index: int, full: bool = true) -> void:
         return
     if index == _index and full == _full:
         return
+    # A second trip can start before the first fade ends. Leave older
+    # departures on their original clocks, unless we return to one.
+    if _index >= 0 and _index != index:
+        _crossfade($Score.get_node(districts[_index]), 0.0)
+        _crossfade($Life.get_node(districts[_index]), 0.0)
     _index = index
     _full = full
-    for track: AudioStreamPlayer in _base:
-        var level := 0.0
-        if index >= 0 and track.name == districts[index]:
-            if track.get_parent() == $Life:
-                level = _base[track] * (db_to_linear(life_under_score_db) if full else 1.0)
-            elif full:
-                level = _base[track]
-        _crossfade(track, level)
+    if index < 0:
+        return
+    var score: AudioStreamPlayer = $Score.get_node(districts[index])
+    var life: AudioStreamPlayer = $Life.get_node(districts[index])
+    _crossfade(score, _base[score] if full else 0.0)
+    _crossfade(life, _base[life] * (db_to_linear(life_under_score_db) if full else 1.0))
 
 
 func listen(isolate:bool) -> void:

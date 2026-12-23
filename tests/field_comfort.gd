@@ -760,6 +760,51 @@ func check_window_keys() -> void:
     prefs.reset_keys()
 
 
+func _arrival_stick(value: float) -> void:
+    var tilt := InputEventJoypadMotion.new()
+    tilt.device = 137
+    tilt.axis = JOY_AXIS_LEFT_X
+    tilt.axis_value = value
+    Input.parse_input_event(tilt)
+    Input.flush_buffered_events()
+
+
+func check_arrival_motion() -> void:
+    city.travel(4)
+    key(KEY_D, true)
+    Input.flush_buffered_events()
+    await process_frame
+    var x: float = actor.position.x
+    await frames(4)
+    key(KEY_D, false)
+    Input.flush_buffered_events()
+    check(city.zone == 4 and actor.position.x > x, "a direction held from departure works on arrival")
+    await frames(20)
+
+    var gate: Node = city.points.get_node("Lift")
+    var destination: int = gate.destination
+    city._ride_lift(gate)
+    _arrival_stick(0.9)
+    for tick in 120:
+        if city.mode != city.Mode.BUSY:
+            break
+        await physics_frame
+    x = actor.position.x
+    await frames(4)
+    _arrival_stick(0.0)
+    check(city.zone == destination and actor.position.x > x, "a tilted stick survives boarding the lift")
+    await frames(20)
+
+    city.travel(0)
+    key(KEY_D, true)
+    key(KEY_D, false)
+    Input.flush_buffered_events()
+    await process_frame
+    x = actor.position.x
+    await frames(22)
+    check(city.zone == 0 and is_equal_approx(actor.position.x, x), "no step after releasing before arrival")
+
+
 func district_checks() -> void:
     city.record.level = 6
     city.state.unlock_old(["SYS_THERM", "SYS_ECHO", "SYS_REVERT", "MOV_WIRE", "ECO_TOWN"])
@@ -815,8 +860,7 @@ func district_checks() -> void:
     actor.position.y -= 80.0
     check(city.street_position().is_empty() and city.street_position(true).is_empty(),
             "a stale floor contact after leaving the ground is not a street bookmark")
-    city.travel(0)
-    await frames(22)
+    await check_arrival_motion()
     actor.position = city.street.get_node("Paths/Awning").global_position + Vector2.UP * 2
     actor.velocity = Vector2.ZERO
     await frames(24)

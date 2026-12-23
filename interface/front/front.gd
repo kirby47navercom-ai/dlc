@@ -1034,7 +1034,7 @@ func navigating_page() -> bool:
         return true
     # INQUIRY alternates between walking and working at an instrument. The
     # glass needs both stick axes, including while Nora is standing still.
-    return not game.hero.can_move and not (game.city and game.city.survey.active)
+    return not game.hero.can_move and not (game.city and (game.city.survey.active or game.city.changing_district()))
 
 
 func _menu_motion(event: InputEventKey) -> bool:
@@ -1044,7 +1044,10 @@ func _menu_motion(event: InputEventKey) -> bool:
     for action: StringName in DIRECTIONS:
         if not event.is_action(action):
             continue
-        if reading and event.pressed:
+        # Leave a new horizontal press in the live input map during a trip.
+        # A release before arrival cancels it without queuing a step.
+        var walking: bool = reading and action in [&"left", &"right"] and game.city and game.city.changing_district()
+        if reading and event.pressed and not walking:
             # The open page consumes the event itself. Its held physics
             # action must not make the detective step off a ledge on close.
             _menu_directions[action] = true

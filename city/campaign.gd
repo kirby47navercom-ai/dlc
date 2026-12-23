@@ -55,6 +55,7 @@ var _choice := 0
 var _proof := 0
 var _credits: Tween
 var stage_street := false
+var _boarding := false
 var _arriving: Node2D
 var _retired: Node2D
 var _depart_frame := -1
@@ -125,6 +126,12 @@ func enter_street() -> void:
     hud.save_status(record)
 
 
+## While boarding or changing streets, a fresh walk can be held through
+## the stop. Other busy scenes (the wire, testimony, etc.) still own input.
+func changing_district() -> bool:
+    return _boarding or _arriving != null
+
+
 func travel(index: int, via_lift := false, on_foot := false, freight := false, place: Dictionary = {}) -> void:
     if _arriving:
         return
@@ -141,14 +148,15 @@ func travel(index: int, via_lift := false, on_foot := false, freight := false, p
     var first_entry := street == null
     if street:
         music.cue(&"travel")
-        # Leave the old street visible while preparing the next one. An
-        # input or physics callback may still be in this render frame.
+        # Mount at the first safe point after input and physics. Waiting
+        # for the render counter to advance costs another frame at low FPS.
         _arriving = districts[index].instantiate()
-        var began := Engine.get_process_frames()
-        while Engine.get_process_frames() == began or not can_process():
+        while true:
             await get_tree().process_frame
             if not _arriving or not is_inside_tree():
                 return
+            if can_process():
+                break
         _remove_street()
     _last_goal = ""
     _wind_told = false
@@ -537,9 +545,11 @@ func _ask() -> void:
 func _ride_lift(spot: Node2D) -> void:
     _mode(Mode.BUSY)
     var gate := spot.get_node("Icon")
+    _boarding = true
     var opening: float = gate.reopen()
     music.cue(&"fit")
     await get_tree().create_timer(opening + 0.045, false).timeout
+    _boarding = false
     if is_instance_valid(spot) and points == spot.get_parent() and mode == Mode.BUSY:
         travel(spot.destination, true)
 

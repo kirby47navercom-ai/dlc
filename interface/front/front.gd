@@ -647,7 +647,7 @@ func _quick_load() -> void:
     if page == Page.PLAY:
         pause_game(automatic)
         _resume_on_cancel = true
-    _ask_load(Journal.QUICK, record)
+    _ask_load(Journal.QUICK, record, automatic)
 
 
 func _current_card(index: int) -> Dictionary:
@@ -692,12 +692,12 @@ func _picked(index: int) -> void:
         if index == 0 and not game:
             _start(0)
             return
-        _ask_load(index, record)
+        _ask_load(index, record, saves.entries[Journal.AUTO])
 
 
-func _ask_load(index: int, record: Dictionary) -> void:
+func _ask_load(index: int, record: Dictionary, automatic: Dictionary) -> void:
     var warning := "자동 저장 기록은 이 시점으로 바뀐다." if index > 0 else "마지막 저장 이후의 진행은 사라진다."
-    _ask_record(index, record, _slot_name(index) + " 불러오기", warning, "불러오기", _start.bind(index))
+    _ask_record(index, record, _slot_name(index) + " 불러오기", warning, "불러오기", _start.bind(index), automatic)
 
 
 func _shown_revision(index: int) -> Dictionary:
@@ -706,9 +706,9 @@ func _shown_revision(index: int) -> Dictionary:
     return journal.revision(index)
 
 
-func _watch_records(index: int, writes_auto := true) -> Dictionary:
+func _watch_records(index: int) -> Dictionary:
     var expected := {index:_shown_revision(index)}
-    if writes_auto and index != Journal.AUTO:
+    if index != Journal.AUTO:
         expected[Journal.AUTO] = _shown_revision(Journal.AUTO)
     return expected
 
@@ -727,8 +727,12 @@ func _record_changed() -> void:
 
 
 func _ask_record(index: int, record: Dictionary, title: String, warning: String, yes: String,
-        action: Callable, writes_auto := true) -> void:
-    var expected := _watch_records(index, writes_auto)
+        action: Callable, automatic: Dictionary = {}) -> void:
+    # Opening Pause can take long enough for a sync to replace either file.
+    # Confirm the generations already read, never a newer pair at dialog time.
+    var expected := {index:record.revision}
+    if index != Journal.AUTO and not automatic.is_empty():
+        expected[Journal.AUTO] = automatic.revision
     _record_prompt(record, title, warning, yes, func():
         if _unchanged(expected):
             action.call()
@@ -808,7 +812,7 @@ func _remove(index: int) -> void:
     if record.is_empty() or record.status == Status.EMPTY:
         return
     _ask_record(index, record, _slot_name(index) + " 지우기", "기록과 백업을 함께 지운다. 되돌릴 수 없다.",
-            "지우기", _erase.bind(index), false)
+            "지우기", _erase.bind(index))
 
 
 func _refresh_load(index := -1) -> void:

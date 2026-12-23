@@ -178,6 +178,30 @@ func _instant_key(code: Key) -> void:
     Input.flush_buffered_events()
 
 
+func quick_during_pause() -> void:
+    var records: Journal = menu.journal
+    var replacement := records.inspect(Journal.QUICK).state as Dictionary
+    replacement.seconds += 900
+    var update := JSON.stringify(replacement, "", true, true)
+    for index in [Journal.QUICK, Journal.AUTO]:
+        var path := records.path(index)
+        var original := FileAccess.get_file_as_string(path)
+        # This signal falls between F9 reading the record and drawing the
+        # question. Emulate a sync that lands in precisely that interval.
+        menu.rail.visibility_changed.connect(put.bind(path, update), CONNECT_ONE_SHOT)
+        await tap(KEY_F9)
+        check(menu.dialog.visible and FileAccess.get_file_as_string(path) == update, "file replaced while opening pause")
+        var auto := records.revision(Journal.AUTO)
+        await accept()
+        check(menu.game == game and paused and menu.page == Menu.Page.PAUSE and menu.dialog.visible
+                and not menu.get_node("Dialog/Page/Accept").visible and records.revision(Journal.AUTO) == auto
+                and FileAccess.get_file_as_string(path) == update, "F9 protects the record originally shown %d" % index)
+        put(path, original)
+        await tap(KEY_ESCAPE)
+        await tap(KEY_ESCAPE)
+        check(not paused and menu.page == Menu.Page.PLAY, "resume after changed record warning")
+
+
 func quick_followup() -> void:
     var records: Journal = menu.journal
     var quick := records.path(Journal.QUICK)
@@ -566,6 +590,7 @@ func play() -> void:
     check(not journal.store(Journal.QUICK) and FileAccess.get_sha256(auto) == before and
             FileAccess.get_sha256(manual) == manual_sha, "independent quick file")
     await go(actor.position.x + 180)
+    await quick_during_pause()
     await tap(KEY_F9)
     check(paused and menu.get_node("Dialog/Page/Cancel").has_focus(), "confirm before rewinding")
     var body: Label = menu.get_node("Dialog/Page/Body")

@@ -35,7 +35,7 @@ func settle() -> void:
 
 
 func early_record() -> void:
-    menu._ask_load(1, menu.journal.inspect(1, true))
+    menu._ask_load(1, menu.journal.inspect(1, true), menu.journal.inspect(Journal.AUTO, true))
     key(KEY_RIGHT)
     key(KEY_ENTER)
     check(menu.get_node("Transit").visible and not menu._changing, "the missing reel must load before promotion")

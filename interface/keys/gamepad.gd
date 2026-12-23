@@ -63,6 +63,15 @@ func _shutdown() -> void:
 
 
 func _select_pad(active: bool, device := -1) -> void:
+    # A keyboard press or a second controller can confirm before the
+    # deferred stick direction runs. Do not accept an unsettled choice
+    # or forward that direction to the page underneath the dialog.
+    if not _queued.is_empty():
+        for pending: int in _queued.keys():
+            if not active or pending != device:
+                _tilted[pending] = _stick_axis(_queued[pending])
+                _queued.erase(pending)
+                menu.select_confirmation(false)
     _active_device = device if active else -1
     _mouse_motion = Vector2.ZERO
     if Bindings.using_pad != active:
@@ -187,6 +196,12 @@ func _navigate_stick(device: int) -> void:
     _queued.erase(device)
     if _focused and menu.navigating_page():
         _tilted[device] = _stick_axis(id.y)
+        if menu.dialog.visible:
+            # A physical Enter may already be in the input buffer. A
+            # synthetic arrow appended after it would reach the next page.
+            _select_pad(true, device)
+            menu.select_confirmation(id.y in [STICK_RIGHT, STICK_DOWN])
+            return
         _button(id, true)
         _button(id, false)
 

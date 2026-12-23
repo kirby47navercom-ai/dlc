@@ -269,15 +269,25 @@ func play() -> void:
     var saved: Dictionary = menu.journal.revision(3)
     menu._show_page(menu.Page.LOAD)
     menu.saves.cards[3].grab_focus()
-    await tap(KEY_DELETE)
-    axis(JOY_AXIS_LEFT_X, 0.92)
-    await frames(6)
-    check(menu.get_node("Dialog/Page/Accept").has_focus(), "select Delete with the stick")
-    axis(JOY_AXIS_LEFT_X, -0.92)
-    await press(JOY_BUTTON_A)
-    axis(JOY_AXIS_LEFT_X, 0.0)
-    check(not menu.dialog.visible and menu.journal.revision(3) == saved and menu.saves.cards[3].has_focus(),
-            "reversing to Cancel and pressing A in one batch leaves the record and selection intact")
+    for confirm in ["A", "Enter", "immediate Enter"]:
+        await tap(KEY_DELETE)
+        axis(JOY_AXIS_LEFT_X, 0.92)
+        await frames(6)
+        check(menu.get_node("Dialog/Page/Accept").has_focus(), "select Delete with the stick")
+        axis(JOY_AXIS_LEFT_X, -0.92)
+        if confirm == "A":
+            await press(JOY_BUTTON_A)
+        elif confirm == "Enter":
+            await tap(KEY_ENTER)
+        else:
+            # Dispatch the keyboard before the deferred stick decision.
+            key(KEY_ENTER, true)
+            Input.flush_buffered_events()
+            key(KEY_ENTER, false)
+            await frames(4)
+        axis(JOY_AXIS_LEFT_X, 0.0)
+        check(not menu.dialog.visible and menu.journal.revision(3) == saved and menu.saves.cards[3].has_focus(),
+                "reversing to Cancel before %s leaves the record and selection intact" % confirm)
     await press(JOY_BUTTON_B)
     await press(JOY_BUTTON_START)
     button(JOY_BUTTON_X,true)

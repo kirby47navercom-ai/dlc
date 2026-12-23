@@ -196,12 +196,19 @@ func _process(delta: float) -> void:
         journal.seconds += delta
 
 
+func select_confirmation(accept: bool) -> void:
+    if dialog.visible:
+        if accept and $Dialog/Page/Accept.visible:
+            $Dialog/Page/Accept.grab_focus()
+        else:
+            $Dialog/Page/Cancel.grab_focus()
+
+
 func _lost_focus() -> void:
     # Moving focus off Accept also disarms a down-event. An up-event can
     # arrive after Alt+Tab, even on the same button that deletes a record.
     _release_button(true)
-    if dialog.visible:
-        $Dialog/Page/Cancel.grab_focus()
+    select_confirmation(false)
     # A selection made before switching windows might now point at
     # another record. Keep a close request, drop other queued gestures.
     if _writing and _after_write != _close_after_write:
@@ -1327,10 +1334,7 @@ func _input(event: InputEvent) -> void:
                 return
             var accept := code in [KEY_D, KEY_RIGHT, KEY_S, KEY_DOWN] or (
                     code == KEY_TAB and focus == $Dialog/Page/Cancel)
-            if accept and $Dialog/Page/Accept.visible:
-                $Dialog/Page/Accept.grab_focus()
-            else:
-                $Dialog/Page/Cancel.grab_focus()
+            select_confirmation(accept)
             return
     elif page == Page.OPTIONS:
         if previous:

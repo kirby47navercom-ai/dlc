@@ -220,6 +220,7 @@ lines = Dictionary[String, PackedStringArray]({
 "ui.front.068": PackedStringArray("확인하던 저장 기록이 바뀌어 작업을 취소했다.\n현재 기록을 확인한 뒤 다시 선택한다.", "That save changed. The action was canceled.\nCheck the updated save and try again."),
 "ui.front.069": PackedStringArray("수동 저장 실패", "Manual Save Failed"),
 "ui.front.070": PackedStringArray("현재 진행은 자동 저장에 남았다.\n다른 칸을 선택하거나 잠시 후 다시 시도한다.", "Your progress was autosaved.\nChoose another slot or try again in a moment."),
+"ui.front.071": PackedStringArray("저장 중…", "Saving…"),
 "ui.Index.001": PackedStringArray("일시정지", "Paused"),
 "ui.Index.002": PackedStringArray("1장   ·   우체국 하역 골목", "Ch. 1   ·   Post Office Alley"),
 "ui.Index.003": PackedStringArray("게임 Lv. 1     복원  0 / 33", "Game Lv. 1     Restored  0 / 33"),

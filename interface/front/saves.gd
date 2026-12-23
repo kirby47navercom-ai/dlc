@@ -78,12 +78,14 @@ func refresh_saved(index: int) -> void:
         var entry: Dictionary = (journal.inspect(id, true) if id == Journal.AUTO
                 else journal.inspect_manual_copy(id))
         if entry.status != Status.READY:
-            populate(journal, story, true, index)
+            populate(journal, story, true, selected)
             return
         entries[id] = entry
         _fill(cards[id], entry, id)
-    cards[index].grab_focus()
-    _focus(index)
+    # Completion may arrive after a new hover, arrow, or press on Back.
+    # Redraw the changed card without moving keyboard focus.
+    if selected == index:
+        _focus(index)
 
 
 func move_card(code: int, focus: Control) -> bool:

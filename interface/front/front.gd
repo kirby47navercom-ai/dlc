@@ -18,6 +18,7 @@ enum Page { TITLE, PLAY, PAUSE, SAVE, LOAD, OPTIONS, GUIDE, NOTICES }
 @export_range(0.05, 0.35, 0.01, "suffix:s") var resume_time := 0.14
 @export_range(0, 96, 1) var slide := 36.0
 @export_range(0.4, 3.0, 0.1) var notice_time := 1.6
+@export_range(0.1, 1.0, 0.05, "suffix:s") var save_notice_delay := 0.2
 @export_group("확인창")
 @export_range(0.15, 0.65, 0.01) var repeat_guard_seconds := 0.35
 @export_range(4, 48, 1) var repeat_guard_radius := 20.0
@@ -47,6 +48,11 @@ var page := Page.TITLE:
         # The loading guard owns input until the swap is complete. Shield
         # the new field, but let an open menu receive its first click.
         $Fade.mouse_filter = Control.MOUSE_FILTER_STOP if page == Page.PLAY else Control.MOUSE_FILTER_IGNORE
+var _writing: Journal.Slot.Pending
+var _destination := -1
+var _writing_notice_at := 0
+var _after_write: Callable
+var _refresh_after_write := false
 var _action: Callable
 var _before_dialog: Control
 var _before_page: Control
@@ -170,6 +176,12 @@ func _sound(player: AudioStreamPlayer) -> void:
 
 func _process(delta: float) -> void:
     _click_guard = maxf(0.0, _click_guard - delta)
+    if _writing:
+        if journal.finish_checkpoint(false):
+            _finish_write()
+        elif _writing_notice_at and Time.get_ticks_msec() >= _writing_notice_at:
+            $Folio/Heading.text = "저장 중…"
+            _writing_notice_at = 0
     if _requested != NOT_WAITING:
         var way: ColorRect = $Transit/Card/Way
         var route: ColorRect = $Transit/Card/Route
@@ -187,6 +199,10 @@ func _lost_focus() -> void:
     _release_button(true)
     if dialog.visible:
         $Dialog/Page/Cancel.grab_focus()
+    # A selection made before switching windows might now point at
+    # another record. Keep a close request, drop other queued gestures.
+    if _writing and _after_write != _close_after_write:
+        _after_write = Callable()
     _held_position = Vector2.INF
     options.bindings.cancel()
     if page == Page.GUIDE and controls.practice.visible:
@@ -204,6 +220,9 @@ func _lost_focus() -> void:
 
 
 func _refresh_index() -> void:
+    if _writing:
+        _refresh_after_write = true
+        return
     if dialog.visible or _closing or _changing or _requested != NOT_WAITING:
         return
     if page in [Page.TITLE, Page.PAUSE]:
@@ -324,6 +343,9 @@ func _show_page(next: Page) -> void:
 
 
 func _back() -> void:
+    if _writing:
+        _defer_until_saved(_back)
+        return
     if dialog.visible:
         _dismiss()
     elif page == Page.GUIDE and controls.practice.visible:
@@ -513,6 +535,8 @@ func _start(index: int) -> void:
 
 
 func _exit_tree() -> void:
+    if _writing:
+        journal.finish_checkpoint()
     if _incoming:
         _incoming.free()
     if _retiring:
@@ -543,12 +567,18 @@ func _slot_name(index: int) -> String:
     return "빠른 저장" if index == Journal.QUICK else "%02d번 기록" % index
 
 
+func _save_part() -> Dictionary:
+    if game.city:
+        return game.city.record.snapshot(game.city.street_position(true))
+    return game.book.snapshot(game.hero.position.x, game.hero.facing)
+
+
 func _quick_save() -> void:
     var reason: String = game.save_reason()
     if not reason.is_empty():
         _toast(reason)
         return
-    var data: Dictionary = game.city.record.snapshot(game.city.street_position(true)) if game.city else game.book.snapshot(game.hero.position.x, game.hero.facing)
+    var data := _save_part()
     if journal.quick_save(data, game.city != null):
         if page == Page.PAUSE and $Rail/Items/Load.disabled:
             _refresh_records()
@@ -604,6 +634,10 @@ func _current_card(index: int) -> Dictionary:
 
 
 func _picked(index: int) -> void:
+    if _writing:
+        if index != _destination:
+            _defer_until_saved(_picked.bind(index))
+        return
     var record := _current_card(index)
     if record.is_empty():
         return
@@ -611,10 +645,10 @@ func _picked(index: int) -> void:
         if index < 1 or index > Journal.COUNT:
             return
         if record.status == Status.EMPTY:
-            _save_as(index)
+            _save_as(index, {index:{}, Journal.AUTO:journal.revision(Journal.AUTO)})
         else:
-            _ask_record(index, record, "%02d번 기록에 덮어쓰기" % index, "이 칸의 기록을 현재 진행으로 덮어쓴다.",
-                    "덮어쓰기", _save_as.bind(index))
+            _record_prompt(record, "%02d번 기록에 덮어쓰기" % index, "이 칸의 기록을 현재 진행으로 덮어쓴다.",
+                    "덮어쓰기", _save_as.bind(index, _watch_records(index)))
     elif page == Page.LOAD:
         if record.state.is_empty():
             _refresh_load()
@@ -652,6 +686,14 @@ func _record_changed() -> void:
 
 func _ask_record(index: int, record: Dictionary, title: String, warning: String, yes: String,
         action: Callable, writes_auto := true) -> void:
+    var expected := _watch_records(index, writes_auto)
+    _record_prompt(record, title, warning, yes, func():
+        if _unchanged(expected):
+            action.call()
+    )
+
+
+func _record_prompt(record: Dictionary, title: String, warning: String, yes: String, action: Callable) -> void:
     var heading := tr(title)
     if record.status == Status.BACKUP:
         heading += "   " + tr("·   백업")
@@ -660,31 +702,66 @@ func _ask_record(index: int, record: Dictionary, title: String, warning: String,
         var info: Dictionary = journal.summary(record)
         location = tr("%d장   %s") % [info.chapter, tr(story.get_child(info.zone).region)]
         location += "    ·    " + info.date
-    var expected := _watch_records(index, writes_auto)
-    _ask(heading, location + "\n" + tr(warning), yes, func():
-        if _unchanged(expected):
-            action.call()
-    )
+    _ask(heading, location + "\n" + tr(warning), yes, action)
 
 
-func _save_as(index: int) -> void:
+func _save_as(index: int, expected: Dictionary) -> void:
     var reason: String = game.save_reason()
     if not reason.is_empty():
         _tell("저장하기", reason)
         return
-    var manual: Journal.Slot.ManualSave = journal.manual_save(index)
-    if not manual or not game.checkpoint(manual):
+    _guard_transition()
+    _writing = journal.queue_manual_save(index, _save_part(), game.city != null, expected)
+    if not _writing:
         _tell("저장하지 못했다", "저장 폴더와 남은 공간을 확인한 뒤 다시 시도한다.")
         return
-    if not manual.written:
+    _destination = index
+    _writing_notice_at = Time.get_ticks_msec() + roundi(save_notice_delay * 1000.0)
+    saves.cards[index].grab_focus()
+
+
+## Navigation stays live. If the next command depends on these files, keep
+## one explicit activation until the result is known. A failure always wins.
+func _defer_until_saved(action: Callable) -> void:
+    if not _after_write.is_valid():
+        _after_write = action
+
+
+func _finish_write() -> void:
+    var job := _writing
+    var index := _destination
+    var next := _after_write
+    var refresh := _refresh_after_write
+    _writing = null
+    _destination = -1
+    _after_write = Callable()
+    _refresh_after_write = false
+    if not _writing_notice_at:
+        $Folio/Heading.text = "저장하기"
+    if job.manual.changed and not job.committed:
+        _record_changed()
+        return
+    if not job.committed:
+        _refresh_index()
+        _tell("저장하지 못했다", "저장 폴더와 남은 공간을 확인한 뒤 다시 시도한다.")
+        return
+    if not job.manual.written:
+        _refresh_index()
         _tell("수동 저장 실패", "현재 진행은 자동 저장에 남았다.\n다른 칸을 선택하거나 잠시 후 다시 시도한다.")
         return
-    _guard_transition()
-    saves.refresh_saved(index)
-    _saved_notice(tr("%02d번에 저장했다.") % index, journal.current.city)
+    if refresh:
+        _refresh_index()
+    else:
+        saves.refresh_saved(index)
+    _saved_notice(tr("%02d번에 저장했다.") % index, job.snapshot.city)
+    if next.is_valid():
+        next.call()
 
 
 func _remove(index: int) -> void:
+    if _writing:
+        _defer_until_saved(_remove.bind(index))
+        return
     var record := _current_card(index)
     if record.is_empty() or record.status == Status.EMPTY:
         return
@@ -731,8 +808,17 @@ func _ask_exit(quit: bool) -> void:
     _ask(label, body, "종료" if quit else "메인 메뉴로", _leave.bind(quit))
 
 
+func _close_after_write() -> void:
+    _leave(true, true)
+
+
 func _request_close() -> void:
     if _closing:
+        return
+    if _writing:
+        # The paused snapshot already includes this exact instant. Only
+        # close when both copies succeeded, without rotating it again.
+        _after_write = _close_after_write
         return
     if _changing:
         # The autosave was already committed. The outgoing game must never

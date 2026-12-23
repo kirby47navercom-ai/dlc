@@ -161,6 +161,7 @@ func press_during_reveal() -> void:
     press.pressed = true
     root.push_input(press, true)
     await tap(KEY_ENTER)
+    await wait_for_manual()
     check(menu.journal.inspect(1).status == Journal.Status.READY, "keyboard writes while the button is held")
     press.pressed = false
     press.button_mask = 0
@@ -169,6 +170,53 @@ func press_during_reveal() -> void:
     check(not menu.dialog.visible, "a late release cannot ask to overwrite the save just made")
     check(menu.journal.erase(1), "remove mixed press fixture")
     await tap(KEY_ESCAPE)
+
+
+func _instant_key(code: Key) -> void:
+    key(code, true)
+    key(code, false)
+    Input.flush_buffered_events()
+
+
+func during_write() -> void:
+    var source: Journal = menu.journal
+    await choose("Save")
+    await frames(24)
+    check(menu.saves.selected == 1 and source.revision(1).is_empty(), "clear destination for immediate input")
+    _instant_key(KEY_ENTER)
+    check(menu._writing != null and not menu.dialog.visible, "submitting an empty slot returns before completion")
+    _instant_key(KEY_RIGHT)
+    await wait_for_manual()
+    check(menu.saves.selected == 2 and menu.saves.cards[2].has_focus()
+            and not menu.saves.entries[1].state.is_empty(), "completion does not steal the next selection")
+
+    _instant_key(KEY_LEFT)
+    _instant_key(KEY_ENTER)
+    check(menu.dialog.visible, "explicit overwrite after writing")
+    _instant_key(KEY_RIGHT)
+    _instant_key(KEY_ENTER)
+    # A new key arrives in the same event batch as Accept. Never block to
+    # refresh, lose the action, or approve the next dialog automatically.
+    _instant_key(KEY_DOWN)
+    _instant_key(KEY_ENTER)
+    await wait_for_manual()
+    check(menu.dialog.visible and menu.saves.selected == 3 and menu.get_node("Dialog/Page/Cancel").has_focus(),
+            "another occupied slot still opens its own confirmation")
+    _instant_key(KEY_ESCAPE)
+    _instant_key(KEY_RIGHT)
+    check(menu.saves.selected == 4, "different empty slot")
+    _instant_key(KEY_ENTER)
+    var back := InputEventMouseButton.new()
+    back.button_index = MOUSE_BUTTON_RIGHT
+    back.pressed = true
+    root.push_input(back, true)
+    back.pressed = false
+    root.push_input(back, true)
+    await wait_for_manual()
+    check(menu.page == Menu.Page.PAUSE and not menu.dialog.visible
+            and FileAccess.get_file_as_bytes(source.path(4)) == FileAccess.get_file_as_bytes(source.path(0)),
+            "right-click Back during a save runs exactly once after the write")
+    check(source.erase(1) and source.erase(4), "clear immediate input fixtures")
 
 
 func save_page_clicks() -> void:
@@ -249,18 +297,24 @@ func cover_slot_four() -> void:
                 "Post Office Alley" if writing else "우체국 하역 골목")
         if writing:
             await snap("confirm_overwrite")
+            var writes := []
+            var posted := func(): writes.append(journal.revision(4))
+            journal.saved.connect(posted)
             await confirm_without_moving(accept_button)
             check(not menu.dialog.visible and menu.page == Menu.Page.SAVE,
                     "stationary pointer refresh preserves a deliberate press on overwrite")
             if menu.dialog.visible:
                 await tap(KEY_ESCAPE)
             else:
-                var after: Dictionary = journal.revision(4)
+                # Deliver the second click immediately. A fixed-fps test can
+                # advance past the whole double-click interval while I/O runs.
                 await Mouse.send(self, Mouse.center(accept_button))
-                check(not menu.dialog.visible and journal.revision(4) == after,
+                await wait_for_manual()
+                check(not menu.dialog.visible and writes.size() == 1 and journal.revision(4) == writes[0],
                         "repeating a confirmation cannot reopen slot four")
                 if menu.dialog.visible:
                     await tap(KEY_ESCAPE)
+            journal.saved.disconnect(posted)
         else:
             await frames(16)
             await snap("confirm_load")
@@ -474,6 +528,7 @@ func play() -> void:
     await tap(KEY_F5)
     check(paused and menu.page == Menu.Page.PAUSE and journal.inspect(Journal.QUICK).state.first.x != saved.first.x,
             "F5 in pause replaces quick only, without resuming")
+    await during_write()
     await save_page_clicks()
     await press_during_reveal()
     await cover_slot_four()

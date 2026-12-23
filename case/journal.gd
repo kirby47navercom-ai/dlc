@@ -18,10 +18,10 @@ const LAST_TIMESTAMP := 253402300799 # 9999-12-31 UTC
 var folder: String
 var current: Dictionary = {}:
     get:
-        if _pending_city:
+        if _pending:
             finish_checkpoint()
         return current
-var _pending_city: Slot.Pending
+var _pending: Slot.Pending
 var seconds := 0.0
 var recovered := false
 var _pending_first: Dictionary = {}
@@ -98,9 +98,13 @@ func _legacy() -> Dictionary:
     return {"status":Status.BACKUP if recovered_pair else Status.READY, "state":state, "legacy":true}
 
 
-func inspect(index: int, preview := false) -> Dictionary:
-    if index == AUTO:
+func _join_slot(index: int) -> void:
+    if _pending and (index == AUTO or (_pending.manual and path(index) == _pending.manual.path)):
         finish_checkpoint()
+
+
+func inspect(index: int, preview := false) -> Dictionary:
+    _join_slot(index)
     # A preview can prove which raw bytes passed validation for a later
     # overwrite. No load, write or erase uses the card's displayed state.
     if preview and not _cards.has(index):
@@ -130,12 +134,15 @@ func inspect_manual_copy(index: int) -> Dictionary:
 ## A confirmation may stay open while another process replaces either
 ## generation. Modification times alone cannot distinguish same-second writes.
 func revision(index: int) -> Dictionary:
-    if index == AUTO:
-        finish_checkpoint()
-    var names := [path(index)]
-    if index == AUTO and not FileAccess.file_exists(path(AUTO)) and not FileAccess.file_exists(path(AUTO) + ".bak"):
-        names.append(folder.path_join(LEGACY))
-        names.append(folder.path_join(LEGACY) + ".city")
+    _join_slot(index)
+    return _revision(path(index), folder.path_join(LEGACY) if index == AUTO else "")
+
+
+static func _revision(primary: String, legacy := "") -> Dictionary:
+    var names := [primary]
+    if not legacy.is_empty() and not FileAccess.file_exists(primary) and not FileAccess.file_exists(primary + ".bak"):
+        names.append(legacy)
+        names.append(legacy + ".city")
     var files := {}
     for name: String in names:
         for file: String in [name, name + ".bak"]:
@@ -242,27 +249,48 @@ func quick_save(part: Dictionary, town: bool) -> bool:
 
 
 ## Freeze a city checkpoint now, including the first chapter, timer and rewards.
-## All other writes stay synchronous. They join this one before reading current.
+## A manual save and an arrival share one writer. Reading current or either
+## affected file always joins the worker before exposing any result.
 func queue_city_checkpoint(part: Dictionary) -> void:
     finish_checkpoint()
     if current.is_empty():
         failed.emit()
         return
-    var data := _snapshot(part, true)
-    _pending_city = Slot.Pending.new()
-    _pending_city.start(Slot.new(), path(AUTO), data, _decode, _rotations[AUTO])
+    _queue(_snapshot(part, true))
+
+
+static func _matches(include_auto: bool, destination: String, automatic: String, legacy: String,
+        expected: Dictionary, auto_expected: Dictionary) -> bool:
+    return _revision(destination) == expected and (not include_auto or _revision(automatic, legacy) == auto_expected)
+
+
+func queue_manual_save(index: int, part: Dictionary, town: bool, expected: Dictionary) -> Slot.Pending:
+    var manual := manual_save(index)
+    if not manual or not expected.has(index) or not expected.has(AUTO) or current.is_empty():
+        return null
+    # Bind a static function to plain filenames and copied hashes. Neither
+    # the live journal nor the active menu is used on the worker.
+    manual.verify = _matches.bind(manual.path, path(AUTO), folder.path_join(LEGACY),
+            expected[index].duplicate(), expected[AUTO].duplicate())
+    return _queue(_snapshot(part, town), manual)
+
+
+func _queue(data: Dictionary, manual: Slot.ManualSave = null) -> Slot.Pending:
+    _pending = Slot.Pending.new()
+    _pending.start(Slot.new(), path(AUTO), data, _decode, _rotations[AUTO], manual)
+    return _pending
 
 
 func finish_checkpoint(wait := true) -> bool:
-    if not _pending_city:
+    if not _pending:
         return true
-    if not wait and not _pending_city.ready():
+    if not wait and not _pending.ready():
         return false
-    var job := _pending_city
-    _pending_city = null
+    var job := _pending
+    _pending = null
     if job.finish():
         _committed(job.snapshot)
-    else:
+    elif not job.manual or not job.manual.changed:
         failed.emit()
     return true
 

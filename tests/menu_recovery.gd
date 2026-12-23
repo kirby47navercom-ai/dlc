@@ -61,8 +61,14 @@ func play() -> void:
     await tap(KEY_F10)
     await choose("Save")
     deny(manual,true)
-    await tap()
-    check(menu.dialog.visible and paused and not FileAccess.file_exists(manual),"failed manual reported")
+    key(KEY_ENTER, true)
+    key(KEY_ENTER, false)
+    Input.flush_buffered_events()
+    check(menu._writing != null, "writing when the close request arrives")
+    root.close_requested.emit()
+    await wait_for_manual()
+    check(not menu._closing and menu.dialog.visible and paused and not FileAccess.file_exists(manual),
+            "failed manual reported before closing")
     var written: Dictionary = JSON.parse_string(JSON.stringify(menu.journal.current, "", true, true))
     check("자동 저장" in menu.dialog.get_node("Page/Body").text and
             menu.journal.inspect(Journal.AUTO).state == written and written.first.evidence == book.evidence,
@@ -70,6 +76,7 @@ func play() -> void:
     await tap()
     deny(manual,false)
     await tap()
+    await wait_for_manual()
     check(not menu.dialog.visible and menu.journal.inspect(1).status==Journal.Status.READY,"retry manual")
     check(menu.saves.selected == 1 and menu.saves.cards[1].has_focus() and menu.saves.get_node("Delete").visible and
             menu.saves.entries[0].state == menu.saves.entries[1].state and

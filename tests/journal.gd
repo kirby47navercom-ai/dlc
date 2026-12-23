@@ -41,6 +41,7 @@ func _test() -> void:
     _quick_guard()
     _rotating()
     _manual_pair()
+    _queued_pair()
     _transfers()
     _damage()
     for name in DirAccess.get_files_at(folder):
@@ -483,6 +484,66 @@ func _manual_pair() -> void:
     check(not records.checkpoint(first, false, manual) and not manual.written
             and records.revision(4) == protected, "failed autosave cannot rotate a manual file")
     check(Slot.clear(auto) and Slot.clear(target) and DirAccess.remove_absolute(child) == OK, "remove manual fixture")
+
+
+func _queued_pair() -> void:
+    var dir := folder.path_join("queued")
+    check(DirAccess.make_dir_absolute(dir) == OK, "private queued saves")
+    var pair := Journal.new(dir)
+    var auto := pair.path(0)
+    var target := pair.path(3)
+    var first: Dictionary = journal.inspect(1).state.first
+    check(pair.begin() and pair.store(3), "two independent originals")
+    var earlier := FileAccess.get_file_as_bytes(target)
+    var expected := {0:pair.revision(0), 3:pair.revision(3)}
+    var observed := {"saved":0, "failed":0}
+    pair.saved.connect(func():
+        check(OS.get_thread_caller_id() == OS.get_main_thread_id(), "manual success on main thread")
+        observed.saved += 1
+    )
+    pair.failed.connect(func(): observed.failed += 1)
+    check(not pair.queue_manual_save(0, first, false, expected)
+            and not pair.queue_manual_save(3, first, false, {3:{}}), "must identify both destinations")
+    pair.seconds = 937
+    var initial: float = first.x
+    var job := pair.queue_manual_save(3, first, false, expected)
+    first.x += 80
+    expected[3].clear()
+    pair.seconds = 981
+    check(observed.saved == 0, "no early success when submission returns")
+    var ready := pair.inspect(3, true)
+    check(ready.status == Status.READY and ready.state.first.x == initial and ready.state.seconds == 937
+            and job.committed and job.manual.written and observed.saved == 1, "slot inspection joins a frozen copy")
+    check(FileAccess.get_file_as_bytes(auto) == FileAccess.get_file_as_bytes(target)
+            and FileAccess.get_file_as_bytes(target + ".bak") == earlier, "matching saved bytes and manual backup")
+
+    for path in [target, target + ".bak", auto, auto + ".bak"]:
+        expected = {0:pair.revision(0), 3:pair.revision(3)}
+        var original := FileAccess.get_file_as_string(path)
+        put(path, original + " ")
+        var fresh := [pair.revision(0), pair.revision(3)]
+        job = pair.queue_manual_save(3, first, false, expected)
+        check(pair.finish_checkpoint() and job.manual.changed and not job.committed
+                and fresh == [pair.revision(0), pair.revision(3)] and observed.saved == 1
+                and observed.failed == 0, "cancel a changed generation without touching either pair")
+        put(path, original)
+    expected = {0:pair.revision(0), 3:pair.revision(3)}
+    check(DirAccess.make_dir_absolute(target + ".tmp") == OK, "block only the second commit")
+    job = pair.queue_manual_save(3, first, false, expected)
+    check(pair.revision(3) == expected[3] and job.committed and not job.manual.written
+            and pair.current.seconds == 981 and observed.saved == 2, "report an auto-only commit")
+    check(DirAccess.remove_absolute(target + ".tmp") == OK, "restore the manual destination")
+    expected = {0:pair.revision(0), 3:pair.revision(3)}
+    check(DirAccess.make_dir_absolute(auto + ".tmp") == OK, "block the first commit")
+    pair.seconds = 1002
+    job = pair.queue_manual_save(3, first, false, expected)
+    check(pair.current.seconds == 981 and not job.committed and not job.manual.written
+            and pair.revision(3) == expected[3] and observed.failed == 1, "failed auto cannot write the copy")
+    check(DirAccess.remove_absolute(auto + ".tmp") == OK, "restore the automatic destination")
+    job = pair.queue_manual_save(3, first, false, expected)
+    check(pair.resume(3) and job.manual.written and pair.seconds == 1002 and observed.saved == 3,
+            "a load right after confirming waits for the new generation")
+    check(Slot.clear(auto) and Slot.clear(target) and DirAccess.remove_absolute(dir) == OK, "remove queued copies")
 
 
 func _transfers() -> void:

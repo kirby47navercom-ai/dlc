@@ -22,16 +22,28 @@ func check(ok: bool, label: String) -> void:
 func check_checkpoint(kind: String, path: String, label: String, target: Dictionary, locked: bool) -> void:
     if kind not in ["auto", "manual_01"]:
         return
-    var other := path + ".other"
-    var automatic := path if kind == "auto" else other
     if kind == "auto":
         var pending := Slot.Pending.new()
         pending.start(Slot.new(), path, target, Journal._decode, Slot.Rotation.new())
         check(pending.finish() == (not locked), label + " queued checkpoint")
         if not locked:
             check(Slot.inspect(path, Journal._decode).state == target, label + " queued contents")
+    for queued in [true, false]:
+        var route := label + (" worker" if queued else " sync")
+        check_pair(kind, path, route, target, locked, queued)
+
+
+func check_pair(kind: String, path: String, label: String, target: Dictionary, locked: bool, queued: bool) -> void:
+    var other := path + ".other"
+    var automatic := path if kind == "auto" else other
     var manual := Slot.ManualSave.new(other if kind == "auto" else path, Slot.Rotation.new())
-    var saved := Slot.new().save(automatic, target, Journal._decode, false, Slot.Rotation.new(), manual)
+    var saved: bool
+    if queued:
+        var pair := Slot.Pending.new()
+        pair.start(Slot.new(), automatic, target, Journal._decode, Slot.Rotation.new(), manual)
+        saved = pair.finish()
+    else:
+        saved = Slot.new().save(automatic, target, Journal._decode, false, Slot.Rotation.new(), manual)
     # A failed autosave must not touch the manual destination. A failed
     # manual copy must still leave the new, readable autosave in place.
     var expected := not locked or kind == "manual_01"

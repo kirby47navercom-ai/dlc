@@ -74,10 +74,21 @@ func choose(command: String) -> void:
     check(false,"cannot select "+command)
 
 
+func wait_for_manual() -> void:
+    # Observe the UI's completion path. Reading the journal here would
+    # join the worker synchronously and skip the behavior under test.
+    var deadline := Time.get_ticks_msec() + 5000
+    while menu._writing and Time.get_ticks_msec() < deadline:
+        await process_frame
+    if menu._writing:
+        check(false, "manual save did not finish")
+
+
 func accept() -> void:
     check(menu.dialog.visible and menu.get_node("Dialog/Page/Cancel").has_focus(),"cancel is the default")
     await tap(KEY_RIGHT)
     await tap()
+    await wait_for_manual()
 
 
 func menus() -> void:
@@ -197,6 +208,7 @@ func intro() -> void:
     check(menu.saves.selected==1 and menu.saves.writing, "first manual")
     await walk_slots()
     await tap()
+    await wait_for_manual()
     check(menu.journal.inspect(1).state.first.stage==0,"save after first conversation")
     await tap()
     check(menu.dialog.visible,"overwrite asks")
@@ -225,6 +237,7 @@ func intro() -> void:
     await choose("Save")
     check(menu.saves.selected==2 and not menu.saves.cards[0].has_focus(),"another empty position")
     await tap()
+    await wait_for_manual()
     check(menu.journal.inspect(2).state.first.stage == Stage.CENSORED,"second independent record")
     await frames(122)
     await capture("11_slots")

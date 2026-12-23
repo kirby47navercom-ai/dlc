@@ -55,6 +55,13 @@ func cycle(index: int) -> void:
         await accept()
         if failures:
             return
+    var deadline := Time.get_ticks_msec() + 5000
+    while menu._writing and Time.get_ticks_msec() < deadline:
+        await process_frame
+    if menu._writing:
+        check(false, "save worker timed out")
+        return
+    if not previous.is_empty():
         check(FileAccess.get_file_as_bytes(path + ".bak") == previous, "previous manual generation retained")
     await wait_frames(18)
     check(not menu.dialog.visible and journal.inspect(number).state.get("seconds") == stamp, "selected file updated")

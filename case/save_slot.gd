@@ -50,6 +50,12 @@ class ManualSave:
     var path: String
     var rotation: Rotation
     var written := false
+    var changed := false
+    var verify: Callable
+
+    func matches(include_auto: bool) -> bool:
+        changed = verify.is_valid() and not verify.call(include_auto)
+        return not changed
 
     func _init(destination: String, history: Rotation) -> void:
         path = destination
@@ -61,15 +67,17 @@ class ManualSave:
 class Pending:
     var snapshot: Dictionary
     var _id := -1
-    var _ok := false
+    var manual: ManualSave
+    var committed := false
 
     func start(slot: RefCounted, path: String, data: Dictionary, validate: Callable,
-            rotation: Rotation = null) -> void:
+            rotation: Rotation = null, copy: ManualSave = null) -> void:
         snapshot = data.duplicate(true)
-        _id = WorkerThreadPool.add_task(_write.bind(slot, path, validate, rotation), false, "Save city checkpoint")
+        manual = copy
+        _id = WorkerThreadPool.add_task(_write.bind(slot, path, validate, rotation), false, "Save checkpoint")
 
     func _write(slot: RefCounted, path: String, validate: Callable, rotation: Rotation) -> void:
-        _ok = slot.save(path, snapshot, validate, false, rotation)
+        committed = slot.save(path, snapshot, validate, false, rotation, manual)
 
     func ready() -> bool:
         return _id < 0 or WorkerThreadPool.is_task_completed(_id)
@@ -78,7 +86,7 @@ class Pending:
         if _id >= 0:
             WorkerThreadPool.wait_for_task_completion(_id)
             _id = -1
-        return _ok
+        return committed
 
 
 static func _directory(path: String) -> bool:
@@ -219,9 +227,14 @@ func save(path: String, data: Dictionary, decode: Callable, protect_damaged := f
     var bytes := JSON.stringify(data, "", true, true).to_utf8_buffer()
     if bytes.size() > MAX_FILE_BYTES:
         return false
+    # The player may have confirmed in a different frame. Verify both
+    # generations just before writing, then the destination again after
+    # rotating the autosave, even if that rotation took a long time.
+    if manual and not manual.matches(true):
+        return false
     if not _write_checked(path, bytes, decode, protect_damaged, rotation):
         return false
-    if manual:
+    if manual and manual.matches(false):
         # The exact validated bytes are common. Backups and version
         # checks belong to each destination independently.
         manual.written = new()._write_checked(manual.path, bytes, decode, false, manual.rotation)

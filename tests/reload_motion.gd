@@ -142,8 +142,10 @@ func play() -> void:
         actor.position.x = QUICK_X
         await frames(20)
         await tap(KEY_F5)
+        # The backup belongs to the completed write, not the key release.
+        await wait_for_quick()
     for slot in range(Journal.QUICK + 1):
-        check(FileAccess.file_exists(menu.journal.path(slot) + ".bak"), "two generations of each slot")
+        check(FileAccess.file_exists(menu.journal.path(slot) + ".bak"), "two generations of slot %d" % slot)
     var sample_memory := "--sample-memory" in OS.get_cmdline_user_args()
     for turn in _loops + 1:
         for manual in [true, false]:

@@ -18,6 +18,7 @@ var previous := 0
 var previous_draw := 0
 var longest_draw := 0
 var trip_draws := PackedInt64Array()
+var control_ready := PackedInt64Array()
 var phase := "reload"
 var peaks := {}
 var over_budget := {}
@@ -114,7 +115,11 @@ func settle() -> void:
 func visit(zone: int, turn: int) -> void:
     phase = "travel"
     longest_draw = 0
-    city.travel(zone)
+    var start := Time.get_ticks_usec()
+    await city.travel(zone)
+    if live and turn > 0:
+        control_ready.append(Time.get_ticks_usec() - start)
+    check(city.hero.can_move and city.mode == city.Mode.FIELD, "controls ready at arrival %d" % zone)
     await frames(12)
     if live and turn > 0:
         check(longest_draw > 0, "no draw during trip %d" % zone)
@@ -236,6 +241,7 @@ func play() -> void:
         process_frame.disconnect(measure)
         RenderingServer.frame_post_draw.disconnect(measure_draw)
         check(trip_draws.size() == 7 * loops, "one draw sample per measured arrival")
+        report_intervals("controls_ready_per_trip", control_ready)
         report_intervals("longest_draw_per_trip", trip_draws)
     if not elapsed.is_empty():
         check(interactions.size() + transitions.size() == elapsed.size(), "every frame counted once")

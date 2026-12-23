@@ -94,6 +94,9 @@ func go(x: float, sprint := true) -> void:
     key(code, false)
     if sprint:
         key(KEY_SHIFT, false)
+    # This helper injects the release inside a physics callback. Deliver it
+    # on that tick even when one rendered frame contains four physics steps.
+    Input.flush_buffered_events()
     await frames(4)
     check(absf(x - actor.position.x) < 28.0, "walk to %d" % x)
 

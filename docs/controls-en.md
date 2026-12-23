@@ -91,13 +91,20 @@ Press M to open the tram map. Use A and D to choose a stop, then press E to boar
 
 The next tram arrives four seconds after you get off. You can leave the map open while you wait. Clicking a stop during the countdown selects it. Click **Board Tram** when the tram arrives. Restored freight carts can take you straight to a loading platform with F, even while you wait. At game level 13, trams are always ready.
 
+Once the tram or lift sets off, hold left or right to start walking as soon as you arrive. Let go before you get there to stay put. Choosing a destination on the map won’t make Nora walk.
+
 ## Save and resume
 
 Before you load, overwrite, delete or start over, check the chapter, district and time in the prompt. A recovered backup is marked in the heading. The prompt starts on **Cancel**. Double-clicking a slot won't confirm the action.
 
 In **Save** and **Load**, use Home or Page Up to jump to the first available slot. End or Page Down jumps to the last one.
 
-If **Save Data Changed** appears, the save or its backup changed while you were deciding. The game has canceled the action. Check the chapter and time again before choosing a slot.
+If a save takes a moment, the heading changes to **Saving…**. If you pick another slot while you wait, the game will use it once the current save finishes. An empty slot saves right away. An occupied slot asks you to confirm first. Press Esc or right-click while you wait to cancel just the second choice.
+
+- **Manual Save Failed** means your progress is in the autosave. Try a different slot or retry in a moment.
+- **Save Data Changed** means the selected slot, the autosave or a backup changed while the list or prompt was open. Check the chapter and time again before choosing a slot.
+
+### Where you’ll resume
 
 - **Continue** opens your autosave. **Load** stays disabled until there is a readable record. A manual save, a quicksave or a recoverable backup can be enough.
 - Use **Pause → Save** for one of six manual slots. Finish the current interaction and stand on solid ground first. Load skips empty slots. Save lets you select them.

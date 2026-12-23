@@ -53,6 +53,8 @@ class ManualSave:
     var written := false
     var changed := false
     var verify: Callable
+    var read_back: Callable
+    var cards := {}
 
     func matches(include_auto: bool) -> bool:
         changed = verify.is_valid() and not verify.call(include_auto)
@@ -80,6 +82,8 @@ class Pending:
 
     func _write(slot: RefCounted, path: String, validate: Callable, rotation: Rotation, protect_damaged: bool) -> void:
         committed = slot.save(path, snapshot, validate, protect_damaged, rotation, manual)
+        if committed and manual and manual.written and manual.read_back.is_valid():
+            manual.cards = manual.read_back.call()
 
     func ready() -> bool:
         return _id < 0 or WorkerThreadPool.is_task_completed(_id)

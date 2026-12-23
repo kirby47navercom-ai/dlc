@@ -153,13 +153,26 @@ func _read_row(offset: int, rows: Array[Dictionary]) -> void:
 
 ## A just-written manual save usually mirrors the autosave. Only share
 ## its private, validated preview when a new read finds identical bytes.
+static func _share_preview(source: Slot.Preview, dest: Slot.Preview) -> void:
+    if not dest.checked.is_empty():
+        dest.version_checked = dest.checked.bytes
+    dest.checked = source.checked
+
+
 func inspect_manual_copy(index: int) -> Dictionary:
+    finish_checkpoint()
     if index in range(1, COUNT + 1):
-        var previous := _cards[index].checked
-        if not previous.is_empty():
-            _cards[index].version_checked = previous.bytes
-        _cards[index].checked = _cards[AUTO].checked
+        _share_preview(_cards[AUTO], _cards[index])
     return inspect(index, true)
+
+
+## The writer still owns both slots. Read the committed files, not the
+## requested snapshot. Time zone formatting and all controls stay on the main thread.
+static func _read_saved(index: int, automatic: String, destination: String, cards: Array, rotations: Array) -> Dictionary:
+    var result := {AUTO: Slot.inspect(automatic, _decode.bind(true), cards[0], rotations[0])}
+    _share_preview(cards[0], cards[1])
+    result[index] = Slot.inspect(destination, _decode.bind(true), cards[1], rotations[1])
+    return result
 
 
 ## A confirmation may stay open while another process replaces either
@@ -322,6 +335,10 @@ func queue_manual_save(index: int, part: Dictionary, town: bool, expected: Dicti
     # the live journal nor the active menu is used on the worker.
     manual.verify = _matches.bind(manual.path, path(AUTO), folder.path_join(LEGACY),
             expected[index].duplicate(), expected[AUTO].duplicate())
+    # As with a full page read, these two preview caches and rotations
+    # belong to the worker until the next access joins this job.
+    manual.read_back = _read_saved.bind(index, path(AUTO), manual.path,
+            [_cards[AUTO], _cards[index]], [_rotations[AUTO], _rotations[index]])
     return _queue(_snapshot(part, town), manual)
 
 
@@ -339,6 +356,9 @@ func finish_checkpoint(wait := true) -> bool:
     var job := _pending
     _pending = null
     if job.finish():
+        if job.manual:
+            for entry: Dictionary in job.manual.cards.values():
+                _format_card(entry)
         _committed(job.snapshot)
     elif not job.manual or not job.manual.changed:
         failed.emit()

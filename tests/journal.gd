@@ -589,6 +589,15 @@ func _queued_pair() -> void:
     var ready := pair.inspect(3, true)
     check(ready.status == Status.READY and ready.state.first.x == initial and ready.state.seconds == 937
             and job.committed and job.manual.written and observed.saved == 1, "slot inspection joins a frozen copy")
+    var cards: Dictionary = job.manual.cards
+    check(cards.size() == 2 and cards[0].revision == pair.revision(0) and cards[3].revision == pair.revision(3)
+            and cards[3].summary == ready.summary and cards[3].state == ready.state,
+            "the worker read back both committed generations and their individual backups")
+    cards[3].state.first.x += 70
+    cards[3].summary.seconds = 0
+    check(cards[0].state.first.x == initial and cards[0].summary.seconds == 937
+            and pair.inspect(3, true) == ready and pair.current.first.x == initial,
+            "editing a completed card cannot mutate another display, a cache or the current game")
     check(FileAccess.get_file_as_bytes(auto) == FileAccess.get_file_as_bytes(target)
             and FileAccess.get_file_as_bytes(target + ".bak") == earlier, "matching saved bytes and manual backup")
 
@@ -598,7 +607,7 @@ func _queued_pair() -> void:
         put(path, original + " ")
         var fresh := [pair.revision(0), pair.revision(3)]
         job = pair.queue_manual_save(3, first, false, expected)
-        check(pair.finish_checkpoint() and job.manual.changed and not job.committed
+        check(pair.finish_checkpoint() and job.manual.changed and not job.committed and job.manual.cards.is_empty()
                 and fresh == [pair.revision(0), pair.revision(3)] and observed.saved == 1
                 and observed.failed == 0, "cancel a changed generation without touching either pair")
         put(path, original)
@@ -606,7 +615,8 @@ func _queued_pair() -> void:
     check(DirAccess.make_dir_absolute(target + ".tmp") == OK, "block only the second commit")
     job = pair.queue_manual_save(3, first, false, expected)
     check(pair.revision(3) == expected[3] and job.committed and not job.manual.written
-            and pair.current.seconds == 981 and observed.saved == 2, "report an auto-only commit")
+            and job.manual.cards.is_empty() and pair.current.seconds == 981 and observed.saved == 2,
+            "an auto-only commit must not publish a saved pair")
     check(DirAccess.remove_absolute(target + ".tmp") == OK, "restore the manual destination")
     expected = {0:pair.revision(0), 3:pair.revision(3)}
     check(DirAccess.make_dir_absolute(auto + ".tmp") == OK, "block the first commit")

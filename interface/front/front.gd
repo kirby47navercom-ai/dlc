@@ -798,7 +798,7 @@ func _finish_write() -> void:
     if refresh:
         _refresh_index()
     else:
-        saves.refresh_saved(index)
+        saves.refresh_saved(index, job.manual.cards)
     _saved_notice(tr("%02d번에 저장했다.") % index, job.snapshot.city)
     if next.is_valid():
         next.call()

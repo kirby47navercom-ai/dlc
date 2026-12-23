@@ -69,14 +69,13 @@ func populate(source: RefCounted, chapters: Node, save_mode: bool, start := -1, 
         get_parent().get_node("Back").grab_focus()
 
 
-func refresh_saved(index: int) -> void:
+func refresh_saved(index: int, updated: Dictionary) -> void:
     # On this open page only the automatic and chosen records were written.
     # Reopening or refocusing refreshes all eight. Picking any other card
     # still compares its current contents with the displayed record.
     for id: int in [Journal.AUTO, index]:
-        var entry: Dictionary = (journal.inspect(id, true) if id == Journal.AUTO
-                else journal.inspect_manual_copy(id))
-        if entry.status != Status.READY:
+        var entry: Dictionary = updated.get(id, {})
+        if entry.is_empty() or entry.status != Status.READY:
             populate(journal, story, true, selected)
             return
         entries[id] = entry

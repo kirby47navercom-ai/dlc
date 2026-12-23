@@ -238,10 +238,17 @@ func _button(id: Vector2i, down: bool) -> void:
     if down:
         # Remember the physical code until release, even after changing menus,
         # rebinding an action, or letting go of a modifier before the button.
-        raw = Bindings.physical(_logical(id))
+        var logical := _logical(id)
+        raw = Bindings.physical(logical)
         if raw == KEY_NONE and id.y not in [LT, JOY_BUTTON_LEFT_SHOULDER]:
             return
         _select_pad(true, id.x)
+        if menu.dialog.visible and logical != KEY_F11:
+            # Neither this press nor its release should arrive later as a
+            # synthetic key on the page underneath a dismissed prompt.
+            _held[id] = KEY_NONE
+            menu.confirmation_input(logical, true)
+            return
         var already_down := _held.values().has(raw)
         _held[id] = raw
         if already_down:

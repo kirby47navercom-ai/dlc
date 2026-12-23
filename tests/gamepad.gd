@@ -4,13 +4,14 @@ const Pad := preload("res://interface/keys/gamepad.gd")
 const DEVICE := 137
 
 
-func button(id: int, down: bool) -> void:
+func button(id: int, down: bool, flush := true) -> void:
     var event := InputEventJoypadButton.new()
     event.device = DEVICE
     event.button_index = id
     event.pressed = down
     Input.parse_input_event(event)
-    Input.flush_buffered_events()
+    if flush:
+        Input.flush_buffered_events()
 
 
 func axis(id: int, value: float) -> void:
@@ -288,6 +289,25 @@ func play() -> void:
         axis(JOY_AXIS_LEFT_X, 0.0)
         check(not menu.dialog.visible and menu.journal.revision(3) == saved and menu.saves.cards[3].has_focus(),
                 "reversing to Cancel before %s leaves the record and selection intact" % confirm)
+    # Send both physical events in one batch. Adding a simulated arrow
+    # or Enter to the end of this queue once deleted the selected slot.
+    for cancel in [JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_UP, JOY_BUTTON_B, JOY_BUTTON_A]:
+        await tap(KEY_DELETE)
+        if cancel != JOY_BUTTON_A:
+            await press(JOY_BUTTON_DPAD_RIGHT)
+            check(menu.get_node("Dialog/Page/Accept").has_focus(), "D-pad selects Delete")
+        var second := KEY_RIGHT if cancel == JOY_BUTTON_A else KEY_ENTER
+        button(cancel, true, false)
+        key(second, true)
+        Input.flush_buffered_events()
+        await frames(2)
+        button(cancel, false)
+        key(second, false)
+        await frames(4)
+        check(not menu.dialog.visible and menu.page == menu.Page.LOAD and menu.saves.cards[3].has_focus(),
+                "no buffered press reaches the page behind Cancel")
+        check(menu.journal.revision(3) == saved and not pad._held.has(Vector2i(DEVICE, cancel)),
+                "same-batch pad and keyboard preserve the record and release the button")
     await press(JOY_BUTTON_B)
     await press(JOY_BUTTON_START)
     button(JOY_BUTTON_X,true)

@@ -61,6 +61,7 @@ var _motion: Tween
 var _ink: Tween
 var _prompt: Tween
 var _prompt_ink: Tween
+var _pad_answered := false
 var _held_motion: Tween
 var _held_button: BaseButton
 var _held_slider: HSlider
@@ -202,6 +203,34 @@ func select_confirmation(accept: bool) -> void:
             $Dialog/Page/Accept.grab_focus()
         else:
             $Dialog/Page/Cancel.grab_focus()
+
+
+## Keep the choice and the button press in the order they reached this
+## window. Replaying a pad button after a buffered key can reverse them.
+func confirmation_input(code: int, from_pad := false) -> void:
+    if _pad_answered or not dialog.visible:
+        return
+    var cancel := code == KEY_ESCAPE or (page == Page.PAUSE and code == KEY_F10)
+    var activate := code in [KEY_ENTER, KEY_KP_ENTER, KEY_E, KEY_SPACE]
+    if from_pad and (cancel or activate):
+        # A buffered key in the same batch still belongs to the prompt.
+        # Leave clicks, independent shortcuts and the next batch alone.
+        _pad_answered = true
+        set_deferred("_pad_answered", false)
+    if cancel:
+        _dismiss()
+        return
+    var focus := get_viewport().gui_get_focus_owner()
+    if not focus or not dialog.is_ancestor_of(focus):
+        select_confirmation(false)
+    elif code in [KEY_W, KEY_UP, KEY_LEFT, KEY_A]:
+        select_confirmation(false)
+    elif code in [KEY_D, KEY_RIGHT, KEY_S, KEY_DOWN]:
+        select_confirmation(true)
+    elif code == KEY_TAB:
+        select_confirmation(focus == $Dialog/Page/Cancel)
+    elif activate and focus is Button and not focus.disabled:
+        focus.pressed.emit()
 
 
 func _lost_focus() -> void:
@@ -1312,6 +1341,9 @@ func _input(event: InputEvent) -> void:
             elif page in [Page.PLAY, Page.PAUSE]:
                 _quick_save()
         return
+    if _pad_answered:
+        get_viewport().set_input_as_handled()
+        return
     if page == Page.PLAY:
         if not event.echo and (code == KEY_F10 or
                 (code == KEY_ESCAPE and not get_tree().paused and game.pause_on_escape())):
@@ -1325,23 +1357,16 @@ func _input(event: InputEvent) -> void:
     get_viewport().set_input_as_handled()
     if event.echo and not move and code not in [KEY_PAGEUP, KEY_PAGEDOWN]:
         return
+    if dialog.visible:
+        if not event.echo:
+            confirmation_input(code)
+        return
     if code == KEY_ESCAPE or (page == Page.PAUSE and code == KEY_F10):
         _back()
         return
     var focus := get_viewport().gui_get_focus_owner()
     var previous: bool = code == KEY_TAB and event.shift_pressed
-    if dialog.visible:
-        if not focus or not dialog.is_ancestor_of(focus):
-            $Dialog/Page/Cancel.grab_focus()
-            return
-        if move or code == KEY_TAB:
-            if event.echo:
-                return
-            var accept := code in [KEY_D, KEY_RIGHT, KEY_S, KEY_DOWN] or (
-                    code == KEY_TAB and focus == $Dialog/Page/Cancel)
-            select_confirmation(accept)
-            return
-    elif page == Page.OPTIONS:
+    if page == Page.OPTIONS:
         if previous:
             options.switch(options.page - 1)
             return

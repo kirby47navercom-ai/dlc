@@ -138,22 +138,33 @@ func _input(event: InputEvent) -> void:
         JOY_AXIS_TRIGGER_RIGHT: _axis(device, RT, strength)
 
 
+func _stick_axis(direction: int) -> int:
+    return JOY_AXIS_LEFT_X if direction in [STICK_LEFT, STICK_RIGHT] else JOY_AXIS_LEFT_Y
+
+
 func _stick(device: int, axis: int, strength: float) -> void:
     var value: Vector2 = _sticks.get(device, Vector2.ZERO)
+    # A fast reversal can skip the neutral sample. Only the chosen axis
+    # can rearm a tilt this way, and only with the other axis at rest.
+    var crossed := value[axis] * strength < 0.0 and absf(value[1 - axis]) < release_threshold
     value[axis] = strength
     _sticks[device] = value
-    if not _tilted.has(device) and not menu.navigating_page():
+    var navigating: bool = menu.navigating_page()
+    if navigating:
+        for direction in range(STICK_LEFT, STICK_DOWN + 1):
+            var id := Vector2i(device, direction)
+            if _held.has(id):
+                # Carrying a direction into a page must not choose a row.
+                _button(id, false)
+                _tilted[device] = _stick_axis(direction)
+    if crossed and _tilted.get(device, -1) == axis:
+        _tilted.erase(device)
+    if not _tilted.has(device) and not navigating:
         # Walking, climbing, exercises and timed controls keep their two held axes.
         _queued.erase(device)
         _axis(device, STICK_LEFT if axis == JOY_AXIS_LEFT_X else STICK_UP, -strength)
         _axis(device, STICK_RIGHT if axis == JOY_AXIS_LEFT_X else STICK_DOWN, strength)
         return
-    for direction in range(STICK_LEFT, STICK_DOWN + 1):
-        var id := Vector2i(device, direction)
-        if _held.has(id):
-            # A field direction held while opening a page is not a menu choice.
-            _button(id, false)
-            _tilted[device] = true
     var amount := maxf(absf(value.x), absf(value.y))
     if amount < release_threshold:
         _navigate_stick(device)
@@ -175,7 +186,7 @@ func _navigate_stick(device: int) -> void:
     var id := Vector2i(device, _queued[device])
     _queued.erase(device)
     if _focused and menu.navigating_page():
-        _tilted[device] = true
+        _tilted[device] = _stick_axis(id.y)
         _button(id, true)
         _button(id, false)
 

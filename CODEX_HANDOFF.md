@@ -1,5 +1,11 @@
 # dlc 개발 기록
 
+## 12월 23일 Windows 프레임 표시
+
+- [Windows 출력 설정](project.godot)은 호환 렌더러에서 ANGLE을 우선 사용한다. 이 PC의 실행 로그에는 Direct3D 11이 표시된다. 저장 형식, 게임의 프레임 복원 규칙과 다른 플랫폼 설정은 유지했다.
+- [Windows 빌드](tests/windows_release.ps1)는 실행 파일 내보내기와 화면 검사를 마친 뒤 [실행 파일의 핸들 증가](tests/windows_handles.ps1)를 검사한다. [재현 절차](DEBUG_HANDOFF.md#windows-화면-표시와-핸들-증가)에서 기본 경로와 이전 경로를 같은 파일로 비교할 수 있다.
+- [Godot 4.8의 Windows 초기화](https://github.com/godotengine/godot/blob/4.8-stable/platform/windows/display_server_windows.cpp#L8439-L8456)는 ANGLE을 초기화할 수 없고 네이티브 OpenGL을 쓸 수 있는 경우 대체 경로를 지원한다. 해당 기기에서는 출력 경로와 증가 추이를 따로 기록한다. 사용자의 그래픽 드라이버와 오버레이 설정은 바꾸지 않는다.
+
 ## 12월 23일 덮어쓰기와 도착 직후 입력
 
 - [저장 메뉴](interface/front/front.gd)에서 수동 저장은 클릭한 시점의 진행을 고정한다. [저장 기록](case/journal.gd)은 자동 칸과 수동 칸을 순서대로 쓰고 실제로 저장된 두 칸을 다시 읽는다. 날짜 표시와 버튼 갱신은 메인 스레드가 맡는다. 저장이 길어질 때 제목을 바꾸는 시간은 메뉴 인스펙터의 `save_notice_delay`에서 조절한다.

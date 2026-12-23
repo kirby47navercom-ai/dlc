@@ -217,7 +217,7 @@ func travel(index: int, via_lift := false, on_foot := false, freight := false, p
     $Detective/Follow.force_update_scroll()
     owl.position = hero.position + Vector2(-126, -182)
     growth.bind(state,zone)
-    hero.arrive()
+    hero.arrive(resuming)
     growth.dossier.registry.point_out()
     apply_growth(not first_entry)
     # The desktop handles its own reveal on load. Do not layer a bright

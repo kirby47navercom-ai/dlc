@@ -57,10 +57,21 @@ func reload_street(interrupt: bool) -> void:
     check(arriving.get_node("Effects/Light").color.is_equal_approx(arriving._light),
             "a load does not layer the tram flash over the desktop reveal")
     check(paused and menu.page == menu.Page.PAUSE, "lost focus pauses the incoming session")
+    # There is a playable image before the first floor contact. An immediate
+    # save or window close must not silently exchange this spot for the gate.
+    check(not arriving.hero.is_on_floor() and arriving.hero.on_restored_pavement(),
+            "verified sidewalk before the first physics update")
+    check(menu.game.save_reason().is_empty() and arriving.street_position(true) == Journal.City.street_point(expected.city),
+            "a paused resume can keep the selected pavement")
+    check(menu.game.checkpoint() and journal.inspect(Journal.AUTO).state == expected,
+            "closing as soon as the street appears preserves the loaded mark")
+    check(FileAccess.get_sha256(journal.path(Journal.AUTO) + ".bak") == previous_hash,
+            "an unchanged arrival does not rotate the pre-load backup twice")
     root.focus_entered.emit()
     await frames(4)
     await tap(KEY_ESCAPE)
     await current_town()
+    check(not actor.on_restored_pavement(), "normal floor detection takes over after motion resumes")
     check(not paused and game.get_instance_id() != old_id and absf(actor.position.x - 4650.0) < 1.0,
             "fresh investigation at the selected location")
     check(not menu.get_node("Fade").visible, "transition stops intercepting clicks")

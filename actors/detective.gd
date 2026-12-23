@@ -33,6 +33,7 @@ var crouched := false
 var examining := false
 var facing := 1.0
 var _stand_x := NAN
+var _restored_pavement := Vector2.INF
 var _grace := 0.0
 var _jump_buffer := 0.0
 var _blocked_until: Dictionary[StringName, int] = {}
@@ -126,15 +127,24 @@ func positioning() -> bool:
     return is_finite(_stand_x)
 
 
+## A verified sidewalk can be drawn (and paused) before move_and_slide
+## has produced a floor contact. Never carry it into a jump or a new step.
+func on_restored_pavement() -> bool:
+    return position == _restored_pavement and velocity == Vector2.ZERO
+
+
 ## A pause freezes the last stride too. A requested save may keep those
 ## coordinates, but never a dash, a wall kick or a scripted walk.
 func can_mark_pavement(player_save: bool) -> bool:
-    if not is_on_floor() or not is_physics_processing() or positioning() or _dash_time > 0 or _kick_time > 0:
+    if not is_on_floor() and not on_restored_pavement():
+        return false
+    if not is_physics_processing() or positioning() or _dash_time > 0 or _kick_time > 0:
         return false
     return can_move if player_save else absf(velocity.x) <= 1
 
 
-func arrive() -> void:
+func arrive(restored_pavement := false) -> void:
+    _restored_pavement = position if restored_pavement else Vector2.INF
     _stand_x = NAN
     reset_motion_input()
     art.reset_motion()
@@ -177,6 +187,7 @@ func wire_release() -> void:
 
 
 func _physics_process(delta: float) -> void:
+    _restored_pavement = Vector2.INF
     if can_move:
         _boost_time = maxf(0.0, _boost_time - delta)
     _precision_left = maxf(0.0, _precision_left - delta)

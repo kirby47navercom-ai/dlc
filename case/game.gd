@@ -763,7 +763,7 @@ func save_reason() -> String:
     var scene: Node = city if city else self
     if scene.mode != scene.Mode.FIELD or not _field_available() or _holding > 0:
         return "대화나 조사를 마치고 거리로 돌아오면 저장할 수 있다."
-    if not scene.hero.is_on_floor():
+    if not scene.hero.is_on_floor() and not scene.hero.on_restored_pavement():
         return "발판에 내려선 뒤 저장할 수 있다."
     if scene.growth.delivery_active():
         return "배달을 마친 뒤 저장할 수 있다."
@@ -772,7 +772,10 @@ func save_reason() -> String:
 
 func checkpoint(manual: Book.Slot.ManualSave = null) -> bool:
     if city:
-        return city.record.save_game(city.street_position(true), false, manual)
+        # Closing on the first visible frame should keep the pre-load backup
+        # if the committed street and the investigation are still identical.
+        var arriving: bool = manual == null and city.hero.on_restored_pavement()
+        return city.record.save_game(city.street_position(true), arriving, manual)
     if book.stage == Stage.NORMAL and mode == Mode.TALK:
         # Before the first conversation is finished the opening must replay.
         return true

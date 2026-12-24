@@ -87,7 +87,7 @@ func layout(city) -> void:
 ## Check connections between art and investigation markers, not fixed world offsets.
 func post_line(world) -> void:
     var mouth: Node2D = world.get_node("PneumaticTube/Mouth")
-    var housing: Sprite2D = world.get_node("PneumaticTube/Manifold")
+    var housing: Sprite2D = world.get_node("PneumaticTube/Fittings/Manifold")
     var tube: Sprite2D = world.tube
     var toward := mouth.global_position - tube.global_position
     check(tube.get_rect().has_point(tube.to_local(mouth.global_position))
@@ -95,21 +95,21 @@ func post_line(world) -> void:
         "the capsule has slipped out of the mouth")
     check(world.hat.global_position.distance_to(mouth.global_position) > tube.get_rect().size.x * tube.scale.x,
         "the hat must stand clear of the pipe")
-    var arm: Sprite2D = world.get_node("PneumaticTube/HatOutfall")
     var magnet: Sprite2D = world.get_node("PneumaticTube/InductionArm/Magnet")
     var between: Vector2 = world.hat.global_position - magnet.global_position
-    check(absf(between.x) < 8 and between.y > 50 and between.y < 145
-            and arm.get_rect().has_point(arm.to_local(magnet.global_position)),
-            "the electromagnet must sit in the inlet above the floating cap")
-    var valve: Sprite2D = world.get_node("PneumaticTube/Outfall")
-    var feed: Sprite2D = world.get_node("PneumaticTube/HatFeed")
-    var joint: Sprite2D = world.get_node("PneumaticTube/Splitter")
-    var branch := feed.global_transform * feed.get_rect()
-    var collar := joint.global_transform * joint.get_rect()
-    check(branch.intersects(arm.global_transform * arm.get_rect())
-            and branch.intersects(collar) and collar.intersects(valve.global_transform * valve.get_rect()),
-            "the two inlets must share the same riser")
+    var canopy: Sprite2D = world.get_node("PneumaticTube/Fittings/Bay")
+    var corner: Line2D = world.get_node("PneumaticTube/Fittings/Gutter")
+    var under := canopy.to_local(world.hat.global_position)
+    check(absf(between.x) < 8 and between.y > 80 and between.y < 185
+            and canopy.is_pixel_opaque(canopy.to_local(magnet.global_position))
+            and not canopy.is_pixel_opaque(under), "cap floats under a solid beam in an open bay")
+    var valve: Sprite2D = world.get_node("PneumaticTube/Fittings/Outfall")
+    check(canopy.is_pixel_opaque(canopy.to_local(valve.global_position))
+            and not valve.get_rect().has_point(valve.to_local(magnet.global_position)),
+            "only the capsule sits in the wall tube")
     var wire: Line2D = world.get_node("PneumaticTube/InductionArm/Lead")
+    for bend in corner.points:
+        check(wire.points.has(wire.to_local(corner.to_global(bend))), "hanging loop must be part of the hidden wire")
     check(magnet.get_rect().has_point(magnet.to_local(wire.to_global(wire.points[0])))
             and valve.get_rect().has_point(valve.to_local(wire.to_global(wire.points[-1]))),
             "copper wire does not reach the magnet or valve")
@@ -266,7 +266,9 @@ func run() -> void:
     var wake: CPUParticles2D = game.world.get_node("Spots/Hat/Updraft")
     var tube: CPUParticles2D = game.world.get_node("PneumaticTube/Exhaust")
     var current: Node2D = game.world.get_node("PneumaticTube/InductionArm/Current")
-    check(current.is_visible_in_tree() and wake.emitting and wake.is_visible_in_tree() and tube.emitting, "normal opening")
+    check(not current.is_visible_in_tree() and not wake.emitting and tube.emitting, "do not show the trick in the opening")
+    check(not game.world.induction.visible and game.world.get_node("PneumaticTube/Fittings/Gutter").is_visible_in_tree(),
+        "only the loose loop protrudes from the gutter")
     post_line(game.world)
     var state = game.book.growth
     game.book.stage = Stage.CENSORED
@@ -277,7 +279,12 @@ func run() -> void:
     for i in range(1, 4):
         state.owned["GFX_0%d" % i] = true
     game.world.apply_stage()
-    check(current.visible and wake.emitting and tube.emitting and game.world.get_node("Spots/Awning/Pier").visible, "paint restored")
+    check(not current.visible and not wake.emitting and tube.emitting and game.world.get_node("Spots/Awning/Pier").visible,
+        "restoring colour cannot solve a case")
+    game.book.stage = Stage.TRACE
+    game.book.solved = preload("res://case/investigation.gd").Site.HAT
+    game.world.apply_stage()
+    check(current.is_visible_in_tree() and wake.emitting and not game.world.saw_wiring(), "a deduction can uncover the coil without a detour")
     game.book.stage = Stage.RELEASED
     game.world.apply_stage()
     check(not current.visible and not wake.emitting, "released objects still floating")

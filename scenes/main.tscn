@@ -146,6 +146,15 @@ shape = SubResource("left")
 position = Vector2(5705, 0)
 shape = SubResource("right")
 
+[node name="Shavings" type="Sprite2D" parent="World"]
+position = Vector2(1090, 766)
+scale = Vector2(0.13, 0.082)
+rotation = 0.284
+visible = false
+material = ExtResource("Cut")
+texture = ExtResource("plate")
+self_modulate = Color(0.82, 0.76, 0.69, 0.92)
+
 [node name="Spots" type="Node2D" parent="World"]
 script = ExtResource("reach_guide")
 position = Vector2(0, 0)
@@ -161,6 +170,13 @@ z_index = 0
 position = Vector2(455, 38)
 scale = Vector2(0.505, 0.777)
 
+[node name="Invoice" type="Sprite2D" parent="World/Spots/Awning"]
+position = Vector2(6, -3)
+scale = Vector2(0.2, 0.111)
+material = ExtResource("Cut")
+texture = ExtResource("letter")
+rotation = -0.216
+
 [node name="Canopy" type="Sprite2D" parent="World/Spots/Awning"]
 position = Vector2(148, 89)
 scale = Vector2(1.763, 1)
@@ -174,12 +190,11 @@ position = Vector2(148, 9)
 shape = SubResource("shelf")
 one_way_collision = true
 
-[node name="Invoice" type="Sprite2D" parent="World/Spots/Awning"]
-position = Vector2(6, -14)
-scale = Vector2(0.2, 0.111)
-material = ExtResource("Cut")
-texture = ExtResource("letter")
-rotation = -0.083
+[node name="Sight" type="Marker2D" parent="World/Spots/Awning"]
+position = Vector2(450, 0)
+
+[node name="Perch" type="Marker2D" parent="World/Spots/Awning/Sight"]
+position = Vector2(145, -94)
 
 [node name="Crate" type="Node2D" parent="World/Spots"]
 position = Vector2(1090, 772)
@@ -260,9 +275,9 @@ rotation = 0.683
 position = Vector2(2250, 772)
 script = ExtResource("Marker")
 reach = 157.0
-prompt_height = 382.0
-prompt_x = -151.0
-glint_offset = Vector2(40, 24)
+prompt_height = 333.0
+prompt_x = -185.0
+glint_offset = Vector2(41, 63)
 
 [node name="Shadow" type="Sprite2D" parent="World/Spots/Capsule"]
 position = Vector2(0, -6)
@@ -270,7 +285,7 @@ scale = Vector2(0.72, 0.118)
 texture = ExtResource("shadow")
 
 [node name="Floating" type="Sprite2D" parent="World/Spots/Capsule"]
-position = Vector2(0, -334)
+position = Vector2(0, -254)
 scale = Vector2(0.425, 0.425)
 texture = ExtResource("capsule")
 hframes = 6
@@ -308,13 +323,23 @@ texture = ExtResource("drain")
 self_modulate = Color(0.87, 0.88, 0.91, 1)
 
 [node name="Tracks" type="Sprite2D" parent="World/Spots/Drain"]
-position = Vector2(-85, -6)
-scale = Vector2(0.116, 0.063)
+position = Vector2(-98, 8)
+scale = Vector2(0.167, 0.073)
 material = ExtResource("Cut")
 texture = ExtResource("print")
 visible = false
-rotation = 0.041
+rotation = -0.04
 self_modulate = Color(0.72, 0.65, 0.6, 0.98)
+
+[node name="Heel" type="Sprite2D" parent="World/Spots/Drain/Tracks"]
+position = Vector2(-639, 28)
+rotation = 0.236
+texture = ExtResource("print")
+region_enabled = true
+region_rect = Rect2(0, 0, 308, 601)
+region_filter_clip_enabled = true
+material = ExtResource("Cut")
+self_modulate = Color(0.64, 0.53, 0.46, 0.76)
 
 [node name="Lever" type="Node2D" parent="World/Spots"]
 position = Vector2(3480, 772)
@@ -397,6 +422,9 @@ material = ExtResource("ink")
 
 [node name="OpeningAim" type="Marker2D" parent="World"]
 position = Vector2(1150, 450)
+
+[node name="TrussAim" type="Marker2D" parent="World"]
+position = Vector2(1648, 450)
 
 [node name="Detective" parent="World" instance=ExtResource("Actor")]
 position = Vector2(811, 772)

@@ -52,7 +52,7 @@ func refresh(preview := "") -> void:
     else:
         scene.get_node("PostOffice").visible = grade >= 3
         scene.get_node("Spots/Bench/InspectorBay").visible = grade >= 3
-        scene.get_node("PneumaticTube").visible = props or grade >= 3 or state.has("SYS_PRESS")
+        scene.set_postal_detail(props or grade >= 3 or state.has("SYS_PRESS"), grade)
         scene.get_node("Glint").modulate.a = float(guide)
         for point in scene.get_node("Spots").get_children():
             if point.has_node("Shadow"):

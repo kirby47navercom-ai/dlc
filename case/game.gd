@@ -61,6 +61,7 @@ func _ready() -> void:
         _use_city()
         return
     world = $World
+    world.wiring_spotted.connect(_save)
     hero = $World/Detective
     hud = $HUD
     text = $Dialogue
@@ -326,12 +327,15 @@ func _process(delta: float) -> void:
     if mode != Mode.FIELD:
         return
     _idle = _idle + delta if absf(hero.velocity.x) < 1 else 0.0
+    if world.looking_from_sill:
+        _idle = 0.0
     if _idle >= hint_delay and $FirstSteps.enabled() and not hud.notice.visible and not hud.prompt.visible:
         hud.lesson(_hint(), 4, true)
         _idle = 0
     _field_prompt(delta)
     growth.field_tick(delta)
-    $FirstSteps.watch(delta)
+    if not world.looking_from_sill:
+        $FirstSteps.watch(delta)
 
 
 func _on_moved_crate() -> bool:
@@ -479,6 +483,8 @@ func _gain(clue: int, line: String) -> void:
     var old := [book.stamps,book.xp,book.growth.rank()]
     if not book.collect(clue):
         return
+    if clue == Clue.INVOICE and not world.saw_wiring():
+        line += "\n" + text.sight
     var lead = growth.dossier.registry
     if lead.tracking and lead.exists(lead.tracking):
         lead.untrack()
@@ -583,8 +589,11 @@ func _submit() -> void:
     if _site == Site.TUBE:
         world.spin()
     elif _site == Site.HAT:
+        world.show_circuit()
         world.hat.play_once()
     var responses := {Site.HAT: text.hat, Site.TUBE: text.capsule, Site.DRAIN: text.drain}
+    if _site == Site.HAT and world.saw_wiring():
+        responses[Site.HAT] = text.hat.replace(text.hat.get_slice("\n", 0), text.seen_hat)
     _say(responses[_site], _hint(), book.solved == 7)
     if book.solved != 7:
         hud.match_piece(choice)

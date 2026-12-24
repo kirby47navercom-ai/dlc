@@ -1,5 +1,7 @@
 extends Node2D
 
+signal wiring_spotted
+
 const Book = preload("res://case/investigation.gd")
 const Stage = Book.Stage
 const Clue = Book.Clue
@@ -9,6 +11,9 @@ const Clue = Book.Clue
 @export var float_amplitude := 9.0
 ## 처음에 화면 안에 모자를 담은 뒤 이 거리만큼 걸어가며 추적 구도로 옮긴다.
 @export_range(500,1250,5,"suffix:px") var opening_lead_distance := 940.0
+@export_group("차양 끝 시야")
+@export_range(30, 175, 1, "suffix:px") var sight_reach := 74.0
+@export_range(0.2, 0.8, 0.01, "suffix:s") var sight_pan := 0.42
 @export_group("하역장 감압")
 @export_range(0.18, 0.55, 0.01, "suffix:s") var release_pan := 0.28
 @export_range(0.03, 0.4, 0.01, "suffix:s") var release_hold := 0.07
@@ -24,6 +29,9 @@ const Clue = Book.Clue
 @onready var spots := $Spots
 @onready var hat := $Spots/Hat/Floating
 @onready var tube := $Spots/Capsule/Floating
+@onready var induction := $PneumaticTube/InductionArm
+@onready var sight := $Spots/Awning/Sight
+@onready var _lead_width: float = $PneumaticTube/InductionArm/Lead.width
 @onready var pressure := $Spots/Lever/Handle
 @onready var grip := $Spots/Lever/Grip
 @onready var moving_box: Vector2 = $Spots/Crate.position
@@ -39,6 +47,8 @@ var _time := 0.0
 var _flash := 0.0
 var _glow_target: Node2D
 var _filter: Tween
+var looking_from_sill := false
+var _glance: Tween
 
 
 func _ready() -> void:
@@ -85,6 +95,11 @@ func reset_position(x: float) -> void:
     hero.velocity = Vector2.ZERO
     hero.facing = book.resume_facing if x > 0 else 1.0
     hero.align_art()
+    looking_from_sill = false
+    if _glance:
+        _glance.kill()
+    camera.offset.x = 0.0
+    _flash = 0.0
     camera.position.x = _opening_lead() if book.stage == Stage.NORMAL else 0.0
     camera.reset_smoothing()
     camera.force_update_scroll()
@@ -96,18 +111,15 @@ func apply_stage(animate := false) -> void:
     var stage: int = book.stage
     var normal: bool = stage == Stage.NORMAL
     pixels.set_shader_parameter("daylight", true)
-    var lifted: bool = stage < Stage.RELEASED and (normal or book.growth.has("GFX_03"))
-    $PneumaticTube/InductionArm/Current.visible = lifted
-    $Spots/Hat/Updraft.visible = lifted
-    $Spots/Hat/Updraft.emitting = lifted
+    show_circuit()
     var steam: bool = normal or book.growth.has("GFX_02")
     $PneumaticTube/Exhaust.visible = steam
     $PneumaticTube/Exhaust.emitting = steam
     var shadows: bool = normal or book.growth.has("GFX_03")
     $Spots/Awning/Pier.visible = shadows
-    $PneumaticTube/Contact.visible = shadows
-    $PneumaticTube/ContactEast.visible = shadows
-    $PneumaticTube/PipeShade.visible = shadows
+    $PneumaticTube/Fittings/Contact.visible = shadows
+    $PneumaticTube/Fittings/ContactEast.visible = shadows
+    $PneumaticTube/Fittings/PipeShade.visible = shadows
     $Spots/Gate/Gateway/WestFoot.visible = shadows
     $Spots/Gate/Gateway/EastFoot.visible = shadows
     if normal:
@@ -140,7 +152,8 @@ func apply_stage(animate := false) -> void:
         $Spots/Crate.position = target
     $Spots/Hat/Strap.visible = stage == Stage.CENSORED and not book.found(Clue.STRAP)
     $Spots/Awning/Invoice.visible = not book.found(Clue.INVOICE)
-    $Spots/Drain/Tracks.visible = stage >= Stage.MOBILITY
+    $Shavings.visible = pushed
+    $Spots/Drain/Tracks.visible = book.found(Clue.TRACK)
     $Spots/Hat/Floating/Plate.visible = stage >= Stage.DETAIL
     $Spots/Capsule/Floating/Seal.visible = stage >= Stage.DETAIL
     if not animate:
@@ -182,10 +195,64 @@ func _opening_lead() -> float:
     return lead * (1.0 - smoothstep(0.0, opening_lead_distance, distance))
 
 
+## 선화가 사라져도 캡슐이 물린 관과 발견한 배선은 그리드 위에서 읽혀야 한다.
+func set_postal_detail(painted: bool, grade: int) -> void:
+    $PneumaticTube/Fittings.visible = painted
+    $PneumaticTube/Draft.visible = not painted
+    induction.get_node("Lead").width = maxf(_lead_width, Book.Growth.CATALOG.pixels[grade] * 1.45)
+
+
+func saw_wiring() -> bool:
+    return book.growth.runs.get("saw_wiring", 0) == 1
+
+
+## 차양 끝에서 엿보거나 모자에 증거를 대면 처마 안쪽의 배선이 드러난다.
+func show_circuit() -> void:
+    induction.visible = saw_wiring() or (book.solved & Book.Site.HAT) != 0
+    var live: bool = induction.visible and book.stage < Stage.RELEASED and book.growth.has("GFX_03")
+    induction.get_node("Current").visible = live
+    $Spots/Hat/Updraft.visible = live
+    $Spots/Hat/Updraft.emitting = live
+
+
+func on_sill() -> bool:
+    return book.stage >= Stage.MOBILITY and book.stage < Stage.RELEASED and hero.is_on_floor() \
+            and absf(hero.global_position.x - sight.global_position.x) <= sight_reach \
+            and absf(hero.global_position.y - sight.global_position.y) < 8.0
+
+
+func _observe() -> void:
+    var low: bool = hero.can_move and hero.crouched
+    var inspecting := low and on_sill()
+    if looking_from_sill != inspecting:
+        looking_from_sill = inspecting
+        if inspecting and not induction.visible:
+            book.growth.runs.saw_wiring = 1
+            show_circuit()
+            wiring_spotted.emit()
+        # Prototype 단계의 프레임 복원이 position을 소유한다. 시선 이동은 별도 오프셋을 쓴다.
+        var shift: float = $TrussAim.position.x - hero.position.x if inspecting else 0.0
+        if _glance:
+            _glance.kill()
+        var prefs = $"../HUD".preferences
+        if prefs and prefs.values.motion != 0:
+            camera.offset.x = shift
+        else:
+            _glance = create_tween()
+            _glance.tween_property(camera, "offset:x", shift, sight_pan).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+    if looking_from_sill:
+        owl.set_perch(sight.get_node("Perch").global_position, 0.1)
+    if not book.found(Clue.TRACK):
+        $Spots/Drain/Tracks.visible = low and $Spots/Drain.contains(hero.global_position)
+
+
 func _process(delta: float) -> void:
     # Let the existing Camera2D smooth the target. Never wind the introduction back.
-    if camera.position.x > 0.0:
-        camera.position.x = minf(camera.position.x, _opening_lead()) if book.stage == Stage.NORMAL else 0.0
+    if book.stage == Stage.NORMAL:
+        if camera.position.x > 0.0:
+            camera.position.x = minf(camera.position.x, _opening_lead())
+    else:
+        _observe()
     _time += delta
     _flash -= delta
     if book.stage < Stage.RELEASED and (book.stage == Stage.NORMAL or book.growth.has("MOV_BASE")):
@@ -195,8 +262,9 @@ func _process(delta: float) -> void:
     var limits := Vector2($Street/Left.position.x + 40, $Street/Right.position.x - 40)
     var expressive: bool = book.stage == Stage.NORMAL or book.growth.owl_moving()
     owl.follow(delta, hero, owl_distance, limits, expressive, $"../HUD".talk)
-    var focus: Node2D = _glow_target if _flash > 0 else nearby()
-    $Glint.visible = focus != null and (_flash > 0 or (book.stage >= Stage.MOBILITY and hero.can_move))
+    # 단서 대조에서 도움을 요청한 물건에만 안내광을 붙인다.
+    var focus := _glow_target
+    $Glint.visible = _flash > 0.0 and focus != null
     if $Glint.visible:
         $Glint.position = focus.position - Vector2(0, focus.prompt_height) + focus.glint_offset
         $Glint.scale = Vector2.ONE * (0.49 + 0.15 * sin(_time * 6))

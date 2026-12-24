@@ -79,6 +79,7 @@
         'tests/chain_fx'
         'tests/motion_feel'
         'tests/world_art'
+        'tests/field_discovery'
         'tests/street_layout'
         'tests/footwork'
         'tests/scrapbook_resources'

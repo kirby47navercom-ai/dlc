@@ -1,0 +1,93 @@
+extends "res://tests/automation.gd"
+## 살펴본 사람만 먼저 보는 증거. 기본 동선은 playthrough에서 관찰을 생략하고 완주한다.
+const Case = preload("res://case/investigation.gd")
+
+
+func watch_grate() -> void:
+    var marks: Node2D = game.world.get_node("Spots/Drain/Tracks")
+    await go(alley_x("Drain") - 95)
+    check(not marks.visible and not game.world.saw_wiring(), "no evidence on crossing")
+    await snap("grate")
+    key(KEY_S, true)
+    await frames(14)
+    check(marks.is_visible_in_tree() and not book.found(Case.Clue.TRACK), "observe before taking evidence")
+    check(not game.world.saw_wiring(), "crouching on the ground cannot see inside the eaves")
+    await snap("grate_low")
+    key(KEY_S, false)
+    await frames(7)
+    check(not marks.visible, "leave without investigating")
+    key(KEY_S, true)
+    await frames(8)
+    await tap()
+    key(KEY_S, false)
+    await finish_lines()
+    check(marks.visible and book.found(Case.Clue.TRACK), "the visible print leads to the satchel")
+
+
+func search_roof() -> void:
+    var world = game.world
+    await go(988)
+    await tap(KEY_SPACE)
+    await go(854, false)
+    await frames(36)
+    await tap(KEY_SPACE)
+    await frames(8)
+    await go(alley_x("Awning"), false)
+    await frames(24)
+    await tap()
+    check(game.text.sight in game.hud._lines, "the torn waybill gives a reason to look back")
+    await finish_lines()
+    await go(world.sight.global_position.x, false)
+    await frames(24)
+    check(world.on_sill() and not world.saw_wiring() and not world.induction.visible, "returning across the canopy is not the solution")
+    await snap("sill")
+    var before := Vector3i(book.stamps, book.xp, book.solved)
+    key(KEY_S, true)
+    await frames(55)
+    check(world.saw_wiring() and world.induction.is_visible_in_tree(), "investigation works before restoring graphics")
+    var viewport := root.get_visible_rect()
+    for item in [actor, world.owl, world.hat, world.induction, world.tube]:
+        var focus: Vector2 = item.get_global_transform_with_canvas().origin
+        check(viewport.has_point(focus), "sightline excludes " + str(item.name))
+    await snap("sight")
+    key(KEY_S, false)
+    await frames(55)
+    check(world.camera.offset.is_zero_approx() and world.induction.visible, "camera released, connection remembered")
+    check(before == Vector3i(book.stamps, book.xp, book.solved), "no farming or free solution")
+    var copy := Case.new()
+    copy.save_path = file
+    check(copy.restore() and copy.growth.runs.get("saw_wiring", 0) == 1, "finding did not survive the checkpoint")
+    copy.free()
+
+
+func play() -> void:
+    file = "user://field_discovery_%d_%d.json" % [OS.get_process_id(), Time.get_ticks_usec()]
+    spawn()
+    await frames(18)
+    await finish_lines()
+    await snap("quay_start")
+    await go(930, false)
+    await tap(KEY_SPACE)
+    await go(alley_x("Hat") + 136)
+    await frames(30)
+    check(not game.world.induction.visible and not game.world.get_node("Glint").visible, "no wire or floating objective on the street")
+    await snap("dispatch")
+    await go(alley_x("Capsule") - 32)
+    await tap()
+    await frames(72)
+    await finish_lines()
+    for x in [alley_x("Hat") - 3, 1222]:
+        await go(x)
+        await tap()
+        await finish_lines()
+    await repair(Stage.MOBILITY)
+    await watch_grate()
+    await search_roof()
+    await go(alley_x("Hat"))
+    check(game.world.induction.visible and not game.world.get_node("Glint").visible, "no repeat nag at a spent clue")
+    await snap("seen")
+    game.queue_free()
+    await frames(6)
+    await drain_audio()
+    print("Street discovery · loading bay, grate, sightline and save · %d failures" % failures)
+    quit(1 if failures else 0)

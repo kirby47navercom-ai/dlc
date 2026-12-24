@@ -5,6 +5,7 @@ signal audition
 
 const Player := preload("res://interface/front/preferences.gd")
 const Pointer := preload("res://interface/keys/pointer.gd")
+const Typeset := preload("res://interface/language/typeset.gd")
 const NOTES := {
     "mode":"전체 화면은 모니터 크기에 맞춰 게임의 가로세로 비율을 유지한다.",
     "size":"모니터에 들어가는 창 크기만 고를 수 있다.",
@@ -16,7 +17,7 @@ const NOTES := {
     "mute":"다른 창을 쓰는 동안만 게임 소리를 끈다.",
     "pace":"대사가 뜨는 속도를 정한다. 표시 중에 한 번 누르면 그 줄을 모두 보여 준다.",
     "locale":"메뉴와 대사, 단서와 퍼즐에 쓸 언어를 고른다.",
-    "type_size":"대사 글자가 커지면 편지지도 함께 넓어진다.",
+    "type_size":"대사와 우편 선택, 수첩, 설정 안내의 글자 크기를 조절한다.",
     "motion":"카메라 이동과 필름 떨림, 메뉴와 대화창의 움직임을 줄인다. 인물 동작은 유지한다.",
     "soft_light":"햇빛과 반사광의 번짐을 낮추고 이동·복원 시 섬광을 줄인다.",
     "focus_pause":"다른 창으로 전환하면 게임을 멈춘다. 계속하기를 눌러 돌아온다.",
@@ -158,12 +159,14 @@ func _describe_binding(line: String) -> void:
     # not become D–Z when the player swaps movement keys.
     $Detail.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
     $Detail.text = tr(line, &"commands")
+    Typeset.reading_block($Detail, player.values.type_size)
 
 
 func _describe(row: Button) -> void:
     _last_rows[row.get_parent()] = row
     $Detail.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_INHERIT
     $Detail.text = NOTES[row.setting]
+    Typeset.reading_block($Detail, player.values.type_size)
 
 
 func refresh() -> void:
@@ -203,6 +206,10 @@ func refresh() -> void:
                 row.get_node("Level").set_value_no_signal(value)
                 row.get_node("Percent").text = "%d%%" % value
             _: output.text = "켜기" if value else "끄기"
+        if key not in Player.BUS:
+            Typeset.reading_line(output,player.values.type_size,2)
+        Typeset.reading_line(row.get_node("Name"),player.values.type_size,2)
+    Typeset.reading_block($Detail,player.values.type_size)
     _refreshing = false
 
 

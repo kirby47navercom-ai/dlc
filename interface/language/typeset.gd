@@ -35,8 +35,8 @@ static func line(label: Label, inset := 4.0, minimum := 16) -> void:
         label.set_meta(&"authored_point_size",current)
         label.add_to_group(GROUP)
     label.set_meta(GROUP, [inset,minimum])
-    var size := int(label.get_meta(&"authored_point_size"))
-    var copy := label.tr(label.text)
+    var size := int(label.get_meta(&"authored_point_size")) + int(label.get_meta(&"reading_gain",0))
+    var copy := label.tr(label.text) if label.can_auto_translate() else label.text
     var room := label.size.x - 2.0 * inset
     if room <= 0.0:
         return
@@ -49,3 +49,41 @@ static func line(label: Label, inset := 4.0, minimum := 16) -> void:
             size -= 1
     if size != current:
         label.add_theme_font_size_override("font_size",size)
+
+
+## Always start with the size authored on the scene. Refitting an English
+## card or changing a button must not permanently shrink its Korean copy.
+static func reading_line(label: Label, step: int, gain := 3, inset := 3.0) -> void:
+    label.set_meta(&"reading_gain",step*gain)
+    line(label,inset)
+
+
+static func reading_point(label: Control, step: int, gain: int, setting := &"font_size") -> int:
+    if not label.has_meta(&"reading_base"):
+        label.set_meta(&"reading_base",label.get_theme_font_size(setting))
+    return int(label.get_meta(&"reading_base"))+step*gain
+
+
+## Bound wrapped text by the existing sheet, after translation. Read the
+## actual shaped lines so that mixed Latin and Hangul use their true height.
+static func reading_block(label: Label, step: int, gain := 3) -> void:
+    var point := reading_point(label,step,gain)
+    var spacing := label.get_theme_constant("line_spacing")
+    while true:
+        if point != label.get_theme_font_size("font_size"):
+            label.add_theme_font_size_override("font_size",point)
+        var lines := label.get_line_count()
+        var height := label.get_line_height()*lines+maxi(lines-1,0)*spacing
+        if height <= label.size.y or point<=16: break
+        point -= 1
+
+
+static func reading_note(note: RichTextLabel, step: int, gain := 3) -> void:
+    var point := reading_point(note,step,gain,&"normal_font_size")
+    while true:
+        if point != note.get_theme_font_size("normal_font_size"):
+            note.add_theme_font_size_override("normal_font_size",point)
+            note.add_theme_font_size_override("bold_font_size",point)
+        if point<=16 or (note.get_content_height()<=note.size.y and note.get_content_width()<=note.size.x+1):
+            break
+        point -= 1

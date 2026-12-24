@@ -24,7 +24,6 @@ corner_radius_top_right = 8
 corner_radius_bottom_left = 8
 corner_radius_bottom_right = 8
 
-
 [sub_resource type="StyleBoxFlat" id="hot"]
 bg_color = Color(0.5686, 0.1961, 0.1333, 1)
 border_color = Color(0.9333, 0.7804, 0.5059, 1)
@@ -36,7 +35,6 @@ corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_left = 8
 corner_radius_bottom_right = 8
-
 
 [sub_resource type="StyleBoxFlat" id="gold"]
 bg_color = Color(1, 0.8745, 0.5373, 1)
@@ -50,7 +48,6 @@ corner_radius_top_right = 7
 corner_radius_bottom_left = 7
 corner_radius_bottom_right = 7
 
-
 [sub_resource type="StyleBoxFlat" id="rose"]
 bg_color = Color(0.6745, 0.2235, 0.1373, 1)
 corner_radius_top_left = 6
@@ -58,14 +55,12 @@ corner_radius_top_right = 6
 corner_radius_bottom_left = 6
 corner_radius_bottom_right = 6
 
-
 [sub_resource type="StyleBoxFlat" id="shadow"]
 bg_color = Color(0.1804, 0.102, 0.051, 0.502)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_left = 8
 corner_radius_bottom_right = 8
-
 
 [sub_resource type="StyleBoxFlat" id="edge"]
 bg_color = Color(0.9882, 0.9137, 0.7569, 1)
@@ -78,7 +73,6 @@ corner_radius_top_left = 9
 corner_radius_top_right = 9
 corner_radius_bottom_left = 9
 corner_radius_bottom_right = 9
-
 
 [sub_resource type="StyleBoxEmpty" id="empty"]
 
@@ -216,9 +210,9 @@ modulate = Color(0.41,0.34,0.29,0.61)
 
 [node name="Number" type="Label" parent="Glass/Slip0"]
 offset_left = 15
-offset_top = 4
-offset_right = 77
-offset_bottom = 40
+offset_top = 1
+offset_right = 93
+offset_bottom = 35
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.5765, 0.1725, 0.0863, 1)
 theme_override_fonts/font = ExtResource("tag")
@@ -226,12 +220,13 @@ theme_override_font_sizes/font_size = 19
 text = "송 1"
 horizontal_alignment = 1
 vertical_alignment = 1
+clip_text = true
 
 [node name="Code" type="Label" parent="Glass/Slip0"]
 offset_left = 16
-offset_top = 41
+offset_top = 34
 offset_right = 224
-offset_bottom = 83
+offset_bottom = 81
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.1412, 0.2118, 0.2824, 1)
 theme_override_fonts/font = ExtResource("body")
@@ -239,10 +234,11 @@ theme_override_font_sizes/font_size = 27
 text = "남쪽 3번 관"
 horizontal_alignment = 1
 vertical_alignment = 1
+clip_text = true
 
 [node name="Time" type="Label" parent="Glass/Slip0"]
 offset_left = 16
-offset_top = 79
+offset_top = 80
 offset_right = 224
 offset_bottom = 126
 mouse_filter = 2
@@ -252,6 +248,7 @@ theme_override_font_sizes/font_size = 25
 text = "07시 15분"
 horizontal_alignment = 1
 vertical_alignment = 1
+clip_text = true
 
 [node name="Rule" type="Line2D" parent="Glass/Slip0"]
 points = PackedVector2Array(24, 128, 298, 127)
@@ -261,9 +258,9 @@ antialiased = true
 
 [node name="Memo" type="Label" parent="Glass/Slip0"]
 offset_left = 12
-offset_top = 133
+offset_top = 128
 offset_right = 311
-offset_bottom = 175
+offset_bottom = 173
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.3569, 0.2549, 0.1647, 1)
 theme_override_fonts/font = ExtResource("body")
@@ -271,6 +268,7 @@ theme_override_font_sizes/font_size = 20
 text = "우표 3장·친전 봉인"
 horizontal_alignment = 1
 vertical_alignment = 1
+clip_text = true
 
 [node name="Pick" type="Button" parent="Glass/Slip0"]
 offset_left = 0
@@ -354,9 +352,9 @@ modulate = Color(0.41,0.34,0.29,0.61)
 
 [node name="Number" type="Label" parent="Glass/Slip1"]
 offset_left = 15
-offset_top = 4
-offset_right = 77
-offset_bottom = 40
+offset_top = 1
+offset_right = 93
+offset_bottom = 35
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.5765, 0.1725, 0.0863, 1)
 theme_override_fonts/font = ExtResource("tag")
@@ -364,12 +362,13 @@ theme_override_font_sizes/font_size = 19
 text = "송 2"
 horizontal_alignment = 1
 vertical_alignment = 1
+clip_text = true
 
 [node name="Code" type="Label" parent="Glass/Slip1"]
 offset_left = 16
-offset_top = 41
+offset_top = 34
 offset_right = 224
-offset_bottom = 83
+offset_bottom = 81
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.1412, 0.2118, 0.2824, 1)
 theme_override_fonts/font = ExtResource("body")
@@ -377,10 +376,11 @@ theme_override_font_sizes/font_size = 27
 text = "남쪽 3번 관"
 horizontal_alignment = 1
 vertical_alignment = 1
+clip_text = true
 
 [node name="Time" type="Label" parent="Glass/Slip1"]
 offset_left = 16
-offset_top = 79
+offset_top = 80
 offset_right = 224
 offset_bottom = 126
 mouse_filter = 2
@@ -390,6 +390,7 @@ theme_override_font_sizes/font_size = 25
 text = "07시 15분"
 horizontal_alignment = 1
 vertical_alignment = 1
+clip_text = true
 
 [node name="Rule" type="Line2D" parent="Glass/Slip1"]
 points = PackedVector2Array(24, 128, 298, 127)
@@ -399,9 +400,9 @@ antialiased = true
 
 [node name="Memo" type="Label" parent="Glass/Slip1"]
 offset_left = 12
-offset_top = 133
+offset_top = 128
 offset_right = 311
-offset_bottom = 175
+offset_bottom = 173
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.3569, 0.2549, 0.1647, 1)
 theme_override_fonts/font = ExtResource("body")
@@ -409,6 +410,7 @@ theme_override_font_sizes/font_size = 20
 text = "우표 3장·친전 봉인"
 horizontal_alignment = 1
 vertical_alignment = 1
+clip_text = true
 
 [node name="Pick" type="Button" parent="Glass/Slip1"]
 offset_left = 0
@@ -492,9 +494,9 @@ modulate = Color(0.41,0.34,0.29,0.61)
 
 [node name="Number" type="Label" parent="Glass/Slip2"]
 offset_left = 15
-offset_top = 4
-offset_right = 77
-offset_bottom = 40
+offset_top = 1
+offset_right = 93
+offset_bottom = 35
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.5765, 0.1725, 0.0863, 1)
 theme_override_fonts/font = ExtResource("tag")
@@ -502,12 +504,13 @@ theme_override_font_sizes/font_size = 19
 text = "송 3"
 horizontal_alignment = 1
 vertical_alignment = 1
+clip_text = true
 
 [node name="Code" type="Label" parent="Glass/Slip2"]
 offset_left = 16
-offset_top = 41
+offset_top = 34
 offset_right = 224
-offset_bottom = 83
+offset_bottom = 81
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.1412, 0.2118, 0.2824, 1)
 theme_override_fonts/font = ExtResource("body")
@@ -515,10 +518,11 @@ theme_override_font_sizes/font_size = 27
 text = "남쪽 3번 관"
 horizontal_alignment = 1
 vertical_alignment = 1
+clip_text = true
 
 [node name="Time" type="Label" parent="Glass/Slip2"]
 offset_left = 16
-offset_top = 79
+offset_top = 80
 offset_right = 224
 offset_bottom = 126
 mouse_filter = 2
@@ -528,6 +532,7 @@ theme_override_font_sizes/font_size = 25
 text = "07시 15분"
 horizontal_alignment = 1
 vertical_alignment = 1
+clip_text = true
 
 [node name="Rule" type="Line2D" parent="Glass/Slip2"]
 points = PackedVector2Array(24, 128, 298, 127)
@@ -537,9 +542,9 @@ antialiased = true
 
 [node name="Memo" type="Label" parent="Glass/Slip2"]
 offset_left = 12
-offset_top = 133
+offset_top = 128
 offset_right = 311
-offset_bottom = 175
+offset_bottom = 173
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.3569, 0.2549, 0.1647, 1)
 theme_override_fonts/font = ExtResource("body")
@@ -547,6 +552,7 @@ theme_override_font_sizes/font_size = 20
 text = "우표 3장·친전 봉인"
 horizontal_alignment = 1
 vertical_alignment = 1
+clip_text = true
 
 [node name="Pick" type="Button" parent="Glass/Slip2"]
 offset_left = 0
@@ -698,8 +704,8 @@ modulate = Color(0.41,0.34,0.29,0.61)
 [node name="Number" type="Label" parent="Press/Slip0"]
 offset_left = 15
 offset_top = 4
-offset_right = 77
-offset_bottom = 40
+offset_right = 93
+offset_bottom = 38
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.5765, 0.1725, 0.0863, 1)
 theme_override_fonts/font = ExtResource("tag")
@@ -707,12 +713,13 @@ theme_override_font_sizes/font_size = 19
 text = "수 1"
 horizontal_alignment = 1
 vertical_alignment = 1
+clip_text = true
 
 [node name="Code" type="Label" parent="Press/Slip0"]
 offset_left = 16
-offset_top = 41
+offset_top = 37
 offset_right = 224
-offset_bottom = 83
+offset_bottom = 82
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.1412, 0.2118, 0.2824, 1)
 theme_override_fonts/font = ExtResource("body")
@@ -720,10 +727,11 @@ theme_override_font_sizes/font_size = 27
 text = "남쪽 3번 관"
 horizontal_alignment = 1
 vertical_alignment = 1
+clip_text = true
 
 [node name="Time" type="Label" parent="Press/Slip0"]
 offset_left = 16
-offset_top = 79
+offset_top = 80
 offset_right = 224
 offset_bottom = 126
 mouse_filter = 2
@@ -733,6 +741,7 @@ theme_override_font_sizes/font_size = 25
 text = "07시 15분"
 horizontal_alignment = 1
 vertical_alignment = 1
+clip_text = true
 
 [node name="Rule" type="Line2D" parent="Press/Slip0"]
 points = PackedVector2Array(24, 128, 298, 127)
@@ -742,9 +751,9 @@ antialiased = true
 
 [node name="Memo" type="Label" parent="Press/Slip0"]
 offset_left = 12
-offset_top = 133
+offset_top = 130
 offset_right = 311
-offset_bottom = 175
+offset_bottom = 178
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.3569, 0.2549, 0.1647, 1)
 theme_override_fonts/font = ExtResource("body")
@@ -752,6 +761,7 @@ theme_override_font_sizes/font_size = 20
 text = "우표 3장·친전 봉인"
 horizontal_alignment = 1
 vertical_alignment = 1
+clip_text = true
 
 [node name="Pick" type="Button" parent="Press/Slip0"]
 offset_left = 0
@@ -836,8 +846,8 @@ modulate = Color(0.41,0.34,0.29,0.61)
 [node name="Number" type="Label" parent="Press/Slip1"]
 offset_left = 15
 offset_top = 4
-offset_right = 77
-offset_bottom = 40
+offset_right = 93
+offset_bottom = 38
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.5765, 0.1725, 0.0863, 1)
 theme_override_fonts/font = ExtResource("tag")
@@ -845,12 +855,13 @@ theme_override_font_sizes/font_size = 19
 text = "수 2"
 horizontal_alignment = 1
 vertical_alignment = 1
+clip_text = true
 
 [node name="Code" type="Label" parent="Press/Slip1"]
 offset_left = 16
-offset_top = 41
+offset_top = 37
 offset_right = 224
-offset_bottom = 83
+offset_bottom = 82
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.1412, 0.2118, 0.2824, 1)
 theme_override_fonts/font = ExtResource("body")
@@ -858,10 +869,11 @@ theme_override_font_sizes/font_size = 27
 text = "남쪽 3번 관"
 horizontal_alignment = 1
 vertical_alignment = 1
+clip_text = true
 
 [node name="Time" type="Label" parent="Press/Slip1"]
 offset_left = 16
-offset_top = 79
+offset_top = 80
 offset_right = 224
 offset_bottom = 126
 mouse_filter = 2
@@ -871,6 +883,7 @@ theme_override_font_sizes/font_size = 25
 text = "07시 15분"
 horizontal_alignment = 1
 vertical_alignment = 1
+clip_text = true
 
 [node name="Rule" type="Line2D" parent="Press/Slip1"]
 points = PackedVector2Array(24, 128, 298, 127)
@@ -880,9 +893,9 @@ antialiased = true
 
 [node name="Memo" type="Label" parent="Press/Slip1"]
 offset_left = 12
-offset_top = 133
+offset_top = 130
 offset_right = 311
-offset_bottom = 175
+offset_bottom = 178
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.3569, 0.2549, 0.1647, 1)
 theme_override_fonts/font = ExtResource("body")
@@ -890,6 +903,7 @@ theme_override_font_sizes/font_size = 20
 text = "우표 3장·친전 봉인"
 horizontal_alignment = 1
 vertical_alignment = 1
+clip_text = true
 
 [node name="Pick" type="Button" parent="Press/Slip1"]
 offset_left = 0
@@ -974,8 +988,8 @@ modulate = Color(0.41,0.34,0.29,0.61)
 [node name="Number" type="Label" parent="Press/Slip2"]
 offset_left = 15
 offset_top = 4
-offset_right = 77
-offset_bottom = 40
+offset_right = 93
+offset_bottom = 38
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.5765, 0.1725, 0.0863, 1)
 theme_override_fonts/font = ExtResource("tag")
@@ -983,12 +997,13 @@ theme_override_font_sizes/font_size = 19
 text = "수 3"
 horizontal_alignment = 1
 vertical_alignment = 1
+clip_text = true
 
 [node name="Code" type="Label" parent="Press/Slip2"]
 offset_left = 16
-offset_top = 41
+offset_top = 37
 offset_right = 224
-offset_bottom = 83
+offset_bottom = 82
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.1412, 0.2118, 0.2824, 1)
 theme_override_fonts/font = ExtResource("body")
@@ -996,10 +1011,11 @@ theme_override_font_sizes/font_size = 27
 text = "남쪽 3번 관"
 horizontal_alignment = 1
 vertical_alignment = 1
+clip_text = true
 
 [node name="Time" type="Label" parent="Press/Slip2"]
 offset_left = 16
-offset_top = 79
+offset_top = 80
 offset_right = 224
 offset_bottom = 126
 mouse_filter = 2
@@ -1009,6 +1025,7 @@ theme_override_font_sizes/font_size = 25
 text = "07시 15분"
 horizontal_alignment = 1
 vertical_alignment = 1
+clip_text = true
 
 [node name="Rule" type="Line2D" parent="Press/Slip2"]
 points = PackedVector2Array(24, 128, 298, 127)
@@ -1018,9 +1035,9 @@ antialiased = true
 
 [node name="Memo" type="Label" parent="Press/Slip2"]
 offset_left = 12
-offset_top = 133
+offset_top = 130
 offset_right = 311
-offset_bottom = 175
+offset_bottom = 178
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.3569, 0.2549, 0.1647, 1)
 theme_override_fonts/font = ExtResource("body")
@@ -1028,6 +1045,7 @@ theme_override_font_sizes/font_size = 20
 text = "우표 3장·친전 봉인"
 horizontal_alignment = 1
 vertical_alignment = 1
+clip_text = true
 
 [node name="Pick" type="Button" parent="Press/Slip2"]
 offset_left = 0
@@ -1052,26 +1070,26 @@ theme_override_colors/font_hover_pressed_color = Color(1, 0.9529, 0.8235, 1)
 theme_override_colors/font_disabled_color = Color(1, 0.9529, 0.8235, 1)
 
 [node name="Thread" type="Line2D" parent="."]
-points = PackedVector2Array(329, 180, 329, 211, 329, 231)
-width = 4
+points = PackedVector2Array(301, 197, 308, 201, 355, 203, 362, 207)
+width = 3
 default_color = Color(0.6902, 0.1961, 0.1059, 1)
 antialiased = true
 
 [node name="Pin0" type="TextureRect" parent="."]
-offset_left = 310
-offset_top = 144
-offset_right = 359
-offset_bottom = 198
+offset_left = 289
+offset_top = 184
+offset_right = 313
+offset_bottom = 210
 mouse_filter = 2
 texture = ExtResource("redpin")
 expand_mode = 1
 stretch_mode = 5
 
 [node name="Pin1" type="TextureRect" parent="."]
-offset_left = 310
+offset_left = 350
 offset_top = 194
-offset_right = 359
-offset_bottom = 248
+offset_right = 374
+offset_bottom = 220
 mouse_filter = 2
 texture = ExtResource("redpin")
 expand_mode = 1

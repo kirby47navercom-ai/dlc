@@ -30,6 +30,8 @@ var _details: Control
 
 var _notes: Control
 var _route_sheet: Control
+@onready var _prefs := get_tree().get_first_node_in_group(&"player_preferences")
+@export_range(1,5) var clue_point_step := 3
 var _objective := ""
 var _thread: Line2D
 var _path: PackedVector2Array
@@ -66,6 +68,18 @@ func _ready() -> void:
     hide()
     set_process(false)
     visibility_changed.connect(_cancel_preview)
+    if _prefs:
+        _prefs.changed.connect(_refit_notes)
+
+
+func _text_step() -> int:
+    return _prefs.values.type_size if _prefs else 0
+
+
+func _refit_notes() -> void:
+    if visible and _notes and not _map and _story:
+        _goal(_objective)
+        _case(true)
 
 
 func _bind_notes() -> void:
@@ -155,9 +169,11 @@ func _prepare_notes() -> void:
 func _goal(goal: String) -> void:
     var lead: Label = _ledger.get_node("Goal")
     var objective := goal.trim_suffix("Tab   수첩").strip_edges().trim_suffix("·").strip_edges()
-    lead.text = Paragraph.balance(lead, objective)
+    var step := _text_step()
+    lead.set_meta(&"paragraph_point_size",Typeset.reading_point(lead,step,2))
+    lead.text = Paragraph.balance(lead, objective,0.0,true)
     var plan := $Notes/Record/Plan
-    plan.display(objective, 28, int(lead.size.x) - 4, lead.get_theme_font("font"))
+    plan.display(objective, 28+2*step, int(lead.size.x) - 4, lead.get_theme_font("font"))
     # Only link destinations. An instruction to question someone must not
     # press E on whatever happens to be standing behind the book.
     for part in plan.get_children():
@@ -605,18 +621,21 @@ func _case(keep_selection := false) -> void:
         icon.visible = _found[i]
         card.get_node("Unknown").visible = not _found[i]
         card.get_node("Heading").text = chapter.clue_name(i,_state.research) if _found[i] else "단서  %02d" % (i+1)
+        Typeset.reading_line(card.get_node("Heading"),_text_step(),2)
         var note: String = chapter.clue_note(i,_state.research) if _found[i] else "미발견"
         var text: RichTextLabel = card.get_node("Note")
         # 시각과 사물 이름처럼 함께 강조될 어절은 한 줄에 붙인다.
         for term in terms:
             if " " in term:
                 note = note.replace(term, term.replace(" ", "\u00a0"))
-        note = _lines(note, text.get_theme_font("normal_font"), text.get_theme_font_size("normal_font_size"), text.size.x - 16.0).replace("\u00a0", " ")
+        var original_size := Typeset.reading_point(text,0,clue_point_step,&"normal_font_size")
+        note = _lines(note, text.get_theme_font("normal_font"), original_size, text.size.x - 16.0).replace("\u00a0", " ")
         if _found[i] and _state.has("ACH_READ"):
             for term in terms:
                 if not term.is_empty():
                     note = note.replace(term, "[color=#895300][b]" + term + "[/b][/color]")
         text.text = note
+        Typeset.reading_note(text,_text_step(),clue_point_step)
         card.get_node("Tape").visible = _found[i]
     if not keep_selection:
         _cursor = 1 if _found[1] and not _found[0] else 0
@@ -656,10 +675,11 @@ func _focus_slots() -> void:
         message = "두 번째 단서 선택" if _pair else "조합할 단서 두 개를 차례로 선택"
     var link: Label = $Notes/Case/Connection
     link.text = message
+    link.size.x = _link_width
+    Typeset.reading_block(link,_text_step(),2)
     var face := link.get_theme_font("font")
     var size := link.get_theme_font_size("font_size")
     var width := face.get_string_size(tr(message), HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
-    link.size.x = _link_width
     if width > _link_width:
         # 원문은 그대로 두고 두 행의 길이가 비슷하도록 쪽지 폭을 맞춘다.
         var rows := _lines(tr(message), face, size, minf(_link_width, width * 0.58))
@@ -668,6 +688,7 @@ func _focus_slots() -> void:
             for row in rows.split("\n"):
                 longest = maxf(longest, face.get_string_size(row, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x)
             link.size.x = minf(_link_width, longest + 10.0)
+            Typeset.reading_block(link,_text_step(),2)
 
 
 func _choose(i: int) -> void:
@@ -726,6 +747,7 @@ func _record_page() -> void:
             var key: String = local.keys()[i]
             item.get_node("Box").texture = preload("res://city/book/check.svg") if _marked(key) else preload("res://city/book/box.svg")
             item.get_node("Text").write(local[key])
+            Typeset.reading_line(item.get_node("Text"),_text_step(),2)
     $Notes/Record/Wash.visible = local.size() > 1
     var earned := PackedStringArray()
     for badge in _state.badges:
@@ -733,7 +755,7 @@ func _record_page() -> void:
             earned.append(badge.title)
     var latest := "미달성" if earned.is_empty() else earned[-1]
     $Notes/Record/Medals.text = "%d / %d    ·    %s" % [earned.size(), _state.badges.size(), latest]
-    Typeset.line($Notes/Record/Medals)
+    Typeset.reading_line($Notes/Record/Medals,_text_step(),2)
 
 
 func _fill_details() -> void:

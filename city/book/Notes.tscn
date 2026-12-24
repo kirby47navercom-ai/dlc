@@ -403,7 +403,7 @@ rotation = -0.041
 [node name="Heading" type="Label" parent="Case/First"]
 offset_left = 166.0
 offset_top = 0.0
-offset_right = 516.0
+offset_right = 506
 offset_bottom = 48.0
 mouse_filter = 2
 text = "멎은 회중시계"
@@ -412,6 +412,7 @@ theme_override_font_sizes/font_size = 32
 theme_override_colors/font_color = Color(0.216,0.149,0.112,1)
 horizontal_alignment = 0
 vertical_alignment = 1
+clip_text = true
 
 
 [node name="Mark" type="Label" parent="Case/First"]
@@ -430,9 +431,9 @@ vertical_alignment = 1
 
 [node name="Note" type="RichTextLabel" parent="Case/First"]
 offset_left = 166.0
-offset_top = 50.0
+offset_top = 48
 offset_right = 606.0
-offset_bottom = 141.0
+offset_bottom = 143
 mouse_filter = 2
 theme_override_fonts/normal_font = ExtResource("folio_body")
 theme_override_fonts/bold_font = ExtResource("folio_title")
@@ -528,7 +529,7 @@ rotation = -0.041
 [node name="Heading" type="Label" parent="Case/Second"]
 offset_left = 166.0
 offset_top = 0.0
-offset_right = 516.0
+offset_right = 506
 offset_bottom = 48.0
 mouse_filter = 2
 text = "급제동 쇳가루"
@@ -537,6 +538,7 @@ theme_override_font_sizes/font_size = 32
 theme_override_colors/font_color = Color(0.216,0.149,0.112,1)
 horizontal_alignment = 0
 vertical_alignment = 1
+clip_text = true
 
 
 [node name="Mark" type="Label" parent="Case/Second"]
@@ -555,9 +557,9 @@ vertical_alignment = 1
 
 [node name="Note" type="RichTextLabel" parent="Case/Second"]
 offset_left = 166.0
-offset_top = 50.0
+offset_top = 48
 offset_right = 606.0
-offset_bottom = 141.0
+offset_bottom = 143
 mouse_filter = 2
 theme_override_fonts/normal_font = ExtResource("folio_body")
 theme_override_fonts/bold_font = ExtResource("folio_title")
@@ -668,6 +670,7 @@ vertical_alignment = 0
 autowrap_mode = 3
 rotation = -0.029
 theme_override_constants/line_spacing = -2
+clip_text = true
 
 [node name="Plan" type="VBoxContainer" parent="Record"]
 offset_left = 5
@@ -785,6 +788,7 @@ vertical_alignment = 0
 autowrap_mode = 3
 rotation = -0.012
 theme_override_constants/line_spacing = -1
+clip_text = true
 
 [node name="Backing" type="TextureRect" parent="Record"]
 offset_left = 183.0

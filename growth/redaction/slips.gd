@@ -2,6 +2,10 @@ extends Control
 ## 두 장에 적힌 소인과 각인이 모두 같아야 한다. 각인만 맞는 묶음에는 오답도 남는다.
 signal input_key(key: int)
 const Archive = preload("res://growth/redaction/archive.tres")
+const Typeset := preload("res://interface/language/typeset.gd")
+@export_range(1,5) var point_step := 4
+@export_range(15,75) var pin_offset := 30.0
+@onready var _prefs := get_tree().get_first_node_in_group(&"player_preferences")
 var columns := Vector2i(0,0)
 var row := 0
 var orders := [[0,1,2],[0,1,2]]
@@ -45,6 +49,17 @@ func start(state, fresh: bool) -> void:
     _select(true)
 
 
+func reading(step: int) -> void:
+    for i in 2:
+        Typeset.reading_line(rows[i].get_node("Mode"),step,2)
+        for j in 3:
+            var slip := _card(i,j)
+            Typeset.reading_line(slip.get_node("Number"),step,2)
+            Typeset.reading_line(slip.get_node("Code"),step,point_step)
+            Typeset.reading_line(slip.get_node("Time"),step,point_step)
+            Typeset.reading_line(slip.get_node("Memo"),step,point_step)
+
+
 func _pick(i: int, j: int) -> void:
     row = i
     columns[row] = j
@@ -54,33 +69,46 @@ func _pick(i: int, j: int) -> void:
 
 func _select(snap: bool) -> void:
     if _shift: _shift.kill()
-    _shift = create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+    snap = snap or (_prefs and _prefs.values.motion)
+    if not snap:
+        _shift = create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
     for i in 2:
         rows[i].get_node("Cursor").visible = row == i
         var pin := get_node("Pin%d" % i) as TextureRect
-        var limit := _card(i,columns[i]).position.x + 138.0
+        var center := _card(i,columns[i]).get_rect().get_center().x
+        var limit := center + (pin_offset if i else -pin_offset) - pin.size.x * 0.5
         if snap:
             pin.position.x = limit
-        _shift.tween_property(pin,"position:x",limit,0.16)
+        else:
+            _shift.tween_method(_move_pin.bind(pin),pin.position.x,limit,0.16)
         for j in 3:
             var slip := _card(i,j)
             var current := j == columns[i]
             var active := current and i == row
             slip.get_node("Chosen").visible = current
             slip.get_node("Chosen").modulate = Color.WHITE if active else Color("c28965")
-            _shift.tween_property(slip,"scale",Vector2.ONE * (1.029 if active else 1.0),0.14)
+            var target := Vector2.ONE * (1.029 if active else 1.0)
+            if snap:
+                slip.scale = target
+            else:
+                _shift.tween_property(slip,"scale",target,0.14)
             var match_code := _card(1-i,columns[1-i]).get_node("Code").text as String
             var dim: bool = magnify and row != i and slip.get_node("Code").text != match_code
             slip.modulate = Color("c7bbab") if dim and not current else Color.WHITE
             slip.get_node("Code").add_theme_color_override("font_color",Color("8c270e") if magnify and not dim else Color("243648"))
-    play(0.0)
+    _thread()
 
 
-func play(_delta: float) -> void:
-    var start: Vector2 = $Pin0.position + Vector2(24,30)
-    var end: Vector2 = $Pin1.position + Vector2(24,29)
-    var gap := end.x - start.x
-    $Thread.points = PackedVector2Array([start,start + Vector2(gap * 0.08,25),end - Vector2(gap * 0.08,16),end])
+func _move_pin(at: float, pin: TextureRect) -> void:
+    pin.position.x = at
+    _thread()
+
+
+func _thread() -> void:
+    var start: Vector2 = $Pin0.get_rect().get_center()
+    var end: Vector2 = $Pin1.get_rect().get_center()
+    var turn := Vector2((end.x - start.x) * 0.08, (end.y - start.y) * 0.45)
+    $Thread.points = PackedVector2Array([start,start + turn,end - turn,end])
 
 
 func key(code: int) -> int:

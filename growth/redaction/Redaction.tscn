@@ -33,7 +33,6 @@ corner_radius_top_right = 8
 corner_radius_bottom_left = 8
 corner_radius_bottom_right = 8
 
-
 [sub_resource type="StyleBoxFlat" id="hot"]
 bg_color = Color(0.5686, 0.1961, 0.1333, 1)
 border_color = Color(0.9333, 0.7804, 0.5059, 1)
@@ -45,7 +44,6 @@ corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_left = 8
 corner_radius_bottom_right = 8
-
 
 [sub_resource type="StyleBoxFlat" id="gold"]
 bg_color = Color(1, 0.8745, 0.5373, 1)
@@ -59,7 +57,6 @@ corner_radius_top_right = 7
 corner_radius_bottom_left = 7
 corner_radius_bottom_right = 7
 
-
 [sub_resource type="StyleBoxFlat" id="rose"]
 bg_color = Color(0.6745, 0.2235, 0.1373, 1)
 corner_radius_top_left = 6
@@ -67,14 +64,12 @@ corner_radius_top_right = 6
 corner_radius_bottom_left = 6
 corner_radius_bottom_right = 6
 
-
 [sub_resource type="StyleBoxFlat" id="shadow"]
 bg_color = Color(0.1804, 0.102, 0.051, 0.502)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_left = 8
 corner_radius_bottom_right = 8
-
 
 [sub_resource type="StyleBoxFlat" id="edge"]
 bg_color = Color(0.9882, 0.9137, 0.7569, 1)
@@ -87,7 +82,6 @@ corner_radius_top_left = 9
 corner_radius_top_right = 9
 corner_radius_bottom_left = 9
 corner_radius_bottom_right = 9
-
 
 [sub_resource type="StyleBoxEmpty" id="empty"]
 
@@ -196,9 +190,9 @@ stretch_mode = 0
 
 [node name="Objective" type="Label" parent="Sheet"]
 offset_left = 72
-offset_top = 134
+offset_top = 127
 offset_right = 1244
-offset_bottom = 174
+offset_bottom = 179
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.2118, 0.1569, 0.1216, 1)
 theme_override_fonts/font = ExtResource("body")
@@ -206,6 +200,7 @@ theme_override_font_sizes/font_size = 26
 text = "동작이 뚝뚝 끊기는 필름 한 통을 찾아낸다."
 horizontal_alignment = 0
 vertical_alignment = 1
+clip_text = true
 
 [node name="Reward" type="Label" parent="Sheet"]
 offset_left = 690
@@ -219,6 +214,7 @@ theme_override_font_sizes/font_size = 23
 text = "우표 8장  +  65 XP"
 horizontal_alignment = 2
 vertical_alignment = 1
+clip_text = true
 
 [node name="Count" type="Label" parent="Sheet"]
 offset_left = 737
@@ -232,6 +228,7 @@ theme_override_font_sizes/font_size = 23
 text = "천천히 관찰"
 horizontal_alignment = 2
 vertical_alignment = 1
+clip_text = true
 
 [node name="Close" type="Button" parent="Sheet"]
 offset_left = 1097
@@ -322,9 +319,9 @@ rotation = -0.1
 
 [node name="Tip" type="Label" parent="Sheet"]
 offset_left = 152
-offset_top = 613
+offset_top = 609
 offset_right = 1050
-offset_bottom = 671
+offset_bottom = 677
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.3451, 0.1608, 0.0941, 1)
 theme_override_fonts/font = ExtResource("memo")
@@ -332,6 +329,9 @@ theme_override_font_sizes/font_size = 32
 text = "한 컷씩 넘겨 보면 같은 그림이 반복되는 필름을 찾을 수 있다."
 horizontal_alignment = 0
 vertical_alignment = 1
+clip_text = true
+autowrap_mode = 3
+theme_override_constants/line_spacing = -2
 
 [node name="Input" type="HBoxContainer" parent="Sheet"]
 offset_left = 66
@@ -549,6 +549,7 @@ text = "우표 +8   XP +65"
 horizontal_alignment = 0
 vertical_alignment = 1
 autowrap_mode = 3
+clip_text = true
 
 [node name="Tip" type="Label" parent="Result/Note"]
 offset_left = 65
@@ -562,6 +563,7 @@ theme_override_font_sizes/font_size = 22
 text = "업적 달성"
 horizontal_alignment = 0
 vertical_alignment = 1
+clip_text = true
 
 [node name="Slow" type="Button" parent="Result/Note"]
 offset_left = 69

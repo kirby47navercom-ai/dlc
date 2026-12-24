@@ -4,6 +4,8 @@ signal sound(id: StringName)
 signal resolved(index: int)
 signal closed(index: int, solved: bool)
 const Archive = preload("res://growth/redaction/archive.tres")
+const Typeset := preload("res://interface/language/typeset.gd")
+@onready var _prefs := get_tree().get_first_node_in_group(&"player_preferences")
 enum Phase { CLOSED, OBSERVE, RETRY, SOLVED }
 @export_range(0.1,0.6) var paper_time := 0.27
 @export_range(0.25,1.0) var assisted_speed := 0.72
@@ -26,6 +28,9 @@ var _last_second := -1
 func _ready() -> void:
     hide()
     set_process(false)
+    if _prefs:
+        _prefs.changed.connect(_reading)
+        _prefs.keycaps_changed.connect(_fit_tip)
     for board in _boards:
         board.input_key.connect(key)
     for action in $Sheet/Input.get_children():
@@ -75,6 +80,7 @@ func _begin(fresh: bool) -> void:
     _last_second = -1
     _refresh()
     _time()
+    _reading()
 
 
 func _enter() -> void:
@@ -89,8 +95,30 @@ func _enter() -> void:
 
 
 func _still() -> bool:
-    var preferences := get_tree().get_first_node_in_group(&"player_preferences")
-    return preferences and preferences.values.motion
+    return _prefs and _prefs.values.motion
+
+
+func _step() -> int:
+    return _prefs.values.type_size if _prefs else 0
+
+
+func _reading() -> void:
+    if phase == Phase.CLOSED: return
+    var step := _step()
+    Typeset.reading_line($Sheet/Objective,step)
+    Typeset.reading_line($Sheet/Reward,step)
+    Typeset.reading_line($Sheet/Count,step)
+    if _board == $Sheet/Slips:
+        $Sheet/Slips.reading(step)
+    _fit_tip()
+    if $Result.visible:
+        Typeset.reading_line($Result/Note/Note,step)
+        Typeset.reading_line($Result/Note/Tip,step)
+
+
+func _fit_tip() -> void:
+    if phase != Phase.CLOSED:
+        Typeset.reading_block($Sheet/Tip,_step(),2)
 
 
 func _time() -> void:
@@ -107,6 +135,7 @@ func _time() -> void:
     var alarm := remaining <= warning_seconds
     $Sheet/Count.add_theme_color_override("font_color",Color("a8270d") if alarm else Color("15435b"))
     $Sheet/Count.text = "%s%02d분 %02d초" % ["검열 지연   " if _slow else "",second/60,second%60]
+    Typeset.reading_line($Sheet/Count,_step())
     if alarm and second > 0:
         sound.emit(&"select")
 
@@ -114,7 +143,7 @@ func _time() -> void:
 func _process(delta: float) -> void:
     if not _window_live or phase != Phase.OBSERVE:
         return
-    if index < 2:
+    if index == 0:
         _board.play(delta)
     if not timeless and (not _paper or not _paper.is_running()):
         remaining = maxf(0.0, remaining - delta * (assisted_speed if _slow else 1.0))
@@ -125,6 +154,7 @@ func _process(delta: float) -> void:
 
 func _refresh() -> void:
     $Sheet/Tip.text = _board.tip()
+    _fit_tip()
     var prompts: Array = _board.keys()
     for i in $Sheet/Input.get_child_count():
         var action = $Sheet/Input.get_child(i)
@@ -195,6 +225,7 @@ func _result(won: bool, message: String, note: String) -> void:
         message = message.left(amounts).strip_edges().trim_suffix("·").strip_edges() + "\n" + message.substr(amounts)
     $Result/Note/Note.text = message
     $Result/Note/Tip.text = note
+    _reading()
     $Result/Note/Continue/Guide.caption = "증언 확인" if won else "다시 시도"
     $Result/Note/Continue.accessibility_name = $Result/Note/Continue/Guide.caption
     $Result/Note/Slow.visible = not won and not timeless

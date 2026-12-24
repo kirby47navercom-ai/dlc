@@ -228,7 +228,7 @@ setting = "locale"
 offset_top = 62
 offset_right = 1040
 offset_bottom = 122
-caption = "대사 글자 크기"
+caption = "글자 크기"
 setting = "type_size"
 
 [node name="button_style" parent="Reading" instance=ExtResource("row")]
@@ -272,9 +272,9 @@ text = "햇살은 참 좋은데, 배달부 모자만 공중에 둥둥 떠 있네
 
 [node name="Detail" type="Label" parent="."]
 offset_left = 24
-offset_top = 457
+offset_top = 454
 offset_right = 1064
-offset_bottom = 512
+offset_bottom = 525
 mouse_filter = 2
 theme_override_fonts/font = ExtResource("body")
 theme_override_font_sizes/font_size = 23
@@ -282,6 +282,9 @@ theme_override_colors/font_color = Color(0.4627, 0.2549, 0.1451, 1)
 text = "화면을 창으로 보거나 전체 화면으로 전환한다."
 horizontal_alignment = 1
 vertical_alignment = 1
+autowrap_mode = 3
+clip_text = true
+theme_override_constants/line_spacing = -2
 
 [node name="Rule" type="ColorRect" parent="."]
 offset_left = 2

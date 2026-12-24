@@ -126,7 +126,9 @@ func bind(game: Node, state, zone: int) -> void:
     $Patch.bind(game, state, _owl)
     _hero.connect("dashed", $Patch.steam)
     _width = _hero.get_node("Follow").limit_right
-    # The train runs behind the quay. Walkers pass behind both the interactive cast and clues.
+    # In town the walker passes in front of the entire fixture, including its contents.
+    # The opening keeps the suspended cap and capsule in front of the lane.
+    $Crowd.z_index = 1 if _zone >= 0 else -1
     _sky = _world.get_node("City" if _zone < 0 else "Vista") as Sprite2D
     _sky.z_index = -5
     _world.get_node("Daylight").z_index = -4

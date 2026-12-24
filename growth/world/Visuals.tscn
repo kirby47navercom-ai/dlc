@@ -137,7 +137,7 @@ visible = false
 position = Vector2(9640, 772)
 
 [node name="Outlet" type="Marker2D" parent="Anchors/Terminal"]
-position = Vector2(1730, 703)
+position = Vector2(5066, 700)
 
 [node name="HighLine" type="Marker2D" parent="Anchors/Terminal"]
 position = Vector2(0, 558)
@@ -149,7 +149,7 @@ visible = false
 position = Vector2(3890, 772)
 
 [node name="Outlet" type="Marker2D" parent="Anchors/Foundry"]
-position = Vector2(5270, 703)
+position = Vector2(5365, 542)
 
 [node name="HighLine" type="Marker2D" parent="Anchors/Foundry"]
 position = Vector2(0, 378)
@@ -161,7 +161,7 @@ visible = false
 position = Vector2(4490, 772)
 
 [node name="Outlet" type="Marker2D" parent="Anchors/Garden"]
-position = Vector2(3860, 703)
+position = Vector2(3640, 725)
 
 [node name="HighLine" type="Marker2D" parent="Anchors/Garden"]
 position = Vector2(0, 305)
@@ -173,7 +173,7 @@ visible = false
 position = Vector2(3660, 772)
 
 [node name="Outlet" type="Marker2D" parent="Anchors/Press"]
-position = Vector2(2740, 703)
+position = Vector2(3978, 465)
 
 [node name="HighLine" type="Marker2D" parent="Anchors/Press"]
 position = Vector2(0, 342)
@@ -185,7 +185,7 @@ visible = false
 position = Vector2(5290, 772)
 
 [node name="Outlet" type="Marker2D" parent="Anchors/Canal"]
-position = Vector2(4990, 703)
+position = Vector2(4985, 649)
 
 [node name="HighLine" type="Marker2D" parent="Anchors/Canal"]
 position = Vector2(0, 300)
@@ -197,7 +197,7 @@ visible = false
 position = Vector2(4540, 772)
 
 [node name="Outlet" type="Marker2D" parent="Anchors/Tower"]
-position = Vector2(5180, 703)
+position = Vector2(6930, 674)
 
 [node name="HighLine" type="Marker2D" parent="Anchors/Tower"]
 position = Vector2(0, 373)
@@ -317,20 +317,17 @@ position = Vector2(5989, 0)
 
 [node name="Lectern" type="Node2D" parent="."]
 position = Vector2(1460,772)
-
-[node name="Shadow" type="Sprite2D" parent="Lectern"]
-scale = Vector2(0.44,0.086)
-texture = ExtResource("shade")
+z_index = -2
 
 [node name="Plate" type="Sprite2D" parent="Lectern"]
 texture_filter = 4
-position = Vector2(0,-69)
+position = Vector2(0, -183)
 texture = ExtResource("sign")
-scale = Vector2(0.116,0.116)
+scale = Vector2(0.095, 0.095)
 
 [node name="Light" type="Sprite2D" parent="Lectern"]
-position = Vector2(-35,-113)
-scale = Vector2(0.52,0.52)
+position = Vector2(-32, -220)
+scale = Vector2(0.4, 0.4)
 texture = ExtResource("glow")
 modulate = Color(1.06,0.84,0.45,0.77)
 

@@ -1,4 +1,5 @@
 [gd_scene format=3]
+[ext_resource type="Texture2D" path="res://art/field/trades.png" id="trades"]
 
 [ext_resource type="PackedScene" path="res://city/traces/Heat.tscn" id="trace_Heat"]
 [ext_resource type="PackedScene" path="res://city/traces/Edited.tscn" id="trace_Edited"]
@@ -37,6 +38,22 @@
 [ext_resource type="Texture2D" path="res://art/mechanisms/lift.webp" id="lift"]
 
 [ext_resource type="Shader" path="res://art/cutout.gdshader" id="cutout"]
+
+[ext_resource type="Shader" path="res://city/streets/aperture.gdshader" id="iris"]
+
+[sub_resource type="ShaderMaterial" id="LensGlass"]
+shader = ExtResource("iris")
+
+[sub_resource type="Gradient" id="Copper"]
+offsets = PackedFloat32Array(0, 0.09, 0.37, 0.57, 0.84, 1)
+colors = PackedColorArray(0.19, 0.1, 0.08, 1, 0.36, 0.21, 0.13, 1, 0.77, 0.43, 0.24, 1, 0.96, 0.77, 0.53, 1, 0.65, 0.39, 0.2, 1, 0.3, 0.17, 0.1, 1)
+
+[sub_resource type="GradientTexture2D" id="Conduit"]
+gradient = SubResource("Copper")
+width = 8
+height = 32
+fill_from = Vector2(0.5, 0)
+fill_to = Vector2(0.5, 1)
 
 [sub_resource type="ShaderMaterial" id="Brass"]
 shader = ExtResource("cutout")
@@ -134,6 +151,53 @@ position = Vector2(8735, 0)
 shape = SubResource("East")
 
 [node name="Decor" type="Node2D" parent="." ]
+
+[node name="DriveShade" type="Sprite2D" parent="Decor"]
+position = Vector2(2440, 736)
+scale = Vector2(2.47, 0.195)
+texture = ExtResource("shadow")
+[node name="Transmission" type="Line2D" parent="Decor"]
+points = PackedVector2Array(4040, 630, 6920, 630)
+width = 17.0
+texture = SubResource("Conduit")
+texture_mode = 2
+
+[node name="HighFeed" type="Line2D" parent="Decor"]
+points = PackedVector2Array(6070, 630, 6070, 323, 5990, 323)
+width = 16.0
+texture = SubResource("Conduit")
+texture_mode = 2
+joint_mode = 2
+
+[node name="Junction" type="Sprite2D" parent="Decor"]
+position = Vector2(6070, 630)
+scale = Vector2(0.31, 0.31)
+texture = ExtResource("trades")
+region_enabled = true
+region_rect = Rect2(898, 984, 73, 84)
+region_filter_clip_enabled = true
+
+[node name="EditorDrive" type="Sprite2D" parent="Decor"]
+position = Vector2(2440, 569)
+scale = Vector2(0.995, 1.012)
+texture = ExtResource("trades")
+region_enabled = true
+region_rect = Rect2(836, 858, 410, 361)
+region_filter_clip_enabled = true
+
+[node name="Orders" type="Sprite2D" parent="Decor"]
+position = Vector2(3181, 629)
+scale = Vector2(0.739, 0.748)
+texture = ExtResource("trades")
+region_enabled = true
+region_rect = Rect2(837, 490, 413, 291)
+region_filter_clip_enabled = true
+self_modulate = Color(1, 0.92, 0.84, 1)
+
+[node name="ArchiveShade" type="Sprite2D" parent="Decor"]
+position = Vector2(3181, 734)
+scale = Vector2(1.98, 0.147)
+texture = ExtResource("shadow")
 
 [node name="lamp1" parent="Decor" instance=ExtResource("lantern")]
 position = Vector2(1050, 526.128)
@@ -252,16 +316,18 @@ visible = false
 position = Vector2(2440, 772)
 script = ExtResource("spot")
 caption = ""
-height = 146.0
+height = 398.0
 
 [node name="Shade" type="Sprite2D" parent="Points/a" ]
 position = Vector2(0, 0)
 scale = Vector2(0.92, 0.18)
 texture = ExtResource("shadow")
+visible = false
+self_modulate = Color(1, 1, 1, 0)
 
 [node name="Icon" type="Sprite2D" parent="Points/a" groups=["street_clockwork"]]
-position = Vector2(0, -60)
-scale = Vector2(0.812218, 0.812218)
+position = Vector2(0, -263)
+scale = Vector2(0.519, 0.51)
 texture = ExtResource("core")
 hframes = 4
 vframes = 4
@@ -271,8 +337,8 @@ rest_time = 0.6
 phase = 0.32
 
 [node name="Glint" type="Sprite2D" parent="Points/a" ]
-position = Vector2(0, -155)
-scale = Vector2(0.395, 0.395)
+position = Vector2(0, -357)
+scale = Vector2(0.261, 0.261)
 texture = ExtResource("shine")
 visible = false
 
@@ -280,22 +346,25 @@ visible = false
 position = Vector2(3180, 772)
 script = ExtResource("spot")
 caption = ""
-height = 149.0
+height = 286.0
 
 [node name="Shade" type="Sprite2D" parent="Points/b" ]
 position = Vector2(0, 0)
 scale = Vector2(0.94, 0.18)
 texture = ExtResource("shadow")
+visible = false
+self_modulate = Color(1, 1, 1, 0)
 
 [node name="Icon" type="Sprite2D" parent="Points/b" ]
-position = Vector2(0, -81)
-scale = Vector2(0.492, 0.492)
+position = Vector2(-8, -144)
+scale = Vector2(0.221, 0.136)
 texture = ExtResource("letter")
 material = ExtResource("cut")
+rotation = -0.149
 
 [node name="Glint" type="Sprite2D" parent="Points/b" ]
-position = Vector2(0, -158)
-scale = Vector2(0.395, 0.395)
+position = Vector2(-8, -224)
+scale = Vector2(0.261, 0.261)
 texture = ExtResource("shine")
 visible = false
 
@@ -303,16 +372,26 @@ visible = false
 position = Vector2(4040, 772)
 script = ExtResource("spot")
 caption = "실종 조작"
-height = 326.0
+height = 265.0
 
 [node name="Shade" type="Sprite2D" parent="Points/lens0" ]
-position = Vector2(0, 0)
-scale = Vector2(2.05, 0.18)
+position = Vector2(0, -26)
+scale = Vector2(1.25, 0.106)
 texture = ExtResource("shadow")
+visible = false
+self_modulate = Color(1, 1, 1, 0)
+
+[node name="Tripod" type="Sprite2D" parent="Points/lens0"]
+position = Vector2(0, -145)
+scale = Vector2(0.542, 0.542)
+texture = ExtResource("trades")
+region_enabled = true
+region_rect = Rect2(848, 866, 380, 207)
+region_filter_clip_enabled = true
 
 [node name="Icon" type="Sprite2D" parent="Points/lens0" groups=["street_clockwork"]]
-position = Vector2(0, -137)
-scale = Vector2(1.031405, 1.031405)
+position = Vector2(0, -96)
+scale = Vector2(0.622, 0.622)
 texture = ExtResource("solar")
 hframes = 6
 vframes = 5
@@ -321,10 +400,11 @@ duration = 1.6
 rest_time = 4.35
 phase = 0.21
 crossing_opacity = 0.62
+material = SubResource("LensGlass")
 
 [node name="Glint" type="Sprite2D" parent="Points/lens0" ]
-position = Vector2(0, -335)
-scale = Vector2(0.395, 0.395)
+position = Vector2(-23, -146)
+scale = Vector2(0.247, 0.247)
 texture = ExtResource("shine")
 visible = false
 
@@ -332,16 +412,26 @@ visible = false
 position = Vector2(5160, 772)
 script = ExtResource("spot")
 caption = "기록 은폐"
-height = 326.0
+height = 265.0
 
 [node name="Shade" type="Sprite2D" parent="Points/lens1" ]
-position = Vector2(0, 0)
-scale = Vector2(2.05, 0.18)
+position = Vector2(0, -26)
+scale = Vector2(1.25, 0.106)
 texture = ExtResource("shadow")
+visible = false
+self_modulate = Color(1, 1, 1, 0)
+
+[node name="Tripod" type="Sprite2D" parent="Points/lens1"]
+position = Vector2(0, -145)
+scale = Vector2(0.542, 0.542)
+texture = ExtResource("trades")
+region_enabled = true
+region_rect = Rect2(848, 866, 380, 207)
+region_filter_clip_enabled = true
 
 [node name="Icon" type="Sprite2D" parent="Points/lens1" groups=["street_clockwork"]]
-position = Vector2(0, -137)
-scale = Vector2(1.031405, 1.031405)
+position = Vector2(0, -96)
+scale = Vector2(0.622, 0.622)
 texture = ExtResource("solar")
 hframes = 6
 vframes = 5
@@ -350,10 +440,11 @@ duration = 1.6
 rest_time = 4.35
 phase = 0.42
 crossing_opacity = 0.62
+material = SubResource("LensGlass")
 
 [node name="Glint" type="Sprite2D" parent="Points/lens1" ]
-position = Vector2(0, -335)
-scale = Vector2(0.395, 0.395)
+position = Vector2(-23, -146)
+scale = Vector2(0.247, 0.247)
 texture = ExtResource("shine")
 visible = false
 
@@ -406,16 +497,24 @@ visible = false
 position = Vector2(5990, 371)
 script = ExtResource("spot")
 caption = "기억 삭제"
-height = 234.0
+height = 265.0
 
 [node name="Shade" type="Sprite2D" parent="Points/lens2" ]
-position = Vector2(0, 0)
-scale = Vector2(1.47, 0.18)
+position = Vector2(0, -2)
+scale = Vector2(1.25, 0.106)
 texture = ExtResource("shadow")
 
+[node name="Tripod" type="Sprite2D" parent="Points/lens2"]
+position = Vector2(0, -56)
+scale = Vector2(0.542, 0.542)
+texture = ExtResource("trades")
+region_enabled = true
+region_rect = Rect2(848, 866, 380, 207)
+region_filter_clip_enabled = true
+
 [node name="Icon" type="Sprite2D" parent="Points/lens2" groups=["street_clockwork"]]
-position = Vector2(0, -98)
-scale = Vector2(0.740496, 0.740496)
+position = Vector2(0, -7)
+scale = Vector2(0.622, 0.622)
 texture = ExtResource("solar")
 hframes = 6
 vframes = 5
@@ -424,10 +523,11 @@ duration = 1.6
 rest_time = 4.35
 phase = 0.63
 crossing_opacity = 0.62
+material = SubResource("LensGlass")
 
 [node name="Glint" type="Sprite2D" parent="Points/lens2" ]
-position = Vector2(0, -243)
-scale = Vector2(0.395, 0.395)
+position = Vector2(-23, -57)
+scale = Vector2(0.247, 0.247)
 texture = ExtResource("shine")
 visible = false
 
@@ -514,22 +614,24 @@ visible = false
 position = Vector2(1980, 772)
 
 [node name="TraceHeat" parent="Points/a" instance=ExtResource("trace_Heat")]
-position = Vector2(0, -128)
-scale = Vector2(0.85, 0.85)
+position = Vector2(1, -261)
+scale = Vector2(0.637, 0.637)
 
 [node name="TraceEdited" parent="Points/b" instance=ExtResource("trace_Edited")]
-position = Vector2(82, -106)
+position = Vector2(19, -153)
+scale = Vector2(0.53, 0.53)
 
 [node name="TraceEdited" parent="Points/lens0" instance=ExtResource("trace_Edited")]
-position = Vector2(118, -194)
-scale = Vector2(0.94, 0.94)
+position = Vector2(39, -133)
+scale = Vector2(0.406, 0.406)
 
 [node name="TraceEdited" parent="Points/lens1" instance=ExtResource("trace_Edited")]
-position = Vector2(118, -194)
-scale = Vector2(0.94, 0.94)
+position = Vector2(39, -133)
+scale = Vector2(0.406, 0.406)
 
 [node name="TraceBackup" parent="Points/lens2" instance=ExtResource("trace_Backup")]
-position = Vector2(122, -192)
+position = Vector2(37, -55)
+scale = Vector2(0.406, 0.406)
 
 [node name="TraceBackup" parent="Points/reverse" instance=ExtResource("trace_Backup")]
 position = Vector2(182, -148)

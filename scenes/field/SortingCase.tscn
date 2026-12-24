@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://art/field/finds.png" id="cubby"]
+[ext_resource type="Material" path="res://art/cutout.tres" id="edge"]
+
+[node name="SortingCase" type="Node2D"]
+
+[node name="Drawers" type="Sprite2D" parent="."]
+position = Vector2(0, -181)
+scale = Vector2(0.676, 0.676)
+texture = ExtResource("cubby")
+material = ExtResource("edge")
+region_enabled = true
+region_rect = Rect2(946, 1003, 302, 159)
+region_filter_clip_enabled = true

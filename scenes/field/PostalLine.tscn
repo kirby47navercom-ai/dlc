@@ -62,6 +62,14 @@ region_enabled = true
 region_rect = Rect2(128, 32, 374, 520)
 region_filter_clip_enabled = true
 
+[node name="ReturnSocket" type="Sprite2D" parent="."]
+position = Vector2(1079, -23)
+scale = Vector2(0.512, 0.587)
+texture = ExtResource("fittings")
+region_enabled = true
+region_rect = Rect2(351, 483, 124, 58)
+region_filter_clip_enabled = true
+
 [node name="Manifold" type="Sprite2D" parent="."]
 position = Vector2(1228, -103)
 scale = Vector2(0.601, 0.601)

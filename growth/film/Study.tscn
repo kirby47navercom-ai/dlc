@@ -8,7 +8,7 @@
 [ext_resource type="Texture2D" path="res://art/skyline.png" id="city"]
 [ext_resource type="Texture2D" path="res://art/train.png" id="train"]
 [ext_resource type="Material" path="res://scenes/mechanisms/Freight.tres" id="wheels"]
-[ext_resource type="AtlasTexture" path="res://art/slices/pipe.tres" id="pipe"]
+[ext_resource type="Texture2D" path="res://art/field/postal.png" id="pipe"]
 [ext_resource type="Texture2D" path="res://art/sd/detective/motion/idle.png" id="idle"]
 [ext_resource type="Texture2D" path="res://art/sd/owl/flight.png" id="owl"]
 [ext_resource type="Material" path="res://art/cutout.tres" id="ink"]
@@ -145,13 +145,16 @@ position = Vector2(-136,85)
 
 [node name="Pipe" type="Sprite2D" parent="."]
 visible = false
-position = Vector2(315,122)
-scale = Vector2(0.31,0.31)
+position = Vector2(312, 121)
+scale = Vector2(0.367, 0.367)
 texture = ExtResource("pipe")
 material = ExtResource("ink")
+region_enabled = true
+region_rect = Rect2(128, 32, 374, 520)
+region_filter_clip_enabled = true
 
 [node name="Steam" type="CPUParticles2D" parent="."]
-position = Vector2(282,155)
+position = Vector2(267, 83)
 amount = 4
 emitting = false
 lifetime = 1.8

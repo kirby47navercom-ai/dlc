@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://city/streets/upper/post.tscn" id="roofs"]
 [ext_resource type="Script" path="res://scenes/mechanisms/film.gd" id="device_film"]
 [ext_resource type="PackedScene" path="res://scenes/field/InspectorBay.tscn" id="bay"]
+[ext_resource type="PackedScene" path="res://scenes/field/SortingCase.tscn" id="drawers"]
 [ext_resource type="Texture2D" path="res://art/field/postal.png" id="fittings"]
 [ext_resource type="PackedScene" path="res://scenes/mechanisms/Pressure.tscn" id="release"]
 
@@ -169,6 +170,8 @@ frame = 23
 
 [node name="InspectorBay" parent="Decor" instance=ExtResource("bay")]
 position = Vector2(4510, 772)
+[node name="SortingCase" parent="Decor" instance=ExtResource("drawers")]
+position = Vector2(7120, 772)
 
 [node name="Noticeboard" type="Sprite2D" parent="Decor"]
 position = Vector2(510, 638)
@@ -474,28 +477,30 @@ visible = false
 position = Vector2(7120, 772)
 script = ExtResource("spot")
 caption = "검열 상자"
-height = 159.0
+height = 261.0
 
 [node name="Shade" type="Sprite2D" parent="Points/chest" ]
 position = Vector2(0, 0)
 scale = Vector2(1.00, 0.18)
 texture = ExtResource("shadow")
+visible = false
+self_modulate = Color(1, 1, 1, 0)
 
 [node name="Icon" type="Sprite2D" parent="Points/chest" ]
-position = Vector2(0, -60)
-scale = Vector2(0.38, 0.38)
+position = Vector2(0, -171)
+scale = Vector2(0.127, 0.101)
 texture = ExtResource("safe")
 material = ExtResource("ink")
 
 [node name="Seal" type="Sprite2D" parent="Points/chest" ]
-position = Vector2(0, -87)
-scale = Vector2(0.139, 0.139)
+position = Vector2(0, -172)
+scale = Vector2(0.045, 0.045)
 texture = ExtResource("stamp")
 material = ExtResource("cut")
 
 [node name="Glint" type="Sprite2D" parent="Points/chest" ]
-position = Vector2(0, -168)
-scale = Vector2(0.395, 0.395)
+position = Vector2(-19, -185)
+scale = Vector2(0.266, 0.266)
 texture = ExtResource("shine")
 visible = false
 
@@ -556,10 +561,11 @@ scale = Vector2(0.74, 0.12)
 texture = ExtResource("shadow")
 
 [node name="Icon" type="Sprite2D" parent="Points/diary" ]
-position = Vector2(0, -42)
-scale = Vector2(0.263, 0.263)
+position = Vector2(0, -23)
+scale = Vector2(0.191, 0.125)
 texture = ExtResource("diary")
 material = ExtResource("ink")
+rotation = -0.124
 
 [node name="Glint" type="Sprite2D" parent="Points/diary" ]
 position = Vector2(0, -119)
@@ -606,6 +612,7 @@ scale = Vector2(0.64, 0.64)
 position = Vector2(-62, -78)
 
 [node name="TraceEdited" parent="Points/chest" instance=ExtResource("trace_Edited")]
-position = Vector2(66, -100)
+position = Vector2(21, -166)
+scale = Vector2(0.45, 0.45)
 
 [editable path="Decor/OpenValve"]

@@ -7,7 +7,8 @@
 [ext_resource type="Script" path="res://reconstruction/rooms/marks.gd" id="marks"]
 [ext_resource type="Texture2D" path="res://art/inquiry/rooms/platform.webp" id="sky"]
 [ext_resource type="Texture2D" path="res://art/shadow.tres" id="shade"]
-[ext_resource type="Texture2D" path="res://art/slices/ledge.tres" id="plank"]
+[ext_resource type="Texture2D" path="res://art/field/interiors.png" id="furniture"]
+[ext_resource type="PackedScene" path="res://scenes/field/PlatformRail.tscn" id="platform_track"]
 [ext_resource type="Texture2D" path="res://art/shine.tres" id="glow"]
 [ext_resource type="Script" path="res://city/streets/residents/resident.gd" id="resident"]
 [ext_resource type="Texture2D" path="res://city/streets/residents/station_rest.tres" id="rest"]
@@ -84,6 +85,11 @@ material = ExtResource("ink")
 script = ExtResource("resident")
 poses = ExtResource("poses")
 
+[node name="FreightSiding" parent="." instance=ExtResource("platform_track")]
+position = Vector2(712, 818)
+scale = Vector2(1.164, 0.8)
+z_index = -1
+
 [node name="Instruments" type="Node2D" parent="."]
 z_index = 0
 
@@ -95,19 +101,30 @@ hold_last = false
 length = 1.62
 
 [node name="Shade" type="Sprite2D" parent="Instruments/First"]
-position = Vector2(-154, 0)
-scale = Vector2(1.9, 0.12)
+position = Vector2(-154, -3)
+scale = Vector2(1.88, 0.113)
 texture = ExtResource("shade")
+[node name="LoadPlate" type="Sprite2D" parent="Instruments/First"]
+position = Vector2(-6, 6)
+scale = Vector2(0.635, 0.785)
+texture = ExtResource("furniture")
+region_enabled = true
+region_rect = Rect2(438, 95, 385, 51)
+region_filter_clip_enabled = true
+self_modulate = Color(0.79, 0.88, 1, 1)
 
 [node name="Bench" type="Sprite2D" parent="Instruments/First"]
-position = Vector2(-154, -50)
-texture = ExtResource("plank")
-scale = Vector2(0.62,0.56)
+position = Vector2(-154, -63)
+texture = ExtResource("furniture")
+scale = Vector2(0.62, 0.62)
+region_enabled = true
+region_rect = Rect2(8, 116, 405, 214)
+region_filter_clip_enabled = true
 
 [node name="Icon" type="Sprite2D" parent="Instruments/First"]
-position = Vector2(-154, -178.88)
+position = Vector2(-154, -175)
 texture = ExtResource("item_horn")
-scale = Vector2(0.76,0.76)
+scale = Vector2(0.492, 0.492)
 hframes = 5
 vframes = 4
 
@@ -119,19 +136,22 @@ hold_last = false
 length = 1.62
 
 [node name="Shade" type="Sprite2D" parent="Instruments/Second"]
-position = Vector2(154, 0)
-scale = Vector2(1.9, 0.12)
+position = Vector2(154, -3)
+scale = Vector2(1.6, 0.113)
 texture = ExtResource("shade")
 
 [node name="Bench" type="Sprite2D" parent="Instruments/Second"]
-position = Vector2(154, -50)
-texture = ExtResource("plank")
-scale = Vector2(0.62,0.56)
+position = Vector2(154, -69)
+texture = ExtResource("furniture")
+scale = Vector2(0.54, 0.54)
+region_enabled = true
+region_rect = Rect2(432, 88, 394, 258)
+region_filter_clip_enabled = true
 
 [node name="Icon" type="Sprite2D" parent="Instruments/Second"]
-position = Vector2(154, -178.88)
+position = Vector2(154, -167)
 texture = ExtResource("item_film")
-scale = Vector2(0.76,0.76)
+scale = Vector2(0.513, 0.513)
 hframes = 5
 vframes = 4
 
@@ -148,9 +168,9 @@ scale = Vector2(1.41, 0.12)
 texture = ExtResource("shade")
 
 [node name="Icon" type="Sprite2D" parent="Instruments/Meeting"]
-position = Vector2(-154, -94)
+position = Vector2(-154, -73)
 texture = ExtResource("item_rail")
-scale = Vector2(0.72,0.72)
+scale = Vector2(0.58, 0.58)
 hframes = 7
 vframes = 3
 

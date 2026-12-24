@@ -59,6 +59,7 @@ offset_bottom = 856
 mouse_default_cursor_shape = 2
 
 [node name="Object" type="Control" parent="Field/Targets"]
+custom_minimum_size = Vector2(112, 86)
 offset_left = 870
 offset_top = 524
 offset_right = 1040

@@ -29,6 +29,10 @@ func doorstep() -> void:
     city.reconstruction.begin("wing",city._field)
     await frames(44)
     check(lens.plate.get_shader_parameter("wet")==0. and not trail.visible,"dry canal without street particles")
+    var ruin:Node2D=city.reconstruction.room.get_node("Instruments/First")
+    var delivered:Sprite2D=city.reconstruction.room.memory.get_node("Delivered")
+    check(is_equal_approx(ruin.modulate.a,1.) and is_zero_approx(delivered.get_parent().modulate.a),
+            "before the memory, show the envelope at the submerged threshold")
     await photo("j_before")
     key(KEY_A,true)
     for i in 222:
@@ -44,10 +48,15 @@ func doorstep() -> void:
     check(emulsion.get_shader_parameter("opening") and lens.plate.get_shader_parameter("opening")
             and lens.plate.get_shader_parameter("projector")==emulsion.get_shader_parameter("projector"),
             "the aperture starts at the projector and drives the same boundary on the street and the glass")
+    check(is_equal_approx(ruin.modulate.a+delivered.get_parent().modulate.a,1.),
+            "current threshold fades as the old entrance returns")
     await photo("k_mix")
     await frames(59)
     check(lens.plate.get_shader_parameter("wet")>.99 and city.reconstruction.step==1,"rain after the first lever")
     check(is_equal_approx(lens.plate.get_shader_parameter("ground"),815./900.),"puddles at boot level")
+    check(is_zero_approx(ruin.modulate.a) and delivered.is_visible_in_tree()
+            and is_equal_approx(delivered.get_parent().modulate.a,1.),
+            "only the original doorstep remains")
     await photo("l_door")
     await tap(KEY_ESCAPE)
     await frames(8)

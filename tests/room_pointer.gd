@@ -114,6 +114,10 @@ func walk_to_marker(tool:bool) -> void:
             key(KEY_S,false)
         elif tool:
             var item:Control=film.object_hit
+            var art:Sprite2D=node.get_node("Icon")
+            var ink:Rect2=art.get_global_transform_with_canvas()*art.get_rect()
+            check(item.size.x>=112 and item.size.y>=86 and item.get_rect().get_center().distance_to(ink.get_center())<1.0,
+                "small clues keep their centred click area")
             check(item.visible and absf(Mouse.center(item).x-Mouse.center(game.hud.prompt).x)<=5, "item under prompt")
             await frames(42)
             var owl_x:float=game.owl.get_global_transform_with_canvas().origin.x

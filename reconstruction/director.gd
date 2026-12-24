@@ -362,8 +362,9 @@ func _show_guide(delta:float) -> void:
     if tool:
         var icon:Sprite2D=target.get_node("Icon")
         var ink:Rect2=icon.get_global_transform_with_canvas()*icon.get_rect()
-        object_hit.position=ink.position
-        object_hit.size=ink.size
+        # Small traces keep a comfortable hit area centred on the evidence.
+        object_hit.size=ink.size.max(object_hit.custom_minimum_size)
+        object_hit.position=ink.get_center()-object_hit.size*.5
         # The brass circle is where Nora stands. Point the prompt at the
         # actual instrument, which is on the table beside her and Otto.
         hint.x=ink.get_center().x

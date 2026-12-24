@@ -7,7 +7,7 @@
 [ext_resource type="Script" path="res://reconstruction/rooms/marks.gd" id="marks"]
 [ext_resource type="Texture2D" path="res://art/inquiry/rooms/backstage.webp" id="sky"]
 [ext_resource type="Texture2D" path="res://art/shadow.tres" id="shade"]
-[ext_resource type="Texture2D" path="res://art/slices/ledge.tres" id="plank"]
+[ext_resource type="Texture2D" path="res://art/field/interiors.png" id="furniture"]
 [ext_resource type="Texture2D" path="res://art/shine.tres" id="glow"]
 [ext_resource type="Script" path="res://city/streets/residents/resident.gd" id="resident"]
 [ext_resource type="Texture2D" path="res://city/streets/residents/tower_rest.tres" id="rest"]
@@ -123,13 +123,27 @@ length = 1.62
 
 [node name="Shade" type="Sprite2D" parent="Instruments/First"]
 position = Vector2(-154, 0)
-scale = Vector2(1.41, 0.12)
+scale = Vector2(1.88, 0.116)
 texture = ExtResource("shade")
 
+[node name="Bench" type="Sprite2D" parent="Instruments/First"]
+position = Vector2(-154, -63)
+scale = Vector2(0.638, 0.638)
+texture = ExtResource("furniture")
+region_enabled = true
+region_rect = Rect2(8, 116, 405, 214)
+region_filter_clip_enabled = true
+
+[node name="Petitions" type="Sprite2D" parent="Instruments/First"]
+position = Vector2(-219, -120)
+scale = Vector2(0.218, 0.113)
+texture = ExtResource("item_bundle")
+rotation = -0.074
+
 [node name="Icon" type="Sprite2D" parent="Instruments/First"]
-position = Vector2(-154, -124)
+position = Vector2(-154, -171)
 texture = ExtResource("item_sun")
-scale = Vector2(1.03,1.03)
+scale = Vector2(0.55, 0.55)
 hframes = 5
 vframes = 4
 
@@ -141,21 +155,25 @@ hold_last = false
 length = 1.62
 
 [node name="Shade" type="Sprite2D" parent="Instruments/Second"]
-position = Vector2(154, 0)
-scale = Vector2(1.9, 0.12)
+position = Vector2(154, -3)
+scale = Vector2(2.03, 0.113)
 texture = ExtResource("shade")
 
 [node name="Bench" type="Sprite2D" parent="Instruments/Second"]
-position = Vector2(154, -50)
-texture = ExtResource("plank")
-scale = Vector2(0.62,0.56)
+position = Vector2(154, -67)
+texture = ExtResource("furniture")
+scale = Vector2(0.667, 0.667)
+region_enabled = true
+region_rect = Rect2(8, 116, 405, 214)
+region_filter_clip_enabled = true
 
 [node name="Icon" type="Sprite2D" parent="Instruments/Second"]
-position = Vector2(154, -159.78)
+position = Vector2(154, -160)
 texture = ExtResource("item_bundle")
-scale = Vector2(0.53,0.53)
+scale = Vector2(0.39, 0.293)
 hframes = 1
 vframes = 1
+rotation = -0.071
 
 [node name="Meeting" type="Node2D" parent="Instruments"]
 position = Vector2(3030, 809)
@@ -165,19 +183,22 @@ hold_last = false
 length = 1.62
 
 [node name="Shade" type="Sprite2D" parent="Instruments/Meeting"]
-position = Vector2(-154, 0)
-scale = Vector2(1.9, 0.12)
+position = Vector2(-154, -3)
+scale = Vector2(1.78, 0.113)
 texture = ExtResource("shade")
 
 [node name="Bench" type="Sprite2D" parent="Instruments/Meeting"]
-position = Vector2(-154, -50)
-texture = ExtResource("plank")
-scale = Vector2(0.62,0.56)
+position = Vector2(-154, -95)
+texture = ExtResource("furniture")
+scale = Vector2(0.591, 0.591)
+region_enabled = true
+region_rect = Rect2(425, 470, 402, 325)
+region_filter_clip_enabled = true
 
 [node name="Icon" type="Sprite2D" parent="Instruments/Meeting"]
-position = Vector2(-154, -178.88)
+position = Vector2(-154, -144)
 texture = ExtResource("item_punch")
-scale = Vector2(0.76,0.76)
+scale = Vector2(0.499, 0.499)
 hframes = 5
 vframes = 4
 
@@ -200,6 +221,32 @@ length = 0.74
 position = Vector2(0, 0)
 scale = Vector2(1.41, 0.12)
 texture = ExtResource("shade")
+
+[node name="Rope" type="Line2D" parent="Route/Point1/Mover"]
+points = PackedVector2Array(-13, -97, -13, -835)
+width = 7
+default_color = Color(0.16, 0.13, 0.13, 1)
+antialiased = true
+
+[node name="Copper" type="Line2D" parent="Route/Point1/Mover/Rope"]
+position = Vector2(0, -0.75)
+points = PackedVector2Array(-13, -97, -13, -835)
+width = 3.5
+default_color = Color(0.9, 0.68, 0.37, 1)
+antialiased = true
+
+[node name="Return" type="Line2D" parent="Route/Point1/Mover"]
+points = PackedVector2Array(17, -92, 17, -835)
+width = 6
+default_color = Color(0.16, 0.13, 0.13, 1)
+antialiased = true
+
+[node name="Copper" type="Line2D" parent="Route/Point1/Mover/Return"]
+position = Vector2(0, -0.75)
+points = PackedVector2Array(17, -92, 17, -835)
+width = 3
+default_color = Color(0.66, 0.43, 0.22, 1)
+antialiased = true
 
 [node name="Icon" type="Sprite2D" parent="Route/Point1/Mover"]
 position = Vector2(0, -94)

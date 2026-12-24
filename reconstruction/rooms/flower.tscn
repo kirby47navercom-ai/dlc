@@ -7,7 +7,7 @@
 [ext_resource type="Script" path="res://reconstruction/rooms/marks.gd" id="marks"]
 [ext_resource type="Texture2D" path="res://art/inquiry/rooms/parlour.webp" id="sky"]
 [ext_resource type="Texture2D" path="res://art/shadow.tres" id="shade"]
-[ext_resource type="Texture2D" path="res://art/slices/ledge.tres" id="plank"]
+[ext_resource type="Texture2D" path="res://art/field/interiors.png" id="furniture"]
 [ext_resource type="Texture2D" path="res://art/shine.tres" id="glow"]
 [ext_resource type="Texture2D" path="res://art/inquiry/reels/horn.webp" id="item_horn"]
 [ext_resource type="Texture2D" path="res://art/inquiry/veil.tres" id="item_veil"]
@@ -82,19 +82,23 @@ hold_last = false
 length = 1.62
 
 [node name="Shade" type="Sprite2D" parent="Instruments/First"]
-position = Vector2(-154, 0)
-scale = Vector2(1.9, 0.12)
+position = Vector2(-154, -3)
+scale = Vector2(1.49, 0.113)
 texture = ExtResource("shade")
 
 [node name="Bench" type="Sprite2D" parent="Instruments/First"]
-position = Vector2(-154, -50)
-texture = ExtResource("plank")
-scale = Vector2(0.62,0.56)
+position = Vector2(-154, -72)
+texture = ExtResource("furniture")
+scale = Vector2(0.492, 0.492)
+region_enabled = true
+region_rect = Rect2(423, 907, 404, 299)
+region_filter_clip_enabled = true
+self_modulate = Color(1, 0.982, 0.933, 1)
 
 [node name="Icon" type="Sprite2D" parent="Instruments/First"]
-position = Vector2(-154, -178.88)
+position = Vector2(-154, -176)
 texture = ExtResource("item_horn")
-scale = Vector2(0.76,0.76)
+scale = Vector2(0.48, 0.48)
 hframes = 5
 vframes = 4
 
@@ -106,19 +110,23 @@ hold_last = false
 length = 1.62
 
 [node name="Shade" type="Sprite2D" parent="Instruments/Second"]
-position = Vector2(154, 0)
-scale = Vector2(1.9, 0.12)
+position = Vector2(154, -3)
+scale = Vector2(1.6, 0.113)
 texture = ExtResource("shade")
 
 [node name="Bench" type="Sprite2D" parent="Instruments/Second"]
-position = Vector2(154, -50)
-texture = ExtResource("plank")
-scale = Vector2(0.62,0.56)
+position = Vector2(154, -77)
+texture = ExtResource("furniture")
+scale = Vector2(0.527, 0.527)
+region_enabled = true
+region_rect = Rect2(423, 907, 404, 299)
+region_filter_clip_enabled = true
+self_modulate = Color(1, 0.982, 0.933, 1)
 
 [node name="Icon" type="Sprite2D" parent="Instruments/Second"]
-position = Vector2(154, -163.56)
+position = Vector2(154, -179)
 texture = ExtResource("item_veil")
-scale = Vector2(0.56,0.56)
+scale = Vector2(0.395, 0.395)
 hframes = 1
 vframes = 1
 
@@ -130,19 +138,23 @@ hold_last = false
 length = 1.62
 
 [node name="Shade" type="Sprite2D" parent="Instruments/Meeting"]
-position = Vector2(-154, 0)
-scale = Vector2(1.9, 0.12)
+position = Vector2(-154, -3)
+scale = Vector2(1.68, 0.113)
 texture = ExtResource("shade")
 
 [node name="Bench" type="Sprite2D" parent="Instruments/Meeting"]
-position = Vector2(-154, -50)
-texture = ExtResource("plank")
-scale = Vector2(0.62,0.56)
+position = Vector2(-154, -72)
+texture = ExtResource("furniture")
+scale = Vector2(0.57, 0.57)
+region_enabled = true
+region_rect = Rect2(432, 88, 394, 258)
+region_filter_clip_enabled = true
+self_modulate = Color(1, 0.982, 0.933, 1)
 
 [node name="Icon" type="Sprite2D" parent="Instruments/Meeting"]
-position = Vector2(-154, -178.88)
+position = Vector2(-154, -174)
 texture = ExtResource("item_film")
-scale = Vector2(0.76,0.76)
+scale = Vector2(0.527, 0.527)
 hframes = 5
 vframes = 4
 

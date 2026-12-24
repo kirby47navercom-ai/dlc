@@ -75,6 +75,8 @@ func _catalogs() -> void:
         "송장":["First.invoice.0","Case0.ink.result.2","Foundry.clues.0.0","Case4.edit.hint.0"],
         "유리 온실":["Foundry.quiet_journal.0","Case2.cart.result.1","Case4.paper.result.0",
             "Letter1.ending.3","Letter1.ending.4","Investigation3.b.0","Investigation3.tips.1"],
+        "상자":["Case3.flower.opening.2","Case3.flower.result.0","Case3.flower.result.3",
+            "Case3.close.1","Greenhouse.after_link","ui.garden.134","ui.garden.146"],
         "공중 인쇄소":["Greenhouse.solved.2","Case3.flower.result.2"],
         "태양 편집기":["Press.journal_detail.0","Press.journal_known.0","Tower.intro.0"],
         "수조":["Investigation1.start.1","Investigation1.cards.1","Investigation1.tips.1"],

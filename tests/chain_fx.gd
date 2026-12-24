@@ -38,6 +38,29 @@ func _frame(name: String) -> void:
         _check(root.get_texture().get_image().save_png(path) == OK, "capture " + path)
 
 
+func _check_catch_layout(patch, card: Control) -> void:
+    var action: Control = field.hud.prompt
+    var rest := card.position
+    var owl: Vector2 = field.owl.position
+    action.size = Vector2(346, 62)
+    action.position = rest + Vector2(80, -28)
+    action.show()
+    patch.follow()
+    _check(card.position.x == rest.x and card.get_global_rect().end.y + patch.prompt_gap <= action.position.y,
+            "high-five sits above a wide witness prompt")
+    for side: float in [30.0, 1224.0]:
+        action.position = Vector2(side, 114)
+        field.owl.position = Vector2(side + 173.0, 126.0 + patch.catch_height)
+        patch.follow()
+        _check(not action.get_global_rect().grow(8.0).intersects(card.get_global_rect())
+                and root.get_visible_rect().encloses(card.get_global_rect()) and card.position.y >= 114,
+                "high platform leaves both actions visible near the viewport edge")
+    field.owl.position = owl
+    action.hide()
+    patch.follow()
+    _check(card.position == rest, "high-five follows Otto again on the open street")
+
+
 func _run() -> void:
     root.add_child(field)
     for part in [field.street, field.hero, field.owl, field.hud.prompt,
@@ -128,6 +151,7 @@ func _run() -> void:
     await _frame("arrival")
     fx.chain_tick(duration * .5)
     _check(not patch.get_node("Fragment").visible and is_equal_approx(prompt.get_node("Time").value, .5), "timer ratio")
+    _check_catch_layout(patch, prompt)
     field.mode = Field.Mode.TALK
     await process_frame
     await process_frame

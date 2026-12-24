@@ -5,6 +5,8 @@ enum Tier { WINDUP, BLOOM, WIPE }
 @export_range(.1, .6, .01) var flight_seconds := .30
 @export var pitch := Vector3(1.0, 1.12, 1.25)
 @export var warning_seconds := 10.0
+@export_range(80, 240, 1, "suffix:px") var catch_height := 145.0
+@export_range(8, 48, 1, "suffix:px") var prompt_gap := 16.0
 
 var _game
 var _state
@@ -165,6 +167,27 @@ func chain_tick(catch_left: float) -> void:
     follow()
 
 
+func _place_catch(owl: Vector2) -> void:
+    var card: Control = $Catch
+    var margin := Vector2(20, 22)
+    var limit := get_viewport().get_visible_rect().size - card.size - margin
+    var at := (owl - Vector2(card.size.x * .5, catch_height)).round().clamp(margin, limit)
+    var prompt: Control = _game.hud.prompt
+    if prompt.is_visible_in_tree():
+        var reserved := prompt.get_global_rect().grow(prompt_gap)
+        if Rect2(at, card.size).intersects(reserved):
+            # Keep the investigation anchored to the witness. Above a high
+            # landing, use the spare side instead of covering the notice row.
+            var above := reserved.position.y - card.size.y
+            if above >= 114.0:
+                at.y = above
+            else:
+                var left := reserved.position.x - card.size.x
+                var right := reserved.end.x
+                at.x = left if right > limit.x or (left >= margin.x and owl.x < reserved.get_center().x) else right
+    card.position = at.round().clamp(margin, limit)
+
+
 func follow() -> void:
     if $Scan.visible:
         _guard_faces()
@@ -186,9 +209,7 @@ func follow() -> void:
         return
     var duration: float = maxf(.001, _state.catch_seconds())
     $Catch/Time.value = _catch / duration
-    var margin := Vector2(20, 22)
-    var limit: Vector2 = get_viewport().get_visible_rect().size - $Catch.size - margin
-    $Catch.position = (pos - Vector2($Catch.size.x * .5, 145)).round().clamp(margin, limit)
+    _place_catch(pos)
     var t := clampf((duration - _catch) / flight_seconds, 0., 1.)
     if t < 1.:
         var ease := 1. - (1. - t) * (1. - t)

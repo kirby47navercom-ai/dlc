@@ -39,6 +39,7 @@ var machines: CanvasLayer:
             machines.hide()
             add_child(machines)
             machines.finished.connect(_finish_machine)
+            machines.terrace.turned.connect(_preview_mirror)
             machines.sound.connect($Soundscape.cue)
         return machines
 @export_group("심문 및 수집 완료")
@@ -724,19 +725,9 @@ func _operate(id: String) -> void:
     elif id == "Archive" and _all("switch", 4) and not pixel:
         _reward("won", chapter.solved)
     elif id.begins_with("prism"):
-        var j := id.right(1).to_int()
         if not has(id):
-            angles[j] = (angles[j] + 1) % 4
-            if angles[j] == j + 1:
-                mark(id)
-                record.save_game()
-                music.cue(&"success")
-                hud.hint("정렬 완료    ·    " + goal())
-            else:
-                music.cue(&"select")
-            _visuals()
-            if _all("prism", 3):
-                points.get_node("Vault/Icon").play_once(1.0, true)
+            _mode(Mode.MACHINE)
+            machines.open_terrace(id, angles)
         else:
             hud.hint(goal())
     elif id == "Vault" and _all("prism", 3):
@@ -750,7 +741,55 @@ func _operate(id: String) -> void:
         hud.hint(goal())
 
 
+func _preview_mirror(index: int, step: int) -> void:
+    var calm: bool = hud.preferences and hud.preferences.values.motion
+    points.get_node("prism%d/Icon" % index).align_to(step,false,calm)
+    music.cue(&"select")
+
+
+func _finish_mirror(id: String, commit: bool) -> void:
+    var slot := int(id.right(1))
+    if not commit:
+        var calm: bool = hud.preferences and hud.preferences.values.motion
+        points.get_node(id + "/Icon").align_to(angles[slot],false,calm)
+        _field()
+        return
+    angles[slot] = machines.terrace.choice
+    state.runs[id] = angles[slot]
+    # Only the three beams together test the hypothesis. Previous saves may
+    # already have individually latched bases. Leave those latched.
+    var focused := angles == MirrorMarks.angles()
+    if focused:
+        for i in 3:
+            mark("prism%d" % i)
+    record.save_game()
+    _visuals()
+    if focused:
+        music.cue(&"success")
+        points.get_node("Vault/Icon").play_once(1.0, true)
+        _field("빛이 모여 벽에 문이 드러났다. 테라스 오른쪽 아래를 살핀다.")
+    elif _untouched_mirror().is_empty():
+        _field("빛이 흩어진다. 탁본과 세 거울의 방향을 다시 대조한다.")
+    else:
+        _field(_toward(_untouched_mirror()) + "다음 거울의 받침과 탁본 대조")
+
+
+func _untouched_mirror() -> String:
+    for i in 3:
+        var id := "prism%d" % i
+        if not has(id) and not state.runs.has(id):
+            return id
+    return ""
+
+
 func _next_device() -> String:
+    if zone == 3 and not _all("prism",3):
+        var untouched := _untouched_mirror()
+        if untouched: return untouched
+        var expected := MirrorMarks.angles()
+        for i in 3:
+            if angles[i] != expected[i]:
+                return "prism%d" % i
     for id in ORDER[zone]:
         if not has(id):
             return id
@@ -758,6 +797,9 @@ func _next_device() -> String:
 
 
 func _finish_machine(id: String, success: bool) -> void:
+    if id.begins_with("prism"):
+        _finish_mirror(id, success)
+        return
     if _practice:
         _practice = false
         _field("검열 역전 성공" if success else goal())

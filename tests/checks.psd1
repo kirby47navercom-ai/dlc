@@ -117,10 +117,10 @@
         'confirm_*'=4;
         'language_*'=24;
         'front_*'=14; 'sight_*'=23; 'optics_*'=22;
-        'reopen_*'=8; 'margin_*'=7; 'assembly_*'=8; 'lab_*'=24; 'observe_*'=30; 'memory_*'=9; 'map_*'=5;
+        'reopen_*'=8; 'margin_*'=7; 'assembly_*'=8; 'lab_*'=24; 'observe_*'=33; 'memory_*'=9; 'map_*'=5;
         'scale_*'=6; 'trace_*'=14; 'aside_*'=6; 'quiet_*'=2;
         'cross_*'=55; 'survey_*'=9; 'apparatus_*'=42; 'interior_*'=58; 'cast_cels'=1; 'develop_*'=17; 'rewatch_*'=25;
-        'approach_*'=18; 'route_*'=12; 'fx_*'=18; '*_study'=14; 'leaf_*'=38; 'insight_*'=12; 'post_*'=16; 'keys_*'=12; 'gear_*'=19; 'street_*'=16; 'jump_HookLanding'=1; 'jump_Roof0'=1}
+        'approach_*'=18; 'route_*'=12; 'fx_*'=18; '*_study'=14; 'leaf_*'=38; 'insight_*'=12; 'post_*'=16; 'keys_*'=12; 'gear_*'=21; 'street_*'=16; 'jump_HookLanding'=1; 'jump_Roof0'=1}
     rendered = @{
         'tests/field_pointer' = 'Field pointer · .*0 failures'
         'tests/pointer_play' = 'Pointer play · .*0 failures'
@@ -162,7 +162,7 @@
         'tests/graphic_previews' = '14 rendered frames, 0 failures'
         'tests/page_turn' = '38 rendered frames, 0 failures'
         'tests/insight' = '12 rendered frames, 0 failures'
-        'tests/mechanisms' = '19 rendered frames, 0 failures'
+        'tests/mechanisms' = '21 rendered frames, 0 failures'
         'tests/last_proof' = 'Last proof · 3 scenes, 5 senses, 17 prints, 0 failures'
         'tests/return_mail' = '16 rendered frames, 0 failures'
         'tests/command_keys' = '12 rendered frames, 0 failures'

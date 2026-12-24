@@ -41,6 +41,7 @@ const Icons := {
 @export_range(0, 48, 1, "suffix:px") var stamp_lift := 33.0
 @export_range(0.1, 1.5, 0.01) var success_duration := 0.46
 
+@onready var terrace := $Terrace
 @onready var console := $Console
 @onready var feedback := $Console/Feedback
 @onready var assembly:=$Console/Assembly
@@ -86,6 +87,7 @@ func _ready() -> void:
     _preferences = get_tree().get_first_node_in_group(&"player_preferences")
     if _preferences:
         _preferences.changed.connect(_sync_motion)
+    terrace.accepted.connect(_close)
     for guide in $Console/Instructions.get_children():
         guide.activated.connect(_command)
     for button in [$Console/Board/Earlier, $Console/Press/Left]:
@@ -112,7 +114,24 @@ func _ready() -> void:
     set_process(false)
 
 
+func open_terrace(id: String, angles: PackedInt32Array) -> void:
+    _rest_motion()
+    _device = id
+    _busy = false
+    set_process(false)
+    console.hide()
+    $Scrim.hide()
+    show()
+    var calm: bool = _preferences and _preferences.values.motion
+    terrace.open(int(id.right(1)), angles, calm)
+    _intro.begin(self, 0.0 if calm else entry_time)
+    _intro.reveal(terrace, Vector2.DOWN * entry_lift)
+
+
 func open_device(id: String, initial: int = 0) -> void:
+    terrace.hide()
+    console.show()
+    $Scrim.show()
     var display := ""
     match id:
         "board": display = "Board"
@@ -223,6 +242,11 @@ func _load_row(id: String, initial: int) -> void:
 func _sync_motion() -> void:
     if not visible or _device.is_empty():
         return
+    if terrace.visible:
+        if _preferences and _preferences.values.motion:
+            _intro.reset()
+            terrace.settle()
+        return
     var moving := _motion_enabled
     _finish_panel()
     if moving and not _motion_enabled:
@@ -316,6 +340,9 @@ func handle_key(event: InputEventKey) -> void:
 
 
 func _command(key: int) -> void:
+    if terrace.visible:
+        terrace.handle(key)
+        return
     if console.holding():
         console.cancel()
         if key == KEY_ESCAPE:
@@ -496,7 +523,10 @@ func _finish_device() -> void:
 
 func _close(success: bool) -> void:
     var progress=get_parent().get("state")
-    if success and progress is Growth:
+    if terrace.visible:
+        terrace.settle()
+        terrace.hide()
+    elif success and progress is Growth:
         progress.runs[_seen_id]=1
     var id := _device
     _device = ""

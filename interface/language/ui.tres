@@ -834,9 +834,6 @@ lines = Dictionary[String, PackedStringArray]({
 "ui.foundry.003": PackedStringArray("지하 수로 방면", "To Undercanal"),
 "ui.foundry.004": PackedStringArray("유리 온실 방면", "To Glasshouse"),
 "ui.foundry.005": PackedStringArray("천장 고리", "Ceiling Ring"),
-"ui.garden.001": PackedStringArray("프리즘 1", "Prism 1"),
-"ui.garden.002": PackedStringArray("프리즘 2", "Prism 2"),
-"ui.garden.003": PackedStringArray("프리즘 3", "Prism 3"),
 "ui.garden.004": PackedStringArray("비밀 거래실", "Back Room"),
 "ui.garden.005": PackedStringArray("공중 인쇄소 방면", "To Sky Press"),
 "ui.post.001": PackedStringArray("게시판 옆 잠긴 함", "Locked Box by Board"),
@@ -3535,5 +3532,10 @@ lines = Dictionary[String, PackedStringArray]({
 "ui.etching.2": PackedStringArray("두 빛을 모두 비춰 반원과 쐐기를 겹쳐 본다.", "Use both lights to see how the wedges fit the arcs."),
 "ui.etching.3": PackedStringArray("반원이 두 줄이고 쐐기가 남은 자리만 채취한다.", "Select only the double arcs with wedges."),
 "ui.etching.4": PackedStringArray("왼쪽 빛은 반원을, 오른쪽 빛은 쐐기를 드러낸다.", "The left light reveals arcs. The right light reveals wedges."),
-"ui.etching.5": PackedStringArray("반원과 쐐기", "Arcs and Wedges")
+"ui.etching.5": PackedStringArray("반원과 쐐기", "Arcs and Wedges"),
+"ui.terrace.adjust": PackedStringArray("받침 회전", "Turn Base"),
+"ui.terrace.save": PackedStringArray("방향 고정", "Set Angle"),
+"ui.terrace.match": PackedStringArray("다음 거울의 받침과 탁본 대조", "Compare the next mirror with the rubbing"),
+"ui.terrace.apart": PackedStringArray("빛이 흩어진다. 탁본과 세 거울의 방향을 다시 대조한다.", "The beams miss each other. Check all three mirrors against the rubbing."),
+"ui.terrace.done": PackedStringArray("빛이 모여 벽에 문이 드러났다. 테라스 오른쪽 아래를 살핀다.", "The beams reveal a door. Look below the right end of the terrace.")
 })

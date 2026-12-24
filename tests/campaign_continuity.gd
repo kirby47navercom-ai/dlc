@@ -528,8 +528,13 @@ func districts() -> void:
     await pilot.leap_to(city.street.get_node("Paths/Step"))
     for i in 3:
         await pilot.leap_to(city.street.get_node("Paths/Terrace"+str(i)),true)
+        await inspect("prism%d" % i)
+        check(city.mode==city.Mode.MACHINE, "open terrace mirror %d"%i)
         for j in i+1:
-            await inspect("prism%d" % i)
+            await tap(KEY_A)
+        await tap()
+        check(city.mode==city.Mode.FIELD and city.angles[i]==i+1, "set terrace mirror %d"%i)
+    check(city._all("prism",3), "all reflected rays converge")
     await inspect("Vault")
     await report(3)
     equipment()

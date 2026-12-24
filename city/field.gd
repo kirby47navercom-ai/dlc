@@ -45,7 +45,8 @@ var clock := 0.0
 var thermal := false
 var echo_left := 0.0
 var pixel := false
-var angles := [0, 0, 0]
+const MirrorMarks := preload("res://casework/observations/rubbing.gd")
+var angles := PackedInt32Array([0,0,0])
 var _echo_start: Vector2
 var _echo_end: Vector2
 var _old_wind := false
@@ -349,6 +350,7 @@ func _visuals(switch_light: Node2D = null) -> void:
         street.get_node("Square").visible = record.has("6:won") and record.level < 7
     if zone == 3:
         points.get_node("Vault/Screen").visible = not _all("prism", 3)
+        street.get_node("Focus/Beam").visible = _all("prism",3) and not has("won")
         var vault := points.get_node("Vault/Icon")
         vault.visible = not points.get_node("Vault/Screen").visible
         if vault.visible and not vault.frame:
@@ -389,9 +391,8 @@ func _visuals(switch_light: Node2D = null) -> void:
             glow.visible = state.has("MOV_WIRE")
         if id.begins_with("prism"):
             var index := id.right(1).to_int()
-            if done:
-                angles[index] = index + 1
-            icon.align_to(angles[index], done)
+            angles[index] = MirrorMarks.angles()[index] if done else int(state.runs.get(id,0))
+            icon.align_to(angles[index], done, calm)
         if id.begins_with("switch"):
             icon.switch_to(pixel)
         if done and (id.begins_with("switch") or id.begins_with("lens") or id.begins_with("type")):
@@ -602,10 +603,8 @@ func _prompt(spot: Node2D) -> String:
         return "Q   열감 투시"
     if (has("won") or has(id)) and (id in ["scale", "rail", "board", "Archive", "Vault"] or id.begins_with("prism") or id.begins_with("lens") or id.begins_with("type")):
         return ""
-    if id.begins_with("prism"):
-        if has(id):
-            return ""
-        return "E   %s    ·    %d°" % [spot.caption, angles[id.right(1).to_int()] * 45]
+    if id == "Vault" and not _all("prism",3):
+        return ""
     if id == "Lift":
         return "E   승강기   ·   " + spot.caption
     return "E   " + spot.caption

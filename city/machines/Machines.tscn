@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://city/machines/Terrace.tscn" id="terrace"]
 [ext_resource type="PackedScene" path="res://city/machines/Assembly.tscn" id="assembly"]
 
 [ext_resource type="PackedScene" path="res://interface/keys/Command.tscn" id="command"]
@@ -465,4 +466,7 @@ light = true
 point_size = 24
 
 [node name="Assembly" parent="Console" instance=ExtResource("assembly")]
+visible = false
+
+[node name="Terrace" parent="." instance=ExtResource("terrace")]
 visible = false

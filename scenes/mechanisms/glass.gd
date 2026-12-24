@@ -7,20 +7,26 @@ extends Sprite2D
 @onready var ray: Line2D = $"../Ray"
 @onready var glint: Sprite2D = $"../Glint"
 @onready var _width := ray.width
+@onready var _dashes := ray.texture
+@onready var _length := ray.get_point_position(1).length()
+@onready var _focus_point: Marker2D = $"../../../Focus"
+var _locked := false
 var _stop := -1
 var _move: Tween
 
 
-func align_to(index: int, solved: bool) -> void:
+func align_to(index: int, solved: bool, instant := false) -> void:
     var target := notches[index]
-    if _stop == target:
+    if _stop == target and _locked == solved and not instant:
         glint.visible = solved and frame == target
         return
+    _locked = solved
     var start := _stop < 0
     _stop = target
     if _move:
         _move.kill()
-    if start:
+    if start or instant or frame == target:
+        ray.width = _width
         _aim(float(target))
         _focus(solved)
         return
@@ -34,9 +40,11 @@ func align_to(index: int, solved: bool) -> void:
 
 func _aim(pose: float) -> void:
     frame = roundi(pose)
-    ray.rotation_degrees = 135.0 * pose / notches.w - 90.0
+    ray.rotation_degrees = 90.0 - 135.0 * pose / notches.w
 
 
 func _focus(solved: bool) -> void:
+    ray.texture = null if solved else _dashes
+    ray.set_point_position(1,ray.to_local(_focus_point.global_position) if solved else Vector2.UP*_length)
     ray.default_color = focused if solved else loose
     glint.visible = solved

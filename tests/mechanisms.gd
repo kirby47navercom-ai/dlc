@@ -1,5 +1,6 @@
 extends "res://tests/automation.gd"
 ## 레버와 장갑, 인쇄물, 구역별 장치를 같은 입력으로 검사한다.
+const Mouse := preload("res://tests/pointer_input.gd")
 var rendered := 0
 var contact_frames := 0
 var events: Array[String] = []
@@ -226,6 +227,76 @@ func arrive(index: int, id: String) -> void:
     await frames(42)
 
 
+func terrace() -> void:
+    await arrive(3,"prism2")
+    var glass = city.points.get_node("prism2/Icon")
+    var panel = city.machines.terrace
+    check(city._prompt(city.points.get_node("Vault")).is_empty(),"no secret room name through wall")
+    for i in 3:
+        check(city.growth.dossier.registry.device_proof("prism%d"%i)=="glass","all mirrors need the optical proof")
+    await tap()
+    await tap()
+    check(city.mode==city.Mode.FIELD and city.angles[2]==0 and not city.has("prism2"),"confirm alone cannot solve")
+    await tap()
+    await frames(18)
+    await tap(KEY_A)
+    await frames(1)
+    check(glass.frame in range(1,16) and glass.ray.rotation_degrees > 45.0,"turning prism")
+    await picture("glass")
+    await tap(KEY_A)
+    await tap(KEY_A)
+    await frames(28)
+    check(glass.frame==48 and is_equal_approx(glass.ray.rotation_degrees,-45.0),"three rapid turns settle")
+    await Mouse.hit(panel.get_node("Keys/Back/Caption"))
+    await frames(28)
+    check(city.mode==city.Mode.FIELD and glass.frame==0 and city.angles[2]==0,"cancel restores physical ray")
+    await tap()
+    await frames(20)
+    await Mouse.hit(panel.get_node("Right"))
+    check(panel.choice==3,"right arrow wraps to the leftmost stop")
+    await Mouse.hit(panel.get_node("Left"))
+    check(panel.choice==0,"left arrow wraps back")
+    await Mouse.hit(panel.get_node("Keys/Adjust/Caps/Second"))
+    await Mouse.hit(panel.get_node("Keys/Accept/Caption"))
+    await frames(21)
+    check(city.mode==city.Mode.FIELD and city.angles[2]==3 and not city.has("prism2"),"do not latch a single correct mark")
+    var copy := preload("res://city/record.gd").new()
+    copy.save_path = city.record.save_path
+    check(copy.restore() and copy.growth.runs.get("prism2",-1)==3 and not copy.has("3:prism2"),"saved without revealing the answer")
+    copy.free()
+    # Simulate a legacy save with only one locked mirror. Finish out of order.
+    city.mark("prism0")
+    city._visuals()
+    check(city.angles[0]==1 and city._prompt(city.points.get_node("prism0")).is_empty(),"keep old aligned bases")
+    var center = city.points.get_node("prism1")
+    actor.position = center.position - Vector2(95,0)
+    actor.velocity=Vector2.ZERO
+    actor.get_node("Follow").reset_smoothing()
+    await frames(24)
+    await tap()
+    await frames(20)
+    await tap(KEY_A)
+    await tap()
+    await frames(23)
+    check(not city._all("prism",3) and city.points.get_node("Vault/Screen").visible,"three different bases must agree")
+    await tap()
+    await frames(25)
+    check(panel.choice==1 and panel.get_node("Rubbing").active==1,"adjust a committed setting")
+    await Mouse.send(self,panel.get_node("Pivot").get_global_transform_with_canvas().origin + Vector2.UP * panel.dial_radius)
+    await frames(22)
+    check(panel.choice==2, "physical dial hit")
+    await picture("focus")
+    await tap()
+    await frames(34)
+    check(city._all("prism",3) and not city.points.get_node("Vault/Screen").visible, "opening follows the last beam")
+    var focus := city.street.get_node("Focus") as Marker2D
+    for i in 3:
+        var ray := city.points.get_node("prism%d/Ray"%i) as Line2D
+        check(ray.texture==null and ray.to_global(ray.points[1]).distance_to(focus.global_position)<1.0,"three solid beams converge")
+    check(focus.get_node("Beam").visible,"return beam points to the entrance")
+    await picture("vault")
+
+
 func district() -> void:
     city.state.research.inherit_until(7)
     city.record.mark("1:board")
@@ -242,16 +313,7 @@ func district() -> void:
     await frames(15)
     check(switch.lever.frame == switch.notches.y, "rapid reversal")
     await tap(KEY_ESCAPE)
-    await arrive(3,"prism2")
-    await tap()
-    await frames(2)
-    var glass = city.points.get_node("prism2/Icon")
-    check(glass.frame in range(1,16) and glass.ray.rotation_degrees < -45.0, "turning prism")
-    await picture("glass")
-    await tap()
-    await tap()
-    await frames(26)
-    check(glass.frame == 48 and is_equal_approx(glass.ray.rotation_degrees,45.0), "three rapid turns settle")
+    await terrace()
     await arrive(4,"type0")
     var roller = city.street.get_node("Decor/press11")
     check(roller.frame == 0, "street motion not yet restored")

@@ -239,8 +239,13 @@ func puzzle(district: int) -> void:
             await solve("scale")
         3:
             for i in 3:
-                for turn in i + 1:
-                    await interact("prism%d" % i)
+                await interact("prism%d" % i)
+                check(game.mode==game.Mode.MACHINE, "open mirror")
+                for turn in 3-i:
+                    await tap(KEY_D)
+                await tap()
+                check(game.mode==game.Mode.FIELD and game.angles[i]==i+1, "store mirror direction")
+            check(game._all("prism",3),"all beams reach one point")
             await snap("garden_prisms")
             await interact("Vault")
         4:

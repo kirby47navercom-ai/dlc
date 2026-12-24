@@ -93,6 +93,16 @@ normal = Vector2(-1, 0)
 [sub_resource type="RectangleShape2D" id="Step"]
 size = Vector2(350, 18)
 
+[sub_resource type="Gradient" id="beam_dashes"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.62)
+colors = PackedColorArray(1,1,1,1, 1,1,1,0)
+
+[sub_resource type="GradientTexture2D" id="broken_ray"]
+gradient = SubResource("beam_dashes")
+width = 20
+height = 4
+
 [sub_resource type="RectangleShape2D" id="Terrace0"]
 size = Vector2(722, 18)
 
@@ -114,6 +124,16 @@ centered = false
 texture = ExtResource("sky")
 script = ExtResource("sky_motion")
 depth = 0.198
+
+[node name="Focus" type="Marker2D" parent="."]
+position = Vector2(4820, -432)
+
+[node name="Beam" type="Line2D" parent="Focus"]
+visible = false
+points = PackedVector2Array(0, 0, 1601, 827)
+width = 4.0
+default_color = Color(1.0, 0.9, 0.52, 0.94)
+antialiased = true
 
 [node name="Daylight" type="ColorRect" parent="." ]
 offset_top = -3532.0
@@ -638,7 +658,7 @@ one_way_collision = true
 [node name="prism0" type="Node2D" parent="Points" ]
 position = Vector2(4100, 400)
 script = ExtResource("spot")
-caption = "프리즘 1"
+caption = "왼쪽 거울"
 height = 211.0
 
 [node name="Shade" type="Sprite2D" parent="Points/prism0" ]
@@ -657,6 +677,9 @@ script = ExtResource("prism_motion")
 [node name="Ray" type="Line2D" parent="Points/prism0" ]
 position = Vector2(0, -112)
 points = PackedVector2Array(0, 0, 0, -605)
+texture = SubResource("broken_ray")
+texture_mode = 1
+texture_repeat = 2
 width = 7.0
 default_color = Color(1, 0.87, 0.38, 0.82)
 antialiased = true
@@ -690,7 +713,7 @@ one_way_collision = true
 [node name="prism1" type="Node2D" parent="Points" ]
 position = Vector2(4820, 400)
 script = ExtResource("spot")
-caption = "프리즘 2"
+caption = "가운데 거울"
 height = 211.0
 
 [node name="Shade" type="Sprite2D" parent="Points/prism1" ]
@@ -709,6 +732,9 @@ script = ExtResource("prism_motion")
 [node name="Ray" type="Line2D" parent="Points/prism1" ]
 position = Vector2(0, -112)
 points = PackedVector2Array(0, 0, 0, -605)
+texture = SubResource("broken_ray")
+texture_mode = 1
+texture_repeat = 2
 width = 7.0
 default_color = Color(1, 0.87, 0.38, 0.82)
 antialiased = true
@@ -742,7 +768,7 @@ one_way_collision = true
 [node name="prism2" type="Node2D" parent="Points" ]
 position = Vector2(5540, 400)
 script = ExtResource("spot")
-caption = "프리즘 3"
+caption = "오른쪽 거울"
 height = 211.0
 
 [node name="Shade" type="Sprite2D" parent="Points/prism2" ]
@@ -761,6 +787,9 @@ script = ExtResource("prism_motion")
 [node name="Ray" type="Line2D" parent="Points/prism2" ]
 position = Vector2(0, -112)
 points = PackedVector2Array(0, 0, 0, -605)
+texture = SubResource("broken_ray")
+texture_mode = 1
+texture_repeat = 2
 width = 7.0
 default_color = Color(1, 0.87, 0.38, 0.82)
 antialiased = true

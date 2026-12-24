@@ -6,7 +6,7 @@ const ENTRIES := {"PLATE":"나무 상자의 쇠판","STRAP":"모자의 턱끈","
 const PLACES := {"PLATE":"Crate","STRAP":"Hat","INVOICE":"Awning","TRACK":"Drain","READ":"Awning"}
 const STEPS := {"time":"weight","pause":"rails","mold":"rails","ticket":"cool","cart":"cool","wall":"glass","cups":"glass","draft":"glass","punch":"roller","edit":"roller","boots":"roller","diary":"bridge","sun":"bridge","consent":"bridge","spare":"wing"}
 const DEVICE_PROOFS := {
-    "board":"time","rail":"!", "scale":"!", "prism0":"glass", "Vault":"!",
+    "board":"time","rail":"!", "scale":"!", "prism0":"glass", "prism1":"glass", "prism2":"glass", "Vault":"!",
     "type0":"draft","type1":"roller","type2":"!", "Archive":"!",
     "lens0":"order","lens1":"order","lens2":"double","reverse":"!"
 }

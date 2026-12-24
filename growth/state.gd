@@ -657,6 +657,9 @@ func restore(data: Variant) -> bool:
             "red":
                 if not _integer(value) or value >= CATALOG.red_interval:
                     return false
+            "prism0", "prism1", "prism2":
+                if not _integer(value) or value > 3:
+                    return false
             "shard_site":
                 if not _integer(value) or value > 2:
                     return false

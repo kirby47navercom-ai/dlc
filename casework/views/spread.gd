@@ -362,7 +362,12 @@ func _inspect(study, tips: int, warning: String) -> void:
                 comment="왼쪽의 납덩이는 움직이지 않는다.\n양쪽 무게가 같으면 저울이 수평이 된다."
             elif sample.rule[1]==3:
                 comment="점 하나가 부하 한 칸이다.\n오토 쪽에는 이미 한 점이 걸려 있다."
-    if sample.face=="notches":
+    if sample.face=="punch":
+        count="겹친 여백    %d / 3" % study.pins()
+        labels="A / D  표본    W / S  조명    F  포개기"
+        comment="양쪽 빛을 번갈아 비춰 시험지와 대조한다." if study.parts[2]!=3 else "같은 여백을 한 번 더 누르면 빼낼 수 있다."
+        if study.pins()>3: comment="세 장을 넘겼다. 다시 눌러 빼낸다."
+    elif sample.face=="notches":
         comment="왼쪽 빛은 반원을, 오른쪽 빛은 쐐기를 드러낸다."
     elif sample.face=="perforations":
         comment="왼쪽 빛은 구멍을, 오른쪽 빛은 글씨를 드러낸다."

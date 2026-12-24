@@ -73,7 +73,11 @@ static func point(lab, tray, moves: Array[Key], click: Callable) -> void:
                 if dy:
                     await click.call(Vector2(295+dy*167,38))
                 row=posmod(row+dx,6)
-                if code==KEY_F: await click.call(tray._sample_center(row))
+                if code==KEY_F:
+                    if tray.insert:
+                        await click.call(tray.insert.rect(tray.insert.item(row)).get_center())
+                    else:
+                        await click.call(tray._sample_center(row))
             "clock":
                 row=posmod(row+dy,4)
                 if not dy:

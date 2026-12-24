@@ -31,6 +31,7 @@ const Sample=preload("res://casework/observations/sample.gd")
 @export var frame_spacing:=79.0
 @export var fulcrum:=Vector2(295,100)
 @export var beam:=158.0
+var insert
 var instrument: Instrument
 var sample: Sample
 var g
@@ -45,6 +46,10 @@ func display(tool) -> void:
     g=get_parent()
     if not tool or not tool.study or tool.study.sample.kind!="watch":
         $Pocket.clear()
+    if insert and (not tool or not tool.study or instrument!=tool.study):
+        remove_child(insert)
+        insert.queue_free()
+        insert=null
     if not tool or not tool.study:
         instrument=null
         sample=null
@@ -59,6 +64,11 @@ func display(tool) -> void:
         _angle=0
         _slide=Vector2(instrument.parts[0],instrument.parts[1])
         _stroke=1.0
+        if sample.insert:
+            insert=sample.insert.instantiate()
+            add_child(insert)
+    if insert:
+        insert.display(instrument,0.0)
     if sample.kind=="watch":
         $Pocket.display(instrument,false)
     show()
@@ -69,6 +79,8 @@ func display(tool) -> void:
 func tap() -> void:
     if instrument:
         _stroke=1.0
+        if insert:
+            insert.display(instrument,_stroke)
         if sample.kind=="watch":
             $Pocket.display(instrument,true)
         if sample.kind=="film" and not instrument.running:
@@ -81,6 +93,17 @@ func _process(delta: float) -> void:
     if not instrument or not is_visible_in_tree(): return
     _seconds=fposmod(_seconds+delta,60.0)
     _stroke=move_toward(_stroke,0.0,delta/settle)
+    if insert:
+        if instrument.running:
+            _projector+=delta*film_rate
+            if _projector>=1.0:
+                instrument.advance(floori(_projector))
+                _projector=fposmod(_projector,1.0)
+                _stroke=1.0
+                insert.display(instrument,_stroke)
+        insert.animate(_stroke)
+        if _stroke==0 and not instrument.running: set_process(false)
+        return
     # 멈춘 필름과 손을 뗀 장치에서는 다음 조작까지 그림을 다시 그리지 않는다.
     if sample.kind=="film":
         if not instrument.running:
@@ -107,6 +130,7 @@ func _process(delta: float) -> void:
 func _draw() -> void:
     if not instrument or not paper: return
     draw_rect(Rect2(16,15,size.x-32,size.y-30),Color(metal,.42),false,1.0,true)
+    if insert: return
     match sample.kind:
         "stamp":
             if sample.face=="notches": _etchings()
@@ -631,6 +655,8 @@ func _scale() -> void:
 
 ## 종이 위를 클릭하면 그 자리를 고른 뒤 해당 키와 같은 동작을 한다.
 func hit(at: Vector2) -> int:
+    if insert:
+        return insert.hit(insert.get_transform().affine_inverse()*at)
     match sample.kind:
         "watch": return $Pocket.hit(at,instrument)
         "stamp":

@@ -119,6 +119,14 @@ func inspect(lab) -> void:
                 s.parts=PackedInt32Array([1 if lamps==3 else lamps,pin_mask,lamps])
                 valid+=int(lab.solved())
         check(valid==1,"no rubbing without both lamp directions")
+        if s.sample.face=="punch":
+            var light := 0
+            for i in 6:
+                if s.sample.marks[i]==5: light |= 1<<i
+            check(light==41 and s.sample.rule[0]==light,"the cut upper tips pass light, the ink does not")
+            var item: Resource = lab.page
+            for exact in ["의뢰장","턱끈","초고","윗귀"]:
+                check(exact not in item.question+item.opening+" ".join(item.captions),"no list of matching margins")
         if s.sample.face=="notches":
             var mask := 0
             for index in 6:

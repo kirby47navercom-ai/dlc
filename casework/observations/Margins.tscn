@@ -1,0 +1,318 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://casework/observations/margins.gd" id="script"]
+[ext_resource type="Font" path="res://interface/press/tag.tres" id="tag"]
+[ext_resource type="Script" path="res://interface/language/inscription.gd" id="inscription"]
+[ext_resource type="Texture2D" path="res://city/book/scrap.svg" id="paper"]
+[ext_resource type="Texture2D" path="res://city/book/pin.svg" id="pin"]
+[ext_resource type="Texture2D" path="res://case/post/punch_slip.svg" id="slip"]
+
+[node name="Margins" type="Control"]
+offset_left = 0
+offset_top = 0
+offset_right = 590
+offset_bottom = 386
+mouse_filter = 2
+script = ExtResource("script")
+
+[node name="Raking" type="Label" parent="."]
+offset_left = 26
+offset_top = 17
+offset_right = 206
+offset_bottom = 54
+mouse_filter = 2
+theme_override_colors/font_color = Color(1,0.945,0.815,1)
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 23
+text = "모서리 보기"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Through" type="Label" parent="."]
+offset_left = 384
+offset_top = 17
+offset_right = 564
+offset_bottom = 54
+mouse_filter = 2
+theme_override_colors/font_color = Color(1,0.945,0.815,1)
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 23
+text = "빛 통과"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Item0" type="TextureRect" parent="."]
+offset_left = 28
+offset_top = 62
+offset_right = 170
+offset_bottom = 156
+mouse_filter = 2
+texture = ExtResource("paper")
+expand_mode = 1
+stretch_mode = 0
+pivot_offset = Vector2(71,47)
+
+[node name="Title" type="Label" parent="Item0"]
+offset_left = 7
+offset_top = 56
+offset_right = 135
+offset_bottom = 87
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.06,0.15,0.2,1)
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 21
+text = "의뢰장"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Tack" type="TextureRect" parent="Item0"]
+offset_left = 107
+offset_top = -4
+offset_right = 142
+offset_bottom = 34
+mouse_filter = 2
+texture = ExtResource("pin")
+expand_mode = 1
+stretch_mode = 0
+visible = false
+
+[node name="Item1" type="TextureRect" parent="."]
+offset_left = 178
+offset_top = 62
+offset_right = 320
+offset_bottom = 156
+mouse_filter = 2
+texture = ExtResource("paper")
+expand_mode = 1
+stretch_mode = 0
+pivot_offset = Vector2(71,47)
+
+[node name="Title" type="Label" parent="Item1"]
+offset_left = 7
+offset_top = 56
+offset_right = 135
+offset_bottom = 87
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.06,0.15,0.2,1)
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 21
+text = "붉은 인"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Tack" type="TextureRect" parent="Item1"]
+offset_left = 107
+offset_top = -4
+offset_right = 142
+offset_bottom = 34
+mouse_filter = 2
+texture = ExtResource("pin")
+expand_mode = 1
+stretch_mode = 0
+visible = false
+
+[node name="Item2" type="TextureRect" parent="."]
+offset_left = 28
+offset_top = 162
+offset_right = 170
+offset_bottom = 256
+mouse_filter = 2
+texture = ExtResource("paper")
+expand_mode = 1
+stretch_mode = 0
+pivot_offset = Vector2(71,47)
+
+[node name="Title" type="Label" parent="Item2"]
+offset_left = 7
+offset_top = 56
+offset_right = 135
+offset_bottom = 87
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.06,0.15,0.2,1)
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 21
+text = "잉크 얼룩"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Tack" type="TextureRect" parent="Item2"]
+offset_left = 107
+offset_top = -4
+offset_right = 142
+offset_bottom = 34
+mouse_filter = 2
+texture = ExtResource("pin")
+expand_mode = 1
+stretch_mode = 0
+visible = false
+
+[node name="Item3" type="TextureRect" parent="."]
+offset_left = 178
+offset_top = 162
+offset_right = 320
+offset_bottom = 256
+mouse_filter = 2
+texture = ExtResource("paper")
+expand_mode = 1
+stretch_mode = 0
+pivot_offset = Vector2(71,47)
+
+[node name="Title" type="Label" parent="Item3"]
+offset_left = 7
+offset_top = 56
+offset_right = 135
+offset_bottom = 87
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.06,0.15,0.2,1)
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 21
+text = "턱끈"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Tack" type="TextureRect" parent="Item3"]
+offset_left = 107
+offset_top = -4
+offset_right = 142
+offset_bottom = 34
+mouse_filter = 2
+texture = ExtResource("pin")
+expand_mode = 1
+stretch_mode = 0
+visible = false
+
+[node name="Item4" type="TextureRect" parent="."]
+offset_left = 28
+offset_top = 262
+offset_right = 170
+offset_bottom = 356
+mouse_filter = 2
+texture = ExtResource("paper")
+expand_mode = 1
+stretch_mode = 0
+pivot_offset = Vector2(71,47)
+
+[node name="Title" type="Label" parent="Item4"]
+offset_left = 7
+offset_top = 56
+offset_right = 135
+offset_bottom = 87
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.06,0.15,0.2,1)
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 21
+text = "도장"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Tack" type="TextureRect" parent="Item4"]
+offset_left = 107
+offset_top = -4
+offset_right = 142
+offset_bottom = 34
+mouse_filter = 2
+texture = ExtResource("pin")
+expand_mode = 1
+stretch_mode = 0
+visible = false
+
+[node name="Item5" type="TextureRect" parent="."]
+offset_left = 178
+offset_top = 262
+offset_right = 320
+offset_bottom = 356
+mouse_filter = 2
+texture = ExtResource("paper")
+expand_mode = 1
+stretch_mode = 0
+pivot_offset = Vector2(71,47)
+
+[node name="Title" type="Label" parent="Item5"]
+offset_left = 7
+offset_top = 56
+offset_right = 135
+offset_bottom = 87
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.06,0.15,0.2,1)
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 21
+text = "초고"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Tack" type="TextureRect" parent="Item5"]
+offset_left = 107
+offset_top = -4
+offset_right = 142
+offset_bottom = 34
+mouse_filter = 2
+texture = ExtResource("pin")
+expand_mode = 1
+stretch_mode = 0
+visible = false
+
+[node name="Sample" type="TextureRect" parent="."]
+offset_left = 353
+offset_top = 54
+offset_right = 548
+offset_bottom = 189
+mouse_filter = 2
+texture = ExtResource("slip")
+expand_mode = 1
+stretch_mode = 0
+rotation = 0.018
+
+[node name="Reference" type="Label" parent="."]
+offset_left = 334
+offset_top = 182
+offset_right = 560
+offset_bottom = 216
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.98,0.79,0.45,1)
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 22
+text = "부국장실 시험지"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Lamp" type="Control" parent="."]
+offset_left = 337
+offset_top = 222
+offset_right = 564
+offset_bottom = 360
+mouse_filter = 2
+
+[node name="Stack" type="TextureRect" parent="Lamp"]
+offset_left = 4
+offset_top = 2
+offset_right = 223
+offset_bottom = 136
+mouse_filter = 2
+texture = ExtResource("paper")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Ink" type="Control" parent="."]
+offset_left = 0
+offset_top = 0
+offset_right = 590
+offset_bottom = 386
+mouse_filter = 2

@@ -38,7 +38,10 @@ func pointer(lab) -> void:
             await snap("watch_back")
         "stamp":
             await click_at(Vector2(127,38))
-            await click_at(tray._sample_center(2))
+            if tray.insert:
+                await click_at(tray.insert.rect(tray.insert.item(2)).get_center())
+            else:
+                await click_at(tray._sample_center(2))
             check(view.parts[0]==1 and view.parts[1]==4,"oblique light and pin")
         "spectrum":
             await click_at(Vector2(551,93))

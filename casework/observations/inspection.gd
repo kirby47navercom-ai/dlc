@@ -138,7 +138,13 @@ func mark() -> void:
         place(0)
         return
     if sample.kind=="stamp" and parts[0]==0:
-        move(0,-1)
+        if sample.face=="punch":
+            _keep()
+            parts[0]=1
+            parts[2]=1
+            parts[1]=1<<focus
+        else:
+            move(0,-1)
         return
     _keep()
     match sample.kind:
@@ -240,6 +246,10 @@ func feedback() -> String:
             if parts[0]!=sample.marks[0]: return "짧은 바늘로 시를, 긴 바늘로 분을 읽는다."
             return "태엽의 간격과 분침 위 유리의 금을 대조한다."
         "stamp":
+            if sample.face=="punch":
+                if parts[2]!=3: return "겉과 뒤에서 한 번씩 비춘다. 잉크는 뒷빛을 막는다."
+                if pins()!=3: return "시험지와 대조할 여백을 세 장 고른다."
+                return "겹친 여백 중에 빛이 막히거나 모서리가 어긋난 자리가 있다."
             if sample.face=="notches":
                 return "두 빛을 모두 비춰 반원과 쐐기를 겹쳐 본다." if parts[2]!=3 else "반원이 두 줄이고 쐐기가 남은 자리만 채취한다."
             if sample.face=="perforations":

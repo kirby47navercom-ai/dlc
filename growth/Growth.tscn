@@ -20,7 +20,7 @@
 [ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
 [ext_resource type="Texture2D" path="res://interface/keepsake/express.svg" id="wing"]
 [ext_resource type="Texture2D" path="res://art/slices/stamp.tres" id="stamp"]
-[ext_resource type="Texture2D" path="res://art/shine.tres" id="gold"]
+[ext_resource type="PackedScene" path="res://growth/world/StreetRift.tscn" id="rift"]
 [ext_resource type="Texture2D" path="res://art/city/post.tres" id="box"]
 [ext_resource type="Material" path="res://art/city/ink.tres" id="ink"]
 [ext_resource type="Material" path="res://art/cutout.tres" id="cut"]
@@ -38,162 +38,25 @@ press_scene = ExtResource("press")
 
 [node name="Proof" parent="." instance=ExtResource("proof")]
 
-
 [node name="Guide" parent="." instance=ExtResource("guide")]
-
 
 [node name="Rifts" type="Node2D" parent="."]
 z_index = 2
 
-[node name="Site0" type="Node2D" parent="Rifts" ]
+[node name="Site0" parent="Rifts" instance=ExtResource("rift")]
 position = Vector2(650, 700)
 
-[node name="Halo" type="Sprite2D" parent="Rifts/Site0" ]
-texture = ExtResource("gold")
-scale = Vector2(1.12,1.12)
-modulate = Color(1,0.64,0.38,0.77)
-
-[node name="Fragment" type="Sprite2D" parent="Rifts/Site0" ]
-texture = ExtResource("stamp")
-material = ExtResource("cut")
-scale = Vector2(0.105,0.105)
-rotation = 0.155
-
-[node name="Crack" type="Line2D" parent="Rifts/Site0" ]
-points = PackedVector2Array(-26, -45, 3, -12, -4, 0, 12, 2, 4, 13, 25, 44)
-width = 5.0
-default_color = Color(1,0.96,0.63,1)
-
-[node name="Bits" type="CPUParticles2D" parent="Rifts/Site0" ]
-amount = 12
-lifetime = 1.4
-emission_shape = 3
-emission_rect_extents = Vector2(40,20)
-direction = Vector2(0,-1)
-gravity = Vector2(0,-41)
-scale_amount_min = 3.0
-scale_amount_max = 8.0
-color = Color(0.97,0.76,0.41,0.82)
-
-[node name="Site1" type="Node2D" parent="Rifts" ]
+[node name="Site1" parent="Rifts" instance=ExtResource("rift")]
 position = Vector2(1020, 700)
 
-[node name="Halo" type="Sprite2D" parent="Rifts/Site1" ]
-texture = ExtResource("gold")
-scale = Vector2(1.12,1.12)
-modulate = Color(1,0.64,0.38,0.77)
-
-[node name="Fragment" type="Sprite2D" parent="Rifts/Site1" ]
-texture = ExtResource("stamp")
-material = ExtResource("cut")
-scale = Vector2(0.105,0.105)
-rotation = 0.155
-
-[node name="Crack" type="Line2D" parent="Rifts/Site1" ]
-points = PackedVector2Array(-26, -45, 3, -12, -4, 0, 12, 2, 4, 13, 25, 44)
-width = 5.0
-default_color = Color(1,0.96,0.63,1)
-
-[node name="Bits" type="CPUParticles2D" parent="Rifts/Site1" ]
-amount = 12
-lifetime = 1.4
-emission_shape = 3
-emission_rect_extents = Vector2(40,20)
-direction = Vector2(0,-1)
-gravity = Vector2(0,-41)
-scale_amount_min = 3.0
-scale_amount_max = 8.0
-color = Color(0.97,0.76,0.41,0.82)
-
-[node name="Site2" type="Node2D" parent="Rifts" ]
+[node name="Site2" parent="Rifts" instance=ExtResource("rift")]
 position = Vector2(1390, 700)
 
-[node name="Halo" type="Sprite2D" parent="Rifts/Site2" ]
-texture = ExtResource("gold")
-scale = Vector2(1.12,1.12)
-modulate = Color(1,0.64,0.38,0.77)
-
-[node name="Fragment" type="Sprite2D" parent="Rifts/Site2" ]
-texture = ExtResource("stamp")
-material = ExtResource("cut")
-scale = Vector2(0.105,0.105)
-rotation = 0.155
-
-[node name="Crack" type="Line2D" parent="Rifts/Site2" ]
-points = PackedVector2Array(-26, -45, 3, -12, -4, 0, 12, 2, 4, 13, 25, 44)
-width = 5.0
-default_color = Color(1,0.96,0.63,1)
-
-[node name="Bits" type="CPUParticles2D" parent="Rifts/Site2" ]
-amount = 12
-lifetime = 1.4
-emission_shape = 3
-emission_rect_extents = Vector2(40,20)
-direction = Vector2(0,-1)
-gravity = Vector2(0,-41)
-scale_amount_min = 3.0
-scale_amount_max = 8.0
-color = Color(0.97,0.76,0.41,0.82)
-
-[node name="Site3" type="Node2D" parent="Rifts" ]
+[node name="Site3" parent="Rifts" instance=ExtResource("rift")]
 position = Vector2(1760, 700)
 
-[node name="Halo" type="Sprite2D" parent="Rifts/Site3" ]
-texture = ExtResource("gold")
-scale = Vector2(1.12,1.12)
-modulate = Color(1,0.64,0.38,0.77)
-
-[node name="Fragment" type="Sprite2D" parent="Rifts/Site3" ]
-texture = ExtResource("stamp")
-material = ExtResource("cut")
-scale = Vector2(0.105,0.105)
-rotation = 0.155
-
-[node name="Crack" type="Line2D" parent="Rifts/Site3" ]
-points = PackedVector2Array(-26, -45, 3, -12, -4, 0, 12, 2, 4, 13, 25, 44)
-width = 5.0
-default_color = Color(1,0.96,0.63,1)
-
-[node name="Bits" type="CPUParticles2D" parent="Rifts/Site3" ]
-amount = 12
-lifetime = 1.4
-emission_shape = 3
-emission_rect_extents = Vector2(40,20)
-direction = Vector2(0,-1)
-gravity = Vector2(0,-41)
-scale_amount_min = 3.0
-scale_amount_max = 8.0
-color = Color(0.97,0.76,0.41,0.82)
-
-[node name="Site4" type="Node2D" parent="Rifts" ]
+[node name="Site4" parent="Rifts" instance=ExtResource("rift")]
 position = Vector2(2130, 700)
-
-[node name="Halo" type="Sprite2D" parent="Rifts/Site4" ]
-texture = ExtResource("gold")
-scale = Vector2(1.12,1.12)
-modulate = Color(1,0.64,0.38,0.77)
-
-[node name="Fragment" type="Sprite2D" parent="Rifts/Site4" ]
-texture = ExtResource("stamp")
-material = ExtResource("cut")
-scale = Vector2(0.105,0.105)
-rotation = 0.155
-
-[node name="Crack" type="Line2D" parent="Rifts/Site4" ]
-points = PackedVector2Array(-26, -45, 3, -12, -4, 0, 12, 2, 4, 13, 25, 44)
-width = 5.0
-default_color = Color(1,0.96,0.63,1)
-
-[node name="Bits" type="CPUParticles2D" parent="Rifts/Site4" ]
-amount = 12
-lifetime = 1.4
-emission_shape = 3
-emission_rect_extents = Vector2(40,20)
-direction = Vector2(0,-1)
-gravity = Vector2(0,-41)
-scale_amount_min = 3.0
-scale_amount_max = 8.0
-color = Color(0.97,0.76,0.41,0.82)
 
 [node name="Salvage" type="Node2D" parent="."]
 z_index = 2
@@ -218,36 +81,9 @@ begin_cap_mode = 2
 end_cap_mode = 2
 antialiased = true
 
-[node name="Shard" type="Node2D" parent="Salvage" ]
+[node name="Shard" parent="Salvage" instance=ExtResource("rift")]
 position = Vector2(2830, 688)
-scale = Vector2(0.78,0.78)
-
-[node name="Halo" type="Sprite2D" parent="Salvage/Shard" ]
-texture = ExtResource("gold")
-scale = Vector2(1.12,1.12)
-modulate = Color(0.32,0.98,1,0.88)
-
-[node name="Fragment" type="Sprite2D" parent="Salvage/Shard" ]
-texture = ExtResource("stamp")
-material = ExtResource("cut")
-scale = Vector2(0.105,0.105)
-rotation = 0.155
-
-[node name="Crack" type="Line2D" parent="Salvage/Shard" ]
-points = PackedVector2Array(0, -50, 37, 0, 0, 50, -37, 0, 0, -50)
-width = 5.0
-default_color = Color(0.54,1,0.97,1)
-
-[node name="Bits" type="CPUParticles2D" parent="Salvage/Shard" ]
-amount = 12
-lifetime = 1.4
-emission_shape = 3
-emission_rect_extents = Vector2(40,20)
-direction = Vector2(0,-1)
-gravity = Vector2(0,-41)
-scale_amount_min = 3.0
-scale_amount_max = 8.0
-color = Color(0.38,1,0.98,0.82)
+modulate = Color(0.55, 1, 1, 1)
 
 [node name="Postbox" type="Sprite2D" parent="." ]
 texture = ExtResource("box")
@@ -267,7 +103,6 @@ z_index = 7
 [node name="Overlay" type="CanvasLayer" parent="." ]
 layer = 18
 
-
 [node name="Clock" type="Panel" parent="Overlay"]
 visible = false
 offset_left = 405.0
@@ -276,7 +111,6 @@ offset_right = 1195.0
 offset_bottom = 100.0
 mouse_filter = 2
 theme_override_styles/panel = ExtResource("slip")
-
 
 [node name="Crest" type="TextureRect" parent="Overlay/Clock"]
 offset_left = 24.0
@@ -302,9 +136,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 clip_text = true
 
-
 [node name="Receipt" parent="Overlay" instance=ExtResource("receipt")]
-
 
 [node name="Routes" parent="." instance=ExtResource("routes")]
 

@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://growth/world/street_rift.gd" id="motion"]
+[ext_resource type="Texture2D" path="res://art/slices/stamp.tres" id="stamp"]
+[ext_resource type="Texture2D" path="res://art/shine.tres" id="gold"]
+[ext_resource type="Material" path="res://art/cutout.tres" id="cut"]
+
+[node name="StreetRift" type="Node2D"]
+script = ExtResource("motion")
+
+[node name="Halo" type="Sprite2D" parent="."]
+texture = ExtResource("gold")
+scale = Vector2(1.02, 1.02)
+modulate = Color(1, 0.73, 0.38, 0.7)
+
+[node name="Rim" type="Line2D" parent="."]
+position = Vector2(0, 74)
+points = PackedVector2Array(-39, -3, -17, 0, -14, -4, 2, 1, 12, -1, 34, 2)
+width = 7.0
+default_color = Color(0.19, 0.11, 0.07, 0.84)
+antialiased = true
+
+[node name="Crack" type="Line2D" parent="."]
+position = Vector2(0, 73)
+points = PackedVector2Array(-39, -3, -17, 0, -14, -4, 2, 1, 12, -1, 34, 2)
+width = 3.5
+default_color = Color(1, 0.88, 0.43, 1)
+antialiased = true
+
+[node name="Bits" type="CPUParticles2D" parent="."]
+position = Vector2(0, 72)
+amount = 7
+lifetime = 1.15
+preprocess = 0.9
+emission_shape = 3
+emission_rect_extents = Vector2(27, 3)
+direction = Vector2(0, -1)
+spread = 12.0
+gravity = Vector2(0, -32)
+initial_velocity_min = 7.0
+initial_velocity_max = 33.0
+scale_amount_min = 2.0
+scale_amount_max = 5.0
+color = Color(0.65, 0.97, 1, 0.88)
+
+[node name="Fragment" type="Sprite2D" parent="."]
+texture = ExtResource("stamp")
+material = ExtResource("cut")
+scale = Vector2(0.071, 0.071)
+rotation = 0.155

@@ -4,61 +4,70 @@
 [ext_resource type="Texture2D" path="res://art/slices/stamp.tres" id="stamp"]
 [ext_resource type="Material" path="res://art/cutout.tres" id="outline"]
 [ext_resource type="Texture2D" path="res://art/shine.tres" id="glow"]
-[ext_resource type="Texture2D" path="res://art/slices/letter.tres" id="letter"]
-
+[ext_resource type="Texture2D" path="res://art/field/postal.png" id="letter"]
 
 [node name="RedLetter" type="Node2D"]
-z_index = 3
+z_index = -2
 script = ExtResource("motion")
 
 [node name="Halo" type="Sprite2D" parent="."]
-position = Vector2(0, -81)
-scale = Vector2(1.8, 1.8)
+position = Vector2(0, -179)
+scale = Vector2(0.91, 0.93)
 texture_filter = 4
 texture = ExtResource("glow")
 modulate = Color(1, 0.32, 0.16, 0.86)
 
+[node name="Hanger" type="Line2D" parent="."]
+points = PackedVector2Array(-4, -233, -4, -217, 0, -206, 4, -217, 4, -233)
+width = 4.5
+default_color = Color(0.5, 0.2, 0.09, 1)
+antialiased = true
+
 [node name="Leaf" type="Node2D" parent="."]
-position = Vector2(0,-84)
-rotation = -0.175
+position = Vector2(0, -209)
+rotation = -0.064
 
 [node name="Envelope" type="Sprite2D" parent="Leaf"]
-position = Vector2(0, 0)
-scale = Vector2(0.16, 0.16)
+position = Vector2(0, 23)
+scale = Vector2(0.846, 0.846)
 texture_filter = 4
 texture = ExtResource("letter")
 material = ExtResource("outline")
+region_enabled = true
+region_rect = Rect2(728, 791, 101, 84)
+region_filter_clip_enabled = true
+self_modulate = Color(1, 0.83, 0.75, 1)
 
 [node name="Mark" type="Sprite2D" parent="Leaf"]
-position = Vector2(21, 3)
-scale = Vector2(0.083, 0.083)
+position = Vector2(18, 33)
+scale = Vector2(0.045, 0.045)
 texture_filter = 4
 texture = ExtResource("stamp")
 material = ExtResource("outline")
-rotation = 0.4
+rotation = 0.132
 
 [node name="Split" type="Line2D" parent="Leaf"]
-points = PackedVector2Array(-44, -63, -20, -25, -29, -24, 8, 12, -4, 12, 31, 61)
-width = 8
+points = PackedVector2Array(-21, -6, -12, 11, -15, 13, 0, 23, -4, 27, 14, 51)
+width = 5.0
 default_color = Color(0.6235, 0.098, 0.0549, 1)
 antialiased = true
 
 [node name="Ink" type="Line2D" parent="Leaf"]
-points = PackedVector2Array(-44, -63, -20, -25, -29, -24, 8, 12, -4, 12, 31, 61)
-width = 3
+points = PackedVector2Array(-21, -6, -12, 11, -15, 13, 0, 23, -4, 27, 14, 51)
+width = 2.0
 default_color = Color(1, 0.8745, 0.5216, 1)
 antialiased = true
 
 [node name="Sparks" type="CPUParticles2D" parent="."]
-position = Vector2(0, -46)
-amount = 22
-lifetime = 1.6
+position = Vector2(3, -185)
+amount = 8
+lifetime = 1.07
 emission_shape = 3
-emission_rect_extents = Vector2(50, 26)
+emission_rect_extents = Vector2(31, 16)
 direction = Vector2(0, -1)
-gravity = Vector2(0, -65)
+gravity = Vector2(0, -29)
 initial_velocity_min = 4.0
 initial_velocity_max = 24.0
 scale_amount_min = 2.0
-scale_amount_max = 8.0
+scale_amount_max = 5.0
 color = Color(0.98, 0.23, 0.09, 0.9)

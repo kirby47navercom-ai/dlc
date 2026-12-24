@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://city/streets/upper/current.gd" id="script"]
-[ext_resource type="Texture2D" path="res://art/slices/drain.tres" id="vent"]
+[ext_resource type="Texture2D" path="res://art/items.png" id="vent"]
 
 [sub_resource type="Gradient" id="steam"]
 offsets = PackedFloat32Array(0, 0.36, 1)
@@ -36,7 +36,11 @@ position = Vector2(0, -830)
 [node name="Vent" type="Sprite2D" parent="."]
 position = Vector2(0, -14)
 texture = ExtResource("vent")
-scale = Vector2(0.5, 0.43)
+scale = Vector2(0.5, 0.203)
+region_enabled = true
+region_rect = Rect2(817, 540, 416, 125)
+region_filter_clip_enabled = true
+self_modulate = Color(0.89, 0.87, 0.84, 1)
 
 [node name="Light" type="Sprite2D" parent="."]
 modulate = Color(0.53, 1, 1, 0.33)

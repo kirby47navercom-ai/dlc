@@ -128,6 +128,27 @@ func _press_windows(english: bool) -> void:
     drawer.free()
 
 
+func _arguments() -> void:
+    # A tempting wrong answer can differ from the later board claim, even
+    # if both originally shared one translation. Check them independently.
+    var reason := preload("res://casework/views/Reason.tscn").instantiate()
+    for label in reason.find_children("*","Label",true,false):
+        if hangul.search(label.text):
+            expect(not hangul.search(tr(label.text)), "Reasoning sheet preview " + label.text)
+    reason.free()
+    for chapter in preload("res://casework/files.tres").files:
+        for page in chapter.pages:
+            var statements := [page.disputed, page.finding, page.brief]
+            for part in [page,page.follow_up]:
+                if part:
+                    statements.append_array([part.question,part.observation,part.consistent,
+                            part.alternative,part.contradiction])
+                    statements.append_array(Array(part.objections))
+            for line in statements:
+                if hangul.search(line):
+                    expect(not hangul.search(tr(line)),page.id+" reading "+line)
+
+
 func _film_and_stamp_captions() -> void:
     # The same headline can appear on a strip, in a rubbing and on the type selector.
     var pen := preload("res://interface/press/tag.tres")
@@ -426,6 +447,7 @@ func _check_all() -> void:
     var prefs := Preferences.new()
     prefs.storage = location.path_join("options.json")
     prefs.use_window = false
+    prefs.system_language = "ko_KR"
     root.add_child(prefs)
     var label := Label.new()
     label.size = Vector2(220,250)
@@ -470,6 +492,7 @@ func _check_all() -> void:
     _marked()
     _save_cards()
     _typesetter()
+    _arguments()
     _film_and_stamp_captions()
     _field_prompts()
     _printed_pages(prefs)

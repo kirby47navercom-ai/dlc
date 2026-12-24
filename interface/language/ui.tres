@@ -1719,6 +1719,7 @@ lines = Dictionary[String, PackedStringArray]({
 "ui.foundry.054": PackedStringArray("현장 잔류 파편을 연속 수거하면 다음 균열이 더 알차게 맺힌다.", "Chaining stray shard pickups enriches the next rift."),
 "ui.foundry.055": PackedStringArray("용광로 옆 저울 위에 크기가 다른 납덩이가 올라가 8kg 눈금을 맞추고 있었다.", "A different-sized lead block sat on the furnace scale, matching the 8kg mark."),
 "ui.foundry.056": PackedStringArray("회수원은 감사를 속이려 납덩이로 8kg 무게를 메웠다.", "The collector used a lead block to fake the 8kg weight for audits."),
+"ui.foundry.replace.alt": PackedStringArray("저울 위 납덩이는 용광로 수리에 쓰려던 일반 자재였다.", "The lead on the scale was just spare metal for furnace repairs."),
 "ui.foundry.057": PackedStringArray("저울 옆 쇠붙이는 설비를 수리하려고 둔 여분이다.", "The heavy block by the scales is for repairs."),
 "ui.foundry.058": PackedStringArray("수리용 자재라면 왜 하필 사라진 화물과 무게가 같을까?", "Why would spare metal weigh exactly as much as the missing cargo?"),
 "ui.foundry.059": PackedStringArray("분리 지시와 8kg 납덩이가 맞물린다. 진짜 짐 대신 납을 달아 감사를 속였다.", "The order split the loads. They weighed 8kg of lead in place of the missing cargo."),

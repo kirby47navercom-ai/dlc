@@ -28,6 +28,7 @@ func boot() -> void:
     prefs = app.get_node("Preferences")
     prefs.storage = folder.path_join("prefs.json")
     prefs.use_window = false
+    prefs.system_language = "ko_KR"
     root.add_child(app)
     await frames(18)
 

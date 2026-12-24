@@ -21,6 +21,7 @@ func make_options() -> Node:
     var options := Options.new()
     options.storage = folder.path_join("options.json")
     options.use_window = false
+    options.system_language = "ko_KR"
     root.add_child(options)
     return options
 
@@ -73,6 +74,27 @@ func _run() -> void:
     if DirAccess.make_dir_absolute(folder) != OK:
         quit(1)
         return
+    var first := Options.new()
+    first.storage = folder.path_join("first.json")
+    first.use_window = false
+    first.system_language = "en-GB"
+    root.add_child(first)
+    check(first.values.locale==1 and TranslationServer.get_locale()=="en","English Windows first launch")
+    first.change("locale",0)
+    first.free()
+    first = Options.new()
+    first.storage = folder.path_join("first.json")
+    first.use_window = false
+    first.system_language = "en_US"
+    root.add_child(first)
+    check(first.values.locale==0 and TranslationServer.get_locale()=="ko","manual language wins")
+    first.free()
+    check(Options.initial_language("en")==1 and Options.initial_language("ko")==0 and Options.initial_language("fr-FR")==0,"first locale fallback")
+    var monitor := Rect2i(-1366,0,1366,720)
+    var fitted := Options.Layout.fit(monitor,Rect2i(3600,460,2448,1820),true)
+    check(monitor.encloses(fitted) and fitted.position.y>=36 and fitted.size.y<=676,"move oversized geometry off a missing monitor")
+    for bad in [[0,1,"900",720],[0,0,-50,0],{},[1,2,3],[200000,0,1280,720]]:
+        check(Options.Layout.decode(bad)==Rect2i(),"ignore invalid optional position")
     var options := make_options()
     var game := preload("res://scenes/main.tscn").instantiate()
     game.get_node("Investigation").save_path = folder.path_join("isolated.json")

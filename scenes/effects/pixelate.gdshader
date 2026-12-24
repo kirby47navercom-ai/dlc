@@ -57,12 +57,15 @@ void fragment() {
         grid = edge < 0.0 ? block_size : previous_grid;
         rim = (1.0 - smoothstep(0.0, 0.016, abs(edge))) * smoothstep(0.0, 0.05, memory_radius);
     }
-    vec2 cell = SCREEN_PIXEL_SIZE * max(1.0, round(grid));
+    // A missing graphics level covers the same area of a 4K street.
+    // The last level samples every physical pixel, including fine outlines.
+    float density = max(1.0, 1.0 / (900.0 * SCREEN_PIXEL_SIZE.y));
+    vec2 cell = SCREEN_PIXEL_SIZE * (grid > 1.0 ? round(round(grid) * density) : 1.0);
     vec2 sample_at = (floor(SCREEN_UV / cell) + 0.5) * cell;
     vec3 ink = textureLod(world, sample_at, 0.0).rgb;
     ink = print_palette(ink,grade);
     if (daylight && grade >= 3) {
-        ink = lens(ink, sample_at, cell);
+        ink = lens(ink, sample_at, max(cell, SCREEN_PIXEL_SIZE * density));
     }
     vec3 light = block_size > previous_grid ? vec3(0.28, 0.91, 1.0) : sky_tint.rgb;
     COLOR = vec4(ink + (1.0 - ink) * light * rim * 0.4, 1.0);

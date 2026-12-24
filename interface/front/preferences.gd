@@ -4,7 +4,9 @@ extends Node
 signal changed
 signal write_failed
 signal keycaps_changed
+signal window_resized
 
+const Layout := preload("res://interface/front/window_layout.gd")
 const Slot := preload("res://case/save_slot.gd")
 const Paragraph := preload("res://interface/press/paragraph.gd")
 const Typeset := preload("res://interface/language/typeset.gd")
@@ -34,6 +36,9 @@ var language := Lexicon.new()
 var _locale := -1
 var _previous_locale := ""
 var use_window := true
+var system_language := OS.get_locale_language()
+var layout := Layout.new()
+var _last_pixels := Vector2i.ZERO
 var _unfocused := false
 var _previous_limit := -1
 var _dirty := false
@@ -48,10 +53,22 @@ func _ready() -> void:
     var restored := slot.restore(storage, _decode)
     if not restored.is_empty():
         values = restored.options
+        layout.bounds = restored.window
+        layout.maximized = restored.maximized
+    else:
+        values.locale = initial_language(system_language)
     Bindings.apply(restored.get("keys", {}))
     get_window().focus_exited.connect(focus.bind(false))
     get_window().focus_entered.connect(focus.bind(true))
+    set_process(use_window)
     _apply_all()
+
+
+func _process(_delta: float) -> void:
+    # Dragging the frame around a fixed-size viewport emits no size_changed.
+    # Check cached client dimensions once per frame, also while paused.
+    if get_window().size != _last_pixels:
+        _refresh_resolution()
 
 
 func _exit_tree() -> void:
@@ -125,7 +142,9 @@ func _decode(data: Dictionary) -> Dictionary:
             return {}
         result[key] = int(value)
     var keys: Variant = Bindings.decode(data.get("keys", {}))
-    return {} if keys == null else {"options":result, "keys":keys}
+    if keys == null: return {}
+    return {"options":result, "keys":keys, "window":Layout.decode(data.get("window")),
+            "maximized":data.get("maximized") is bool and data.maximized}
 
 
 func focus(active: bool) -> void:
@@ -164,6 +183,32 @@ func _mixer() -> void:
         AudioServer.set_bus_volume_db(index, linear_to_db(maxf(volume / 100.0, 0.001)))
 
 
+static func initial_language(system: String) -> int:
+    return int(system.to_lower().replace("-","_").get_slice("_",0) == "en")
+
+
+func _record_window() -> void:
+    if use_window and values.mode != 2 and layout.remember(get_window()):
+        _dirty = true
+
+
+func _refresh_resolution() -> void:
+    if not is_inside_tree() or not use_window: return
+    var window := get_window()
+    # Keep the composition and button coordinates fixed. Above the design
+    # resolution, rasterize fonts at the monitor's density.
+    _last_pixels = window.size
+    var high := window.size.x > 1600 and window.size.y > 900
+    var mode := Window.CONTENT_SCALE_MODE_CANVAS_ITEMS if high else Window.CONTENT_SCALE_MODE_VIEWPORT
+    if window.content_scale_mode != mode:
+        window.content_scale_mode = mode
+    window_resized.emit()
+
+
+func window_pixels() -> Vector2i:
+    return get_window().size if use_window else SIZES[shown_size()]
+
+
 func largest_size(mode: int) -> int:
     if not use_window:
         return SIZES.size() - 1
@@ -186,18 +231,8 @@ func _display() -> void:
         values.windowed = values.mode
     if not use_window:
         return
-    var window := get_window()
-    if values.mode == 2:
-        window.mode = Window.MODE_FULLSCREEN
-    else:
-        var area := DisplayServer.screen_get_usable_rect(window.current_screen)
-        window.mode = Window.MODE_WINDOWED
-        window.borderless = values.mode == 1
-        var size: Vector2i = SIZES[shown_size()]
-        var inset := Vector2i(16, 44) if values.mode == 0 else Vector2i.ZERO
-        var ratio := minf(1.0, minf(float(area.size.x - inset.x) / size.x, float(area.size.y - inset.y) / size.y))
-        window.size = Vector2i(Vector2(size) * ratio)
-        window.position = area.position + (area.size - window.size) / 2
+    layout.apply(get_window(),values.mode,SIZES[shown_size()])
+    _refresh_resolution()
     _vsync()
 
 
@@ -220,6 +255,8 @@ func toggle_fullscreen() -> void:
 
 func reset_defaults() -> void:
     values = DEFAULTS.duplicate()
+    values.locale = initial_language(system_language)
+    layout = Layout.new()
     Bindings.apply({})
     keycaps_changed.emit()
     _dirty = true
@@ -231,7 +268,11 @@ func change(key: String, amount: int, commit := true) -> void:
     if not values.has(key):
         return
     var value := clampi(amount, 0, LIMITS.get(key, 1))
-    if values[key] != value:
+    if key == "mode":
+        _record_window()
+    if values[key] != value or (key == "size" and layout.bounds.has_area()):
+        if key == "size":
+            layout = Layout.new()
         values[key] = value
         _dirty = true
         if key in BUS or key == "mute":
@@ -250,12 +291,15 @@ func change(key: String, amount: int, commit := true) -> void:
 
 
 func flush() -> bool:
+    _record_window()
     if not _dirty:
         return true
     var keys := {}
     for key in Bindings.assigned:
         keys[str(key)] = Bindings.assigned[key]
-    if not slot.save(storage, {"version":Slot.VERSION, "options":values, "keys":keys}, _decode):
+    var data := {"version":Slot.VERSION, "options":values, "keys":keys,
+            "window":layout.encode(), "maximized":layout.maximized}
+    if not slot.save(storage, data, _decode):
         write_failed.emit()
         return false
     _dirty = false

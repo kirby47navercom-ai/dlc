@@ -22,7 +22,13 @@ func settle() -> void:
         await process_frame
     await RenderingServer.frame_post_draw
     check(root.get_visible_rect().size == Vector2(1600,900), "logical size")
-    check(root.get_texture().get_image().get_size() == Vector2i(1600,900), "render target")
+    # ViewportTexture.get_size() can include oversampling a second time.
+    # Inspect the pixels the GPU actually produced.
+    var actual := Vector2(root.get_texture().get_image().get_size())
+    var factor := maxf(1.0,minf(root.size.x/1600.0,root.size.y/900.0))
+    var wanted := Vector2(1600,900)*factor
+    check(actual.distance_to(wanted)<2.5, "render target %s got %s expected %s"%[root.size,actual,wanted])
+    check(root.get_oversampling() >= factor-0.02,"font resolution %s"%root.size)
 
 
 func toggle() -> void:
@@ -104,6 +110,27 @@ func run() -> void:
         root.size = size
         await settle()
         await guide()
+    root.size=Vector2i(2048,1152)
+    await settle()
+    # Test arbitrary hand-sized windows, not just settings presets.
+    var area := DisplayServer.screen_get_usable_rect(root.current_screen)
+    var resize := Vector2i(1177,637).min(area.size-Vector2i(100,120))
+    root.size = resize
+    root.position = area.position + Vector2i(43,64)
+    await settle()
+    var manual := Rect2i(root.position, root.size)
+    await toggle()
+    check(root.mode==Window.MODE_FULLSCREEN,"custom to fullscreen")
+    await toggle()
+    check(root.size==manual.size and root.position==manual.position, "F11 restores a moved, resized window %s, got %s" % [manual,Rect2i(root.position,root.size)])
+    prefs.change("mode",1)
+    await settle()
+    check(root.size==manual.size and root.position==manual.position, "borderless preserves custom client bounds")
+    prefs.change("mode",0)
+    await settle()
+    check(root.size==manual.size and root.position==manual.position, "title bar keeps custom client bounds")
+    var saved: Dictionary = prefs._decode(JSON.parse_string(FileAccess.get_file_as_string(prefs.storage)))
+    check(saved.get("window")==manual, "window state serialized")
     for i in range(largest + 1):
         prefs.change("size",i)
         await settle()
@@ -116,6 +143,16 @@ func run() -> void:
         prefs._display()
         check(prefs.values.size == prefs.SIZES.size() - 1 and prefs.shown_size() == largest,"keep the larger choice")
         prefs.change("size",largest)
+    # Oversize fixtures can render on a smaller desktop as ordinary,
+    # temporary windows. Drive real mouse coordinates through each margin.
+    for native in [Vector2i(2560,1080),Vector2i(2560,1440),Vector2i(3840,2160)]:
+        root.size=native
+        await settle()
+        await guide()
+        print("Desktop render ",native," -> ",root.get_texture().get_image().get_size())
+    prefs.change("size",0)
+    await settle()
+    check(root.size.x<=960,"preset clears manual size")
     prefs.change("mode",1)
     await settle()
     var before := root.size

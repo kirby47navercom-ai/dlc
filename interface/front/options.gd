@@ -96,9 +96,15 @@ func configure(prefs: Node) -> void:
     player = prefs
     bindings.player = prefs
     player.changed.connect(refresh)
+    player.window_resized.connect(_resized)
     player.keycaps_changed.connect(bindings.refresh)
     $SaveVolume.timeout.connect(player.flush)
     get_window().focus_exited.connect(_flush_volume)
+
+
+func _resized() -> void:
+    if $Display.is_visible_in_tree():
+        refresh()
 
 
 func _flush_volume() -> void:
@@ -171,7 +177,7 @@ func refresh() -> void:
             "mode": output.text = Player.MODES[value]
             "frame_limit": output.text = "%d FPS" % Player.FRAME_RATES[value] if value else "기본"
             "size":
-                var screen: Vector2i = Player.SIZES[player.shown_size()]
+                var screen: Vector2i = player.window_pixels()
                 var locked: bool = player.values.mode == 2
                 output.text = "화면에 맞춤" if locked else "%d × %d" % [screen.x,screen.y]
                 if locked and row.has_focus():
@@ -208,7 +214,16 @@ func step(row: Button, direction: int) -> void:
     var high: int = Player.LIMITS.get(key,1)
     if key == "size":
         high = player.largest_size(player.values.mode)
-        value = player.shown_size()
+        var pixels: Vector2i = player.window_pixels()
+        var area := pixels.x*pixels.y
+        value = -1 if direction > 0 else high+1
+        for i in high+1:
+            var preset: Vector2i = Player.SIZES[i]
+            if direction > 0 and preset.x*preset.y <= area:
+                value = i
+            elif direction < 0 and preset.x*preset.y >= area:
+                value = i
+                break
     player.change(key, posmod(value + direction, high + 1))
 
 

@@ -93,7 +93,7 @@ vec3 sunlight(vec3 ink,vec2 uv,vec2 origin,vec3 blurred) {
 }
 
 void fragment() {
-    vec2 pixel = preview ? 1./vec2(1600.,900.) : SCREEN_PIXEL_SIZE;
+    vec2 pixel = preview ? 1./vec2(1600.,900.) : SCREEN_PIXEL_SIZE * max(1.,1./(900.*SCREEN_PIXEL_SIZE.y));
     vec2 aspect = vec2(pixel.y/pixel.x,1.);
     vec2 uv = preview ? UV : SCREEN_UV;
     vec2 focal = (uv-focus)*aspect;

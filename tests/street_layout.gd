@@ -23,6 +23,17 @@ func spacing(world: Node2D, growth, points: Node2D, zone: int) -> void:
         check(rope.to_global(rope.points[2]).distance_to(hook.global_position) < 3.0,
                 "hoist cable misses the trolley " + str(world.name))
         check(viaduct.z_index < support.get_node("RailHoist").z_index, "train in front of the columns")
+    if world.has_node("Upper/Decks"):
+        var embankment: float = world.get_node("Street/Ground").global_position.y - 105.0
+        for deck in world.get_node("Upper/Decks").get_children():
+            if not deck.fixed_balcony:
+                continue
+            var wall: Sprite2D = deck.get_node("Masonry")
+            var extent := wall.global_transform * wall.get_rect()
+            check(absf(extent.position.y - deck.global_position.y) < 2.0 and extent.end.y >= embankment,
+                    "unsupported rooftop " + str(world.name) + "/" + str(deck.name))
+            check(wall.self_modulate.a == 1.0 and wall.z_index < deck.get_node("Roof").z_index,
+                    "facade covers the roof " + str(deck.name))
     for point in points.get_children():
         if point.name == &"Hook":
             continue # 발판 아래에서 F로 조작한다.

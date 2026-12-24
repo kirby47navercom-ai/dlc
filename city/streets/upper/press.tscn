@@ -7,7 +7,7 @@
 [ext_resource type="Texture2D" path="res://art/field/trades.png" id="trades"]
 [ext_resource type="Material" path="res://art/cutout.tres" id="trim"]
 [ext_resource type="Texture2D" path="res://art/field/fronts.png" id="fronts"]
-[ext_resource type="Material" path="res://city/streets/upper/facade.tres" id="mist"]
+[ext_resource type="Texture2D" path="res://art/field/supports.png" id="supports"]
 [ext_resource type="Texture2D" path="res://art/mechanisms/valve.webp" id="valve"]
 [ext_resource type="Script" path="res://scenes/mechanisms/film.gd" id="film"]
 
@@ -29,15 +29,15 @@ width = 510.0
 fixed_balcony = true
 
 [node name="Masonry" type="Sprite2D" parent="Decks/Manuscript"]
-position = Vector2(0, 355.2)
-scale = Vector2(1.046, 4.44)
-texture = ExtResource("fronts")
+position = Vector2(0, 526)
+scale = Vector2(1.22849, 1.30198)
+texture = ExtResource("supports")
 region_enabled = true
-region_rect = Rect2(724, 1016, 399, 160)
+region_rect = Rect2(1420, 41, 337, 808)
 region_filter_clip_enabled = true
 z_index = -3
-material = ExtResource("mist")
-self_modulate = Color(0.815, 0.849, 0.876, 0.967)
+material = ExtResource("trim")
+self_modulate = Color(0.86, 0.862, 0.87, 1)
 
 [node name="Roof" type="Sprite2D" parent="Decks/Manuscript"]
 position = Vector2(0, -120)

@@ -2,11 +2,11 @@
 
 [한국어 안내](../README.md)
 
-Extract the Windows ZIP and run `dlc.exe`. The game opens in Korean the first time.
+Extract the Windows ZIP and run `dlc.exe`. An English Windows display language starts the game in English. Other systems start in Korean. The game remembers your selection. To switch from Korean, follow these steps.
 
 1. Select **설정 / Settings** on the postcard. Use the arrow keys and Enter, or click the menu.
 2. Choose **언어 / Language** on the far right. You can also press Tab four times from the first settings page.
-3. Press Right on **게임 언어** to select **English**. The next row previews three dialogue sizes.
+3. Press Right on **게임 언어** to select **English**. The next rows let you preview text sizes and select controller labels.
 4. Press Esc to go back. Select **New Game** or **Continue**.
 
 The same settings are available from the pause menu. You can switch languages while a case is in progress. The game keeps your clues, puzzle progress and place in the conversation.
@@ -21,7 +21,7 @@ Inspect the hat and the wooden crate on the left. Press the inspect button again
 
 ## Controls
 
-These are the default keys. **Controls** in the main menu shows more actions. Press a controller button to see gamepad prompts or use the keyboard or mouse to switch back. Hold the first button of a combination and press the second. Arrows in combinations mean the directional pad.
+These are the default keys. **Controls** in the main menu shows more actions. Press a controller button to see gamepad prompts or use the keyboard or mouse to switch back. Hold the first button of a combination and press the second. Arrows in combinations mean the directional pad. The chart uses Xbox labels. **Settings → Language → Controller Labels** supports automatic detection and Xbox, PlayStation and Switch labels.
 
 | Action | Keyboard | Gamepad |
 | --- | --- | --- |
@@ -48,7 +48,7 @@ These are the default keys. **Controls** in the main menu shows more actions. Pr
 
 During the first investigation, tap E, Enter, numpad Enter or X on the controller to open the evidence ring. Choose a clue with the arrows and press the same button again. You can also hold the button, choose a clue and release to compare. With a mouse, click the field prompt, select a clue and click **Compare**. Esc or right-click cancels. Switching away from the game cancels a held comparison.
 
-Open Badges with B or the Case Log with N from your bag or casebook. Back takes you to the clue, page or stop you were looking at. In the field, Esc clears an active route. Press F10 to pause without losing the route.
+Open Badges with B or the Case Log with N from your bag or casebook. Back takes you to the clue, page or stop you were looking at. In the field, Esc or F10 pauses the game and keeps your route. Press Backspace or select the same lead in the Case Log to stop tracking. Delivery and chain timers stop while you study a still frame or work through a deduction. They resume in the street. Walking with the afterimage running still uses time.
 
 ### Using the mouse
 
@@ -67,17 +67,27 @@ On the theory board, drag a thread from a statement pin on the left to an eviden
 
 At a lab bench, click a row label to select it and use the arrows to adjust it. Drag a timeline strip to change the order, or drag the copy over the original to align two sheets. One press of X undoes the whole drag. Use the wheel over a mirror, pipe or sheet to rotate it. Right-click or press Esc to return to the list.
 
+- **Evidence** — Flip the pocket watch to inspect the spring. At the press, advance one frame at a time and pull a proof. On the canal film, pin a frame and then a line on the slip. You can do all three at your own pace.
+- **Dome** — Click a notch to aim the arm and click the hub to lock it. Turning one arm frees just that lock. The solid and dashed lines distinguish the beams.
+- **Backup** — Select a plug and click a meter. Press the selected plug again to cycle its connection. Check the load on each circuit and the number of connected plugs before you verify.
+
 On a reconstruction instrument, click a row to select it. Click either end or scroll over the row to change its value. If you reset by mistake, use **Undo Reset** before making another adjustment, running a test or leaving the instrument. During the final check, click any line to revisit that choice. Use **Prove** to submit.
 
 On the evidence charts, click a cell, drag a marker or scroll to adjust a reading. Right-click during a drag to cancel. If you already released the button, press X to undo the whole drag. Use the action below the chart to test your choice.
 
 The Workbench remembers the last part you selected on each tab while it stays open. Select **View Prerequisite** or click the required part’s name to find it without spending stamps. Esc or **Return** takes you back one step at a time. Once you unlock pixel size in Badges, drag the slider to preview the value. The game saves changes when you release the button.
 
-### Dialogue and keyboard settings
+### Dialogue and controls
 
 During dialogue, click or press E, Enter or Space once to reveal the whole line and again to continue. Click **Backlog**, scroll up or press Up, W or Page Up to revisit up to eight previous lines from this conversation. Esc or right-click takes you back to the current line. Restore **Clue Highlights** to get the backlog back after the incident.
 
-**Settings → Keys** has three pages. Use Page Up, Page Down or the page buttons. Select an action and press a letter, Shift, Space, Tab or F1–F9. If the key is in use, the assignments swap. Both actions and their new keys appear below the list. Esc cancels a pending assignment. The menu remembers your page and row until you leave Settings. **Reset keys** on the last page restores only the keyboard layout. **Defaults** resets all settings, including language. Neither affects case progress.
+**Settings → Gameplay → Run Mode** starts on **Hold**. Once you restore running, **Toggle** lets you tap Shift to switch between walking and running. With the dash restored, double-tap on the ground or tap once in midair.
+
+In **Settings → Keys**, choose **Keyboard** or **Gamepad**. Move between pages with Page Up, Page Down or the page buttons. Select an action and press the new key, button or chord. A conflict swaps the two assignments. Esc cancels a pending assignment. The last page resets only the selected device.
+
+- Keyboard bindings support letters, Shift, Space, Tab, F1–F9, punctuation and number pad keys. Arrow keys, Enter, Esc, F10 and F11 stay fixed.
+- Gamepad movement, tab switching, menu confirmation, cancel and pause stay fixed. Quicksave and quickload can only trade places with each other.
+- **Defaults** resets all preferences, including language. Your investigation is safe.
 
 ## Display and audio
 

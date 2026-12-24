@@ -58,6 +58,7 @@
 
 - [처음 배우는 조작](case/first_steps.gd)은 [첫 사건 씬](scenes/main.tscn)의 `FirstSteps` 노드다. 이동과 상자, 기송관, 잃은 기능, 복원, 증거 대조 순서를 현재 물증과 구입 기록에서 판단한다. 저장 파일에 진행 플래그를 추가하지 않는다. `wait_seconds`, `repeat_seconds`, `tip_seconds`와 문구를 인스펙터에서 바꾼다. 잠긴 조작을 눌렀을 때는 [HUD](interface/hud.gd)의 `explain`을 쓴다. 방향 안내를 잠시 보관하고 저장 경고는 덮지 않는다.
 - [조작 연습](interface/front/Practice.tscn)은 [조작 안내](interface/front/Controls.tscn) 안에 있다. 연습의 이동·점프·조사·복원·대조는 연습용 상태만 사용한다. [입력 설정](interface/keys/bindings.gd)을 통해 실제 키 배치와 게임패드 표시를 따른다. 첫 사건 안내를 꺼도 연습은 사용할 수 있다.
+- [패드 설정](interface/keys/pad_profile.gd)에서 단추와 조합, 기종별 표기를 관리한다. 키보드 배치와 패드 배치는 따로 저장한다. [조작 안내](interface/front/Controls.tscn)와 [설정](interface/front/Options.tscn)을 한국어와 영어로 확인한다. 언어를 바꿀 때는 `Preferences`의 `change`를 거쳐 숨겨진 페이지의 글자 크기까지 다시 계산한다.
 - [지난 대사](interface/keepsake/Readback.tscn)는 현재 대화에서 출력한 줄만 보관한다. `capacity` 기본값은 8이다. 원문과 일치하는 줄만 언어를 다시 적용한다. 미공개 문구나 아직 검열된 부분은 표시 당시 상태를 지킨다. 기록을 읽을 때 사건의 콜백이나 보상 로직을 실행하지 않는다.
 - [키 그림](interface/keys/command.gd)의 `clickable`을 켜면 키와 설명이 같은 신호를 보낸다. 쌍으로 쓰는 키는 각각의 방향을 유지한다. [클릭 처리](interface/keys/pointer.gd)와 `Bindings.shortcut`을 쓸 때 시스템 키 입력을 합성하지 않는다. 버튼과 바닥이 한 번에 둘 다 반응하지 않도록 겹친 영역을 확인한다.
 - [노선도](city/book/Book.tscn)의 `Route/SelectDelay`에서 행선지 미리보기 지연을 조절한다. 기본값은 0.18초다. 핀과 이름을 직접 누를 때는 지연이 없다. [수첩](city/book/book.gd)은 노선도를 펼친 동안 [게임 상태](growth/state.gd)의 `tick_tram`만 호출한다. 필드 보상과 배달 시간은 멈춰야 한다.
@@ -115,7 +116,8 @@
 - [선택 수집 대화](city/story/city_lines.gd)의 `collectible`은 이미 입증한 사실과 오토의 상태에 따라 수집 대화를 고른다. [Story 씬](city/story/Story.tscn)의 각 구역에서 늦게 찾았을 때의 반응을 편집한다. 금고 번호를 둘 다 모으면 우체국으로 안내한다. 수로 일지를 입증했거나 주조소에서 발송 대목을 먼저 읽었다면 오토는 우체국 일지에서 발신인을 다시 묻지 않는다. 수집 여부와 보상은 기존 저장의 표시를 그대로 쓴다.
 - [도보](tests/campaign_continuity.gd)와 [전차](tests/campaign_tram.gd)는 온실과 수로에서 반대 순서로 조사한다. 전차 경로는 기억 단말기 넷을 먼저 맞춰도 보관소가 수첩 입증을 기다리는지 확인한다. `bridge`에서 전환 규칙과 T 조작을 되찾고, 가족 기록은 기억 보관소를 열 때 돌아온다. [반송 의뢰](tests/return_mail.gd)에서는 추리 정정과 증언 다시 듣기, [이어하기](tests/campaign_resume.gd)에서는 펀치 대조 직후의 저장과 마지막 수리를 확인한다.
 
-- 수첩은 42건, 83단계다. [사건별 자료](casework/chapters)에서 `instruments`가 진행 순서다. 4~7화의 30단계는 [시료](casework/observations/sample.gd)의 `kind`가 같은 도구에 연결된다. `source`는 앞서 입증한 기록이고, `frames`는 필름의 여섯 순간이다. 입증 후 수첩에 쓸 `brief`가 비어 있으면 `finding`을 그대로 쓴다.
+- 수첩은 42건, 83단계다. [사건별 자료](casework/chapters)에서 `instruments`가 진행 순서다. 중앙역의 3단계와 4~7화의 30단계에서는 [실험대](casework/models/bench.gd)가 [시료](casework/observations/sample.gd)의 `fits`로 도구를 찾는다. `face`와 `insert`로 장치와 장면을 고른다. `previous`는 이전 방식으로 실험하던 저장을 이어 갈 때 쓴다. `source`는 앞서 입증한 기록이고, `frames`는 필름의 여섯 순간이다. 입증 후 수첩에 쓸 `brief`가 비어 있으면 `finding`을 그대로 쓴다.
+- [사건 제목](casework/file.gd)은 `heading`으로 읽는다. 3·4·7화의 `title_before`는 각각 `replace`, `wall`, `sun`을 입증한 뒤 `title`로 바뀐다. [회수 전표](casework/views/Transfer.tscn)는 중앙역과 수로, 의회 탑에서 함께 쓴다. [명령서](casework/views/Reason.tscn)의 `Directive`와 [전표 결재인](casework/views/Approval.tscn)을 나란히 대조하고 [인쇄 폭 검사](tests/reading_cards.gd)로 한영 전환을 확인한다.
 - [실험 화면](casework/views/Experiment.tscn)의 `Gauge`에서 `specimen`, `page_index`, `step_index`로 장치 미리 보기를 바꾼다. 두 번호는 0부터 시작한다. `Gauge/Tray`에서 조명색, 영사 속도와 저울의 중심 등 배치를 편집한다. [시료 판정과 저장](casework/observations/inspection.gd)은 [그림과 입력 위치](casework/observations/tray.gd)와 분리돼 있다. 기존 저장의 `work`에 `sample`이 없으면 진행 중이던 한 단계만 기존 방식으로 작동한다.
 - [가설 보드](casework/models/board.gd)는 오른쪽 첫 줄에서 탐색을 시작한다. 다른 실을 옮기는 경우 두 번 확인한다. [의회 탑](city/machines/Reverse.tscn)은 금빛 구간 전후로 오토의 날개와 테두리 신호에 맞춰 X를 받는다. [실험 입력](tests/observations.gd), [실 연결](tests/revision.gd), [역전](tests/assembly.gd)에서 각 동작을 검사한다.
 

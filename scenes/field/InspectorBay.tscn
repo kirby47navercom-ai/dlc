@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://art/field/postal.png" id="fittings"]
+[ext_resource type="Texture2D" path="res://art/shadow.tres" id="shade"]
+
+[node name="InspectorBay" type="Node2D"]
+
+[node name="Contact" type="Sprite2D" parent="."]
+position = Vector2(0, -26)
+scale = Vector2(3.07, 0.226)
+texture = ExtResource("shade")
+
+[node name="Canopy" type="Sprite2D" parent="."]
+position = Vector2(0, -246)
+scale = Vector2(0.915, 0.915)
+texture = ExtResource("fittings")
+region_enabled = true
+region_rect = Rect2(8, 670, 612, 510)
+region_filter_clip_enabled = true

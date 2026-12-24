@@ -125,10 +125,10 @@ visible = true
 position = Vector2(3850, 772)
 
 [node name="Outlet" type="Marker2D" parent="Anchors/Post"]
-position = Vector2(2270, 703)
+position = Vector2(2540, 627)
 
 [node name="HighLine" type="Marker2D" parent="Anchors/Post"]
-position = Vector2(0, 365)
+position = Vector2(0, 278)
 
 [node name="Terminal" type="Node2D" parent="Anchors"]
 visible = false

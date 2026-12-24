@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://city/streets/Exhaust.tscn" id="exhaust"]
+[ext_resource type="PackedScene" path="res://scenes/field/InspectorBay.tscn" id="bay"]
 
 [ext_resource type="PackedScene" path="res://growth/Growth.tscn" id="Growth"]
 
@@ -25,7 +25,7 @@
 [ext_resource type="Script" path="res://scenes/mechanisms/film.gd" id="prop"]
 [ext_resource type="Texture2D" path="res://art/shine.tres" id="shine"]
 [ext_resource type="Texture2D" path="res://art/slices/office.tres" id="office"]
-[ext_resource type="Texture2D" path="res://art/slices/pipe.tres" id="pipe"]
+[ext_resource type="PackedScene" path="res://scenes/field/PostalLine.tscn" id="pipe"]
 [ext_resource type="Texture2D" path="res://art/slices/desk.tres" id="desk"]
 [ext_resource type="PackedScene" path="res://actors/companion.tscn" id="companion"]
 [ext_resource type="Texture2D" path="res://art/slices/letter.tres" id="letter"]
@@ -129,25 +129,8 @@ scale = Vector2(1.115, 1.115)
 material = ExtResource("Cut")
 texture = ExtResource("office")
 
-[node name="PneumaticTube" type="Sprite2D" parent="World"]
-position = Vector2(2030, 375)
-scale = Vector2(1.16, 1.16)
-material = ExtResource("Cut")
-texture = ExtResource("pipe")
-
-[node name="Exhaust" parent="World/PneumaticTube" instance=ExtResource("exhaust")]
-
-[node name="WestFoot" type="Sprite2D" parent="World/PneumaticTube"]
-show_behind_parent = true
-position = Vector2(-228, 305)
-scale = Vector2(1.32, 0.17)
-texture = ExtResource("shadow")
-
-[node name="EastFoot" type="Sprite2D" parent="World/PneumaticTube"]
-show_behind_parent = true
-position = Vector2(239, 305)
-scale = Vector2(1.32, 0.17)
-texture = ExtResource("shadow")
+[node name="PneumaticTube" parent="World" instance=ExtResource("pipe")]
+position = Vector2(2250, 772)
 
 [node name="Street" type="StaticBody2D" parent="World"]
 
@@ -192,11 +175,11 @@ shape = SubResource("shelf")
 one_way_collision = true
 
 [node name="Invoice" type="Sprite2D" parent="World/Spots/Awning"]
-position = Vector2(27, -49)
-scale = Vector2(0.285, 0.285)
+position = Vector2(6, -14)
+scale = Vector2(0.2, 0.111)
 material = ExtResource("Cut")
 texture = ExtResource("letter")
-rotation = -0.17
+rotation = -0.083
 
 [node name="Crate" type="Node2D" parent="World/Spots"]
 position = Vector2(1090, 772)
@@ -231,25 +214,30 @@ position = Vector2(849, 772)
 position = Vector2(1810, 772)
 script = ExtResource("Marker")
 reach = 151.0
-prompt_height = 488.0
+prompt_height = 522.0
 
 [node name="Shadow" type="Sprite2D" parent="World/Spots/Hat"]
-position = Vector2(0, -21)
-scale = Vector2(0.88, 0.23)
+position = Vector2(0, -8)
+scale = Vector2(0.59, 0.118)
 texture = ExtResource("shadow")
 
 [node name="Updraft" parent="World/Spots/Hat" instance=ExtResource("Updraft")]
 position = Vector2(0, -20)
+scale = Vector2(0.54, 1.13)
+amount = 12
 
 [node name="Floating" type="Sprite2D" parent="World/Spots/Hat"]
-position = Vector2(0, -379)
-scale = Vector2(0.698413, 0.698413)
+position = Vector2(0, -425)
+scale = Vector2(0.413, 0.413)
 texture = ExtResource("cap")
 hframes = 5
 vframes = 4
 script = ExtResource("prop")
 duration = 1.1
 rotation = -0.13
+
+[node name="Rest" type="Marker2D" parent="World/Spots/Hat"]
+position = Vector2(0, -30)
 
 [node name="Strap" type="Sprite2D" parent="World/Spots/Hat"]
 position = Vector2(-37, -20)
@@ -270,24 +258,26 @@ rotation = 0.683
 position = Vector2(2250, 772)
 script = ExtResource("Marker")
 reach = 157.0
-prompt_height = 520.0
+prompt_height = 470.0
 
 [node name="Shadow" type="Sprite2D" parent="World/Spots/Capsule"]
-position = Vector2(0, -20)
-scale = Vector2(1.21, 0.23)
+position = Vector2(0, -6)
+scale = Vector2(0.72, 0.118)
 texture = ExtResource("shadow")
 
-[node name="Updraft" parent="World/Spots/Capsule" instance=ExtResource("Updraft")]
-position = Vector2(0, -20)
-
 [node name="Floating" type="Sprite2D" parent="World/Spots/Capsule"]
-position = Vector2(0, -393)
-scale = Vector2(0.907738, 0.907738)
+position = Vector2(0, -334)
+scale = Vector2(0.425, 0.425)
 texture = ExtResource("capsule")
 hframes = 6
 vframes = 4
 script = ExtResource("prop")
 duration = 0.72
+rotation = -0.671
+
+[node name="Rest" type="Marker2D" parent="World/Spots/Capsule"]
+position = Vector2(0, -29)
+rotation = 0.307
 
 [node name="Seal" type="Sprite2D" parent="World/Spots/Capsule/Floating"]
 position = Vector2(61.152, -23.52)
@@ -304,18 +294,20 @@ reach = 166.0
 prompt_height = 332.0
 
 [node name="Cover" type="Sprite2D" parent="World/Spots/Drain"]
-position = Vector2(0, -12)
-scale = Vector2(0.63, 0.44)
+position = Vector2(0, -19)
+scale = Vector2(0.438, 0.213)
 material = ExtResource("Cut")
 texture = ExtResource("drain")
+self_modulate = Color(0.87, 0.88, 0.91, 1)
 
 [node name="Tracks" type="Sprite2D" parent="World/Spots/Drain"]
-position = Vector2(-107, -34)
-scale = Vector2(0.185, 0.185)
+position = Vector2(-85, -6)
+scale = Vector2(0.116, 0.063)
 material = ExtResource("Cut")
 texture = ExtResource("print")
 visible = false
-rotation = 0.22
+rotation = 0.041
+self_modulate = Color(0.72, 0.65, 0.6, 0.98)
 
 [node name="Lever" type="Node2D" parent="World/Spots"]
 position = Vector2(3480, 772)
@@ -325,7 +317,7 @@ prompt_height = 332.0
 
 [node name="Shadow" type="Sprite2D" parent="World/Spots/Lever"]
 position = Vector2(0, -5)
-scale = Vector2(1.13, 0.23)
+scale = Vector2(0.92, 0.127)
 texture = ExtResource("shadow")
 
 [node name="Handle" parent="World/Spots/Lever" instance=ExtResource("pressure")]
@@ -351,16 +343,18 @@ frame = 7
 position = Vector2(4510, 772)
 script = ExtResource("Marker")
 reach = 228.0
-prompt_height = 401.0
+prompt_height = 465.0
+
+[node name="InspectorBay" parent="World/Spots/Bench" instance=ExtResource("bay")]
 
 [node name="Shadow" type="Sprite2D" parent="World/Spots/Bench"]
-position = Vector2(0, -5)
-scale = Vector2(2.68, 0.23)
+position = Vector2(16, -17)
+scale = Vector2(1.96, 0.153)
 texture = ExtResource("shadow")
 
 [node name="Press" type="Sprite2D" parent="World/Spots/Bench"]
-position = Vector2(0, -186)
-scale = Vector2(0.66, 0.66)
+position = Vector2(22, -155)
+scale = Vector2(0.481, 0.481)
 material = ExtResource("Cut")
 texture = ExtResource("desk")
 

@@ -24,6 +24,9 @@ const Clue = Book.Clue
 @onready var spawn: Vector2 = hero.position
 @onready var hat_y: float = hat.position.y
 @onready var tube_y: float = tube.position.y
+@onready var jam_angle: float = tube.rotation
+@onready var hat_rest: Marker2D = $Spots/Hat/Rest
+@onready var tube_rest: Marker2D = $Spots/Capsule/Rest
 @onready var pixels: ShaderMaterial = $"../PixelLayer/Resolution".material
 
 var _time := 0.0
@@ -88,16 +91,16 @@ func apply_stage(animate := false) -> void:
     var normal: bool = stage == Stage.NORMAL
     pixels.set_shader_parameter("daylight", true)
     var lifted: bool = stage < Stage.RELEASED and (normal or book.growth.has("GFX_03"))
-    for wake: CPUParticles2D in [$Spots/Hat/Updraft, $Spots/Capsule/Updraft]:
-        wake.visible = lifted
-        wake.emitting = lifted
+    $Spots/Hat/Updraft.visible = lifted
+    $Spots/Hat/Updraft.emitting = lifted
     var steam: bool = normal or book.growth.has("GFX_02")
     $PneumaticTube/Exhaust.visible = steam
     $PneumaticTube/Exhaust.emitting = steam
     var shadows: bool = normal or book.growth.has("GFX_03")
     $Spots/Awning/Pier.visible = shadows
-    $PneumaticTube/WestFoot.visible = shadows
-    $PneumaticTube/EastFoot.visible = shadows
+    $PneumaticTube/Contact.visible = shadows
+    $PneumaticTube/ContactEast.visible = shadows
+    $PneumaticTube/PipeShade.visible = shadows
     $Spots/Gate/Gateway/WestFoot.visible = shadows
     $Spots/Gate/Gateway/EastFoot.visible = shadows
     if normal:
@@ -139,12 +142,15 @@ func apply_stage(animate := false) -> void:
     if stage >= Stage.RELEASED:
         if animate:
             var drop := create_tween().set_parallel().set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
-            drop.tween_property(hat,"position:y",-53.0,0.43).set_delay(0.10)
-            drop.tween_property(tube,"position:y",-72.0,0.45).set_delay(0.08)
+            drop.tween_property(hat,"position",hat_rest.position,0.43).set_delay(0.10)
+            drop.tween_property(tube,"position",tube_rest.position,0.45).set_delay(0.08)
+            drop.tween_property(tube,"rotation",tube_rest.rotation,0.34).set_delay(0.12)
         else:
-            hat.position.y = -53
-            tube.position.y = -72
+            hat.position = hat_rest.position
+            tube.position = tube_rest.position
+            tube.rotation = tube_rest.rotation
     else:
+        tube.rotation = jam_angle
         if stage == Stage.NORMAL or stage == Stage.CENSORED:
             tube.reset()
             hat.reset()
@@ -180,7 +186,8 @@ func _process(delta: float) -> void:
     _flash -= delta
     if book.stage < Stage.RELEASED and (book.stage == Stage.NORMAL or book.growth.has("MOV_BASE")):
         hat.position.y = hat_y + float_amplitude * sin(_time * 2.4)
-        tube.position.y = tube_y + float_amplitude * sin(_time * 3.3) + sin(_time * 25.0) * 1.45
+        # 관구에 오른쪽 끝이 물려 있다. 압력에 눌리는 진동만 남긴다.
+        tube.position.y = tube_y + sin(_time * 25.0) * 0.82
     var limits := Vector2($Street/Left.position.x + 40, $Street/Right.position.x - 40)
     var expressive: bool = book.stage == Stage.NORMAL or book.growth.owl_moving()
     owl.follow(delta, hero, owl_distance, limits, expressive, $"../HUD".talk)

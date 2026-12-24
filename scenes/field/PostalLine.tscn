@@ -1,0 +1,81 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://art/field/postal.png" id="fittings"]
+[ext_resource type="Texture2D" path="res://art/shadow.tres" id="shade"]
+[ext_resource type="PackedScene" path="res://city/streets/Exhaust.tscn" id="steam"]
+
+[node name="PostalLine" type="Node2D"]
+
+[node name="Contact" type="Sprite2D" parent="."]
+position = Vector2(228, -48)
+scale = Vector2(0.93, 0.116)
+texture = ExtResource("shade")
+
+[node name="ContactEast" type="Sprite2D" parent="."]
+position = Vector2(1230, -16)
+scale = Vector2(2.27, 0.183)
+texture = ExtResource("shade")
+
+[node name="PipeShade" type="Sprite2D" parent="."]
+position = Vector2(702, -97)
+scale = Vector2(5.4, 0.135)
+texture = ExtResource("shade")
+
+[node name="Feed" type="Sprite2D" parent="."]
+position = Vector2(716, -104)
+scale = Vector2(20.6, 0.265)
+texture = ExtResource("fittings")
+region_enabled = true
+region_rect = Rect2(314, 51, 46, 78)
+region_filter_clip_enabled = true
+self_modulate = Color(0.83, 0.76, 0.7, 1)
+
+[node name="Sleeve0" type="Sprite2D" parent="."]
+position = Vector2(350, -104)
+scale = Vector2(0.323, 0.31)
+texture = ExtResource("fittings")
+region_enabled = true
+region_rect = Rect2(276, 42, 39, 94)
+region_filter_clip_enabled = true
+
+[node name="Sleeve1" type="Sprite2D" parent="."]
+position = Vector2(673, -104)
+scale = Vector2(0.323, 0.31)
+texture = ExtResource("fittings")
+region_enabled = true
+region_rect = Rect2(276, 42, 39, 94)
+region_filter_clip_enabled = true
+
+[node name="Sleeve2" type="Sprite2D" parent="."]
+position = Vector2(998, -104)
+scale = Vector2(0.323, 0.31)
+texture = ExtResource("fittings")
+region_enabled = true
+region_rect = Rect2(276, 42, 39, 94)
+region_filter_clip_enabled = true
+
+[node name="Outfall" type="Sprite2D" parent="."]
+position = Vector2(139, -277)
+scale = Vector2(0.93, 0.93)
+texture = ExtResource("fittings")
+region_enabled = true
+region_rect = Rect2(128, 32, 374, 520)
+region_filter_clip_enabled = true
+
+[node name="Manifold" type="Sprite2D" parent="."]
+position = Vector2(1228, -103)
+scale = Vector2(0.601, 0.601)
+texture = ExtResource("fittings")
+region_enabled = true
+region_rect = Rect2(650, 216, 585, 336)
+region_filter_clip_enabled = true
+
+[node name="Mouth" type="Marker2D" parent="."]
+position = Vector2(27, -379)
+
+[node name="Exhaust" parent="." instance=ExtResource("steam")]
+position = Vector2(24, -372)
+amount = 6
+direction = Vector2(-0.55, 0.83)
+scale_amount_min = 0.31
+scale_amount_max = 0.64

@@ -58,6 +58,7 @@ func _ready() -> void:
         layout.maximized = restored.maximized
     else:
         values.locale = initial_language(system_language)
+    Bindings.controller.apply(restored.get("pad",{}))
     Bindings.controller.choice = values.button_style
     var pads := Input.get_connected_joypads()
     if not pads.is_empty():
@@ -130,6 +131,24 @@ func reset_keys() -> void:
     _apply_keys({})
 
 
+func rebind_pad(command: int, slot_id: int) -> bool:
+    if not Bindings.controller.swap(command,slot_id): return false
+    _pad_changed()
+    return true
+
+
+func reset_pad() -> void:
+    Bindings.controller.apply({})
+    _pad_changed()
+
+
+func _pad_changed() -> void:
+    movement_reset.emit()
+    keycaps_changed.emit()
+    _dirty = true
+    flush()
+
+
 func _apply_keys(mapping: Dictionary) -> void:
     movement_reset.emit()
     Bindings.apply(mapping)
@@ -149,8 +168,9 @@ func _decode(data: Dictionary) -> Dictionary:
             return {}
         result[key] = int(value)
     var keys: Variant = Bindings.decode(data.get("keys", {}))
-    if keys == null: return {}
-    return {"options":result, "keys":keys, "window":Layout.decode(data.get("window")),
+    var pad: Variant = Bindings.PadProfile.decode(data.get("pad",{}))
+    if keys == null or pad == null: return {}
+    return {"options":result, "keys":keys, "pad":pad, "window":Layout.decode(data.get("window")),
             "maximized":data.get("maximized") is bool and data.maximized}
 
 
@@ -267,6 +287,7 @@ func reset_defaults() -> void:
     values.locale = initial_language(system_language)
     layout = Layout.new()
     movement_reset.emit()
+    Bindings.controller.apply({})
     Bindings.controller.choice = values.button_style
     Bindings.apply({})
     keycaps_changed.emit()
@@ -311,7 +332,10 @@ func flush() -> bool:
     var keys := {}
     for key in Bindings.assigned:
         keys[str(key)] = Bindings.assigned[key]
-    var data := {"version":Slot.VERSION, "options":values, "keys":keys,
+    var pad := {}
+    for key in Bindings.controller.assigned:
+        pad[str(key)] = Bindings.controller.assigned[key]
+    var data := {"version":Slot.VERSION, "options":values, "keys":keys, "pad":pad,
             "window":layout.encode(), "maximized":layout.maximized}
     if not slot.save(storage, data, _decode):
         write_failed.emit()

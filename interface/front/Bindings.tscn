@@ -4,6 +4,7 @@
 [ext_resource type="Font" path="res://interface/press/title.tres" id="title"]
 [ext_resource type="PackedScene" path="res://interface/front/Binding.tscn" id="binding"]
 [ext_resource type="Script" path="res://interface/front/rebind.gd" id="logic"]
+[ext_resource type="Texture2D" path="res://city/book/arrow.svg" id="arrow"]
 
 [node name="Bindings" type="Control"]
 offset_right = 1040
@@ -15,15 +16,15 @@ script = ExtResource("logic")
 [node name="Previous" type="Button" parent="."]
 focus_neighbor_right = NodePath("../Next")
 offset_top = 1
-offset_right = 223
+offset_right = 156
 offset_bottom = 58
 mouse_default_cursor_shape = 2
 text = "‹  이전"
 
 [node name="Heading" type="Label" parent="."]
-offset_left = 235
+offset_left = 165
 offset_top = 1
-offset_right = 805
+offset_right = 601
 offset_bottom = 58
 theme_override_fonts/font = ExtResource("title")
 theme_override_font_sizes/font_size = 27
@@ -34,12 +35,45 @@ text = "이동과 조사     1 / 3"
 
 [node name="Next" type="Button" parent="."]
 focus_neighbor_left = NodePath("../Previous")
-offset_left = 817
+offset_left = 610
 offset_top = 1
-offset_right = 1040
+offset_right = 766
 offset_bottom = 58
 mouse_default_cursor_shape = 2
 text = "다음  ›"
+focus_neighbor_right = NodePath("../Device")
+
+[node name="Device" type="Button" parent="."]
+offset_left = 788
+offset_top = 1
+offset_right = 1040
+offset_bottom = 58
+focus_neighbor_left = NodePath("../Next")
+mouse_default_cursor_shape = 2
+theme_type_variation = &"Tab"
+theme_override_font_sizes/font_size = 24
+text = "키보드"
+
+[node name="Left" type="TextureRect" parent="Device"]
+offset_left = 21
+offset_top = 13
+offset_right = 52
+offset_bottom = 44
+mouse_filter = 2
+texture = ExtResource("arrow")
+expand_mode = 1
+flip_h = true
+self_modulate = Color(2.78, 3.82, 4.09, 1)
+
+[node name="Right" type="TextureRect" parent="Device"]
+offset_left = 200
+offset_top = 13
+offset_right = 231
+offset_bottom = 44
+mouse_filter = 2
+texture = ExtResource("arrow")
+expand_mode = 1
+self_modulate = Color(2.78, 3.82, 4.09, 1)
 
 [node name="Grid" type="GridContainer" parent="."]
 offset_top = 66

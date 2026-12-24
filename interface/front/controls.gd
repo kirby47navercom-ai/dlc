@@ -1,5 +1,6 @@
 extends Control
 signal practice_requested
+const Bindings := preload("res://interface/keys/bindings.gd")
 const Pointer := preload("res://interface/keys/pointer.gd")
 @onready var pages := [$Common, $Evidence, $Tools, $Shortcuts, $MouseGuide, $PadGuide]
 @onready var practice := $Practice
@@ -14,6 +15,17 @@ func _ready() -> void:
     for button in [$Tab,$Move]:
         Pointer.bind_action(button, _next)
     $Start.pressed.connect(practice_requested.emit)
+    var prefs := get_tree().get_first_node_in_group(&"player_preferences")
+    if prefs:
+        prefs.keycaps_changed.connect(_show_jump)
+    _show_jump()
+
+
+func _show_jump() -> void:
+    # A single icon suffices until Jump and the desktop Accept key differ.
+    var keys := "A" if Bindings.controller.position(KEY_SPACE)==KEY_SPACE else "A Accept"
+    if $PadGuide/Control1.keys != keys:
+        $PadGuide/Control1.keys = keys
 
 
 func begin_practice(actor: PackedScene) -> void:

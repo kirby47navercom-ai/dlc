@@ -64,6 +64,7 @@ func _sync() -> void:
 
 func keycode() -> int:
     if gamepad_legend:
+        if legend == "Accept": return KEY_ENTER
         var action: Variant = Bindings.PAD.find_key(legend)
         return action if action != null else KEY_NONE
     if legend == "Del":

@@ -115,6 +115,8 @@ func _connection(device: int, connected: bool) -> void:
                     break
             if active:
                 menu.pause_game()
+        if active and menu.page == menu.Page.OPTIONS and menu.options.bindings.editing_pad:
+            menu.options.bindings.cancel()
         _release_all(device)
         if active:
             prefs.movement_reset.emit()
@@ -232,14 +234,28 @@ func _axis(device: int, button: int, value: float) -> void:
         _button(Vector2i(device, button), false)
 
 
+func _position(id: Vector2i, exact := false) -> int:
+    var lb := _held.has(Vector2i(id.x,JOY_BUTTON_LEFT_SHOULDER))
+    var lt := _held.has(Vector2i(id.x,LT))
+    if lb and TOOLS.has(id.y): return TOOLS[id.y]
+    if lt and MENUS.has(id.y): return MENUS[id.y]
+    if exact and (lb or lt): return KEY_NONE
+    return BASIC.get(id.y, KEY_NONE)
+
+
 func _logical(id: Vector2i) -> int:
-    if _held.has(Vector2i(id.x,JOY_BUTTON_LEFT_SHOULDER)) and TOOLS.has(id.y):
-        return TOOLS[id.y]
-    if _held.has(Vector2i(id.x,LT)) and MENUS.has(id.y):
-        return MENUS[id.y]
-    if id.y == JOY_BUTTON_A:
-        if menu.page != menu.Page.PLAY:
-            return KEY_ENTER
+    var slot := _position(id)
+    # Title, pause and confirmations retain their physical south face button.
+    # Field input, including practice, follows the player's assignments.
+    var practice: bool = menu.page == menu.Page.GUIDE and menu.controls.practice.visible
+    if (menu.page != menu.Page.PLAY and not practice) or menu.dialog.visible:
+        if slot == KEY_SPACE: return KEY_ENTER
+        # Keep confirmation prompts on their usual buttons. The practice
+        # link and manual shortcuts still honor a reassigned field key.
+        if menu.dialog.visible: return slot
+        return Bindings.controller.action(slot)
+    var command := Bindings.controller.action(slot)
+    if command == KEY_SPACE and not practice:
         var scene: Node = menu.game.city if menu.game.city else menu.game
         if menu.game.city and scene.mode in [scene.Mode.BOOK, scene.Mode.ASK, scene.Mode.MACHINE,
                 scene.Mode.PROOF, scene.Mode.NEGATIVE, scene.Mode.CREDITS]:
@@ -247,7 +263,7 @@ func _logical(id: Vector2i) -> int:
         if scene.mode == scene.Mode.TALK or (not menu.game.city and scene.mode in [
                 menu.game.Mode.BAG,menu.game.Mode.END,menu.game.Mode.CONFIRM,menu.game.Mode.RESUME]):
             return KEY_ENTER
-    return BASIC.get(id.y, KEY_NONE)
+    return command
 
 
 func _button(id: Vector2i, down: bool) -> void:
@@ -255,6 +271,20 @@ func _button(id: Vector2i, down: bool) -> void:
         return
     var raw: int
     if down:
+        if menu.page == menu.Page.OPTIONS and not menu.dialog.visible:
+            var editor: Control = menu.options.bindings
+            if editor.editing_pad and editor.target != KEY_NONE:
+                # Consume the whole chord including its eventual release.
+                # A release of the button that entered capture never assigns.
+                var slot := _position(id,true)
+                _held[id] = KEY_NONE
+                _select_pad(true,id.x)
+                if id.y not in [LT,JOY_BUTTON_LEFT_SHOULDER]:
+                    if slot == KEY_ESCAPE:
+                        editor.cancel()
+                    else:
+                        editor.capture_pad(slot)
+                return
         # Remember the physical code until release, even after changing menus,
         # rebinding an action, or letting go of a modifier before the button.
         var logical := _logical(id)

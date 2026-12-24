@@ -884,6 +884,9 @@ func _ask_defaults() -> void:
 
 
 func _ask_reset_keys() -> void:
+    if options.bindings.editing_pad:
+        _ask("패드 조작 초기화","패드 버튼만 기본값으로 되돌린다.\n키보드 설정과 조사 기록은 그대로 남는다.","되돌리기",prefs.reset_pad)
+        return
     _ask("키 설정 초기화", "조작키만 처음 값으로 되돌린다.\n다른 설정과 조사 기록은 그대로 남는다.",
             "되돌리기", prefs.reset_keys)
 

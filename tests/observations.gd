@@ -67,6 +67,18 @@ func pointer(lab) -> void:
         sheet.key(KEY_X)
         check(view.parts[0]==1 and not lab.solved(),"undo restores the earlier incomplete press proof")
         return
+    if view.sample.kind=="stencil":
+        var stencil=tray.insert
+        await click_at(stencil.center("Down"))
+        await click_at(stencil.center("Handle"))
+        check(view.mask_print()==38 and view.parts[2]==1 and not lab.solved(),"weather-only stamp fails")
+        await click_at(stencil.center("Second"))
+        check(view.parts[2]==0 and not lab.solved(),"switching the plate requires a fresh impression")
+        await click_at(stencil.center("Handle"))
+        check(view.mask_print()==25 and view.parts[2]==1 and lab.solved(),"recreate the double impressions")
+        sheet.key(KEY_X)
+        check(not lab.solved(),"undo restores the blank proof")
+        return
     match view.sample.kind:
         "watch":
             var face = tray.get_node("Pocket/Case/Dial")
@@ -198,6 +210,12 @@ func play() -> void:
             sheet.data.work[slug]=prior.snapshot()
             sheet._laboratory(true)
             check(not tray.visible and not sheet.model.study and sheet.model.snapshot()==prior.snapshot(),"keep old work %s %d"%[slug,slot])
+    sheet.page=sheet.FILES.page("ledger")
+    var old_study := {"sample":"spectrum","step":1,"values":[1,3,1],"paused":true,"plate":0,"focus":1}
+    sheet.data.work.ledger=old_study
+    sheet._laboratory(true)
+    check(tray.visible and tray.insert==null and sheet.model.snapshot()==old_study and
+            sheet.model.solved(),"resume and finish the saved ledger plates")
     sheet.page=sheet.FILES.page("loop")
     var legacy=sheet.Lab.new()
     legacy.configure(sheet.page,0,true)

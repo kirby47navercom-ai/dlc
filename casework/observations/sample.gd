@@ -1,11 +1,13 @@
 @tool
 extends Resource
 ## 수첩의 기존 계측기에 끼우는 현물. 제목과 두 단계 도움말도 장면에서 함께 편집한다.
-@export_enum("stamp","spectrum","clock","film","balance","watch") var kind: String
+@export_enum("stamp","spectrum","clock","film","balance","watch","stencil","sextant") var kind: String
 ## 같은 작업판에 올리는 실제 종이와 천공 테이프.
 @export_enum("standard","timetable","perforations","notches","punch","drum","handoff","side_light","mask","sextant","circuit") var face := "standard"
 ## 장치에 끼우는 계측판. 각 장면에서 배치와 조작 영역을 함께 편집한다.
 @export var insert: PackedScene
+## 오직 구판에서 진행 중이던 실험을 열 때만 쓰는 실물.
+@export var previous: Resource
 ## 앞선 사건에서 되찾은 기능의 증거 ID.
 @export var source: String
 @export var title: String
@@ -21,3 +23,7 @@ extends Resource
 @export var rule: PackedInt32Array
 ## 영사대에서 각 순간을 대표하는 현장 물증. 왼쪽부터 여섯 장.
 @export var frames: Array[Texture2D] = []
+
+
+func fits(slot: String) -> bool:
+    return kind==slot or (slot=="spectrum" and kind in ["watch","stencil","sextant"])

@@ -155,7 +155,7 @@ func _names(page: Resource) -> String:
     for id in page.instruments:
         var title: String=Manual.names[Manual.ids.find(id)]
         for sample in page.samples:
-            if sample.kind==id:
+            if sample.fits(id):
                 title=sample.title
         names.append(title)
     return "   ·   ".join(names)
@@ -341,6 +341,11 @@ func _inspect(study, tips: int, warning: String) -> void:
             labels="A / D  표본    W / S  조명    F  탁본"
             count="채취   %d" % study.pins()
             comment=["왼쪽 빛은 홈을, 오른쪽 빛은 밑글자를 비춘다.","오른쪽에서 비추면 밑글자가 드러난다.","왼쪽에서 비추면 홈의 모양이 드러난다.","핀을 뽑으려면 같은 자리에 다시 꽂는다."][study.parts[2]]
+        "stencil":
+            labels="A / D  구멍판    W / S  줄 맞춤    F  날인"
+            count="구멍판    Ⅰ" if study.parts[0]==0 else "구멍판    Ⅱ"
+            comment="구멍판을 바꾸거나 줄을 옮긴 뒤에는 다시 찍는다."
+            if study.parts[2]: comment="장부의 겹테와 시쇄에 찍힌 자리를 대조한다."
         "spectrum":
             labels="W / S  광원    A / D  이동    F  뒤집기"
             count="위 판" if study.focus==0 else "아래 판"
@@ -380,6 +385,10 @@ func _inspect(study, tips: int, warning: String) -> void:
         comment="장면을 눌러 시각을 읽고, 전표에서 해당하는 줄을 고른다."
         if study.parts[1]!=6 and study.slip()>=0:
             comment="필름과 전표를 다시 누르면 핀을 뺄 수 있다."
+    elif sample.face=="side_light":
+        labels="A / D  줄 선택    W / S  조명    F  걷기·복구"
+        comment="옆빛과 정면 빛을 모두 비춰 감춰진 획을 살핀다."
+        if study.parts[2]==3: comment="인주를 걷은 줄을 다시 누르면 도장이 돌아온다."
     elif sample.face=="notches":
         comment="왼쪽 빛은 반원을, 오른쪽 빛은 쐐기를 드러낸다."
     elif sample.face=="perforations":

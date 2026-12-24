@@ -22,6 +22,8 @@
 [ext_resource type="Texture2D" path="res://art/slices/owl.tres" id="slices_owl"]
 [ext_resource type="Texture2D" path="res://art/city/core.tres" id="city_core"]
 [ext_resource type="PackedScene" path="res://casework/observations/Handoff.tscn" id="face_handoff"]
+[ext_resource type="PackedScene" path="res://casework/observations/Grazing.tscn" id="face_side_light"]
+[ext_resource type="PackedScene" path="res://casework/observations/Stencil.tscn" id="face_mask"]
 
 [sub_resource type="Resource" id="toby_stamp"]
 script = ExtResource("sample")
@@ -163,13 +165,15 @@ on_restore = ""
 
 [sub_resource type="Resource" id="ledger_stamp"]
 script = ExtResource("sample")
+face = "side_light"
+insert = ExtResource("face_side_light")
 kind = "stamp"
-title = "맑음 아래의 획"
+title = "장부의 필압"
 source = "ink"
-task = "‘맑음’ 밑에서 날씨와 무관한 원문 세 줄을 뜬다."
-memo = "장부를 빛에 댄다. 같은 도장이 찍힌 날마다 한 줄씩 다른 획이 남는다."
-tip = "S로 밑글자를 읽는다. 기온과 강수 기록은 날씨에 속한다."
-hint = "겹친 도장 아래서 날씨와 무관한 기록 세 줄만 고른다."
+task = "빛을 기울여 눌린 획을 읽고, 날씨와 무관한 기록을 덮은 인주를 걷는다."
+memo = "표면에는 같은 도장이 찍혀 있다. 종이에 눌린 획은 줄마다 다르다."
+tip = "정면에서 본 도장과 옆빛에 드러난 밑글씨를 대조한다."
+hint = "날씨를 적은 줄은 남겨 둔다. 빗금이 유독 많은 자리의 필압을 살핀다."
 labels = PackedStringArray("사고", "기온", "비", "매연", "항의", "바람")
 marks = PackedInt32Array(4, 2, 4, 4, 4, 2)
 rule = PackedInt32Array(25)
@@ -187,17 +191,32 @@ labels = PackedStringArray("장부", "맑음")
 marks = PackedInt32Array(39, 55, 66)
 rule = PackedInt32Array(2)
 
+[sub_resource type="Resource" id="ledger_stencil"]
+script = ExtResource("sample")
+face = "mask"
+insert = ExtResource("face_mask")
+kind = "stencil"
+previous = SubResource("ledger_spectrum")
+source = "key"
+title = "맑음 덮기 재현"
+task = "도장을 시험 삼아 찍어 장부에서 두 번 찍힌 줄과 같은 자리를 덮는다."
+memo = "비 오는 날만 고친 기상 일지라면 날씨 칸에 도장이 찍혀야 한다."
+tip = "구멍판을 고르고 종이를 위아래로 맞춘다. 도장을 누르면 열린 곳에만 인주가 묻는다."
+hint = "장부의 겹테와 시쇄를 대조한다. ×가 남은 줄은 도장이 맞지 않는다."
+labels = PackedStringArray("사고", "기온", "비", "매연", "항의", "바람")
+marks = PackedInt32Array(38, 25, 25)
+
 [sub_resource type="Resource" id="ledger"]
 script = ExtResource("page")
 id = "ledger"
-samples = Array[Resource]([SubResource("ledger_stamp"), SubResource("ledger_spectrum")])
+samples = Array[Resource]([SubResource("ledger_stamp"), SubResource("ledger_stencil")])
 title = "모두 맑음"
 art = ExtResource("city_diary")
 other = ExtResource("city_paper")
 reel = ExtResource("reel_toggle")
 cells = Vector2i(5, 4)
 question = "수로에 버린 장부에서 무엇을 전부 ‘맑음’으로 바꿨나?"
-opening = "탐정@2|물에 불은 장부야. 항목 끝마다 똑같이 ‘맑음’ 도장이 찍혔네.\n부엉이|기상청에서 비 오는 날만 예쁘게 고쳐 적은 날씨 기록 아냐?\n탐정@3|날씨 장부를 물 밑에 버릴 리 없어. 인주 아래로 사람 이름 획이 비쳐.\n탐정@2|덧씌운 도장이랑 원래 글씨를 갈라 보자. 날씨 대신 뭘 지웠을까."
+opening = "탐정@2|물에 불은 장부야. 항목 끝마다 똑같이 ‘맑음’ 도장이 찍혔네.\n부엉이|기상청에서 비 오는 날만 예쁘게 고쳐 적은 날씨 기록 아냐?\n탐정@3|이상해. 기온이랑 비 기록은 멀쩡한데, 다른 줄만 유독 두껍게 덧찍혔어.\n탐정@2|옆빛을 대고 덧칠을 벗겨 보자. 날씨 말고 뭘 가렸는지 드러날 거야."
 result = "탐정@9|날씨가 아니야. 사고, 매연, 항의 편지까지 전부 ‘맑음’으로 덮었어.\n부엉이|도시에 남은 아픈 일만 골라 지우고 겉으로만 맑은 척 칠했네.\n탐정@8|토비 씨 가족의 사고 기록도 이 줄에 묶여 하루아침에 사라진 거야.\n부엉이|햇살이 유난히 눈부시다 했더니, 물 밑에 이런 목록이 잠겨 있었구나."
 captions = PackedStringArray("젖은 장부", "맑음 도장", "밑글씨 획", "인주 덧칠")
 relationship = ""

@@ -1,0 +1,367 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://casework/observations/grazing.gd" id="script"]
+[ext_resource type="Font" path="res://interface/press/title.tres" id="title"]
+[ext_resource type="Font" path="res://interface/press/memo.tres" id="memo"]
+[ext_resource type="Font" path="res://interface/press/tag.tres" id="tag"]
+[ext_resource type="Script" path="res://interface/language/inscription.gd" id="inscription"]
+[ext_resource type="Texture2D" path="res://city/book/scrap.svg" id="paper"]
+[ext_resource type="Texture2D" path="res://city/book/tape.svg" id="tape"]
+
+[node name="Grazing" type="Control"]
+offset_left = 0
+offset_top = 0
+offset_right = 590
+offset_bottom = 386
+mouse_filter = 2
+script = ExtResource("script")
+
+[node name="Raking" type="Label" parent="."]
+offset_left = 26
+offset_top = 14
+offset_right = 210
+offset_bottom = 57
+mouse_filter = 2
+theme_override_colors/font_color = Color(1,0.945,0.815,1)
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 25
+text = "옆빛"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Front" type="Label" parent="."]
+offset_left = 380
+offset_top = 14
+offset_right = 564
+offset_bottom = 57
+mouse_filter = 2
+theme_override_colors/font_color = Color(1,0.945,0.815,1)
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 25
+text = "정면 빛"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Page" type="TextureRect" parent="."]
+offset_left = 31
+offset_top = 57
+offset_right = 326
+offset_bottom = 358
+mouse_filter = 2
+texture = ExtResource("paper")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Tape" type="TextureRect" parent="Page"]
+offset_left = 74
+offset_top = -9
+offset_right = 209
+offset_bottom = 23
+mouse_filter = 2
+texture = ExtResource("tape")
+expand_mode = 1
+stretch_mode = 0
+rotation = -0.04
+
+[node name="Record0" type="Control" parent="."]
+offset_left = 46
+offset_top = 76
+offset_right = 307
+offset_bottom = 119
+mouse_filter = 2
+
+[node name="No" type="Label" parent="Record0"]
+offset_left = 6
+offset_top = 0
+offset_right = 54
+offset_bottom = 42
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.30, 0.19, 0.11, 1)
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 19
+text = "01"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Word" type="Label" parent="Record0"]
+offset_left = 55
+offset_top = 1
+offset_right = 240
+offset_bottom = 42
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.55, 0.13, 0.10, 1)
+theme_override_fonts/font = ExtResource("memo")
+theme_override_font_sizes/font_size = 28
+text = "맑음"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Record1" type="Control" parent="."]
+offset_left = 46
+offset_top = 121
+offset_right = 307
+offset_bottom = 164
+mouse_filter = 2
+
+[node name="No" type="Label" parent="Record1"]
+offset_left = 6
+offset_top = 0
+offset_right = 54
+offset_bottom = 42
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.30, 0.19, 0.11, 1)
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 19
+text = "02"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Word" type="Label" parent="Record1"]
+offset_left = 55
+offset_top = 1
+offset_right = 240
+offset_bottom = 42
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.55, 0.13, 0.10, 1)
+theme_override_fonts/font = ExtResource("memo")
+theme_override_font_sizes/font_size = 28
+text = "맑음"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Record2" type="Control" parent="."]
+offset_left = 46
+offset_top = 166
+offset_right = 307
+offset_bottom = 209
+mouse_filter = 2
+
+[node name="No" type="Label" parent="Record2"]
+offset_left = 6
+offset_top = 0
+offset_right = 54
+offset_bottom = 42
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.30, 0.19, 0.11, 1)
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 19
+text = "03"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Word" type="Label" parent="Record2"]
+offset_left = 55
+offset_top = 1
+offset_right = 240
+offset_bottom = 42
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.55, 0.13, 0.10, 1)
+theme_override_fonts/font = ExtResource("memo")
+theme_override_font_sizes/font_size = 28
+text = "맑음"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Record3" type="Control" parent="."]
+offset_left = 46
+offset_top = 211
+offset_right = 307
+offset_bottom = 254
+mouse_filter = 2
+
+[node name="No" type="Label" parent="Record3"]
+offset_left = 6
+offset_top = 0
+offset_right = 54
+offset_bottom = 42
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.30, 0.19, 0.11, 1)
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 19
+text = "04"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Word" type="Label" parent="Record3"]
+offset_left = 55
+offset_top = 1
+offset_right = 240
+offset_bottom = 42
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.55, 0.13, 0.10, 1)
+theme_override_fonts/font = ExtResource("memo")
+theme_override_font_sizes/font_size = 28
+text = "맑음"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Record4" type="Control" parent="."]
+offset_left = 46
+offset_top = 256
+offset_right = 307
+offset_bottom = 299
+mouse_filter = 2
+
+[node name="No" type="Label" parent="Record4"]
+offset_left = 6
+offset_top = 0
+offset_right = 54
+offset_bottom = 42
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.30, 0.19, 0.11, 1)
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 19
+text = "05"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Word" type="Label" parent="Record4"]
+offset_left = 55
+offset_top = 1
+offset_right = 240
+offset_bottom = 42
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.55, 0.13, 0.10, 1)
+theme_override_fonts/font = ExtResource("memo")
+theme_override_font_sizes/font_size = 28
+text = "맑음"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Record5" type="Control" parent="."]
+offset_left = 46
+offset_top = 301
+offset_right = 307
+offset_bottom = 344
+mouse_filter = 2
+
+[node name="No" type="Label" parent="Record5"]
+offset_left = 6
+offset_top = 0
+offset_right = 54
+offset_bottom = 42
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.30, 0.19, 0.11, 1)
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 19
+text = "06"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Word" type="Label" parent="Record5"]
+offset_left = 55
+offset_top = 1
+offset_right = 240
+offset_bottom = 42
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.55, 0.13, 0.10, 1)
+theme_override_fonts/font = ExtResource("memo")
+theme_override_font_sizes/font_size = 28
+text = "맑음"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Rim" type="Label" parent="."]
+offset_left = 345
+offset_top = 61
+offset_right = 543
+offset_bottom = 101
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.98,0.79,0.45,1)
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 23
+text = "필압 확인"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Crop" type="TextureRect" parent="."]
+offset_left = 338
+offset_top = 108
+offset_right = 550
+offset_bottom = 239
+mouse_filter = 2
+texture = ExtResource("paper")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="PageNo" type="Label" parent="Crop"]
+offset_left = 21
+offset_top = 8
+offset_right = 191
+offset_bottom = 48
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.30, 0.19, 0.11, 1)
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 21
+text = "01"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Word" type="Label" parent="Crop"]
+offset_left = 18
+offset_top = 48
+offset_right = 194
+offset_bottom = 107
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.55, 0.13, 0.10, 1)
+theme_override_fonts/font = ExtResource("memo")
+theme_override_font_sizes/font_size = 32
+text = "맑음"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Action" type="Label" parent="."]
+offset_left = 341
+offset_top = 273
+offset_right = 553
+offset_bottom = 330
+mouse_filter = 2
+theme_override_colors/font_color = Color(1,0.945,0.815,1)
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 23
+text = "인주 걷기"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Ink" type="Control" parent="."]
+offset_left = 0
+offset_top = 0
+offset_right = 590
+offset_bottom = 386
+mouse_filter = 2

@@ -68,6 +68,19 @@ func inspect(lab) -> void:
     loaded.configure(lab.page,lab.slot)
     check(loaded.resume(JSON.parse_string(JSON.stringify(original))) and not loaded.study,"old experiment in progress")
     check(loaded.snapshot()==original,"do not change the old dials")
+    if s.sample.previous:
+        var plate=Lab.new()
+        plate.configure(lab.page,lab.slot)
+        plate.study=Lab.Inspection.new(s.sample.previous)
+        plate.adjust(1,0)
+        plate.action()
+        var current=Lab.new()
+        current.configure(lab.page,lab.slot)
+        var broken: Dictionary=plate.snapshot()
+        broken.values[1]=63
+        check(not current.resume(broken) and current.study.sample==s.sample,"a bad saved plate cannot replace the new tool")
+        check(current.resume(plate.snapshot()) and current.snapshot()==plate.snapshot(),"old plate settings survive upgrading")
+        check(current.resume(lab.snapshot()) and current.snapshot()==lab.snapshot(),"a different slot can resume the new tool")
     check(not s.feedback().is_empty(),"concrete retry hint")
     for key in Steps.keys(lab):
         var old: Dictionary=lab.snapshot()
@@ -99,6 +112,15 @@ func inspect(lab) -> void:
                 matches+=int(lab.solved())
         check(matches==1,"one time and cause consistent with the evidence")
         check(lab.resume(full),"restore after inspecting both sides")
+    elif s.sample.kind=="stencil":
+        var matches:=0
+        for stencil in 2:
+            for pos in 3:
+                for printed in 2:
+                    s.parts=PackedInt32Array([stencil,pos,printed])
+                    matches+=int(lab.solved())
+        check(matches==1 and s.sample.marks[2]==lab.page.samples[0].rule[0],"one print matches the recovered writing")
+        check(lab.resume(full),"restore after enumerating proofs")
     elif lab.kind=="spectrum":
         var matches:=0
         for a in s.travel(0)+1:

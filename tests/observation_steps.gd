@@ -22,7 +22,7 @@ const STEPS: Dictionary = {
     "glass_spectrum": "DDFSAA",
     "type_spectrum": "DDFSAAA",
     "edit_spectrum": "DDFSAF",
-    "ledger_spectrum": "DFS",
+    "ledger_spectrum": "DSF",
     "sun_spectrum": "DDFSF",
     "consent_spectrum": "DDDFSAAF",
     "loop_clock": "SSAASSSAAFSS",
@@ -83,6 +83,10 @@ static func point(lab, tray, moves: Array[Key], click: Callable) -> void:
                 if not dy:
                     await click.call(tray._joint_row(row)+Vector2(97*dx,0))
                     row=posmod(row+dx,4)
+            "stencil":
+                if dx: await click.call(tray.insert.center("Second" if dx>0 else "First"))
+                if dy: await click.call(tray.insert.center("Down" if dy>0 else "Up"))
+                if code==KEY_F: await click.call(tray.insert.center("Handle"))
             "spectrum":
                 row=posmod(row+dy,2)
                 if not dy:

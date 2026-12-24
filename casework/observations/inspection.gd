@@ -19,6 +19,7 @@ func _init(spec: Sample) -> void:
     match sample.kind:
         "watch": parts=PackedInt32Array([0,0,0]) # 시각, 원인, 0 앞면 · 1 뒷면 · 2 다시 앞면
         "stamp": parts=PackedInt32Array([0,0,0]) # 비추는 방향, 핀, 관찰한 면
+        "stencil": parts=PackedInt32Array([0,0,0]) # 구멍판, 종이 맞춤, 찍기
         "spectrum": parts=PackedInt32Array([0,travel(1),0])
         "clock": parts=PackedInt32Array([0,1,2,3]) # 아래 두 비트는 조각, 셋째는 반전
         "film": parts=PackedInt32Array([FRAMES,FRAMES,0]) # 왼쪽부터 두 압정과 영사 위치
@@ -29,6 +30,7 @@ func rows() -> int:
     if sample.face=="handoff": return 3
     match sample.kind:
         "stamp": return 6
+        "stencil": return 1
         "spectrum","film","watch": return 2
     return sample.labels.size()
 
@@ -65,6 +67,8 @@ func restore(saved: Dictionary) -> bool:
         "spectrum":
             if p[0]>travel(0) or p[1]>travel(1) or p[2]>3:
                 return false
+        "stencil":
+            if p[0]>1 or p[1]>2 or p[2]>1: return false
         "clock":
             var all_pieces:=0
             for item in p:
@@ -111,6 +115,14 @@ func move(dx: int,dy: int) -> void:
                 parts[0]=lamp
                 parts[2]|=lamp
         return
+    if sample.kind=="stencil":
+        var offset:=clampi(parts[1]+dy,0,2)
+        if dx or offset!=parts[1]:
+            _keep()
+            parts[0]=posmod(parts[0]+dx,2)
+            parts[1]=offset
+            parts[2]=0
+        return
     if sample.face=="handoff":
         if dy:
             running=false
@@ -154,7 +166,7 @@ func mark() -> void:
         place(0)
         return
     if sample.kind=="stamp" and parts[0]==0:
-        if sample.face=="punch":
+        if sample.face in ["punch","side_light"]:
             _keep()
             parts[0]=1
             parts[2]=1
@@ -166,6 +178,7 @@ func mark() -> void:
     match sample.kind:
         "watch": parts[2]=2 if parts[2]==1 else 1
         "stamp": parts[1]^=1<<focus
+        "stencil": parts[2]=1
         "spectrum": parts[2]^=1<<focus
         "clock": parts[focus]^=4
         "film":
@@ -203,6 +216,12 @@ func pins() -> int:
     for i in 6:
         count+=int((parts[1]&(1<<i))!=0)
     return count
+
+
+func mask_print() -> int:
+    var stencil:=sample.marks[parts[0]]
+    var offset:=parts[1]-1
+    return (stencil << offset) & 63 if offset>=0 else stencil >> -offset
 
 
 func travel(row: int) -> int:
@@ -266,6 +285,7 @@ func solved() -> bool:
     match sample.kind:
         "watch": return parts[2]!=0 and parts[0]==sample.marks[0] and parts[1]==sample.marks[1]
         "stamp": return parts[1]==sample.rule[0] and parts[2]==3
+        "stencil": return parts[2]==1 and mask_print()==sample.marks[2]
         "spectrum": return exposed()==sample.marks[2]
         "clock":
             for i in 5:
@@ -283,6 +303,9 @@ func feedback() -> String:
             if parts[0]!=sample.marks[0]: return "짧은 바늘로 시를, 긴 바늘로 분을 읽는다."
             return "태엽의 간격과 분침 위 유리의 금을 대조한다."
         "stamp":
+            if sample.face=="side_light":
+                if parts[2]!=3: return "옆빛과 정면 빛을 모두 비춰 감춰진 획을 살핀다."
+                return "비나 기온처럼 날씨를 적은 줄이 섞였거나, 밑글씨가 더 남아 있다."
             if sample.face=="punch":
                 if parts[2]!=3: return "겉과 뒤에서 한 번씩 비춘다. 잉크는 뒷빛을 막는다."
                 if pins()!=3: return "시험지와 대조할 여백을 세 장 고른다."
@@ -293,6 +316,9 @@ func feedback() -> String:
                 return "빛을 양쪽에서 비춰 구멍과 인쇄 자국을 확인한다." if parts[2]!=3 else "견본의 구멍 세 개와 도착 표기가 모두 맞아야 한다."
             if parts[2]!=3: return "빛을 양쪽에서 비춰 홈과 밑글자를 모두 살핀다."
             return "다른 종류의 흔적이 섞였거나 빠진 칸이 있다."
+        "stencil":
+            if not parts[2]: return "먼저 도장을 찍어 어떤 줄이 가려지는지 본다."
+            return "×가 남은 줄의 위치를 본다. 도장의 간격과 첫 줄을 대조한다."
         "spectrum":
             if exposed()&~sample.marks[2]: return "홈 밖에도 빛이 샌다. 두 판의 끝을 살핀다."
             return "아직 어두운 홈이 있다. 판을 뒤집어 구멍의 간격을 본다."

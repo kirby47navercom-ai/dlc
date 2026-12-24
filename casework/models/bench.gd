@@ -36,8 +36,7 @@ func configure(data: Resource, index: int, legacy := false) -> void:
     kind = page.instruments[slot]
     if not legacy:
         for sample in page.samples:
-            # The watch uses the original lens slot so old dial saves can finish it.
-            if sample.kind == kind or (kind == "spectrum" and sample.kind == "watch"):
+            if sample.fits(kind):
                 study=Inspection.new(sample)
                 return
     var random := RandomNumberGenerator.new()
@@ -248,7 +247,20 @@ func resume(saved: Dictionary) -> bool:
     if saved.get("step") != slot:
         return false
     if saved.has("sample"):
-        return study!=null and study.restore(saved)
+        if not study: return false
+        if saved.sample==study.sample.kind:
+            return study.restore(saved)
+        # Only swap instruments after the archived model has validated the
+        # complete measurement. Unrelated or damaged snapshots change nothing.
+        for spec in page.samples:
+            if not spec.fits(kind): continue
+            var candidate: Resource = spec if spec.kind==saved.sample else spec.previous
+            if not candidate or candidate.kind!=saved.sample: continue
+            var resumed := Inspection.new(candidate)
+            if not resumed.restore(saved): return false
+            study=resumed
+            return true
+        return false
     if study:
         # 이미 조작한 옛 계측기는 그 단계까지만 보존한다.
         var old=get_script().new()

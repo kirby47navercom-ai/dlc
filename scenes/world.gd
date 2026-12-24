@@ -9,6 +9,12 @@ const Clue = Book.Clue
 @export var float_amplitude := 9.0
 ## 처음에 화면 안에 모자를 담은 뒤 이 거리만큼 걸어가며 추적 구도로 옮긴다.
 @export_range(500,1250,5,"suffix:px") var opening_lead_distance := 940.0
+@export_group("하역장 감압")
+@export_range(0.18, 0.55, 0.01, "suffix:s") var release_pan := 0.28
+@export_range(0.03, 0.4, 0.01, "suffix:s") var release_hold := 0.07
+@export_range(0.16, 0.55, 0.01, "suffix:s") var capsule_fall := 0.26
+@export_range(0.0, 0.2, 0.01, "suffix:s") var hat_delay := 0.06
+@export var key_catch := Vector2(21, -78)
 
 @onready var hero := $Detective
 @onready var owl := $Owl
@@ -91,6 +97,7 @@ func apply_stage(animate := false) -> void:
     var normal: bool = stage == Stage.NORMAL
     pixels.set_shader_parameter("daylight", true)
     var lifted: bool = stage < Stage.RELEASED and (normal or book.growth.has("GFX_03"))
+    $PneumaticTube/InductionArm/Current.visible = lifted
     $Spots/Hat/Updraft.visible = lifted
     $Spots/Hat/Updraft.emitting = lifted
     var steam: bool = normal or book.growth.has("GFX_02")
@@ -140,12 +147,8 @@ func apply_stage(animate := false) -> void:
         grip.clear(hero)
         pressure.set_released(stage >= Stage.RELEASED)
     if stage >= Stage.RELEASED:
-        if animate:
-            var drop := create_tween().set_parallel().set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
-            drop.tween_property(hat,"position",hat_rest.position,0.43).set_delay(0.10)
-            drop.tween_property(tube,"position",tube_rest.position,0.45).set_delay(0.08)
-            drop.tween_property(tube,"rotation",tube_rest.rotation,0.34).set_delay(0.12)
-        else:
+        # 감압 중 저장본을 읽으면 낙하와 열쇠 연출을 반복하지 않는다.
+        if not animate:
             hat.position = hat_rest.position
             tube.position = tube_rest.position
             tube.rotation = tube_rest.rotation
@@ -158,6 +161,7 @@ func apply_stage(animate := false) -> void:
         $Spots/Gate/Gateway/Doors.reset(stage == Stage.SOLVED)
         $Spots/Crate/Wood.reset()
         $Pickups/GateKey.hide()
+        $Pickups/KeyContact.hide()
 
 
 func nearby() -> Node2D:
@@ -194,7 +198,7 @@ func _process(delta: float) -> void:
     var focus: Node2D = _glow_target if _flash > 0 else nearby()
     $Glint.visible = focus != null and (_flash > 0 or (book.stage >= Stage.MOBILITY and hero.can_move))
     if $Glint.visible:
-        $Glint.position = focus.position - Vector2(0, focus.prompt_height - 36)
+        $Glint.position = focus.position - Vector2(0, focus.prompt_height) + focus.glint_offset
         $Glint.scale = Vector2.ONE * (0.49 + 0.15 * sin(_time * 6))
 
 
@@ -211,35 +215,76 @@ func collect_stamp(clue: int) -> void:
         sound.get_node("Reward").play()
 
 
-func pull_pressure() -> void:
+func pull_pressure(reduced_motion := false) -> void:
     await hero.stand_at(grip)
     var restored: bool = book.growth.has("GFX_02") or book.growth.has("ANI_01")
     grip.begin(hero, pressure, book.growth.has("ACH_PUSH"), restored)
     await pressure.vented
     if restored:
         _step("Vent")
+    # 진행은 레버를 잡을 때 저장한다. 두 물건이 화면에 들어온 뒤 전원을 끊는다.
+    var rest: float = camera.offset.x
+    var shot: float = rest + (hat.global_position.x + tube.global_position.x) * 0.5 - hero.global_position.x
+    var pan := create_tween()
+    if reduced_motion:
+        camera.offset.x = shot
+        pan.tween_interval(release_pan * 0.65)
+    else:
+        pan.tween_property(camera, "offset:x", shot, release_pan).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+    pan.tween_interval(release_hold)
+    await pan.finished
     apply_stage(true)
+    await _drop_cargo()
+    if reduced_motion:
+        # 낙하와 열쇠의 이동을 각각 한 고정 구도에 담는다.
+        camera.offset.x = rest + (tube.global_position.x - hero.global_position.x) * 0.5
+    await _roll_key(rest, reduced_motion)
+    camera.offset.x = rest
 
 
-func roll_key() -> void:
+func _drop_cargo() -> void:
+    # 무거운 캡슐이 한 번 튀는 사이 가벼운 모자가 뒤늦게 내려온다.
+    var impact := create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+    impact.tween_property(tube, "position", tube_rest.position, capsule_fall)
+    impact.parallel().tween_property(tube, "rotation", tube_rest.rotation, capsule_fall).set_ease(Tween.EASE_IN_OUT)
+    impact.tween_property(tube, "position:y", tube_rest.position.y - 6.0, 0.05).set_ease(Tween.EASE_OUT)
+    impact.tween_property(tube, "position:y", tube_rest.position.y, 0.065)
+    var drop := create_tween().set_parallel()
+    drop.tween_subtween(impact)
+    drop.tween_property(hat, "position", hat_rest.position, capsule_fall * 1.24).set_delay(hat_delay) \
+            .set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+    await drop.finished
+
+
+func _roll_key(rest: float, reduced_motion: bool) -> void:
     var key := $Pickups/GateKey
-    key.position = $Spots/Capsule.position - Vector2(0, 54)
+    var contact := $Pickups/KeyContact
+    var catch_at: Vector2 = hero.position + key_catch
+    key.global_position = $Spots/Capsule/Rest/KeyExit.global_position
     key.play_once()
     key.show()
-    # 캡슐에서 튀어나와 두 번 바닥에 닿은 뒤 노라의 손으로 올라온다.
-    var time := 0.90
-    var floor_y: float = $Spots/Capsule.position.y - 41.0
-    var arc := create_tween().set_parallel()
-    arc.tween_property(key,"position:x",hero.position.x,time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+    contact.position.x = key.position.x
+    contact.visible = $Spots/Awning/Pier.visible
+    # 열쇠 원화의 재생 시간을 따라 두 번 튕긴 뒤 노라의 손으로 올라온다.
+    var floor_y: float = contact.position.y - 20.0
     var bounce := create_tween().set_trans(Tween.TRANS_QUAD)
     bounce.tween_property(key,"position:y",floor_y-86.0,0.13).set_ease(Tween.EASE_OUT)
     bounce.tween_property(key,"position:y",floor_y,0.19).set_ease(Tween.EASE_IN)
     bounce.tween_callback(_step.bind("Key"))
     bounce.tween_property(key,"position:y",floor_y-33.0,0.11).set_ease(Tween.EASE_OUT)
     bounce.tween_property(key,"position:y",floor_y,0.13).set_ease(Tween.EASE_IN)
-    bounce.tween_property(key,"position:y",floor_y,0.12)
-    bounce.tween_property(key,"position:y",hero.position.y-113,0.22).set_ease(Tween.EASE_OUT)
-    bounce.tween_callback(key.hide)
+    bounce.tween_interval(0.12)
+    bounce.tween_property(key,"position:y",catch_at.y,0.22).set_ease(Tween.EASE_OUT)
+    var arc := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+    bounce.set_speed_scale(0.9 / key.duration)
+    arc.tween_subtween(bounce)
+    arc.tween_property(key, "position:x", catch_at.x, key.duration)
+    arc.tween_property(contact, "position:x", catch_at.x, key.duration)
+    if not reduced_motion:
+        arc.tween_property(camera, "offset:x", rest, key.duration)
+    await arc.finished
+    key.hide()
+    contact.hide()
 
 
 func spin() -> void:

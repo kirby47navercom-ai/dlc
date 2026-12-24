@@ -599,24 +599,7 @@ func _release() -> void:
     _set_mode(Mode.BUSY)
     book.stage = Stage.RELEASED
     _save()
-    await world.pull_pressure()
-    # 손잡이와 바늘의 동작을 보여 준 뒤 캡슐을 따라간다.
-    var camera: Camera2D = world.camera
-    var rest := camera.offset.x
-    var reach: float = world.tube.global_position.x - hero.global_position.x
-    var frame_key := func(weight: float) -> void:
-        # 화면 이동을 줄이면 캡슐과 손잡이가 모두 들어오는 고정 구도를 쓴다.
-        var still: bool = hud.preferences and hud.preferences.values.motion
-        camera.offset.x = rest + reach * (0.5 if still else weight)
-    var pan := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-    pan.tween_interval(0.08)
-    pan.tween_method(frame_key, 0.0, 1.0, 0.28)
-    pan.tween_interval(0.17)
-    pan.tween_callback(world.roll_key)
-    pan.tween_method(frame_key, 1.0, 0.0, 0.89).set_ease(Tween.EASE_OUT)
-    pan.tween_interval(0.04)
-    await pan.finished
-    camera.offset.x = rest
+    await world.pull_pressure(hud.preferences and hud.preferences.values.motion != 0)
     audio.get_node("Reward").play()
     _say(text.release, _hint(), false, &"blank")
 

@@ -76,6 +76,14 @@ func post_line(world) -> void:
         "the capsule has slipped out of the mouth")
     check(world.hat.global_position.distance_to(mouth.global_position) > tube.get_rect().size.x * tube.scale.x,
         "the hat must stand clear of the pipe")
+    var magnet: Sprite2D = world.get_node("PneumaticTube/InductionArm/Magnet")
+    var wire: Line2D = world.get_node("PneumaticTube/InductionArm/Lead")
+    var valve: Sprite2D = world.get_node("PneumaticTube/Outfall")
+    var between: Vector2 = world.hat.global_position - magnet.global_position
+    check(absf(between.x) < 8.0 and between.y > 0.0, "magnet must hang above the cap")
+    check(magnet.get_rect().has_point(magnet.to_local(wire.to_global(wire.points[0])))
+        and valve.get_rect().has_point(valve.to_local(wire.to_global(wire.points[-1]))),
+        "copper wire does not reach the magnet or valve")
     check(housing.get_rect().has_point(housing.to_local(world.pressure.global_position)), "lever off the manifold")
 
 
@@ -94,6 +102,7 @@ func street_fixtures(city, resting_places: Dictionary) -> void:
             "drawer does not contain the letter " + city.street.name)
         check(points.get_node("chest/Shade").self_modulate.a == 0.0, "shadow left on the street")
     if city.zone == 0:
+        check(not decor.get_node("PostalLine/InductionArm/Current").visible, "magnet live on return")
         for key: String in resting_places:
             var piece: Sprite2D = points.get_node(key + "/Icon")
             check(piece.global_position.distance_to(resting_places[key]) <= 6.0, "post revisit " + key)
@@ -199,21 +208,22 @@ func run() -> void:
     root.add_child(game)
     var wake: CPUParticles2D = game.world.get_node("Spots/Hat/Updraft")
     var tube: CPUParticles2D = game.world.get_node("PneumaticTube/Exhaust")
-    check(wake.emitting and wake.is_visible_in_tree() and tube.emitting, "normal opening")
+    var current: Node2D = game.world.get_node("PneumaticTube/InductionArm/Current")
+    check(current.is_visible_in_tree() and wake.emitting and wake.is_visible_in_tree() and tube.emitting, "normal opening")
     post_line(game.world)
     var state = game.book.growth
     game.book.stage = Stage.CENSORED
     game.growth.bind(state, -1)
     game.world.apply_stage()
-    check(not wake.emitting and not tube.emitting and not game.world.get_node("Spots/Awning/Pier").visible, "theft")
+    check(not current.visible and not wake.emitting and not tube.emitting and not game.world.get_node("Spots/Awning/Pier").visible, "theft")
     state.earn(215, 950)
     for i in range(1, 4):
         state.owned["GFX_0%d" % i] = true
     game.world.apply_stage()
-    check(wake.emitting and tube.emitting and game.world.get_node("Spots/Awning/Pier").visible, "paint restored")
+    check(current.visible and wake.emitting and tube.emitting and game.world.get_node("Spots/Awning/Pier").visible, "paint restored")
     game.book.stage = Stage.RELEASED
     game.world.apply_stage()
-    check(not wake.emitting, "released objects still floating")
+    check(not current.visible and not wake.emitting, "released objects still floating")
     check(game.world.hat.position == game.world.hat_rest.position
         and game.world.tube.position == game.world.tube_rest.position
         and is_equal_approx(game.world.tube.rotation, game.world.tube_rest.rotation), "release pose")

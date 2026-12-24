@@ -3,6 +3,7 @@
 [ext_resource type="Texture2D" path="res://art/field/postal.png" id="fittings"]
 [ext_resource type="Texture2D" path="res://art/shadow.tres" id="shade"]
 [ext_resource type="PackedScene" path="res://city/streets/Exhaust.tscn" id="steam"]
+[ext_resource type="PackedScene" path="res://scenes/field/InductionArm.tscn" id="induction"]
 
 [node name="PostalLine" type="Node2D"]
 
@@ -53,6 +54,9 @@ texture = ExtResource("fittings")
 region_enabled = true
 region_rect = Rect2(276, 42, 39, 94)
 region_filter_clip_enabled = true
+
+[node name="InductionArm" parent="." instance=ExtResource("induction")]
+position = Vector2(-440, -576)
 
 [node name="Outfall" type="Sprite2D" parent="."]
 position = Vector2(139, -277)

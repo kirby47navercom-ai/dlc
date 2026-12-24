@@ -21,6 +21,17 @@ func contact() -> void:
         contact_frames += 1
 
 
+func check_visible_drop() -> void:
+    var world = game.world
+    check(not world.get_node("PneumaticTube/InductionArm/Current").visible, "power cut before the fall")
+    check(not world.get_node("Pickups/GateKey").visible, "key stayed inside until impact")
+    check(world.tube.position.y < world.tube_rest.position.y - 20.0
+            and world.hat.position.y < world.tube.position.y, "the capsule falls first")
+    for prop: Sprite2D in [world.tube, world.hat, world.get_node("PneumaticTube/InductionArm/Magnet")]:
+        var region: Rect2 = prop.get_global_transform_with_canvas() * prop.get_rect()
+        check(root.get_visible_rect().encloses(region), "offscreen during release " + str(prop.get_path()))
+
+
 func pressure() -> void:
     spawn()
     await frames(18)
@@ -76,10 +87,18 @@ func pressure() -> void:
         await physics_frame
     check(events == ["latch","vent"] and press.needle.frame in range(1,23), "moving needle")
     await picture("dial")
+    var descent := false
     for i in 65:
         if key_film.visible and key_film.frame > 0:
             break
+        if not descent and game.world.tube.position.y > game.world.tube_y + 45.0:
+            descent = true
+            check_visible_drop()
+            await picture("drop")
         await physics_frame
+    check(descent and game.world.tube.position.is_equal_approx(game.world.tube_rest.position)
+            and game.world.hat.position.is_equal_approx(game.world.hat_rest.position),
+            "the key leaves the end of the capsule after impact")
     check(not grip.visible and actor.art.visible and key_film.visible, "release to key")
     check(game.world.camera.offset.x < -400.0, "normal camera follows the released key")
     await frames(12)
@@ -113,13 +132,17 @@ func pressure() -> void:
     await frames(15)
     check(not events.is_empty() and events[0] == "latch", "short stroke on push badge")
     var fixed_frames := 0
+    var fixed_drop := false
     var centred: float = (game.world.tube.global_position.x - actor.global_position.x) * 0.5
     for i in 103:
         await physics_frame
+        if not fixed_drop and game.world.tube.position.y > game.world.tube_y + 45.0:
+            fixed_drop = true
+            check_visible_drop()
         if key_film.visible:
             fixed_frames += 1
             check(is_equal_approx(game.world.camera.offset.x, centred), "no tracking during the wide shot")
-    check(fixed_frames > 20 and is_zero_approx(game.world.camera.offset.x), "wide shot returns to the detective")
+    check(fixed_drop and fixed_frames > 20 and is_zero_approx(game.world.camera.offset.x), "wide shot returns to the detective")
     game.hud.preferences = null
     still.free()
     check(events == ["latch","vent"] and not grip.visible and actor.art.visible, "accelerated release once")

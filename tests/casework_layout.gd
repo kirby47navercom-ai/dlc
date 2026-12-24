@@ -189,6 +189,23 @@ func play() -> void:
             screen.spread.interpret(screen.argument)
             await frames(2)
             reasons+=1
+            if record.id == "boots":
+                var source := screen.spread.get_node("Reason/Source") as Control
+                var slip := source.get_node("Transfer") as Control
+                for i in screen.argument.proofs.size():
+                    screen.argument.selected = i
+                    screen.spread.interpret(screen.argument)
+                    await frames(2)
+                    var waybill: bool = screen.argument.proofs[i] == "rails"
+                    check(slip.visible == waybill, "waybill only for Track 2")
+                    for part in ["Exhibit","Fact","Title"]:
+                        check(source.get_node(part).visible != waybill,"no double printing on "+part)
+                    if waybill:
+                        check(slip.get_node("FirstTime").text == "10:21" and slip.get_node("SecondTime").text == "10:27", "loads six minutes apart")
+                        check(slip.get_node("FirstLoad").get_theme_font("font") != slip.get_node("SecondLoad").get_theme_font("font"),"two distinct writers")
+                        check(slip.get_node("FirstSeal").texture == slip.get_node("SecondSeal").texture,"single issuing authority")
+                        await frames(24)
+                        await snap("lab_handoff")
             if record.id in ["weight","punch","toby","reverse"]:
                 await frames(27)
                 await snap("lab_argument_"+record.id)
@@ -248,8 +265,15 @@ func play() -> void:
                 for lane in ["Memo","Rule","Question"]:
                     var line: Label=screen.spread.get_node("Experiment/"+lane)
                     check(line.get_line_count()==line.text.count("\n")+1,"word split %s %s: %s" % [page.id,lane,line.text])
+    screen.page=screen.FILES.page("order")
+    screen._show_review(false)
+    await frames(30)
+    var card := screen.spread.get_node("Review/Card") as Control
+    check(card.get_node("Signed").visible and card.get_node("Signed/Seal").texture == card.get_node("Transfer/FirstSeal").texture, "the same seal on Werner's order")
+    await snap("lab_approval")
     screen.page=screen.FILES.page("weight")
     screen._show_review(true)
+    check(not card.get_node("Signed").visible and not card.get_node("Transfer").visible,"no stale order in a different case")
     await frames(35)
     await snap("lab_review")
     await tap(KEY_ESCAPE)

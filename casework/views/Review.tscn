@@ -1,5 +1,9 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://casework/views/Transfer.tscn" id="transfer"]
+[ext_resource type="PackedScene" path="res://casework/views/Approval.tscn" id="approval"]
+[ext_resource type="Script" path="res://interface/language/inscription.gd" id="inscription"]
+
 [ext_resource type="PackedScene" path="res://casework/views/Enclosure.tscn" id="letter"]
 
 [ext_resource type="SpriteFrames" path="res://actors/sky_frames.tres" id="sheet"]
@@ -96,6 +100,45 @@ material = ExtResource("edge")
 centered = false
 offset = Vector2(-512, -720)
 animation = &"sail"
+
+[node name="Transfer" parent="Card" instance=ExtResource("transfer")]
+offset_left = 16
+offset_top = 25
+offset_right = 488
+offset_bottom = 211
+mouse_filter = 2
+visible = false
+
+[node name="Signed" type="Control" parent="Card"]
+offset_left = 16
+offset_top = 214
+offset_right = 488
+offset_bottom = 283
+mouse_filter = 2
+visible = false
+
+[node name="By" type="Label" parent="Card/Signed"]
+offset_left = 9
+offset_top = 4
+offset_right = 391
+offset_bottom = 67
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.55, 0.13, 0.10, 1)
+theme_override_fonts/font = ExtResource("face_title")
+theme_override_font_sizes/font_size = 21
+text = "회수 명령   ·   수석 검열관 베르너"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Seal" parent="Card/Signed" instance=ExtResource("approval")]
+offset_left = 397
+offset_top = 0
+offset_right = 459
+offset_bottom = 62
+mouse_filter = 2
+rotation = -0.07
 
 [node name="Tape" type="TextureRect" parent="Card"]
 offset_left = 179.0

@@ -1,0 +1,139 @@
+[gd_scene format=3]
+
+[ext_resource type="Font" path="res://interface/press/title.tres" id="title"]
+[ext_resource type="Font" path="res://interface/press/tag.tres" id="tag"]
+[ext_resource type="Font" path="res://interface/press/memo.tres" id="memo"]
+[ext_resource type="Script" path="res://interface/language/inscription.gd" id="inscription"]
+[ext_resource type="PackedScene" path="res://casework/views/Approval.tscn" id="approval"]
+
+[node name="Transfer" type="Control"]
+offset_left = 0
+offset_top = 0
+offset_right = 472
+offset_bottom = 186
+mouse_filter = 2
+
+[node name="Destination" type="Label" parent="."]
+offset_left = 12
+offset_top = 0
+offset_right = 460
+offset_bottom = 47
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.30, 0.19, 0.11, 1)
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 24
+text = "2번 선로  ·  구리 주조소행"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="HeadRule" type="ColorRect" parent="."]
+offset_left = 6
+offset_top = 46
+offset_right = 464
+offset_bottom = 48
+mouse_filter = 2
+color = Color(0.3, 0.23, 0.13, 0.70)
+
+[node name="Column" type="ColorRect" parent="."]
+offset_left = 124
+offset_top = 50
+offset_right = 125
+offset_bottom = 173
+mouse_filter = 2
+color = Color(0.64, 0.21, 0.12, 0.5)
+
+[node name="FirstTime" type="Label" parent="."]
+offset_left = 5
+offset_top = 49
+offset_right = 120
+offset_bottom = 112
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.11, 0.21, 0.25, 1)
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 37
+text = "10:21"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="FirstLoad" type="Label" parent="."]
+offset_left = 139
+offset_top = 49
+offset_right = 391
+offset_bottom = 112
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.11, 0.21, 0.25, 1)
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 35
+text = "빈 케이스 하차"
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+rotation = -0.018
+
+[node name="FirstRule" type="ColorRect" parent="."]
+offset_left = 7
+offset_top = 111
+offset_right = 463
+offset_bottom = 112
+mouse_filter = 2
+color = Color(0.25, 0.25, 0.21, 0.39)
+
+[node name="FirstSeal" parent="." instance=ExtResource("approval")]
+offset_left = 397
+offset_top = 48
+offset_right = 459
+offset_bottom = 110
+mouse_filter = 2
+rotation = -0.12
+
+[node name="SecondTime" type="Label" parent="."]
+offset_left = 5
+offset_top = 113
+offset_right = 120
+offset_bottom = 176
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.18, 0.19, 0.25, 1)
+theme_override_fonts/font = ExtResource("memo")
+theme_override_font_sizes/font_size = 44
+text = "10:27"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="SecondLoad" type="Label" parent="."]
+offset_left = 139
+offset_top = 113
+offset_right = 391
+offset_bottom = 176
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.18, 0.19, 0.25, 1)
+theme_override_fonts/font = ExtResource("memo")
+theme_override_font_sizes/font_size = 42
+text = "추가 적재"
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+rotation = 0.012
+
+[node name="SecondRule" type="ColorRect" parent="."]
+offset_left = 7
+offset_top = 175
+offset_right = 463
+offset_bottom = 176
+mouse_filter = 2
+color = Color(0.25, 0.25, 0.21, 0.39)
+
+[node name="SecondSeal" parent="." instance=ExtResource("approval")]
+offset_left = 397
+offset_top = 112
+offset_right = 459
+offset_bottom = 174
+mouse_filter = 2
+rotation = 0.07

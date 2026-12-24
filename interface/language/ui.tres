@@ -3481,5 +3481,9 @@ lines = Dictionary[String, PackedStringArray]({
 "ui.evidence.question": PackedStringArray("E   새 질문", "E   New question"),
 "ui.evidence.question_tip": PackedStringArray("E   새 질문     V   거짓 제보", "E   New question     V   False tip"),
 "ui.handoff.objection1": PackedStringArray("녹은 케이스로는 물가를 떠난 시각에 역에서 누가 일했는지 알 수 없다.", "The melted case can't tell us who was at the station then."),
-"ui.handoff.objection2": PackedStringArray("남은 방송은 작업 순서만 알려 준다. 하차 시각이 찍힌 기록을 찾는다.", "The surviving calls give us the sequence. Look for a time of unloading.")
+"ui.handoff.objection2": PackedStringArray("남은 방송은 작업 순서만 알려 준다. 하차 시각이 찍힌 기록을 찾는다.", "The surviving calls give us the sequence. Look for a time of unloading."),
+"ui.transfer.destination": PackedStringArray("2번 선로  ·  구리 주조소행", "Track 2  ·  Copper Foundry"),
+"ui.transfer.case": PackedStringArray("빈 케이스 하차", "Empty case off train"),
+"ui.transfer.cargo": PackedStringArray("추가 적재", "Extra load"),
+"ui.transfer.censor": PackedStringArray("회수 명령   ·   수석 검열관 베르너", "Retrieval order   ·   Chief Censor Werner")
 })

@@ -324,6 +324,17 @@ func _initialize() -> void:
     var tools := {}
     var restorations := {}
     check(FILES.files.size()==7,"district count")
+    var slip: Resource = FILES.page("rails")
+    var bank: Resource = FILES.page("boots")
+    var order: Resource = FILES.page("order")
+    check(FILES.page("time").observation.is_empty(), "no second answer about the stop")
+    for fact in ["10:21","10:27","빈 케이스","추가","필체","결재인"]:
+        check(fact in slip.finding, "readable station evidence: "+fact)
+    check("베르너" not in slip.finding + slip.result and "8kg" not in slip.result, "weight and authority still open")
+    check(bank.basis[0] == "rails" and "10:21" in bank.observation, "canal alibi uses simultaneous records")
+    check("교대" in bank.consistent and "10:27" in bank.joint, "handoff precedes the second load")
+    for fact in ["중앙역","결재인","베르너"]:
+        check(fact in order.joint, "signed order resolves the station slip: "+fact)
     for c in FILES.files.size():
         var file: Resource = FILES.files[c]
         check(file.pages.size()==6 and file.hypotheses.size()==3,"case size")

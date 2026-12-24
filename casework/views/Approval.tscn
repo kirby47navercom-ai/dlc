@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://interface/keepsake/postmark.svg" id="mark"]
+
+[sub_resource type="AtlasTexture" id="mark_only"]
+atlas = ExtResource("mark")
+region = Rect2(84, 1, 109, 109)
+
+[node name="Approval" type="TextureRect"]
+offset_left = 0
+offset_top = 0
+offset_right = 62
+offset_bottom = 62
+mouse_filter = 2
+texture = SubResource("mark_only")
+expand_mode = 1
+stretch_mode = 0
+self_modulate = Color(0.99, 0.67, 0.52, 0.96)
+pivot_offset = Vector2(31, 31)

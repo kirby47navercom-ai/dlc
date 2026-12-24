@@ -512,6 +512,7 @@ func interpret(argument, animated := false) -> void:
         $Reason/Title.text = tr(page.title) + ("   2 / 2" if reading!=page else "   1 / 2")
     $Reason/Observed.text = Paragraph.balance($Reason/Observed,reading.observation)
     $Reason/Sample.texture=page.art
+    $Reason/Authority.visible = page.id == "order"
     $Reason/Question.text = Paragraph.balance($Reason/Question,reading.question)
     $Reason/Serial.visible=comparing
     $Reason/Index.text="수첩에서 찾은 근거" if comparing else "함께 확인한 물증"
@@ -520,6 +521,13 @@ func interpret(argument, animated := false) -> void:
     $Reason/Source/Exhibit.texture=evidence.art if comparing else page.other
     $Reason/Source/Title.text=evidence.title if comparing else page.captions[3]
     $Reason/Source/Fact.text = Paragraph.balance($Reason/Source/Fact,evidence.finding if comparing else page.exhibit if page.exhibit else "   ·   ".join(page.captions))
+    # The same waybill is available even as a distractor. Only the tower
+    # review identifies its seal. Keep the card and its hit area stationary.
+    var slip: bool = comparing and evidence.id == "rails"
+    $Reason/Source/Transfer.visible = slip
+    $Reason/Source/Exhibit.visible = not slip
+    $Reason/Source/Title.visible = not slip
+    $Reason/Source/Fact.visible = not slip
     var source: Control=$Reason/Source
     if animated and not turn.reduced:
         if _slide:
@@ -562,7 +570,10 @@ func reward(page: Resource, recent: bool) -> void:
     _animation = StringName(CUTS.get(page.id,""))
     _frame = 0.0
     $Review/Card/Motion.visible = not _animation.is_empty()
-    $Review/Card/Art.visible = _animation.is_empty()
+    var signed_order: bool = page.id == "order"
+    $Review/Card/Transfer.visible = signed_order
+    $Review/Card/Signed.visible = signed_order
+    $Review/Card/Art.visible = _animation.is_empty() and not signed_order
     if _animation:
         $Review/Card/Motion.animation = _animation
         $Review/Card/Motion.pause()

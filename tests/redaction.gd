@@ -1,5 +1,5 @@
 extends "res://tests/automation.gd"
-## 실제 거리의 봉투에서 키보드로 세 사건에 진입한다. 이 테스트 전용 저장 하나만 사용한다.
+## 여섯 거리의 물증에서 키보드로 세 사건에 진입한다. 이 테스트 전용 저장 하나만 사용한다.
 const Archive = preload("res://growth/redaction/archive.tres")
 const LetterMouse = preload("res://tests/pointer_input.gd")
 var panel
@@ -17,11 +17,35 @@ func visit(zone: int, index: int) -> void:
     await conversation()
     var seal := city.street.get_node("RedLetter") as Node2D
     check(seal.is_visible_in_tree() and city.growth._case == index, "Visible in district %d" % zone)
-    city.hero.position = seal.global_position - Vector2(58,0)
+    var fixture: Sprite2D = seal.get_node(seal.fixture)
+    check(fixture.is_visible_in_tree() and fixture.get_node("Trace").visible, "Ink is on the original fixture")
+    check(absf(fixture.global_position.x - seal.global_position.x) <= seal.radius, "Read on the correct surface")
+    check(Archive.location(city.state, index) == Archive.files[index].landmark, "The notebook points to both sites")
+    # 지점까지는 시험 저장을 쓰고, 마지막 접근과 정지는 실제 방향 키로 확인한다.
+    city.hero.position = seal.global_position - Vector2(seal.radius + 22.0,0)
     city.hero.velocity = Vector2.ZERO
+    city.hero.get_node("Follow").reset_smoothing()
     await frames(8)
+    key(KEY_D, true)
+    for step in 50:
+        await frames(1)
+        if city.hero.position.x >= seal.global_position.x - seal.radius + 12.0:
+            break
+    check(city.growth._near_letter() and not city.growth.studying(), "Enter reach on foot")
+    var wire: bool = city.state.has("MOV_WIRE") and city._hook() != null
+    check(city.mode == city.Mode.FIELD and city.hud.prompt.visible == wire, "Do not interrupt walking")
+    if wire:
+        check(city.hud._prompt_value == "F   와이어 고리", "Keep only the wire action in motion")
+    key(KEY_D, false)
+    await frames(14)
     check(city.growth._near_letter(), "Approach on foot %d" % zone)
-    check(city.hud.prompt.visible and Archive.files[index].title in city.hud.prompt.get_node("Line").text, "Field hint %d" % zone)
+    var prompt: String = city.hud.prompt.get_node("Line").text
+    check(city.hud.prompt.visible and Archive.files[index].title in prompt and Archive.files[index].field_action in prompt, "Field hint %d" % zone)
+    if wire:
+        check("F   와이어" in prompt, "Keep both valid controls at the Tower junction")
+    if not evidence_dir.is_empty():
+        await frames(36)
+        await snap("seal_%d" % zone)
 
 
 func enter_case(index: int) -> void:
@@ -186,7 +210,9 @@ func play() -> void:
         check(city.hud._spoken == Archive.files[i].ending.get_slice("\n",0).get_slice("|",1), "Correct ending")
         await conversation()
         check(city.mode == city.Mode.FIELD and not city.state.runs.has("unread_case"), "Return to field after testimony")
-        check(not city.growth._letter.visible, "Spent beacon removed")
+        var marker = city.growth._letter
+        check(not marker.visible and not marker.item.get_node("Trace").visible, "Ink fades on resolution")
+        check(marker.item.visible != marker.take_record, "Only the note leaves the street")
         no_credit(paid)
     check(city.state.pending_case() == -1 and city.state.has("ACH_COUNTER3"), "All three resolved")
     check(city.state.backups() == 2, "Case and level both grant protection")

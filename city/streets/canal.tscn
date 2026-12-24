@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" path="res://city/streets/upper/canal.tscn" id="roofs"]
 [ext_resource type="Script" path="res://scenes/mechanisms/film.gd" id="device_film"]
 [ext_resource type="PackedScene" path="res://growth/redaction/RedLetter.tscn" id="red_letter"]
+[ext_resource type="Texture2D" path="res://art/field/redactions.png" id="scarlet_art"]
 [ext_resource type="PackedScene" path="res://city/streets/Exhaust.tscn" id="exhaust"]
 
 [ext_resource type="Material" path="res://art/cutout.tres" id="cut"]
@@ -299,6 +300,26 @@ region_enabled = true
 region_rect = Rect2(0, 955, 411, 199)
 region_filter_clip_enabled = true
 self_modulate = Color(0.69, 0.86, 0.96, 1)
+
+[node name="SluiceLock" type="Sprite2D" parent="Decor"]
+position = Vector2(4838, 701)
+scale = Vector2(0.223, 0.223)
+texture_filter = 4
+texture = ExtResource("scarlet_art")
+material = ExtResource("cut")
+region_enabled = true
+region_rect = Rect2(524, 616, 485, 353)
+region_filter_clip_enabled = true
+
+[node name="Trace" type="Line2D" parent="Decor/SluiceLock"]
+visible = false
+points = PackedVector2Array(68, 57, 43, 78, 26, 102, 2, 125)
+width = 11.21
+default_color = Color(1, 0.55, 0.245, 0.92)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+antialiased = true
 
 [node name="ReturnBasin1" type="Sprite2D" parent="Decor"]
 position = Vector2(6740, 693)
@@ -1071,7 +1092,8 @@ texture = ExtResource("shine")
 visible = false
 
 [node name="RedLetter" parent="." instance=ExtResource("red_letter")]
-position = Vector2(1770, 772)
+position = Vector2(4828, 772)
+fixture = NodePath("../Decor/SluiceLock")
 
 [node name="TraceBoots" parent="Points/a" instance=ExtResource("trace_Boots")]
 position = Vector2(-355, -13)

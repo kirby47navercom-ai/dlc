@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" path="res://city/streets/upper/foundry.tscn" id="roofs"]
 [ext_resource type="Script" path="res://scenes/mechanisms/film.gd" id="device_film"]
 [ext_resource type="PackedScene" path="res://growth/redaction/RedLetter.tscn" id="red_letter"]
+[ext_resource type="Texture2D" path="res://art/field/redactions.png" id="scarlet_art"]
 [ext_resource type="PackedScene" path="res://city/streets/Exhaust.tscn" id="exhaust"]
 
 [ext_resource type="Material" path="res://city/streets/foliage.tres" id="leaves"]
@@ -232,6 +233,62 @@ texture = ExtResource("trades")
 region_enabled = true
 region_rect = Rect2(860, 30, 382, 377)
 region_filter_clip_enabled = true
+
+[node name="CoalTruckContact" type="Sprite2D" parent="Decor"]
+position = Vector2(1710, 740)
+scale = Vector2(1.6, 0.16)
+texture_filter = 4
+texture = ExtResource("shadow")
+
+[node name="OreSiding" type="Sprite2D" parent="Decor"]
+position = Vector2(1707, 743)
+scale = Vector2(0.983, 0.41)
+texture_filter = 4
+texture = ExtResource("trades")
+material = ExtResource("cut")
+region_enabled = true
+region_rect = Rect2(15, 246, 390, 95)
+region_filter_clip_enabled = true
+
+[node name="HearthRun" type="Sprite2D" parent="Decor"]
+position = Vector2(1374, 743)
+scale = Vector2(0.983, 0.41)
+texture_filter = 4
+texture = ExtResource("trades")
+material = ExtResource("cut")
+region_enabled = true
+region_rect = Rect2(15, 246, 390, 95)
+region_filter_clip_enabled = true
+
+[node name="MouldRun" type="Sprite2D" parent="Decor"]
+position = Vector2(2040, 743)
+scale = Vector2(0.983, 0.41)
+texture_filter = 4
+texture = ExtResource("trades")
+material = ExtResource("cut")
+region_enabled = true
+region_rect = Rect2(15, 246, 390, 95)
+region_filter_clip_enabled = true
+
+[node name="CoalTruck" type="Sprite2D" parent="Decor"]
+position = Vector2(1713, 662)
+scale = Vector2(0.55, 0.55)
+texture_filter = 4
+texture = ExtResource("scarlet_art")
+material = ExtResource("cut")
+region_enabled = true
+region_rect = Rect2(515, 134, 490, 307)
+region_filter_clip_enabled = true
+
+[node name="Trace" type="Line2D" parent="Decor/CoalTruck"]
+visible = false
+points = PackedVector2Array(107, -60, 122, -36, 128, 9, 132, 31)
+width = 4.55
+default_color = Color(1, 0.55, 0.245, 0.92)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+antialiased = true
 
 [node name="Exhaust" parent="Decor/Forge" instance=ExtResource("exhaust")]
 position = Vector2(-19, -164)
@@ -866,7 +923,8 @@ texture = ExtResource("shine")
 visible = false
 
 [node name="RedLetter" parent="." instance=ExtResource("red_letter")]
-position = Vector2(1790, 772)
+position = Vector2(1808, 772)
+fixture = NodePath("../Decor/CoalTruck")
 
 [node name="TraceRail" parent="Points/a" instance=ExtResource("trace_Rail")]
 position = Vector2(-225, 8)

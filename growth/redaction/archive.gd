@@ -24,5 +24,5 @@ func location(state, i: int) -> String:
     if state.has("ACH_FINAL") and not state.has("SYS_OWL"):
         return "부엉이를 수리한 뒤 수사를 이어간다."
     if state.case_ready(i):
-        return "%s   ·   역에서 오른쪽, 주민 너머의 붉은 봉투" % file.region
+        return file.landmark
     return "기능 %d개 복원 또는 Lv. %d 달성" % [state.CATALOG.breach_count[i],state.CATALOG.breach_level[i]]

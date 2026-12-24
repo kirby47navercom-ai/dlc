@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" path="res://city/streets/upper/garden.tscn" id="roofs"]
 [ext_resource type="Script" path="res://scenes/mechanisms/film.gd" id="device_film"]
 [ext_resource type="PackedScene" path="res://growth/redaction/RedLetter.tscn" id="red_letter"]
+[ext_resource type="Texture2D" path="res://art/field/redactions.png" id="scarlet_art"]
 [ext_resource type="Material" path="res://city/streets/foliage.tres" id="leaves"]
 
 [ext_resource type="Material" path="res://art/cutout.tres" id="cut"]
@@ -269,6 +270,27 @@ position = Vector2(6770, 669.832)
 scale = Vector2(0.456, 0.456)
 texture = ExtResource("seat")
 material = ExtResource("ink")
+
+[node name="PrivateMail" type="Sprite2D" parent="Decor"]
+position = Vector2(6735, 688)
+scale = Vector2(0.167, 0.167)
+rotation = 0.105
+texture_filter = 4
+texture = ExtResource("scarlet_art")
+material = ExtResource("cut")
+region_enabled = true
+region_rect = Rect2(1040, 141, 485, 282)
+region_filter_clip_enabled = true
+
+[node name="Trace" type="Line2D" parent="Decor/PrivateMail"]
+visible = false
+points = PackedVector2Array(-16, -13, -3, -24, 16, -26, 37, -21, 46, -6)
+width = 11.5
+default_color = Color(1, 0.55, 0.245, 0.92)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+antialiased = true
 
 [node name="Contact" type="Sprite2D" parent="Decor/seat9"]
 show_behind_parent = true
@@ -872,7 +894,9 @@ texture = ExtResource("shine")
 visible = false
 
 [node name="RedLetter" parent="." instance=ExtResource("red_letter")]
-position = Vector2(1860, 772)
+position = Vector2(6728, 772)
+fixture = NodePath("../Decor/PrivateMail")
+take_record = true
 
 [node name="TraceHeat" parent="Points/a" instance=ExtResource("trace_Heat")]
 position = Vector2(9, -184)

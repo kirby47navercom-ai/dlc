@@ -666,7 +666,12 @@ func _refresh_letter() -> void:
     _case = state.pending_case()
     if not is_instance_valid(_letter):
         return
-    _letter.visible = state.case_ready(_case) and zone in Archive.files[_case].zones
+    var calm: bool = game.hud.preferences != null and game.hud.preferences.values.motion
+    for i in Archive.files.size():
+        if zone in Archive.files[i].zones:
+            var spent: bool = state.has("ACH_COUNTER%d" % (i+1))
+            _letter.mount(i == _case and state.case_ready(i), spent, state.people_restored() and not calm)
+            return
 
 
 func _near_letter() -> bool:
@@ -830,8 +835,6 @@ func _entrance_guide() -> void:
     for id in ["a","b"]:
         if not game.has(id) and game._needs(id).is_empty():
             targets.append(game.points.get_node(id).global_position - Vector2(0,78))
-    if is_instance_valid(_letter) and _letter.visible:
-        targets.append(_letter.position - Vector2(0,86))
     if targets.is_empty() and _rescue_needed():
         for site in _rifts:
             if site.visible and site.modulate.a > 0.0:
@@ -907,8 +910,11 @@ func field_tick(delta: float) -> void:
         if auto_rift and not _story_priority(true):
             collect(site_id,true)
     elif looking and _near_letter():
-        var anchor: Vector2 = _letter.get_global_transform_with_canvas().origin - Vector2(0,240)
-        game.hud.nearby("E   주홍 균열   ·   " + Archive.files[_case].title, anchor)
+        var file: Resource = Archive.files[_case]
+        var action := "E   %s   ·   %s" % [file.field_action, file.title]
+        if state.has("MOV_WIRE") and game._hook():
+            action += "     F   와이어"
+        game.hud.nearby(action, _letter.anchor())
     elif offer:
         if _grace <= 0:
             game.hud.nearby("E   부엉이 작업대  ·  우표 %d장" % state.stamps, owl.get_global_transform_with_canvas().origin - Vector2(0,80))

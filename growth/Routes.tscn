@@ -101,7 +101,7 @@ position = Vector2(4460, 400)
 position = Vector2(8215, 300)
 
 [node name="Rescue" type="Marker2D" parent="Area4" ]
-position = Vector2(6730, 772)
+position = Vector2(5540, 772)
 
 [node name="Reserve" type="Marker2D" parent="Area4"]
 position = Vector2(5960, 772)
@@ -169,7 +169,7 @@ position = Vector2(6295, 371)
 position = Vector2(7340, 772)
 
 [node name="Reserve" type="Marker2D" parent="Area7"]
-position = Vector2(6310, 772)
+position = Vector2(6500, 772)
 
 [node name="Dispatch" type="Marker2D" parent="." ]
 position = Vector2(1700, 772)

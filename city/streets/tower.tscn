@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://city/streets/upper/tower.tscn" id="roofs"]
 [ext_resource type="Script" path="res://scenes/mechanisms/film.gd" id="device_film"]
 [ext_resource type="PackedScene" path="res://growth/redaction/RedLetter.tscn" id="red_letter"]
+[ext_resource type="Texture2D" path="res://art/field/redactions.png" id="scarlet_art"]
 [ext_resource type="Material" path="res://city/streets/foliage.tres" id="leaves"]
 
 [ext_resource type="Material" path="res://art/cutout.tres" id="cut"]
@@ -172,11 +173,23 @@ joint_mode = 2
 
 [node name="Junction" type="Sprite2D" parent="Decor"]
 position = Vector2(6070, 630)
-scale = Vector2(0.31, 0.31)
-texture = ExtResource("trades")
+scale = Vector2(0.251, 0.251)
+texture_filter = 4
+texture = ExtResource("scarlet_art")
+material = ExtResource("cut")
 region_enabled = true
-region_rect = Rect2(898, 984, 73, 84)
+region_rect = Rect2(1081, 580, 409, 399)
 region_filter_clip_enabled = true
+
+[node name="Trace" type="Line2D" parent="Decor/Junction"]
+visible = false
+points = PackedVector2Array(80, -31, 100, -8, 85, 15, 73, 46)
+width = 9.96
+default_color = Color(1, 0.55, 0.245, 0.92)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+antialiased = true
 
 [node name="EditorDrive" type="Sprite2D" parent="Decor"]
 position = Vector2(2440, 569)
@@ -628,7 +641,8 @@ texture = ExtResource("shine")
 visible = false
 
 [node name="RedLetter" parent="." instance=ExtResource("red_letter")]
-position = Vector2(1980, 772)
+position = Vector2(6070, 772)
+fixture = NodePath("../Decor/Junction")
 
 [node name="TraceHeat" parent="Points/a" instance=ExtResource("trace_Heat")]
 position = Vector2(1, -261)

@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" path="res://city/streets/upper/press.tscn" id="roofs"]
 [ext_resource type="Script" path="res://scenes/mechanisms/film.gd" id="device_film"]
 [ext_resource type="PackedScene" path="res://growth/redaction/RedLetter.tscn" id="red_letter"]
+[ext_resource type="Texture2D" path="res://art/field/redactions.png" id="scarlet_art"]
 [ext_resource type="PackedScene" path="res://city/streets/Exhaust.tscn" id="exhaust"]
 
 [ext_resource type="Material" path="res://city/streets/foliage.tres" id="leaves"]
@@ -192,6 +193,37 @@ texture = ExtResource("trades")
 region_enabled = true
 region_rect = Rect2(837, 490, 413, 291)
 region_filter_clip_enabled = true
+
+[node name="ProofStackContact" type="Sprite2D" parent="Decor"]
+position = Vector2(1948, 735)
+scale = Vector2(1.03, 0.126)
+texture_filter = 4
+texture = ExtResource("shadow")
+
+[node name="ProofShelf" parent="Decor" instance=ExtResource("drawers")]
+position = Vector2(1950, 837)
+scale = Vector2(0.818, 0.775)
+modulate = Color(0.96, 0.84, 0.75, 1)
+
+[node name="ProofStack" type="Sprite2D" parent="Decor"]
+position = Vector2(1950, 624)
+scale = Vector2(0.267, 0.267)
+texture_filter = 4
+texture = ExtResource("scarlet_art")
+material = ExtResource("cut")
+region_enabled = true
+region_rect = Rect2(13, 674, 444, 275)
+region_filter_clip_enabled = true
+
+[node name="Trace" type="Line2D" parent="Decor/ProofStack"]
+visible = false
+points = PackedVector2Array(69, 65, 98, 63, 128, 41, 157, 10)
+width = 9.36
+default_color = Color(1, 0.55, 0.245, 0.92)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+antialiased = true
 
 [node name="CopyPipe" type="Sprite2D" parent="Decor"]
 position = Vector2(4057, 544)
@@ -728,7 +760,9 @@ texture = ExtResource("shine")
 visible = false
 
 [node name="RedLetter" parent="." instance=ExtResource("red_letter")]
-position = Vector2(1750, 772)
+position = Vector2(1905, 772)
+fixture = NodePath("../Decor/ProofStack")
+take_record = true
 
 [node name="TraceEdited" parent="Points/a" instance=ExtResource("trace_Edited")]
 position = Vector2(4, -150)

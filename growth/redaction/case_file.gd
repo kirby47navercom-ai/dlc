@@ -1,6 +1,8 @@
 extends Resource
 @export var title: String
 @export var region: String
+@export var landmark: String
+@export var field_action: String
 @export var zones: PackedInt32Array
 @export var seconds := 0.0
 @export var hook: String

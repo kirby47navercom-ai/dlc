@@ -160,7 +160,7 @@ func play() -> void:
     await board_after_miss()
     city.state.research.inherit_until(4)
     await visit(3)
-    await position_on(990)
+    await position_on(city.street.get_node("Decor/flowers7").position.x)
     await leap(true)
     await watch("garden",100)
     await visit(4)

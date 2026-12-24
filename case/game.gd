@@ -358,7 +358,7 @@ func _field_prompt(delta: float) -> void:
     if not spot:
         hud.prompt.hide()
         return
-    var anchor := spot.get_global_transform_with_canvas().origin - Vector2(0, spot.prompt_height)
+    var anchor := spot.get_global_transform_with_canvas().origin + Vector2(spot.prompt_x, -spot.prompt_height)
     if spot == $World/Spots/Awning:
         anchor.x = hero.get_global_transform_with_canvas().origin.x + 237
     hud.nearby(_prompt(spot.name), anchor)

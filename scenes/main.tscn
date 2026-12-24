@@ -214,8 +214,9 @@ position = Vector2(849, 772)
 position = Vector2(1810, 772)
 script = ExtResource("Marker")
 reach = 151.0
-prompt_height = 426.0
-glint_offset = Vector2(46, 17)
+prompt_height = 392.0
+prompt_x = -173.0
+glint_offset = Vector2(42, 17)
 
 [node name="Shadow" type="Sprite2D" parent="World/Spots/Hat"]
 position = Vector2(0, -8)
@@ -228,7 +229,7 @@ scale = Vector2(0.54, 1.13)
 amount = 12
 
 [node name="Floating" type="Sprite2D" parent="World/Spots/Hat"]
-position = Vector2(0, -390)
+position = Vector2(0, -357)
 scale = Vector2(0.413, 0.413)
 texture = ExtResource("cap")
 hframes = 5
@@ -259,7 +260,9 @@ rotation = 0.683
 position = Vector2(2250, 772)
 script = ExtResource("Marker")
 reach = 157.0
-prompt_height = 470.0
+prompt_height = 382.0
+prompt_x = -151.0
+glint_offset = Vector2(40, 24)
 
 [node name="Shadow" type="Sprite2D" parent="World/Spots/Capsule"]
 position = Vector2(0, -6)

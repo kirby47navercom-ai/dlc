@@ -5,38 +5,22 @@
 
 [node name="InductionArm" type="Node2D"]
 
-[node name="Socket" type="Sprite2D" parent="."]
-position = Vector2(670, 67)
-scale = Vector2(0.155, 0.231)
-rotation = -1.5707963
-texture = ExtResource("rigging")
-region_enabled = true
-region_rect = Rect2(32, 1019, 1193, 173)
-region_filter_clip_enabled = true
-
-[node name="Beam" type="Sprite2D" parent="."]
-position = Vector2(331, 11)
-scale = Vector2(0.573, 0.388)
-texture = ExtResource("rigging")
-region_enabled = true
-region_rect = Rect2(27, 61, 1216, 253)
-region_filter_clip_enabled = true
-
 [node name="Lead" type="Line2D" parent="."]
-points = PackedVector2Array(15, 33, 23, 29, 24, 20, 23, 9, 25, -7, 29, -10, 648, -10, 672, -10, 685, -7, 688, -1, 688, 102, 691, 118, 697, 130, 721, 159, 725, 172, 725, 279, 722, 287, 710, 292)
+points = PackedVector2Array(4, 3, 12, 1, 17, -5, 19, -11, 28, -19, 36, -23, 49, -25, 57, -25, 62, -24, 67, -24, 72, -25, 164, -25, 167, -29, 176, -29, 180, -25, 292, -25, 296, -29, 308, -29, 312, -25, 420, -25, 425, -29, 433, -29, 438, -25, 499, -25, 512, -24, 520, -20, 527, -12, 552, -4, 579, -4, 610, -6, 641, 1, 661, 14, 683, 32, 710, 40, 717, 44, 721, 56, 721, 150, 716, 162, 710, 172)
 width = 3.4
-default_color = Color(0.319, 0.192, 0.101, 1)
+default_color = Color(0.337, 0.201, 0.125, 1)
 antialiased = true
 
 [node name="Filament" type="Line2D" parent="Lead"]
-points = PackedVector2Array(15, 33, 23, 29, 24, 20, 23, 9, 25, -7, 29, -10, 648, -10, 672, -10, 685, -7, 688, -1, 688, 102, 691, 118, 697, 130, 721, 159, 725, 172, 725, 279, 722, 287, 710, 292)
+points = PackedVector2Array(4, 3, 12, 1, 17, -5, 19, -11, 28, -19, 36, -23, 49, -25, 57, -25, 62, -24, 67, -24, 72, -25, 164, -25, 167, -29, 176, -29, 180, -25, 292, -25, 296, -29, 308, -29, 312, -25, 420, -25, 425, -29, 433, -29, 438, -25, 499, -25, 512, -24, 520, -20, 527, -12, 552, -4, 579, -4, 610, -6, 641, 1, 661, 14, 683, 32, 710, 40, 717, 44, 721, 56, 721, 150, 716, 162, 710, 172)
 width = 1.6
-default_color = Color(0.98, 0.653, 0.314, 1)
+default_color = Color(0.96, 0.661, 0.356, 1)
 antialiased = true
 
 [node name="Magnet" type="Sprite2D" parent="."]
-position = Vector2(0, 34)
-scale = Vector2(0.192, 0.192)
+position = Vector2(1, 4)
+rotation = 0.404
+scale = Vector2(0.116, 0.116)
 texture = ExtResource("rigging")
 region_enabled = true
 region_rect = Rect2(155, 404, 255, 283)
@@ -44,19 +28,20 @@ region_filter_clip_enabled = true
 
 [node name="Current" type="Node2D" parent="."]
 visible = false
-position = Vector2(0, 44)
+position = Vector2(-3, 10)
 
 [node name="Coil" type="Sprite2D" parent="Current"]
 texture = ExtResource("glow")
-scale = Vector2(0.39, 0.185)
+rotation = 0.404
+scale = Vector2(0.273, 0.121)
 self_modulate = Color(1, 0.71, 0.28, 0.53)
 
 [node name="Pilot" type="Sprite2D" parent="Current"]
-position = Vector2(14, -3)
+position = Vector2(9, 2)
 texture = ExtResource("glow")
-scale = Vector2(0.148, 0.148)
+scale = Vector2(0.121, 0.121)
 
 [node name="Relay" type="Sprite2D" parent="Current"]
-position = Vector2(710, 248)
+position = Vector2(713, 162)
 texture = ExtResource("glow")
 scale = Vector2(0.153, 0.153)

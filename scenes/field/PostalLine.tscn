@@ -22,6 +22,63 @@ position = Vector2(702, -97)
 scale = Vector2(5.4, 0.135)
 texture = ExtResource("shade")
 
+[node name="HatFeed" type="Sprite2D" parent="."]
+position = Vector2(-134.5, -508.75)
+scale = Vector2(10.5, 0.597)
+texture = ExtResource("fittings")
+region_enabled = true
+region_rect = Rect2(314, 51, 46, 78)
+region_filter_clip_enabled = true
+self_modulate = Color(0.812, 0.782, 0.746, 1)
+
+[node name="HatSleeve" type="Sprite2D" parent="."]
+position = Vector2(-266, -508.75)
+scale = Vector2(0.578, 0.592)
+texture = ExtResource("fittings")
+region_enabled = true
+region_rect = Rect2(276, 42, 39, 94)
+region_filter_clip_enabled = true
+self_modulate = Color(0.865, 0.836, 0.778, 1)
+
+[node name="SleeveMiddle" type="Sprite2D" parent="."]
+position = Vector2(-138, -508.75)
+scale = Vector2(0.578, 0.592)
+texture = ExtResource("fittings")
+region_enabled = true
+region_rect = Rect2(276, 42, 39, 94)
+region_filter_clip_enabled = true
+self_modulate = Color(0.865, 0.836, 0.778, 1)
+
+[node name="SleeveEast" type="Sprite2D" parent="."]
+position = Vector2(-10, -508.75)
+scale = Vector2(0.578, 0.592)
+texture = ExtResource("fittings")
+region_enabled = true
+region_rect = Rect2(276, 42, 39, 94)
+region_filter_clip_enabled = true
+self_modulate = Color(0.865, 0.836, 0.778, 1)
+
+[node name="Splitter" type="Sprite2D" parent="."]
+position = Vector2(121.5, -505.65)
+scale = Vector2(0.583, 0.583)
+texture = ExtResource("fittings")
+region_enabled = true
+region_rect = Rect2(366, 40, 79, 104)
+region_filter_clip_enabled = true
+self_modulate = Color(0.865, 0.836, 0.778, 1)
+
+[node name="HatOutfall" type="Sprite2D" parent="."]
+position = Vector2(-423.76, -485)
+scale = Vector2(0.615, 0.615)
+texture = ExtResource("fittings")
+region_enabled = true
+region_rect = Rect2(137, 37, 165, 185)
+region_filter_clip_enabled = true
+self_modulate = Color(0.831, 0.81, 0.769, 1)
+
+[node name="InductionArm" parent="." instance=ExtResource("induction")]
+position = Vector2(-440, -456)
+
 [node name="Feed" type="Sprite2D" parent="."]
 position = Vector2(716, -104)
 scale = Vector2(20.6, 0.265)
@@ -54,9 +111,6 @@ texture = ExtResource("fittings")
 region_enabled = true
 region_rect = Rect2(276, 42, 39, 94)
 region_filter_clip_enabled = true
-
-[node name="InductionArm" parent="." instance=ExtResource("induction")]
-position = Vector2(-440, -576)
 
 [node name="Outfall" type="Sprite2D" parent="."]
 position = Vector2(139, -277)

@@ -95,14 +95,24 @@ func post_line(world) -> void:
         "the capsule has slipped out of the mouth")
     check(world.hat.global_position.distance_to(mouth.global_position) > tube.get_rect().size.x * tube.scale.x,
         "the hat must stand clear of the pipe")
+    var arm: Sprite2D = world.get_node("PneumaticTube/HatOutfall")
     var magnet: Sprite2D = world.get_node("PneumaticTube/InductionArm/Magnet")
-    var wire: Line2D = world.get_node("PneumaticTube/InductionArm/Lead")
-    var valve: Sprite2D = world.get_node("PneumaticTube/Outfall")
     var between: Vector2 = world.hat.global_position - magnet.global_position
-    check(absf(between.x) < 8.0 and between.y > 0.0, "magnet must hang above the cap")
+    check(absf(between.x) < 8 and between.y > 50 and between.y < 145
+            and arm.get_rect().has_point(arm.to_local(magnet.global_position)),
+            "the electromagnet must sit in the inlet above the floating cap")
+    var valve: Sprite2D = world.get_node("PneumaticTube/Outfall")
+    var feed: Sprite2D = world.get_node("PneumaticTube/HatFeed")
+    var joint: Sprite2D = world.get_node("PneumaticTube/Splitter")
+    var branch := feed.global_transform * feed.get_rect()
+    var collar := joint.global_transform * joint.get_rect()
+    check(branch.intersects(arm.global_transform * arm.get_rect())
+            and branch.intersects(collar) and collar.intersects(valve.global_transform * valve.get_rect()),
+            "the two inlets must share the same riser")
+    var wire: Line2D = world.get_node("PneumaticTube/InductionArm/Lead")
     check(magnet.get_rect().has_point(magnet.to_local(wire.to_global(wire.points[0])))
-        and valve.get_rect().has_point(valve.to_local(wire.to_global(wire.points[-1]))),
-        "copper wire does not reach the magnet or valve")
+            and valve.get_rect().has_point(valve.to_local(wire.to_global(wire.points[-1]))),
+            "copper wire does not reach the magnet or valve")
     check(housing.get_rect().has_point(housing.to_local(world.pressure.global_position)), "lever off the manifold")
 
 

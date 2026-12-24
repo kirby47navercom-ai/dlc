@@ -10,15 +10,19 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+    align_view()
+
+
+func align_view() -> void:
     var view := get_viewport()
-    var scroll := -view.canvas_transform.origin.x
+    var frame := view.get_visible_rect()
+    # 화면 픽셀 대신 월드 좌표로 환산한다. 확대 중에도 배경 중심과 시차 비율을 유지한다.
+    var corner := view.canvas_transform.affine_inverse() * frame.get_center() - frame.get_center()
     var camera := view.get_camera_2d()
     var ratio := depth
     if camera:
-        var screen := view.get_visible_rect().size.x / camera.zoom.x
+        var screen := frame.size.x
         var travel := maxf(1.0, camera.limit_right - camera.limit_left - screen)
         var margin := maxf(0.0, start.x + texture.get_width() * scale.x - screen - 12.0)
         ratio = minf(ratio, margin / travel)
-    position.x = start.x + scroll * (1.0 - ratio)
-    # 옥상에서는 가까운 건물과 발판만 카메라를 따라 흐른다.
-    position.y = start.y - view.canvas_transform.origin.y
+    position = start + corner * Vector2(1.0 - ratio, 1.0)

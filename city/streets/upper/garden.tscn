@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://city/streets/film_site.gd" id="observation"]
+[ext_resource type="Texture2D" path="res://art/field/film_glass.png" id="film_glass"]
 [ext_resource type="PackedScene" path="res://city/traces/Tea.tscn" id="trace_Tea"]
 [ext_resource type="PackedScene" path="res://city/traces/Heat.tscn" id="trace_Heat"]
 [ext_resource type="Script" path="res://city/streets/upper/upper.gd" id="upper"]
@@ -12,6 +14,96 @@
 [ext_resource type="Texture2D" path="res://art/field/supports.png" id="supports"]
 [ext_resource type="PackedScene" path="res://city/streets/upper/Current.tscn" id="steam"]
 
+[sub_resource type="Animation" id="reset_cups"]
+resource_name = "RESET"
+length = 0.001
+tracks/0/type = "value"
+tracks/0/path = NodePath("Trace:modulate:a")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.74]
+}
+
+[sub_resource type="Animation" id="expose_cups"]
+resource_name = "expose"
+length = 5.1
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/path = NodePath("Trace:modulate:a")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 1.8, 3.6, 5.1),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [0.74, 1, 0.45, 0.74]
+}
+
+[sub_resource type="AnimationLibrary" id="library_cups"]
+_data = {
+&"RESET": SubResource("reset_cups"),
+&"expose": SubResource("expose_cups")
+}
+
+[sub_resource type="Animation" id="reset_flower"]
+resource_name = "RESET"
+length = 0.001
+tracks/0/type = "value"
+tracks/0/path = NodePath("Trace/Daylight:modulate:a")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.84]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath("Trace/Rake:position:x")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0]
+}
+
+[sub_resource type="Animation" id="expose_flower"]
+resource_name = "expose"
+length = 4.4
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/path = NodePath("Trace/Daylight:modulate:a")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 1.5, 3, 4.4),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [0.84, 1, 0.65, 0.84]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath("Trace/Rake:position:x")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 2.15, 4.4),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0, 10, 0]
+}
+
+[sub_resource type="AnimationLibrary" id="library_flower"]
+_data = {
+&"RESET": SubResource("reset_flower"),
+&"expose": SubResource("expose_flower")
+}
+
 [node name="Upper" type="Node2D"]
 script = ExtResource("upper")
 
@@ -23,6 +115,7 @@ position = Vector2(4480, -2470)
 [node name="Lantern" parent="Decks" instance=ExtResource("deck")]
 position = Vector2(4480, -540)
 width = 480.0
+roof_hangers = true
 
 [node name="Mirror" parent="Decks" instance=ExtResource("deck")]
 position = Vector2(6750, -198)
@@ -71,6 +164,159 @@ region_enabled = true
 region_rect = Rect2(948,1003,304,193)
 region_filter_clip_enabled = true
 material = ExtResource("trim")
+
+[node name="TeaMirror" type="Node2D" parent="Decks/Loft" groups=["film_site"]]
+script = ExtResource("observation")
+film = "cups"
+action = "거울 너머 비춰 보기"
+reach = Vector2(112, 27)
+
+[node name="Footing" type="Marker2D" parent="Decks/Loft/TeaMirror"]
+position = Vector2(-6, 0)
+
+[node name="Caption" type="Marker2D" parent="Decks/Loft/TeaMirror"]
+position = Vector2(-105, -246)
+[node name="Focus" type="Marker2D" parent="Decks/Loft/TeaMirror"]
+position = Vector2(-139, -98)
+
+[node name="Perch" type="Marker2D" parent="Decks/Loft/TeaMirror"]
+position = Vector2(114, -149)
+
+[node name="Trace" type="Node2D" parent="Decks/Loft/TeaMirror"]
+position = Vector2(-17, 0)
+
+[node name="Glass" type="Sprite2D" parent="Decks/Loft/TeaMirror"]
+position = Vector2(-152, -110)
+scale = Vector2(0.36, 0.377)
+texture = ExtResource("film_glass")
+region_enabled = true
+region_rect = Rect2(103, 10, 415, 593)
+region_filter_clip_enabled = true
+z_index = -1
+material = ExtResource("trim")
+
+[node name="Slant" type="Polygon2D" parent="Decks/Loft/TeaMirror/Trace"]
+polygon = PackedVector2Array(-110, -164, -102, -157, -168, -54, -172, -78)
+self_modulate = Color(1, 0.955, 0.828, 0.59)
+vertex_colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0)
+
+[node name="Slender" type="Polygon2D" parent="Decks/Loft/TeaMirror/Trace"]
+polygon = PackedVector2Array(-99, -151, -98, -147, -144, -65, -148, -65)
+self_modulate = Color(1, 0.981, 0.823, 0.56)
+vertex_colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0)
+
+[node name="Gilding" type="Line2D" parent="Decks/Loft/TeaMirror/Trace"]
+points = PackedVector2Array(-161, -45, -143, -29, -126, -28, -113, -35)
+width = 2.8
+default_color = Color(1, 0.876, 0.554, 0.72)
+antialiased = true
+
+[node name="Motion" type="AnimationPlayer" parent="Decks/Loft/TeaMirror"]
+libraries = {
+&"": SubResource("library_cups")
+}
+
+[node name="LightBox" type="Node2D" parent="Decks/Lantern" groups=["film_site"]]
+script = ExtResource("observation")
+film = "flower"
+action = "채광에 필름 대 보기"
+reach = Vector2(145, 27)
+
+[node name="Footing" type="Marker2D" parent="Decks/Lantern/LightBox"]
+position = Vector2(-116, 0)
+
+[node name="Caption" type="Marker2D" parent="Decks/Lantern/LightBox"]
+position = Vector2(26, -259)
+[node name="Focus" type="Marker2D" parent="Decks/Lantern/LightBox"]
+position = Vector2(0, -79)
+
+[node name="Perch" type="Marker2D" parent="Decks/Lantern/LightBox"]
+position = Vector2(140, -162)
+
+[node name="Trace" type="Node2D" parent="Decks/Lantern/LightBox"]
+
+[node name="Skylight" type="Sprite2D" parent="Decks/Lantern/LightBox"]
+position = Vector2(0, -155)
+scale = Vector2(0.735, 0.713)
+texture = ExtResource("film_glass")
+region_enabled = true
+region_rect = Rect2(633, 84, 619, 450)
+region_filter_clip_enabled = true
+z_index = -2
+material = ExtResource("trim")
+
+[node name="Port" type="Line2D" parent="Decks/Lantern/LightBox"]
+points = PackedVector2Array(-190, -239, -196, -267, -196, -2720)
+width = 7
+default_color = Color(0.13, 0.14, 0.14, 1)
+antialiased = true
+z_index = -3
+
+[node name="Braid" type="Line2D" parent="Decks/Lantern/LightBox/Port"]
+points = PackedVector2Array(-190, -239, -196, -267, -196, -2720)
+width = 2.3
+default_color = Color(0.69, 0.53, 0.32, 1)
+antialiased = true
+position = Vector2(-1, 0)
+
+[node name="Starboard" type="Line2D" parent="Decks/Lantern/LightBox"]
+points = PackedVector2Array(190, -239, 196, -267, 196, -2720)
+width = 7
+default_color = Color(0.13, 0.14, 0.14, 1)
+antialiased = true
+z_index = -3
+
+[node name="Braid" type="Line2D" parent="Decks/Lantern/LightBox/Starboard"]
+points = PackedVector2Array(190, -239, 196, -267, 196, -2720)
+width = 2.3
+default_color = Color(0.69, 0.53, 0.32, 1)
+antialiased = true
+position = Vector2(-1, 0)
+
+[node name="Daylight" type="Polygon2D" parent="Decks/Lantern/LightBox/Trace"]
+polygon = PackedVector2Array(83, -266, 161, -228, 58, -48, -95, -46)
+self_modulate = Color(1, 0.953, 0.78, 0.29)
+vertex_colors = PackedColorArray(1, 1, 1, 0.09, 1, 1, 1, 0.09, 1, 1, 1, 1, 1, 1, 1, 1)
+z_index = -1
+
+[node name="Rake" type="Polygon2D" parent="Decks/Lantern/LightBox/Trace"]
+polygon = PackedVector2Array(144, -233, 151, -232, 24, -45, -9, -45)
+self_modulate = Color(1, 0.937, 0.69, 0.52)
+vertex_colors = PackedColorArray(1, 1, 1, 0.05, 1, 1, 1, 0.05, 1, 1, 1, 1, 1, 1, 1, 1)
+z_index = -1
+
+[node name="Plate0" type="Line2D" parent="Decks/Lantern/LightBox/Trace"]
+points = PackedVector2Array(-79, -40, -75, -65, -47, -65, -51, -40, -79, -40)
+width = 2.8
+default_color = Color(0.258, 0.202, 0.136, 0.72)
+antialiased = true
+
+[node name="Plate1" type="Line2D" parent="Decks/Lantern/LightBox/Trace"]
+points = PackedVector2Array(-36, -40, -32, -65, -4, -65, -8, -40, -36, -40)
+width = 2.8
+default_color = Color(0.258, 0.202, 0.136, 0.72)
+antialiased = true
+
+[node name="Plate2" type="Line2D" parent="Decks/Lantern/LightBox/Trace"]
+points = PackedVector2Array(7, -40, 11, -65, 39, -65, 35, -40, 7, -40)
+width = 2.8
+default_color = Color(0.258, 0.202, 0.136, 0.72)
+antialiased = true
+
+[node name="Plate3" type="Line2D" parent="Decks/Lantern/LightBox/Trace"]
+points = PackedVector2Array(50, -40, 54, -65, 82, -65, 78, -40, 50, -40)
+width = 2.8
+default_color = Color(0.258, 0.202, 0.136, 0.72)
+antialiased = true
+
+[node name="Notch" type="Polygon2D" parent="Decks/Lantern/LightBox/Trace"]
+polygon = PackedVector2Array(37, -51, 44, -59, 44, -43)
+color = Color(0.18, 0.134, 0.095, 0.86)
+
+[node name="Motion" type="AnimationPlayer" parent="Decks/Lantern/LightBox"]
+libraries = {
+&"": SubResource("library_flower")
+}
 
 [node name="Records" type="Node2D" parent="."]
 

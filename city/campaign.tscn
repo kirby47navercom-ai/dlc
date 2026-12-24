@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://city/streets/film_focus.gd" id="film_focus"]
+
 [ext_resource type="PackedScene" path="res://city/streets/upper/ClimbNote.tscn" id="climb_note"]
 [ext_resource type="PackedScene" path="res://city/story/negative/LastProof.tscn" id="last_proof"]
 [ext_resource type="PackedScene" path="res://reconstruction/survey/Survey.tscn" id="lens"]
@@ -199,6 +201,11 @@ color = Color(0.09,0.35,0.56,0)
 [node name="Reconstruction" parent="." instance=ExtResource("reconstruct")]
 
 [node name="Survey" parent="." instance=ExtResource("lens")]
+
+[node name="FilmFocus" type="Node" parent="."]
+script = ExtResource("film_focus")
+duration = 0.56
+magnification = 1.48
 
 [node name="Growth" parent="." instance=ExtResource("Growth")]
 

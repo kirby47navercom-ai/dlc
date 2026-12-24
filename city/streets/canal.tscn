@@ -1,4 +1,6 @@
 [gd_scene format=3]
+[ext_resource type="Script" path="res://city/streets/film_site.gd" id="observation"]
+[ext_resource type="Material" path="res://art/cutout.tres" id="trim"]
 [ext_resource type="PackedScene" path="res://city/streets/CanalRail.tscn" id="rail"]
 [ext_resource type="PackedScene" path="res://scenes/field/InspectorBay.tscn" id="bay"]
 [ext_resource type="Texture2D" path="res://art/field/trades.png" id="trades"]
@@ -84,6 +86,81 @@ size = Vector2(64, 395)
 
 [sub_resource type="RectangleShape2D" id="Archive"]
 size = Vector2(612, 18)
+
+[sub_resource type="Animation" id="reset_wing"]
+resource_name = "RESET"
+length = 0.001
+tracks/0/type = "value"
+tracks/0/path = NodePath("Trace/Ripple:position:x")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath("Trace/Fold:position:x")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0]
+}
+tracks/2/type = "value"
+tracks/2/path = NodePath("Detail/Glint1:modulate:a")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.47]
+}
+
+[sub_resource type="Animation" id="expose_wing"]
+resource_name = "expose"
+length = 4.8
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/path = NodePath("Trace/Ripple:position:x")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 2.4, 4.8),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0, 21, 0]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath("Trace/Fold:position:x")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 2.4, 4.8),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0, -12, 0]
+}
+tracks/2/type = "value"
+tracks/2/path = NodePath("Detail/Glint1:modulate:a")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 2.05, 2.44, 3.24, 4.8),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.47, 0.32, 0.98, 0.56, 0.47]
+}
+
+[sub_resource type="AnimationLibrary" id="library_wing"]
+_data = {
+&"RESET": SubResource("reset_wing"),
+&"expose": SubResource("expose_wing")
+}
 
 [node name="Canal" type="Node2D" ]
 
@@ -300,6 +377,83 @@ texture = ExtResource("shadow")
 [node name="Upper" parent="." instance=ExtResource("roofs")]
 
 [node name="Paths" type="Node2D" parent="." ]
+
+[node name="StillWater" type="Node2D" parent="Decor" groups=["film_site"]]
+position = Vector2(6740, 772)
+script = ExtResource("observation")
+film = "wing"
+action = "수면 비친 기록 떠올리기"
+method = 2
+reach = Vector2(134, 27)
+
+[node name="Footing" type="Marker2D" parent="Decor/StillWater"]
+position = Vector2(55, 0)
+
+[node name="Caption" type="Marker2D" parent="Decor/StillWater"]
+position = Vector2(35, -273)
+[node name="Focus" type="Marker2D" parent="Decor/StillWater"]
+position = Vector2(-67, -74)
+
+[node name="Perch" type="Marker2D" parent="Decor/StillWater"]
+position = Vector2(-68, -154)
+
+[node name="Trace" type="Node2D" parent="Decor/StillWater"]
+
+[node name="Pool" type="Polygon2D" parent="Decor/StillWater/Trace"]
+polygon = PackedVector2Array(-152, -95, 153, -95, 151, -42, -152, -42)
+self_modulate = Color(0.116, 0.562, 0.797, 0.66)
+vertex_colors = PackedColorArray(1, 1, 1, 0.92, 1, 1, 1, 0.97, 1, 1, 1, 0.83, 1, 1, 1, 0.67)
+
+[node name="Ripple" type="Line2D" parent="Decor/StillWater/Trace"]
+points = PackedVector2Array(-144, -81, -83, -81, -76, -84, -35, -84)
+width = 2
+default_color = Color(0.754, 0.917, 0.956, 0.96)
+antialiased = true
+
+[node name="Fold" type="Line2D" parent="Decor/StillWater/Trace"]
+points = PackedVector2Array(40, -58, 97, -58, 107, -61, 128, -61)
+width = 2
+default_color = Color(0.754, 0.917, 0.956, 0.81)
+antialiased = true
+
+[node name="Detail" type="Node2D" parent="Decor/StillWater"]
+z_index = 4
+
+[node name="Water" type="Polygon2D" parent="Decor/StillWater/Detail"]
+polygon = PackedVector2Array(-151, -95, 151, -95, 151, -43, -151, -43)
+color = Color(1, 1, 1, 1)
+clip_children = 1
+
+[node name="Otto" type="Sprite2D" parent="Decor/StillWater/Detail/Water"]
+position = Vector2(-68, -69)
+scale = Vector2(0.243, 0.145)
+flip_v = true
+self_modulate = Color(0.957, 0.945, 0.935, 0.805)
+
+[node name="Glint0" type="Polygon2D" parent="Decor/StillWater/Detail"]
+polygon = PackedVector2Array(-117, -83, -107, -83, -107, -78, -117, -78)
+color = Color(0.828, 0.967, 1, 0.67)
+position = Vector2(0, 0)
+
+[node name="Glint1" type="Polygon2D" parent="Decor/StillWater/Detail"]
+polygon = PackedVector2Array(-63, -83, -53, -83, -53, -78, -63, -78)
+color = Color(0.828, 0.967, 1, 0.67)
+position = Vector2(0, 24)
+
+[node name="Glint2" type="Polygon2D" parent="Decor/StillWater/Detail"]
+polygon = PackedVector2Array(101, -83, 111, -83, 111, -78, 101, -78)
+color = Color(0.828, 0.967, 1, 0.67)
+position = Vector2(0, 0)
+
+[node name="Glint3" type="Polygon2D" parent="Decor/StillWater/Detail"]
+polygon = PackedVector2Array(125, -83, 135, -83, 135, -78, 125, -78)
+color = Color(0.828, 0.967, 1, 0.67)
+position = Vector2(0, 24)
+
+[node name="Motion" type="AnimationPlayer" parent="Decor/StillWater"]
+libraries = {
+&"": SubResource("library_wing")
+}
 
 [node name="Points" type="Node2D" parent="." ]
 script = ExtResource("reach_guide")

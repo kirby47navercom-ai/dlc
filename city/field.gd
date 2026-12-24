@@ -29,6 +29,7 @@ var film_paused := false
 @onready var growth := $Growth
 @onready var reconstruction := $Reconstruction
 @onready var survey := $Survey
+@onready var film_focus := $FilmFocus
 var state
 var initial_growth
 var thermal_remaining := 0.0
@@ -55,6 +56,7 @@ var _wave: Tween
 var _clockwork: Array[Node] = []
 var _spots: Array[Node2D] = []
 var _traces: Array[Node] = []
+var _film_sites: Array[Node2D] = []
 var _street_motion := false
 var _light := Color.TRANSPARENT
 var _wire_used := false
@@ -209,6 +211,7 @@ func _clear_sidewalk(x: float) -> bool:
 
 
 func _mode(next: Mode, film := false) -> void:
+    film_focus.cancel()
     survey.cancel()
     duet.stop()
     if next != Mode.FIELD:
@@ -229,8 +232,23 @@ func _mode(next: Mode, film := false) -> void:
     hud.clear()
 
 
+func _refresh_films() -> void:
+    for site in _film_sites:
+        site.refresh(self)
+
+
+func film_site() -> Node2D:
+    if mode != Mode.FIELD or growth.delivery_active() or survey.active:
+        return null
+    for site in _film_sites:
+        if site.within(self):
+            return site
+    return null
+
+
 func _field(line := "") -> void:
     _mode(Mode.FIELD)
+    _refresh_films()
     if not line.is_empty() and line != _last_goal:
         hud.hint(line, 4, true)
         _last_goal = line
@@ -302,6 +320,7 @@ func _revisit(id: String) -> String:
 func _visuals(switch_light: Node2D = null) -> void:
     hero.configure(state)
     roofs.refresh(state,record.level,pixel)
+    _refresh_films()
     for detail in _traces:
         detail.reveal(self)
     hud.apply_growth(state)
@@ -642,6 +661,11 @@ func _process(delta: float) -> void:
     var clipping: Node2D = roofs.nearby(hero) if resting_here else null
     if clipping:
         hud.nearby("E   " + clipping.title, clipping.anchor() + Vector2(0,-225))
+        growth.field_tick(delta)
+        return
+    var site := film_site() if resting_here else null
+    if site:
+        hud.nearby("E   " + site.action, site.caption.get_global_transform_with_canvas().origin)
         growth.field_tick(delta)
         return
     var label := _prompt(spot) if spot else ""

@@ -370,19 +370,12 @@ func _process(delta: float) -> void:
     if not is_instance_valid(_world) or not _world.is_inside_tree() or not is_visible_in_tree():
         _hide_effects()
         return
-    var scroll := -get_viewport().canvas_transform.origin.x
-    vista.set_shader_parameter("scroll", scroll)
-    $Weather.position.x = scroll
-    if $Cloudbank.visible:
-        $Cloudbank.position.x = scroll
-        $Cloudbank.material.set_shader_parameter("scroll", scroll)
+    align_view()
     if $Viaduct.visible:
         _train_time = fmod(_train_time + delta, rail_interval / _strength)
         var x := _train_time * rail_speed - 231.0
-        $Viaduct.position.x = scroll
         $Viaduct/Engine.position.x = x
         $Viaduct/Cloud.position.x = x + 97
-        $Viaduct/ViaductRibs.position.x = -fmod(scroll * .33, 250)
         $Viaduct/Returning.position.x = 1820 - fmod(_train_time + rail_interval * .61 / _strength, rail_interval / _strength) * rail_speed
     if $Wings.visible:
         _wing_phase = fmod(_wing_phase + delta * 11.0, TAU)
@@ -396,6 +389,20 @@ func _process(delta: float) -> void:
         _wake(delta)
     $Patch.follow()
     _town(delta)
+
+
+func align_view() -> void:
+    var view := get_viewport()
+    var middle := view.get_visible_rect().get_center()
+    var scroll := (view.canvas_transform.affine_inverse() * middle).x - middle.x
+    vista.set_shader_parameter("scroll", scroll)
+    $Weather.position.x = scroll
+    if $Cloudbank.visible:
+        $Cloudbank.position.x = scroll
+        $Cloudbank.material.set_shader_parameter("scroll", scroll)
+    if $Viaduct.visible:
+        $Viaduct.position.x = scroll
+        $Viaduct/ViaductRibs.position.x = -fmod(scroll * .33, 250)
 
 
 func _fabric(delta: float) -> void:

@@ -18,6 +18,12 @@ enum Layer { BOTH, GRID, INK }
         fixed_balcony = v
         if is_node_ready():
             _layout()
+## 유리실과 돔은 지붕 양 끝에서 매단다. 한가운데 도르래가 유리 너머로 비치지 않는다.
+@export var roof_hangers := false:
+    set(v):
+        roof_hangers = v
+        if is_node_ready():
+            _layout()
 var available := true
 ## 가는 길을 알려 줄 때만 쓴다. 점프와 충돌은 원래의 물리 판정으로 결정한다.
 @export_enum("모아 뛰기","공중 딛기까지","위 대시까지") var climb_moves:=0
@@ -29,9 +35,10 @@ func _ready() -> void:
 
 
 func _layout() -> void:
-    $Hoist.visible = not fixed_balcony
-    $Pulley.visible = not fixed_balcony
-    $Suspension.visible = not fixed_balcony
+    var central := not (fixed_balcony or roof_hangers)
+    $Hoist.visible = central
+    $Pulley.visible = central
+    $Suspension.visible = central
     $Surface.shape.size.x = width
     $Canopy.scale.x = width / 414.0
     $Suspension.scale.x = (width - 60.0) / 470.0

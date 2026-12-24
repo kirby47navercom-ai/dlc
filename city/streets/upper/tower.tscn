@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://city/streets/film_site.gd" id="observation"]
+[ext_resource type="Texture2D" path="res://art/field/film_windows.png" id="film_windows"]
 [ext_resource type="Script" path="res://city/streets/upper/upper.gd" id="upper"]
 [ext_resource type="PackedScene" path="res://city/streets/upper/Deck.tscn" id="deck"]
 [ext_resource type="PackedScene" path="res://city/streets/upper/Clipping.tscn" id="clue"]
@@ -8,6 +10,41 @@
 [ext_resource type="Material" path="res://art/cutout.tres" id="trim"]
 [ext_resource type="Texture2D" path="res://art/mechanisms/valve.webp" id="valve"]
 [ext_resource type="Script" path="res://scenes/mechanisms/film.gd" id="film"]
+
+[sub_resource type="Animation" id="reset_consent"]
+resource_name = "RESET"
+length = 0.001
+tracks/0/type = "value"
+tracks/0/path = NodePath("Trace/Breach:modulate:a")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.76]
+}
+
+[sub_resource type="Animation" id="expose_consent"]
+resource_name = "expose"
+length = 4.7
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/path = NodePath("Trace/Breach:modulate:a")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 1, 2.2, 3.4, 4.7),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.76, 0.56, 0.8, 1, 0.76]
+}
+
+[sub_resource type="AnimationLibrary" id="library_consent"]
+_data = {
+&"RESET": SubResource("reset_consent"),
+&"expose": SubResource("expose_consent")
+}
 
 [node name="Upper" type="Node2D"]
 script = ExtResource("upper")
@@ -66,6 +103,92 @@ region_enabled = true
 region_rect = Rect2(431,257,395,31)
 region_filter_clip_enabled = true
 material = ExtResource("trim")
+
+[node name="Backdrop" parent="Decks" instance=ExtResource("deck")]
+position = Vector2(5780, -1440)
+width = 464
+roof_hangers = true
+layer = 2
+
+[node name="Port" type="Line2D" parent="Decks/Backdrop"]
+points = PackedVector2Array(-197, -377, -203, -405, -203, -2720)
+width = 7
+default_color = Color(0.13, 0.14, 0.14, 1)
+antialiased = true
+z_index = -3
+
+[node name="Braid" type="Line2D" parent="Decks/Backdrop/Port"]
+points = PackedVector2Array(-197, -377, -203, -405, -203, -2720)
+width = 2.3
+default_color = Color(0.69, 0.53, 0.32, 1)
+antialiased = true
+position = Vector2(-1, 0)
+
+[node name="Starboard" type="Line2D" parent="Decks/Backdrop"]
+points = PackedVector2Array(197, -377, 203, -405, 203, -2720)
+width = 7
+default_color = Color(0.13, 0.14, 0.14, 1)
+antialiased = true
+z_index = -3
+
+[node name="Braid" type="Line2D" parent="Decks/Backdrop/Starboard"]
+points = PackedVector2Array(197, -377, 203, -405, 203, -2720)
+width = 2.3
+default_color = Color(0.69, 0.53, 0.32, 1)
+antialiased = true
+position = Vector2(-1, 0)
+
+[node name="Roof" type="Sprite2D" parent="Decks/Backdrop"]
+position = Vector2(0, -204)
+scale = Vector2(0.77, 0.739)
+texture = ExtResource("film_windows")
+region_enabled = true
+region_rect = Rect2(640, 646, 603, 563)
+region_filter_clip_enabled = true
+z_index = -2
+material = ExtResource("trim")
+
+[node name="SignedFold" type="Node2D" parent="Decks/Backdrop" groups=["film_site"]]
+script = ExtResource("observation")
+film = "consent"
+action = "돔 천막 뒤 젖혀 보기"
+reach = Vector2(115, 27)
+
+[node name="Footing" type="Marker2D" parent="Decks/Backdrop/SignedFold"]
+position = Vector2(42, 0)
+
+[node name="Caption" type="Marker2D" parent="Decks/Backdrop/SignedFold"]
+position = Vector2(86, -240)
+[node name="Focus" type="Marker2D" parent="Decks/Backdrop/SignedFold"]
+position = Vector2(113, -116)
+
+[node name="Perch" type="Marker2D" parent="Decks/Backdrop/SignedFold"]
+position = Vector2(-76, -155)
+
+[node name="Trace" type="Node2D" parent="Decks/Backdrop/SignedFold"]
+
+[node name="Breach" type="Polygon2D" parent="Decks/Backdrop/SignedFold/Trace"]
+polygon = PackedVector2Array(139, -225, 143, -217, 54, 5, 9, 2)
+self_modulate = Color(1, 0.932, 0.697, 0.61)
+vertex_colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0)
+z_index = -1
+
+[node name="Wax" type="Line2D" parent="Decks/Backdrop/SignedFold/Trace"]
+points = PackedVector2Array(122, -98, 128, -94, 135, -96, 140, -96)
+width = 5
+default_color = Color(0.72, 0.106, 0.067, 0.94)
+antialiased = true
+
+[node name="Signature" type="Line2D" parent="Decks/Backdrop/SignedFold/Trace"]
+points = PackedVector2Array(117, -110, 132, -108, 142, -112, 146, -109, 154, -108)
+width = 2
+default_color = Color(0.21, 0.125, 0.08, 0.78)
+antialiased = true
+
+[node name="Motion" type="AnimationPlayer" parent="Decks/Backdrop/SignedFold"]
+libraries = {
+&"": SubResource("library_consent")
+}
 
 [node name="Records" type="Node2D" parent="."]
 

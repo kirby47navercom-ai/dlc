@@ -37,6 +37,7 @@
         'tests/movement_test'
         'tests/traversal'
         'tests/upper_routes'
+        'tests/field_films'
         'tests/upper_pointer'
         'tests/case_test'
         'tests/reconstruction_log'
@@ -106,9 +107,9 @@
         'tests/scene_soak'
     )
     realTime = @('tests/window_close','audio/city/test_soundscape','city/book/test_book','city/machines/test_record')
-    motion = @('tests/last_proof','tests/exchange','tests/optics','tests/survey','tests/observations','tests/assembly','tests/traversal','tests/upper_routes','tests/upper_pointer','tests/mirrored_motion','tests/transitions','tests/turning','tests/footwork','tests/motion_feel','tests/district_switch','tests/insight','tests/mechanisms','city/machines/test_devices')
+    motion = @('tests/last_proof','tests/exchange','tests/optics','tests/survey','tests/observations','tests/assembly','tests/traversal','tests/upper_routes','tests/field_films','tests/upper_pointer','tests/mirrored_motion','tests/transitions','tests/turning','tests/footwork','tests/motion_feel','tests/district_switch','tests/insight','tests/mechanisms','city/machines/test_devices')
     # Nine complete walks with two experiments, a route, a hearing and a roll each.
-    renderFrameLimits = @{ 'tests/reconstruction_play' = '35000' }
+    renderFrameLimits = @{ 'tests/reconstruction_play' = '35000'; 'tests/field_films' = '26000' }
     captures = @{
         'mouse_*'=5;
         'practice_*'=18;
@@ -119,7 +120,7 @@
         'reopen_*'=8; 'margin_*'=7; 'assembly_*'=8; 'lab_*'=24; 'observe_*'=30; 'memory_*'=9; 'map_*'=5;
         'scale_*'=6; 'trace_*'=14; 'aside_*'=6; 'quiet_*'=2;
         'cross_*'=55; 'survey_*'=9; 'apparatus_*'=42; 'interior_*'=58; 'cast_cels'=1; 'develop_*'=17; 'rewatch_*'=25;
-        'route_*'=12; 'fx_*'=18; '*_study'=14; 'leaf_*'=38; 'insight_*'=12; 'post_*'=16; 'keys_*'=12; 'gear_*'=19; 'street_*'=16; 'jump_HookLanding'=1; 'jump_Roof0'=1}
+        'approach_*'=18; 'route_*'=12; 'fx_*'=18; '*_study'=14; 'leaf_*'=38; 'insight_*'=12; 'post_*'=16; 'keys_*'=12; 'gear_*'=19; 'street_*'=16; 'jump_HookLanding'=1; 'jump_Roof0'=1}
     rendered = @{
         'tests/field_pointer' = 'Field pointer · .*0 failures'
         'tests/pointer_play' = 'Pointer play · .*0 failures'
@@ -152,6 +153,7 @@
         'tests/freight' = 'Freight · four shortcuts, seven stops, fifteen trace routes · 0 failures'
         'tests/remember' = 'Memory · watch, rewind, six testimony marks and press · 0 failures'
         'tests/asides' = 'Asides · 5 optional interruptions avoided, fall, tram, gliding, wire, crate · 0 failures'
+        'tests/field_films' = 'PASS 9 street films'
         'tests/upper_routes' = 'PASS 15 upper records, 7 streets, 12 screenshots'
         'tests/pixel_layer_test' = 'PASS pixel layer'
         'tests/street_layout' = '16 rendered ends, 0 failures'

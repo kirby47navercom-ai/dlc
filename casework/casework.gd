@@ -146,9 +146,11 @@ func _fold(enter_film := false) -> void:
         game.reconstruction.prepare_page("")
     _preview_id = ""
     save()
-    turn.release()
-    spread.reset_gauge()
-    spread.set_process(false)
+    # 현장에서 시작한 필름은 아직 수첩 한 장도 펼친 적이 없을 수 있다.
+    if turn:
+        turn.release()
+        spread.reset_gauge()
+        spread.set_process(false)
     hide()
     set_process(false)
     release_drag()
@@ -222,6 +224,31 @@ func _glimpse() -> void:
     game.reconstruction.glimpse(ch,_index if review else _entry)
 
 
+## 수첩과 같은 물증, 선행 추론, 장비, 필름 완료 상태를 사용한다.
+func film_ready(id: String) -> bool:
+    if registry.zone < 0 or not registry.accessible() or not data.negatives.pending(id):
+        return false
+    var proof := FILES.page(id)
+    return proof != null and FILES.district(id) <= registry.chapter() and registry.can_open(proof)
+
+
+func develop_here(id: String) -> bool:
+    if not film_ready(id) or game.mode != game.Mode.FIELD or game.reconstruction.active:
+        return false
+    _from_book = false
+    registry.review_origin = ""
+    ch = FILES.district(id)
+    choice = data.TOPICS[ch].find(id)
+    page = FILES.page(id)
+    _start_film()
+    return true
+
+
+func _start_film() -> void:
+    _fold(true)
+    game.reconstruction.begin(page.id, _enter_lab)
+
+
 func _entry() -> void:
     if choice==6:
         if data.count(ch)<6:
@@ -276,8 +303,7 @@ func _entry() -> void:
         registry.focus(page)
         return
     if registry.zone>=0 and data.negatives.pending(page.id):
-        _fold(true)
-        game.reconstruction.begin(page.id,_enter_lab)
+        _start_film()
         return
     _enter_lab()
 

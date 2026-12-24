@@ -1,4 +1,8 @@
 [gd_scene format=3]
+[ext_resource type="Script" path="res://city/streets/film_site.gd" id="observation"]
+[ext_resource type="Material" path="res://art/cutout.tres" id="trim"]
+[ext_resource type="PackedScene" path="res://city/streets/Exhaust.tscn" id="vapour"]
+[ext_resource type="Texture2D" path="res://art/field/film_glass.png" id="film_glass"]
 [ext_resource type="PackedScene" path="res://scenes/field/InspectorBay.tscn" id="bay"]
 [ext_resource type="PackedScene" path="res://scenes/field/SortingCase.tscn" id="drawers"]
 [ext_resource type="Texture2D" path="res://art/field/trades.png" id="trades"]
@@ -71,6 +75,61 @@ size = Vector2(586, 18)
 
 [sub_resource type="RectangleShape2D" id="HookLanding"]
 size = Vector2(564, 18)
+
+[sub_resource type="Animation" id="reset_replace"]
+resource_name = "RESET"
+length = 0.001
+tracks/0/type = "value"
+tracks/0/path = NodePath("Trace/Hiss:modulate:a")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.6]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath("Trace/HotCopper:modulate:a")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.92]
+}
+
+[sub_resource type="Animation" id="expose_replace"]
+resource_name = "expose"
+length = 2.9
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/path = NodePath("Trace/Hiss:modulate:a")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.4, 0.6, 1.4, 1.65, 1.86, 2.9),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.6, 1, 0.38, 0.21, 0.79, 0.39, 0.6]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath("Trace/HotCopper:modulate:a")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.54, 1.53, 2.9),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [0.92, 0.6, 0.97, 0.92]
+}
+
+[sub_resource type="AnimationLibrary" id="library_replace"]
+_data = {
+&"RESET": SubResource("reset_replace"),
+&"expose": SubResource("expose_replace")
+}
 
 [node name="Foundry" type="Node2D" ]
 
@@ -275,6 +334,92 @@ phase = 0.27
 [node name="Upper" parent="." instance=ExtResource("roofs")]
 
 [node name="Paths" type="Node2D" parent="." ]
+
+[node name="HotVent" type="Node2D" parent="Decor" groups=["film_site"]]
+position = Vector2(5239, 772)
+script = ExtResource("observation")
+film = "replace"
+action = "냉각 통풍구 들여다보기"
+method = 1
+reach = Vector2(110, 27)
+
+[node name="Footing" type="Marker2D" parent="Decor/HotVent"]
+position = Vector2(-101, 0)
+
+[node name="Caption" type="Marker2D" parent="Decor/HotVent"]
+position = Vector2(-8, -281)
+position = Vector2(37, -282)
+
+[node name="Focus" type="Marker2D" parent="Decor/HotVent"]
+position = Vector2(40, -71)
+
+[node name="Perch" type="Marker2D" parent="Decor/HotVent"]
+position = Vector2(141, -121)
+
+[node name="Trace" type="Node2D" parent="Decor/HotVent"]
+
+[node name="Grating" type="Sprite2D" parent="Decor/HotVent"]
+position = Vector2(19, -51)
+scale = Vector2(0.31, 0.285)
+texture = ExtResource("film_glass")
+region_enabled = true
+region_rect = Rect2(631, 827, 617, 219)
+region_filter_clip_enabled = true
+z_index = 0
+material = ExtResource("trim")
+
+[node name="Steam" parent="Decor/HotVent/Trace" instance=ExtResource("vapour")]
+position = Vector2(66, -59)
+amount = 10
+lifetime = 1.3
+direction = Vector2(0.2, -1)
+gravity = Vector2(24, -61)
+initial_velocity_min = 44
+initial_velocity_max = 94
+scale_amount_min = 0.48
+scale_amount_max = 0.87
+explosiveness = 0.49
+
+[node name="Hiss" type="Polygon2D" parent="Decor/HotVent/Trace"]
+polygon = PackedVector2Array(72, -55, 54, -53, 76, -148, 105, -161)
+self_modulate = Color(0.92, 0.969, 1, 0.24)
+vertex_colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0)
+
+[node name="HotCopper" type="Line2D" parent="Decor/HotVent/Trace"]
+points = PackedVector2Array(29, -60, 88, -60)
+width = 3.1
+default_color = Color(0.995, 0.673, 0.314, 0.79)
+antialiased = true
+
+[node name="Detail" type="Node2D" parent="Decor/HotVent"]
+
+[node name="Slot0" type="Line2D" parent="Decor/HotVent/Detail"]
+points = PackedVector2Array(-38, -39, 82, -39)
+width = 3
+default_color = Color(1, 0.258, 0.095, 1)
+antialiased = true
+
+[node name="Slot1" type="Line2D" parent="Decor/HotVent/Detail"]
+points = PackedVector2Array(-38, -46, 82, -46)
+width = 3
+default_color = Color(1, 0.258, 0.095, 0.85)
+antialiased = true
+
+[node name="Slot2" type="Line2D" parent="Decor/HotVent/Detail"]
+points = PackedVector2Array(-38, -53, 82, -53)
+width = 3
+default_color = Color(1, 0.258, 0.095, 0.7)
+antialiased = true
+
+[node name="Residual" type="Polygon2D" parent="Decor/HotVent/Detail"]
+polygon = PackedVector2Array(101, -40, 61, -37, 57, -183, 132, -135)
+self_modulate = Color(1, 0.37, 0.128, 0.56)
+vertex_colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0)
+
+[node name="Motion" type="AnimationPlayer" parent="Decor/HotVent"]
+libraries = {
+&"": SubResource("library_replace")
+}
 
 [node name="Points" type="Node2D" parent="." ]
 script = ExtResource("reach_guide")

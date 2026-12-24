@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://city/streets/film_site.gd" id="observation"]
+[ext_resource type="Texture2D" path="res://art/field/film_windows.png" id="film_windows"]
 [ext_resource type="Script" path="res://city/streets/upper/upper.gd" id="upper"]
 [ext_resource type="PackedScene" path="res://city/streets/upper/Deck.tscn" id="deck"]
 [ext_resource type="PackedScene" path="res://city/streets/upper/Clipping.tscn" id="clue"]
@@ -10,6 +12,61 @@
 [ext_resource type="Texture2D" path="res://art/field/supports.png" id="supports"]
 [ext_resource type="Texture2D" path="res://art/mechanisms/valve.webp" id="valve"]
 [ext_resource type="Script" path="res://scenes/mechanisms/film.gd" id="film"]
+
+[sub_resource type="Animation" id="reset_paper"]
+resource_name = "RESET"
+length = 0.001
+tracks/0/type = "value"
+tracks/0/path = NodePath("Trace/Live:modulate:a")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.78]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath("Trace/Corner:position:y")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0]
+}
+
+[sub_resource type="Animation" id="expose_paper"]
+resource_name = "expose"
+length = 3.4
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/path = NodePath("Trace/Live:modulate:a")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.8, 1.6, 1.96, 2.75, 3.4),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.78, 0.38, 0.84, 1, 0.52, 0.78]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath("Trace/Corner:position:y")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 1.15, 1.68, 2.37, 3.4),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [0, -2.5, -0.5, -1.4, 0]
+}
+
+[sub_resource type="AnimationLibrary" id="library_paper"]
+_data = {
+&"RESET": SubResource("reset_paper"),
+&"expose": SubResource("expose_paper")
+}
 
 [node name="Upper" type="Node2D"]
 script = ExtResource("upper")
@@ -118,6 +175,81 @@ region_enabled = true
 region_rect = Rect2(843,664,400,102)
 region_filter_clip_enabled = true
 material = ExtResource("trim")
+
+[node name="Errata" parent="Decks" instance=ExtResource("deck")]
+position = Vector2(5890, -515)
+width = 448
+fixed_balcony = true
+
+[node name="Masonry" type="Sprite2D" parent="Decks/Errata"]
+position = Vector2(0, 603.5)
+scale = Vector2(1.23632, 1.493812)
+texture = ExtResource("supports")
+region_enabled = true
+region_rect = Rect2(1420, 41, 337, 808)
+region_filter_clip_enabled = true
+z_index = -3
+material = ExtResource("trim")
+self_modulate = Color(0.88, 0.78, 0.74, 1)
+
+[node name="Roof" type="Sprite2D" parent="Decks/Errata"]
+position = Vector2(0, -199)
+scale = Vector2(0.73, 0.708)
+texture = ExtResource("film_windows")
+region_enabled = true
+region_rect = Rect2(628, 4, 620, 571)
+region_filter_clip_enabled = true
+z_index = -2
+material = ExtResource("trim")
+
+[node name="Chute" type="Node2D" parent="Decks/Errata" groups=["film_site"]]
+script = ExtResource("observation")
+film = "paper"
+action = "배출구 배선 짚어 보기"
+reach = Vector2(109, 27)
+
+[node name="Footing" type="Marker2D" parent="Decks/Errata/Chute"]
+position = Vector2(12, 0)
+
+[node name="Caption" type="Marker2D" parent="Decks/Errata/Chute"]
+position = Vector2(63, -259)
+[node name="Focus" type="Marker2D" parent="Decks/Errata/Chute"]
+position = Vector2(94, -129)
+
+[node name="Perch" type="Marker2D" parent="Decks/Errata/Chute"]
+position = Vector2(-133, -118)
+
+[node name="Trace" type="Node2D" parent="Decks/Errata/Chute"]
+
+[node name="Cable" type="Line2D" parent="Decks/Errata/Chute"]
+points = PackedVector2Array(23, -275, 21, -312, 17, -349, -13, -372, -53, -388, -114, -397, -185, -394, -296, -396, -367, -412, -374, -429, -377, -675)
+width = 6.5
+default_color = Color(0.18, 0.125, 0.08, 1)
+antialiased = true
+z_index = -1
+
+[node name="Copper" type="Line2D" parent="Decks/Errata/Chute/Cable"]
+points = PackedVector2Array(23, -275, 21, -312, 17, -349, -13, -372, -53, -388, -114, -397, -185, -394, -296, -396, -367, -412, -374, -429, -377, -675)
+width = 2.8
+default_color = Color(0.89, 0.49, 0.229, 1)
+antialiased = true
+
+[node name="Live" type="Line2D" parent="Decks/Errata/Chute/Trace"]
+points = PackedVector2Array(23, -275, 21, -312, 17, -349, -13, -372, -53, -388, -114, -397, -185, -394, -296, -396, -367, -412, -374, -429, -377, -675)
+width = 2
+default_color = Color(1, 0.85, 0.48, 0.84)
+antialiased = true
+
+[node name="Corner" type="Line2D" parent="Decks/Errata/Chute/Trace"]
+points = PackedVector2Array(93, -30, 130, -39, 155, -41, 167, -46)
+width = 3.8
+default_color = Color(1, 0.91, 0.657, 0.95)
+antialiased = true
+
+[node name="Motion" type="AnimationPlayer" parent="Decks/Errata/Chute"]
+libraries = {
+&"": SubResource("library_paper")
+}
 
 [node name="Records" type="Node2D" parent="."]
 

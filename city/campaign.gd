@@ -178,6 +178,10 @@ func travel(index: int, via_lift := false, on_foot := false, freight := false, p
     # 좌우 충돌벽 바깥의 보도 폭은 같다. 구역을 갈 때마다 새 거리에서 계산한다.
     $Detective/Follow.limit_right = roundi(street.get_node("Street/East").position.x
             + street.get_node("Street/West").position.x)
+    _film_sites.clear()
+    for site in get_tree().get_nodes_in_group(&"film_site"):
+        if street.is_ancestor_of(site):
+            _film_sites.append(site)
     _traces.clear()
     for detail in get_tree().get_nodes_in_group(&"street_evidence"):
         if street.is_ancestor_of(detail):
@@ -277,6 +281,9 @@ func _pick_proof(index: int) -> void:
 
 
 func _input(event: InputEvent) -> void:
+    if film_focus.subject:
+        film_focus.handle(event)
+        return
     if mode == Mode.BUSY or event.is_echo():
         return
     if mode == Mode.TALK and hud.dialogue_input(event):
@@ -564,6 +571,10 @@ func _interact() -> void:
         _visuals()
         record.save_game()
         _say(clipping.dialogue)
+        return
+    var site := film_site()
+    if site:
+        film_focus.inspect(site)
         return
     var spot := _nearest()
     if not spot:

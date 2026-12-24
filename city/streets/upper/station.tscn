@@ -1,5 +1,8 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://city/streets/film_site.gd" id="observation"]
+[ext_resource type="Shader" path="res://city/streets/upper/reels.gdshader" id="reels"]
+[ext_resource type="Texture2D" path="res://art/field/film_windows.png" id="film_windows"]
 [ext_resource type="Script" path="res://city/streets/upper/upper.gd" id="upper"]
 [ext_resource type="PackedScene" path="res://city/streets/upper/Deck.tscn" id="deck"]
 [ext_resource type="PackedScene" path="res://city/streets/upper/Clipping.tscn" id="clue"]
@@ -15,6 +18,66 @@
 [sub_resource type="FontVariation" id="Flaps"]
 base_font = ExtResource("matrix")
 spacing_glyph = 16
+
+[sub_resource type="ShaderMaterial" id="reel_motion"]
+resource_local_to_scene = true
+shader = ExtResource("reels")
+shader_parameter/phase = 0.0
+
+[sub_resource type="Animation" id="reset_pause"]
+resource_name = "RESET"
+length = 0.001
+tracks/0/type = "value"
+tracks/0/path = NodePath("../Roof:material:shader_parameter/phase")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath("Trace:modulate:a")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.85]
+}
+
+[sub_resource type="Animation" id="expose_pause"]
+resource_name = "expose"
+length = 4
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/path = NodePath("../Roof:material:shader_parameter/phase")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 4),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0, 6.283185]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath("Trace:modulate:a")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.6, 0.68, 0.73, 1.65, 2.2, 2.28, 2.33, 3, 4),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.85, 0.99, 0.46, 0.9, 0.73, 1, 0.49, 0.98, 0.77, 0.85]
+}
+
+[sub_resource type="AnimationLibrary" id="library_pause"]
+_data = {
+&"RESET": SubResource("reset_pause"),
+&"expose": SubResource("expose_pause")
+}
 
 [node name="Upper" type="Node2D"]
 script = ExtResource("upper")
@@ -89,6 +152,91 @@ region_enabled = true
 region_rect = Rect2(1010,46,170,99)
 region_filter_clip_enabled = true
 material = ExtResource("trim")
+
+[node name="RecordingBooth" parent="Decks" instance=ExtResource("deck")]
+position = Vector2(5090, -653)
+width = 456
+roof_hangers = true
+
+[node name="Port" type="Line2D" parent="Decks/RecordingBooth"]
+points = PackedVector2Array(-176, -371, -182, -399, -182, -2720)
+width = 7
+default_color = Color(0.13, 0.14, 0.14, 1)
+antialiased = true
+z_index = -3
+
+[node name="Braid" type="Line2D" parent="Decks/RecordingBooth/Port"]
+points = PackedVector2Array(-176, -371, -182, -399, -182, -2720)
+width = 2.3
+default_color = Color(0.69, 0.53, 0.32, 1)
+antialiased = true
+position = Vector2(-1, 0)
+
+[node name="Starboard" type="Line2D" parent="Decks/RecordingBooth"]
+points = PackedVector2Array(176, -371, 182, -399, 182, -2720)
+width = 7
+default_color = Color(0.13, 0.14, 0.14, 1)
+antialiased = true
+z_index = -3
+
+[node name="Braid" type="Line2D" parent="Decks/RecordingBooth/Starboard"]
+points = PackedVector2Array(176, -371, 182, -399, 182, -2720)
+width = 2.3
+default_color = Color(0.69, 0.53, 0.32, 1)
+antialiased = true
+position = Vector2(-1, 0)
+
+[node name="Roof" type="Sprite2D" parent="Decks/RecordingBooth"]
+position = Vector2(0, -203)
+scale = Vector2(0.753, 0.738)
+texture = ExtResource("film_windows")
+region_enabled = true
+region_rect = Rect2(10, 12, 602, 559)
+region_filter_clip_enabled = true
+z_index = -2
+material = SubResource("reel_motion")
+
+[node name="Projector" type="Node2D" parent="Decks/RecordingBooth" groups=["film_site"]]
+script = ExtResource("observation")
+film = "pause"
+action = "감시 필름 되감기"
+reach = Vector2(111, 27)
+
+[node name="Footing" type="Marker2D" parent="Decks/RecordingBooth/Projector"]
+position = Vector2(-56, 0)
+
+[node name="Caption" type="Marker2D" parent="Decks/RecordingBooth/Projector"]
+position = Vector2(48, -301)
+[node name="Focus" type="Marker2D" parent="Decks/RecordingBooth/Projector"]
+position = Vector2(-100, -191)
+
+[node name="Perch" type="Marker2D" parent="Decks/RecordingBooth/Projector"]
+position = Vector2(110, -163)
+
+[node name="Trace" type="Node2D" parent="Decks/RecordingBooth/Projector"]
+
+[node name="Throw" type="Polygon2D" parent="Decks/RecordingBooth/Projector/Trace"]
+polygon = PackedVector2Array(-161, -179, -145, -165, -450, 300, -629, 175)
+self_modulate = Color(1, 0.904, 0.6, 0.46)
+vertex_colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0)
+z_index = -1
+
+[node name="Frame" type="Polygon2D" parent="Decks/RecordingBooth/Projector/Trace"]
+polygon = PackedVector2Array(-160, -169, -156, -171, -529, 258, -554, 226)
+self_modulate = Color(1, 1, 0.884, 0.6)
+vertex_colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0)
+z_index = -1
+
+[node name="Aperture" type="Line2D" parent="Decks/RecordingBooth/Projector/Trace"]
+points = PackedVector2Array(-161, -177, -148, -165)
+width = 5.5
+default_color = Color(1, 0.92, 0.62, 1)
+antialiased = true
+
+[node name="Motion" type="AnimationPlayer" parent="Decks/RecordingBooth/Projector"]
+libraries = {
+&"": SubResource("library_pause")
+}
 
 [node name="Records" type="Node2D" parent="."]
 

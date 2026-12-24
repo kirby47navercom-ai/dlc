@@ -711,7 +711,7 @@ func _read_done() -> void:
 
 
 func _story_priority(automatic := false) -> bool:
-    if zone>=0 and game.roofs.nearby(game.hero):
+    if zone >= 0 and (game.roofs.nearby(game.hero) or game.film_site()):
         return true
     var spot: Node2D = game.world.nearby() if zone == -1 else game._nearest()
     if not spot:

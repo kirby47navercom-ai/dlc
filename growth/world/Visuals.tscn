@@ -289,31 +289,32 @@ color_ramp = SubResource("Vapour")
 
 [node name="Crowd" type="Node2D" parent="."]
 z_index = -1
+y_sort_enabled = true
 position = Vector2(0, 772)
 
 [node name="Walker1" parent="Crowd" instance=ExtResource("walker")]
-position = Vector2(410, 0)
+position = Vector2(410, -31)
 
 [node name="Walker2" parent="Crowd" instance=ExtResource("walker")]
-position = Vector2(1207, 0)
+position = Vector2(1207, -13)
 
 [node name="Walker3" parent="Crowd" instance=ExtResource("walker")]
-position = Vector2(2004, 0)
+position = Vector2(2004, -31)
 
 [node name="Walker4" parent="Crowd" instance=ExtResource("walker")]
-position = Vector2(2801, 0)
+position = Vector2(2801, -13)
 
 [node name="Walker5" parent="Crowd" instance=ExtResource("walker")]
-position = Vector2(3598, 0)
+position = Vector2(3598, -31)
 
 [node name="Walker6" parent="Crowd" instance=ExtResource("walker")]
-position = Vector2(4395, 0)
+position = Vector2(4395, -13)
 
 [node name="Walker7" parent="Crowd" instance=ExtResource("walker")]
-position = Vector2(5192, 0)
+position = Vector2(5192, -31)
 
 [node name="Walker8" parent="Crowd" instance=ExtResource("walker")]
-position = Vector2(5989, 0)
+position = Vector2(5989, -13)
 
 [node name="Lectern" type="Node2D" parent="."]
 position = Vector2(1460,772)

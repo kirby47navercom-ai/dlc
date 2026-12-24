@@ -295,11 +295,12 @@ caption = "마르코"
 height = 185.0
 
 [node name="Shade" type="Sprite2D" parent="Points/NPC" ]
-position = Vector2(0, 0)
+position = Vector2(94, -83)
 scale = Vector2(0.59, 0.125)
 texture = ExtResource("shadow")
 
 [node name="Icon" type="Sprite2D" parent="Points/NPC" ]
+position = Vector2(94, -83)
 scale = Vector2(0.4362745, 0.4362745)
 offset = Vector2(0, -204)
 texture_filter = 4
@@ -309,6 +310,7 @@ script = ExtResource("resident")
 poses = ExtResource("poses1")
 
 [node name="Gesture" type="Sprite2D" parent="Points/NPC" ]
+position = Vector2(94, -83)
 scale = Vector2(0.4362745, 0.4362745)
 offset = Vector2(0, -204)
 texture_filter = 4
@@ -317,7 +319,7 @@ material = ExtResource("field_ink")
 visible = false
 
 [node name="Glint" type="Sprite2D" parent="Points/NPC" ]
-position = Vector2(0, -194)
+position = Vector2(94, -277)
 scale = Vector2(0.395, 0.395)
 texture = ExtResource("shine")
 visible = false
@@ -794,7 +796,7 @@ position = Vector2(1190, 772)
 visible = false
 
 [node name="Guest2" type="Sprite2D" parent="Square" ]
-position = Vector2(-109, 0)
+position = Vector2(-508, -58)
 scale = Vector2(0.4306931, 0.4306931)
 offset = Vector2(0, -204)
 texture_filter = 4
@@ -804,8 +806,13 @@ script = ExtResource("resident")
 poses = ExtResource("poses2")
 idle_delay = 0.4
 
+[node name="Shade" type="Sprite2D" parent="Square/Guest2"]
+show_behind_parent = true
+scale = Vector2(1.3699, 0.2902)
+texture = ExtResource("shadow")
+
 [node name="Guest3" type="Sprite2D" parent="Square" ]
-position = Vector2(239, 0)
+position = Vector2(-286, -78)
 scale = Vector2(0.4253731, 0.4253731)
 offset = Vector2(0, -204)
 texture_filter = 4
@@ -815,8 +822,13 @@ script = ExtResource("resident")
 poses = ExtResource("poses3")
 idle_delay = 0.8
 
+[node name="Shade" type="Sprite2D" parent="Square/Guest3"]
+show_behind_parent = true
+scale = Vector2(1.3870, 0.2939)
+texture = ExtResource("shadow")
+
 [node name="Guest4" type="Sprite2D" parent="Square" ]
-position = Vector2(410, 0)
+position = Vector2(342, -76)
 scale = Vector2(0.4024691, 0.4024691)
 offset = Vector2(0, -204)
 texture_filter = 4
@@ -826,8 +838,13 @@ script = ExtResource("resident")
 poses = ExtResource("poses4")
 idle_delay = 1.2
 
+[node name="Shade" type="Sprite2D" parent="Square/Guest4"]
+show_behind_parent = true
+scale = Vector2(1.4660, 0.3106)
+texture = ExtResource("shadow")
+
 [node name="Guest5" type="Sprite2D" parent="Square" ]
-position = Vector2(582, 0)
+position = Vector2(688, -49)
 scale = Vector2(0.4098765, 0.4098765)
 offset = Vector2(0, -204)
 texture_filter = 4
@@ -836,6 +853,11 @@ material = ExtResource("field_ink")
 script = ExtResource("resident")
 poses = ExtResource("poses5")
 idle_delay = 1.6
+
+[node name="Shade" type="Sprite2D" parent="Square/Guest5"]
+show_behind_parent = true
+scale = Vector2(1.4395, 0.3050)
+texture = ExtResource("shadow")
 
 [node name="RedLetter" parent="." instance=ExtResource("red_letter")]
 position = Vector2(3830, 772)

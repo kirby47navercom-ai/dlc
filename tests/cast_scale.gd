@@ -82,12 +82,12 @@ func ink(texture: AtlasTexture) -> Vector3:
     return bounds[texture]
 
 
-func resident(art: Sprite2D, note: String) -> float:
+func resident(art: Sprite2D, note: String, stance: Vector2) -> float:
     var tex := art.texture as AtlasTexture
     var area := ink(tex)
     var origin := art.offset + tex.margin.position - tex.get_size() * 0.5
     var feet := art.position + (origin+Vector2(area.z,area.y))*art.scale
-    check(feet.length() < 0.6, note + " drifting shoes " + str(feet))
+    check(feet.distance_to(stance) < 0.6, note + " drifting shoes " + str(feet))
     check(is_equal_approx(art.scale.x,art.scale.y), note + " stretched")
     var pixels := art.scale.y*area.x
     check(158 <= pixels and pixels <= 182,note + " unexpected height " + str(pixels))
@@ -100,8 +100,9 @@ func cast() -> void:
     for key in STREETS:
         var street = load("res://city/streets/%s.tscn" % key).instantiate()
         var npc = street.get_node("Points/NPC")
-        var stance := resident(npc.get_node("Icon"),key)
-        var reply := resident(npc.get_node("Gesture"),key)
+        var at: Vector2 = npc.get_node("Shade").position
+        var stance := resident(npc.get_node("Icon"),key,at)
+        var reply := resident(npc.get_node("Gesture"),key,at)
         check(absf(stance-reply) < 0.5,key + " talking pose")
         check(absf(stance - sizes.get(npc.caption,stance)) < 0.5,key + " second appearance")
         sizes[npc.caption] = stance
@@ -110,12 +111,9 @@ func cast() -> void:
         else:
             street.free()
     for guest in station.get_node("Square").get_children():
-        var copy: Sprite2D = guest.duplicate()
-        copy.position.x = 0
-        var pixels := resident(copy,guest.name)
+        var pixels := resident(guest,guest.name,guest.position + guest.get_node("Shade").position)
         var name_index := int(String(guest.name).right(1))
         check(absf(pixels - sizes[["그레타","클라라","레오","토비"][name_index-2]]) < 0.5,"crowd " + str(guest.name))
-        copy.free()
     station.free()
     var intro := preload("res://scenes/main.tscn").instantiate()
     var campaign := preload("res://city/campaign.tscn").instantiate()
@@ -124,7 +122,7 @@ func cast() -> void:
     check(before.texture == after.texture and before.scale == after.scale,"companion handoff")
     var echo: Sprite2D = campaign.get_node("Echo")
     echo.position = Vector2.ZERO
-    check(absf(resident(echo,"echo") - sizes["토비"]) < 0.5,"echo height")
+    check(absf(resident(echo,"echo",Vector2.ZERO) - sizes["토비"]) < 0.5,"echo height")
     intro.free()
     campaign.free()
 

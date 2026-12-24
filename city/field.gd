@@ -645,7 +645,9 @@ func _process(delta: float) -> void:
     var label := _prompt(spot) if spot else ""
     var ring := _hook() if state.has("MOV_WIRE") else null
     if not label.is_empty():
-        var anchor := spot.get_global_transform_with_canvas().origin
+        # 노라의 조사 위치와 증인이 서 있는 자리는 서로 다르다.
+        var subject: Node2D = spot.get_node("Icon") if spot == _witness else spot
+        var anchor := subject.get_global_transform_with_canvas().origin
         anchor.y -= maxf(spot.height, 195) + 24
         if not state.has("UI_GUIDE") and spot.name in [&"a", &"b"] and label.begins_with("E "):
             label = "E   조사"

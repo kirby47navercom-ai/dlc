@@ -104,11 +104,13 @@ func residents(city) -> void:
         var reply: Sprite2D = npc.get_node("Gesture")
         var original := idle.scale
         var active := reply.scale
-        city.hero.position.x = npc.position.x - 108
+        var feet: Vector2 = npc.get_node("Shade").position
+        var face_x := npc.position.x + feet.x
+        city.hero.position.x = face_x - 108
         city.clock = city.breath_time * 0.5
         city._residents_tick(0.1, true)
         check(idle.scale.y > original.y and idle.scale.y <= original.y * 1.015, "breath " + str(zone))
-        city.hero.position.x = npc.position.x + 12
+        city.hero.position.x = face_x + 12
         city._residents_tick(0.1, true)
         check(not idle.flip_h, "center dead zone")
         city.hero.position.x += 100
@@ -124,7 +126,7 @@ func residents(city) -> void:
             var size := reply.scale.y / active.y
             low = minf(low, size)
             high = maxf(high, size)
-            check(reply.position == Vector2.ZERO and idle.position == Vector2.ZERO, "feet moved")
+            check(reply.position == feet and idle.position == feet, "feet moved")
         var travel := (high - low) * active.y * absf(reply.offset.y) * 2.0
         check(reply.visible and not idle.visible and reply.flip_h, "speaking pose")
         check(travel > 2.5 and travel < 3.2 and high <= 1.0151, "accent " + str(travel))

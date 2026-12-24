@@ -4,6 +4,7 @@ extends SceneTree
 const VISUALS := preload("res://growth/world/Visuals.tscn")
 const HERO := preload("res://actors/detective.tscn")
 const FLOOR := 772.0
+const LANES := [741.0, 759.0]
 const MIN_ALPHA := 87 # Ignore nearly transparent edge pixels below 34% opacity.
 
 const FRAMES := 24
@@ -181,6 +182,7 @@ func run() -> void:
     root.add_child(world)
     var group := world.get_node("Crowd") as Node2D
     world._dress_walkers(0)
+    check(group.y_sort_enabled and is_equal_approx(group.global_position.y, FLOOR), "street reference line")
     print("Idle height %.1fpx" % reference)
     for i in 4:
         var y := 199 + 218 * i
@@ -192,6 +194,7 @@ func run() -> void:
             root.add_child(baseline)
             pose(idle, 0, 160, y)
         var person := group.get_child(i) as Node2D
+        var baseline_y: float = LANES[i % 2]
         var gait := person.get_node("Walker") as AnimatedSprite2D
         gait.animation = world.CAST[i]
         var frames := gait.sprite_frames
@@ -207,12 +210,12 @@ func run() -> void:
             check(atlas.filter_clip and not cells.has(atlas.region), "duplicate or unclipped frame " + gait.animation)
             cells[atlas.region] = true
             var frame_data := measure(gait, frame, span)
-            var gap := frame_data.y + person.global_position.y - FLOOR
+            var gap := frame_data.y + person.global_position.y - baseline_y
             check(absf(gap) < .5, "%s floor %d" % [gait.animation, frame])
             heights.append(frame_data.x)
             horizontal.append(frame_data.z)
             if not sheet.is_empty() and frame % 4 == 0:
-                pose(gait, frame, 366 + 220 * (frame / 4), y + roundi(person.global_position.y - FLOOR), world)
+                pose(gait, frame, 366 + 220 * (frame / 4), y + roundi(person.global_position.y - baseline_y), world)
         for frame in heights.size():
             check(absf(heights[frame] - heights[frame - 1]) < 3.6, "%s vertical jump %d" % [gait.animation, frame])
             check(absf(horizontal[frame] - horizontal[frame - 1]) < .75, "%s sideways jump %d" % [gait.animation, frame])
@@ -232,7 +235,7 @@ func run() -> void:
         for person in group.get_children():
             var clip := person.get_node("Walker") as AnimatedSprite2D
             var id := clip.animation
-            check(is_equal_approx(person.global_position.y, FLOOR), "street floor")
+            check(is_equal_approx(person.global_position.y, LANES[person.get_index() % 2]), "pedestrian lane")
             check(clip.global_scale.is_equal_approx(by_actor.get(id, clip.global_scale)),
                     "%s perspective %s" % [id, clip.global_scale])
             by_actor[id] = clip.global_scale

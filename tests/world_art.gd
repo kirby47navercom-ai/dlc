@@ -122,6 +122,12 @@ func street_fixtures(city, resting_places: Dictionary) -> void:
     var crowd: Node2D = city.growth.get_node("Visuals/Crowd")
     check(crowd.z_index > points.z_index and city.hero.z_index > crowd.z_index,
         "a pedestrian would pass between a bench and its contents")
+    var witness := points.get_node("NPC") as Node2D
+    var feet: Vector2 = witness.get_node("Shade").position
+    check(absf(feet.x) < witness.reach and feet.y <= -70.0 and feet.y >= -105.0,
+        "witness must be in reach on the rear pavement " + city.street.name)
+    check(is_equal_approx(witness.get_node("Glint").position.x, feet.x),
+        "interview marker off the witness " + city.street.name)
     if points.has_node("chest"):
         var anchor: Sprite2D = decor.get_node("SortingCase/Drawers")
         var seal: Sprite2D = points.get_node("chest/Seal")
@@ -231,6 +237,28 @@ func roof_evidence(city) -> void:
         site.refresh(city.state.research,city.record.level)
 
 
+func pedestrian_flow(city, visual) -> void:
+    var crowd: Node2D = visual.get_node("Crowd")
+    var witness: Sprite2D = city.points.get_node("NPC/Icon")
+    var strength: float = visual._strength
+    var distance: float = visual._distance
+    for density: float in [1.0, 1.5]:
+        visual._strength = density
+        var directions := 0
+        for step in 96:
+            visual._distance = (visual._width + 240.0) * 2.0 * step / (density * 96.0)
+            visual._town(0.0)
+            var passing := 0
+            for person in crowd.get_children():
+                if person.visible and absf(person.global_position.x - witness.global_position.x) < 310.0:
+                    passing += 1
+                    directions |= 1 << (person.get_index() % 2)
+            check(passing <= 1, "oncoming pedestrians meet at the interview")
+        check(directions == 3, "both street lanes stay in service")
+    visual._distance = distance
+    visual._strength = strength
+
+
 func run() -> void:
     var game = preload("res://scenes/main.tscn").instantiate()
     game.get_node("Investigation").save_path = file
@@ -282,6 +310,7 @@ func run() -> void:
     city.state.owned["ECO_TOWN"] = true
     var visual = city.growth.get_node("Visuals")
     visual.refresh()
+    pedestrian_flow(city, visual)
     visual._town(0)
     var walker := visual.get_node("Crowd/Walker1") as Node2D
     var original_size := walker.scale

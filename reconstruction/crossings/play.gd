@@ -111,7 +111,9 @@ func _place() -> void:
             node.visible = group == "Paths" and uses_gallery
             node.process_mode=Node.PROCESS_MODE_DISABLED
     witness=points.get_node("NPC")
-    witness.position=origin+Vector2(bystanders[index],0)
+    # The projection already stages the speaker separately from both stops.
+    var stance: Vector2 = witness.get_node("Icon").position
+    witness.position = origin + Vector2(bystanders[index], 0) - stance
     witness.z_index=1
     if not text.witness.is_empty():
         witness.show()
@@ -394,7 +396,7 @@ func tick(delta:float) -> void:
         var words:String=talk.get_node("Body").text if is_speaker else ""
         if game.state.people_restored() or game.state.has("ANI_04"):
             cast.play_resident(delta,is_speaker,words!=_former,not game.state.people_restored())
-        cast.flip_h=game.hero.position.x>witness.position.x
+        cast.flip_h = game.hero.global_position.x > cast.global_position.x
         _former=words
     var lean:Vector2=game.owl_distance
     if index==4 and game.mode==game.Mode.TALK:

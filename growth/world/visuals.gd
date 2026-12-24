@@ -457,6 +457,7 @@ func _town(delta: float) -> void:
         # At 1× half the walkers are off stage. Shorten the interval, not the stride.
         var dialogue: bool = _game.mode == _game.Mode.TALK
         var subject: Node2D = _game.points.get_node("NPC") if _zone >= 0 else null
+        var square: Node2D = _world.get_node("Square") if _zone == 1 else null
         var replay: Node2D = _game.get_node("Echo") if _zone >= 0 and _game.echo_left > 0.0 else null
         var route := _width + 240.0
         var period := route * 2.0 / _strength
@@ -471,10 +472,28 @@ func _town(delta: float) -> void:
         if on_stage:
             view = (crowd.get_global_transform_with_canvas().affine_inverse() * get_viewport_rect()).grow(320)
         var spacing := period / maxi(1, crowd.get_child_count())
+        var east := .41 * spacing
+        var west := .01 * spacing
+        var witness_x := 0.0
+        if subject:
+            # Opposite lanes pass the witness one interval apart. Their paths cross
+            # farther up the street, even when a world upgrade changes the density.
+            witness_x = crowd.to_local(subject.get_node("Icon").global_position).x
+            west = east + _width - 2.0 * witness_x
+        # The returning witnesses form one group. Don't let passersby flash
+        # back into view in the gaps between the speakers.
+        var square_left := INF
+        var square_right := -INF
+        if square and square.visible:
+            for guest in square.get_children():
+                var guest_x: float = guest.global_position.x
+                square_left = minf(square_left, guest_x)
+                square_right = maxf(square_right, guest_x)
         _distance = fmod(_distance + delta * pace, period)
         for person in crowd.get_children():
             var i: int = person.get_index()
-            var travelled := fmod(_distance + (i + (.41 if i % 2 == 0 else .01)) * spacing, period)
+            var start := east if i % 2 == 0 else west
+            var travelled := fposmod(_distance + i * spacing + start, period)
             person.visible = travelled < route
             if not person.visible:
                 continue
@@ -486,7 +505,10 @@ func _town(delta: float) -> void:
             # Passing behind the actors should never add a second face to their silhouette.
             var gap := distance
             if subject and subject.visible:
-                gap = minf(gap, subject.global_position.distance_to(person.global_position))
+                gap = minf(gap, absf(person.position.x - witness_x))
+            if square_left <= square_right:
+                var px: float = person.global_position.x
+                gap = minf(gap, maxf(square_left - px, px - square_right))
             if replay:
                 gap = minf(gap, replay.global_position.distance_to(person.global_position))
             var radius := dialogue_space if dialogue else crossing_space

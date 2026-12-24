@@ -17,6 +17,10 @@ func snap(tag:String) -> void:
 
 func check_projection(view) -> void:
     var floor_y: float = view.district.get_node("Street/Ground").position.y
+    if view.cast:
+        var expected: Vector2 = view.origin + Vector2(view.bystanders[view.index], 0)
+        check(view.district.to_local(view.cast.global_position).is_equal_approx(expected),
+                "the street offset must not move a witness in the film")
     for i in 2:
         check(is_equal_approx(view.spots[i].y, floor_y), "observation must be on the sidewalk")
         if view.text.district != 4:

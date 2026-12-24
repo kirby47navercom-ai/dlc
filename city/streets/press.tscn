@@ -341,11 +341,12 @@ caption = "레오"
 height = 185.0
 
 [node name="Shade" type="Sprite2D" parent="Points/NPC" ]
-position = Vector2(0, 0)
+position = Vector2(124, -78)
 scale = Vector2(0.59, 0.125)
 texture = ExtResource("shadow")
 
 [node name="Icon" type="Sprite2D" parent="Points/NPC" ]
+position = Vector2(124, -78)
 scale = Vector2(0.4024691, 0.4024691)
 offset = Vector2(0, -204)
 texture_filter = 4
@@ -355,6 +356,7 @@ script = ExtResource("resident")
 poses = ExtResource("poses4")
 
 [node name="Gesture" type="Sprite2D" parent="Points/NPC" ]
+position = Vector2(124, -78)
 scale = Vector2(0.4024691, 0.4024691)
 offset = Vector2(0, -204)
 texture_filter = 4
@@ -363,7 +365,7 @@ material = ExtResource("field_ink")
 visible = false
 
 [node name="Glint" type="Sprite2D" parent="Points/NPC" ]
-position = Vector2(0, -194)
+position = Vector2(124, -272)
 scale = Vector2(0.395, 0.395)
 texture = ExtResource("shine")
 visible = false

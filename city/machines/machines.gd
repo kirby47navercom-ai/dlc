@@ -524,9 +524,6 @@ func _redraw(tween: bool) -> void:
         "board":
             var arrival := $Console/Board/Arrival/Value
             arrival.text = _row.options[_cursor]
-            var delta_minutes := 20 - _cursor * 5
-            $Console/Board/Elapsed.text = ("정차 시간     %d분" % delta_minutes if delta_minutes >= 0
-                    else "출발 시각 초과")
             _watch_age = 0.0
             arrival.scale.y = 1
             if tween:

@@ -374,6 +374,11 @@ func _initialize() -> void:
         link_case(file,c)
     # 거리 단서 a·b는 이름이 가리키는 물증 쪽을 열어야 한다. 반대 글자의 질문에 단서 이름이 나오면 뒤바뀐 것이다.
     var story: Node = load("res://city/story/Story.tscn").instantiate()
+    var station := story.get_node("Station")
+    var watch: Resource = FILES.page("watch")
+    var early: String = station.title + station.clues[0] + station.notes[0] + station.bonus + station.journal + station.journal_known + station.quiet_journal + watch.opening + " ".join(watch.captions)
+    for answer in ["10시 20분","10:20","열 분","10분"]:
+        check(answer not in early,"no time before inspecting the watch: "+answer)
     for c in FILES.files.size():
         for page in FILES.files[c].pages:
             if page.corroboration:

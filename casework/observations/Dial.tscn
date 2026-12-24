@@ -1,0 +1,277 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://city/machines/drafting/minutes.svg" id="minutes"]
+[ext_resource type="Font" path="res://interface/press/number.tres" id="number"]
+
+[sub_resource type="StyleBoxFlat" id="edge"]
+bg_color = Color(0.855, 0.698, 0.392, 1)
+border_color = Color(0.443, 0.263, 0.161, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+corner_radius_top_left = 125
+corner_radius_top_right = 125
+corner_radius_bottom_left = 125
+corner_radius_bottom_right = 125
+shadow_color = Color(0.03, 0.06, 0.07, 0.29)
+shadow_size = 4
+shadow_offset = Vector2(0, 2)
+
+[sub_resource type="StyleBoxFlat" id="cream"]
+bg_color = Color(0.976, 0.925, 0.804, 1)
+border_color = Color(0.086, 0.231, 0.251, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+corner_radius_top_left = 120
+corner_radius_top_right = 120
+corner_radius_bottom_left = 120
+corner_radius_bottom_right = 120
+
+[node name="Watch" type="Node2D"]
+
+[node name="Outer" type="Panel" parent="."]
+offset_left = -123
+offset_top = -123
+offset_right = 123
+offset_bottom = 123
+mouse_filter = 2
+theme_override_styles/panel = SubResource("edge")
+
+[node name="Dial" type="Panel" parent="."]
+offset_left = -115
+offset_top = -115
+offset_right = 115
+offset_bottom = 115
+mouse_filter = 2
+theme_override_styles/panel = SubResource("cream")
+
+[node name="Engraving" type="TextureRect" parent="."]
+offset_left = -112
+offset_top = -112
+offset_right = 112
+offset_bottom = 112
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 0
+texture = ExtResource("minutes")
+
+[node name="Mark0" type="ColorRect" parent="."]
+offset_left = -2
+offset_top = -100
+offset_right = 2
+offset_bottom = -89
+mouse_filter = 2
+color = Color(0.10, 0.116, 0.112, 1)
+pivot_offset = Vector2(2,5)
+rotation = 0.00000
+
+[node name="Digit0" type="Label" parent="."]
+offset_left = -17
+offset_top = -98
+offset_right = 17
+offset_bottom = -60
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.259, 0.2, 0.18, 1)
+theme_override_font_sizes/font_size = 22
+text = "12"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_fonts/font = ExtResource("number")
+
+[node name="Mark1" type="ColorRect" parent="."]
+offset_left = 45
+offset_top = -87
+offset_right = 49
+offset_bottom = -76
+mouse_filter = 2
+color = Color(0.10, 0.116, 0.112, 1)
+pivot_offset = Vector2(2,5)
+rotation = 0.52360
+
+[node name="Mark2" type="ColorRect" parent="."]
+offset_left = 80
+offset_top = -53
+offset_right = 84
+offset_bottom = -42
+mouse_filter = 2
+color = Color(0.10, 0.116, 0.112, 1)
+pivot_offset = Vector2(2,5)
+rotation = 1.04720
+
+[node name="Mark3" type="ColorRect" parent="."]
+offset_left = 93
+offset_top = -5
+offset_right = 97
+offset_bottom = 6
+mouse_filter = 2
+color = Color(0.10, 0.116, 0.112, 1)
+pivot_offset = Vector2(2,5)
+rotation = 1.57080
+
+[node name="Digit3" type="Label" parent="."]
+offset_left = 62
+offset_top = -19
+offset_right = 96
+offset_bottom = 19
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.259, 0.2, 0.18, 1)
+theme_override_font_sizes/font_size = 22
+text = "3"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_fonts/font = ExtResource("number")
+
+[node name="Mark4" type="ColorRect" parent="."]
+offset_left = 80
+offset_top = 42
+offset_right = 84
+offset_bottom = 53
+mouse_filter = 2
+color = Color(0.10, 0.116, 0.112, 1)
+pivot_offset = Vector2(2,5)
+rotation = 2.09440
+
+[node name="Digit4" type="Label" parent="."]
+offset_left = 51
+offset_top = 20
+offset_right = 85
+offset_bottom = 58
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.259, 0.2, 0.18, 1)
+theme_override_font_sizes/font_size = 22
+text = "4"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_fonts/font = ExtResource("number")
+
+[node name="Mark5" type="ColorRect" parent="."]
+offset_left = 45
+offset_top = 77
+offset_right = 49
+offset_bottom = 88
+mouse_filter = 2
+color = Color(0.10, 0.116, 0.112, 1)
+pivot_offset = Vector2(2,5)
+rotation = 2.61799
+
+[node name="Mark6" type="ColorRect" parent="."]
+offset_left = -2
+offset_top = 90
+offset_right = 2
+offset_bottom = 101
+mouse_filter = 2
+color = Color(0.10, 0.116, 0.112, 1)
+pivot_offset = Vector2(2,5)
+rotation = 3.14159
+
+[node name="Digit6" type="Label" parent="."]
+offset_left = -17
+offset_top = 60
+offset_right = 17
+offset_bottom = 98
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.259, 0.2, 0.18, 1)
+theme_override_font_sizes/font_size = 22
+text = "6"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_fonts/font = ExtResource("number")
+
+[node name="Mark7" type="ColorRect" parent="."]
+offset_left = -49
+offset_top = 77
+offset_right = -45
+offset_bottom = 88
+mouse_filter = 2
+color = Color(0.10, 0.116, 0.112, 1)
+pivot_offset = Vector2(2,5)
+rotation = 3.66519
+
+[node name="Mark8" type="ColorRect" parent="."]
+offset_left = -84
+offset_top = 43
+offset_right = -80
+offset_bottom = 54
+mouse_filter = 2
+color = Color(0.10, 0.116, 0.112, 1)
+pivot_offset = Vector2(2,5)
+rotation = 4.18879
+
+[node name="Mark9" type="ColorRect" parent="."]
+offset_left = -97
+offset_top = -5
+offset_right = -93
+offset_bottom = 6
+mouse_filter = 2
+color = Color(0.10, 0.116, 0.112, 1)
+pivot_offset = Vector2(2,5)
+rotation = 4.71239
+
+[node name="Digit9" type="Label" parent="."]
+offset_left = -96
+offset_top = -19
+offset_right = -62
+offset_bottom = 19
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.259, 0.2, 0.18, 1)
+theme_override_font_sizes/font_size = 22
+text = "9"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_fonts/font = ExtResource("number")
+
+[node name="Mark10" type="ColorRect" parent="."]
+offset_left = -84
+offset_top = -53
+offset_right = -80
+offset_bottom = -42
+mouse_filter = 2
+color = Color(0.10, 0.116, 0.112, 1)
+pivot_offset = Vector2(2,5)
+rotation = 5.23599
+
+[node name="Digit10" type="Label" parent="."]
+offset_left = -85
+offset_top = -59
+offset_right = -51
+offset_bottom = -21
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.259, 0.2, 0.18, 1)
+theme_override_font_sizes/font_size = 22
+text = "10"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_fonts/font = ExtResource("number")
+
+[node name="Mark11" type="ColorRect" parent="."]
+offset_left = -50
+offset_top = -87
+offset_right = -46
+offset_bottom = -76
+mouse_filter = 2
+color = Color(0.10, 0.116, 0.112, 1)
+pivot_offset = Vector2(2,5)
+rotation = 5.75959
+
+[node name="Short" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(-5, 14, -4, -52, 0, -64, 4, -52, 5, 14)
+color = Color(0.10, 0.116, 0.112, 1)
+antialiased = true
+rotation = -0.872665
+
+[node name="Long" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(-2, 25, -3, -68, 0, -82, 3, -68, 2, 25)
+color = Color(0.74, 0.208, 0.147, 1)
+antialiased = true
+rotation = 2.094395
+
+[node name="Pivot" type="Panel" parent="."]
+offset_left = -10
+offset_top = -10
+offset_right = 10
+offset_bottom = 10
+mouse_filter = 2
+theme_override_styles/panel = SubResource("edge")

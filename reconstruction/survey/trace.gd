@@ -158,6 +158,8 @@ func _time() -> void:
     var ref:int=view.game.zone
     if view._back:ref=B.DISTRICTS[view.game.reconstruction.episode]
     var words:String=view.event_marks[ref]
+    if ref == 1 and not view.game.state.research.proved("watch"):
+        words = "멎은 회중시계"
     var center:=at+Vector2(0,-215)
     center=center.clamp(Vector2(530,180),Vector2(1320,585))
     _ink(center-Vector2(210,0),center+Vector2(210,0),ink,2.0)

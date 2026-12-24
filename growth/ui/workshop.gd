@@ -791,7 +791,7 @@ func _settings() -> void:
     var values := ["건너뛰기" if settings.get("skip") else "보기",
         "노을" if settings.get("dusk") else "낮",
         "%dpx" % pixel if pixel else "자동"]
-    var locks := ["10분의 증인 달성 후", "Lv. 12부터", "완전한 해상도 달성 후"]
+    var locks := ["승강장의 증인 달성 후", "Lv. 12부터", "완전한 해상도 달성 후"]
     for i in _options.size():
         var enabled := _available(i)
         _options[i].set_pressed_no_signal(_option == i)

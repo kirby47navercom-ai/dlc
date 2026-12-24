@@ -249,7 +249,7 @@ texture = ExtResource("watch")
 material = ExtResource("ink")
 
 [node name="Name" parent="List/Medal4" index="1"]
-text = "10분의 증인"
+text = "승강장의 증인"
 
 [node name="Number" parent="List/Medal4" index="2"]
 text = "05"
@@ -640,7 +640,7 @@ mouse_filter = 2
 offset_left = 162
 offset_right = 486
 offset_bottom = 46
-text = "10분의 증인 달성 후"
+text = "승강장의 증인 달성 후"
 theme_override_fonts/font = ExtResource("folio_body")
 theme_override_font_sizes/font_size = 21
 theme_override_colors/font_color = Color(0.4078, 0.302, 0.2196, 1)

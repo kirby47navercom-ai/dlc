@@ -380,8 +380,15 @@ func point_out() -> void:
 func blocked_device(id: String) -> bool:
     if not needs_board() or zone!=district() or not DEVICE_PROOFS.has(id):
         return false
-    var target_id: String = DEVICE_PROOFS[id]
+    var target_id := device_proof(id)
     return target_id=="!" or not data.proved(target_id)
+
+
+func device_proof(id: String) -> String:
+    # The stop and the freight route can be established in either order.
+    if id == "board" and data.proved("time"):
+        return "rails"
+    return DEVICE_PROOFS[id]
 
 
 func goal() -> String:

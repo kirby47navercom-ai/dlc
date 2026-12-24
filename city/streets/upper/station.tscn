@@ -244,6 +244,7 @@ libraries = {
 position = Vector2(4030, 20)
 waypoints = PackedStringArray("Starts/time", "Decks/ClockStep", "Decks/Clock")
 id = "time"
+reveal_after = "watch"
 title = "누락된 도착 시간표"
 location = "중앙역 고가 시계실"
 description = "전광판 교정 중 뜯겨 나간 도착 칸 원본이 정비 난간 위 시계실에 남았다."

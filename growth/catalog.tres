@@ -407,9 +407,9 @@ need = "1화 레버 해제·게이트 개방"
 
 [sub_resource type="Resource" id="ACH_TRAIN"]
 script = ExtResource("Entry")
-resource_name = "10분의 증인"
+resource_name = "승강장의 증인"
 id = "ACH_TRAIN"
-title = "10분의 증인"
+title = "승강장의 증인"
 effect = "전차 이동 연출을 끌 수 있다. H로 다음 목표를 확인한다."
 need = "2화 중앙역 선로 퍼즐 해결"
 

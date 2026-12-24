@@ -939,6 +939,6 @@ func _click(at: Vector2, button: int) -> void:
 func gate(id: String) -> bool:
     if not registry.blocked_device(id):
         return false
-    var fact: String = registry.DEVICE_PROOFS[id]
+    var fact: String = registry.device_proof(id)
     open("" if fact=="!" else fact)
     return true

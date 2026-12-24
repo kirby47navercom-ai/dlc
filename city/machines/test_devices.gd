@@ -74,6 +74,15 @@ func _exercise() -> void:
         "device enters from below")
     _press(KEY_D)
     _expect(machine._cursor == 1, "input during arrival")
+    var board := console.get_node("Board")
+    var first: String = board.get_node("Slip/Transfer/FirstTime").text
+    var second: String = board.get_node("Slip/Transfer/SecondTime").text
+    var minutes := second.get_slice(":",1).to_int() - first.get_slice(":",1).to_int()
+    var row := machine.get_node("Programs/board")
+    _expect(row.options == PackedStringArray(["1","3","6","7","9","10"]), "all intervals are plausible")
+    _expect(minutes == 6 and row.options[row.answer].to_int() == minutes, "use freight times, not the ten-minute stop")
+    _expect(board.get_node("Arrival/Value").text == "3", "flip wait time instead of the hour")
+    _expect(not ("6분" in row.clue + row.question), "no early duration hint")
     await process_frame
     _press(KEY_ESCAPE)
     _expect(console.position == rest and console.modulate.a == 1, "cancel resets entrance")

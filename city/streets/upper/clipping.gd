@@ -8,6 +8,8 @@ extends Node2D
 @export_multiline var description := ""
 @export_multiline var dialogue := ""
 @export var requires: PackedStringArray
+## 인쇄된 시각은 바늘을 직접 확인한 뒤에 읽힌다.
+@export var reveal_after := ""
 ## 이 기록을 추적할 때 이동할 난간의 순서. 위치와 너비는 해당 난간을 따른다.
 @export var waypoints: PackedStringArray
 @export var reach := Vector2(173,36)
@@ -22,6 +24,8 @@ var _seconds := 0.0
 
 
 func refresh(progress, level: int, echoes:=0, guide := false, calm := false) -> void:
+    if reveal_after:
+        $Paper/Arrival.visible = progress.proved(reveal_after)
     collected = progress.proved(id) or progress.records.has(id)
     visible = not collected or fixed_equipment
     available = not collected and progress.chapter(id) <= level

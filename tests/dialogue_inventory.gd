@@ -171,7 +171,8 @@ func _initialize() -> void:
             "Crossing0.start.0","Crossing4.finish.0","Investigation0.start.0","Investigation8.finish.0","Case0.hat.opening.0","Case6.close.0","Letter3.margin.0","Roof1.time.0",
             "Post.notes.0","Press.notes.0","Tower.link","Story.delivery_signal.0","Post.bonus_returned.0",
             "Post.diary_known.0","Foundry.diary_known.0","Greenhouse.diary_known.0",
-            "Station.echo_pair.0","Foundry.echo_pair.0","Station.journal_known.0","Foundry.journal_known.0"]:
+            "Station.echo_pair.0","Foundry.echo_pair.0","Station.journal_known.0","Foundry.journal_known.0",
+            "Foundry.journal_detail.0","Press.journal_detail.0","Canal.journal_detail.0","Canal.journal_known.0"]:
         if not ids.has(name):
             _error("Missing dialogue group "+name)
     for id in ["Press.notes.0","Press.clues.0.0","Roof0.punch.0","Case4.punch.result.0","Investigation4.start.0","Crossing3.finish.0"]:

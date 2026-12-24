@@ -314,6 +314,11 @@ func _revisit(id: String) -> String:
         return ""
     if zone == 0 and id == "a" and record.has("5:asked") and state.has("SYS_ECHO"):
         return "echo"
+    if thermal and id == chapter.journal_site:
+        # 주조소에서는 실제 서류를 먼저 주워야 주형 옆 전표와 대조할 수 있다.
+        if not points.has_node("heat") or (has("heat") and state.research.proved(chapter.journal_detail_proof)
+                and state.research.proved(chapter.journal_reply_proof)):
+            return "heat"
     if id == "b" and ((zone == 4 and state.research.proved("edit"))
             or (zone == 6 and state.research.proved("spare"))):
         return "heat"

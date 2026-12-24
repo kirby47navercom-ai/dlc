@@ -53,7 +53,12 @@ extends Node
 @export_multiline var echo_pending: String
 ## 저자의 뜻을 확인한 뒤의 일지 답변. 온실은 노라의 마지막 말이다.
 @export var diary_known: String
-## 주조소 수레의 행선지나 승강장 기록의 결재를 이미 확인한 경우.
+## 열감 투시로 이미 살핀 물증을 다시 읽는 지점(a 또는 b).
+@export var journal_site: String
+## 첫 화자의 판독과 다음 화자의 대조는 입증 시점이 다를 수 있다.
+@export var journal_detail_proof: String
+@export var journal_detail: String
+@export var journal_reply_proof: String
 @export var journal_known: String
 ## 시민 기록을 돌려준 뒤 수취인 이름을 찾았을 때.
 @export var bonus_returned: String

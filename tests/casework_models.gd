@@ -389,6 +389,10 @@ func _initialize() -> void:
     var restorations := {}
     check(FILES.files.size()==7,"district count")
     var slip: Resource = FILES.page("rails")
+    var cooling: Resource = preload("res://reconstruction/files/replace.tres")
+    var conclusion: String = cooling.finish.get_slice("\n",1)
+    check("화로" in conclusion and "저울" in conclusion and "안의 짐" not in conclusion,
+            "the empty case and the added weight go to separate workstations")
     var bank: Resource = FILES.page("boots")
     var order: Resource = FILES.page("order")
     check(FILES.page("time").observation.is_empty(), "no second answer about the stop")

@@ -76,7 +76,7 @@ func _catalogs() -> void:
         "유리 온실":["Foundry.quiet_journal.0","Case2.cart.result.1","Case4.paper.result.0",
             "Letter1.ending.3","Letter1.ending.4","Investigation3.b.0","Investigation3.tips.1"],
         "공중 인쇄소":["Greenhouse.solved.2","Case3.flower.result.2"],
-        "태양 편집기":["Press.journal.0","Press.journal_known.0","Tower.intro.0"],
+        "태양 편집기":["Press.journal_detail.0","Press.journal_known.0","Tower.intro.0"],
         "수조":["Investigation1.start.1","Investigation1.cards.1","Investigation1.tips.1"],
         "배경":["Backup.lockgate.hints.1"],
         "기억 말소":["Tower.notes.1","Case6.order.opening.0","Case6.order.follow_up.0"],

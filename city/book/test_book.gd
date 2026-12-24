@@ -57,7 +57,7 @@ func check_story() -> void:
             check_text(chapter.get(key), i)
         if i < 4:
             check_text(chapter.diary, i)
-        for key in ["diary_known", "echo_known", "echo_pair", "echo_pending", "journal_known", "bonus_returned", "interview_return", "quiet_bonus", "quiet_journal"]:
+        for key in ["diary_known", "echo_known", "echo_pair", "echo_pending", "journal_detail", "journal_known", "bonus_returned", "interview_return", "quiet_bonus", "quiet_journal"]:
             if chapter.get(key):
                 check_text(chapter.get(key), i)
         check(chapter.clues.size() == 2 and chapter.notes.size() == 2 and chapter.clue_names.size() == 2, "Clues")

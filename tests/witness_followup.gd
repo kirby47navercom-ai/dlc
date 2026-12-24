@@ -30,9 +30,13 @@ func play() -> void:
             await frames(9)
             check(not city._has_interview(), "unproved testimony %d" % district)
             await notebook(false)
+            if district in [2,4,5]:
+                await heat_reading(false)
             city.state.research.inherit_until(district+1)
             city.apply_growth()
             await notebook(true)
+            if district in [2,4,5]:
+                await heat_reading(true)
             await testimony("interview")
             city.record.flags["%d:won" % district] = true
             if district == 5:
@@ -70,6 +74,53 @@ func play() -> void:
     quit(1 if failures else 0)
 
 
+func heat_reading(known: bool) -> void:
+    var chapter: Node = city.chapter
+    var foundry: bool = city.zone == 2
+    var first_pickup := foundry and not known
+    var id: String = "heat" if first_pickup else chapter.journal_site
+    var spot: Node2D = city.points.get_node(id)
+    var balance := Vector3i(city.state.stamps, city.state.xp, city.record.count_rare())
+    if city.thermal:
+        await tap(KEY_Q)
+    if not (known and city.zone == 4):
+        check(city._revisit(id).is_empty(), "no heat reading with lens off")
+    await tap(KEY_Q)
+    city.hero.position = spot.position - Vector2(68,0)
+    city.hero.velocity = Vector2.ZERO
+    await frames(4)
+    check(city.thermal and city._nearest()==spot and not city.film_site(), "read the original site "+id)
+    if first_pickup:
+        check(city._revisit(chapter.journal_site).is_empty(), "pick up the real order first")
+    else:
+        check(city._prompt(spot)=="E   다시 조사", "offer the optional reading")
+    await tap()
+    var expected: String = (chapter.journal_detail + "\n" + chapter.journal_known) if known else chapter.journal
+    var label := "thermal %d/%d/%s" % [language, city.zone, known]
+    check(city.mode == city.Mode.TALK and first_line(expected), label)
+    if city.mode != city.Mode.TALK:
+        city._field()
+        return
+    for line in expected.split("\n",false):
+        var words := line.get_slice("|",1)
+        check(city.hud._spoken == words, "evidence order " + label)
+        var shown: String = city.hud.tr(words)
+        readable(shown,label)
+        if not known:
+            for term in ["유리 온실","태양 편집기","항의 편지","Glasshouse","Sun Editor","protests"]:
+                check(term not in shown,"hidden answer "+term)
+        city.hud.finish_line()
+        await frames(3)
+        await tap()
+    check(city.mode == city.Mode.FIELD, "leave "+label)
+    if first_pickup:
+        check(city.has("heat") and city._revisit(chapter.journal_site).is_empty(), "return to the slip after proving the route")
+    else:
+        check(balance == Vector3i(city.state.stamps, city.state.xp, city.record.count_rare()), "no repeatable pickup "+label)
+    if city.thermal:
+        await tap(KEY_Q)
+
+
 func readable(copy: String, label: String) -> void:
     check(not copy.is_empty(), "empty " + label)
     if language == 1:
@@ -104,7 +155,12 @@ func notebook(known: bool) -> void:
         summary = area.after_link
     check(result.text == summary, "deduction %s" % summary)
     if city.zone == 1 and city.record.level < 7:
-        check(("10시 30분" in summary) == known, "departure hidden until the tape is proved")
+        # The departure time is public. What the cut tape proves is when the cart arrived.
+        var displayed := result.tr(result.text)
+        var details := ["cart", "brakes", "departure", "slip"] if language else ["수레", "급제동", "출발", "전표"]
+        for detail in details:
+            check((detail in displayed.to_lower()) == known, "cart sequence waits for the tape: " + detail)
+        check("10:20" not in displayed and "10시 20분" not in displayed, "keep the watch out of the tape summary")
     readable(result.tr(result.text), summary)
     check(result.get_line_count() <= result.get_visible_line_count(), "summary layout " + summary)
     cases += 1

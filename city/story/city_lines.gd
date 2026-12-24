@@ -62,7 +62,7 @@ func collectible(record: Node, district: int, id: String) -> String:
             if chapter.quiet_echo:
                 return chapter.quiet_echo
         "heat":
-            if chapter.quiet_journal:
+            if chapter.quiet_journal and (not chapter.journal_reply_proof or record.growth.research.proved(chapter.journal_reply_proof)):
                 return chapter.quiet_journal
         "diary":
             if chapter.quiet_diary:
@@ -109,10 +109,12 @@ func _collectible(record: Node, district: int, id: String) -> String:
         "safe":
             return _reply(safe, safe_closed, 3) if record.level == 7 else safe
         "heat":
-            if (district == 1 and returned) or (district == 2 and evidence.proved("cart")) \
-                    or (district == 4 and evidence.proved("edit")) or (district == 6 and evidence.proved("spare")):
-                return _reply(chapter.journal, chapter.journal_known)
-            return chapter.journal
+            var reading: String = chapter.journal
+            if chapter.journal_detail_proof and evidence.proved(chapter.journal_detail_proof):
+                reading = _reply(reading, chapter.journal_detail, 0)
+            if (district == 1 and returned) or (chapter.journal_reply_proof and evidence.proved(chapter.journal_reply_proof)):
+                reading = _reply(reading, chapter.journal_known)
+            return reading
         "chest":
             if chapter.bonus_promised and not evidence.negatives.pending("paper"):
                 return chapter.bonus_promised

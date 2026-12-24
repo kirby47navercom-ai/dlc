@@ -20,6 +20,7 @@ func _init(spec: Sample) -> void:
         "watch": parts=PackedInt32Array([0,0,0]) # 시각, 원인, 0 앞면 · 1 뒷면 · 2 다시 앞면
         "stamp": parts=PackedInt32Array([0,0,0]) # 비추는 방향, 핀, 관찰한 면
         "stencil": parts=PackedInt32Array([0,0,0]) # 구멍판, 종이 맞춤, 찍기
+        "sextant": parts=PackedInt32Array([0,0,0]) # 외벽과 돔 각도, 나사 고정 비트
         "spectrum": parts=PackedInt32Array([0,travel(1),0])
         "clock": parts=PackedInt32Array([0,1,2,3]) # 아래 두 비트는 조각, 셋째는 반전
         "film": parts=PackedInt32Array([FRAMES,FRAMES,0]) # 왼쪽부터 두 압정과 영사 위치
@@ -31,7 +32,7 @@ func rows() -> int:
     match sample.kind:
         "stamp": return 6
         "stencil": return 1
-        "spectrum","film","watch": return 2
+        "spectrum","film","watch","sextant": return 2
     return sample.labels.size()
 
 
@@ -64,6 +65,8 @@ func restore(saved: Dictionary) -> bool:
         "stamp":
             if p[0]>2 or p[2]>3 or (p[0]==0 and (p[2]!=0 or p[1]!=0)) or (p[0]!=0 and (p[0]&p[2])==0):
                 return false
+        "sextant":
+            if p[0]>=sample.rule[0] or p[1]>=sample.rule[0] or p[2]>3: return false
         "spectrum":
             if p[0]>travel(0) or p[1]>travel(1) or p[2]>3:
                 return false
@@ -105,7 +108,18 @@ func undo() -> void:
         parts.resize(parts.size()-1)
 
 
+func aim(position: int) -> void:
+    if parts[focus]==position: return
+    _keep()
+    parts[focus]=position
+    parts[2]&=~(1<<focus)
+
+
 func move(dx: int,dy: int) -> void:
+    if sample.kind=="sextant":
+        if dx: focus=0 if dx<0 else 1
+        if dy: aim(posmod(parts[focus]+dy,sample.rule[0]))
+        return
     if sample.kind=="stamp":
         focus=posmod(focus+dx,6)
         if dy!=0:
@@ -179,7 +193,7 @@ func mark() -> void:
         "watch": parts[2]=2 if parts[2]==1 else 1
         "stamp": parts[1]^=1<<focus
         "stencil": parts[2]=1
-        "spectrum": parts[2]^=1<<focus
+        "spectrum","sextant": parts[2]^=1<<focus
         "clock": parts[focus]^=4
         "film":
             running=false
@@ -286,6 +300,7 @@ func solved() -> bool:
         "watch": return parts[2]!=0 and parts[0]==sample.marks[0] and parts[1]==sample.marks[1]
         "stamp": return parts[1]==sample.rule[0] and parts[2]==3
         "stencil": return parts[2]==1 and mask_print()==sample.marks[2]
+        "sextant": return parts[2]==3 and parts[0]==sample.marks[0] and parts[1]==sample.marks[1]
         "spectrum": return exposed()==sample.marks[2]
         "clock":
             for i in 5:
@@ -319,6 +334,9 @@ func feedback() -> String:
         "stencil":
             if not parts[2]: return "먼저 도장을 찍어 어떤 줄이 가려지는지 본다."
             return "×가 남은 줄의 위치를 본다. 도장의 간격과 첫 줄을 대조한다."
+        "sextant":
+            if parts[2]!=3: return "두 관측창에서 거울 팔을 하나씩 고정한다."
+            return "화살촉이 빛의 위쪽 끝을 가리키는지 살핀다."
         "spectrum":
             if exposed()&~sample.marks[2]: return "홈 밖에도 빛이 샌다. 두 판의 끝을 살핀다."
             return "아직 어두운 홈이 있다. 판을 뒤집어 구멍의 간격을 본다."

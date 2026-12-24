@@ -121,6 +121,15 @@ func inspect(lab) -> void:
                     matches+=int(lab.solved())
         check(matches==1 and s.sample.marks[2]==lab.page.samples[0].rule[0],"one print matches the recovered writing")
         check(lab.resume(full),"restore after enumerating proofs")
+    elif s.sample.kind=="sextant":
+        var matches:=0
+        for vent in s.sample.rule[0]:
+            for dome in s.sample.rule[0]:
+                for locks in 4:
+                    s.parts=PackedInt32Array([vent,dome,locks])
+                    matches+=int(lab.solved())
+        check(matches==1 and s.sample.marks[0]!=s.sample.marks[1],"only one pair of locked sights follows the rays")
+        check(lab.resume(full),"restore after sighting both beams")
     elif lab.kind=="spectrum":
         var matches:=0
         for a in s.travel(0)+1:

@@ -21,6 +21,7 @@
 [ext_resource type="Texture2D" path="res://art/mechanisms/core.webp" id="reel_core"]
 [ext_resource type="Texture2D" path="res://art/city/circuit.tres" id="city_circuit"]
 [ext_resource type="Texture2D" path="res://art/mechanisms/circuit.webp" id="reel_circuit"]
+[ext_resource type="PackedScene" path="res://casework/observations/Sextant.tscn" id="face_sextant"]
 
 [sub_resource type="Resource" id="sun_spectrum"]
 script = ExtResource("sample")
@@ -35,10 +36,26 @@ labels = PackedStringArray("돔 바깥", "돔 안")
 marks = PackedInt32Array(29, 57, 356)
 rule = PackedInt32Array(1)
 
+[sub_resource type="Resource" id="sun_sextant"]
+script = ExtResource("sample")
+face = "sextant"
+insert = ExtResource("face_sextant")
+kind = "sextant"
+previous = SubResource("sun_spectrum")
+source = "key"
+title = "돔 햇빛 각도계"
+task = "두 관측창에서 빛을 따라 거울 팔을 맞춘다. 두 각도를 고정하고 돔에 겹쳐 본다."
+memo = "같은 햇빛이라면 벽 틈으로 드는 빛과 천장에 닿는 빛의 기울기도 같아야 한다."
+tip = "왼쪽 실선과 오른쪽 점선을 따라 화살촉을 위쪽 눈금에 맞춘다. 가운데 나사를 누르면 고정된다."
+hint = "벽 틈은 왼쪽에서 둘째, 돔 천장은 오른쪽에서 둘째 눈금을 살핀다. 팔을 돌리면 고정이 풀린다."
+labels = PackedStringArray("외벽 틈새", "돔 천장")
+marks = PackedInt32Array(1, 4)
+rule = PackedInt32Array(6)
+
 [sub_resource type="Resource" id="sun"]
 script = ExtResource("page")
 id = "sun"
-samples = Array[Resource]([SubResource("sun_spectrum")])
+samples = Array[Resource]([SubResource("sun_sextant")])
 title = "움직이지 않는 구름"
 art = ExtResource("city_solar")
 other = ExtResource("city_prism")
@@ -57,7 +74,7 @@ prior = PackedStringArray("bridge")
 source = ""
 rooftop = 6
 approach = "의회 탑 돔 천장"
-exhibit = "돔 꼭대기 가짜 구름 뒤, 도트와 선화 발판을 번갈아 밟아야 닿는 투사기 점검판이 숨어 있다."
+exhibit = "돔 꼭대기 구름 가장자리에 가느다란 틈이 보인다. 도트와 선화 발판을 번갈아 딛고 올라간다."
 instruments = PackedStringArray("mirror", "spectrum")
 difficulty = 3
 variation = 37

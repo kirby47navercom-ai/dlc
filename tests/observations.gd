@@ -25,6 +25,20 @@ func click_at(p:Vector2) -> void:
 
 func pointer(lab) -> void:
     var view=lab.study
+    if view.sample.kind=="sextant":
+        var scope=tray.insert
+        await click_at(scope.notch(0,1))
+        await click_at(scope.pivot(0))
+        await click_at(scope.notch(1,2))
+        await click_at(scope.pivot(1))
+        check(not lab.solved() and view.parts[2]==3,"locked arms still need to follow both beams")
+        await click_at(scope.notch(1,4))
+        check(not lab.solved() and view.parts[2]==1,"pivoting the dome arm keeps the vent locked")
+        await click_at(scope.pivot(1))
+        check(lab.solved(),"compare both rays after fixing the second lock")
+        await tap(KEY_X)
+        check(not lab.solved() and view.parts[2]==1,"undo only the dome lock")
+        return
     if view.sample.face=="handoff":
         var panel=tray.insert
         var slip=panel.get_node("Waybill")
@@ -216,6 +230,12 @@ func play() -> void:
     sheet._laboratory(true)
     check(tray.visible and tray.insert==null and sheet.model.snapshot()==old_study and
             sheet.model.solved(),"resume and finish the saved ledger plates")
+    sheet.page=sheet.FILES.page("sun")
+    var old_lens := {"sample":"spectrum","step":1,"values":[2,3,3],"paused":true,"plate":0,"focus":1}
+    sheet.data.work.sun=old_lens
+    sheet._laboratory(true)
+    check(tray.visible and tray.insert==null and sheet.model.snapshot()==old_lens and
+            sheet.model.solved(),"resume and finish the saved sky plates")
     sheet.page=sheet.FILES.page("loop")
     var legacy=sheet.Lab.new()
     legacy.configure(sheet.page,0,true)

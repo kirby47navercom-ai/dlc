@@ -1,0 +1,220 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://casework/observations/sextant.gd" id="script"]
+[ext_resource type="Font" path="res://interface/press/title.tres" id="title"]
+[ext_resource type="Font" path="res://interface/press/tag.tres" id="tag"]
+[ext_resource type="Script" path="res://interface/language/inscription.gd" id="inscription"]
+[ext_resource type="Texture2D" path="res://art/city/view6.png" id="tower"]
+[ext_resource type="Texture2D" path="res://city/machines/drafting/dial.svg" id="wheel"]
+
+[sub_resource type="AtlasTexture" id="outer"]
+atlas = ExtResource("tower")
+region = Rect2(0, 0, 270, 270)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="inner"]
+atlas = ExtResource("tower")
+region = Rect2(985, 0, 280, 280)
+filter_clip = true
+
+[sub_resource type="StyleBoxFlat" id="round"]
+corner_radius_top_left = 106
+corner_radius_top_right = 106
+corner_radius_bottom_right = 106
+corner_radius_bottom_left = 106
+corner_detail = 20
+
+[node name="Sextant" type="Control"]
+offset_left = 0
+offset_top = 0
+offset_right = 590
+offset_bottom = 386
+mouse_filter = 2
+script = ExtResource("script")
+
+[node name="Title0" type="Label" parent="."]
+offset_left = 39
+offset_top = 11
+offset_right = 273
+offset_bottom = 57
+mouse_filter = 2
+theme_override_colors/font_color = Color(1,0.945,0.815,1)
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 26
+text = "외벽 틈새"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="VentRim" type="TextureRect" parent="."]
+offset_left = 25
+offset_top = 44
+offset_right = 287
+offset_bottom = 306
+mouse_filter = 2
+texture = ExtResource("wheel")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Vent" type="Panel" parent="."]
+offset_left = 53
+offset_top = 72
+offset_right = 259
+offset_bottom = 278
+mouse_filter = 2
+clip_children = 1
+theme_override_styles/panel = SubResource("round")
+
+[node name="Scene" type="TextureRect" parent="Vent"]
+offset_left = 0
+offset_top = 0
+offset_right = 206
+offset_bottom = 206
+mouse_filter = 2
+texture = SubResource("outer")
+expand_mode = 1
+stretch_mode = 0
+modulate = Color(0.38, 0.50, 0.61, 1)
+
+[node name="TurnLeft0" type="Label" parent="."]
+offset_left = 33
+offset_top = 292
+offset_right = 82
+offset_bottom = 355
+mouse_filter = 2
+theme_override_colors/font_color = Color(1,0.945,0.815,1)
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 40
+text = "‹"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Lock0" type="Label" parent="."]
+offset_left = 86
+offset_top = 301
+offset_right = 226
+offset_bottom = 346
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.98,0.79,0.45,1)
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 22
+text = "각도 고정"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="TurnRight0" type="Label" parent="."]
+offset_left = 230
+offset_top = 292
+offset_right = 279
+offset_bottom = 355
+mouse_filter = 2
+theme_override_colors/font_color = Color(1,0.945,0.815,1)
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 40
+text = "›"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Title1" type="Label" parent="."]
+offset_left = 315
+offset_top = 11
+offset_right = 549
+offset_bottom = 57
+mouse_filter = 2
+theme_override_colors/font_color = Color(1,0.945,0.815,1)
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 26
+text = "돔 천장"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="DomeRim" type="TextureRect" parent="."]
+offset_left = 301
+offset_top = 44
+offset_right = 563
+offset_bottom = 306
+mouse_filter = 2
+texture = ExtResource("wheel")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Dome" type="Panel" parent="."]
+offset_left = 329
+offset_top = 72
+offset_right = 535
+offset_bottom = 278
+mouse_filter = 2
+clip_children = 1
+theme_override_styles/panel = SubResource("round")
+
+[node name="Scene" type="TextureRect" parent="Dome"]
+offset_left = 0
+offset_top = 0
+offset_right = 206
+offset_bottom = 206
+mouse_filter = 2
+texture = SubResource("inner")
+expand_mode = 1
+stretch_mode = 0
+modulate = Color(0.56, 0.56, 0.48, 1)
+
+[node name="TurnLeft1" type="Label" parent="."]
+offset_left = 309
+offset_top = 292
+offset_right = 358
+offset_bottom = 355
+mouse_filter = 2
+theme_override_colors/font_color = Color(1,0.945,0.815,1)
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 40
+text = "‹"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Lock1" type="Label" parent="."]
+offset_left = 362
+offset_top = 301
+offset_right = 502
+offset_bottom = 346
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.98,0.79,0.45,1)
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 22
+text = "각도 고정"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="TurnRight1" type="Label" parent="."]
+offset_left = 506
+offset_top = 292
+offset_right = 555
+offset_bottom = 355
+mouse_filter = 2
+theme_override_colors/font_color = Color(1,0.945,0.815,1)
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 40
+text = "›"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Ink" type="Control" parent="."]
+offset_left = 0
+offset_top = 0
+offset_right = 590
+offset_bottom = 386
+mouse_filter = 2

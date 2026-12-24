@@ -23,7 +23,7 @@ const STEPS: Dictionary = {
     "type_spectrum": "DDFSAAA",
     "edit_spectrum": "DDFSAF",
     "ledger_spectrum": "DSF",
-    "sun_spectrum": "DDFSF",
+    "sun_spectrum": "SFDWWF",
     "consent_spectrum": "DDDFSAAF",
     "loop_clock": "SSAASSSAAFSS",
     "cups_clock": "SAFSSSAASSF",
@@ -87,6 +87,12 @@ static func point(lab, tray, moves: Array[Key], click: Callable) -> void:
                 if dx: await click.call(tray.insert.center("Second" if dx>0 else "First"))
                 if dy: await click.call(tray.insert.center("Down" if dy>0 else "Up"))
                 if code==KEY_F: await click.call(tray.insert.center("Handle"))
+            "sextant":
+                if dx:
+                    row=0 if dx<0 else 1
+                    await click.call(tray.insert.center("Title%d"%row))
+                if dy: await click.call(tray.insert.center(("TurnLeft%d" if dy<0 else "TurnRight%d")%row))
+                if code==KEY_F: await click.call(tray.insert.center("Lock%d"%row))
             "spectrum":
                 row=posmod(row+dy,2)
                 if not dy:

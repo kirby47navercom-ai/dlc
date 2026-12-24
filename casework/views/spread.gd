@@ -346,6 +346,11 @@ func _inspect(study, tips: int, warning: String) -> void:
             count="구멍판    Ⅰ" if study.parts[0]==0 else "구멍판    Ⅱ"
             comment="구멍판을 바꾸거나 줄을 옮긴 뒤에는 다시 찍는다."
             if study.parts[2]: comment="장부의 겹테와 시쇄에 찍힌 자리를 대조한다."
+        "sextant":
+            labels="A / D  관측창    W / S  거울 팔    F  각도 고정"
+            if study.parts[2]&(1<<study.focus): labels="A / D  관측창    W / S  거울 팔    F  각도 풀기"
+            count="고정 각도   %d / 2" % (int((study.parts[2]&1)!=0)+int((study.parts[2]&2)!=0))
+            comment="눈금을 눌러 팔을 돌린다. 각도를 고정하면 나사에 흰 테가 생긴다." if study.parts[2]!=3 else "돔에 겹친 실선과 점선을 대조한다. 거울 팔을 돌리면 고정이 풀린다."
         "spectrum":
             labels="W / S  광원    A / D  이동    F  뒤집기"
             count="위 판" if study.focus==0 else "아래 판"

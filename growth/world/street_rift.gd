@@ -1,52 +1,47 @@
 extends Node2D
-## 판정은 Routes가 정한 자리에 남는다. 가까이 온 노라에게만 바닥 틈에서 우표가 들린다.
-@export_range(70, 250, 1, "suffix:px") var raised_at := 130.0
-@export_range(250, 600, 1, "suffix:px") var rest_at := 350.0
-@onready var _field = get_parent().get_parent()
-@onready var _top: Vector2 = $Fragment.position
+## 판정은 Routes의 발 위치를 따른다. 수거하기 전에는 금이 간 표면만 남는다.
+@export_range(25, 150, 1, "suffix:px") var reach_above := 96.0
+@export var deck_crack: PackedVector2Array
+@export var gold := Color(1.0, 0.68, 0.14)
+@export var urgent := Color(0.77, 1.0, 1.0)
 @onready var _ground: Vector2 = $Crack.position
-@onready var _seam: Vector2 = _ground
+@onready var _split: PackedVector2Array = $Crack.points
+@onready var _ordinary: Color = $Crack.default_color
+@onready var _stroke: float = $Crack.width
 var _bridge: Node2D
-var _displayed := -1.0
-
-
-func _ready() -> void:
-    visibility_changed.connect(_refresh)
-    _refresh()
+var _deck := false
+var _feet := 0.0
 
 
 func place_on(marker: Marker2D, street: Node2D, floor_y: float) -> void:
     position = marker.position - Vector2(0, 84)
+    _feet = global_position.y + 84.0
     _bridge = street.get_node(marker.get_meta("bridge")) if marker.has_meta("bridge") else null
-    _seam = $DeckSeam.position if marker.position.y < floor_y else _ground
-    $Rim.position = _seam + Vector2.DOWN
-    $Crack.position = _seam
-    $Bits.position = _seam + Vector2.UP
-    _displayed = -1.0
-    _refresh()
+    _deck = marker.position.y < floor_y
+    $Crack.position = $DeckSeam.position if _deck else _ground
+    $Rim.position = $Crack.position + Vector2.DOWN
+    $Crack.points = deck_crack if _deck else _split
+    $Rim.points = $Crack.points
+    update_bridge()
 
 
-func _refresh() -> void:
-    set_process(is_visible_in_tree())
-    if is_processing():
-        _process(0.0)
+func tint(rare: bool, rescue: bool, guiding: bool, pixels: int) -> void:
+    $Crack.default_color = urgent if rescue else (gold if rare else _ordinary)
+    var marked := rare or rescue or guiding
+    # 뺏긴 화면에서도 포장 틈이 픽셀 하나보다 가늘어져 사라지지 않는다.
+    $Crack.width = maxf(_stroke, pixels * 1.12) * (1.44 if marked else 1.0)
+    $Rim.width = $Crack.width + maxf(3.5, pixels * 1.32)
+    $Rim.self_modulate.a = 0.99 if marked else 0.7
 
 
-func _process(_delta: float) -> void:
-    if not is_instance_valid(_field.game):
-        return
-    var feet: Vector2 = _field.game.hero.global_position
-    var distance := feet.distance_to(to_global(_seam))
-    var amount := 1.0 - smoothstep(raised_at, rest_at, distance)
-    # 꺼진 다리에 금만 남기지 않는다. 공중에서 접근하면 수집할 수 있는 흔적은 보인다.
-    var alpha := amount if is_instance_valid(_bridge) and _bridge.modulate.a < 0.5 else 1.0
-    if not is_equal_approx(modulate.a, alpha):
-        modulate.a = alpha
-    if is_equal_approx(amount, _displayed):
-        return
-    _displayed = amount
-    $Fragment.position = _seam.lerp(_top, amount)
-    $Fragment.self_modulate.a = amount
-    $Halo.position = _seam.lerp(_top, amount * 0.86)
-    $Halo.self_modulate.a = lerpf(0.32, 0.78, amount)
-    $Bits.self_modulate.a = lerpf(0.23, 0.84, amount)
+func update_bridge() -> void:
+    modulate.a = 0.0 if is_instance_valid(_bridge) and _bridge.modulate.a < 0.5 else 1.0
+
+
+func reachable(feet: Vector2) -> bool:
+    # 강화된 자석도 발판 아래 도로나 사라진 다리에서는 회수하지 못한다.
+    return modulate.a > 0.0 and (not _deck or absf(feet.y - _feet) <= reach_above)
+
+
+func source() -> Vector2:
+    return $Crack.global_position

@@ -156,7 +156,18 @@ func pickups() -> void:
             var label := "rift %d:%d" % [district, i]
             check(runtime.nearest() == i and not runtime._story_priority(), label + " priority")
             var before: int = state.xp
-            await tap()
+            if district == 1 and i == 0:
+                check(game.hud.prompt.visible, "stopping to inspect the seam offers an action")
+                key(KEY_D, true)
+                await frames(5)
+                check(not runtime.studying() and not game.hud.prompt.visible, "walking over paving is not an invitation")
+                check(state.xp == before and runtime.nearest() == i, "walking does not collect before automation")
+                await tap()
+                key(KEY_D, false)
+            elif district == 0 and i == 1:
+                await tap(KEY_ENTER)
+            else:
+                await tap()
             check(state.xp == before + 15 and (int(runtime.area.mask) & (1 << i)) != 0, label + " collection")
             if game.mode != game.Mode.FIELD:
                 game._field()

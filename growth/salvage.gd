@@ -53,7 +53,8 @@ func refresh() -> void:
     if not runs.has("shard_cd"):
         runs.shard_cd = Rules.shard_seconds
     if runs.has("shard_site") and not field.emergency:
-        $Shard.position = field.routes.get_child(int(runs.shard_site)).position - Vector2(0,84)
+        $Shard.place_on(field.routes.get_child(int(runs.shard_site)), game.world, game.world.get_node("Street/Floor").position.y)
+        $Shard.tint(false, true, false, state.pixels())
         $Shard.show()
 
 
@@ -64,7 +65,7 @@ func near_shard() -> bool:
 func collect() -> void:
     if not near_shard():
         return
-    lift($Shard.global_position)
+    lift($Shard.source())
     var runs: Dictionary = state.runs
     runs.erase("shard_site")
     runs.shards = int(runs.get("shards",0)) + 1
@@ -84,8 +85,6 @@ func _shard_tick(distance: float) -> void:
         return
     var runs: Dictionary = state.runs
     if runs.has("shard_site"):
-        $Shard/Fragment.rotation = sin(field._clock*3) * 0.18
-        $Shard.modulate.a = 0.45 if near_shard() else 1.0
         return
     runs.shard_walk = minf(Rules.shard_walk, runs.get("shard_walk",0.0) + distance)
     if runs.shard_walk < Rules.shard_walk or runs.shard_cd > 0:
@@ -97,8 +96,9 @@ func _shard_tick(distance: float) -> void:
             farthest = absf(dx)
             runs.shard_site = i
     refresh()
-    var direction := "왼쪽" if $Shard.position.x < game.hero.position.x else "오른쪽"
-    game.hud.hint("%s 골목에 미세 파편 발생    ·    E   수거" % direction)
+    if field._rescue_needed():
+        var direction := "왼쪽" if $Shard.position.x < game.hero.position.x else "오른쪽"
+        game.hud.hint("%s 골목에 미세 파편 발생    ·    E   수거" % direction)
     game.save_now()
 
 

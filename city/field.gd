@@ -337,13 +337,13 @@ func _visuals(switch_light: Node2D = null) -> void:
         glow.visible = state.has("UI_GUIDE") and not done and not hidden and (marked or id == "NPC")
         if id == "NPC" and _new_interview():
             glow.visible = state.has("UI_GUIDE")
-        if (marked and _full) or (state.has("ACH_GLASS") and has("pin") and id == "b"):
+        if state.has("ACH_GLASS") and has("pin") and id == "b":
             glow.visible = true
         if id in ["Drain","Lift"] and state.has("ACH_DEEP"):
             glow.visible = true
         if id == "reverse" and record.level == 7:
             spot.caption = "오버클럭 도전"
-        icon.modulate = Color(1,1,1,0.12) if hidden else Color.WHITE
+        icon.modulate = Color(1,1,1,0) if hidden else Color.WHITE
         if thermal and marked and not hidden:
             icon.modulate = Color(1.8, 0.59, 0.42)
         if id == "rail":
@@ -374,6 +374,7 @@ func _visuals(switch_light: Node2D = null) -> void:
                 active = pixel or (has("won") and not state.has("ACH_DEEP"))
             path.modulate.a = 1.0 if active else 0.14
             path.get_node("Surface").set_deferred("disabled", not active)
+        growth.sync_bridge_rifts()
     _resolution(switch_light)
     _light = thermal_tint if thermal else Color.TRANSPARENT
     if echo_left > 0:
@@ -636,8 +637,9 @@ func _process(delta: float) -> void:
     if growth._mail > 0:
         growth.field_tick(delta)
         return
-    var spot := _nearest()
-    var clipping: Node2D = roofs.nearby(hero)
+    var resting_here: bool = growth.studying()
+    var spot := _nearest() if resting_here else null
+    var clipping: Node2D = roofs.nearby(hero) if resting_here else null
     if clipping:
         hud.nearby("E   " + clipping.title, clipping.anchor() + Vector2(0,-225))
         growth.field_tick(delta)

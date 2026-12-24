@@ -191,11 +191,11 @@ func check_bridge(city) -> void:
         for active in [true, false]:
             city.pixel = active
             city._visuals()
-            site._process(0.0)
             check(site.modulate.a == float(active), "missing bridge left a floating crack")
+            check(not site.reachable(city.hero.global_position), "remote magnet through the floor")
+            check(site.reachable(mark.global_position) == active, "same support for drawing and collecting")
         city.hero.global_position = mark.global_position
-        site._process(0.0)
-        check(site.modulate.a == 1.0, "rift hidden at gliding range")
+        check(not site.reachable(city.hero.global_position), "crossing an empty space cannot raise a stamp")
     city.hero.global_position = start
 
 
@@ -203,16 +203,13 @@ func check_rift(city) -> void:
     var hero: Node2D = city.hero
     var origin := hero.global_position
     var site = city.growth.get_node("Rifts/Site0")
-    var stamp: Sprite2D = site.get_node("Fragment")
     var seam: Line2D = site.get_node("Crack")
-    hero.global_position = seam.global_position + Vector2.RIGHT * (site.rest_at + 1.0)
-    site._process(0.0)
-    check(stamp.self_modulate.a == 0.0 and stamp.position == seam.position and site.modulate.a == 1.0, "a remote stamp floats")
-    hero.global_position = seam.global_position
-    site._process(0.0)
-    check(stamp.self_modulate.a == 1.0 and stamp.position.y < seam.position.y, "stamp does not rise")
+    var point := seam.global_position
+    for delta in [Vector2.RIGHT * 420.0, Vector2.ZERO, Vector2.LEFT * 450.0]:
+        hero.global_position = point + delta
+        check(not site.is_processing() and site.source() == point and not site.has_node("Fragment"),
+            "passing by should leave the seam in the paving")
     hero.global_position = origin
-    site._process(0.0)
 
 
 func roof_evidence(city) -> void:

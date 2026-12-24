@@ -407,7 +407,7 @@ func handle(event: InputEvent) -> bool:
     if code in [KEY_E, KEY_ENTER, KEY_KP_ENTER] and _near_letter():
         _read_letter()
         return true
-    if code == KEY_E:
+    if code in [KEY_E, KEY_ENTER, KEY_KP_ENTER]:
         if _at_box():
             _deliver()
             return true
@@ -641,9 +641,7 @@ func _refresh_sites() -> void:
         var marker := routes.get_node("Reserve") if i == 4 and area.get("reserve", false) else routes.get_child(i)
         site.place_on(marker, street, floor_y)
         site.visible = emergency if i == 4 else (mask & bit) != 0 and (int(area.mask) & bit) == 0
-        site.get_node("Fragment").modulate = Color(1.5,1,0.3) if gold & bit else Color.WHITE
-        site.get_node("Halo").scale = Vector2.ONE * (1.84 if gold & bit else 1.02)
-        site.get_node("Bits").color = Color(1,0.84,0.14) if gold & bit else Color(0.48,0.94,1.0)
+        site.tint((gold & bit) != 0, i == 4, state.has("UI_GUIDE"), state.pixels())
     salvage.refresh()
     $Postbox.visible = (zone == 1 and state.has("SYS_PRESS")) or (zone == 0 and _mail > 0)
     if $Postbox.visible:
@@ -652,6 +650,16 @@ func _refresh_sites() -> void:
         if route == 1 and zone == 0 and not state.has("MOV_WIRE"):
             stop.y = 772
         $Postbox.position = stop - Vector2(0,103)
+
+
+func sync_bridge_rifts() -> void:
+    for site in _rifts:
+        site.update_bridge()
+
+
+## 표시만 보행 중에 접는다. 걸으면서 누른 조사 키와 복원된 자동 회수는 그대로 작동한다.
+func studying() -> bool:
+    return game.hero.is_on_floor() and absf(game.hero.velocity.x) < 1.0
 
 
 func _refresh_letter() -> void:
@@ -730,7 +738,7 @@ func nearest() -> int:
     var center: Vector2 = game.hero.position - Vector2(0,84)
     for i in _rifts.size():
         var site := _rifts[i]
-        if site.visible and site.position.distance_squared_to(center) < radius * radius:
+        if site.visible and site.position.distance_squared_to(center) < radius * radius and site.reachable(game.hero.global_position):
             return i
     return -1
 
@@ -745,9 +753,10 @@ func _automatic(i: int) -> bool:
 
 
 func collect(i: int, passive := false) -> void:
-    if not $Rifts.visible or not $Rifts.get_child(i).visible:
+    var site := $Rifts.get_child(i)
+    if not $Rifts.visible or not site.visible or not site.reachable(game.hero.global_position):
         return
-    salvage.lift($Rifts.get_child(i).global_position)
+    salvage.lift(site.source())
     if i == 4:
         # 두 좌표는 씬에 두고 다음 위치만 구역 기록에 남긴다.
         area.reserve = not area.get("reserve", false)
@@ -819,13 +828,14 @@ func _entrance_guide() -> void:
     if _mail > 0: return
     var targets: Array[Vector2] = []
     for id in ["a","b"]:
-        if not game.has(id):
+        if not game.has(id) and game._needs(id).is_empty():
             targets.append(game.points.get_node(id).global_position - Vector2(0,78))
     if is_instance_valid(_letter) and _letter.visible:
         targets.append(_letter.position - Vector2(0,86))
-    if targets.is_empty():
+    if targets.is_empty() and _rescue_needed():
         for site in _rifts:
-            if site.visible: targets.append(site.position)
+            if site.visible and site.modulate.a > 0.0:
+                targets.append(site.source())
     var best := INF
     var dest := Vector2.ZERO
     for point in targets:
@@ -869,12 +879,9 @@ func field_tick(delta: float) -> void:
     var owl: Node2D = game.world.get_node("Owl") if zone == -1 else game.owl
     var offer := near_offer()
     var nearest_x: float = $Salvage/Shard.position.x - game.hero.position.x if $Salvage/Shard.visible else INF
-    var glow := 0.65 + 0.26 * sin(_clock * 6)
-    var tilt := 0.16 * sin(_clock * 3)
+    var looking: bool = studying() and (zone >= 0 or not game.world.looking_from_sill)
     for site in _rifts:
-        if site.visible:
-            site.get_node("Halo").modulate.a = glow
-            site.get_node("Fragment").rotation = tilt
+        if site.visible and site.modulate.a > 0.0:
             var offset: float = site.position.x - game.hero.position.x
             if absf(offset) < absf(nearest_x):
                 nearest_x = offset
@@ -882,7 +889,7 @@ func field_tick(delta: float) -> void:
         nearest_x = _letter.position.x - game.hero.position.x
     if $Postbox.visible and absf($Postbox.position.x-game.hero.position.x) < absf(nearest_x):
         nearest_x = $Postbox.position.x-game.hero.position.x
-    $Pulse.visible = state.linked("UI") and is_finite(nearest_x) and fmod(_clock,3) < 1
+    $Pulse.visible = looking and state.linked("UI") and is_finite(nearest_x) and fmod(_clock,3) < 1
     if $Pulse.visible:
         $Pulse.position = owl.position + Vector2(72*signf(nearest_x),0)
         $Pulse.scale.x = signf(nearest_x)
@@ -893,12 +900,13 @@ func field_tick(delta: float) -> void:
     var auto_shard: bool = shard_in_range and (state.linked("ECO") or (state.linked("MOV") and (game.hero._dash_time > 0 or _wire_collect)))
     var merge_pickup := false
     if _at_box():
-        game.hud.nearby("E   특급 배달 출발" if zone == 1 else "E   유리 도장함 배달", $Postbox.get_global_transform_with_canvas().origin - Vector2(0,134))
+        if looking or _mail > 0:
+            game.hud.nearby("E   특급 배달 출발" if zone == 1 else "E   유리 도장함 배달", $Postbox.get_global_transform_with_canvas().origin - Vector2(0,134))
     elif _mail > 0:
         game.hud.prompt.hide()
         if auto_rift and not _story_priority(true):
             collect(site_id,true)
-    elif _near_letter():
+    elif looking and _near_letter():
         var anchor: Vector2 = _letter.get_global_transform_with_canvas().origin - Vector2(0,240)
         game.hud.nearby("E   주홍 균열   ·   " + Archive.files[_case].title, anchor)
     elif offer:
@@ -909,7 +917,7 @@ func field_tick(delta: float) -> void:
             salvage.collect()
         elif salvage.catch_left > 0:
             merge_pickup = true
-        else:
+        elif looking:
             game.hud.nearby("E   미세 파편", $Salvage/Shard.get_global_transform_with_canvas().origin - Vector2(0,146))
     elif site_id != -1 and not _story_priority(auto_rift):
         var site := $Rifts.get_child(site_id)
@@ -917,7 +925,7 @@ func field_tick(delta: float) -> void:
             collect(site_id,true)
         elif salvage.catch_left > 0:
             merge_pickup = true
-        else:
+        elif looking:
             game.hud.nearby("E   긴급 균열" if site_id == 4 else "E   균열 수거",site.get_global_transform_with_canvas().origin - Vector2(0,146))
     if salvage.catch_left > 0:
         if merge_pickup:

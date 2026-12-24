@@ -525,7 +525,8 @@ func _town(delta: float) -> void:
                     and absf(_hero.velocity.x) < 1.0 and absf(_hero.velocity.y) < 1.0:
                 best = distance
                 speaker = person
-    if $Lectern.visible and point.distance_to($Lectern.global_position) < 181:
+    if $Lectern.visible and point.distance_to($Lectern.global_position) < 181 \
+            and _hero.is_on_floor() and absf(_hero.velocity.x) < 1.0:
         speaker = $Lectern
     if (not speaker or _game.mode != _game.Mode.FIELD or $Patch/Catch.visible
             or (_zone>=0 and _game.survey.active)

@@ -86,7 +86,7 @@ region_rect = Rect2(276, 42, 39, 94)
 region_filter_clip_enabled = true
 
 [node name="Sleeve2" type="Sprite2D" parent="Fittings"]
-position = Vector2(998, -104)
+position = Vector2(940, -104)
 scale = Vector2(0.323, 0.31)
 texture = ExtResource("fittings")
 region_enabled = true

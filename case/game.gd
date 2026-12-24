@@ -329,6 +329,8 @@ func _process(delta: float) -> void:
     _idle = _idle + delta if absf(hero.velocity.x) < 1 else 0.0
     if world.looking_from_sill:
         _idle = 0.0
+        if hud.notice.visible:
+            hud.dismiss_hint()
     if _idle >= hint_delay and $FirstSteps.enabled() and not hud.notice.visible and not hud.prompt.visible:
         hud.lesson(_hint(), 4, true)
         _idle = 0
@@ -359,7 +361,8 @@ func _field_prompt(delta: float) -> void:
             if _holding >= hold_time:
                 _open_ring(false)
                 return
-    if not spot:
+    # 뛰어넘기와 첫 조사, 증거를 대는 중인 입력은 이동 중에도 보인다.
+    if not spot or (book.stage >= Stage.MOBILITY and _holding <= 0 and not growth.studying()):
         hud.prompt.hide()
         return
     var anchor := spot.get_global_transform_with_canvas().origin + Vector2(spot.prompt_x, -spot.prompt_height)

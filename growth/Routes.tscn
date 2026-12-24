@@ -5,10 +5,10 @@
 [node name="Area0" type="Node2D" parent="." ]
 
 [node name="First" type="Marker2D" parent="Area0" ]
-position = Vector2(1425, 772)
+position = Vector2(1494, 772)
 
 [node name="Second" type="Marker2D" parent="Area0" ]
-position = Vector2(3160, 772)
+position = Vector2(3190, 772)
 
 [node name="Amplifier" type="Marker2D" parent="Area0" ]
 position = Vector2(4960, 772)

@@ -21,7 +21,7 @@ var available := false
 var _seconds := 0.0
 
 
-func refresh(progress, level: int, echoes:=0) -> void:
+func refresh(progress, level: int, echoes:=0, guide := false, calm := false) -> void:
     collected = progress.proved(id) or progress.records.has(id)
     visible = not collected or fixed_equipment
     available = not collected and progress.chapter(id) <= level
@@ -30,16 +30,28 @@ func refresh(progress, level: int, echoes:=0) -> void:
             available = false
     _red=echoes
     $Echo.visible=available and _red>0
-    $Spark.visible = available
+    $Paper.modulate = Color.WHITE if available else Color(0.78, 0.76, 0.72)
+    mark(guide or progress.tracking == id, calm)
+
+
+func mark(guided: bool, calm: bool) -> void:
+    $Spark.visible = available and guided
     $Spark.position = _home + Vector2(-12, -5)
-    $Paper.modulate = Color.WHITE if available else Color(0.78, 0.76, 0.72, 1.0 if fixed_equipment else 0.36)
-    set_process(available)
+    $Spark.modulate.a = 0.64
+    $Spark.rotation = 0.0
+    if $Echo.visible and calm:
+        $Echo.position = _home + Vector2.UP * 7.0
+        $Echo.scale = _shine * .8
+        $Echo.modulate.a = .54
+        $Echo.rotation = 0.0
+    set_process(not calm and ($Spark.visible or $Echo.visible))
 
 
 func _process(delta: float) -> void:
     _seconds += delta
-    $Spark.modulate.a = 0.61 + 0.21 * sin(_seconds * 3)
-    $Spark.rotation = _seconds
+    if $Spark.visible:
+        $Spark.modulate.a = 0.61 + 0.21 * sin(_seconds * 3)
+        $Spark.rotation = _seconds
     if $Echo.visible:
         var t:=fposmod(_seconds,echo_period)/echo_period
         $Echo.position=_home+Vector2.UP*echo_lift*t*(.8+_red*.2)

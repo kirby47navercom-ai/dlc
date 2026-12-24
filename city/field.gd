@@ -249,6 +249,8 @@ func film_site() -> Node2D:
 func _field(line := "") -> void:
     _mode(Mode.FIELD)
     _refresh_films()
+    if is_instance_valid(roofs):
+        roofs.mark_trail(state, hud.preferences != null and hud.preferences.values.motion)
     if not line.is_empty() and line != _last_goal:
         hud.hint(line, 4, true)
         _last_goal = line
@@ -319,7 +321,8 @@ func _revisit(id: String) -> String:
 
 func _visuals(switch_light: Node2D = null) -> void:
     hero.configure(state)
-    roofs.refresh(state,record.level,pixel)
+    var calm: bool = hud.preferences != null and hud.preferences.values.motion
+    roofs.refresh(state,record.level,pixel,calm)
     _refresh_films()
     for detail in _traces:
         detail.reveal(self)
@@ -353,6 +356,11 @@ func _visuals(switch_light: Node2D = null) -> void:
         var glow := spot.get_node("Glint")
         var marked := id in ["a", "b", "heat", "lens0", "lens1"]
         var hidden := _needs(id) != "" and not done
+        # 장소에 남은 자국은 도구를 쓰기 전에만 보인다. 색과 움직임은 복원 상태를 따른다.
+        var residue := spot.get_node_or_null("Residue") as Node2D
+        if residue:
+            residue.visible = hidden
+            residue.get_node("Motion").visible = not calm and state.has("GFX_02")
         glow.visible = state.has("UI_GUIDE") and not done and not hidden and (marked or id == "NPC")
         if id == "NPC" and _new_interview():
             glow.visible = state.has("UI_GUIDE")
@@ -431,7 +439,7 @@ func _needs(id: String) -> String:
     if ((zone in [4, 6] and id == "b") or id == "lens1") and echo_left <= 0:
         return "R   3초 잔상" if state.has("SYS_ECHO") else "잔상 재생 필요"
     if id == "lens2" and not _wire_used:
-        return "F   와이어" if state.has("MOV_WIRE") else "와이어 필요"
+        return "황동 고리 아래에서 F   와이어" if state.has("MOV_WIRE") else "와이어 필요"
     return ""
 
 

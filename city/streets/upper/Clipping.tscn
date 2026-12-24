@@ -19,6 +19,7 @@ modulate = Color(1, 0.41, 0.22, 0.69)
 position = Vector2(139, -64)
 texture = ExtResource("glint")
 scale = Vector2(0.96, 0.83)
+visible = false
 
 [node name="Paper" type="Sprite2D" parent="."]
 position = Vector2(139, -71)

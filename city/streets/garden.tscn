@@ -52,6 +52,16 @@
 [ext_resource type="Texture2D" path="res://art/mechanisms/glass.webp" id="prism"]
 [ext_resource type="Script" path="res://scenes/mechanisms/glass.gd" id="prism_motion"]
 
+[ext_resource type="Texture2D" path="res://art/items.png" id="key_orig"]
+[ext_resource type="Shader" path="res://city/traces/residue.gdshader" id="scan"]
+
+[sub_resource type="ShaderMaterial" id="Heat"]
+shader = ExtResource("scan")
+shader_parameter/tool = 0
+shader_parameter/light = Color(1, 0.846, 0.399, 0.99)
+shader_parameter/shadow = Color(0.514, 0.153, 0.0118, 0.98)
+shader_parameter/offset = 0.7
+
 [sub_resource type="ShaderMaterial" id="WarmJoint"]
 shader = ExtResource("door_trace")
 shader_parameter/motif = 2
@@ -446,6 +456,51 @@ scale = Vector2(1.07, 0.977)
 texture = SubResource("WallFace")
 material = SubResource("WarmJoint")
 
+[node name="Residue" type="Node2D" parent="Points/a"]
+
+[node name="Soot" type="Line2D" parent="Points/a/Residue"]
+points = PackedVector2Array(57, -245, 62, -248, 68, -246, 74, -247, 81, -246, 80, -240, 83, -236, 81, -230, 81, -223, 78, -217, 83, -198, 81, -170, 81, -144, 80, -135, 76, -116, 81, -105)
+width = 2.9
+default_color = Color(0.4, 0.208, 0.079, 0.4)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+antialiased = true
+
+[node name="Plaster" type="Line2D" parent="Points/a/Residue"]
+points = PackedVector2Array(74, -244, 78, -241, 78, -223, 76, -217, 80, -199, 78, -172)
+width = 1.9
+default_color = Color(1, 0.941, 0.705, 0.9)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+antialiased = true
+
+[node name="Chip" type="Line2D" parent="Points/a/Residue"]
+points = PackedVector2Array(80, -142, 88, -149, 89, -154, 94, -156)
+width = 2.2
+default_color = Color(0.298, 0.24, 0.141, 0.64)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+antialiased = true
+
+[node name="Sill" type="Line2D" parent="Points/a/Residue"]
+points = PackedVector2Array(80, -106, 69, -107, 61, -104, 52, -107, 39, -107, 34, -108, 29, -106, 21, -106)
+width = 2.5
+default_color = Color(0.514, 0.255, 0.095, 0.47)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+antialiased = true
+
+[node name="Motion" type="Sprite2D" parent="Points/a/Residue"]
+position = Vector2(82, -169)
+scale = Vector2(0.335, 1.33)
+rotation = -0.05
+texture = ExtResource("shine")
+material = SubResource("Heat")
+
 [node name="Glint" type="Sprite2D" parent="Points/a" ]
 position = Vector2(2, -267)
 scale = Vector2(0.261, 0.261)
@@ -471,6 +526,48 @@ scale = Vector2(0.148, 0.141)
 texture = ExtResource("key")
 material = ExtResource("cut")
 rotation = 0.27
+
+[node name="Residue" type="Node2D" parent="Points/b"]
+
+[node name="LooseSoil" type="Sprite2D" parent="Points/b/Residue"]
+position = Vector2(-10, -120)
+scale = Vector2(0.215, 0.127)
+rotation = 0.095
+self_modulate = Color(0.78, 0.555, 0.452, 1)
+texture_filter = 4
+texture = ExtResource("scarlet_art")
+material = ExtResource("cut")
+region_enabled = true
+region_rect = Rect2(601, 184, 180, 68)
+region_filter_clip_enabled = true
+
+[node name="BrassEnd" type="Sprite2D" parent="Points/b/Residue"]
+position = Vector2(8, -129)
+scale = Vector2(0.177, 0.177)
+rotation = 0.26
+self_modulate = Color(1, 0.98, 0.74, 1)
+texture_filter = 4
+texture = ExtResource("key_orig")
+material = ExtResource("cut")
+region_enabled = true
+region_rect = Rect2(672, 870, 90, 82)
+region_filter_clip_enabled = true
+
+[node name="Furrow" type="Line2D" parent="Points/b/Residue"]
+points = PackedVector2Array(-42, -115, -35, -114, -31, -118, -23, -119, -17, -118, -11, -119, -8, -117, 2, -118, 10, -122, 14, -121, 20, -118, 31, -115)
+width = 5.4
+default_color = Color(0.23, 0.126, 0.087, 1)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+antialiased = true
+
+[node name="Motion" type="Sprite2D" parent="Points/b/Residue"]
+position = Vector2(-9, -153)
+scale = Vector2(0.24, 0.52)
+rotation = -0.11
+texture = ExtResource("shine")
+material = SubResource("Heat")
 
 [node name="EarthenLip" type="Sprite2D" parent="Points/b"]
 position = Vector2(-8, -105)

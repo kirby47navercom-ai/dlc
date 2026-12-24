@@ -212,6 +212,39 @@ func check_rift(city) -> void:
     hero.global_position = origin
 
 
+func physical_traces(city) -> void:
+    var tools := {2:{"heat":"Q"}, 3:{"a":"Q","b":"Q"}, 4:{"b":"R"},
+        6:{"a":"Q","b":"R","lens0":"Q","lens1":"R","lens2":"F"}}
+    if not tools.has(city.zone):
+        return
+    var points: Node2D = city.points
+    var ids: Dictionary = tools[city.zone]
+    for tool in ["", "Q", "R", "F"]:
+        city.thermal = tool == "Q"
+        city.echo_left = 1.0 if tool == "R" else 0.0
+        city._wire_used = tool == "F"
+        city._visuals()
+        for id: String in ids:
+            var site := points.get_node(id)
+            var visible: bool = ids[id] == tool
+            check(site.get_node("Residue").visible != visible and
+                (site.get_node("Icon").modulate.a > 0.0) == visible, "wrong tool reveals " + site.name)
+    city._wire_used = false
+    city._visuals()
+    if city.zone == 2:
+        var vent: Sprite2D = city.street.get_node("Paths/Loft/Flue")
+        var cinder: Polygon2D = points.get_node("heat/Residue/Cinder")
+        check(vent.get_rect().has_point(vent.to_local(cinder.global_position)), "burned corner left the vent")
+    if city.zone == 4:
+        var mouth: Marker2D = points.get_node("b/ReplayTo")
+        var page: Polygon2D = points.get_node("b/Residue/Crease")
+        check(page.global_position.distance_to(mouth.global_position) < 21.0, "torn edge misses tube mouth")
+    if city.zone == 6:
+        var lead: Line2D = points.get_node("lens2/Lead")
+        check(lead.to_global(lead.points[-1]).distance_to(points.get_node("Hook/Icon").global_position) < 1.0,
+            "final lens is not linked to the wire hook")
+
+
 func roof_evidence(city) -> void:
     for site in city.roofs.get_node("Records").get_children():
         var progress = preload("res://casework/progress.gd").new()
@@ -221,6 +254,14 @@ func roof_evidence(city) -> void:
         var deck: Node2D = city.roofs.get_node(site.waypoints[-1])
         var paper: Sprite2D = site.get_node("Paper")
         var before := paper.global_position
+        check(not site.get_node("Spark").visible, "premature guide " + site.id)
+        progress.tracking = site.id
+        site.refresh(progress, 6, 1, false, true)
+        check(site.get_node("Spark").visible and site.get_node("Echo").visible and not site.is_processing(),
+            "static tracking mark " + site.id)
+        progress.tracking = ""
+        site.refresh(progress, 6, 0, true)
+        check(site.get_node("Spark").visible and site.is_processing(), "guide restored " + site.id)
         check(site.available and site.global_position.is_equal_approx(deck.global_position),
             "unreachable evidence " + site.id)
         site._process(0.42)
@@ -305,6 +346,7 @@ func run() -> void:
         check(city.zone == index and lens.get_shader_parameter("daylight"), "light filter")
         layout(city)
         street_fixtures(city, resting_places)
+        physical_traces(city)
         roof_evidence(city)
         if index == 5:
             check_bridge(city)

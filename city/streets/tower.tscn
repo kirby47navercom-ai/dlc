@@ -43,6 +43,37 @@
 
 [ext_resource type="Shader" path="res://city/streets/aperture.gdshader" id="iris"]
 
+[ext_resource type="Texture2D" path="res://art/field/finds.png" id="field_finds"]
+[ext_resource type="Shader" path="res://city/traces/residue.gdshader" id="scan"]
+
+[sub_resource type="ShaderMaterial" id="Heat"]
+shader = ExtResource("scan")
+shader_parameter/tool = 0
+shader_parameter/light = Color(1, 0.846, 0.399, 0.99)
+shader_parameter/shadow = Color(0.514, 0.153, 0.0118, 0.98)
+shader_parameter/offset = 0.7
+
+[sub_resource type="ShaderMaterial" id="Order"]
+shader = ExtResource("scan")
+shader_parameter/tool = 1
+shader_parameter/light = Color(0.91, 0.18, 0.039, 1)
+shader_parameter/shadow = Color(0.346, 0.055, 0.012, 1)
+shader_parameter/offset = 1.8
+
+[sub_resource type="ShaderMaterial" id="Shutter"]
+shader = ExtResource("scan")
+shader_parameter/tool = 1
+shader_parameter/light = Color(0.56, 0.981, 1, 1)
+shader_parameter/shadow = Color(0.016, 0.255, 0.38, 1)
+shader_parameter/offset = 1.8
+
+[sub_resource type="ShaderMaterial" id="Cable"]
+shader = ExtResource("scan")
+shader_parameter/tool = 2
+shader_parameter/light = Color(1, 0.933, 0.652, 1)
+shader_parameter/shadow = Color(0.72, 0.328, 0.078, 0.85)
+shader_parameter/offset = 0.24
+
 [sub_resource type="ShaderMaterial" id="LensGlass"]
 shader = ExtResource("iris")
 
@@ -352,6 +383,35 @@ duration = 1.6
 rest_time = 0.6
 phase = 0.32
 
+[node name="Residue" type="Node2D" parent="Points/a"]
+
+[node name="Spindle" type="Polygon2D" parent="Points/a/Residue"]
+position = Vector2(0, -260)
+scale = Vector2(0.401, 0.401)
+rotation = 0.4
+texture_filter = 4
+texture = ExtResource("field_finds")
+color = Color(0.945, 0.83, 0.663, 1)
+polygon = PackedVector2Array(80, 0, 78, 16, 74, 31, 67, 44, 57, 57, 44, 67, 31, 74, 16, 78, 0, 80, -16, 78, -31, 74, -44, 67, -57, 57, -67, 44, -74, 31, -78, 16, -80, 0, -78, -16, -74, -31, -67, -44, -57, -57, -44, -67, -31, -74, -16, -78, 0, -80, 16, -78, 31, -74, 44, -67, 57, -57, 67, -44, 74, -31, 78, -16)
+uv = PackedVector2Array(850, 156, 848, 172, 844, 187, 837, 200, 827, 213, 814, 223, 801, 230, 786, 234, 770, 236, 754, 234, 739, 230, 726, 223, 713, 213, 703, 200, 696, 187, 692, 172, 690, 156, 692, 140, 696, 125, 703, 112, 713, 99, 726, 89, 739, 82, 754, 78, 770, 76, 786, 78, 801, 82, 814, 89, 827, 99, 837, 112, 844, 125, 848, 140)
+antialiased = true
+
+[node name="Shear" type="Line2D" parent="Points/a/Residue"]
+points = PackedVector2Array(-38, -256, -30, -258, -32, -250, -28, -248, -23, -239, -18, -236, -12, -232, -5, -234, 6, -230, 20, -236, 27, -238)
+width = 2.1
+default_color = Color(0.73, 0.324, 0.149, 0.94)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+antialiased = true
+
+[node name="Motion" type="Sprite2D" parent="Points/a/Residue"]
+position = Vector2(11, -282)
+scale = Vector2(0.35, 0.721)
+rotation = 0.02
+texture = ExtResource("shine")
+material = SubResource("Heat")
+
 [node name="Glint" type="Sprite2D" parent="Points/a" ]
 position = Vector2(0, -357)
 scale = Vector2(0.261, 0.261)
@@ -382,6 +442,36 @@ scale = Vector2(0.221, 0.136)
 texture = ExtResource("letter")
 material = ExtResource("cut")
 rotation = -0.149
+
+[node name="Residue" type="Node2D" parent="Points/b"]
+
+[node name="Blotter" type="Sprite2D" parent="Points/b/Residue"]
+position = Vector2(-10, -146)
+scale = Vector2(0.4, 0.199)
+rotation = -0.05
+self_modulate = Color(0.95, 0.854, 0.765, 1)
+texture_filter = 4
+texture = ExtResource("field_finds")
+material = ExtResource("cut")
+region_enabled = true
+region_rect = Rect2(960, 407, 120, 137)
+region_filter_clip_enabled = true
+
+[node name="Copy" type="Line2D" parent="Points/b/Residue"]
+points = PackedVector2Array(-19, -154, 2, -155)
+width = 3
+default_color = Color(0.62, 0.137, 0.08, 0.77)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+antialiased = true
+
+[node name="Motion" type="Sprite2D" parent="Points/b/Residue"]
+position = Vector2(-11, -147)
+scale = Vector2(0.36, 0.169)
+rotation = -0.05
+texture = ExtResource("shine")
+material = SubResource("Order")
 
 [node name="Glint" type="Sprite2D" parent="Points/b" ]
 position = Vector2(-8, -224)
@@ -422,6 +512,23 @@ rest_time = 4.35
 phase = 0.21
 crossing_tint = Color(1, 1, 1, 0.62)
 material = SubResource("LensGlass")
+
+[node name="Residue" type="Node2D" parent="Points/lens0"]
+
+[node name="Copper" type="Line2D" parent="Points/lens0/Residue"]
+points = PackedVector2Array(-15, -132, -14, -137, -8, -141, -4, -146, 3, -134, 9, -147, 14, -137, 17, -135)
+width = 3
+default_color = Color(0.91, 0.456, 0.206, 0.95)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+antialiased = true
+
+[node name="Motion" type="Sprite2D" parent="Points/lens0/Residue"]
+position = Vector2(0, -157)
+scale = Vector2(0.24, 0.53)
+texture = ExtResource("shine")
+material = SubResource("Heat")
 
 [node name="Glint" type="Sprite2D" parent="Points/lens0" ]
 position = Vector2(-23, -146)
@@ -467,6 +574,41 @@ rest_time = 4.35
 phase = 0.42
 crossing_tint = Color(1, 1, 1, 0.62)
 material = SubResource("LensGlass")
+
+[node name="Residue" type="Node2D" parent="Points/lens1"]
+
+[node name="Blade0" type="Line2D" parent="Points/lens1/Residue"]
+points = PackedVector2Array(-14, -147, 13, -148)
+width = 3.1
+default_color = Color(0.458, 0.601, 0.561, 0.92)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+antialiased = true
+
+[node name="Blade1" type="Line2D" parent="Points/lens1/Residue"]
+points = PackedVector2Array(-14, -140, 13, -141)
+width = 3.1
+default_color = Color(0.458, 0.601, 0.561, 0.92)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+antialiased = true
+
+[node name="Blade2" type="Line2D" parent="Points/lens1/Residue"]
+points = PackedVector2Array(-14, -133, 13, -134)
+width = 3.1
+default_color = Color(0.458, 0.601, 0.561, 0.92)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+antialiased = true
+
+[node name="Motion" type="Sprite2D" parent="Points/lens1/Residue"]
+position = Vector2(0, -140)
+scale = Vector2(0.268, 0.181)
+texture = ExtResource("shine")
+material = SubResource("Shutter")
 
 [node name="Glint" type="Sprite2D" parent="Points/lens1" ]
 position = Vector2(-23, -146)
@@ -534,6 +676,19 @@ position = Vector2(0, -2)
 scale = Vector2(1.25, 0.106)
 texture = ExtResource("shadow")
 
+[node name="Lead" type="Line2D" parent="Points/lens2"]
+points = PackedVector2Array(0, -69, 0, -111, 130, -223)
+width = 4.6
+default_color = Color(0.247, 0.157, 0.094, 1)
+joint_mode = 2
+antialiased = true
+
+[node name="LeadGlint" type="Line2D" parent="Points/lens2"]
+points = PackedVector2Array(-1, -69, -1, -111, 130, -223)
+width = 1.4
+default_color = Color(0.99, 0.737, 0.325, 1)
+antialiased = true
+
 [node name="Tripod" type="Sprite2D" parent="Points/lens2"]
 position = Vector2(0, -56)
 scale = Vector2(0.542, 0.542)
@@ -554,6 +709,25 @@ rest_time = 4.35
 phase = 0.63
 crossing_tint = Color(1, 1, 1, 0.62)
 material = SubResource("LensGlass")
+
+[node name="Residue" type="Node2D" parent="Points/lens2"]
+
+[node name="Clamp" type="Polygon2D" parent="Points/lens2/Residue"]
+position = Vector2(0, -53)
+scale = Vector2(0.557, 0.557)
+rotation = 0
+texture_filter = 4
+texture = ExtResource("field_finds")
+color = Color(1, 0.935, 0.804, 1)
+polygon = PackedVector2Array(19, 0, 19, 4, 18, 7, 16, 11, 13, 13, 11, 16, 7, 18, 4, 19, 0, 19, -4, 19, -7, 18, -11, 16, -13, 13, -16, 11, -18, 7, -19, 4, -19, 0, -19, -4, -18, -7, -16, -11, -13, -13, -11, -16, -7, -18, -4, -19, 0, -19, 4, -19, 7, -18, 11, -16, 13, -13, 16, -11, 18, -7, 19, -4)
+uv = PackedVector2Array(1071, 118, 1071, 122, 1070, 125, 1068, 129, 1065, 131, 1063, 134, 1059, 136, 1056, 137, 1052, 137, 1048, 137, 1045, 136, 1041, 134, 1039, 131, 1036, 129, 1034, 125, 1033, 122, 1033, 118, 1033, 114, 1034, 111, 1036, 107, 1039, 105, 1041, 102, 1045, 100, 1048, 99, 1052, 99, 1056, 99, 1059, 100, 1063, 102, 1065, 105, 1068, 107, 1070, 111, 1071, 114)
+antialiased = true
+
+[node name="Motion" type="Sprite2D" parent="Points/lens2/Residue"]
+position = Vector2(0, -92)
+scale = Vector2(0.196, 0.34)
+texture = ExtResource("shine")
+material = SubResource("Cable")
 
 [node name="Glint" type="Sprite2D" parent="Points/lens2" ]
 position = Vector2(-23, -57)

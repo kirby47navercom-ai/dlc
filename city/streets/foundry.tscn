@@ -54,6 +54,16 @@
 
 [ext_resource type="Shader" path="res://art/cutout.gdshader" id="cutout"]
 
+[ext_resource type="Texture2D" path="res://art/field/finds.png" id="field_finds"]
+[ext_resource type="Shader" path="res://city/traces/residue.gdshader" id="scan"]
+
+[sub_resource type="ShaderMaterial" id="Heat"]
+shader = ExtResource("scan")
+shader_parameter/tool = 0
+shader_parameter/light = Color(1, 0.846, 0.399, 0.99)
+shader_parameter/shadow = Color(0.514, 0.153, 0.0118, 0.98)
+shader_parameter/offset = 0.7
+
 [sub_resource type="ShaderMaterial" id="Brass"]
 shader = ExtResource("cutout")
 shader_parameter/cutoff = 0.876
@@ -648,6 +658,17 @@ scale = Vector2(1.4155, 0.58)
 texture = ExtResource("ledge")
 material = ExtResource("cut")
 
+[node name="Flue" type="Sprite2D" parent="Paths/Loft"]
+position = Vector2(-150, -22)
+scale = Vector2(0.277, 0.266)
+self_modulate = Color(0.78, 0.65, 0.61, 1)
+texture_filter = 4
+texture = ExtResource("film_glass")
+material = ExtResource("cut")
+region_enabled = true
+region_rect = Rect2(631, 827, 617, 219)
+region_filter_clip_enabled = true
+
 [node name="Surface" type="CollisionShape2D" parent="Paths/Loft" ]
 position = Vector2(0, 9)
 shape = SubResource("Loft")
@@ -665,11 +686,31 @@ scale = Vector2(0.55, 0.104)
 texture = ExtResource("shadow")
 
 [node name="Icon" type="Sprite2D" parent="Points/heat" ]
-position = Vector2(0, -13)
-scale = Vector2(0.214, 0.111)
+position = Vector2(6, -29)
+scale = Vector2(0.23, 0.139)
 texture = ExtResource("letter")
 material = ExtResource("cut")
 rotation = -0.122
+
+[node name="Residue" type="Node2D" parent="Points/heat"]
+
+[node name="Cinder" type="Polygon2D" parent="Points/heat/Residue"]
+position = Vector2(5, -21)
+scale = Vector2(0.203, 0.203)
+rotation = -0.14
+texture_filter = 4
+texture = ExtResource("field_finds")
+color = Color(0.74, 0.455, 0.28, 1)
+polygon = PackedVector2Array(-65, -24, -22, -37, 18, -67, 59, -51, 65, -39, 51, -4, 38, 6, 26, 28, -26, 47, -42, 63, -60, 54, -62, 14, -48, 1, -64, 4)
+uv = PackedVector2Array(402, 456, 445, 443, 485, 413, 526, 429, 532, 441, 518, 476, 505, 486, 493, 508, 441, 527, 425, 543, 407, 534, 405, 494, 419, 481, 403, 484)
+antialiased = true
+
+[node name="Motion" type="Sprite2D" parent="Points/heat/Residue"]
+position = Vector2(7, -69)
+scale = Vector2(0.29, 0.81)
+rotation = -0.11
+texture = ExtResource("shine")
+material = SubResource("Heat")
 
 [node name="Glint" type="Sprite2D" parent="Points/heat" ]
 position = Vector2(0, -63)

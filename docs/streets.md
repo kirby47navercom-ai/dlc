@@ -1,10 +1,12 @@
 # 솔브릿지의 거리와 발판
 
+배치할 때 먼저 물건이 마지막으로 쓰인 장소와 그곳에 남은 흔적을 정한다. 노라가 그냥 지나가면 이야기가 시작되지 않는다. 바닥에 발을 붙이고 멈추면 조사 안내가 보인다. 이미 눈치챘다면 움직이면서 바로 조사할 수 있다. 와이어처럼 움직일 때 필요한 조작은 이동 중에도 안내한다.
+
 기준 화면은 가로 1,600px, 세로 900px이다. 첫 골목과 도시의 일곱 필드를 합치면 가로 71,160px이다. 첫 사건의 하역 골목은 나중에 다시 오는 우체국과 같은 장소라서, 구역 수로는 일곱 곳이다. 화면 수는 지도의 전체 폭을 1,600으로 나눠 반올림한 값이다.
 
 | Godot 씬 | 가로 폭 | 화면 수 | 길을 나눈 기준 |
 | --- | ---: | ---: | --- |
-| [1화 하역 골목](../scenes/main.tscn) | 5,760 | 3.6 | 상자부터 캡슐까지는 점프가 없어도 오간다. 모자와 캡슐 위의 관은 같은 밸브로 이어진다. 발자국은 배수구 옆 바닥에 남는다. |
+| [1화 하역 골목](../scenes/main.tscn) | 5,760 | 3.6 | 상자부터 캡슐까지는 점프가 없어도 오간다. 모자는 차양 아래에 떠 있고 관 입구에는 캡슐이 끼었다. 배수구에 몸을 낮추면 안쪽을 향한 발자국이 보인다. |
 | [우체국](../city/streets/post.tscn) | 8,200 | 5.1 | 하역장에 다시 오면 빈 관 아래에 모자와 캡슐이 떨어져 있다. 옛 부국장실로 오르는 길은 벽돌 아치 위를 지난다. |
 | [증기 전차 중앙역](../city/streets/station.tscn) | 10,400 | 6.5 | 대합실 벤치 발치에 회중시계가 떨어져 있고 2번 선로에는 급제동 흔적이 남는다. 시간표 위 시계실은 철골 기둥이 받친다. |
 | [구리 주조소](../city/streets/foundry.tscn) | 9,200 | 5.8 | 주물과 날인은 각 작업대에서 살핀다. 용광로 옆 굴뚝과 위층 열 흔적, 지상 저울과 냉각 펌프가 이어진다. |
@@ -13,19 +15,29 @@
 | [지하 수로](../city/streets/canal.tscn) | 9,600 | 6.0 | 물증은 옆 수로에 걸려 있다. 벽의 첫 단말기에서 다리를 올리고 위쪽 난간의 단말기를 번갈아 작동해 기록 보관소로 간다. |
 | [중앙 의회 탑](../city/streets/tower.tscn) | 8,800 | 5.5 | 렌즈와 태양 편집기는 같은 구동축을 따라 놓인다. 잔상은 현장의 두 지점 사이를 움직이고 마지막 렌즈에는 와이어로 오른다. |
 
-## 수첩에서 이어지는 실내 현장
+## 3번 운송구에서 보이는 것과 보이지 않는 것
+
+하역 상자를 밀면 그 밑의 쇳가루가 드러난다. 점프를 복원하면 그 상자를 밟고 차양에 올라갈 수 있다. 송장을 읽은 뒤 차양 오른쪽 끝에서 `S`로 몸을 낮춰 보자. 아래에서 짧게 보였던 구리선이 모자 위까지 이어지는 걸 볼 수 있다. 조사한 사실을 저장해 나중에 모자를 추리할 때 노라가 직접 본 것을 짚는다. 이 경로를 건너뛴 사람도 모자의 턱끈과 다른 증거로 추리할 수 있다. 미리 보더라도 해결 판정과 보상은 추리할 때만 받는다.
+
+열감 투시 전에는 그을린 종이 모서리, 회벽에 생긴 금, 흙 속의 황동 고리만 남는다. 인쇄소 기송관에 걸린 호외의 끝은 잔상에서 우편물이 지나가는 바로 그 입구에 있다. 탑에서는 구동축과 서류의 잉크 자국, 세 렌즈의 이음새가 어떤 도구를 시험할지 암시한다. 거리의 증기를 되찾으면 흔적에도 열기와 잉크의 흔들림이 더해진다. 화면 움직임 감소를 켜면 정지한 흔적을 볼 수 있다.
+
+## 거리와 수첩에서 이어지는 실내 현장
 
 거리 폭에는 [필름에서 재구성한 아홉 현장](reconstruction.md)을 넣지 않았다. 별도 공간의 합은 36,550px이다. 각 [무대](../reconstruction/rooms)의 `Floor/Right` 위치가 오른쪽 카메라 한계를 정한다. `Instruments`에서 실험 장소를, `Route`에서 두 조사 뒤에 열리는 동선을 옮긴다. 방을 나가면 원래 거리와 카메라 범위로 돌아온다.
 
-- [폐쇄 승강장](../reconstruction/rooms/pause.tscn) 3,960px
-- [지하 냉각실](../reconstruction/rooms/replace.tscn) 3,760px
-- [거울 뒤 응접실](../reconstruction/rooms/cups.tscn) 4,000px
-- [온실 채광 회랑](../reconstruction/rooms/flower.tscn) 4,340px
-- [원본 보관실](../reconstruction/rooms/punch.tscn) 3,900px
-- [윤전기 상부](../reconstruction/rooms/paper.tscn) 4,230px
-- [침수 격실](../reconstruction/rooms/boots.tscn) 4,030px
-- [물에 잠긴 골목](../reconstruction/rooms/wing.tscn) 3,880px
-- [의회 탑 무대 뒤](../reconstruction/rooms/consent.tscn) 4,450px
+같은 기록과 기능을 갖추면 거리의 물증에서 `E`를 누르거나 조사 안내를 클릭해 필름을 연다. 수첩으로도 열 수 있다. 거리의 짧은 연출에서 `E`로 바로 들어가고 `Esc`로 발판에 남는다. 어느 길로 들어가도 진행 상황과 보상은 공유한다.
+
+| 필름 | 현장을 찾는 방법 | 내부 가로 폭 |
+| --- | --- | ---: |
+| [폐쇄 승강장](../reconstruction/rooms/pause.tscn) | 중앙역 캣워크의 감시 기록을 얻고 옆 영사실의 감시 필름을 되감는다. | 3,960px |
+| [지하 냉각실](../reconstruction/rooms/replace.tscn) | 주조소의 냉각 펌프에서 새는 김을 보고 통풍구 앞에 앉거나 열감 투시를 켠다. | 3,760px |
+| [거울 뒤 응접실](../reconstruction/rooms/cups.tscn) | 온실 다락에서 계산서를 챙기고 거울에 비친 두 의자를 본다. | 4,000px |
+| [온실 채광 회랑](../reconstruction/rooms/flower.tscn) | 온실 상부에 빛이 드는 유리 대에 필름을 포개 본다. | 4,340px |
+| [원본 보관실](../reconstruction/rooms/punch.tscn) | 우체국 옛 부국장실에서 펀치 시험지의 구멍을 창빛에 맞춘다. | 3,900px |
+| [윤전기 상부](../reconstruction/rooms/paper.tscn) | 인쇄소 옥상 기송관에서 건너가 배출구 쪽으로 이어진 배선을 짚는다. | 4,230px |
+| [침수 격실](../reconstruction/rooms/boots.tscn) | 수로 상부 수문에서 왼쪽 감시대로 건너가 필름을 돌린다. | 4,030px |
+| [물에 잠긴 골목](../reconstruction/rooms/wing.tscn) | 수로 동쪽 환류 수조에서 도트 층으로 바꾸고 수면에 비친 오토를 본다. | 3,880px |
+| [의회 탑 무대 뒤](../reconstruction/rooms/consent.tscn) | 인쇄소의 청원 자료를 구한 뒤 탑의 돔에서 옆 난간으로 넘어가 천막을 젖힌다. | 4,450px |
 
 ## 다시 걸어올 때
 
@@ -63,7 +75,7 @@
 - 위쪽 길은 각 구역의 `Upper`에서 편집한다. [발판](../city/streets/upper/Deck.tscn)과 [상승기류](../city/streets/upper/Current.tscn)를 옮긴 뒤 [기록](../city/streets/upper/Clipping.tscn)의 `waypoints`를 실제 이동 순서에 맞춘다. 마지막 표식과 자료의 위치가 같아야 한다. `SkyLimit`은 최고점에서 머리가 화면 밖으로 나가지 않게 맞춘다.
 
 1. 첫 사건에서는 `World/Spots`, 도시에서는 `Points`를 선택한다. 인스펙터의 **Show Reach**를 켜면 청록색 사각형이 고정 조사 범위다. 두 지점이 겹치면 붉은 면과 흰 빗금이 생긴다. 게임에는 표시되지 않는다.
-2. 개별 그림 대신 해당 조사 지점의 부모 노드를 움직인다. 중심은 노라의 발이 닿는 자리다. `Reach`는 좌우 한쪽 거리다. 지상에서는 인접한 고정 지점의 중심을 최소 440px 띄우고, 거리마다 840px 이상 트인 구간을 한 군데 이상 남겼다. 와이어 고리는 F를 쓰므로 고정 조사 범위에서 제외했다.
+2. 개별 그림 대신 해당 조사 지점의 부모 노드를 움직인다. 중심은 노라의 발이 닿는 자리다. `Reach`는 좌우 한쪽 거리다. 고정 지점은 설비에 붙이고, 조사 범위가 다른 행동과 겹치거나 증인이 통로를 가리지 않는지 확인한다. 와이어 고리는 F를 쓰므로 고정 조사 범위에서 제외했다.
 3. 위층을 옮길 때는 `Paths`의 발판, 충돌 모양, 기둥과 위에 놓인 지점을 함께 맞춘다. 인쇄소에서는 `WindStart`와 `WindEnd`가 맞바람을 받는 구간이다. 구역 폭을 바꾸면 양 끝 벽, 보도 타일, `Daylight`도 확인한다. 도시 카메라는 양쪽 벽 좌표로 한계를 계산한다. 먼 풍경은 원화 비율을 유지하고 구역 길이에 따라 스크롤 속도가 달라진다. 지상 점프는 화면이 고정되고, 위층에서는 노라의 발이 화면 위 510px 안으로 들어오면 카메라가 최대 288px 올라간다. 두 씬의 `Detective/Follow`에서 세로 위치와 위쪽 한계를 조절한다.
 4. [균열과 배달 지점](../growth/Routes.tscn)의 `Area0`은 첫 골목이다. `Area1`부터 `Area7`까지는 위 표의 도시 순서다. `Rescue`와 `Reserve`는 긴급 균열이 번갈아 나타나는 두 곳이다. `Dispatch`는 중앙역의 특급 배달 접수처, `Mail0`부터 `Mail2`까지는 우체국의 배달 목적지다. 이 임시 목표는 아래 테스트에서 고정 조사 지점과 함께 검사한다.
 5. [도시 연출](../growth/world/Visuals.tscn)의 `Anchors`에서 증기와 메모 위치를 확인한다. 인물 크기와 카메라 배율은 모든 구역에서 유지한다.
@@ -72,18 +84,21 @@
 
 ### 물증과 설비를 맞추는 순서
 
-- **하역장**에서 [기송관](../scenes/field/PostalLine.tscn)의 `HatOutfall` 안에 `InductionArm/Magnet`을 둔다. `HatFeed`와 `Splitter`가 오른쪽 관으로 이어져야 한다. 오른쪽 끝의 `Mouth`에는 `World/Spots/Capsule/Floating`이 물린다. `Lever/Handle`은 `Manifold` 위에 둔다. 압력을 풀면 두 물건이 각자 `Rest`에 닿은 뒤 `Capsule/Rest/KeyExit`에서 열쇠가 나온다. 조사 안내가 관을 가리면 `prompt_x`와 `prompt_height`를 조절한다.
+- **하역장**에서 [3번 운송구](../scenes/field/PostalLine.tscn)의 `Fittings/Gutter/BareCopper`가 `InductionArm/Lead`에 닿고, 자석이 모자 위를 향하는지 확인한다. `World/Spots/Awning/Sight`는 관찰 지점이고 그 아래 `Perch`는 오토의 자리다. 관 끝의 `Mouth`에는 `World/Spots/Capsule/Floating`이 물린다. 레버를 당기면 두 물건이 각자 `Rest`에 닿고 `Capsule/Rest/KeyExit`에서 열쇠가 나온다.
+- **필름**은 [조사 지점](../city/streets/film_site.gd)의 `Footing`으로 발 위치, `Caption`으로 안내 위치, `Focus`와 `Perch`로 시선과 오토의 착지 위치를 정한다. [카메라](../city/streets/film_focus.gd)의 시간과 배율은 도시 씬에서 편집한다.
+- **주홍 균열**은 시계대의 필름함과 주조소 광차, 온실 벤치의 친전과 인쇄소 원고, 수조 명찰함과 탑 배선의 자물쇠에 남는다. `RedLetter`는 조사하는 발 위치다. `fixture`가 가리키는 설비는 `Decor`에 두고 `Trace`를 잉크가 묻은 부분에 맞춘다.
 - **거리**에서는 물증을 받치는 배경과 조사 지점을 함께 편집한다. 우편 분류함은 `Decor/SortingCase`와 `Points/chest`, 온실의 벽과 화단은 `Decor/Plaster`, `Decor/PottingBed`와 `Points/a`, `Points/b`가 짝이다. 수로의 `Decor/SideChannel`에는 수면 높이에 맞춰 물증을 놓는다.
 - **인쇄소**의 [윤전기 받침대](../scenes/field/PrintLine.tscn)에서 `Bed`, `Drive`, `Newsprint`, `Impression`을 조절한다. 본체는 `Decor/press11`부터 `press13`까지다. 각 발이 받침대에 닿고 봉인이 해당 점검 발판에 놓여야 한다. 인쇄소와 의회 탑의 `ReplayFrom`과 `ReplayTo`는 노라의 위치에 상관없이 잔상이 지나갈 시작과 끝을 정한다.
 - **옥상**의 고정 건물은 `Upper/Decks` 아래 발판에서 `fixed_balcony`를 켜고 `Masonry`와 `Roof`를 맞춘다. `Upper/Records` 아래의 `Paper`는 현장 물증이다. 조사한 다음에도 남는 장비에만 `fixed_equipment`를 켠다. 와이어 받침의 줄은 `Paths/HookLanding/Structure/RailHoist/Trolley/Pin`에 닿게 한다. 열차가 인물과 겹치면 [도시 연출](../growth/world/Visuals.tscn)의 구역별 `Anchors` 아래 `HighLine`을 확인한다.
-- **균열**은 [거리 균열](../growth/world/StreetRift.tscn)의 `Crack` 또는 `DeckSeam`에 맞춘다. `rest_at`보다 멀면 금만 남고 `raised_at`보다 가까우면 조각이 떠오른다. 수로 `Area6`의 `Amplifier`와 `Archive`에는 각 발판을 가리키는 `bridge` 메타데이터가 있다. 발판이 사라진 동안 멀리서 균열만 떠 보이지 않는지 확인한다.
+- **균열**은 [거리 균열](../growth/world/StreetRift.tscn)의 `Crack` 또는 `DeckSeam`에 맞춘다. 지나갈 때는 표면에 난 금만 남는다. 수로 `Area6`의 `Amplifier`와 `Archive`는 `bridge`가 가리키는 발판이 사라지면 함께 사라진다. 이때 아래층이나 자석으로 회수할 수 없다.
 
 ## 진행과 저장 검증
 
+- [첫 골목 관찰](../tests/field_discovery.gd)은 배수구와 차양에서 보는 방향, 저장과 보상 중복을 확인한다. [거리 필름](../tests/field_films.gd)은 선행 조사와 복원 상태를 준비한 뒤 출발점부터 실제 조작으로 아홉 현장을 찾아간다. [주홍 균열](../tests/redaction.gd)은 여섯 물증 앞에서의 이동, 정지, 취소, 재시도와 세 사건의 보상을 점검한다.
 - [거리 상호작용](../tests/growth_routes.gd)은 자석을 복원한 뒤 토비와 대화할 수 있는 가장자리에서 E를 누른다. 멀리 있는 균열은 남아 있어야 하며, 대화를 마치고 균열로 걸어가면 수거할 수 있어야 한다. [자동 회수](../tests/automation.gd)와 부엉이 급송도 함께 확인한다.
 - [물증 배치](../tests/world_art.gd)는 관과 자석, 지지대, 장치와 물증의 접점을 확인한다. [장치 연출](../tests/mechanisms.gd)은 일반 설정과 화면 움직임 감소 설정에서 낙하 순서, 열쇠가 나오는 시점과 카메라 복귀를 검사한다.
 
-- [배치 검사](../tests/street_layout.gd)는 고정 지점 94곳과 균열, 붉은 봉투, 배달 위치를 합쳐 153곳을 점검한다. 복귀 경로 8개와 양 끝 화면 16장, 중앙역과 인쇄소에서 가장 높이 뛰었을 때 보상 안내와 하늘 경계도 확인한다. 직접 실행할 때는 프로젝트 루트에서 `godot --headless --fixed-fps 60 --script res://tests/street_layout.gd`를 쓴다. 화면 캡처는 [전체 검사](../tests/full_check.ps1)에 포함된다.
+- [배치 검사](../tests/street_layout.gd)는 고정 지점 94곳과 균열, 주홍 물증, 배달 위치를 합쳐 153곳을 점검한다. 복귀 경로 8개와 양 끝 화면 16장, 중앙역과 인쇄소에서 가장 높이 뛰었을 때 보상 안내와 하늘 경계도 확인한다. 직접 실행할 때는 프로젝트 루트에서 `godot --headless --fixed-fps 60 --script res://tests/street_layout.gd`를 쓴다. 화면 캡처는 [전체 검사](../tests/full_check.ps1)에 포함된다.
 - [발판 이동](../tests/city_platforms.gd)은 시작점부터 위층까지 키 입력으로 이동한다. [고층 이동](../tests/upper_routes.gd)은 열다섯 곳을 전부 밟고 저장을 다시 읽는다. [도보 진행](../tests/campaign_continuity.gd)은 노선도를 조사에 쓰되 역 사이를 직접 걷는다. [전차 진행](../tests/campaign_tram.gd)은 같은 사건에서 전차를 이용한다. [화물 수레](../tests/freight.gd)는 처음 가는 역으로 지름길을 쓸 수 없는지 점검한다.
 - [배달 검사](../tests/growth_routes.gd)에서 지상 1차, 와이어 2차, 민첩 발놀림을 더한 3차의 도착 시간은 60fps에서 각각 7.50초, 11.53초, 10.20초였다. 해당 구성의 S등급 기준은 15초, 18초, 21초다. 테스트는 도착 후 시계를 등급 경계로 옮겨 보상도 확인한다.
 - 첫 사건의 예전 저장본은 상자, 모자, 캡슐, 배수구, 레버, 작업대, 철문과 동쪽 벽 사이의 상대 위치를 새 거리로 환산한다. 오토의 임시 작업대도 같은 방식으로 옮긴다. 저장할 때 `street_layout`에 2가 기록되면 다음부터 다시 환산하지 않는다. 도시 진행은 이전과 같이 구역 단위로 저장한다.

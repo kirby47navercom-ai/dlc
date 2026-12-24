@@ -36,6 +36,7 @@ const MENUS := {
 var _held := {}
 var _focused := true
 var _active_device := -1
+var _last_pad := -1
 var _mouse_motion := Vector2.ZERO
 var _sticks := {}
 var _queued := {}
@@ -74,7 +75,11 @@ func _select_pad(active: bool, device := -1) -> void:
                 menu.select_confirmation(false)
     _active_device = device if active else -1
     _mouse_motion = Vector2.ZERO
-    if Bindings.using_pad != active:
+    var new_labels := false
+    if active and device != _last_pad:
+        _last_pad = device
+        new_labels = Bindings.controller.identify(device)
+    if new_labels or Bindings.using_pad != active:
         Bindings.using_pad = active
         prefs.keycaps_changed.emit()
 
@@ -87,7 +92,19 @@ func _blur() -> void:
 
 
 func _connection(device: int, connected: bool) -> void:
+    if connected and _last_pad == -1:
+        _last_pad = device
+        if Bindings.controller.identify(device):
+            prefs.keycaps_changed.emit()
     if not connected:
+        if _last_pad == device:
+            _last_pad = -1
+            for other in Input.get_connected_joypads():
+                if other != device:
+                    _last_pad = other
+                    break
+            if Bindings.controller.identify(_last_pad) and _active_device != device:
+                prefs.keycaps_changed.emit()
         var active := _active_device == device
         if menu.page == menu.Page.PLAY:
             # A pointer can take over the prompts without releasing a pad's

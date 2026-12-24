@@ -197,7 +197,7 @@ func _commands(source: String, copy: String) -> String:
                 or before.ends_with("Delivery "):
             continue
         var code := KEY_ESCAPE if label == "Esc" else OS.find_keycode_from_string(label)
-        var mapped: String = Bindings.PAD.get(code,label) if Bindings.using_pad else (
+        var mapped: String = Bindings.pad_name(code,label) if Bindings.using_pad else (
                 Bindings.keyboard_name(code) if Bindings.assigned.has(code) else label)
         out += copy.substr(start,hit.get_start()-start) + mapped
         start = hit.get_end()

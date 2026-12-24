@@ -1,10 +1,16 @@
 extends RefCounted
 ## Each scene keeps its original logical key. Translate physical input once on
 ## entry and update InputMap as well for the actor's continuous physics actions.
+const PadProfile := preload("res://interface/keys/pad_profile.gd")
 const ACTIONS := {
     KEY_A:&"left", KEY_D:&"right", KEY_W:&"up", KEY_S:&"crouch",
     KEY_SPACE:&"jump", KEY_SHIFT:&"sprint", KEY_E:&"inspect", KEY_TAB:&"satchel"
 }
+# Keep 0–9 available for the cipher, and F10–F12 for suspend/window/Steam.
+const SYMBOLS := {KEY_MINUS:"-",KEY_EQUAL:"=",KEY_COMMA:",",KEY_PERIOD:".",KEY_SLASH:"/",
+        KEY_BACKSLASH:"\\",KEY_SEMICOLON:";",KEY_APOSTROPHE:"'",KEY_QUOTELEFT:"`",
+        KEY_BRACKETLEFT:"[",KEY_BRACKETRIGHT:"]",KEY_KP_ADD:"N+",KEY_KP_SUBTRACT:"N-",
+        KEY_KP_MULTIPLY:"N×",KEY_KP_DIVIDE:"N/",KEY_KP_PERIOD:"N."}
 const ARROWS := {KEY_A:KEY_LEFT, KEY_D:KEY_RIGHT, KEY_W:KEY_UP, KEY_S:KEY_DOWN}
 const PAD_EVENT := &"controller_key"
 const PAD := {
@@ -27,11 +33,17 @@ const CAPTIONS := {
 static var assigned := {}
 static var _reverse := {}
 static var using_pad := false
+static var controller := PadProfile.new()
+
+
+static func pad_name(key: int, fallback := "") -> String:
+    return controller.glyph(PAD[key]) if PAD.has(key) else fallback
 
 
 static func allowed(key: int) -> bool:
-    return key in [KEY_SHIFT, KEY_SPACE, KEY_TAB] or (key >= KEY_A and key <= KEY_Z) or (
-            key >= KEY_F1 and key <= KEY_F9)
+    return key in [KEY_SHIFT,KEY_SPACE,KEY_TAB] or (key >= KEY_A and key <= KEY_Z) \
+            or (key >= KEY_F1 and key <= KEY_F9) or SYMBOLS.has(key) \
+            or (key >= KEY_KP_0 and key <= KEY_KP_9)
 
 
 static func physical(key: int) -> int:
@@ -129,6 +141,8 @@ static func apply(mapping: Dictionary) -> void:
 
 static func keyboard_name(key: int) -> String:
     var button := physical(key)
+    if SYMBOLS.has(button): return SYMBOLS[button]
+    if button >= KEY_KP_0 and button <= KEY_KP_9: return "N%d" % (button-KEY_KP_0)
     if button in range(KEY_A, KEY_Z+1) and DisplayServer.get_name() != "headless":
         var name := OS.get_keycode_string(DisplayServer.keyboard_get_label_from_physical(button))
         if name.length() == 1:

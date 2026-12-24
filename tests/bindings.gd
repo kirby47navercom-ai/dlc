@@ -93,6 +93,12 @@ func play() -> void:
     await tap(KEY_ENTER)
     await tap(KEY_A)
     check(editor.target == KEY_NONE and detail.text == "이미 같은 동작에 지정돼 있다.", "same binding exits without a misleading change")
+    for entry in [[KEY_COMMA,","],[KEY_KP_6,"N6"],[KEY_BACKSLASH,"\\"],[KEY_A,"A"]]:
+        await tap(KEY_ENTER)
+        await tap(entry[0])
+        check(editor.target == KEY_NONE and Keys.keyboard_name(KEY_A) == entry[1],
+                "punctuation and keypad show compact physical keys "+str(entry))
+    check(not Keys.allowed(KEY_6) and not Keys.allowed(KEY_F12), "reserve cipher digits and screenshots")
     await tap(KEY_ENTER)
     await tap(KEY_F5)
     check("왼쪽 F5" in detail.text and "빠른 저장 A" in detail.text, "show both sides of a swap across pages")

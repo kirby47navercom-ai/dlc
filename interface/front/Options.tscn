@@ -220,16 +220,23 @@ mouse_filter = 2
 
 [node name="locale" parent="Reading" instance=ExtResource("row")]
 offset_right = 1040
-offset_bottom = 87
+offset_bottom = 60
 caption = "게임 언어"
 setting = "locale"
 
 [node name="type_size" parent="Reading" instance=ExtResource("row")]
-offset_top = 90
+offset_top = 62
 offset_right = 1040
-offset_bottom = 177
+offset_bottom = 122
 caption = "대사 글자 크기"
 setting = "type_size"
+
+[node name="button_style" parent="Reading" instance=ExtResource("row")]
+offset_top = 124
+offset_right = 1040
+offset_bottom = 184
+caption = "패드 버튼 표시"
+setting = "button_style"
 
 [node name="Sample" type="Panel" parent="."]
 visible = false

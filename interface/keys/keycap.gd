@@ -72,6 +72,7 @@ func keycode() -> int:
 
 
 func _point_size(code: String) -> int:
+    if code in ["×","○","△","□"]: return 25
     if code.length() < 3:
         return 21
     return maxi(20, get_theme_font_size(&"wide_key", &"Keycap")) if has_theme_font_size(&"wide_key", &"Keycap") else 20
@@ -97,8 +98,10 @@ func ensure_label() -> void:
     if not Engine.is_editor_hint() and not gamepad_legend and Bindings.CAPTIONS.has(_key):
         code = Bindings.keyboard_name(_key)
     var keyboard := code
-    if pad:
-        code = Bindings.PAD.get(_key,code)
+    if not Engine.is_editor_hint() and gamepad_legend:
+        code = Bindings.pad_name(_key,Bindings.controller.glyph(legend))
+    elif pad:
+        code = Bindings.pad_name(_key,code)
     var glyph: Label = $Top/Glyph
     glyph.text = code
     var font_size := _point_size(code)
@@ -109,7 +112,7 @@ func ensure_label() -> void:
     $Top/Arrow.visible = show_arrow
     var width := _face_width(font,code,font_size,show_arrow)
     if reserve_device_width and not keyboard_only and not gamepad_legend:
-        var other: String = keyboard if pad else Bindings.PAD.get(_key,keyboard)
+        var other: String = keyboard if pad else Bindings.pad_name(_key,keyboard)
         width = maxf(width,_face_width(font,other,_point_size(other),pad and _alias != 0))
     custom_minimum_size.x = width
     var reverse := legend == "A"

@@ -25,9 +25,9 @@ const FRAME_RATES := [0, 30, 60, 90, 120, 144, 165, 240]
 const BUS := {"volume":"Master", "music":"Music", "effects":"Effects"}
 const DEFAULTS := {"mode":0, "windowed":0, "size":1, "sync":1, "volume":100, "music":100, "effects":100,
         "mute":1, "focus_pause":1, "pace":0, "motion":0, "soft_light":0, "locale":0, "type_size":0,
-        "tutorial":1, "run_mode":0, "frame_limit":0}
+        "tutorial":1, "run_mode":0, "button_style":0, "frame_limit":0}
 const LIMITS := {"mode":2, "size":5, "pace":3, "volume":100, "music":100, "effects":100, "type_size":2,
-        "frame_limit":7}
+        "frame_limit":7, "button_style":3}
 
 @export_range(10, 60, 1) var background_fps := 30
 var values := DEFAULTS.duplicate()
@@ -58,6 +58,10 @@ func _ready() -> void:
         layout.maximized = restored.maximized
     else:
         values.locale = initial_language(system_language)
+    Bindings.controller.choice = values.button_style
+    var pads := Input.get_connected_joypads()
+    if not pads.is_empty():
+        Bindings.controller.identify(pads[0])
     Bindings.apply(restored.get("keys", {}))
     get_window().focus_exited.connect(focus.bind(false))
     get_window().focus_entered.connect(focus.bind(true))
@@ -79,6 +83,7 @@ func _exit_tree() -> void:
     TranslationServer.set_locale(_previous_locale)
     Bindings.apply({})
     Bindings.using_pad = false
+    Bindings.controller = Bindings.PadProfile.new()
 
 
 func _refresh_commands() -> void:
@@ -262,6 +267,7 @@ func reset_defaults() -> void:
     values.locale = initial_language(system_language)
     layout = Layout.new()
     movement_reset.emit()
+    Bindings.controller.choice = values.button_style
     Bindings.apply({})
     keycaps_changed.emit()
     _dirty = true
@@ -288,6 +294,9 @@ func change(key: String, amount: int, commit := true) -> void:
             _vsync()
         elif key in ["mode", "size"]:
             _display()
+        elif key == "button_style":
+            Bindings.controller.choice = value
+            keycaps_changed.emit()
         elif key == "locale":
             _apply_language()
         changed.emit()

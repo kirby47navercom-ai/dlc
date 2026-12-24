@@ -84,12 +84,12 @@ func _ready() -> void:
 
 
 func refresh_key() -> void:
-    $Response/Button/X.write(Bindings.PAD[KEY_X] if Bindings.using_pad else Bindings.keyboard_name(KEY_X))
+    $Response/Button/X.write(Bindings.pad_name(KEY_X) if Bindings.using_pad else Bindings.keyboard_name(KEY_X))
     _switch_labels()
 
 
 func _switch_labels() -> void:
-    var key := String(Bindings.PAD[KEY_E]) if Bindings.using_pad else Bindings.keyboard_name(KEY_E)
+    var key := Bindings.pad_name(KEY_E) if Bindings.using_pad else Bindings.keyboard_name(KEY_E)
     $Pads/P1/Switch/Name.write("도트" if _pixel else key)
     $Pads/P3/Switch/Name.write(key if _pixel else "선화")
 

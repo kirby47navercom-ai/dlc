@@ -63,6 +63,34 @@ func stick_navigation() -> void:
     await press(JOY_BUTTON_DPAD_UP)
 
 
+func label_checks() -> void:
+    const Profile := Keys.PadProfile
+    check(Profile.detect("DualSense Wireless Controller")==Profile.Family.PS and
+            Profile.detect("Wireless Controller",0x054c)==Profile.Family.PS, "identify Sony name or vendor")
+    check(Profile.detect("Nintendo Switch Pro Controller")==Profile.Family.SWITCH and
+            Profile.detect("Joy-Con (R)")==Profile.Family.SWITCH and
+            Profile.detect("Gamepad",0x057e)==Profile.Family.SWITCH,"identify Nintendo")
+    check(Profile.detect("8BitDo Pro 2")==Profile.Family.XBOX, "do not assume any Pro controller is a Switch")
+    var guide: Node = menu.controls.get_node("PadGuide")
+    var jump: Label = guide.get_node("Control1/Keys/First/Top/Glyph")
+    var action: Label = guide.get_node("Control2/Keys/First/Top/Glyph")
+    var back: Label = guide.get_node("Control3/Keys/First/Top/Glyph")
+    var chord: Label = guide.get_node("Control9/Keys/First/Top/Glyph")
+    for name in ["×","○","□","△","−"]:
+        check(jump.get_theme_font("font").has_char(name.unicode_at(0)), "controller typeface "+name)
+    prefs.change("button_style",Profile.Family.PS)
+    check([jump.text,action.text,back.text,chord.text]==["×","□","○","L1+←"] and
+            Keys.pad_name(KEY_T)=="R2" and Keys.pad_name(KEY_X)=="△","PlayStation face and shoulders")
+    await capture("pad_ps")
+    prefs.change("button_style",Profile.Family.SWITCH)
+    check([jump.text,action.text,back.text,chord.text]==["B","Y","A","L+←"] and
+            Keys.pad_name(KEY_T)=="ZR" and Keys.pad_name(KEY_H)=="ZL+Y", "Switch face, trigger and chord")
+    check(tr("T   선화로 바꿔 다음 발판을 연다.").begins_with("ZR "), "inline commands match the chosen pad")
+    await capture("pad_switch")
+    prefs.change("button_style",Profile.Family.AUTO)
+    check(jump.text=="A" and chord.text=="LB+←", "back to the automatic profile")
+
+
 func play() -> void:
     if DirAccess.make_dir_absolute(folder) != OK:
         quit(1)
@@ -139,6 +167,7 @@ func play() -> void:
     check(menu.page == Menu.Page.GUIDE, "open guide")
     await press(JOY_BUTTON_DPAD_LEFT)
     check(menu.controls.get_node("PadGuide").visible, "gamepad guide")
+    await label_checks()
     prefs.rebind(KEY_A,KEY_U)
     check(menu.controls.get_node("PadGuide/Control1/Keys/First/Top/Glyph").text == "A", "face label independent of keyboard")
     prefs.reset_keys()

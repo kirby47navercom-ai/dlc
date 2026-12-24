@@ -1273,6 +1273,11 @@ func _window_shortcut(event: InputEventKey) -> bool:
 
 
 func _input(event: InputEvent) -> void:
+    # Clicks originating on a letterbox margin cannot skip, turn or pause.
+    # A release outside must still reach a held button's normal cleanup.
+    if event is InputEventMouseButton and event.pressed and not get_viewport().get_visible_rect().has_point(event.position):
+        get_viewport().set_input_as_handled()
+        return
     # A wheel step or a mapped key can replace the selection behind the
     # same Restore button. The original mouse release no longer applies.
     if page == Page.PLAY and (_held_button or _held_slider) and event.is_pressed() and not event.is_echo():

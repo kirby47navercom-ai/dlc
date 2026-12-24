@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://interface/front/preferences.gd" id="prefs"]
+[ext_resource type="Script" path="res://interface/front/margins.gd" id="margin"]
 [ext_resource type="Script" path="res://interface/front/front.gd" id="host"]
 [ext_resource type="Script" path="res://interface/keys/gamepad.gd" id="gamepad"]
 [ext_resource type="PackedScene" path="res://interface/front/Index.tscn" id="Index"]
@@ -25,6 +26,10 @@ process_mode = 1
 [node name="Preferences" type="Node" parent="."]
 process_mode = 3
 script = ExtResource("prefs")
+
+[node name="Margins" type="Node" parent="Preferences"]
+script = ExtResource("margin")
+paper_scene = "res://interface/front/Endpaper.tscn"
 
 [node name="Menu" type="CanvasLayer" parent="."]
 process_mode = 3

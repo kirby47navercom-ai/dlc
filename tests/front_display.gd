@@ -29,6 +29,36 @@ func settle() -> void:
     var wanted := Vector2(1600,900)*factor
     check(actual.distance_to(wanted)<2.5, "render target %s got %s expected %s"%[root.size,actual,wanted])
     check(root.get_oversampling() >= factor-0.02,"font resolution %s"%root.size)
+    var edge := app.get_node("Preferences/Margins")
+    var start := Vector2i(root.get_screen_transform().origin.round())
+    var finish := Vector2i((root.get_screen_transform()*Vector2(1600,900)).round())
+    if maxi(start.x,start.y)<2:
+        check(edge.pieces.is_empty(),"no extra render targets on 16:9")
+        return
+    check(edge.pieces.size()==2,"cover both margins "+str(root.size))
+    if edge.pieces.size()!=2: return
+    var field := Rect2i(start,finish-start)
+    var area := field.get_area()
+    for i in 2:
+        var rect: Rect2i = edge.slots[i]
+        var viewport: SubViewport = edge.pieces[i]
+        var paper := viewport.get_texture().get_image()
+        check(not rect.intersects(field) and viewport.gui_disable_input, "no overlay or clicks on the paper")
+        check(paper.get_width()<=1600 and paper.get_height()<=900, "limit decorative resolution")
+        check(paper.get_pixelv(paper.get_size()/2).g>0.04, "endpaper printed")
+        area += rect.get_area()
+    check(area==root.size.x*root.size.y, "cover every margin pixel")
+    if root.size==Vector2i(2560,1080):
+        var preview := Image.create_empty(2560,1080,false,Image.FORMAT_RGB8)
+        for i in 3:
+            var image: Image = root.get_texture().get_image() if i==2 else edge.pieces[i].get_texture().get_image()
+            var region: Rect2i = field if i==2 else edge.slots[i]
+            image.convert(Image.FORMAT_RGB8)
+            if image.get_size()!=region.size: image.resize(region.size.x,region.size.y)
+            preview.blit_rect(image,Rect2i(Vector2i.ZERO,region.size),region.position)
+        for arg in OS.get_cmdline_user_args():
+            if arg.begins_with("--capture-dir="):
+                check(preview.save_png(arg.trim_prefix("--capture-dir=").path_join("display_wide.png"))==OK,"save wide proof")
 
 
 func toggle() -> void:
@@ -48,7 +78,10 @@ func click_window(target: Control) -> void:
     var center := target.get_global_transform_with_canvas() * (target.size * 0.5)
     var scale := minf(root.size.x / 1600.0, root.size.y / 900.0)
     var margin := (Vector2(root.size) - Vector2(1600,900) * scale) * 0.5
-    var point := (margin + center * scale).round()
+    await press_at((margin + center * scale).round(),MOUSE_BUTTON_LEFT)
+
+
+func press_at(point: Vector2, button: MouseButton) -> void:
     var motion := InputEventMouseMotion.new()
     motion.position = point
     motion.relative = Vector2(24,18)
@@ -58,7 +91,7 @@ func click_window(target: Control) -> void:
     for pressed in [true,false]:
         var event := InputEventMouseButton.new()
         event.position = point
-        event.button_index = MOUSE_BUTTON_LEFT
+        event.button_index = button
         event.pressed = pressed
         Input.parse_input_event(event)
         Input.flush_buffered_events()
@@ -74,6 +107,10 @@ func guide() -> void:
     check(menu.page == Menu.Page.GUIDE, "guide " + size)
     if menu.page != Menu.Page.GUIDE:
         return
+    var edge := app.get_node("Preferences/Margins")
+    if not edge.slots.is_empty():
+        await press_at(edge.slots[0].get_center(),MOUSE_BUTTON_RIGHT)
+        check(menu.page==Menu.Page.GUIDE, "ignore input on the endpaper")
     await click_window(menu.controls.get_node("Start"))
     # A cold start can still be decoding the practice actor. Only wait for
     # this click's loading card, never for a missing click or an error dialog.
@@ -106,7 +143,7 @@ func run() -> void:
     var largest: int = prefs.largest_size(0)
     for i in 26:
         await process_frame
-    for size in [Vector2i(1183,769),Vector2i(1340,621),Vector2i(1024,768)]:
+    for size in [Vector2i(1183,769),Vector2i(1340,621),Vector2i(1024,768),Vector2i(1920,540)]:
         root.size = size
         await settle()
         await guide()

@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://interface/front/map_margin.gdshader" id="weave"]
+[ext_resource type="Texture2D" path="res://art/city/railmap.png" id="city"]
+
+[sub_resource type="ShaderMaterial" id="cloth"]
+resource_local_to_scene = true
+shader = ExtResource("weave")
+
+[node name="Endpaper" type="SubViewport"]
+disable_3d = true
+gui_disable_input = true
+size = Vector2i(270, 900)
+render_target_update_mode = 0
+
+[node name="Map" type="TextureRect" parent="."]
+material = SubResource("cloth")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("city")
+expand_mode = 1

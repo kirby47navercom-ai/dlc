@@ -17,6 +17,7 @@
 [ext_resource type="Texture2D" path="res://case/post/punch_slip.svg" id="paper_punch"]
 [ext_resource type="Texture2D" path="res://art/slices/strap.tres" id="slices_strap"]
 [ext_resource type="PackedScene" path="res://casework/observations/Margins.tscn" id="face_punch"]
+[ext_resource type="PackedScene" path="res://casework/observations/Drum.tscn" id="face_drum"]
 
 [sub_resource type="Resource" id="type_stamp"]
 script = ExtResource("sample")
@@ -140,13 +141,15 @@ rule = PackedInt32Array(4, 2)
 
 [sub_resource type="Resource" id="roller_film"]
 script = ExtResource("sample")
+face = "drum"
+insert = ExtResource("face_drum")
 kind = "film"
-title = "마지막 원본"
+title = "윤전기 제동쇠"
 source = "time"
-task = "세 활자가 온전한 마지막 순간을 찾고, 같은 칸의 두 띠를 고정한다."
-memo = "윗줄에 인물이 남아 있어도 아랫줄이 덮이면 원문 전체를 읽을 수 없다."
-tip = "배달부의 생사와 도주 경로가 함께 남은 칸을 훑는다."
-hint = "인주가 묻고 덧인쇄가 덮이기 직전, 두 띠가 온전한 마지막 칸을 고정한다."
+task = "덧인쇄가 닿기 전에 롤러를 세워, 본문 세 칸이 모두 읽히는 시쇄를 찍는다."
+memo = "제동쇠를 당기면 그 순간의 판면이 종이에 찍힌다. 몇 번이고 다시 찍을 수 있다."
+tip = "롤러를 한 칸씩 돌려 본다. 종이가 들어와도 처음에는 일부만 찍힌다."
+hint = "인주가 묻고 두 번째 테두리가 생기기 직전, 세 칸이 또렷한 순간을 잡는다."
 labels = PackedStringArray("인물", "행선지", "배달부", "생존", "생존", "생존", "사고사", "사고사", "번짐", "수로 탈출", "수로 탈출", "덧인쇄", "사고 종결", "사고 종결")
 marks = PackedInt32Array(2, 2)
 frames = Array[Texture2D]([ExtResource("city_type"), ExtResource("shot_inquiry_margins_type"), ExtResource("city_paper"), ExtResource("shot_inquiry_margins_roller"), ExtResource("city_press"), ExtResource("city_paper")])

@@ -107,6 +107,9 @@ func move(dx: int,dy: int) -> void:
                 parts[0]=lamp
                 parts[2]|=lamp
         return
+    if sample.face=="drum" and dy:
+        focus = 0 if dy<0 else 1
+        return
     focus=posmod(focus+dy,rows())
     if dx==0: return
     match sample.kind:
@@ -154,7 +157,18 @@ func mark() -> void:
         "clock": parts[focus]^=4
         "film":
             running=false
-            parts[focus]=FRAMES if parts[focus]==parts[2] else parts[2]
+            if sample.face=="drum":
+                parts[0]=parts[2]
+                parts[1]=parts[2]
+            else:
+                parts[focus]=FRAMES if parts[focus]==parts[2] else parts[2]
+
+
+func seek(frame: int) -> void:
+    running=false
+    if frame==parts[2]: return
+    _keep()
+    parts[2]=frame
 
 
 func advance(step: int) -> void:
@@ -264,6 +278,11 @@ func feedback() -> String:
             if not aligned(0): return "시작 홈에 첫 조각이 맞지 않는다."
             return "엇갈린 이음새가 있다. 조각의 양끝을 대조한다."
         "film":
+            if sample.face=="drum":
+                if parts[0]==FRAMES or parts[0]!=parts[1]:
+                    return "시쇄 한 장을 먼저 찍는다. 멈춘 채로도 롤러를 돌릴 수 있다."
+                if parts[0]<sample.marks[0]: return "활자가 덜 찍혔다. 한 칸 더 돌려 본다."
+                return "테두리가 두 겹이다. 인주가 겹치기 전으로 돌려 본다."
             if parts[0]==FRAMES or parts[1]==FRAMES: return "두 필름에 핀을 하나씩 꽂는다."
             return "두 핀이 가리킨 순간과 현장 기록이 맞지 않는다."
         "balance":

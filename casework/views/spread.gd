@@ -323,7 +323,7 @@ func experiment(model, tips: int) -> void:
     var keys: String = Manual.keys[index_kind]
     if model.kind=="film" and model.paused:
         keys = keys.replace("정지","재생")
-    commands_for(keys+"    E  검증    X  되돌리기    H  도움    Esc  목록")
+    commands_for(keys+"    E  검증    X  실행 취소    H  도움    Esc  목록")
 
 
 func _inspect(study, tips: int, warning: String) -> void:
@@ -350,7 +350,7 @@ func _inspect(study, tips: int, warning: String) -> void:
             count="조각   %d / 4" % (study.focus+1)
             comment="시작 홈부터 같은 모양끼리 잇는다. 조각을 뒤집으면 양끝이 바뀐다."
         "film":
-            labels="A / D  한 장    W / S  띠    F  핀    R  "+("정지" if study.running else "재생")
+            labels="A / D  한 장씩    W / S  띠    F  핀    R  "+("정지" if study.running else "재생")
             count="고정   %d / 2" % (int(study.parts[0]!=6)+int(study.parts[1]!=6))
             comment="두 줄의 같은 칸은 같은 순간이다. 멈춘 채 한 장씩 넘길 수 있다."
         "balance":
@@ -367,6 +367,13 @@ func _inspect(study, tips: int, warning: String) -> void:
         labels="A / D  표본    W / S  조명    F  포개기"
         comment="양쪽 빛을 번갈아 비춰 시험지와 대조한다." if study.parts[2]!=3 else "같은 여백을 한 번 더 누르면 빼낼 수 있다."
         if study.pins()>3: comment="세 장을 넘겼다. 다시 눌러 빼낸다."
+    elif sample.face=="drum":
+        labels="A / D  한 장씩    W / S  속도    F  시쇄    R  "+("정지" if study.running else "재생")
+        count="시쇄    —"
+        comment="종이가 들어오면 제동쇠로 시쇄를 찍는다. 멈춘 채 한 칸씩 돌려도 된다."
+        if study.parts[0]!=6 and study.parts[0]==study.parts[1]:
+            count="시쇄    %02d"%(study.parts[0]+1)
+            comment="종이에 남은 세 줄과 테두리를 대조한다. 새로 찍으면 앞의 시쇄를 바꾼다."
     elif sample.face=="notches":
         comment="왼쪽 빛은 반원을, 오른쪽 빛은 쐐기를 드러낸다."
     elif sample.face=="perforations":
@@ -382,7 +389,7 @@ func _inspect(study, tips: int, warning: String) -> void:
     var note: String=sample.memo if not tips else sample.tip if tips==1 else sample.hint
     $Experiment/Memo.text=Paragraph.balance($Experiment/Memo,note)
     _tag($Experiment/Comment,warning if warning else comment,RED if warning else INK)
-    commands_for(labels+"    E  검증    X  되돌리기    H  도움    Esc  목록")
+    commands_for(labels+"    E  검증    X  실행 취소    H  도움    Esc  목록")
     gauge.queue_redraw()
 
 
@@ -531,7 +538,7 @@ func theory(board, message := "", archived := false) -> void:
         if board.replacing:
             hint = "한 번 더 누르면 두 실을 맞바꾼다." if swap else "한 번 더 누르면 기존 실을 풀고 잇는다."
     _tag($Board/Help,message if message else hint,RED if message or board.occupied() else BROWN)
-    commands_for("A / D  가설    W / S  "+("물증" if board.inking else "주장")+"    E  "+action+"    F  입증    X  되돌리기    H  도움    Esc  보관")
+    commands_for("A / D  가설    W / S  "+("물증" if board.inking else "주장")+"    E  "+action+"    F  입증    X  실행 취소    H  도움    Esc  보관")
 
 
 func interpret(argument, animated := false) -> void:

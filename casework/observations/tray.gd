@@ -95,7 +95,8 @@ func _process(delta: float) -> void:
     _stroke=move_toward(_stroke,0.0,delta/settle)
     if insert:
         if instrument.running:
-            _projector+=delta*film_rate
+            var speed: float = insert.slow_rate if sample.face=="drum" and instrument.focus else 1.0
+            _projector+=delta*film_rate*speed
             if _projector>=1.0:
                 instrument.advance(floori(_projector))
                 _projector=fposmod(_projector,1.0)

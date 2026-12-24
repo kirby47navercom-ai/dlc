@@ -1,0 +1,231 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://casework/observations/drum.gd" id="script"]
+[ext_resource type="Font" path="res://interface/press/title.tres" id="title"]
+[ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
+[ext_resource type="Font" path="res://interface/press/tag.tres" id="tag"]
+[ext_resource type="Script" path="res://interface/language/inscription.gd" id="inscription"]
+[ext_resource type="Texture2D" path="res://city/book/scrap.svg" id="paper"]
+[ext_resource type="Texture2D" path="res://city/book/tape.svg" id="tape"]
+[ext_resource type="Texture2D" path="res://city/machines/drafting/dial.svg" id="wheel"]
+[ext_resource type="Texture2D" path="res://art/slices/stamp.tres" id="stamp"]
+[ext_resource type="Material" path="res://art/city/ink.tres" id="ink"]
+
+[node name="Drum" type="Control"]
+offset_left = 0
+offset_top = 0
+offset_right = 590
+offset_bottom = 386
+mouse_filter = 2
+script = ExtResource("script")
+
+[node name="Wheel" type="TextureRect" parent="."]
+offset_left = 31
+offset_top = 50
+offset_right = 282
+offset_bottom = 301
+mouse_filter = 2
+texture = ExtResource("wheel")
+expand_mode = 1
+stretch_mode = 0
+pivot_offset = Vector2(125.5,125.5)
+
+[node name="Feed" type="Label" parent="."]
+offset_left = 52
+offset_top = 16
+offset_right = 261
+offset_bottom = 60
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.98,0.79,0.45,1)
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 24
+text = "인주 묻음"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Prev" type="Label" parent="."]
+offset_left = 23
+offset_top = 233
+offset_right = 83
+offset_bottom = 289
+mouse_filter = 2
+theme_override_colors/font_color = Color(1,0.945,0.815,1)
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 41
+text = "‹"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Next" type="Label" parent="."]
+offset_left = 231
+offset_top = 233
+offset_right = 291
+offset_bottom = 289
+mouse_filter = 2
+theme_override_colors/font_color = Color(1,0.945,0.815,1)
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 41
+text = "›"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Proof" type="TextureRect" parent="."]
+offset_left = 295
+offset_top = 36
+offset_right = 554
+offset_bottom = 266
+mouse_filter = 2
+texture = ExtResource("paper")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Tape" type="TextureRect" parent="Proof"]
+offset_left = 65
+offset_top = -12
+offset_right = 191
+offset_bottom = 22
+mouse_filter = 2
+texture = ExtResource("tape")
+expand_mode = 1
+stretch_mode = 0
+rotation = -0.04
+
+[node name="Serial" type="Label" parent="Proof"]
+offset_left = 30
+offset_top = 21
+offset_right = 229
+offset_bottom = 66
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.55, 0.13, 0.10, 1)
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 23
+text = "시쇄 대기"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Sort0" type="Label" parent="Proof"]
+offset_left = 16
+offset_top = 65
+offset_right = 243
+offset_bottom = 107
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.06,0.15,0.2,1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 22
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Sort1" type="Label" parent="Proof"]
+offset_left = 16
+offset_top = 113
+offset_right = 243
+offset_bottom = 155
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.06,0.15,0.2,1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 22
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Sort2" type="Label" parent="Proof"]
+offset_left = 16
+offset_top = 161
+offset_right = 243
+offset_bottom = 203
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.06,0.15,0.2,1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 22
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Clamp" type="TextureRect" parent="."]
+offset_left = 293
+offset_top = 280
+offset_right = 557
+offset_bottom = 351
+mouse_filter = 2
+texture = ExtResource("paper")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Stamp" type="TextureRect" parent="Clamp"]
+offset_left = 7
+offset_top = -8
+offset_right = 85
+offset_bottom = 73
+mouse_filter = 2
+texture = ExtResource("stamp")
+expand_mode = 1
+stretch_mode = 0
+stretch_mode = 5
+material = ExtResource("ink")
+
+[node name="Word" type="Label" parent="Clamp"]
+offset_left = 82
+offset_top = 8
+offset_right = 250
+offset_bottom = 61
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.55, 0.13, 0.10, 1)
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 24
+text = "시쇄 찍기"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Play" type="Label" parent="."]
+offset_left = 28
+offset_top = 289
+offset_right = 149
+offset_bottom = 351
+mouse_filter = 2
+theme_override_colors/font_color = Color(1,0.945,0.815,1)
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 25
+text = "재생"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Speed" type="Label" parent="."]
+offset_left = 158
+offset_top = 289
+offset_right = 276
+offset_bottom = 351
+mouse_filter = 2
+theme_override_colors/font_color = Color(1,0.945,0.815,1)
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 25
+text = "보통"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Ink" type="Control" parent="."]
+offset_left = 0
+offset_top = 0
+offset_right = 590
+offset_bottom = 386
+mouse_filter = 2

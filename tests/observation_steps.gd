@@ -14,7 +14,7 @@ const STEPS: Dictionary = {
     "loop_film": "DDDFSDF",
     "flower_film": "DFSDDDDF",
     "draft_film": "DDFSDF",
-    "roller_film": "DDFSF",
+    "roller_film": "DDF",
     "boots_film": "DDFSDDF",
     "wing_film": "DDDFSF",
     "reverse_film": "DDDDFSF",
@@ -92,8 +92,12 @@ static func point(lab, tray, moves: Array[Key], click: Callable) -> void:
             "film":
                 row=posmod(row+dy,2)
                 frame=posmod(frame+dx,6)
-                if dx: await click.call(tray.frame_origin+Vector2(frame*tray.frame_spacing,0))
-                if code==KEY_F: await click.call(tray._film_at(row,frame))
+                if tray.insert:
+                    if dx: await click.call(tray.insert.moment(frame))
+                    if code==KEY_F: await click.call(tray.insert.center("Clamp"))
+                else:
+                    if dx: await click.call(tray.frame_origin+Vector2(frame*tray.frame_spacing,0))
+                    if code==KEY_F: await click.call(tray._film_at(row,frame))
             "balance":
                 row=posmod(row+dy,lab.study.rows())
                 if not dy:

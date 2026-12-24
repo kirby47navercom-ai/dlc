@@ -25,6 +25,27 @@ func click_at(p:Vector2) -> void:
 
 func pointer(lab) -> void:
     var view=lab.study
+    if view.sample.face=="drum":
+        var press=tray.insert
+        await click_at(press.center("Prev"))
+        check(view.parts[2]==5,"step back through the paper feed")
+        await click_at(press.center("Next"))
+        await click_at(press.center("Speed"))
+        check(view.parts[2]==0 and view.focus==1,"slow press")
+        await click_at(press.center("Play"))
+        for tick in 240:
+            if view.parts[2]!=0: break
+            await frames(1)
+        check(view.running and view.parts[2]==1,"slow drum advances")
+        await click_at(press.center("Clamp"))
+        check(not view.running and not lab.solved() and view.parts[0]==1,"an early proof misses words")
+        await click_at(press.center("Next"))
+        check(view.parts[0]==1 and not lab.solved(),"moving the roller alone never replaces the proof")
+        await click_at(press.center("Clamp"))
+        check(lab.solved() and press.get_node("Proof/Sort2").text=="수로로 탈출","full proof on paper")
+        sheet.key(KEY_X)
+        check(view.parts[0]==1 and not lab.solved(),"undo restores the earlier incomplete press proof")
+        return
     match view.sample.kind:
         "watch":
             var face = tray.get_node("Pocket/Case/Dial")

@@ -112,9 +112,11 @@ func alley() -> void:
     check(Vector2i(book.stamps,book.xp) == before + Vector2i(1,8) and not shard.visible, "one shard")
     check(book.growth.runs.shard_cd > 19, "initial delay")
     book.growth.runs.shards = 5
-    await go(alley_x("Hat") - 26,false)
+    # 모자 위치가 달라져도 파편 회수에 필요한 실제 보행 거리를 검증한다.
+    await go(shard.position.x + book.growth.CATALOG.shard_walk + 40.0,false)
     check(not shard.visible, "cooldown independent of walk")
     field.field_tick(20.1)
+    check(shard.visible and not field.salvage.near_shard(), "late shard needs a return trip")
     await go(shard.position.x,false)
     await tap()
     check(book.growth.runs.shards == 6 and book.growth.runs.shard_cd > 29, "late delay")

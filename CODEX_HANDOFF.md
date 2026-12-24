@@ -1,5 +1,11 @@
 # dlc 개발 기록
 
+## 12월 24일 거리와 물증
+
+- [첫 하역장](scenes/field/PostalLine.tscn)에는 두 갈래 기송관을 설치했다. 왼쪽 자석 아래에 모자가 뜨고 오른쪽 관에는 캡슐이 걸린다. 압력을 풀면 두 물건이 떨어지고 캡슐이 바닥에 닿아야 열쇠가 나온다. 화면 움직임 감소 설정에서는 두 고정 구도로 보여 준다.
+- [거리 배치](docs/streets.md)에 일곱 구역의 조사 지점과 지붕, 발판, 귀환 동선을 정리했다. 위치를 바꿀 때는 먼저 Godot 2D 뷰포트에서 물증을 받치는 설비와 접점을 맞춘다. 조사 범위와 안내가 닿는 곳도 함께 확인한다.
+- [실내와 필름](docs/reconstruction.md)은 방의 가구와 거리의 설비를 기준으로 편집한다. [하역장](tests/mechanisms.gd), [거리](tests/street_layout.gd), [발판과 수문](tests/city_platforms.gd), [거리 필름](tests/crossing_play.gd), [실내 조사](tests/room_pointer.gd) 검사를 [전체 검사](tests/full_check.ps1)에 포함했다.
+
 ## 12월 23일 Windows 프레임 표시
 
 - [Windows 출력 설정](project.godot)은 호환 렌더러에서 ANGLE을 우선 사용한다. 이 PC의 실행 로그에는 Direct3D 11이 표시된다. 저장 형식, 게임의 프레임 복원 규칙과 다른 플랫폼 설정은 유지했다.

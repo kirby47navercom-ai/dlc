@@ -83,7 +83,12 @@
 
 ## 편집과 저장
 
+- 방의 `Instruments` 아래 `First`, `Second`, `Meeting`은 두 차례의 관찰과 마지막 대조 지점이다. `Bench`에서 가구의 위치를 맞춘 뒤 `Icon`을 그 위에 놓는다. [가구 원화](../art/field/interiors.png)의 영역은 각 스프라이트의 Region에서 바꾼다. 움직이는 경로에 `Route/Point1/Mover`가 있으면 동작의 양 끝도 확인한다.
+- [물에 잠긴 골목](../reconstruction/rooms/wing.tscn)에서 `Memory/Delivered`는 과거의 문 앞에만 놓인다. 현재의 현장으로 돌아왔을 때 문턱 위에 배달물이 남지 않아야 한다.
+- [현장 씬](../reconstruction/Reconstruction.tscn)의 `Field/Targets/Object`에서 작은 물건의 최소 클릭 범위를 조절한다. 기본값은 112×86px이다. [마우스 검사](../tests/room_pointer.gd)에서 물건과 안내가 같은 지점을 선택하는지 확인한다.
+
 - [현장 씬](../reconstruction/Reconstruction.tscn)에서 안내 위치와 결과표가 머무는 시간을, [아홉 개의 무대](../reconstruction/rooms)에서 장치와 동선을 바꾼다. [관측 화면](../reconstruction/survey/Survey.tscn)과 [거리 수사](../reconstruction/crossings/Projection.tscn)도 개별 씬으로 열 수 있다.
+- 거리 필름에서 노라가 서는 지점은 지상에 둔다. 인쇄소처럼 위층에 물증이 있는 경우에는 원래 높이에 물증과 점검 발판을 함께 남긴다. `Projection`의 `marker_gap`으로 물증과 선택 안내 사이의 여백을 조절하고 [두 경로 검사](../tests/crossing_play.gd)로 확인한다.
 - 위 표에서 기록을 누르면 장치별 설명과 대사, 반론과 재연 필름을 지정한 리소스가 열린다. [재연 원화와 시트](art/inquiry/README.md), [마지막 세 장면](art/story.md)에는 움직임을 다시 만드는 방법이 있다.
 - 진행 중인 장치를 접고 현장에서 나와도 선택한 감각과 조사 기록이 남는다. 저장한 뒤 같은 기록을 열면 중간 상태를 읽는다. 마지막 필름을 인화한 순간과 문장을 확인한 순간을 따로 기록해 읽지 않은 줄을 건너뛰지 않는다.
 - [아홉 현장](../tests/reconstruction_play.gd), [다섯 감각](../tests/survey.gd), [거리의 두 경로](../tests/crossing_play.gd), [필름과 지난 기록](../tests/film_archive.gd), [마지막 세 장면](../tests/last_proof.gd)을 각각 검사할 수 있다.

@@ -4,14 +4,14 @@
 
 | Godot 씬 | 가로 폭 | 화면 수 | 길을 나눈 기준 |
 | --- | ---: | ---: | --- |
-| [1화 하역 골목](../scenes/main.tscn) | 5,760 | 3.6 | 상자부터 캡슐까지는 점프가 없어도 오간다. 배수구, 압력 레버, 검수 작업대와 철문 사이를 넓혔다. |
-| [우체국](../city/streets/post.tscn) | 8,200 | 5.1 | 왼편 하역장과 오른편 정거장 사이에 작업대와 쉼터가 있다. 위쪽에는 배달용 발판과 일지가 있다. |
-| [증기 전차 중앙역](../city/streets/station.tscn) | 10,400 | 6.5 | 역무실, 시간표와 선로를 차례로 지난다. 작업대를 지난 뒤 주조소, 온실, 인쇄소로 가는 표지가 갈라진다. |
-| [구리 주조소](../city/streets/foundry.tscn) | 9,200 | 5.8 | 위층의 열 흔적과 지상 저울을 분리했다. 저울과 수로 샛길 사이에는 증기가 새는 밸브가 있다. |
-| [유리 온실](../city/streets/garden.tscn) | 9,600 | 6.0 | 낮은 발판에서 테라스로 올라간다. 거울 세 개는 720px 간격이고 오른쪽 아래로 내려오면 거래실이다. |
-| [공중 인쇄소](../city/streets/press.tscn) | 9,600 | 6.0 | 차양에서 기송관 쪽으로 뛰고, 세 윤전기 위를 건넌다. 지상으로 돌아와 다음 구역과 작업대를 고른다. |
-| [지하 수로](../city/streets/canal.tscn) | 9,600 | 6.0 | 위층에서는 다리와 문을 바꾸며 기록 보관소로 간다. 아래층에서 우체국과 주조소로 빠질 수 있다. |
-| [중앙 의회 탑](../city/streets/tower.tscn) | 8,800 | 5.5 | 렌즈 둘을 지난 뒤 와이어로 마지막 렌즈에 오른다. 태양 편집기와 승강장 사이에 전망대가 있다. |
+| [1화 하역 골목](../scenes/main.tscn) | 5,760 | 3.6 | 상자부터 캡슐까지는 점프가 없어도 오간다. 모자와 캡슐 위의 관은 같은 밸브로 이어진다. 발자국은 배수구 옆 바닥에 남는다. |
+| [우체국](../city/streets/post.tscn) | 8,200 | 5.1 | 하역장에 다시 오면 빈 관 아래에 모자와 캡슐이 떨어져 있다. 옛 부국장실로 오르는 길은 벽돌 아치 위를 지난다. |
+| [증기 전차 중앙역](../city/streets/station.tscn) | 10,400 | 6.5 | 대합실 벤치 발치에 회중시계가 떨어져 있고 2번 선로에는 급제동 흔적이 남는다. 시간표 위 시계실은 철골 기둥이 받친다. |
+| [구리 주조소](../city/streets/foundry.tscn) | 9,200 | 5.8 | 주물과 날인은 각 작업대에서 살핀다. 용광로 옆 굴뚝과 위층 열 흔적, 지상 저울과 냉각 펌프가 이어진다. |
+| [유리 온실](../city/streets/garden.tscn) | 9,600 | 6.0 | 온실 벽과 화단에서 열감 투시로 흔적을 찾는다. 유리창 틀 위에는 다락이 있고 테라스를 따라 거울 셋을 조사한다. |
+| [공중 인쇄소](../city/streets/press.tscn) | 9,600 | 6.0 | 게시판과 활자함을 지나 기송관으로 올라간다. 한 받침대 위의 윤전기 세 대 사이로 종이가 넘어가고 점검 발판마다 판면을 조사한다. |
+| [지하 수로](../city/streets/canal.tscn) | 9,600 | 6.0 | 물증은 옆 수로에 걸려 있다. 벽의 첫 단말기에서 다리를 올리고 위쪽 난간의 단말기를 번갈아 작동해 기록 보관소로 간다. |
+| [중앙 의회 탑](../city/streets/tower.tscn) | 8,800 | 5.5 | 렌즈와 태양 편집기는 같은 구동축을 따라 놓인다. 잔상은 현장의 두 지점 사이를 움직이고 마지막 렌즈에는 와이어로 오른다. |
 
 ## 수첩에서 이어지는 실내 현장
 
@@ -68,7 +68,17 @@
 4. [균열과 배달 지점](../growth/Routes.tscn)의 `Area0`은 첫 골목이다. `Area1`부터 `Area7`까지는 위 표의 도시 순서다. `Rescue`와 `Reserve`는 긴급 균열이 번갈아 나타나는 두 곳이다. `Dispatch`는 중앙역의 특급 배달 접수처, `Mail0`부터 `Mail2`까지는 우체국의 배달 목적지다. 이 임시 목표는 아래 테스트에서 고정 조사 지점과 함께 검사한다.
 5. [도시 연출](../growth/world/Visuals.tscn)의 `Anchors`에서 증기와 메모 위치를 확인한다. 인물 크기와 카메라 배율은 모든 구역에서 유지한다.
 
+### 물증과 설비를 맞추는 순서
+
+- **하역장**에서 [기송관](../scenes/field/PostalLine.tscn)의 `HatOutfall` 안에 `InductionArm/Magnet`을 둔다. `HatFeed`와 `Splitter`가 오른쪽 관으로 이어져야 한다. 오른쪽 끝의 `Mouth`에는 `World/Spots/Capsule/Floating`이 물린다. `Lever/Handle`은 `Manifold` 위에 둔다. 압력을 풀면 두 물건이 각자 `Rest`에 닿은 뒤 `Capsule/Rest/KeyExit`에서 열쇠가 나온다. 조사 안내가 관을 가리면 `prompt_x`와 `prompt_height`를 조절한다.
+- **거리**에서는 물증을 받치는 배경과 조사 지점을 함께 편집한다. 우편 분류함은 `Decor/SortingCase`와 `Points/chest`, 온실의 벽과 화단은 `Decor/Plaster`, `Decor/PottingBed`와 `Points/a`, `Points/b`가 짝이다. 수로의 `Decor/SideChannel`에는 수면 높이에 맞춰 물증을 놓는다.
+- **인쇄소**의 [윤전기 받침대](../scenes/field/PrintLine.tscn)에서 `Bed`, `Drive`, `Newsprint`, `Impression`을 조절한다. 본체는 `Decor/press11`부터 `press13`까지다. 각 발이 받침대에 닿고 봉인이 해당 점검 발판에 놓여야 한다. 인쇄소와 의회 탑의 `ReplayFrom`과 `ReplayTo`는 노라의 위치에 상관없이 잔상이 지나갈 시작과 끝을 정한다.
+- **옥상**의 고정 건물은 `Upper/Decks` 아래 발판에서 `fixed_balcony`를 켜고 `Masonry`와 `Roof`를 맞춘다. `Upper/Records` 아래의 `Paper`는 현장 물증이다. 조사한 다음에도 남는 장비에만 `fixed_equipment`를 켠다. 와이어 받침의 줄은 `Paths/HookLanding/Structure/RailHoist/Trolley/Pin`에 닿게 한다. 열차가 인물과 겹치면 [도시 연출](../growth/world/Visuals.tscn)의 구역별 `Anchors` 아래 `HighLine`을 확인한다.
+- **균열**은 [거리 균열](../growth/world/StreetRift.tscn)의 `Crack` 또는 `DeckSeam`에 맞춘다. `rest_at`보다 멀면 금만 남고 `raised_at`보다 가까우면 조각이 떠오른다. 수로 `Area6`의 `Amplifier`와 `Archive`에는 각 발판을 가리키는 `bridge` 메타데이터가 있다. 발판이 사라진 동안 멀리서 균열만 떠 보이지 않는지 확인한다.
+
 ## 진행과 저장 검증
+
+- [물증 배치](../tests/world_art.gd)는 관과 자석, 지지대, 장치와 물증의 접점을 확인한다. [장치 연출](../tests/mechanisms.gd)은 일반 설정과 화면 움직임 감소 설정에서 낙하 순서, 열쇠가 나오는 시점과 카메라 복귀를 검사한다.
 
 - [배치 검사](../tests/street_layout.gd)는 고정 지점 94곳과 균열, 붉은 봉투, 배달 위치를 합쳐 153곳을 점검한다. 복귀 경로 8개와 양 끝 화면 16장, 중앙역과 인쇄소에서 가장 높이 뛰었을 때 보상 안내와 하늘 경계도 확인한다. 직접 실행할 때는 프로젝트 루트에서 `godot --headless --fixed-fps 60 --script res://tests/street_layout.gd`를 쓴다. 화면 캡처는 [전체 검사](../tests/full_check.ps1)에 포함된다.
 - [발판 이동](../tests/city_platforms.gd)은 시작점부터 위층까지 키 입력으로 이동한다. [고층 이동](../tests/upper_routes.gd)은 열다섯 곳을 전부 밟고 저장을 다시 읽는다. [도보 진행](../tests/campaign_continuity.gd)은 노선도를 조사에 쓰되 역 사이를 직접 걷는다. [전차 진행](../tests/campaign_tram.gd)은 같은 사건에서 전차를 이용한다. [화물 수레](../tests/freight.gd)는 처음 가는 역으로 지름길을 쓸 수 없는지 점검한다.

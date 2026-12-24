@@ -872,6 +872,56 @@ func check_arrival_motion() -> void:
     await frames(8)
 
 
+func check_run_mode() -> void:
+    var here: Vector2 = actor.position
+    prefs.change("run_mode",1)
+    city._say(city.story.get_child(1).talk)
+    await tap(KEY_SHIFT)
+    await frames(8)
+    check(city.mode == city.Mode.FIELD and not actor._run_latched and actor._tap_left==0.0,
+            "the skip press cannot switch running on or arm the next dash")
+    actor.mobility = false
+    await tap(KEY_SHIFT)
+    actor.mobility = true
+    check(not actor._run_latched,"toggle cannot get ahead of the mobility repair")
+    await tap(KEY_SHIFT)
+    key(KEY_D,true)
+    await frames(20)
+    check(actor._run_latched and actor.velocity.x >= actor.run_speed and actor._dash_time<=0.0,
+            "run after releasing the key without spending steam")
+    await tap(KEY_SHIFT)
+    check(not actor._run_latched and actor.velocity.x < actor.run_speed and actor._dash_time<=0.0,
+            "a second single press returns to walking")
+    key(KEY_D,false)
+    await frames(20)
+    await tap(KEY_SHIFT)
+    await tap(KEY_SHIFT)
+    check(actor._dash_time>0.0 and not actor._run_latched,"double tap dashes and preserves walking")
+    await frames(44)
+    await tap(KEY_SHIFT)
+    await frames(18)
+    await tap(KEY_SPACE)
+    await tap(KEY_SHIFT)
+    check(not actor.is_on_floor() and actor._dash_time>0.0 and actor._run_latched,
+            "one airborne press dashes without toggling running")
+    await frames(78)
+    check(actor.is_on_floor() and actor._run_latched, "the run survives landing")
+    prefs.focus(false)
+    prefs.focus(true)
+    check(not actor._run_latched,"losing focus clears the running latch")
+    prefs.rebind(KEY_SHIFT,KEY_J)
+    await tap(KEY_J)
+    check(actor._run_latched, "rebinding also works for toggled running")
+    prefs.reset_keys()
+    check(not actor._run_latched,"reset input before returning to the street")
+    await tap(KEY_SHIFT)
+    prefs.change("run_mode",0)
+    check(not actor._run_latched, "hold mode releases a previous toggle")
+    actor.position = here
+    actor.velocity = Vector2.ZERO
+    await frames(22)
+
+
 func district_checks() -> void:
     city.record.level = 6
     city.state.unlock_old(["SYS_THERM", "SYS_ECHO", "SYS_REVERT", "MOV_WIRE", "ECO_TOWN"])
@@ -911,6 +961,7 @@ func district_checks() -> void:
         check(absf(actor.position.y - ground) < 1, "feet on current ground")
     await check_menu_motion()
     await check_window_keys()
+    await check_run_mode()
     key(KEY_A, true)
     key(KEY_SHIFT, true)
     Input.flush_buffered_events()

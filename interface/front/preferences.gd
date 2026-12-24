@@ -5,6 +5,7 @@ signal changed
 signal write_failed
 signal keycaps_changed
 signal window_resized
+signal movement_reset
 
 const Layout := preload("res://interface/front/window_layout.gd")
 const Slot := preload("res://case/save_slot.gd")
@@ -24,7 +25,7 @@ const FRAME_RATES := [0, 30, 60, 90, 120, 144, 165, 240]
 const BUS := {"volume":"Master", "music":"Music", "effects":"Effects"}
 const DEFAULTS := {"mode":0, "windowed":0, "size":1, "sync":1, "volume":100, "music":100, "effects":100,
         "mute":1, "focus_pause":1, "pace":0, "motion":0, "soft_light":0, "locale":0, "type_size":0,
-        "tutorial":1, "frame_limit":0}
+        "tutorial":1, "run_mode":0, "frame_limit":0}
 const LIMITS := {"mode":2, "size":5, "pace":3, "volume":100, "music":100, "effects":100, "type_size":2,
         "frame_limit":7}
 
@@ -125,6 +126,7 @@ func reset_keys() -> void:
 
 
 func _apply_keys(mapping: Dictionary) -> void:
+    movement_reset.emit()
     Bindings.apply(mapping)
     keycaps_changed.emit()
     _dirty = true
@@ -149,6 +151,8 @@ func _decode(data: Dictionary) -> Dictionary:
 
 func focus(active: bool) -> void:
     _unfocused = not active
+    if not active:
+        movement_reset.emit()
     _frame_limit()
     _mixer()
 
@@ -257,6 +261,7 @@ func reset_defaults() -> void:
     values = DEFAULTS.duplicate()
     values.locale = initial_language(system_language)
     layout = Layout.new()
+    movement_reset.emit()
     Bindings.apply({})
     keycaps_changed.emit()
     _dirty = true

@@ -99,6 +99,8 @@ func _connection(device: int, connected: bool) -> void:
             if active:
                 menu.pause_game()
         _release_all(device)
+        if active:
+            prefs.movement_reset.emit()
         if _active_device == device:
             _select_pad(false)
 

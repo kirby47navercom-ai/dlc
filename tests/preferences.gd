@@ -103,10 +103,12 @@ func _run() -> void:
     check(options.values == Options.DEFAULTS, "default settings")
     var legacy := Options.DEFAULTS.duplicate()
     legacy.erase("frame_limit")
+    legacy.erase("run_mode")
     legacy.music = 81
     var decoded: Dictionary = options._decode({"version":Options.Slot.VERSION,"options":legacy})
     check(decoded.get("options",{}).get("frame_limit") == 0 and decoded.options.music == 81,
             "pre-limit preferences preserve the mix")
+    check(decoded.options.run_mode==0, "older settings keep hold to run")
     focus_rates(options)
     var music := AudioServer.get_bus_index("Music")
     var effects := AudioServer.get_bus_index("Effects")
@@ -142,6 +144,7 @@ func _run() -> void:
     options.change("pace", 0)
     check(text.visible_ratio == 1.0, "instant option")
     options.change("volume", 42, false)
+    options.change("run_mode",1,false)
     options.change("frame_limit", Options.FRAME_RATES.find(90), false)
     check(options.flush(), "flush slider")
     var saved: Dictionary = options.values.duplicate()

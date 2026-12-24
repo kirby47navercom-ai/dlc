@@ -28,7 +28,12 @@ var mobility := true:
     set(value):
         if mobility != value:
             mobility = value
+            cancel_run()
             reset_motion_input()
+@export_range(0.15, 0.45, 0.01, "suffix:s") var dash_double_tap := 0.24
+var _run_mode := false
+var _run_latched := false
+var _tap_left := 0.0
 var crouched := false
 var examining := false
 var facing := 1.0
@@ -56,6 +61,26 @@ var _combo := false
 var _landing := 0.0
 var _still := false
 var _precision_left := 0.0
+
+
+func _ready() -> void:
+    var prefs := get_tree().get_first_node_in_group(&"player_preferences")
+    if prefs:
+        prefs.changed.connect(_run_options.bind(prefs))
+        prefs.movement_reset.connect(cancel_run)
+        _run_options(prefs)
+
+
+func _run_options(prefs: Node) -> void:
+    var next: bool = prefs.values.run_mode == 1
+    if next != _run_mode:
+        _run_mode = next
+        cancel_run()
+
+
+func cancel_run() -> void:
+    _run_latched = false
+    _tap_left = 0.0
 
 
 func configure(model) -> void:
@@ -97,6 +122,7 @@ func motion_just_pressed(action: StringName) -> bool:
 
 
 func reset_motion_input(clear_jump := true) -> void:
+    _tap_left = 0.0
     for action: StringName in [&"jump", &"sprint", &"crouch"]:
         if Input.is_action_pressed(action) or Input.is_action_just_pressed(action):
             consume_motion_press(action)
@@ -146,6 +172,7 @@ func can_mark_pavement(player_save: bool) -> bool:
 func arrive(restored_pavement := false) -> void:
     _restored_pavement = position if restored_pavement else Vector2.INF
     _stand_x = NAN
+    cancel_run()
     reset_motion_input()
     art.reset_motion()
     traversal.reset()
@@ -194,7 +221,19 @@ func _physics_process(delta: float) -> void:
     _landing = maxf(0.0, _landing - delta)
     var can_step := can_move and _landing <= 0.0
     var direction := Input.get_axis(left_action, right_action) if can_step else 0.0
-    var running := mobility and Input.is_action_pressed(&"sprint")
+    var sprint_press := can_move and mobility and motion_just_pressed(&"sprint")
+    var dash_press := sprint_press
+    if _run_mode:
+        _tap_left = maxf(0.0,_tap_left-delta)
+        if sprint_press and is_on_floor():
+            # Two grounded presses retain the old steam dash and leave the
+            # previous gait intact. A single press responds on this tick.
+            dash_press = boost and _tap_left > 0.0
+            _run_latched = not _run_latched
+            _tap_left = 0.0 if dash_press else dash_double_tap
+        elif not is_on_floor():
+            _tap_left = 0.0
+    var running := mobility and (_run_latched if _run_mode else Input.is_action_pressed(&"sprint"))
     crouched = can_move and mobility and is_on_floor() and Input.is_action_pressed(&"crouch")
     if crouched:
         direction = 0.0
@@ -214,7 +253,7 @@ func _physics_process(delta: float) -> void:
     if not can_move:
         _dash_time = 0.0
         _kick_time = 0.0
-    var start_dash := boost and mobility and can_move and _dash_wait <= 0 and motion_just_pressed(&"sprint")
+    var start_dash := boost and _dash_wait <= 0 and dash_press
     if start_dash:
         if traversal.steer(direction,dash_duration):
             _kick_time = 0.0

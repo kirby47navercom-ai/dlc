@@ -161,40 +161,47 @@ mouse_filter = 2
 offset_left = 0
 offset_top = 0
 offset_right = 1040
-offset_bottom = 70
+offset_bottom = 60
 caption = "대사 표시 속도"
 setting = "pace"
 
 [node name="motion" parent="Play" instance=ExtResource("row")]
 offset_left = 0
-offset_top = 72
+offset_top = 60
 offset_right = 1040
-offset_bottom = 142
+offset_bottom = 120
 caption = "화면 움직임 줄이기"
 setting = "motion"
 
 [node name="soft_light" parent="Play" instance=ExtResource("row")]
 offset_left = 0
-offset_top = 144
+offset_top = 120
 offset_right = 1040
-offset_bottom = 214
+offset_bottom = 180
 caption = "빛 번짐과 섬광 줄이기"
 setting = "soft_light"
 
 [node name="focus_pause" parent="Play" instance=ExtResource("row")]
 offset_left = 0
-offset_top = 216
+offset_top = 180
 offset_right = 1040
-offset_bottom = 286
+offset_bottom = 240
 caption = "다른 창을 쓰는 동안 일시정지"
 setting = "focus_pause"
 
 [node name="tutorial" parent="Play" instance=ExtResource("row")]
-offset_top = 288
+offset_top = 240
 offset_right = 1040
-offset_bottom = 358
+offset_bottom = 300
 caption = "첫 사건 조작 안내"
 setting = "tutorial"
+
+[node name="run_mode" parent="Play" instance=ExtResource("row")]
+offset_top = 300
+offset_right = 1040
+offset_bottom = 360
+caption = "달리기 방식"
+setting = "run_mode"
 
 [node name="Bindings" parent="." instance=ExtResource("bindings")]
 offset_left = 24

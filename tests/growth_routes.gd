@@ -229,6 +229,31 @@ func overclock() -> void:
     await tap(KEY_ESCAPE)
 
 
+func interview_with_magnet() -> void:
+    state.research.inherit_until(7)
+    game.record.flags.erase("0:after")
+    game.record.flags.erase("0:npc")
+    await travel(0)
+    runtime.area.mask = 0
+    runtime.refresh()
+    var witness: Node2D = game.points.get_node("NPC")
+    await at(witness.position.x + witness.reach - 2.0)
+    check(game._nearest() == witness and runtime.nearest() == 0, "magnet reaches a distant rift beside Toby")
+    check(runtime._story_priority() and not runtime._story_priority(true),
+        "the local action owns E without blocking passive bonuses")
+    await tap()
+    check(game.mode == game.Mode.TALK and game.has("npc") and int(runtime.area.mask) == 0,
+        "E at the edge of the interview starts the conversation")
+    for line in 24:
+        if game.mode != game.Mode.TALK:
+            break
+        await tap()
+    await at(runtime.routes.get_child(0).position.x)
+    check(runtime.nearest() == 0 and not runtime._story_priority(), "rift available after leaving the interview")
+    await tap()
+    check((int(runtime.area.mask) & 1) != 0, "rift still collectible after the conversation")
+
+
 func run() -> void:
     game = Campaign.instantiate()
     game.save_path = path
@@ -248,6 +273,7 @@ func run() -> void:
     await mail()
     await pickups()
     await overclock()
+    await interview_with_magnet()
     game.music.stop_all()
     game.queue_free()
     await frames(5)

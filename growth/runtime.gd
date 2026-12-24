@@ -702,7 +702,7 @@ func _read_done() -> void:
     game._field(game.goal())
 
 
-func _story_priority() -> bool:
+func _story_priority(automatic := false) -> bool:
     if zone>=0 and game.roofs.nearby(game.hero):
         return true
     var spot: Node2D = game.world.nearby() if zone == -1 else game._nearest()
@@ -710,6 +710,10 @@ func _story_priority() -> bool:
         return false
     var id := String(spot.name)
     if id == "Desk" or id == "Bench":
+        return true
+    # A late magnet can reach into the edge of a witness, clue or exit.
+    # Keep the local action on E while letting passive collection continue.
+    if not automatic and zone >= 0 and id != "chest" and not game._prompt(spot).is_empty():
         return true
     if zone >= 0 and id in ["heat","diary"] and (state.has("ECO_ARCHIVE") or not state.has("MOV_WIRE")):
         return false
@@ -884,12 +888,15 @@ func field_tick(delta: float) -> void:
         $Pulse.scale.x = signf(nearest_x)
         $Pulse.modulate.a = sin(PI * fmod(_clock,3))
     var site_id := nearest()
+    var auto_rift := site_id != -1 and _automatic(site_id)
+    var shard_in_range: bool = salvage.near_shard()
+    var auto_shard: bool = shard_in_range and (state.linked("ECO") or (state.linked("MOV") and (game.hero._dash_time > 0 or _wire_collect)))
     var merge_pickup := false
     if _at_box():
         game.hud.nearby("E   특급 배달 출발" if zone == 1 else "E   유리 도장함 배달", $Postbox.get_global_transform_with_canvas().origin - Vector2(0,134))
     elif _mail > 0:
         game.hud.prompt.hide()
-        if site_id != -1 and not _story_priority() and _automatic(site_id):
+        if auto_rift and not _story_priority(true):
             collect(site_id,true)
     elif _near_letter():
         var anchor: Vector2 = _letter.get_global_transform_with_canvas().origin - Vector2(0,240)
@@ -897,16 +904,16 @@ func field_tick(delta: float) -> void:
     elif offer:
         if _grace <= 0:
             game.hud.nearby("E   부엉이 작업대  ·  우표 %d장" % state.stamps, owl.get_global_transform_with_canvas().origin - Vector2(0,80))
-    elif salvage.near_shard() and not _story_priority():
-        if state.linked("ECO") or (state.linked("MOV") and (game.hero._dash_time > 0 or _wire_collect)):
+    elif shard_in_range and not _story_priority(auto_shard):
+        if auto_shard:
             salvage.collect()
         elif salvage.catch_left > 0:
             merge_pickup = true
         else:
             game.hud.nearby("E   미세 파편", $Salvage/Shard.get_global_transform_with_canvas().origin - Vector2(0,146))
-    elif site_id != -1 and not _story_priority():
+    elif site_id != -1 and not _story_priority(auto_rift):
         var site := $Rifts.get_child(site_id)
-        if _automatic(site_id):
+        if auto_rift:
             collect(site_id,true)
         elif salvage.catch_left > 0:
             merge_pickup = true

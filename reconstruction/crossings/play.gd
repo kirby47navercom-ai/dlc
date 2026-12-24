@@ -12,6 +12,8 @@ enum Phase { READING, STREET, FOCUS, RESULT }
 @export_range(.0,1,.01,"suffix:s") var shutter:=.32
 @export var bystanders:=PackedFloat32Array([160,578,0,-164,608])
 @export var marker_height:=358.
+## 위층 표식을 가리지 않도록 안내지 아래에 화살표가 움직일 자리를 둔다.
+@export_range(44.0, 88.0, 1.0, "suffix:px") var marker_gap := 60.0
 @onready var trails:=[$Catch/Left,$Catch/Right]
 @onready var paper=$Stage/Case
 @onready var chart=$Stage/Case/Plate/Reader
@@ -95,16 +97,18 @@ func _place() -> void:
     var total:float=district.get_node("Street/East").position.x+district.get_node("Street/West").position.x
     var margin:=maxf(0.0,vista.texture.get_width()*vista.scale.x+vista.position.x-1612.0)
     vista.depth=minf(vista.depth,margin/maxf(total-1600.,1.))
+    var uses_gallery := false
     for i in 2:
         var target:Node2D=points.get_node(text.spot if i==0 else text.other)
         station.append(target)
-        target.position.y=floor_y
-        spots.append(target.position+Vector2(text.offsets[i],0))
+        # 필름에서는 노라만 아래쪽 통로로 걷는다. 위층 봉인은 본래의 발판에 둔다.
+        uses_gallery = uses_gallery or target.position.y < floor_y
+        spots.append(Vector2(target.position.x + text.offsets[i], floor_y))
     origin=spots[0].lerp(spots[1],.5)
     for group in ["Paths","Upper","Square","RedLetter"]:
         var node=district.get_node_or_null(group)
         if node:
-            node.hide()
+            node.visible = group == "Paths" and uses_gallery
             node.process_mode=Node.PROCESS_MODE_DISABLED
     witness=points.get_node("NPC")
     witness.position=origin+Vector2(bystanders[index],0)
@@ -147,7 +151,9 @@ func _place() -> void:
     for i in 2:
         var tag=trails[i]
         var pos:=spots[i]-origin+Vector2(800,floor_y)
-        tag.position=pos-Vector2(tag.size.x*.5,maxf(marker_height,station[i].height+132 if index==0 else marker_height))
+        var rise := maxf(marker_height, station[i].height + 132 if index == 0 else marker_height)
+        var top := minf(pos.y - rise, station[i].position.y - tag.size.y - marker_gap)
+        tag.position = Vector2(pos.x - tag.size.x * 0.5, top)
         tag.get_node("Name").text=text.markings[i]
         tag.get_node("Skill").text=Logbook.CHANNELS[text.senses[i]]+"    ·    "+text.benefits[i]
         tag.get_node("Button").caption="다시 보기" if record.won(chapter,i) else "관측"

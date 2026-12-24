@@ -15,6 +15,21 @@ func snap(tag:String) -> void:
     draws+=1
 
 
+func check_projection(view) -> void:
+    var floor_y: float = view.district.get_node("Street/Ground").position.y
+    for i in 2:
+        check(is_equal_approx(view.spots[i].y, floor_y), "observation must be on the sidewalk")
+        if view.text.district != 4:
+            continue
+        var roof: StaticBody2D = view.district.get_node("Paths/Roof%d" % (i * 2))
+        var stamp: Sprite2D = view.station[i].get_node("Icon")
+        var plate: Sprite2D = roof.get_node("Canopy")
+        check(plate.is_visible_in_tree() and plate.get_rect().has_point(plate.to_local(stamp.global_position)),
+                "the film must keep each press seal on its own inspection deck")
+        check(view.trails[i].get_rect().end.y + 44 < roof.position.y, "the label covers the inspection deck")
+        check(not roof.can_process(), "projected platforms must not intercept the walk")
+
+
 func play() -> void:
     await spawn()
     for part in game.state.upgrades:
@@ -43,6 +58,7 @@ func play() -> void:
         await snap("cross_%d_book"%ch)
         await reader.key()
         check(game.reconstruction.active,"mandatory inference")
+        check_projection(game.reconstruction.room)
         await driver.run(reader,first,not evidence_dir.is_empty(),wait)
         check(reader.pages.visible and reader.pages.view==reader.pages.View.BOARD,"return to theory")
         await tap(KEY_ESCAPE)
@@ -50,6 +66,7 @@ func play() -> void:
         await reader.focus(ch,6)
         await tap(KEY_L)
         check(game.reconstruction.active,"re-examine with alternative")
+        check_projection(game.reconstruction.room)
         await driver.run(reader,1-first,not evidence_dir.is_empty(),wait,false,true)
         check(reader.pages.visible and reader.pages.view==reader.pages.View.INDEX,"replay ends on index")
         await tap(KEY_ESCAPE)

@@ -494,20 +494,28 @@ func _replay() -> void:
     if state.has("ACH_GLASS"):
         mark("pin")
         record.save_game()
-    _echo_start = hero.position - Vector2(260, 0)
-    _echo_end = _echo_start + Vector2(670, 0)
-    $Echo.flip_h = true
-    $Echo.material = preload("res://art/cutout.tres") if zone == 4 else preload("res://art/field_ink.tres")
+    # 인쇄소의 발송 경로는 거리에서도 보인다. 탑의 잔상은 해당 조사 자리에서만 고정한다.
+    var source := points.get_node("b") as Node2D if zone == 4 else _nearest()
+    if source and source.has_node("ReplayFrom") and source.has_node("ReplayTo"):
+        _echo_start = to_local(source.get_node("ReplayFrom").global_position)
+        _echo_end = to_local(source.get_node("ReplayTo").global_position)
+    else:
+        _echo_start = hero.position - Vector2(260, 0)
+        _echo_end = _echo_start + Vector2(670, 0)
+    $Echo.flip_h = zone != 4
+    $Echo.rotation = 0.0
+    $Echo.material = preload("res://art/field_ink.tres")
     if zone in [1, 2]:
         $Echo.texture = _courier_texture
         $Echo.offset = _courier_offset
         $Echo.scale = _courier_scale
     elif zone == 4:
-        _echo_start = points.get_node("b").position + Vector2(-580, 317)
-        _echo_end = points.get_node("b").position - Vector2(0, 95)
-        $Echo.texture = preload("res://art/slices/capsule.tres")
+        var capsule: Sprite2D = source.get_node("ReplayFrom")
+        $Echo.texture = capsule.texture
+        $Echo.material = capsule.material
+        $Echo.rotation = capsule.rotation
         $Echo.offset = Vector2.ZERO
-        $Echo.scale = Vector2(0.36,0.36)
+        $Echo.scale = capsule.scale
     else:
         var pose: Sprite2D = points.get_node("NPC/Gesture")
         $Echo.texture = pose.texture

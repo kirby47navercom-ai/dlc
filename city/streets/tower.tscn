@@ -347,6 +347,11 @@ position = Vector2(3180, 772)
 script = ExtResource("spot")
 caption = ""
 height = 286.0
+[node name="ReplayFrom" type="Marker2D" parent="Points/b"]
+position = Vector2(302, -32)
+
+[node name="ReplayTo" type="Marker2D" parent="Points/b"]
+position = Vector2(542, -32)
 
 [node name="Shade" type="Sprite2D" parent="Points/b" ]
 position = Vector2(0, 0)
@@ -413,6 +418,11 @@ position = Vector2(5160, 772)
 script = ExtResource("spot")
 caption = "기록 은폐"
 height = 265.0
+[node name="ReplayFrom" type="Marker2D" parent="Points/lens1"]
+position = Vector2(298, -26)
+
+[node name="ReplayTo" type="Marker2D" parent="Points/lens1"]
+position = Vector2(552, -26)
 
 [node name="Shade" type="Sprite2D" parent="Points/lens1" ]
 position = Vector2(0, -26)

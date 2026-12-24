@@ -65,6 +65,113 @@ func layout(city) -> void:
                             "rift overlaps " + str(point.get_path()))
 
 
+## Check connections between art and investigation markers, not fixed world offsets.
+func post_line(world) -> void:
+    var mouth: Node2D = world.get_node("PneumaticTube/Mouth")
+    var housing: Sprite2D = world.get_node("PneumaticTube/Manifold")
+    var tube: Sprite2D = world.tube
+    var toward := mouth.global_position - tube.global_position
+    check(tube.get_rect().has_point(tube.to_local(mouth.global_position))
+        and toward.normalized().dot(Vector2.RIGHT.rotated(tube.rotation - world.tube_rest.rotation)) > 0.95,
+        "the capsule has slipped out of the mouth")
+    check(world.hat.global_position.distance_to(mouth.global_position) > tube.get_rect().size.x * tube.scale.x,
+        "the hat must stand clear of the pipe")
+    check(housing.get_rect().has_point(housing.to_local(world.pressure.global_position)), "lever off the manifold")
+
+
+func street_fixtures(city, resting_places: Dictionary) -> void:
+    var points: Node2D = city.points
+    var decor: Node2D = city.street.get_node("Decor")
+    var crowd: Node2D = city.growth.get_node("Visuals/Crowd")
+    check(crowd.z_index > points.z_index and city.hero.z_index > crowd.z_index,
+        "a pedestrian would pass between a bench and its contents")
+    if points.has_node("chest"):
+        var anchor: Sprite2D = decor.get_node("SortingCase/Drawers")
+        var seal: Sprite2D = points.get_node("chest/Seal")
+        var panel: Sprite2D = points.get_node("chest/Icon")
+        check(anchor.get_rect().has_point(anchor.to_local(panel.global_position))
+            and panel.get_rect().has_point(panel.to_local(seal.global_position)),
+            "drawer does not contain the letter " + city.street.name)
+        check(points.get_node("chest/Shade").self_modulate.a == 0.0, "shadow left on the street")
+    if city.zone == 0:
+        for key: String in resting_places:
+            var piece: Sprite2D = points.get_node(key + "/Icon")
+            check(piece.global_position.distance_to(resting_places[key]) <= 6.0, "post revisit " + key)
+    if city.zone == 3:
+        for pair in [["a","Plaster"],["b","PottingBed"]]:
+            var piece: Sprite2D = points.get_node(pair[0]+"/Icon")
+            var support: Sprite2D = decor.get_node(pair[1])
+            check(support.get_rect().has_point(support.to_local(piece.global_position)), "off " + pair[1])
+    if city.zone == 5:
+        var channel: Sprite2D = decor.get_node("SideChannel")
+        var bag: Sprite2D = points.get_node("a/Icon")
+        check(channel.get_rect().has_point(channel.to_local(bag.global_position)), "bag outside the channel")
+
+
+func replay_line(city) -> void:
+    var hero: Node2D = city.hero
+    var origin := hero.global_position
+    var echo: Sprite2D = city.get_node("Echo")
+    for key in (["b","lens1"] if city.zone == 6 else ["b"]):
+        var point := city.points.get_node(key) as Node2D
+        var start: Node2D = point.get_node("ReplayFrom")
+        var end: Node2D = point.get_node("ReplayTo")
+        for side in [-1,1]:
+            hero.global_position = point.global_position + Vector2(side * (point.reach - 1.0),0)
+            city._replay()
+            check(echo.global_position == start.global_position and city.to_global(city._echo_end) == end.global_position,
+                "replay changed with player side " + key)
+        if city.zone == 4:
+            var mouth: Sprite2D = city.street.get_node("Decor/CopyPipe")
+            check(mouth.get_rect().has_point(mouth.to_local(end.global_position))
+                and end.global_position.y < start.global_position.y and not start.visible, "press capsule misses tube")
+        else:
+            check(start.global_position.x > hero.global_position.x + 120 and end.global_position.x > start.global_position.x
+                and is_zero_approx(echo.rotation), "recording covers the investigator " + key)
+    hero.global_position = origin
+    city.echo_left = 0.0
+    echo.hide()
+    city._visuals()
+
+
+func check_rift(city) -> void:
+    var hero: Node2D = city.hero
+    var origin := hero.global_position
+    var site = city.growth.get_node("Rifts/Site0")
+    var stamp: Sprite2D = site.get_node("Fragment")
+    var seam: Line2D = site.get_node("Crack")
+    hero.global_position = seam.global_position + Vector2.RIGHT * (site.rest_at + 1.0)
+    site._process(0.0)
+    check(stamp.self_modulate.a == 0.0 and stamp.position == seam.position, "a remote stamp floats")
+    hero.global_position = seam.global_position
+    site._process(0.0)
+    check(stamp.self_modulate.a == 1.0 and stamp.position.y < seam.position.y, "stamp does not rise")
+    hero.global_position = origin
+    site._process(0.0)
+
+
+func roof_evidence(city) -> void:
+    for site in city.roofs.get_node("Records").get_children():
+        var progress = preload("res://casework/progress.gd").new()
+        for id in site.requires:
+            progress.facts[id] = true
+        site.refresh(progress, 6, 1)
+        var deck: Node2D = city.roofs.get_node(site.waypoints[-1])
+        var paper: Sprite2D = site.get_node("Paper")
+        var before := paper.global_position
+        check(site.available and site.global_position.is_equal_approx(deck.global_position),
+            "unreachable evidence " + site.id)
+        site._process(0.42)
+        check(before == paper.global_position, "evidence drift " + site.id)
+        progress.records[site.id] = true
+        site.refresh(progress, 6, 1)
+        check(not site.available and not site.get_node("Spark").visible and not site.get_node("Echo").visible
+            and not city.roofs.toward(site.id,city.hero), "false trail after inspection " + site.id)
+        var installed := String(site.id) in ["pause", "wall", "sun", "spare"]
+        check(site.visible == installed and deck.visible, "missing fixture " + site.id)
+        site.refresh(city.state.research,city.record.level)
+
+
 func run() -> void:
     var game = preload("res://scenes/main.tscn").instantiate()
     game.get_node("Investigation").save_path = file
@@ -72,6 +179,7 @@ func run() -> void:
     var wake: CPUParticles2D = game.world.get_node("Spots/Hat/Updraft")
     var tube: CPUParticles2D = game.world.get_node("PneumaticTube/Exhaust")
     check(wake.emitting and wake.is_visible_in_tree() and tube.emitting, "normal opening")
+    post_line(game.world)
     var state = game.book.growth
     game.book.stage = Stage.CENSORED
     game.growth.bind(state, -1)
@@ -85,6 +193,10 @@ func run() -> void:
     game.book.stage = Stage.RELEASED
     game.world.apply_stage()
     check(not wake.emitting, "released objects still floating")
+    check(game.world.hat.position == game.world.hat_rest.position
+        and game.world.tube.position == game.world.tube_rest.position
+        and is_equal_approx(game.world.tube.rotation, game.world.tube_rest.rotation), "release pose")
+    var resting_places := {"a":game.world.hat_rest.global_position,"b":game.world.tube_rest.global_position}
     game._continue_city()
     var city = game.city
     city.record.level = 6
@@ -100,6 +212,11 @@ func run() -> void:
         var lens: ShaderMaterial = city.get_node("PixelLayer/Resolution").material
         check(city.zone == index and lens.get_shader_parameter("daylight"), "light filter")
         layout(city)
+        street_fixtures(city, resting_places)
+        roof_evidence(city)
+        if index in [4, 6]:
+            replay_line(city)
+    check_rift(city)
     city.state.owned["ECO_TOWN"] = true
     var visual = city.growth.get_node("Visuals")
     visual.refresh()
@@ -133,6 +250,14 @@ func run() -> void:
     for i in 10:
         visual._town(1.0 / 60)
     check(walker.visible and walker.modulate.a < .1 and walker.scale == original_size, "walker crossing the detective")
+    city.hero.position.x = 600
+    city.echo_left = 1.0
+    var echo: Sprite2D = city.get_node("Echo")
+    echo.global_position = walker.global_position
+    echo.show()
+    walker.modulate.a = 1.0
+    visual._town(0.1)
+    check(walker.modulate.a < .1, "a passerby obscures a projection")
     city.music.stop_all()
     game.queue_free()
     # Fixed-FPS tests can finish before the audio mixer releases its clips.
@@ -140,7 +265,7 @@ func run() -> void:
     while Time.get_ticks_msec() < deadline:
         OS.delay_msec(2)
         await process_frame
-    print("World art: opening, theft, lift, seven districts, signs, wires and rift landings")
+    print("World art: postal line, station fixtures, replay paths, rooftop evidence, signs, wires and rifts")
     quit(1 if failed else 0)
 
 

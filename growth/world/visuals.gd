@@ -457,6 +457,7 @@ func _town(delta: float) -> void:
         # At 1× half the walkers are off stage. Shorten the interval, not the stride.
         var dialogue: bool = _game.mode == _game.Mode.TALK
         var subject: Node2D = _game.points.get_node("NPC") if _zone >= 0 else null
+        var replay: Node2D = _game.get_node("Echo") if _zone >= 0 and _game.echo_left > 0.0 else null
         var route := _width + 240.0
         var period := route * 2.0 / _strength
         var show_contacts: bool = _state.has("GFX_03")
@@ -486,6 +487,8 @@ func _town(delta: float) -> void:
             var gap := distance
             if subject and subject.visible:
                 gap = minf(gap, subject.global_position.distance_to(person.global_position))
+            if replay:
+                gap = minf(gap, replay.global_position.distance_to(person.global_position))
             var radius := dialogue_space if dialogue else crossing_space
             var opacity := smoothstep(radius, radius + 90.0, gap)
             person.modulate.a = move_toward(person.modulate.a, opacity, delta * (5.0 if dialogue else 14.0))

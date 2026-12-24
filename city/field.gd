@@ -319,6 +319,10 @@ func _revisit(id: String) -> String:
     return ""
 
 
+func bridge_visible() -> bool:
+    return pixel or (has("won") and not state.has("ACH_DEEP"))
+
+
 func _visuals(switch_light: Node2D = null) -> void:
     hero.configure(state)
     var calm: bool = hud.preferences != null and hud.preferences.values.motion
@@ -398,7 +402,7 @@ func _visuals(switch_light: Node2D = null) -> void:
                 continue
             var active: bool = pixel
             if path.get_meta("mode") == "bridge":
-                active = pixel or (has("won") and not state.has("ACH_DEEP"))
+                active = bridge_visible()
             path.modulate.a = 1.0 if active else 0.14
             path.get_node("Surface").set_deferred("disabled", not active)
         growth.sync_bridge_rifts()

@@ -121,13 +121,36 @@ func run() -> void:
 
     data.unlock_old(["SYS_REVERT","GFX_07","ANI_06"])
     await enter(5)
+    var guide = game.growth.dossier.registry
+    var film: Resource = guide.FILES.page("boots")
+    guide.focus(film)
+    game.record.flags.erase("5:b")
+    check(guide.target(film)==game.points.get_node("b") and "기억 회로" in game.goal(),
+            "collect missing field evidence before using the terminal")
+    game.record.mark("5:b")
+    check(guide.target(film)==game.points.get_node("switch0") and "단말기 1" in game.goal(),
+            "guide starts at the first terminal while the bridge is hidden")
+    data.unlock_old(["ACH_DEEP"])
+    check(guide.target(film)==game.roofs.get_node("Starts/CanalBank") and "T   " in game.goal(),
+            "remote switching starts on solid ground")
+    data.owned.erase("ACH_DEEP")
     await pilot.walk_to(3480)
     await tap(KEY_E)
     await pause(2)
     check(game.pixel,"start bridge")
+    check(guide.target(film)==game.roofs.route("boots") and not "단말기" in game.goal(),
+            "the launch point becomes the next step as the bridge opens")
+    await tap(KEY_E)
+    await pause(2)
+    check(not game.pixel and guide.target(film)==game.points.get_node("switch0"),
+            "guide follows the current bridge, not just a remembered switch flag")
+    await tap(KEY_E)
+    await pause(2)
     await pilot.leap_to(game.street.get_node("Paths/Lost2"),true)
+    check(guide.target(film)==game.roofs.get_node("Decks/Sluice"),"next landing after the bridge")
     await pilot.jump("Sluice",true,true)
     await pilot.pick("boots")
+    check(guide.tracking.is_empty(), "end tracking on collection")
     check(not note.visible,"do not teach a missing layer switch")
     data.research.prove("bridge")
     game.apply_growth()

@@ -236,10 +236,33 @@ func advice(page: Resource) -> String:
     return "수첩에 원본을 대고 직접 검증한다."
 
 
+## The submerged launch point only becomes a waypoint once the bridge rises.
+## A detective already on the upper deck never needs to return to the bank.
+func _sluice_access(page: Resource) -> String:
+    if zone != 5 or page.id != "boots" or game.bridge_visible():
+        return ""
+    if game.roofs.toward(page.id, game.hero) != game.roofs.route(page.id):
+        return ""
+    if state.can_switch_layers(zone):
+        return "remote"
+    if not game.has("npc") or not game.has("asked"):
+        return "NPC"
+    for source in ["a", "b"]:
+        if not game.has(source):
+            return source
+    return "switch0"
+
+
 func route_tip(page: Resource) -> String:
     if page.rooftop>=0:
         if page.rooftop!=zone:
             return "M   노선도에서 " + FILES.files[page.rooftop].region+" 선택"
+        match _sluice_access(page):
+            "NPC": return "E   주민에게 한 번 더 묻기" if game.has("npc") else "E   토비에게 말 걸기"
+            "a": return "E   찢긴 배달 가방 조사"
+            "b": return "E   기억 회로 조사"
+            "switch0": return "E   기억 단말기 1로 다리를 연다."
+            "remote": return "T   도트로 바꿔 다리를 연다."
         if page.id=="draft":
             return "F   와이어 고리로 상승    Space   활공"
         var law := FILES.page(STEPS[page.id])
@@ -265,6 +288,11 @@ func target(page: Resource) -> Node2D:
     if page.rooftop>=0:
         if zone!=page.rooftop:
             return null
+        var access := _sluice_access(page)
+        if access == "remote":
+            return game.roofs.get_node("Starts/CanalBank")
+        if access:
+            return game.points.get_node(access)
         return game.roofs.toward(page.id,game.hero)
     if zone<0:
         if page.id=="ink" and game.book.found(4) and not game.book.found(8):
@@ -368,6 +396,8 @@ func goal() -> String:
     if can_open(page):
         return "N   수사 수첩    ·    " + page.title
     if not exists(page.id) and page.rooftop>=0 and unmet(page).is_empty():
+        if _sluice_access(page):
+            return location(page) + "    ·    " + route_tip(page)
         return "N   현장 추적    ·    " + location(page)
     var gear := unmet(page)
     if gear:

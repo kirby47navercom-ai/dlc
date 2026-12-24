@@ -228,6 +228,9 @@ rotation = -0.045
 
 [node name="Starts" type="Node2D" parent="."]
 
+[node name="CanalBank" type="Marker2D" parent="Starts"]
+position = Vector2(3720, 772)
+
 [node name="boots" type="Marker2D" parent="Starts"]
 position = Vector2(4080, 405)
 

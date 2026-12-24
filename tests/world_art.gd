@@ -134,6 +134,27 @@ func replay_line(city) -> void:
     city._visuals()
 
 
+func check_bridge(city) -> void:
+    var start: Vector2 = city.hero.global_position
+    for index in [2,3]:
+        var site = city.growth.get_node("Rifts").get_child(index)
+        var mark: Marker2D = city.growth.routes.get_child(index)
+        var seam: Node2D = site.get_node("Crack")
+        var bridge: Node2D = city.street.get_node(mark.get_meta("bridge"))
+        check(bridge.global_position == mark.global_position and seam.global_position.y > bridge.global_position.y
+            and seam.global_position.y < bridge.global_position.y + 20.0, "crack off the deck")
+        city.hero.global_position = Vector2(mark.global_position.x, city.street.get_node("Street/Ground").global_position.y)
+        for active in [true, false]:
+            city.pixel = active
+            city._visuals()
+            site._process(0.0)
+            check(site.modulate.a == float(active), "missing bridge left a floating crack")
+        city.hero.global_position = mark.global_position
+        site._process(0.0)
+        check(site.modulate.a == 1.0, "rift hidden at gliding range")
+    city.hero.global_position = start
+
+
 func check_rift(city) -> void:
     var hero: Node2D = city.hero
     var origin := hero.global_position
@@ -142,7 +163,7 @@ func check_rift(city) -> void:
     var seam: Line2D = site.get_node("Crack")
     hero.global_position = seam.global_position + Vector2.RIGHT * (site.rest_at + 1.0)
     site._process(0.0)
-    check(stamp.self_modulate.a == 0.0 and stamp.position == seam.position, "a remote stamp floats")
+    check(stamp.self_modulate.a == 0.0 and stamp.position == seam.position and site.modulate.a == 1.0, "a remote stamp floats")
     hero.global_position = seam.global_position
     site._process(0.0)
     check(stamp.self_modulate.a == 1.0 and stamp.position.y < seam.position.y, "stamp does not rise")
@@ -214,6 +235,8 @@ func run() -> void:
         layout(city)
         street_fixtures(city, resting_places)
         roof_evidence(city)
+        if index == 5:
+            check_bridge(city)
         if index in [4, 6]:
             replay_line(city)
     check_rift(city)

@@ -138,9 +138,11 @@ position = Vector2(4440, 772)
 
 [node name="Amplifier" type="Marker2D" parent="Area6" ]
 position = Vector2(4080, 405)
+metadata/bridge = NodePath("Paths/Lost2")
 
 [node name="Archive" type="Marker2D" parent="Area6" ]
 position = Vector2(5860, 405)
+metadata/bridge = NodePath("Paths/Lost3")
 
 [node name="Rescue" type="Marker2D" parent="Area6" ]
 position = Vector2(8000, 772)

@@ -8,6 +8,9 @@
 [node name="StreetRift" type="Node2D"]
 script = ExtResource("motion")
 
+[node name="DeckSeam" type="Marker2D" parent="."]
+position = Vector2(0, 95)
+
 [node name="Halo" type="Sprite2D" parent="."]
 texture = ExtResource("gold")
 scale = Vector2(1.02, 1.02)

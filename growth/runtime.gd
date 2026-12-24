@@ -629,6 +629,8 @@ func _refresh_sites() -> void:
     _refresh_letter()
     _current = int(state.runs.get("question",-1))
     var unlocked: bool = state.rank() >= 2 and (zone >= 0 or game.book.found(3))
+    var street: Node2D = game.world if zone < 0 else game.street
+    var floor_y: float = street.get_node("Street/Floor" if zone < 0 else "Street/Ground").position.y
     $Rifts.visible = unlocked
     var mask := _regular_mask()
     var gold: int = area.gold if state.linked("GFX") else 0
@@ -637,7 +639,7 @@ func _refresh_sites() -> void:
         var site := $Rifts.get_child(i)
         var bit := 1 << i
         var marker := routes.get_node("Reserve") if i == 4 and area.get("reserve", false) else routes.get_child(i)
-        site.position = marker.position - Vector2(0,84)
+        site.place_on(marker, street, floor_y)
         site.visible = emergency if i == 4 else (mask & bit) != 0 and (int(area.mask) & bit) == 0
         site.get_node("Fragment").modulate = Color(1.5,1,0.3) if gold & bit else Color.WHITE
         site.get_node("Halo").scale = Vector2.ONE * (1.84 if gold & bit else 1.02)

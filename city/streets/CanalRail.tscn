@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://art/field/postal.png" id="tubing"]
+
+[node name="CanalRail" type="Node2D"]
+modulate = Color(0.68, 0.82, 0.86, 1)
+
+[node name="Return" type="Sprite2D" parent="."]
+position = Vector2(0, -28)
+scale = Vector2(8.88, 0.088)
+texture = ExtResource("tubing")
+region_enabled = true
+region_rect = Rect2(314, 51, 46, 78)
+region_filter_clip_enabled = true
+
+[node name="Handrail" type="Sprite2D" parent="."]
+position = Vector2(0, -66)
+scale = Vector2(8.88, 0.156)
+texture = ExtResource("tubing")
+region_enabled = true
+region_rect = Rect2(314, 51, 46, 78)
+region_filter_clip_enabled = true
+
+[node name="West" type="Sprite2D" parent="."]
+position = Vector2(-203, -30)
+scale = Vector2(0.38, 0.419)
+texture = ExtResource("tubing")
+region_enabled = true
+region_rect = Rect2(350, 338, 125, 205)
+region_filter_clip_enabled = true
+
+[node name="East" type="Sprite2D" parent="."]
+position = Vector2(203, -30)
+scale = Vector2(0.38, 0.419)
+texture = ExtResource("tubing")
+region_enabled = true
+region_rect = Rect2(350, 338, 125, 205)
+region_filter_clip_enabled = true

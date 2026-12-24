@@ -1,4 +1,5 @@
 [gd_scene format=3]
+[ext_resource type="PackedScene" path="res://city/streets/CanalRail.tscn" id="rail"]
 [ext_resource type="PackedScene" path="res://scenes/field/InspectorBay.tscn" id="bay"]
 [ext_resource type="Texture2D" path="res://art/field/trades.png" id="trades"]
 [ext_resource type="PackedScene" path="res://city/traces/Boots.tscn" id="trace_Boots"]
@@ -550,21 +551,14 @@ caption = "기억 단말기 2"
 height = 230.0
 
 [node name="Shade" type="Sprite2D" parent="Points/switch1" ]
-position = Vector2(0, -7)
-scale = Vector2(1.52, 0.107)
+position = Vector2(0, 8)
+scale = Vector2(0.57, 0.068)
 texture = ExtResource("shadow")
 
-[node name="Backplate" type="Sprite2D" parent="Points/switch1"]
-position = Vector2(-12, -96)
-scale = Vector2(0.662, 0.661)
-texture = ExtResource("trades")
-region_enabled = true
-region_rect = Rect2(414, 892, 396, 278)
-region_filter_clip_enabled = true
-self_modulate = Color(0.7, 0.83, 0.88, 1)
+[node name="Rail" parent="Points/switch1" instance=ExtResource("rail")]
 
 [node name="Icon" type="Sprite2D" parent="Points/switch1" ]
-position = Vector2(0, -92)
+position = Vector2(0, -52)
 scale = Vector2(0.489, 0.491)
 texture = ExtResource("terminal")
 hframes = 5
@@ -572,12 +566,12 @@ vframes = 4
 script = ExtResource("switch_motion")
 
 [node name="Light" type="Sprite2D" parent="Points/switch1" ]
-position = Vector2(0, -108)
+position = Vector2(0, -69)
 scale = Vector2(0.39, 0.39)
 texture = ExtResource("shine")
 
 [node name="Glint" type="Sprite2D" parent="Points/switch1" ]
-position = Vector2(0, -195)
+position = Vector2(0, -142)
 scale = Vector2(0.243, 0.243)
 texture = ExtResource("shine")
 visible = false
@@ -617,21 +611,14 @@ caption = "기억 단말기 3"
 height = 230.0
 
 [node name="Shade" type="Sprite2D" parent="Points/switch2" ]
-position = Vector2(0, -7)
-scale = Vector2(1.52, 0.107)
+position = Vector2(0, 8)
+scale = Vector2(0.57, 0.068)
 texture = ExtResource("shadow")
 
-[node name="Backplate" type="Sprite2D" parent="Points/switch2"]
-position = Vector2(-12, -96)
-scale = Vector2(0.662, 0.661)
-texture = ExtResource("trades")
-region_enabled = true
-region_rect = Rect2(414, 892, 396, 278)
-region_filter_clip_enabled = true
-self_modulate = Color(0.7, 0.83, 0.88, 1)
+[node name="Rail" parent="Points/switch2" instance=ExtResource("rail")]
 
 [node name="Icon" type="Sprite2D" parent="Points/switch2" ]
-position = Vector2(0, -92)
+position = Vector2(0, -52)
 scale = Vector2(0.489, 0.491)
 texture = ExtResource("terminal")
 hframes = 5
@@ -639,12 +626,12 @@ vframes = 4
 script = ExtResource("switch_motion")
 
 [node name="Light" type="Sprite2D" parent="Points/switch2" ]
-position = Vector2(0, -108)
+position = Vector2(0, -69)
 scale = Vector2(0.39, 0.39)
 texture = ExtResource("shine")
 
 [node name="Glint" type="Sprite2D" parent="Points/switch2" ]
-position = Vector2(0, -195)
+position = Vector2(0, -142)
 scale = Vector2(0.243, 0.243)
 texture = ExtResource("shine")
 visible = false
@@ -696,21 +683,14 @@ caption = "기억 단말기 4"
 height = 230.0
 
 [node name="Shade" type="Sprite2D" parent="Points/switch3" ]
-position = Vector2(0, -7)
-scale = Vector2(1.52, 0.107)
+position = Vector2(0, 8)
+scale = Vector2(0.57, 0.068)
 texture = ExtResource("shadow")
 
-[node name="Backplate" type="Sprite2D" parent="Points/switch3"]
-position = Vector2(-12, -96)
-scale = Vector2(0.662, 0.661)
-texture = ExtResource("trades")
-region_enabled = true
-region_rect = Rect2(414, 892, 396, 278)
-region_filter_clip_enabled = true
-self_modulate = Color(0.7, 0.83, 0.88, 1)
+[node name="Rail" parent="Points/switch3" instance=ExtResource("rail")]
 
 [node name="Icon" type="Sprite2D" parent="Points/switch3" ]
-position = Vector2(0, -92)
+position = Vector2(0, -52)
 scale = Vector2(0.489, 0.491)
 texture = ExtResource("terminal")
 hframes = 5
@@ -718,12 +698,12 @@ vframes = 4
 script = ExtResource("switch_motion")
 
 [node name="Light" type="Sprite2D" parent="Points/switch3" ]
-position = Vector2(0, -108)
+position = Vector2(0, -69)
 scale = Vector2(0.39, 0.39)
 texture = ExtResource("shine")
 
 [node name="Glint" type="Sprite2D" parent="Points/switch3" ]
-position = Vector2(0, -195)
+position = Vector2(0, -142)
 scale = Vector2(0.243, 0.243)
 texture = ExtResource("shine")
 visible = false
@@ -763,12 +743,12 @@ caption = "기억 보관소"
 height = 287.0
 
 [node name="Shade" type="Sprite2D" parent="Points/Archive" ]
-position = Vector2(24, -6)
-scale = Vector2(2.22, 0.14)
+position = Vector2(24, 9)
+scale = Vector2(1.95, 0.132)
 texture = ExtResource("shadow")
 
 [node name="LockPanel" type="Sprite2D" parent="Points/Archive"]
-position = Vector2(11, -128)
+position = Vector2(11, -92)
 scale = Vector2(0.939, 0.934)
 texture = ExtResource("trades")
 region_enabled = true
@@ -776,7 +756,7 @@ region_rect = Rect2(414, 892, 396, 278)
 region_filter_clip_enabled = true
 
 [node name="Icon" type="Sprite2D" parent="Points/Archive" groups=["street_clockwork"]]
-position = Vector2(30, -116)
+position = Vector2(30, -86)
 scale = Vector2(0.765, 0.765)
 texture = ExtResource("circuit")
 hframes = 6
@@ -787,7 +767,7 @@ rest_time = 2.4
 phase = 0.38
 
 [node name="Glint" type="Sprite2D" parent="Points/Archive" ]
-position = Vector2(0, -216)
+position = Vector2(0, -191)
 scale = Vector2(0.395, 0.395)
 texture = ExtResource("shine")
 visible = false

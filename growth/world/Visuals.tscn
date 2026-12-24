@@ -140,7 +140,7 @@ position = Vector2(9640, 772)
 position = Vector2(5066, 700)
 
 [node name="HighLine" type="Marker2D" parent="Anchors/Terminal"]
-position = Vector2(0, 558)
+position = Vector2(0, 112)
 
 [node name="Foundry" type="Node2D" parent="Anchors"]
 visible = false

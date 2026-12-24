@@ -16,6 +16,11 @@ func spacing(world: Node2D, growth, points: Node2D, zone: int) -> void:
     var engine: Sprite2D = viaduct.get_node("Engine")
     var train := engine.transform * engine.get_rect()
     train.position.y += viaduct.position.y
+    # A passing carriage needs its own skyline, clear of the foreground railing.
+    var quay: Sprite2D = world.get_node("Quay").get_child(0)
+    var quay_top := world.to_local(quay.to_global(quay.get_rect().position)).y
+    check(train.position.y >= 0.0 and train.end.y < quay_top,
+            "viaduct outside the background band " + str(world.name))
     if points.has_node("Hook"):
         var support: Node2D = world.get_node("Paths/HookLanding/Structure")
         var rope: Line2D = support.get_node("Suspension")

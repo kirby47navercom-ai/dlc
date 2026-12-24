@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://art/field/rigging.png" id="rigging"]
+
+[node name="RailHoist" type="Node2D"]
+z_index = -3
+modulate = Color(0.94, 0.978, 1, 1)
+
+[node name="West" type="Sprite2D" parent="."]
+position = Vector2(-369, 382)
+scale = Vector2(0.751, 0.354)
+rotation = -1.5707963
+texture = ExtResource("rigging")
+region_enabled = true
+region_rect = Rect2(32, 1019, 1193, 173)
+region_filter_clip_enabled = true
+
+[node name="East" type="Sprite2D" parent="."]
+position = Vector2(369, 382)
+scale = Vector2(0.751, 0.354)
+rotation = -1.5707963
+texture = ExtResource("rigging")
+region_enabled = true
+region_rect = Rect2(32, 1019, 1193, 173)
+region_filter_clip_enabled = true
+
+[node name="Girder" type="Sprite2D" parent="."]
+position = Vector2(0, -63)
+scale = Vector2(0.675, 0.435)
+texture = ExtResource("rigging")
+region_enabled = true
+region_rect = Rect2(30, 803, 1195, 111)
+region_filter_clip_enabled = true
+
+[node name="Trolley" type="Sprite2D" parent="."]
+position = Vector2(0, -31)
+scale = Vector2(0.302, 0.302)
+texture = ExtResource("rigging")
+region_enabled = true
+region_rect = Rect2(804, 400, 299, 317)
+region_filter_clip_enabled = true
+
+[node name="Pin" type="Marker2D" parent="Trolley"]
+position = Vector2(-2, 102)

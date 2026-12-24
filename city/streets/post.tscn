@@ -25,6 +25,7 @@
 [ext_resource type="PackedScene" path="res://city/streets/engraving.tscn" id="engraving"]
 [ext_resource type="PackedScene" path="res://city/streets/pier.tscn" id="pier"]
 [ext_resource type="PackedScene" path="res://city/streets/suspension.tscn" id="suspension"]
+[ext_resource type="PackedScene" path="res://city/streets/RailHoist.tscn" id="rail_hoist"]
 [ext_resource type="Script" path="res://scenes/reach_guide.gd" id="reach_guide"]
 [ext_resource type="Script" path="res://city/spot.gd" id="spot"]
 [ext_resource type="Texture2D" path="res://art/shadow.tres" id="shadow"]
@@ -508,6 +509,10 @@ visible = false
 position = Vector2(6650, 320)
 
 [node name="Structure" type="Node2D" parent="Paths/HookLanding"]
+
+[node name="RailHoist" parent="Paths/HookLanding/Structure" instance=ExtResource("rail_hoist")]
+position = Vector2(0, -410)
+scale = Vector2(1, 0.977)
 
 [node name="Suspension" parent="Paths/HookLanding/Structure" instance=ExtResource("suspension")]
 

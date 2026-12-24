@@ -28,6 +28,7 @@
 [ext_resource type="PackedScene" path="res://city/streets/engraving.tscn" id="engraving"]
 [ext_resource type="PackedScene" path="res://city/streets/pier.tscn" id="pier"]
 [ext_resource type="PackedScene" path="res://city/streets/suspension.tscn" id="suspension"]
+[ext_resource type="PackedScene" path="res://city/streets/RailHoist.tscn" id="rail_hoist"]
 [ext_resource type="Texture2D" path="res://art/city/shrub.tres" id="shrub"]
 [ext_resource type="Texture2D" path="res://art/city/flowers.tres" id="flowers"]
 [ext_resource type="Texture2D" path="res://art/city/seat.tres" id="seat"]
@@ -769,6 +770,9 @@ visible = false
 position = Vector2(8040, 300)
 
 [node name="Structure" type="Node2D" parent="Paths/HookLanding"]
+
+[node name="RailHoist" parent="Paths/HookLanding/Structure" instance=ExtResource("rail_hoist")]
+position = Vector2(0, -410)
 
 [node name="Suspension" parent="Paths/HookLanding/Structure" instance=ExtResource("suspension")]
 

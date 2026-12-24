@@ -12,9 +12,24 @@ func spacing(world: Node2D, growth, points: Node2D, zone: int) -> void:
     var names: Array[String] = []
     var radii: Array[float] = []
     var ground: Array[float] = []
+    var viaduct: Node2D = growth.get_node("Visuals/Viaduct")
+    var engine: Sprite2D = viaduct.get_node("Engine")
+    var train := engine.transform * engine.get_rect()
+    train.position.y += viaduct.position.y
+    if points.has_node("Hook"):
+        var support: Node2D = world.get_node("Paths/HookLanding/Structure")
+        var rope: Line2D = support.get_node("Suspension")
+        var hook: Marker2D = support.get_node("RailHoist/Trolley/Pin")
+        check(rope.to_global(rope.points[2]).distance_to(hook.global_position) < 3.0,
+                "hoist cable misses the trolley " + str(world.name))
+        check(viaduct.z_index < support.get_node("RailHoist").z_index, "train in front of the columns")
     for point in points.get_children():
         if point.name == &"Hook":
             continue # 발판 아래에서 F로 조작한다.
+        # Keep the moving train clear of Nora's face even when it crosses a stop.
+        var eye_level: float = point.position.y - 106.0
+        check(eye_level + 37.0 < train.position.y or eye_level - 37.0 > train.end.y,
+                "track behind " + str(world.name) + "/" + str(point.name))
         names.append(point.name)
         locations.append(point.global_position)
         radii.append(point.reach)

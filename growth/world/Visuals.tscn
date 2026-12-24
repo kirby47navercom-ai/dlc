@@ -128,7 +128,7 @@ position = Vector2(3850, 772)
 position = Vector2(2540, 627)
 
 [node name="HighLine" type="Marker2D" parent="Anchors/Post"]
-position = Vector2(0, 278)
+position = Vector2(0, 126)
 
 [node name="Terminal" type="Node2D" parent="Anchors"]
 visible = false
@@ -152,7 +152,7 @@ position = Vector2(3890, 772)
 position = Vector2(5365, 542)
 
 [node name="HighLine" type="Marker2D" parent="Anchors/Foundry"]
-position = Vector2(0, 378)
+position = Vector2(0, 111)
 
 [node name="Garden" type="Node2D" parent="Anchors"]
 visible = false
@@ -164,7 +164,7 @@ position = Vector2(4490, 772)
 position = Vector2(3640, 725)
 
 [node name="HighLine" type="Marker2D" parent="Anchors/Garden"]
-position = Vector2(0, 305)
+position = Vector2(0, 108)
 
 [node name="Press" type="Node2D" parent="Anchors"]
 visible = false
@@ -176,7 +176,7 @@ position = Vector2(3660, 772)
 position = Vector2(3978, 465)
 
 [node name="HighLine" type="Marker2D" parent="Anchors/Press"]
-position = Vector2(0, 342)
+position = Vector2(0, 160)
 
 [node name="Canal" type="Node2D" parent="Anchors"]
 visible = false
@@ -188,7 +188,7 @@ position = Vector2(5290, 772)
 position = Vector2(4985, 649)
 
 [node name="HighLine" type="Marker2D" parent="Anchors/Canal"]
-position = Vector2(0, 300)
+position = Vector2(0, 184)
 
 [node name="Tower" type="Node2D" parent="Anchors"]
 visible = false
@@ -200,7 +200,7 @@ position = Vector2(4540, 772)
 position = Vector2(6930, 674)
 
 [node name="HighLine" type="Marker2D" parent="Anchors/Tower"]
-position = Vector2(0, 373)
+position = Vector2(0, 164)
 
 [node name="Cloudbank" type="ColorRect" parent="."]
 z_index = -4
@@ -210,7 +210,7 @@ offset_bottom = 450.0
 mouse_filter = 2
 
 [node name="Viaduct" type="Node2D" parent="."]
-z_index = -3
+z_index = -4
 position = Vector2(0, 476)
 modulate = Color(0.95,0.975,1,0.82)
 

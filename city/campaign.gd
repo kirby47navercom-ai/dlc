@@ -686,7 +686,9 @@ func _ready_for_case() -> bool:
 
 
 func _operate(id: String) -> void:
-    if has("won") or not _ready_for_case():
+    # Solving the archive leaves the bridge controls available for the trip back.
+    var bridge_control := zone == 5 and id.begins_with("switch")
+    if not _ready_for_case() or (has("won") and not bridge_control):
         hud.hint(goal(), 4)
         return
     if growth.dossier.gate(id):

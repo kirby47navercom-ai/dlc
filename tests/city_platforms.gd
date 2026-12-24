@@ -202,6 +202,21 @@ func canal() -> void:
     check(game.has("won"), "archive")
     print("PASS canal bridges, four switches, gates and archive")
 
+    # Leave and return by the lower walkway. Reusing a terminal is navigation,
+    # so it must neither reopen the case nor award another completion.
+    await enter(1)
+    await enter(5)
+    await reach("switch0")
+    var wallet := Vector2i(game.state.stamps, game.state.xp)
+    for active in [true, false]:
+        await tap(KEY_E)
+        check(game.pixel == active and game.has("won"), "canal terminal on return")
+        var floor_active: bool = active or not game.state.has("ACH_DEEP")
+        check(game.street.get_node("Paths/Lost2/Surface").disabled != floor_active, "return bridge collision")
+        check(game.street.get_node("Paths/Gate1/Surface").disabled != active, "return gate collision")
+        check(wallet == Vector2i(game.state.stamps, game.state.xp), "repeat reward from a bridge")
+    print("PASS canal return, bridge on and off with the same terminal")
+
 
 func run() -> void:
     game = Campaign.instantiate()

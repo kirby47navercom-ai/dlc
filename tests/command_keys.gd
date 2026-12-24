@@ -377,6 +377,9 @@ func restored_shortcuts(prefs: Node) -> void:
     var files := preload("res://casework/files.tres")
     var expected := {"wing":"W F","roller":"W S Shift","reverse":"X"}
     check(prefs.rebind(KEY_F,KEY_K), "custom lift button")
+    var old_trace: bool = prefs.language.trace
+    prefs.language.trace = true
+    prefs.language.missing.clear()
     for id in expected:
         strip.display(files.page(id).shortcut,21,537)
         for locale in [0,1]:
@@ -397,6 +400,19 @@ func restored_shortcuts(prefs: Node) -> void:
                 var ink := strip.get_combined_minimum_size().x
                 check(" ".join(shown)==expected[id] and ink<=538,
                         "restored %s: %s, %.1f px" % [id," ".join(shown),ink])
+        # Godot also translates individual labels as the old page is hidden.
+        # A translated full sentence alone cannot cover this transition.
+        prefs.change("locale",0,false)
+        await frames(1)
+        var captions := PackedStringArray()
+        for part in strip.get_children():
+            if part.visible and not part.caption.is_empty():
+                captions.append(part.caption)
+        prefs.change("locale",1,false)
+        for caption in captions:
+            check(tr(caption)!=caption,"isolated shortcut caption "+caption)
+    check(prefs.language.missing.is_empty(),"missing captions "+str(prefs.language.missing.keys()))
+    prefs.language.trace = old_trace
     Bindings.using_pad = false
     prefs.reset_keys()
     prefs.change("locale",0,false)

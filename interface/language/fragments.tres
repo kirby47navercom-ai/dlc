@@ -160,5 +160,8 @@ lines = Dictionary[String, PackedStringArray]({
 "fragment.153": PackedStringArray("오른쪽 위", "Up and right"),
 "fragment.154": PackedStringArray("목록", "Back to List"),
 "fragment.watch.row": PackedStringArray("항목", "Row"),
-"fragment.watch.flip": PackedStringArray("앞뒤 보기", "Flip")
+"fragment.watch.flip": PackedStringArray("앞뒤 보기", "Flip"),
+"fragment.shortcut.held": PackedStringArray("누른 채", "while holding"),
+"fragment.shortcut.or": PackedStringArray("또는", "or"),
+"fragment.shortcut.gold": PackedStringArray("편집기에서 금빛이 돌면", "When the Editor flashes gold")
 })

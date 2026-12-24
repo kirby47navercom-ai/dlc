@@ -401,8 +401,8 @@ columns = 7
 path = PackedInt32Array(28, 35, 36, 37, 38, 31, 30, 23, 24, 17, 10, 3, 4, 11, 12, 5, 6, 13)
 readings = PackedInt32Array(3, 6, 9, 10)
 restoration = "금빛 찰나 반사"
-ability = "금빛 렌즈 순간이 선명해져 날아오는 도장을 정면으로 받아친다."
-shortcut = ""
+ability = "렌즈가 금빛으로 빛나는 순간이 또렷이 보인다. 그때 도장을 받아친다."
+shortcut = "편집기에서 금빛이 돌면 X"
 on_restore = ""
 
 [resource]

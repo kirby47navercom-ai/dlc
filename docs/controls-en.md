@@ -38,6 +38,7 @@ These are the default keys. **Controls** in the main menu shows more actions. Pr
 | Achievements, challenge a tip | B, V | LT + ←, LT + → |
 | Heat vision, afterimage | Q, R | LB + X, LB + Y |
 | Wire hook, swap pixels and ink | F, T | LB + A, RT |
+| Otto’s midair boost, even near a hook | Hold W, then tap F | Hold the left stick up, then press LB + A |
 | Reverse, chain reversal | X, G | Y, LT + Y |
 | Compare with the unrestored street | Hold P | Hold LB + B |
 | Casebook inserts | F1, F2 | LB + ↑, LB + ↓ |

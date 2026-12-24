@@ -185,7 +185,7 @@ path = PackedInt32Array()
 readings = PackedInt32Array(3, 6, 9, 12)
 restoration = "방향 증기 도약"
 ability = "공중에서 위아래와 대각선으로 증기를 뿜어 짧게 치고 나간다."
-shortcut = "W / S   공중에서    Shift"
+shortcut = "공중에서 W 또는 S 누른 채 Shift"
 on_restore = "탐정@5|공중에서도 원하는 쪽으로 증기를 한 번 더 터뜨려 방향을 틀 수 있어.\n부엉이|옥상 꼭대기나 비스듬한 수문도 이제 한 호흡에 파고들겠는걸."
 
 [sub_resource type="Resource" id="punch_stamp"]

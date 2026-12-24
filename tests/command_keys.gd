@@ -370,6 +370,39 @@ func field_targets(prefs: Node) -> void:
     prefs.change("locale", 0, false)
 
 
+func restored_shortcuts(prefs: Node) -> void:
+    var review := preload("res://casework/views/Review.tscn").instantiate()
+    root.add_child(review)
+    var strip: Control = review.get_node("Keys")
+    var files := preload("res://casework/files.tres")
+    var expected := {"wing":"W F","roller":"W S Shift","reverse":"X"}
+    check(prefs.rebind(KEY_F,KEY_K), "custom lift button")
+    for id in expected:
+        strip.display(files.page(id).shortcut,21,537)
+        for locale in [0,1]:
+            prefs.change("locale",locale,false)
+            for pad in [false,true]:
+                Bindings.using_pad = pad
+                prefs.keycaps_changed.emit()
+                await frames(4)
+                if not pad:
+                    inspect_caps(strip,expected[id])
+                var shown := PackedStringArray()
+                for cap in strip.find_children("*","Control",true,false):
+                    if cap is Cap and cap.is_visible_in_tree():
+                        var code: int = cap.keycode()
+                        shown.append(cap.legend)
+                        var key := Bindings.pad_name(code) if pad else Bindings.keyboard_name(code)
+                        check(cap.get_node("Top/Glyph").text==key, "binding on restored rule "+id)
+                var ink := strip.get_combined_minimum_size().x
+                check(" ".join(shown)==expected[id] and ink<=538,
+                        "restored %s: %s, %.1f px" % [id," ".join(shown),ink])
+    Bindings.using_pad = false
+    prefs.reset_keys()
+    prefs.change("locale",0,false)
+    review.free()
+
+
 func play() -> void:
     file = "user://command_keys_%d_%d.json" % [OS.get_process_id(),Time.get_ticks_usec()]
     await alley_keys()
@@ -378,6 +411,7 @@ func play() -> void:
     prefs.use_window = false
     root.add_child(prefs)
     await book_keys(prefs)
+    await restored_shortcuts(prefs)
     await device_keys()
     await evidence_targets(prefs)
     await field_targets(prefs)

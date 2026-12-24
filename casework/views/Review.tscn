@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://casework/observations/Dial.tscn" id="dial_face"]
+
 [ext_resource type="PackedScene" path="res://casework/views/Transfer.tscn" id="transfer"]
 [ext_resource type="PackedScene" path="res://casework/views/Approval.tscn" id="approval"]
 [ext_resource type="Script" path="res://interface/language/inscription.gd" id="inscription"]
@@ -90,6 +92,11 @@ texture = ExtResource("art")
 expand_mode = 1
 stretch_mode = 5
 material = ExtResource("cut")
+
+[node name="Watch" parent="Card/Art" instance=ExtResource("dial_face")]
+visible = false
+position = Vector2(210, 128)
+scale = Vector2(0.825, 0.825)
 
 [node name="Motion" type="AnimatedSprite2D" parent="Card"]
 visible = false

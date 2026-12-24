@@ -1,0 +1,228 @@
+[gd_scene format=3]
+
+[ext_resource type="Font" path="res://interface/press/tag.tres" id="tag"]
+[ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
+[ext_resource type="Script" path="res://interface/language/inscription.gd" id="inscription"]
+[ext_resource type="Font" path="res://interface/press/number.tres" id="num"]
+[ext_resource type="Script" path="res://casework/observations/pocket.gd" id="study"]
+[ext_resource type="Script" path="res://casework/observations/spring.gd" id="spring"]
+[ext_resource type="PackedScene" path="res://casework/observations/Dial.tscn" id="dial"]
+[ext_resource type="Texture2D" path="res://city/book/scrap.svg" id="paper"]
+[ext_resource type="Texture2D" path="res://art/city/watch.tres" id="watch"]
+[ext_resource type="Material" path="res://art/city/ink.tres" id="cut"]
+[ext_resource type="Texture2D" path="res://city/machines/drafting/arrow.svg" id="arrow"]
+
+[node name="Pocket" type="Control"]
+offset_left = 0
+offset_top = 0
+offset_right = 590
+offset_bottom = 386
+mouse_filter = 2
+script = ExtResource("study")
+
+[node name="Case" type="Node2D" parent="."]
+position = Vector2(161, 169)
+
+[node name="Crown" type="TextureRect" parent="Case"]
+visible = false
+offset_left = -64
+offset_top = -152
+offset_right = 64
+offset_bottom = -15
+mouse_filter = 2
+texture = ExtResource("watch")
+expand_mode = 1
+stretch_mode = 0
+material = ExtResource("cut")
+
+[node name="Dial" parent="Case" instance=ExtResource("dial")]
+
+[node name="Spring" type="Node2D" parent="Case"]
+visible = false
+script = ExtResource("spring")
+
+[node name="Flip" type="Control" parent="."]
+offset_left = 51
+offset_top = 302
+offset_right = 271
+offset_bottom = 358
+mouse_filter = 2
+
+[node name="Paper" type="TextureRect" parent="Flip"]
+offset_left = 0
+offset_top = 0
+offset_right = 220
+offset_bottom = 56
+mouse_filter = 2
+texture = ExtResource("paper")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Words" type="Label" parent="Flip"]
+offset_left = 9
+offset_top = 0
+offset_right = 211
+offset_bottom = 55
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.30, 0.19, 0.11, 1)
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 30
+text = "뒷판 열기"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Time" type="Control" parent="."]
+offset_left = 306
+offset_top = 43
+offset_right = 554
+offset_bottom = 186
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="Time"]
+offset_left = 0
+offset_top = 0
+offset_right = 248
+offset_bottom = 51
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.57, 1)
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 31
+text = "멈춘 시각"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Paper" type="TextureRect" parent="Time"]
+offset_left = 23
+offset_top = 53
+offset_right = 225
+offset_bottom = 132
+mouse_filter = 2
+texture = ExtResource("paper")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Edge" type="ColorRect" parent="Time"]
+offset_left = 36
+offset_top = 116
+offset_right = 210
+offset_bottom = 119
+mouse_filter = 2
+color = Color(0.55, 0.13, 0.10, 1)
+visible = true
+
+[node name="Value" type="Label" parent="Time"]
+offset_left = 31
+offset_top = 55
+offset_right = 217
+offset_bottom = 120
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.11, 0.21, 0.25, 1)
+theme_override_fonts/font = ExtResource("num")
+theme_override_font_sizes/font_size = 37
+text = "10:30"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Left" type="TextureRect" parent="Time"]
+offset_left = -10
+offset_top = 71
+offset_right = 18
+offset_bottom = 114
+mouse_filter = 2
+texture = ExtResource("arrow")
+expand_mode = 1
+stretch_mode = 0
+flip_h = true
+
+[node name="Right" type="TextureRect" parent="Time"]
+offset_left = 230
+offset_top = 71
+offset_right = 258
+offset_bottom = 114
+mouse_filter = 2
+texture = ExtResource("arrow")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Cause" type="Control" parent="."]
+offset_left = 306
+offset_top = 198
+offset_right = 554
+offset_bottom = 341
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="Cause"]
+offset_left = 0
+offset_top = 0
+offset_right = 248
+offset_bottom = 51
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.57, 1)
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 31
+text = "멈춘 원인"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Paper" type="TextureRect" parent="Cause"]
+offset_left = 23
+offset_top = 53
+offset_right = 225
+offset_bottom = 132
+mouse_filter = 2
+texture = ExtResource("paper")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Edge" type="ColorRect" parent="Cause"]
+offset_left = 36
+offset_top = 116
+offset_right = 210
+offset_bottom = 119
+mouse_filter = 2
+color = Color(0.55, 0.13, 0.10, 1)
+visible = false
+
+[node name="Value" type="Label" parent="Cause"]
+offset_left = 31
+offset_top = 55
+offset_right = 217
+offset_bottom = 120
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.11, 0.21, 0.25, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 23
+text = "태엽이 풀렸다"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Left" type="TextureRect" parent="Cause"]
+offset_left = -10
+offset_top = 71
+offset_right = 18
+offset_bottom = 114
+mouse_filter = 2
+texture = ExtResource("arrow")
+expand_mode = 1
+stretch_mode = 0
+flip_h = true
+
+[node name="Right" type="TextureRect" parent="Cause"]
+offset_left = 230
+offset_top = 71
+offset_right = 258
+offset_bottom = 114
+mouse_filter = 2
+texture = ExtResource("arrow")
+expand_mode = 1
+stretch_mode = 0

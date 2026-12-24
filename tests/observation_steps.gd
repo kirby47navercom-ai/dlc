@@ -1,6 +1,9 @@
 extends RefCounted
 ## 시각 자료를 보고 정한 조작 순서. 구현의 정답 배열과 별도로 둔다.
 const STEPS: Dictionary = {
+    "watch_spectrum": "FDFDSA",
+    "time_clock": "DFSDDWF",
+    "time_stamp": "WSDDDF",
     "key_stamp": "WSFDDFDDDF",
     "type_stamp": "WSDFDDFDF",
     "punch_stamp": "WSFDDDFDDF",
@@ -57,7 +60,15 @@ static func point(lab, tray, moves: Array[Key], click: Callable) -> void:
     for code in moves:
         var dx:=int(code==KEY_D)-int(code==KEY_A)
         var dy:=int(code==KEY_S)-int(code==KEY_W)
-        match lab.kind:
+        match lab.study.sample.kind:
+            "watch":
+                row=posmod(row+dy,2)
+                var face=tray.get_node("Pocket")
+                if code==KEY_F:
+                    await click.call(face.get_node("Case").position)
+                elif dx:
+                    var card: Control=face.get_node("Time" if row==0 else "Cause")
+                    await click.call(card.get_rect().get_center()+Vector2(dx*95,0))
             "stamp":
                 if dy:
                     await click.call(Vector2(295+dy*167,38))

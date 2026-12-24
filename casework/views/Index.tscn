@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://casework/observations/Dial.tscn" id="dial_face"]
+
 [ext_resource type="Script" path="res://interface/language/inscription.gd" id="inscription"]
 [ext_resource type="Texture2D" path="res://art/story/notes.webp" id="reading"]
 [ext_resource type="Material" path="res://art/city/ink.tres" id="cut"]
@@ -106,6 +108,11 @@ texture = ExtResource("print")
 expand_mode = 1
 stretch_mode = 5
 material = ExtResource("cut")
+
+[node name="Watch" parent="List/Slot0/Draw" instance=ExtResource("dial_face")]
+visible = false
+position = Vector2(41, 41)
+scale = Vector2(0.26, 0.26)
 
 [node name="Name" type="Label" parent="List/Slot0"]
 offset_left = 116.0
@@ -580,6 +587,11 @@ texture = ExtResource("cap")
 expand_mode = 1
 stretch_mode = 5
 material = ExtResource("cut")
+
+[node name="Watch" parent="Exhibit/Evidence" instance=ExtResource("dial_face")]
+visible = false
+position = Vector2(107, 98)
+scale = Vector2(0.63, 0.63)
 
 [node name="Pin" type="TextureRect" parent="Exhibit"]
 offset_left = 20.0

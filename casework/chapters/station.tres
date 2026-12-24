@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://casework/file.gd" id="chapter"]
 [ext_resource type="Script" path="res://casework/page.gd" id="page"]
+[ext_resource type="Script" path="res://casework/observations/sample.gd" id="sample"]
 [ext_resource type="Texture2D" path="res://art/city/watch.tres" id="city_watch"]
 [ext_resource type="Texture2D" path="res://art/city/dust.tres" id="city_dust"]
 [ext_resource type="Texture2D" path="res://art/mechanisms/dial.webp" id="reel_dial"]
@@ -12,9 +13,23 @@
 [ext_resource type="Texture2D" path="res://art/city/valve.tres" id="city_valve"]
 [ext_resource type="Texture2D" path="res://art/city/diary.tres" id="city_diary"]
 
+[sub_resource type="Resource" id="watch_face"]
+script = ExtResource("sample")
+kind = "watch"
+source = "ink"
+title = "회중시계 감정"
+task = "앞면의 시각과 뒷판 안쪽을 확인한 뒤 멈춘 원인을 고른다."
+memo = "바늘이 멎은 자리와 태엽이 얼마나 감겼는지 함께 본다."
+tip = "긴바늘은 숫자 하나마다 5분씩 움직인다. F로 뒷판을 연다."
+hint = "유리 금이 어느 바늘을 누르는지 살핀다. 태엽이 풀렸다면 고리 사이가 벌어진다."
+labels = PackedStringArray("10:30", "04:50", "10:20", "10:15", "태엽이 풀렸다", "용두를 뽑았다", "유리에 끼었다")
+marks = PackedInt32Array(2, 2)
+rule = PackedInt32Array(4)
+
 [sub_resource type="Resource" id="watch"]
 script = ExtResource("page")
 id = "watch"
+samples = Array[Resource]([SubResource("watch_face")])
 title = "멎은 회중시계"
 art = ExtResource("city_watch")
 other = ExtResource("city_dust")
@@ -78,9 +93,38 @@ ability = "바닥의 새 쇳가루, 바퀴 자국, 발자국 방향이 선명히
 shortcut = ""
 on_restore = ""
 
+[sub_resource type="Resource" id="time_clock"]
+script = ExtResource("sample")
+kind = "clock"
+face = "timetable"
+source = "strap"
+title = "도착 칸의 절단면"
+task = "빈자리에 종잇조각 네 장을 잇는다. 찢긴 모서리 모양이 서로 맞아야 한다."
+memo = "위는 통과 열차의 정상 표기다. 아래는 줄표가 있어야 할 자리까지 가장자리가 뜯겨 있다."
+tip = "왼쪽 가장자리부터 오른쪽으로 잇는다. F로 조각을 뒤집으면 양끝이 바뀐다."
+hint = "빈칸의 왼쪽 끝은 원, 오른쪽 끝은 별이다. 그 사이 세 쌍을 맞춘다."
+labels = PackedStringArray("칼자국", "금박 선", "풀 자국", "종이 결")
+marks = PackedInt32Array(2, 1, 4, 3, 0, 1, 2, 3)
+rule = PackedInt32Array(0, 4)
+
+[sub_resource type="Resource" id="time_stamp"]
+script = ExtResource("sample")
+kind = "stamp"
+face = "perforations"
+source = "ink"
+title = "시간표 천공 테이프"
+task = "위쪽 견본과 구멍 간격이 같고 ‘도착’이 인쇄된 조각 하나를 뜬다."
+memo = "같은 기계에서 나온 띠는 구멍 간격이 같다. 통과 열차에는 줄표만 찍힌다."
+tip = "W로 구멍을 비추고 S로 잉크를 읽는다. F로 탁본을 뜬다."
+hint = "양쪽 끝이 뚫렸는지 먼저 본다. 가운데 구멍의 위치와 도착 표기까지 대조한다."
+labels = PackedStringArray("—", "도착", "출발", "도착", "출발", "—")
+marks = PackedInt32Array(37, 13, 21, 37, 37, 13)
+rule = PackedInt32Array(8, 37)
+
 [sub_resource type="Resource" id="time"]
 script = ExtResource("page")
 id = "time"
+samples = Array[Resource]([SubResource("time_clock"), SubResource("time_stamp")])
 title = "찢긴 도착 칸"
 art = ExtResource("city_board")
 other = ExtResource("city_watch")

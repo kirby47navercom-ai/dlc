@@ -1,5 +1,9 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://casework/observations/Dial.tscn" id="dial_face"]
+
+[ext_resource type="PackedScene" path="res://casework/observations/Pocket.tscn" id="pocket"]
+
 [ext_resource type="Script" path="res://interface/language/inscription.gd" id="inscription"]
 [ext_resource type="Material" path="res://art/city/ink.tres" id="cut"]
 [ext_resource type="Font" path="res://interface/press/tag.tres" id="face_tag"]
@@ -118,6 +122,11 @@ expand_mode = 1
 stretch_mode = 5
 material = ExtResource("cut")
 
+[node name="Watch" parent="Frame/First" instance=ExtResource("dial_face")]
+visible = false
+position = Vector2(113, 89)
+scale = Vector2(0.56, 0.56)
+
 [node name="Second" type="TextureRect" parent="Frame"]
 offset_left = 310.0
 offset_top = 17.0
@@ -128,6 +137,11 @@ texture = ExtResource("plate")
 expand_mode = 1
 stretch_mode = 5
 material = ExtResource("cut")
+
+[node name="Watch" parent="Frame/Second" instance=ExtResource("dial_face")]
+visible = false
+position = Vector2(113, 89)
+scale = Vector2(0.56, 0.56)
 
 [node name="Compare" type="Label" parent="Frame"]
 offset_left = 241.0
@@ -288,6 +302,9 @@ paper = ExtResource("bk_scrap")
 pin = ExtResource("pin")
 wheel = ExtResource("wheel")
 shine = ExtResource("shine")
+
+[node name="Pocket" parent="Gauge/Tray" instance=ExtResource("pocket")]
+visible = false
 
 [node name="Lower" type="TextureRect" parent="."]
 offset_left = 847.0

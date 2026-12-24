@@ -36,7 +36,8 @@ func configure(data: Resource, index: int, legacy := false) -> void:
     kind = page.instruments[slot]
     if not legacy:
         for sample in page.samples:
-            if sample.kind==kind:
+            # The watch uses the original lens slot so old dial saves can finish it.
+            if sample.kind == kind or (kind == "spectrum" and sample.kind == "watch"):
                 study=Inspection.new(sample)
                 return
     var random := RandomNumberGenerator.new()

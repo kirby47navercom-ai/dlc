@@ -597,7 +597,10 @@ func _case(keep_selection := false) -> void:
         card.disabled = not _found[i] or not _state.has("UI_BOARD")
         card.mouse_default_cursor_shape = Control.CURSOR_ARROW if card.disabled else Control.CURSOR_POINTING_HAND
         var icon: TextureRect = card.get_node("Object")
-        icon.texture = illustrations[2 * _at + i]
+        var watch: bool = _at == 1 and i == 0
+        icon.texture = null if watch else illustrations[2 * _at + i]
+        if i == 0:
+            icon.get_node("Watch").visible = watch
         icon.material = cutout if _at == 0 or (_at == 3 and i == 1) else ink
         icon.visible = _found[i]
         card.get_node("Unknown").visible = not _found[i]

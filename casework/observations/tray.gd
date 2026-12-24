@@ -42,6 +42,8 @@ var _angle:=0.0
 
 func display(tool) -> void:
     g=get_parent()
+    if not tool or not tool.study or tool.study.sample.kind!="watch":
+        $Pocket.clear()
     if not tool or not tool.study:
         instrument=null
         sample=null
@@ -56,6 +58,8 @@ func display(tool) -> void:
         _angle=0
         _slide=Vector2(instrument.parts[0],instrument.parts[1])
         _stroke=1.0
+    if sample.kind=="watch":
+        $Pocket.display(instrument,false)
     show()
     set_process(true)
     queue_redraw()
@@ -64,6 +68,8 @@ func display(tool) -> void:
 func tap() -> void:
     if instrument:
         _stroke=1.0
+        if sample.kind=="watch":
+            $Pocket.display(instrument,true)
         if sample.kind=="film" and not instrument.running:
             _projector=0.0
         set_process(true)
@@ -101,9 +107,13 @@ func _draw() -> void:
     if not instrument or not paper: return
     draw_rect(Rect2(16,15,size.x-32,size.y-30),Color(metal,.42),false,1.0,true)
     match sample.kind:
-        "stamp": _rubbing()
+        "stamp":
+            if sample.face=="perforations": _tape()
+            else: _rubbing()
         "spectrum": _project()
-        "clock": _movement()
+        "clock":
+            if sample.face=="timetable": _timetable()
+            else: _movement()
         "film": _splice()
         "balance": _scale()
 
@@ -169,6 +179,86 @@ func _diamond(at:Vector2,r:float,tint:Color,cut:=-1) -> void:
 
 func _sample_center(i:int) -> Vector2:
     return sample_origin+Vector2(i%3,i/3)*sample_spacing
+
+
+func _holes(at: Vector2, mask: int, tint: Color, spacing: float) -> void:
+    for i in 6:
+        var center := at + Vector2((i-2.5)*spacing,0)
+        if mask & (1<<i):
+            draw_circle(center, spacing*.28, tint, true,-1,true)
+        else:
+            _ring(center, spacing*.19, Color(tint,.56),1.35)
+
+
+func _tape() -> void:
+    var tilt:=instrument.parts[0]
+    var seen:=instrument.parts[2]
+    _label("구멍 간격",Vector2(113,40),155,24,metal if tilt==1 else milk,g.pen)
+    _label("인쇄 자국",Vector2(480,40),155,24,metal if tilt==2 else milk,g.pen)
+    _card(Vector2(295,41),Vector2(161,40),false)
+    _holes(Vector2(295,41),sample.rule[1],wood,21.0)
+    for i in 6:
+        var p:=_sample_center(i)
+        var active:=i==instrument.focus
+        if active: p.y-=3.0+2.0*sin(_stroke*PI)
+        _card(p,Vector2(156,128),active)
+        _label("%02d" % (i+1),p+Vector2(-48,-39),35,16,vermilion,g.small)
+        _line(p+Vector2(-56,6),p+Vector2(56,6),Color(wood,.35),1.3)
+        if seen & 1:
+            _holes(p+Vector2(0,-12),sample.marks[i],vermilion if tilt==1 else wood,19.0)
+        else:
+            for j in 11:
+                _line(p+Vector2(-50+j*9,-21),p+Vector2(-44+j*9,-5),Color(wood,.3),1.3)
+        if seen & 2:
+            _label(sample.labels[i],p+Vector2(0,30),114,25,vermilion if tilt==2 else wood,g.face)
+        else:
+            draw_rect(Rect2(p+Vector2(-35,23),Vector2(70,11)),Color(wood,.28))
+        if instrument.parts[1] & (1<<i):
+            draw_texture_rect(pin,Rect2(p+Vector2(32,-65),Vector2(43,43)),false)
+
+
+func _timetable() -> void:
+    var mid:=dial_center
+    var x:=mid.x
+    _label("통과 열차",mid+Vector2(0,-143),238,22,milk,g.pen)
+    _card(mid+Vector2(0,-86),Vector2(237,68),false)
+    _line(mid+Vector2(-32,-86),mid+Vector2(32,-86),wood,3.5)
+    _label("2번 선로",mid+Vector2(0,-18),238,23,metal,g.pen)
+    _card(mid+Vector2(0,72),Vector2(250,112),false)
+    var start:=mid.y+30
+    var bottom:=mid.y+112
+    for i in 5:
+        var pos:=x+(i-2)*43
+        var edge:=PackedVector2Array([Vector2(pos,start),Vector2(pos-5,start+18),Vector2(pos+3,start+32),
+            Vector2(pos-2,start+61),Vector2(pos,bottom)])
+        draw_polyline(edge,Color(wood,.4),1.5,true)
+        var current:=Vector2(pos,mid.y+70)
+        var fits:=instrument.aligned(i)
+        var shape:int=sample.rule[0] if i==0 else sample.rule[1] if i==4 else instrument.joint(i-1,true)
+        draw_circle(current,14,wood,true,-1,true)
+        if fits or i in [0,4]:
+            _joint_symbol(current,shape,cold if fits else metal,9)
+        else:
+            for sign in [-1,1]:
+                _line(current+Vector2(-6,6*sign),current+Vector2(6,-6*sign),Color("ffba8e"),2.5)
+    for i in 4:
+        var p:=Vector2(x+(i-1.5)*43,mid.y+99)
+        _label(str(i+1),p,24,16,wood,g.small)
+        var active:=i==instrument.focus
+        if active:
+            _line(p+Vector2(-11,11),p+Vector2(11,11),vermilion,2.5)
+        var face:=_joint_row(i)
+        _card(face,Vector2(253,68),active)
+        _label(sample.labels[instrument.parts[i]&3],face,110,21,wood)
+        _label(str(i+1),face+Vector2(-64,0),26,16,vermilion,g.small)
+        for side in 2:
+            var sense:=1 if side else -1
+            var shade:=Color("176466") if instrument.aligned(i+side) else vermilion
+            _joint_symbol(face+Vector2(89*sense,0),instrument.joint(i,side==1),shade,10)
+            _arrow(face+Vector2(113*sense,0),sense,wood,5.0)
+    _label("조각 맞추기",Vector2(429,39),228,21,milk,g.pen)
+    _label("들어오는 홈       나가는 홈",Vector2(429,347),276,18,milk,g.pen)
+    _label("절단면",mid+Vector2(0,151),113,21,metal,g.pen)
 
 
 func _rubbing() -> void:
@@ -510,8 +600,11 @@ func _scale() -> void:
 ## 종이 위를 클릭하면 그 자리를 고른 뒤 해당 키와 같은 동작을 한다.
 func hit(at: Vector2) -> int:
     match sample.kind:
+        "watch": return $Pocket.hit(at,instrument)
         "stamp":
-            if at.y<64: return KEY_W if at.x<295 else KEY_S
+            if at.y<64:
+                if sample.face=="perforations" and absf(at.x-295)<82: return KEY_NONE
+                return KEY_W if at.x<295 else KEY_S
             for i in 6:
                 if Rect2(_sample_center(i)-Vector2(79,65),Vector2(158,132)).has_point(at):
                     instrument.focus=i
@@ -530,6 +623,11 @@ func hit(at: Vector2) -> int:
                     instrument.focus=i
                     if absf(d.x)<66: return KEY_F
                     return KEY_A if d.x<0 else KEY_D
+            if sample.face=="timetable":
+                var offset:=at-dial_center
+                if offset.y>=16 and offset.y<=127 and absf(offset.x)<=86:
+                    instrument.focus=clampi(floori(offset.x/43.0+2),0,3)
+                return KEY_NONE
             if at.distance_to(dial_center)<dial_radius+28:
                 instrument.focus=floori(fposmod((at-dial_center).angle()+PI*.5,TAU)/(PI*.5))
                 return KEY_NONE

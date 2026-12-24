@@ -485,6 +485,8 @@ func _check_all() -> void:
     # into individual labels when the player changes input devices.
     var lab_actions := "    E  검증    X  되돌리기    H  도움    Esc  목록"
     expect(tr("목록") == "Back to List", "Lab return caption after rebinding")
+    var watch_commands := tr("W / S  항목    A / D  선택    F  앞뒤 보기" + lab_actions, &"commands")
+    expect(not hangul.search(watch_commands) and "Flip" in watch_commands and "Row" in watch_commands, watch_commands)
     for keys in preload("res://casework/manual.tres").keys:
         var lab := tr(keys + lab_actions, &"commands")
         expect(not hangul.search(lab) and lab.ends_with("Esc  Back to List"), lab)

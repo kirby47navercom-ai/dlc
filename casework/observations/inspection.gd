@@ -14,6 +14,7 @@ var history: Array[PackedInt32Array]=[]
 func _init(spec: Sample) -> void:
     sample=spec
     match sample.kind:
+        "watch": parts=PackedInt32Array([0,0,0]) # 시각, 원인, 0 앞면 · 1 뒷면 · 2 다시 앞면
         "stamp": parts=PackedInt32Array([0,0,0]) # 비추는 방향, 핀, 관찰한 면
         "spectrum": parts=PackedInt32Array([0,travel(1),0])
         "clock": parts=PackedInt32Array([0,1,2,3]) # 아래 두 비트는 조각, 셋째는 반전
@@ -24,8 +25,12 @@ func _init(spec: Sample) -> void:
 func rows() -> int:
     match sample.kind:
         "stamp": return 6
-        "spectrum","film": return 2
+        "spectrum","film","watch": return 2
     return sample.labels.size()
+
+
+func watch_choices(row: int) -> int:
+    return sample.rule[0] if row==0 else sample.labels.size()-sample.rule[0]
 
 
 func snapshot(slot: int) -> Dictionary:
@@ -47,6 +52,9 @@ func restore(saved: Dictionary) -> bool:
             return false
     var p:=PackedInt32Array(raw)
     match sample.kind:
+        "watch":
+            if p[0]>=watch_choices(0) or p[1]>=watch_choices(1) or p[2]>2:
+                return false
         "stamp":
             if p[0]>2 or p[2]>3 or (p[0]==0 and (p[2]!=0 or p[1]!=0)) or (p[0]!=0 and (p[0]&p[2])==0):
                 return false
@@ -102,6 +110,9 @@ func move(dx: int,dy: int) -> void:
     focus=posmod(focus+dy,rows())
     if dx==0: return
     match sample.kind:
+        "watch":
+            _keep()
+            parts[focus]=posmod(parts[focus]+dx,watch_choices(focus))
         "spectrum":
             var next:=clampi(parts[focus]+dx,0,travel(focus))
             if next!=parts[focus]:
@@ -131,6 +142,7 @@ func mark() -> void:
         return
     _keep()
     match sample.kind:
+        "watch": parts[2]=2 if parts[2]==1 else 1
         "stamp": parts[1]^=1<<focus
         "spectrum": parts[2]^=1<<focus
         "clock": parts[focus]^=4
@@ -209,6 +221,7 @@ func load_on(side: int) -> int:
 
 func solved() -> bool:
     match sample.kind:
+        "watch": return parts[2]!=0 and parts[0]==sample.marks[0] and parts[1]==sample.marks[1]
         "stamp": return parts[1]==sample.rule[0] and parts[2]==3
         "spectrum": return exposed()==sample.marks[2]
         "clock":
@@ -222,13 +235,20 @@ func solved() -> bool:
 
 func feedback() -> String:
     match sample.kind:
+        "watch":
+            if parts[2]==0: return "뒷판을 열어 태엽이 어떤 상태인지 먼저 확인한다."
+            if parts[0]!=sample.marks[0]: return "짧은 바늘로 시를, 긴 바늘로 분을 읽는다."
+            return "태엽의 간격과 분침 위 유리의 금을 대조한다."
         "stamp":
+            if sample.face=="perforations":
+                return "빛을 양쪽에서 비춰 구멍과 인쇄 자국을 확인한다." if parts[2]!=3 else "견본의 구멍 세 개와 도착 표기가 모두 맞아야 한다."
             if parts[2]!=3: return "빛을 양쪽에서 비춰 홈과 밑글자를 모두 살핀다."
             return "다른 종류의 흔적이 섞였거나 빠진 칸이 있다."
         "spectrum":
             if exposed()&~sample.marks[2]: return "홈 밖에도 빛이 샌다. 두 판의 끝을 살핀다."
             return "아직 어두운 홈이 있다. 판을 뒤집어 구멍의 간격을 본다."
         "clock":
+            if sample.face=="timetable": return "빈칸에 맞지 않는 조각이 있다. 양옆 모양을 다시 살핀다."
             if not aligned(0): return "시작 홈에 첫 조각이 맞지 않는다."
             return "엇갈린 이음새가 있다. 조각의 양끝을 대조한다."
         "film":

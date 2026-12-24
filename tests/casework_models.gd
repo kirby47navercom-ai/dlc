@@ -89,7 +89,17 @@ func inspect(lab) -> void:
     bad=full.duplicate(true)
     bad.sample="wrong"
     check(not lab.resume(bad) and lab.snapshot()==full,"reject another instrument")
-    if lab.kind=="spectrum":
+    if s.sample.kind=="watch":
+        var matches:=0
+        for hand in s.watch_choices(0):
+            for why in s.watch_choices(1):
+                s.parts=PackedInt32Array([hand,why,0])
+                check(not lab.solved(),"cannot guess before checking the winding")
+                s.parts[2]=1
+                matches+=int(lab.solved())
+        check(matches==1,"one time and cause consistent with the evidence")
+        check(lab.resume(full),"restore after inspecting both sides")
+    elif lab.kind=="spectrum":
         var matches:=0
         for a in s.travel(0)+1:
             for b in s.travel(1)+1:
@@ -422,7 +432,7 @@ func _initialize() -> void:
                     check(absi(lab.reading(i,true))==10,"missing minutes "+page.captions[i])
     check(kinds.size()==9 and count==83 and seen.size()==42,"activity count")
     check(decisions==25,"25 evidence decisions in seven cases")
-    check(studies==30 and Steps.STEPS.size()==studies,"30 advanced observations")
+    check(studies==33 and Steps.STEPS.size()==studies,"33 physical observations")
     check(restorations.size()==42,"unique rules")
     check(tools.size()==32 and not tools.has("SYS_OWL"),"all tools except final repair")
     for gear in state.upgrades:

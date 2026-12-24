@@ -3,7 +3,6 @@
 [ext_resource type="Script" path="res://interface/language/inscription.gd" id="inscription"]
 [ext_resource type="Theme" path="res://interface/lettering.tres" id="theme"]
 [ext_resource type="Texture2D" path="res://art/train.png" id="train"]
-[ext_resource type="Texture2D" path="res://art/city/watch.tres" id="watch"]
 
 [ext_resource type="Texture2D" path="res://city/machines/drafting/dial.svg" id="dial"]
 [ext_resource type="Texture2D" path="res://city/machines/drafting/focus.svg" id="focus"]
@@ -38,17 +37,6 @@ mouse_filter = 2
 texture = ExtResource("dial")
 expand_mode = 1
 stretch_mode = 0
-
-[node name="Clockwork" type="TextureRect" parent="."]
-offset_left = 50
-offset_top = 3
-offset_right = 210
-offset_bottom = 103
-mouse_filter = 2
-texture = ExtResource("watch")
-expand_mode = 1
-stretch_mode = 5
-material = ExtResource("wash")
 
 [node name="Watch" parent="." instance=ExtResource("dial_face")]
 position = Vector2(130, 139)

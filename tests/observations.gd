@@ -25,7 +25,17 @@ func click_at(p:Vector2) -> void:
 
 func pointer(lab) -> void:
     var view=lab.study
-    match lab.kind:
+    match view.sample.kind:
+        "watch":
+            var face = tray.get_node("Pocket/Case/Dial")
+            var left = sheet.spread.lab.get_node("Frame/First/Watch")
+            check(left.visible and left.scene_file_path==face.scene_file_path and face.has_node("Crack"),"one watch face on both pages")
+            check(is_equal_approx(face.get_node("Long").rotation_degrees,120.0) and is_equal_approx(face.get_node("Short").rotation_degrees,-50.0),"10:20 on the face")
+            await snap("watch_dial")
+            await click_at(tray.get_node("Pocket/Case").position)
+            await frames(24)
+            check(view.parts[2]==1 and tray.get_node("Pocket/Case/Spring").visible,"reveal the wound spring")
+            await snap("watch_back")
         "stamp":
             await click_at(Vector2(127,38))
             await click_at(tray._sample_center(2))
@@ -100,7 +110,7 @@ func exercise(page:Resource,i:int) -> void:
             check(memory==lab.snapshot(),"reopen "+tag)
     check(lab.solved(),"solve "+tag)
     await frames(14)
-    if lab.kind!="spectrum":
+    if lab.study.sample.kind!="spectrum":
         for tick in 110:
             if not tray.is_processing(): break
             await frames(1)
@@ -112,17 +122,37 @@ func exercise(page:Resource,i:int) -> void:
 func play() -> void:
     file="user://observation_%d_%d.json"%[OS.get_process_id(),Time.get_ticks_usec()]
     await station()
-    city.state.research.inherit_until(3)
+    city.state.research.inherit_until(1)
     sheet=city.growth.dossier
     tray=sheet.spread.gauge.get_node("Tray")
     await tap(KEY_N)
+    sheet.spread.contents(1,0)
+    var exhibit = sheet.spread.index.get_node("Exhibit/Evidence/Watch")
+    var miniature = sheet.spread.index.get_node("List/Slot0/Draw/Watch")
+    check(not exhibit.visible and not miniature.visible,"recover watch before seeing its hands")
+    city.record.mark("1:a")
+    sheet.spread.contents(1,0)
+    check(exhibit.visible and miniature.visible,"the found watch appears at both scales")
+    sheet.spread.contents(1,6)
+    check(not exhibit.visible,"no watch over the hypothesis stamp")
+    sheet.spread.contents(2,0)
+    check(not miniature.visible,"other cases do not keep the watch")
     sheet._unfold(sheet.View.LAB)
     await frames(28)
-    for index in range(3,7):
+    for index in range(1,7):
         for page in sheet.FILES.files[index].pages:
             for step in page.instruments.size():
                 await exercise(page,step)
-    check(exercised==30,"30 advanced experiments")
+    check(exercised==33,"33 physical experiments")
+    for slug in ["watch","time"]:
+        sheet.page=sheet.FILES.page(slug)
+        for slot in sheet.page.instruments.size():
+            var prior=sheet.Lab.new()
+            prior.configure(sheet.page,slot,true)
+            prior.adjust(1,0)
+            sheet.data.work[slug]=prior.snapshot()
+            sheet._laboratory(true)
+            check(not tray.visible and not sheet.model.study and sheet.model.snapshot()==prior.snapshot(),"keep old work %s %d"%[slug,slot])
     sheet.page=sheet.FILES.page("loop")
     var legacy=sheet.Lab.new()
     legacy.configure(sheet.page,0,true)

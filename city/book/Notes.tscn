@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://casework/observations/Dial.tscn" id="dial_face"]
+
 [ext_resource type="Script" path="res://interface/keys/line.gd" id="keyline"]
 [ext_resource type="PackedScene" path="res://interface/keys/Command.tscn" id="command"]
 [ext_resource type="Texture2D" path="res://art/story/notes.webp" id="reading"]
@@ -356,6 +358,11 @@ expand_mode = 1
 stretch_mode = 5
 material = ExtResource("ink")
 texture_filter = 4
+
+[node name="Watch" parent="Case/First/Object" instance=ExtResource("dial_face")]
+visible = false
+position = Vector2(52, 57)
+scale = Vector2(0.34, 0.34)
 
 [node name="Tape" type="TextureRect" parent="Case/First"]
 offset_left = 29.0

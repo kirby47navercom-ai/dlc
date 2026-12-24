@@ -161,9 +161,21 @@ func _names(page: Resource) -> String:
     return "   ·   ".join(names)
 
 
+# The evidence sheet, notebook, and station mechanism show the same hands.
+# Cover the dial in the catalogue until the player actually picks it up.
+func _exhibit(slot: TextureRect, art: Texture2D, id: String, catalogue := false) -> void:
+    var clock: bool = art == preload("res://art/city/watch.tres") and registry.FILES.district(id) == 1
+    slot.texture = null if clock else art
+    var dial := slot.get_node_or_null("Watch")
+    if dial:
+        dial.visible = clock and (not catalogue or registry.exists("watch"))
+        if clock and not dial.visible:
+            slot.texture = preload("res://art/inquiry/lens.tres")
+
+
 func _thumbnail(item: Control, page: Resource, which: bool) -> void:
     var face: TextureRect = item.get_node("Draw")
-    face.texture = page.art
+    _exhibit(face, page.art, page.id, true)
     var done: bool = registry.data.proved(page.id)
     var enabled: bool = registry.can_open(page)
     face.modulate.a = 1.0 if which or done or enabled else 0.59
@@ -221,6 +233,7 @@ func contents(ch: int, selected: int, move := false) -> void:
         _slide.tween_property(photo,"rotation",.0,selection)
         _slide.tween_property(photo,"modulate:a",1.0,selection)
     if selected==6:
+        photo.get_node("Watch").hide()
         photo.texture = preload("res://art/slices/stamp.tres")
         $Index/Sub.text = "사건 정리"
         $Index/Question.text = folder.hypotheses[folder.supported] if complete else "여섯 가지 사실을 모두 설명하는 가설은?"
@@ -229,7 +242,7 @@ func contents(ch: int, selected: int, move := false) -> void:
         status = "사건 기록" if complete else "확인한 사실은 다음 사건의 수사 도구가 된다."
         verb = "가설 보기" if complete else "실 연결" if n==6 else "남은 물증"
     else:
-        photo.texture = page.art
+        _exhibit(photo, page.art, page.id, true)
         if registry.data.proved(page.id):
             $Index/Sub.text = "확인한 사실  %02d" % (selected+1)
             $Index/Question.text = page.brief if page.brief else page.finding
@@ -296,8 +309,8 @@ func experiment(model, tips: int) -> void:
     $Experiment/District.text = registry.FILES.files[registry.FILES.district(page.id)].region
     $Experiment/Serial.text = "검증    %02d  /  %02d" % [model.slot+1,page.instruments.size()]
     $Experiment/Question.text = Paragraph.balance($Experiment/Question,page.question)
-    $Experiment/Frame/First.texture = page.art
-    $Experiment/Frame/Second.texture = page.other
+    _exhibit($Experiment/Frame/First, page.art, page.id)
+    _exhibit($Experiment/Frame/Second, page.other, page.id)
     $Experiment/Heading.text = Manual.names[index_kind]
     $Experiment/Rule.text = Paragraph.balance($Experiment/Rule,Manual.rules[index_kind])
     gauge.display(model,registry.data.facts)
@@ -317,6 +330,10 @@ func _inspect(study, tips: int, warning: String) -> void:
     var count: String
     var comment: String
     match sample.kind:
+        "watch":
+            labels="W / S  항목    A / D  선택    F  앞뒤 보기"
+            count="시계 뒷면" if study.parts[2]==1 else "시계 앞면"
+            comment=["회중시계를 누르거나 F로 뒤집어 태엽을 확인한다.","태엽이 촘촘히 감겨 있다. 앞면의 바늘 주위를 살핀다.","두 면을 모두 살폈다. 시각과 원인을 함께 기록한다."][study.parts[2]]
         "stamp":
             labels="A / D  표본    W / S  조명    F  탁본"
             count="채취   %d" % study.pins()
@@ -342,6 +359,10 @@ func _inspect(study, tips: int, warning: String) -> void:
                 comment="왼쪽의 납덩이는 움직이지 않는다.\n양쪽 무게가 같으면 저울이 수평이 된다."
             elif sample.rule[1]==3:
                 comment="점 하나가 부하 한 칸이다.\n오토 쪽에는 이미 한 점이 걸려 있다."
+    if sample.face=="perforations":
+        comment="왼쪽 빛은 구멍을, 오른쪽 빛은 글씨를 드러낸다."
+    elif sample.face=="timetable":
+        comment="빈칸의 양끝에서 시작해 조각 옆의 표시를 맞춘다."
     var source: Resource=registry.FILES.page(sample.source)
     $Experiment/Frame/Caption.text="%d장에서 복원   ·   %s" % [registry.FILES.district(source.id)+1,source.restoration]
     $Experiment/Heading.text=sample.title
@@ -511,14 +532,14 @@ func interpret(argument, animated := false) -> void:
     if page.follow_up:
         $Reason/Title.text = tr(page.title) + ("   2 / 2" if reading!=page else "   1 / 2")
     $Reason/Observed.text = Paragraph.balance($Reason/Observed,reading.observation)
-    $Reason/Sample.texture=page.art
+    _exhibit($Reason/Sample, page.art, page.id)
     $Reason/Authority.visible = page.id == "order"
     $Reason/Question.text = Paragraph.balance($Reason/Question,reading.question)
     $Reason/Serial.visible=comparing
     $Reason/Index.text="수첩에서 찾은 근거" if comparing else "함께 확인한 물증"
     var evidence: Resource=registry.FILES.page(argument.proofs[argument.selected]) if comparing else page
     $Reason/Serial.text="%02d   /   %02d" % [argument.selected+1,argument.proofs.size()]
-    $Reason/Source/Exhibit.texture=evidence.art if comparing else page.other
+    _exhibit($Reason/Source/Exhibit, evidence.art if comparing else page.other, evidence.id)
     $Reason/Source/Title.text=evidence.title if comparing else page.captions[3]
     $Reason/Source/Fact.text = Paragraph.balance($Reason/Source/Fact,evidence.finding if comparing else page.exhibit if page.exhibit else "   ·   ".join(page.captions))
     # The same waybill is available even as a distractor. Only the tower
@@ -550,7 +571,7 @@ func interpret(argument, animated := false) -> void:
 func reward(page: Resource, recent: bool) -> void:
     $Review/Topic.text = "실증 기록   ·   "+registry.FILES.files[registry.FILES.district(page.id)].region
     $Review/Title.text = page.title
-    $Review/Card/Art.texture = page.art
+    _exhibit($Review/Card/Art, page.art, page.id)
     $Review/Finding.text = Paragraph.balance($Review/Finding,page.joint if page.joint else page.finding)
     $Review/Result.text = "게임 기능 복원" if recent else "되찾은 규칙"
     $Review/Name.text = page.restoration

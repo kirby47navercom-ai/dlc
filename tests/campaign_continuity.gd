@@ -125,8 +125,6 @@ func post_office() -> void:
     await tap(KEY_ESCAPE)
     await investigate.prove("trail")
     await investigate.prove("tube")
-    await investigate.prove("weight")
-    await investigate.seal(0)
     await go(alley_x("Drain") - 5)
     await submit(3)
     await go(alley_x("Capsule") - 10)
@@ -158,7 +156,7 @@ func post_office() -> void:
     check(not game.has_node("Sound") and not game.has_node("Epilogue") and not game.has_node("PixelLayer"),
             "first street audio and screen effects are released")
     check(city.state.xp == initial.xp and city.state.stamps == initial.stamps, "handoff balance")
-    check(city.state.owned.keys() == initial.owned and city.state.pixels() == 9 and city.state.research.closed(0), "no legacy grants")
+    check(city.state.owned.keys() == initial.owned and city.state.pixels() == 9 and not city.state.research.closed(0) and not city.state.research.proved("weight"), "the last alley record waits for the station")
     await tap(KEY_M)
     check(city.mode == city.Mode.FIELD and not city.state.has("UI_MAP"), "map locked")
     investigate.use(self,city)
@@ -303,6 +301,8 @@ func gather() -> void:
         if city.zone == 5:
             expect_missing("toby","a")
         await inspect("a", KEY_Q if city.zone in [3, 6] else KEY_NONE)
+    if city.zone == 1 and not city.state.research.closed(0):
+        await first_memo()
     if city.zone == 3 and not city.has("b"):
         expect_missing("key","b")
     if city.zone == 4:
@@ -313,6 +313,21 @@ func gather() -> void:
     if not city.has("b"):
         await inspect("b", KEY_R if city.zone in [4, 6] else KEY_NONE)
     check(city.has("a") and city.has("b"), "evidence")
+
+
+func first_memo() -> void:
+    var lead = city.growth.dossier.registry
+    check(lead.chapter() == 0 and lead.blocked_device("board"), "the station devices wait for both memos")
+    if city.has("asked"):
+        check("남지 않은 무게" in city.goal(), "resume the alley question at the station " + city.goal())
+    else:
+        check(lead.recommend() == 5, "the notebook opens on the unfinished alley record")
+    var copy: Dictionary = city.record._decode(JSON.parse_string(JSON.stringify(city.record.snapshot())))
+    check(not copy.is_empty() and copy.growth.research.alley_ready() and not copy.growth.research.closed(0),
+            "a station save keeps the unfinished memo")
+    await investigate.prove("weight")
+    await investigate.seal(0,true)
+    check(lead.chapter() == 1 and lead.blocked_device("board"), "the station case opens after the first memo")
 
 
 func solve(id: String) -> void:

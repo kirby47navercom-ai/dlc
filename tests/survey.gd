@@ -170,6 +170,10 @@ func play() -> void:
                 await frames(11)
                 hold(KEY_D,false)
                 check(watch.roaming and game.hero.position.x>before+10.,"see and walk")
+                var shown:int=watch.transparency
+                await tap(KEY_SPACE)
+                check(watch.transparency==shown,"jump without changing the layer")
+                await frames(60)
         check(watch.bar.size.x<1580,"keycap width")
         await see(["sound","time","lens","speech","layer"][watch.side])
         pictures_by_side[watch.side]=true

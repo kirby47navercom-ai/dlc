@@ -89,6 +89,12 @@ func run() -> void:
     book.open(false, story, record, "역장을 만나고 승강장에서 검열 열차의 흔적을 찾아보자.")
     check(book.visible and book.get_node("Notes").visible, "Initial journal")
     check(not book.has_node("Route"), "opening case notes skips the tram map")
+    var memo: int = record.growth.research.sealed
+    record.growth.research.sealed = 0
+    press(KEY_A)
+    check(book.get_node("Notes/Case/Stamp/Status").text == "조사 중", "The first case stays open until its memo is corrected")
+    record.growth.research.sealed = memo
+    book.open(false, story, record, "역장을 만나고 승강장에서 검열 열차의 흔적을 찾아보자.")
     press(KEY_M)
     check(book.get_node("Notes").visible, "Map shortcut locked")
     check(book.get_node("Notes").scale == Vector2.ONE, "Paper motion locked")
@@ -136,6 +142,11 @@ func run() -> void:
             check(book.get_node("Route/Signal").visible and book.get_node("Route").scale.x < 1.0, "Map unfolding")
             check(book.get_node("Route/Stops/Tower").disabled, "Tower lock")
             check("균열  1개" in book.get_node("Route/Remaining").text, "Partially cleared area")
+            record.growth.archive["1"] = {"mask":3, "delay":0.0, "away":true, "gold":0}
+            book.open(true, story, record, "")
+            check("균열  2개" in book.get_node("Route/Remaining").text, "Rifts ready for the next visit")
+            record.growth.archive["1"] = {"mask": 1}
+            book.open(true, story, record, "")
             press(KEY_D, true)
             check(not book.get_node("Route/Track").visible, "Hide route to current district")
             check(not book.get_node("Route/Stops/Tower/Point").visible, "Hide locked pin")

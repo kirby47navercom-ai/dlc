@@ -166,7 +166,8 @@ static func decode_record(data: Dictionary, allow_prologue: bool, stamps_by_clue
             return {}
         if (step >= 2 and not restored.has("MOV_BASE")) or (step >= 3 and not restored.has("UI_LENS")) or (step >= 4 and not restored.has("SYS_PRESS")):
             return {}
-    if step>=Stage.RELEASED:
+    # 예전 기록에 골목의 다섯 기록이 없으면 첫 사건을 마친 것으로 잇는다.
+    if step>=Stage.RELEASED and not restored.research.alley_ready():
         restored.research.inherit_until(1)
     elif (items & Clue.READ) and not restored.research.proved("ink"):
         restored.research.prove("strap")

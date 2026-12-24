@@ -510,6 +510,7 @@ func _record() -> void:
     if data.close(ch):
         _dirty = true
         save()
+        game.growth.refresh()
         _cue(&"success")
         _say(FILES.files[ch].conclusion,_concluded)
 

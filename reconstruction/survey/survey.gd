@@ -132,6 +132,7 @@ func handle(event:InputEvent) -> bool:
                             suspended=not suspended
                             _actions()
                             $Note.play_sample("mute")
+                    KEY_SPACE when roaming:pass  # 걷는 중에는 점프만 한다.
                     KEY_ENTER,KEY_E,KEY_SPACE,KEY_KP_ENTER:listen()
         return true
     if not event is InputEventKey or not event.pressed or event.echo:return false
@@ -139,7 +140,8 @@ func handle(event:InputEvent) -> bool:
     if key!=KEY_L or not _walking() or not game.hero.can_move:return false
     if game.state.research.negatives.entries.is_empty():return false
     if not game.hero.is_on_floor():
-        return false
+        game.hud.explain("땅에 서서 관측한다.")
+        return true
     start()
     return active
 

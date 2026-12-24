@@ -510,6 +510,8 @@ func _route() -> void:
         eligible |= 4
     if _state.has("ECO_ARCHIVE"):
         eligible |= 8
+    if _state.reopens(area, eligible):
+        mask = 0
     var left := 0
     for bit in [1, 2, 4, 8]:
         if (eligible & bit) and not (mask & bit):
@@ -571,7 +573,8 @@ func _marked(tag: String) -> bool:
 
 func _case(keep_selection := false) -> void:
     var chapter := _story.get_child(_at)
-    var complete := _at == 0 or _marked("won")
+    # 첫 사건은 중앙역에서 메모를 고친 뒤에야 끝난다.
+    var complete: bool = _state.research.closed(0) if _at == 0 else _marked("won")
     _page.get_node("Index").text = "사건 수첩    %02d / %02d" % [_at + 1, _last + 1]
     Typeset.line($Notes/Case/Index)
     _page.get_node("Snapshot/Scenery").texture = scenery[_at]
@@ -736,7 +739,7 @@ func _fill_details() -> void:
         link.clickable = _is_link(link.keys)
     _details.get_node("Stamps").text = "우표  %d" % _record.stamps()
     _details.get_node("Xp").text = "XP  %d" % _record.xp()
-    var solved := 1
+    var solved := int(_state.research.closed(0))
     for i in range(1, 7):
         solved += int(_record.has("%d:won" % i))
     _details.get_node("Total").text = "수집  %d / 15    ·    해결  %d / 7" % [_record.count_rare(), solved]

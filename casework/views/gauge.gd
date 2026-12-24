@@ -316,7 +316,8 @@ func _overlap() -> void:
         for y in range(-6,7):
             draw_circle(origin+Vector2(x,y)*spacing,1.2,Color(ivory,0.35))
     var marks := [Vector2(-3,-1),Vector2(3,-1),Vector2(0,2)]
-    if model.page.id in ["punch","strap","toby","consent"]:
+    var punched: bool = model.page.id in ["punch","strap","toby","consent"]
+    if punched:
         marks = [Vector2(-2,-1),Vector2(2,1)]
     else:
         marks[1].y = posmod(model.page.variation,3)-1
@@ -336,6 +337,11 @@ func _overlap() -> void:
             var p: Vector2 = pin*spacing
             # 마름모 펀치의 오른쪽 위 모서리만 깎여 있다.
             var points := PackedVector2Array([p+Vector2(0,-16),p+Vector2(7,-9),p+Vector2(7,-2),p+Vector2(16,0),p+Vector2(0,16),p+Vector2(-16,0),p+Vector2(0,-16)])
+            if punched:
+                # 토비의 펀치는 두 구멍 가운데 오른쪽 마름모의 윗귀만 이가 나갔다.
+                points = PackedVector2Array([p+Vector2(16,0),p+Vector2(0,16),p+Vector2(-16,0),p+Vector2(0,-16),p+Vector2(16,0)])
+                if pin == marks[1]:
+                    points = PackedVector2Array([p+Vector2(16,0),p+Vector2(0,16),p+Vector2(-16,0),p+Vector2(-8,-8),p+Vector2(0,-3),p+Vector2(8,-8),p+Vector2(16,0)])
             draw_colored_polygon(points,Color(tint,0.25))
             draw_polyline(points,tint,2.5,true)
             draw_circle(p,2,tint,true,-1,true)

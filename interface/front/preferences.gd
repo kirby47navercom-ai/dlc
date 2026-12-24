@@ -176,10 +176,14 @@ func largest_size(mode: int) -> int:
     return 0
 
 
+## A smaller monitor limits the window, never the saved choice.
+func shown_size() -> int:
+    return mini(values.size, largest_size(values.mode))
+
+
 func _display() -> void:
     if values.mode != 2:
         values.windowed = values.mode
-        values.size = mini(values.size, largest_size(values.mode))
     if not use_window:
         return
     var window := get_window()
@@ -189,7 +193,7 @@ func _display() -> void:
         var area := DisplayServer.screen_get_usable_rect(window.current_screen)
         window.mode = Window.MODE_WINDOWED
         window.borderless = values.mode == 1
-        var size: Vector2i = SIZES[values.size]
+        var size: Vector2i = SIZES[shown_size()]
         var inset := Vector2i(16, 44) if values.mode == 0 else Vector2i.ZERO
         var ratio := minf(1.0, minf(float(area.size.x - inset.x) / size.x, float(area.size.y - inset.y) / size.y))
         window.size = Vector2i(Vector2(size) * ratio)

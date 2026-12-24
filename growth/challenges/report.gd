@@ -189,8 +189,10 @@ func handle_key(code: Key, pressed: bool) -> void:
         elif not pressed and _state == State.CHOOSE:
             _submit()
         elif not pressed:
+            # 짧게 누르면 첫 사건의 증거 고리처럼 펼쳐 둔 채로 고른다.
             _hold_key = KEY_NONE
             _state = State.READ
+            _pick(_cursor)
         _refresh()
     elif _state == State.CHOOSE and pressed and code in [KEY_A, KEY_LEFT, KEY_D, KEY_RIGHT, KEY_UP, KEY_W, KEY_DOWN, KEY_S]:
         var step := 1 if code in [KEY_D, KEY_RIGHT, KEY_DOWN, KEY_S] else -1

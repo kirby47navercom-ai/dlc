@@ -230,7 +230,7 @@ func _grant(title: String, amount: Vector2i) -> void:
     if field.workshop_open():
         field.shop.refresh(title + "    " + line)
     else:
-        game.hud.hint(title + "    " + line, 2.2)
+        field.announce(title + "    " + line)
 
 
 func _process(delta: float) -> void:

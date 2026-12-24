@@ -78,6 +78,7 @@ func inspect_cases() -> void:
         tap(KEY_E)
         expect(report._errors == 0, "short press ignored")
         expect(not report.get_node("Footer/Duration").visible, "release clears hold meter")
+        layer.start_report(question, true, i % 2 == 0)
         var wrong := 0
         while wrong == report._answer or wrong == report._excluded:
             wrong += 1
@@ -124,7 +125,7 @@ func inspect_banners() -> void:
     var label: Label = panel.get_node("Goal")
     var area := label.get_rect()
     for line in ["반사 대기   ·   금빛일 때 X","추락   ·   E로 발판 전환","피격   ·   금빛일 때 X로 반사",
-            "왼쪽 렌즈로 빛 운반","오른쪽 렌즈로 빛 운반","충전 완료   ·   남은 시간 버티기","렌즈 충전  +1"]:
+            "왼쪽 렌즈로 빛 운반","오른쪽 렌즈로 빛 운반","충전 완료   ·   Esc   도전 마치기","렌즈 충전  +1"]:
         clock._flash(line,Color.WHITE,0.0)
         var copy := tr(label.text)
         var size := label.get_theme_font_size("font_size")
@@ -248,8 +249,24 @@ func run() -> void:
     screenshots = was_capturing
     TranslationServer.set_locale(previous)
     TranslationServer.remove_translation(english)
+    layer.start_report(QUESTIONS.reports[0].split("|"), false)
+    tap(KEY_E)
+    expect(report._state == report.State.CHOOSE and report._errors == 0, "a short press opens the ring without filing")
+    for i in 4:
+        if report._cursor == report._answer:
+            break
+        tap(KEY_D)
+    tap(KEY_E)
+    expect(report._state == report.State.SOLVED, "the next press files the chosen clue")
+    tap(KEY_E)
+    expect(outcomes.pop_back() == "inspect/true/0", "report solved without holding")
     for stage in range(1, 6):
         await round_trip(stage)
+    layer.start_overclock(1)
+    tap(KEY_E)
+    clock._score = clock._needed
+    tap(KEY_ESCAPE)
+    expect(outcomes.pop_back() == "overclock/true/0", "leaving after the last lens keeps the win")
     layer.start_overclock(1)
     tap(KEY_E)
     key(KEY_D)

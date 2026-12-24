@@ -54,7 +54,7 @@ func switch(index: int) -> void:
     elif pages[page] == $PadGuide:
         $Hint.text = "패드를 누르면 다른 쪽의 조작 안내도 패드 표시로 바뀐다."
     for i in pages.size():
-        $Tabs.get_child(i).theme_type_variation = &"Seal" if i == page else &""
+        $Tabs.get_child(i).theme_type_variation = &"Tab" if i == page else &""
         pages[i].visible = i == page
     $Tabs.get_child(page).grab_focus()
 

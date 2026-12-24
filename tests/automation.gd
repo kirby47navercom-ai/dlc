@@ -238,6 +238,12 @@ func sweep(pointer := false) -> void:
     await station()
     check(city.state.tune("OC_AUTO") == 5 and city.state.runs.sweep_cd > 23, "cooldown persisted")
     check(city.growth.salvage.catch_left == 0 and Vector2i(city.state.stamps,city.state.xp) == saved, "no replay after close")
+    # 다방 소식의 황금 균열 하나가 이미 다시 열릴 때가 된 균열을 대신하지 않는다.
+    var dest: int = 0 if city.zone == 1 else 1
+    city.state.research.prove("flower")
+    city.state.archive[str(dest)] = {"mask":city.growth._regular_mask(), "delay":0.0, "away":true, "gold":0}
+    await city.travel(dest)
+    check(city.growth.area.mask == 0 and not city.state.runs.has("harvest_"+str(dest)), "due rifts all return")
     await unload()
 
 

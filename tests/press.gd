@@ -210,7 +210,8 @@ func relay() -> void:
     await city.travel(6)
     await conversation()
     await frames(6)
-    check(city.growth.get_node("Guide").visible, "Paper trail on arrival")
+    # 찾을 단서도, 모자란 우표도 없으면 균열로 이끌지 않는다.
+    check(not city.growth.get_node("Guide").visible, "no paper trail once nothing is needed")
     city.hero.position = city.points.get_node("reverse").position
     await frames(7)
     check("연쇄 역전" in city.hud.prompt.get_node("Line").text, "Controls visible in tower")

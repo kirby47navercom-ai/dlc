@@ -60,6 +60,13 @@ func related(id: String) -> String:
 func chapter() -> int:
     if zone < 0:
         return 0
+    # 첫 사건의 마지막 기록과 메모는 중앙역에서 끝낸다. 그 뒤에 역의 기록을 편다.
+    if game.record.level == 1 and not data.closed(0):
+        return 0
+    return district()
+
+
+func district() -> int:
     return mini(6,game.record.level)
 
 
@@ -72,7 +79,9 @@ func accessible() -> bool:
 
 
 func needs_board() -> bool:
-    return accessible() and not data.closed(chapter()) and (zone<0 or game.record.level<7)
+    if zone < 0:
+        return accessible() and not data.alley_ready()
+    return accessible() and not data.closed(chapter()) and game.record.level<7
 
 
 func exists(id: String) -> bool:
@@ -335,11 +344,13 @@ func point_out() -> void:
             _last_point=node
             game.growth._guide_to(node.global_position - Vector2(0,96))
             if node is StaticBody2D and node.get_parent()==game.roofs.get_node("Decks") and not node.available and data.proved("bridge"):
-                game.hud.hint("T   %s로 바꿔 다음 발판을 연다." % ("도트" if node.layer==1 else "선화"),2.2)
+                # 층이 갈린 발판 위에서 바로 바꾸면 딛고 선 곳이 사라진다.
+                var line := "T   공중에서 %s로 바꿔 다음 발판을 연다." if game.roofs.layered_floor(game.hero) else "T   %s로 바꿔 다음 발판을 연다."
+                game.hud.hint(line % ("도트" if node.layer==1 else "선화"),2.2)
 
 
 func blocked_device(id: String) -> bool:
-    if not needs_board() or zone!=chapter() or not DEVICE_PROOFS.has(id):
+    if not needs_board() or zone!=district() or not DEVICE_PROOFS.has(id):
         return false
     var target_id: String = DEVICE_PROOFS[id]
     return target_id=="!" or not data.proved(target_id)

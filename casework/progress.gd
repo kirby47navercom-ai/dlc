@@ -9,6 +9,8 @@ const TOPICS := [
     ["toby","boots","ledger","bridge","diary","wing"],
     ["sun","order","consent","double","spare","reverse"],
 ]
+## 골목 철문을 여는 다섯 기록. 〈남지 않은 무게〉와 첫 메모는 중앙역에서 이어서 정리한다.
+const ALLEY := ["hat","strap","ink","trail","tube"]
 static var _chapters: Dictionary[String, int] = {}
 var facts := {}
 var records := {}
@@ -58,6 +60,10 @@ func count(ch: int) -> int:
 
 func closed(ch: int) -> bool:
     return (sealed & (1 << ch)) != 0
+
+
+func alley_ready() -> bool:
+    return ALLEY.all(proved)
 
 
 func close(ch: int) -> bool:

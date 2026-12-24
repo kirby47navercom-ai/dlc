@@ -299,6 +299,8 @@ func _street_lighting() -> void:
             fixture.get_node("Contact").visible = painted
         if fixture.has_node("ContactEast"):
             fixture.get_node("ContactEast").visible = painted
+        if fixture.has_node("PipeShade"):
+            fixture.get_node("PipeShade").visible = painted
     for path in _world.get_node("Paths").get_children():
         if path.has_node("Structure"):
             path.get_node("Structure").visible = painted

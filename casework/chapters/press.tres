@@ -25,8 +25,8 @@ source = "ink"
 task = "두 번 찍혀 테두리가 겹친 본문 세 칸을 뜬다."
 memo = "레오의 서명과 호외 제목을 빼고 본문만 대조한다."
 tip = "W로 테두리를 비춘다. 안쪽에 마름모가 하나 더 있으면 두 번 찍힌 활자다."
-hint = "S로 읽은 서명은 본문에서 제외한다. 대상과 사건, 장소가 바뀌었다."
-labels = PackedStringArray("제목", "수취인", "서명", "사고사", "역 승차", "발행호")
+hint = "S로 읽은 서명은 본문에서 제외한다. 대상과 생사, 결말이 바뀌었다."
+labels = PackedStringArray("제목", "신원 미상", "서명", "사고사", "사고 종결", "발행호")
 marks = PackedInt32Array(2, 4, 4, 4, 4, 2)
 rule = PackedInt32Array(26)
 
@@ -146,7 +146,7 @@ task = "세 활자가 온전한 마지막 순간을 찾고, 같은 칸의 두 �
 memo = "윗줄에 인물이 남아 있어도 아랫줄이 덮이면 원문 전체를 읽을 수 없다."
 tip = "배달부의 생사와 도주 경로가 함께 남은 칸을 훑는다."
 hint = "‘생존’과 ‘수로 탈출’이 겹치는 마지막 칸이다."
-labels = PackedStringArray("인물", "행선지", "배달부", "생존", "생존", "생존", "사고사", "사고사", "번짐", "수로 탈출", "수로 탈출", "덧인쇄", "역 승차", "역 승차")
+labels = PackedStringArray("인물", "행선지", "배달부", "생존", "생존", "생존", "사고사", "사고사", "번짐", "수로 탈출", "수로 탈출", "덧인쇄", "사고 종결", "사고 종결")
 marks = PackedInt32Array(2, 2)
 frames = Array[Texture2D]([ExtResource("city_type"), ExtResource("shot_inquiry_margins_type"), ExtResource("city_paper"), ExtResource("shot_inquiry_margins_roller"), ExtResource("city_press"), ExtResource("city_paper")])
 

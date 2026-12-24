@@ -49,7 +49,7 @@ func chart() -> Dictionary:
 
 func turn(n:int) -> void:
     if slot==0:
-        if selected<0:
+        if selected<0 and values[cursor]>0:
             selected=cursor
         cursor=posmod(cursor+n,3)
     elif slot==1:

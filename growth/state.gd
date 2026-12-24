@@ -533,6 +533,11 @@ func tick(delta: float) -> void:
             area.delay = maxf(0.0, area.delay - delta)
 
 
+## 모두 거둔 구역을 떠나 있는 동안 대기 시간이 끝나면 다음 방문에 새 균열이 열린다.
+func reopens(area: Dictionary, sites: int) -> bool:
+    return area.get("away",false) and area.get("delay",0.0) <= 0 and (int(area.get("mask",0)) & sites) == sites
+
+
 func unlock_old(ids: Array) -> void:
     if "MOV_BASE" in ids:
         prior_film = true

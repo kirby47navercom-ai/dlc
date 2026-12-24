@@ -54,7 +54,7 @@ func display(value: Revision, complete: bool) -> String:
         proof=value
     var old:=proof.stage==Revision.Stage.OLD
     var done:=proof.stage==Revision.Stage.PAIRED
-    $Before.text="처음 쓴 메모"
+    $Before.text="골목에 돈 소문" if proof.folder.rumor else "처음 쓴 메모"
     $After.text="바로잡은 기록" if done else "풀리지 않은 의문"
     _notice($Assumption,proof.folder.assumption,RED if old else Color("735845"))
     _notice($Observation,proof.folder.revision if done else proof.folder.contrast,TEAL if done else INK)
@@ -91,7 +91,7 @@ func display(value: Revision, complete: bool) -> String:
     _previous=proof.stage
     queue_redraw()
     if old:
-        _notice($Caption,"처음 쓴 메모에 맞지 않는 증거가 있다.",INK)
+        _notice($Caption,"소문과 맞지 않는 증거가 있다." if proof.folder.rumor else "처음 쓴 메모에 맞지 않는 증거가 있다.",INK)
         _notice($Finding,"두 압정을 이은 붉은 실을 끊는다.",RED)
         return "E / X  실 끊기    Esc  보관"
     if done:

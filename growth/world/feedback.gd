@@ -193,7 +193,8 @@ func follow() -> void:
         _guard_faces()
     var field: bool = _game.mode == _game.Mode.FIELD and _owl.is_visible_in_tree()
     var chain: int = _state.current_chain() if field else 0
-    $Catch.visible = field and _catch > 0.
+    var observing: bool = "survey" in _game and _game.survey.active
+    $Catch.visible = field and _catch > 0. and not observing
     $Aura.visible = chain > 0
     $Fragment.hide()
     if not $Aura.visible and not $Catch.visible:

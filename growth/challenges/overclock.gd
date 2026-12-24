@@ -160,7 +160,7 @@ func _show_controls(active: bool) -> void:
 func handle_key(code: Key, pressed: bool) -> void:
     if code == KEY_ESCAPE and pressed:
         _running = false
-        completed.emit(false, _errors)
+        completed.emit(_score >= _needed, _errors)
         return
     _held[code] = pressed
     if not _running:
@@ -356,7 +356,7 @@ func _update_goal() -> void:
     $Status/Faults.text = "실수  %d" % _errors
     var target := "왼쪽" if _goal == 0 else "오른쪽"
     if _score >= _needed:
-        _flash("충전 완료   ·   남은 시간 버티기", MINT, 0.0)
+        _flash("충전 완료   ·   Esc   도전 마치기", MINT, 0.0)
     elif _charged:
         _flash("%s 렌즈로 빛 운반" % target, BRASS, 0.0)
     else:

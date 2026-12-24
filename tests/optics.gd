@@ -191,6 +191,19 @@ func reading_motion() -> void:
     check(city.mode==city.Mode.FIELD,"back on the street")
 
 
+func receipt_motion() -> void:
+    var receipt = city.growth.get_node("Overlay/Receipt")
+    options.change("motion",1,false)
+    city.hud.dismiss_hint()
+    receipt.open(city,true,3.0,"우표 +1")
+    # Keep the detective out of the way, so only the timer can close the card.
+    receipt.set_process(false)
+    check(receipt.visible and receipt.modulate.a==1.,"the receipt opens still")
+    await frames(ceili((receipt.hold_seconds+receipt.fold_seconds)*60.)+20)
+    check(not receipt.visible,"a still receipt closes by itself")
+    options.change("motion",0,false)
+
+
 func challenge_motion() -> void:
     var machines = preload("res://city/machines/Machines.tscn").instantiate()
     root.add_child(machines)
@@ -366,6 +379,7 @@ func play() -> void:
     await streets()
     await coverage()
     await reading_motion()
+    await receipt_motion()
     await challenge_motion()
     await echo()
     await archive()

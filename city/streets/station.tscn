@@ -314,6 +314,7 @@ position = Vector2(1230, 772)
 script = ExtResource("spot")
 caption = "마르코"
 height = 185.0
+reach = 240.0
 
 [node name="Shade" type="Sprite2D" parent="Points/NPC" ]
 position = Vector2(94, -83)
@@ -865,7 +866,7 @@ scale = Vector2(1.4660, 0.3106)
 texture = ExtResource("shadow")
 
 [node name="Guest5" type="Sprite2D" parent="Square" ]
-position = Vector2(688, -49)
+position = Vector2(26, -49)
 scale = Vector2(0.4098765, 0.4098765)
 offset = Vector2(0, -204)
 texture_filter = 4

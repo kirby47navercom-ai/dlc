@@ -33,7 +33,7 @@ const Icons := {
 @export_range(0.8, 4.0, 0.1, "suffix:s") var pointer_period := 1.4
 
 @export_group("인쇄소")
-@export var false_words := PackedStringArray(["수취인", "사고사", "역에서 승차"])
+@export var false_words := PackedStringArray(["신원 미상", "사고사", "단순 사고 종결"])
 @export_group("검열 역전")
 @export_range(1.5, 6.0, 0.1) var sweep_duration := 3.0
 @export_range(0.5,1.0,0.025) var reflection_speed := 0.625

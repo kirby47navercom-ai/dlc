@@ -54,6 +54,12 @@ func submit(index: int) -> void:
 func reload_city() -> void:
     await tap(KEY_F10)
     check(paused and menu.page == menu.Page.PAUSE, "pause before return")
+    var goal: Label = menu.get_node("Rail/Stopped/Goal")
+    check(not goal.text.is_empty(), "the pause sheet names the current goal")
+    var aim := goal.text
+    goal.text = "Jump from awning edge · Shift Dash · R Trace extra on roof"
+    check(goal.get_line_count() == 2 and goal.get_visible_line_count() == 2, "a long goal keeps both lines")
+    goal.text = aim
     await tap(KEY_UP)
     await tap(KEY_UP)
     await tap()

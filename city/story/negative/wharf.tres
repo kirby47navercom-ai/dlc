@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("cap")
 picture = "res://city/story/negative/wharf.tscn"
-place = "오늘 아침, 3번 운송구"
+place = "첫날 아침, 3번 운송구"
 question = "함정 말고, 토비가 나한테 남긴 신호는 어느 쪽일까?"
 names = PackedStringArray("기송관 캡슐", "모자 속 쇠판", "턱끈과 의뢰장")
 observations = PackedStringArray("자석 작동 뒤 빈 통에 걸린 검열 도장이 따로 터졌다.", "천장 자석에 모자만 띄워 둔 조각이다.", "턱끈과 의뢰장의 잘린 마름모가 맞물린다.")

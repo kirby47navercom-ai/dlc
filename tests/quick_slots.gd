@@ -220,6 +220,10 @@ func quick_followup() -> void:
     _instant_key(KEY_F9)
     check(not menu._quick and not menu.dialog.visible and "실패" in menu.get_node("Toast/Text").text
             and records.inspect(Journal.QUICK).state.seconds == stamp, "failed F5 never offers a stale mark as new")
+    _instant_key(KEY_F5)
+    root.close_requested.emit()
+    check(not menu._closing and menu.game == game and "실패" in menu.get_node("Toast/Text").text,
+            "closing the window reports a failed F5 first")
     check(DirAccess.remove_absolute(quick + ".tmp") == OK, "restore quick save access")
     _instant_key(KEY_F5)
     await wait_for_quick()

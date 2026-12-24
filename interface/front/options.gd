@@ -122,7 +122,7 @@ func switch(index: int) -> void:
     player.flush()
     page = posmod(index, groups.size())
     for i in groups.size():
-        $Tabs.get_child(i).theme_type_variation = &"Seal" if page == i else &""
+        $Tabs.get_child(i).theme_type_variation = &"Tab" if page == i else &""
         groups[i].visible = i == page
     $Sample.visible = groups[page] == $Reading
     $Hints/Modify.text = "키 변경     " if groups[page] == bindings else "조절     "
@@ -171,7 +171,7 @@ func refresh() -> void:
             "mode": output.text = Player.MODES[value]
             "frame_limit": output.text = "%d FPS" % Player.FRAME_RATES[value] if value else "기본"
             "size":
-                var screen: Vector2i = Player.SIZES[value]
+                var screen: Vector2i = Player.SIZES[player.shown_size()]
                 var locked: bool = player.values.mode == 2
                 output.text = "화면에 맞춤" if locked else "%d × %d" % [screen.x,screen.y]
                 if locked and row.has_focus():
@@ -205,7 +205,10 @@ func step(row: Button, direction: int) -> void:
     if key in Player.BUS:
         _volume(row, value + direction * 5)
         return
-    var high: int = player.largest_size(player.values.mode) if key == "size" else Player.LIMITS.get(key,1)
+    var high: int = Player.LIMITS.get(key,1)
+    if key == "size":
+        high = player.largest_size(player.values.mode)
+        value = player.shown_size()
     player.change(key, posmod(value + direction, high + 1))
 
 

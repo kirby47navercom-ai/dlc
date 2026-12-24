@@ -78,3 +78,9 @@ func _draw() -> void:
         draw_polyline(threadline,tint,3.7 if board.row==i else 2.4,true)
         draw_circle(a,5.2,tint,true,-1,true)
         draw_circle(b,5.2,tint,true,-1,true)
+        if board.reviewed and not board.correct(i):
+            # 색을 구분하기 어려워도 틀린 실을 찾게 가위표를 겹친다.
+            var knot := threadline[12]
+            for arm in [Vector2(9,9), Vector2(9,-9)]:
+                draw_line(knot-arm,knot+arm,Color("fff4d9"),7.0,true)
+                draw_line(knot-arm,knot+arm,tint,3.4,true)

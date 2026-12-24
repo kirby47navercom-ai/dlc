@@ -532,6 +532,7 @@ position = Vector2(1320, 772)
 script = ExtResource("spot")
 caption = "그레타"
 height = 185.0
+reach = 240.0
 
 [node name="Shade" type="Sprite2D" parent="Points/NPC" ]
 position = Vector2(135, -79)

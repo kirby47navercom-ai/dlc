@@ -9,6 +9,8 @@ extends Resource
 @export var restored: String
 @export_group("붉은 실")
 @export var assumption: String
+## 탐정이 적은 메모가 아니라 거리에서 들은 소문이면 켠다.
+@export var rumor := false
 @export var contrast: String
 @export var revision: String
 @export var nudge: String

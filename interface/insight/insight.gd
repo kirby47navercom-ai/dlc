@@ -53,6 +53,9 @@ func play(state: RefCounted) -> void:
         return
     var level := 4 if not state else clampi(state.motion_stage(), 0, 4)
     _poses = clampi(exposures[level],1,24)
+    var preferences := get_tree().get_first_node_in_group(&"player_preferences")
+    if preferences and preferences.values.motion:
+        _poses = 1
     var paper := _poses == 1
     _length = print_duration if paper else duration
     _beats = paper_at if paper else Vector2(left_at,right_at)

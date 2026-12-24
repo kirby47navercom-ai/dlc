@@ -811,6 +811,60 @@ func check_arrival_motion() -> void:
     await frames(22)
     check(city.zone == 0 and is_equal_approx(actor.position.x, x), "no step after releasing before arrival")
 
+    # Windows key repeat arrives throughout the half-second ride.
+    var ring: Node2D = city.points.get_node("Hook")
+    actor.position = Vector2(ring.position.x + 64.0, city.street.get_node("Street/Ground").position.y)
+    await frames(8)
+    key(KEY_D, true)
+    await tap(KEY_F)
+    check(city.mode == city.Mode.BUSY, "the wire is in use")
+    for tick in 90:
+        if city.mode != city.Mode.BUSY:
+            break
+        var repeat := InputEventKey.new()
+        repeat.physical_keycode = KEY_D
+        repeat.keycode = KEY_D
+        repeat.pressed = true
+        repeat.echo = true
+        Input.parse_input_event(repeat)
+        await physics_frame
+    x = actor.position.x
+    await frames(6)
+    key(KEY_D, false)
+    Input.flush_buffered_events()
+    check(city.mode == city.Mode.FIELD and actor.position.x > x + 5.0, "a direction held on the wire keeps walking")
+    await frames(40)
+
+    city.lock_growth()
+    city.growth.games.start_overclock(1)
+    await tap(KEY_SPACE)
+    var clock: Control = city.growth.games.get_node("Overclock")
+    x = clock._actor.position.x
+    _arrival_stick(0.9)
+    await frames(12)
+    _arrival_stick(0.0)
+    check(clock.visible and clock._actor.position.x > x + 10.0, "a held stick walks the overclock course")
+    await tap(KEY_ESCAPE)
+    await frames(8)
+    check(city.mode == city.Mode.FIELD, "leave the overclock course")
+
+    await city.travel(5)
+    await frames(8)
+    for part in ["asked", "switch0", "switch1", "switch2", "switch3"]:
+        city.record.mark("5:" + part)
+    var bridges: bool = city.pixel
+    city._operate("switch0")
+    city._operate("switch1" if city.pixel != bridges else "switch0")
+    check(city.has("won") and city.pixel == bridges, "terminals still move the bridges after the case")
+    city._operate("switch0")
+    check(city.pixel != bridges, "one terminal use changes the bridge layer")
+    for deck in city.roofs.get_node("Decks").get_children():
+        actor.position = deck.global_position
+        check(city.roofs.layered_floor(actor) == (deck.layer != deck.Layer.BOTH and deck.available),
+                "warn before removing the ledge under Nora")
+    await city.travel(0)
+    await frames(8)
+
 
 func district_checks() -> void:
     city.record.level = 6

@@ -173,6 +173,14 @@ func screen(id:String) -> void:
         check(cinema.active and cinema.replaying and city.mode==city.Mode.TALK,"Index film")
         await tap(KEY_ESCAPE)
         check(dossier.visible and dossier.view==dossier.View.INDEX and not cinema.active,"Interrupt screening")
+        await press_cap("L")
+        var back:=InputEventMouseButton.new()
+        back.button_index=MOUSE_BUTTON_RIGHT
+        back.pressed=true
+        back.position=Vector2(800,450)
+        root.push_input(back,true)
+        await frames(4)
+        check(dossier.visible and dossier.view==dossier.View.INDEX and not cinema.active,"Right click leaves a screening")
     await tap()
     await frames(34)
     check(dossier.view==dossier.View.REVIEW and dossier.page.id==id and command("L")!=null,id+" reviewed")

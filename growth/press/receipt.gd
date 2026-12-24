@@ -36,6 +36,9 @@ func open(game: Node, grade: bool, elapsed: float, line: String) -> void:
     _fold.chain().tween_interval(hold_seconds)
     _fold.chain().tween_property(self,"modulate:a",0.0,fold_seconds)
     _fold.chain().tween_callback(close)
+    # Godot refuses new steps once a tween has started, so skip the entrance last.
+    if game.hud.preferences and game.hud.preferences.values.motion:
+        _fold.custom_step(fold_seconds*2)
 
 
 func _banter(grade: bool) -> void:

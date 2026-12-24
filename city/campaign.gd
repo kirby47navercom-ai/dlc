@@ -126,10 +126,10 @@ func enter_street() -> void:
     hud.save_status(record)
 
 
-## While boarding or changing streets, a fresh walk can be held through
-## the stop. Other busy scenes (the wire, testimony, etc.) still own input.
+## While boarding, changing streets or riding the wire, a walk can be held
+## through the stop. Other busy scenes (testimony, etc.) still own input.
 func changing_district() -> bool:
-    return _boarding or _arriving != null
+    return _boarding or _hooking or _arriving != null
 
 
 func travel(index: int, via_lift := false, on_foot := false, freight := false, place: Dictionary = {}) -> void:
@@ -288,8 +288,8 @@ func _input(event: InputEvent) -> void:
         return
     if mode == Mode.TALK and hud.dialogue_input(event):
         return
-    if reconstruction.replaying and event is InputEventKey and event.pressed and (
-            event.physical_keycode==KEY_ESCAPE or event.keycode==KEY_ESCAPE):
+    if reconstruction.replaying and (Bindings.back_click(event) or event is InputEventKey and event.pressed and (
+            event.physical_keycode==KEY_ESCAPE or event.keycode==KEY_ESCAPE)):
         var back := _after
         _after = Callable()
         if back.is_valid():back.call()
@@ -671,7 +671,7 @@ func _reward(id: String, lines: String) -> void:
             $Growth/Visuals.discovery(points.get_node(id + "/Icon"))
         if id != "won" or not hud.insight.visible:
             music.cue(&"success")
-        hud.hint(state.bonus_notice(before[0],before[1],before[2]),2.7)
+        growth.announce(state.bonus_notice(before[0],before[1],before[2]))
 
 
 func _rare(id: String) -> void:
@@ -689,7 +689,7 @@ func _rare(id: String) -> void:
     if _full and not story.carrying_otto(record):
         lines += "\n" + complete_lines
     _say(lines)
-    hud.hint("수집 %d / 15    " % record.count_rare() + state.bonus_notice(before[0],before[1],before[2]))
+    growth.announce("수집 %d / 15    " % record.count_rare() + state.bonus_notice(before[0],before[1],before[2]))
 
 
 func _ready_for_case() -> bool:
@@ -697,9 +697,8 @@ func _ready_for_case() -> bool:
 
 
 func _operate(id: String) -> void:
-    # Solving the archive leaves the bridge controls available for the trip back.
-    var bridge_control := zone == 5 and id.begins_with("switch")
-    if not _ready_for_case() or (has("won") and not bridge_control):
+    # The canal terminals keep moving the bridges after the case is closed.
+    if (has("won") and not id.begins_with("switch")) or not _ready_for_case():
         hud.hint(goal(), 4)
         return
     if growth.dossier.gate(id):
@@ -996,6 +995,9 @@ func goal() -> String:
         return "E   %s에게 다시 말 걸어 심문" % chapter.speaker
     if not has("a"):
         return _toward("a") + ("Q   열감 투시    ·    " if zone in [3, 6] else "") + chapter.clue_names[0] + " 조사하기"
+    # 첫 단서를 줍고 숨을 돌린 다음, 골목에서 남긴 의문을 정리한다.
+    if lead.chapter() == 0:
+        return lead.goal()
     if not has("b"):
         if zone == 4:
             return "첫 차양 끝에서 점프    ·    Shift   대시    ·    R   옥상에서 호외 추적"

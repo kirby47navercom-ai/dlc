@@ -378,7 +378,7 @@ func _prompt(id: StringName) -> String:
             return "Space   뛰어넘기"
         return "E   우편 캡슐 조사" if id == &"Capsule" else ""
     if id == &"Bench" and book.found(3):
-        return "E   검수 작업대    N   수사 수첩" if not book.growth.research.closed(0) else "E   검수 작업대"
+        return "E   검수 작업대    N   수사 수첩" if not book.growth.research.alley_ready() else "E   검수 작업대"
     if id == &"Crate" and hero.crouched and growth.asides.available("crate"):
         return "E   상자 뒤에 숨기"
     if book.stage == Stage.TRACE and PROOF_SITES.has(id):
@@ -397,7 +397,7 @@ func _prompt(id: StringName) -> String:
         if id == &"Drain" and not book.found(Clue.TRACK):
             return "E   틈 살피기" if hero.crouched else "S   앉기"
     if id == &"Lever" and book.stage == Stage.TRACE and book.solved == 7:
-        return "E   압력 레버" if book.growth.research.closed(0) else "E   수사 수첩 대조"
+        return "E   압력 레버" if book.growth.research.alley_ready() else "E   수사 수첩 대조"
     if id == &"Gate" and book.stage == Stage.RELEASED:
         return "E   열쇠 쓰기"
     return ""
@@ -502,7 +502,7 @@ func _gain(clue: int, line: String) -> void:
     growth.refresh()
     world.collect_stamp(clue)
     _say(line, "" if growth.near_offer() else _hint())
-    hud.hint(book.growth.bonus_notice(old[0],old[1],old[2]),2.3)
+    growth.announce(book.growth.bonus_notice(old[0],old[1],old[2]))
 
 
 func _bench() -> void:
@@ -605,7 +605,7 @@ func _submit() -> void:
 
 
 func _release() -> void:
-    if not book.growth.research.closed(0):
+    if not book.growth.research.alley_ready():
         growth.dossier.open()
         return
     _set_mode(Mode.BUSY)
@@ -617,7 +617,7 @@ func _release() -> void:
 
 
 func _exit_gate() -> void:
-    if not book.growth.research.closed(0):
+    if not book.growth.research.alley_ready():
         growth.dossier.open()
         return
     _set_mode(Mode.BUSY)
@@ -671,7 +671,7 @@ func _hint() -> String:
                 if not (book.solved & site):
                     remaining.append({Site.HAT:"모자", Site.TUBE:"캡슐", Site.DRAIN:"배수구"}[site])
             return "대조  %d / 3     ·     %s     ·     E   단서 대조" % [3 - remaining.size(), "  /  ".join(remaining)]
-        if not book.growth.research.closed(0):
+        if not book.growth.research.alley_ready():
             return growth.dossier.registry.goal()
         index = 8
     elif book.stage >= Stage.RELEASED:

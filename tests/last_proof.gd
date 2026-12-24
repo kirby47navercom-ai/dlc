@@ -253,6 +253,10 @@ func play() -> void:
     var switch:Control = shot.get_node("Console/Keys/Toggle/Caps/First")
     await click(switch.get_global_rect().get_center())
     check(shot.book.side==1,"Clickable lens key")
+    # 글자를 눌러도 한 번만 움직인다.
+    for side in [0,1]:
+        await click(shot.get_node("Console/Keys/Toggle/Caption").get_global_rect().get_center())
+        check(shot.book.side==side,"A printed command acts once")
     for i in 4:
         await click(held,MOUSE_BUTTON_WHEEL_UP)
     var still:int=shot.plate._frame

@@ -335,6 +335,9 @@ func _index(focus: Control = null, automatic: Dictionary = {}) -> void:
             progress.rank(), progress.count_branch(""), progress.upgrades.size()]
         if not game.city and game.book.stage == game.Stage.NORMAL:
             $Rail/Stopped/Progress.text = "첫 의뢰   ·   3번 운송구"
+        # 쉬었다 돌아와도 할 일을 바로 떠올리게 현재 목표를 함께 적는다.
+        var aim: String = tr(game.city.goal() if game.city else game._hint())
+        $Rail/Stopped/Goal.text = " ".join(aim.split(" ", false))
     else:
         if not $Postcard/Score.playing:
             $Postcard/Score.play()
@@ -929,6 +932,9 @@ func _leave(quit: bool, without_save := false) -> void:
                 "저장 없이 종료" if quit else "저장 없이 이동", _leave.bind(quit, true))
         return
     prefs.flush()
+    # Report a failed F5 while the game is still open. Asking again leaves.
+    if not without_save and not _finish_quick():
+        return
     _hide_toast()
     _release_game()
     if not quit:
@@ -1036,7 +1042,9 @@ func _toast(line: String) -> void:
     $Toast.show()
     $Toast.modulate.a = 1.0
     _notice = create_tween()
-    _notice.tween_interval(notice_time)
+    # 저장 실패처럼 할 일이 적힌 알림은 읽을 만큼 띄운다.
+    var rate := 18.0 if TranslationServer.get_locale().begins_with("en") else 10.0
+    _notice.tween_interval(maxf(notice_time, tr(line).replace(" ", "").length() / rate))
     _notice.tween_property($Toast, "modulate:a", 0.0, 0.16)
     _notice.tween_callback($Toast.hide)
 
@@ -1205,6 +1213,9 @@ func navigating_page() -> bool:
         return page != Page.GUIDE or not controls.practice.visible
     if not game or not game.hero:
         return true
+    # Overclock is walked with both held axes inside the workshop page.
+    if game.growth.racing():
+        return false
     # INQUIRY alternates between walking and working at an instrument. The
     # glass needs both stick axes, including while Nora is standing still.
     return not game.hero.can_move and not (game.city and (game.city.survey.active or game.city.changing_district()))

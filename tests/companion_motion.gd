@@ -148,6 +148,9 @@ func residents(city) -> void:
     city._process(0.2)
     check(stopped == city.owl.texture, "broken owl stays still")
     check(city.street.get_node("Square/Guest4").visible and city._residents.size() == 5, "station gathering")
+    for guest: Node2D in city.street.get_node("Square").get_children():
+        var seen: float = guest.get_global_transform_with_canvas().origin.x
+        check(seen > 60.0 and seen < 1540.0, "guest speaks from off screen " + str(guest.name))
     await city._leave_square()
     check(city.zone == 0 and rifts.visible and rifts.modulate.a == 1.0, "rifts on departure")
     await city.travel(1)

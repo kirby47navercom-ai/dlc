@@ -52,6 +52,16 @@ func toward(id: String, actor: CharacterBody2D) -> Node2D:
     return get_node_or_null(NodePath(spot.waypoints[next]))
 
 
+## 지금 딛고 선 발판이 층을 바꾸면 사라지는가.
+func layered_floor(actor:CharacterBody2D) -> bool:
+    for deck in $Decks.get_children():
+        if deck.layer!=deck.Layer.BOTH and deck.available \
+                and absf(actor.global_position.x-deck.global_position.x)<=deck.width*.5+16.0 \
+                and absf(actor.global_position.y-deck.global_position.y)<=23.0:
+            return true
+    return false
+
+
 func foothold(spot:Node2D,actor:CharacterBody2D) -> int:
     var steps: PackedStringArray=spot.waypoints
     for i in range(steps.size()-1,-1,-1):

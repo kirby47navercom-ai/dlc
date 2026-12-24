@@ -135,7 +135,8 @@ func bind(progress, index: int) -> void:
     for k in state.archive:
         if k != key:
             state.archive[k].away = true
-    if not state.archive.has(key):
+    # 다방 소식보다 먼저 새로 열어야 황금 균열 하나로 줄어들지 않는다.
+    if not state.archive.has(key) or state.reopens(state.archive[key],_regular_mask()):
         state.archive[key] = _new_area()
     area = state.archive[key]
     var harvest := "harvest_"+key
@@ -536,6 +537,10 @@ func overclock() -> void:
     games.start_overclock(stage,state.linked("SYS"))
 
 
+func racing() -> bool:
+    return _games != null and _games.visible and _games.get_node("Overclock").visible
+
+
 func _finish(kind: String, won: bool, errors: int) -> void:
     game._field()
     if not won:
@@ -544,7 +549,7 @@ func _finish(kind: String, won: bool, errors: int) -> void:
     elif kind == "inspect":
         if not _report_receipt.is_empty():
             $Visuals.reward()
-            game.hud.hint(_report_receipt, 2.4)
+            announce(_report_receipt)
             _report_receipt = ""
     else:
         _pay(kind,errors)
@@ -565,8 +570,12 @@ func _pay(kind: String, errors := 0, special := false, rescue := false, passive 
         game.hud.notice.hide()
         $Overlay/Receipt.open(game,special,_elapsed,message)
     else:
-        game.hud.hint(message, _receipt_seconds(message))
+        announce(message)
     _update()
+
+
+func announce(message: String) -> void:
+    game.hud.hint(message, _receipt_seconds(message))
 
 
 func _receipt_seconds(message: String) -> float:
@@ -728,6 +737,8 @@ func _story_priority(automatic := false) -> bool:
     # Keep the local action on E while letting passive collection continue.
     if not automatic and zone >= 0 and id != "chest" and not game._prompt(spot).is_empty():
         return true
+    if not automatic and zone == -1 and game._prompt(spot.name).begins_with("E "):
+        return true
     if zone >= 0 and id in ["heat","diary"] and (state.has("ECO_ARCHIVE") or not state.has("MOV_WIRE")):
         return false
     return absf(spot.global_position.x - game.hero.position.x) < 88
@@ -867,7 +878,7 @@ func field_tick(delta: float) -> void:
     salvage.field_tick(delta)
     $Visuals.chain_tick(salvage.catch_left)
     _clock += delta
-    if area.away and area.delay <= 0 and (int(area.mask) & _regular_mask()) == _regular_mask():
+    if state.reopens(area,_regular_mask()):
         area = _new_area()
         state.archive[str(zone)] = area
         refresh()

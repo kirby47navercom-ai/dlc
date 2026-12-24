@@ -126,6 +126,7 @@ func street_fixtures(city, resting_places: Dictionary) -> void:
     var feet: Vector2 = witness.get_node("Shade").position
     check(absf(feet.x) < witness.reach and feet.y <= -70.0 and feet.y >= -105.0,
         "witness must be in reach on the rear pavement " + city.street.name)
+    check(witness.reach - absf(feet.x) >= 90.0, "no prompt beside the witness " + city.street.name)
     check(is_equal_approx(witness.get_node("Glint").position.x, feet.x),
         "interview marker off the witness " + city.street.name)
     if points.has_node("chest"):

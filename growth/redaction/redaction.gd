@@ -84,6 +84,13 @@ func _enter() -> void:
     _paper.tween_property($Sheet,"rotation",0.0,paper_time).from(-0.043)
     _paper.tween_property($Sheet,"modulate:a",1.0,paper_time * 0.65).from(0.0)
     _paper.tween_property($Dusk,"modulate:a",1.0,paper_time * 0.62).from(0.0)
+    if _still():
+        _paper.custom_step(paper_time)
+
+
+func _still() -> bool:
+    var preferences := get_tree().get_first_node_in_group(&"player_preferences")
+    return preferences and preferences.values.motion
 
 
 func _time() -> void:
@@ -198,6 +205,8 @@ func _result(won: bool, message: String, note: String) -> void:
     _seal.tween_property($Result/Note,"modulate:a",1.0,0.14).from(0.0)
     for decoration in [$Result/Note/Mark,$Result/Note/Seal]:
         _seal.tween_property(decoration,"scale",Vector2.ONE,0.21).from(Vector2.ONE*1.95).set_delay(0.08).set_trans(Tween.TRANS_BACK)
+    if _still():
+        _seal.custom_step(0.3)
 
 
 func _leave() -> void:

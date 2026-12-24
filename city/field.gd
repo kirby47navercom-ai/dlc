@@ -465,12 +465,16 @@ func _hook() -> Node2D:
     return null
 
 
+var _hooking := false
+
+
 func _wire() -> void:
     var ring := _hook()
     if not ring:
         hud.hint("황동 고리 아래에서 F   와이어")
         return
     _mode(Mode.BUSY)
+    _hooking = true
     var departure: Vector2 = hero.position
     _wire_used = true
     growth._wire_collect = true
@@ -486,6 +490,7 @@ func _wire() -> void:
     await motion.finished
     $Cable.hide()
     hero.wire_release()
+    _hooking = false
     _field()
     growth.asides.hooked(departure)
 
@@ -625,6 +630,7 @@ func _process(delta: float) -> void:
     _residents_tick(delta, actors_moving and hero.mobility, not state.people_restored())
     if mode != Mode.FIELD or survey.active:
         $HUD/ClimbNote.clear()
+        hero.wind = 0  # 관측하며 걷는 동안 마지막 돌풍이 남지 않게 한다.
         return
     $HUD/ClimbNote.guide(self,delta)
     if thermal and not state.has("ACH_FORGE"):

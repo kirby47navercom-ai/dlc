@@ -185,6 +185,9 @@ func _field_prompts() -> void:
     for direction in ["왼쪽","오른쪽","왼쪽 위","오른쪽 위"]:
         instructions.append("유리 도장함   14.9초     /     %s  7 m     /     S등급  18초" % direction)
     for medium in ["도트","선화"]:
+        var midair := tr("T   공중에서 %s로 바꿔 다음 발판을 연다." % medium)
+        expect(midair.begins_with("T ") and tr(medium) in midair and not hangul.search(midair),
+                "Midair ledge guide " + midair)
         var result := tr("T   %s로 바꿔 다음 발판을 연다." % medium)
         expect(result.begins_with("T ") and tr(medium) in result and not hangul.search(result),
                 "Rooftop guide " + result)

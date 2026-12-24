@@ -110,6 +110,12 @@ func run() -> void:
         var expected: Vector2i = prefs.SIZES[i]
         check(root.size == expected or (i == 0 and root.size.x < expected.x),"window preset %d" % i)
         await guide()
+    # A choice made on a larger monitor survives a session on this one.
+    if largest < prefs.SIZES.size() - 1:
+        prefs.values.size = prefs.SIZES.size() - 1
+        prefs._display()
+        check(prefs.values.size == prefs.SIZES.size() - 1 and prefs.shown_size() == largest,"keep the larger choice")
+        prefs.change("size",largest)
     prefs.change("mode",1)
     await settle()
     var before := root.size

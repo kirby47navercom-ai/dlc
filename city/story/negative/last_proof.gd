@@ -105,11 +105,7 @@ func handle(event: InputEvent) -> void:
         MOUSE_BUTTON_LEFT:
             for key in _row.get_children():
                 if key.is_visible_in_tree() and key.get_global_rect().has_point(p):
-                    for cap in key.get_node("Caps").get_children():
-                        if cap.visible and cap.get_global_rect().has_point(p):
-                            return # Command handles its own keycap, once.
-                    keyboard(key.get_node("Caps/First").keycode())
-                    return
+                    return # Command handles its whole row, once.
             if book.found:
                 keyboard(KEY_E)
             elif p.distance_to(_dial.global_position+_dial.pivot_offset) <= 100.0:

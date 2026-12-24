@@ -142,7 +142,8 @@ func _arguments() -> void:
     reason.free()
     for chapter in preload("res://casework/files.tres").files:
         for page in chapter.pages:
-            var statements := [page.disputed, page.finding, page.brief]
+            var statements := [page.disputed, page.finding, page.brief, page.title, page.exhibit, page.approach]
+            statements.append_array(Array(page.captions))
             for part in [page,page.follow_up]:
                 if part:
                     statements.append_array([part.question,part.observation,part.consistent,

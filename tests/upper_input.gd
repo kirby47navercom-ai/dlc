@@ -181,6 +181,8 @@ func pick(id: String) -> void:
     check(clipping and clipping.id==id,"near "+id)
     if not clipping:
         return
+    var page: Resource = game.growth.dossier.registry.FILES.page(id)
+    check(page and clipping.description == page.exhibit,"field and notebook must give the same observation "+id)
     await pause(7)
     if id in ["time","cart","wall","punch","diary","spare"]:
         await capture(id)

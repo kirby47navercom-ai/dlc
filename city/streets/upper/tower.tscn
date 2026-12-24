@@ -197,9 +197,9 @@ position = Vector2(5180, -1280)
 waypoints = PackedStringArray("Starts/sun", "Decks/Tint", "Decks/Beam", "Decks/Aurora", "Decks/Dome")
 id = "sun"
 fixed_equipment = true
-title = "기상 투사 이음판"
+title = "돔 천장 이음판"
 location = "의회 탑 돔 천장"
-description = "돔 꼭대기 가짜 구름 뒤, 도트와 선화 발판을 번갈아 밟아야 닿는 투사기 점검판이 숨어 있다."
+description = "돔 꼭대기 구름 가장자리에 가느다란 틈이 보인다. 도트와 선화 발판을 번갈아 딛고 올라간다."
 dialogue = "탐정@3|도트와 선화 발판을 번갈아 밟고 돔 천장에 닿았어. 구름 뒤 점검판이야.\n부엉이|아래에선 감쪽같이 하늘처럼 보이더니, 코앞에선 철판 이음새가 그대로네."
 requires = PackedStringArray("bridge")
 

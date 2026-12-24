@@ -245,9 +245,9 @@ position = Vector2(4030, 20)
 waypoints = PackedStringArray("Starts/time", "Decks/ClockStep", "Decks/Clock")
 id = "time"
 reveal_after = "watch"
-title = "누락된 도착 시간표"
+title = "뜯긴 시간표 조각"
 location = "중앙역 고가 시계실"
-description = "전광판 교정 중 뜯겨 나간 도착 칸 원본이 정비 난간 위 시계실에 남았다."
+description = "정비 난간 위 시계실에 전광판에서 떨어져 나온 조각이 끼어 있다."
 dialogue = "탐정@4|모아 뛰어서 겨우 닿은 시계실이야. 뜯긴 시간표 조각이 여기 끼어 있네.\n부엉이|승강장 아래 전광판에서 쏙 빠졌던 칸이랑 크기가 딱 맞을 것 같은데."
 requires = PackedStringArray("weight")
 

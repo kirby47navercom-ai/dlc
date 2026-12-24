@@ -325,9 +325,9 @@ position = Vector2(6750, -198)
 waypoints = PackedStringArray("Starts/wall", "Decks/Lantern", "Decks/Mirror")
 id = "wall"
 fixed_equipment = true
-title = "투사기 검열 렌즈"
+title = "거울 뒤 렌즈"
 location = "온실 거울 뒤 틈"
-description = "테라스 거울 뒤편 좁은 난간에 가짜 햇살을 쏘아 대던 투사 장치가 숨어 있다."
+description = "테라스 거울 뒤 좁은 난간에 렌즈가 하나 있다. 화단 벽을 향해 있다."
 dialogue = "탐정@3|거울 뒤 허공을 활공해 건너왔어. 벽면을 향해 뻗은 낯선 렌즈가 숨어 있네.\n부엉이|화단 정면에선 빛에 눈이 부셔 못 봤는데, 뒤로 돌아오니 기계가 그대로야."
 requires = PackedStringArray("glass")
 

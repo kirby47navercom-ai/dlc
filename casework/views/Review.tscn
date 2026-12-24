@@ -1,5 +1,8 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://casework/observations/rubbing.gd" id="rubbing"]
+[ext_resource type="Texture2D" path="res://art/slices/key.tres" id="brass_key"]
+
 [ext_resource type="PackedScene" path="res://casework/observations/Dial.tscn" id="dial_face"]
 
 [ext_resource type="PackedScene" path="res://casework/views/Transfer.tscn" id="transfer"]
@@ -97,6 +100,27 @@ material = ExtResource("cut")
 visible = false
 position = Vector2(210, 128)
 scale = Vector2(0.825, 0.825)
+
+[node name="Rubbing" type="Control" parent="Card"]
+offset_left = 50
+offset_top = 145
+offset_right = 453
+offset_bottom = 240
+mouse_filter = 2
+visible = false
+script = ExtResource("rubbing")
+
+[node name="Key" type="TextureRect" parent="Card/Rubbing"]
+offset_left = 100
+offset_top = -113
+offset_right = 303
+offset_bottom = -2
+mouse_filter = 2
+texture = ExtResource("brass_key")
+expand_mode = 1
+stretch_mode = 0
+stretch_mode = 5
+material = ExtResource("cut")
 
 [node name="Motion" type="AnimatedSprite2D" parent="Card"]
 visible = false

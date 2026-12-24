@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://casework/observations/rubbing.gd" id="rubbing"]
+
 [ext_resource type="PackedScene" path="res://casework/observations/Dial.tscn" id="dial_face"]
 
 [ext_resource type="PackedScene" path="res://casework/observations/Pocket.tscn" id="pocket"]
@@ -142,6 +144,15 @@ material = ExtResource("cut")
 visible = false
 position = Vector2(113, 89)
 scale = Vector2(0.56, 0.56)
+
+[node name="Rubbing" type="Control" parent="Frame/Second"]
+offset_left = 0
+offset_top = 34
+offset_right = 226
+offset_bottom = 134
+mouse_filter = 2
+visible = false
+script = ExtResource("rubbing")
 
 [node name="Compare" type="Label" parent="Frame"]
 offset_left = 241.0

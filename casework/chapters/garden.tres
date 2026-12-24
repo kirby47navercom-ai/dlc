@@ -1,5 +1,6 @@
 [gd_resource type="Resource" format=3]
 
+[ext_resource type="Resource" path="res://casework/observations/key_marks.tres" id="key_stamp"]
 [ext_resource type="Script" path="res://casework/file.gd" id="chapter"]
 [ext_resource type="Script" path="res://casework/page.gd" id="page"]
 [ext_resource type="Script" path="res://casework/observations/sample.gd" id="sample"]
@@ -88,19 +89,6 @@ shortcut = ""
 on_restore = "탐정@8|잊어버려도 손은 먼저 화분으로 가네. 탓할 수가 없어.\n부엉이|물만 조금 덜 주면 완벽한데. 꽃들이 수영 배우겠어."
 objections = PackedStringArray("", "시간표에는 빈칸이 있다. 그때 사람의 기억은 어땠을까?", "빈 케이스로는 사람이 어떤 대목을 잊었는지 알 수 없다.")
 
-[sub_resource type="Resource" id="key_stamp"]
-script = ExtResource("sample")
-kind = "stamp"
-title = "열쇠의 흠집"
-source = "ink"
-task = "왼쪽 빛에 두 줄로 파인 흠집 중 각도가 새겨진 세 곳을 뜬다."
-memo = "흙을 닦아도 사라지지 않은 눈금이 있다. 모래알에 긁혔다면 각도가 새겨질 리 없다."
-tip = "W로 홈의 모양을 보고 S로 홈 속 글자를 본다. F로 탁본을 뜬다."
-hint = "두 줄 홈이 있어도 각도가 없으면 흙에 긁힌 자리다."
-labels = PackedStringArray("45°", "흙", "90°", "모래", "얼룩", "135°")
-marks = PackedInt32Array(1, 1, 1, 2, 3, 1)
-rule = PackedInt32Array(37)
-
 [sub_resource type="Resource" id="key_spectrum"]
 script = ExtResource("sample")
 kind = "spectrum"
@@ -117,19 +105,19 @@ rule = PackedInt32Array(0)
 [sub_resource type="Resource" id="key"]
 script = ExtResource("page")
 id = "key"
-samples = Array[Resource]([SubResource("key_stamp"), SubResource("key_spectrum")])
+samples = Array[Resource]([ExtResource("key_stamp"), SubResource("key_spectrum")])
 title = "흙 속에 남은 빛"
 art = ExtResource("slices_key")
 other = ExtResource("city_prism")
 reel = ExtResource("reel_key")
 cells = Vector2i(6, 4)
-question = "화분 흙 속에 숨긴 열쇠와 경계는 무엇을 가리키나?"
-opening = "탐정@2|화분에서 주운 열쇠야. 흙을 털어 내니 손잡이 숫자가 또렷하게 보여.\n부엉이|손잡이에 숫자가 딱 셋이야. 테라스 거울 수랑 똑같네.\n탐정@3|화분 옆 바닥도 이상해. 지붕은 뚫렸는데 저쪽 벽 아래만 빛이 뚝 끊겨.\n탐정@2|열쇠 눈금이랑 어긋난 빛 경계를 같이 맞춰 보자."
-result = "탐정@4|왼쪽부터 45도, 90도, 135도. 테라스 거울 각도가 그대로 새겨졌어.\n부엉이|잊을까 봐 누군가 일부러 흙 속에 묻어 둔 각도 같아.\n탐정@5|화분 그림자랑 저 벽 아래 햇빛 경계가 아예 어긋나 있어.\n탐정@2|창고 열쇠가 아니야. 거울로 숨은 틈을 비추라는 표시였어."
-captions = PackedStringArray("화분 흙", "숨긴 열쇠", "각도 표기", "어긋난 경계")
+question = "화분 열쇠의 흠집과 어긋난 빛 경계는 무엇을 뜻하나?"
+opening = "탐정@2|화분에서 주운 열쇠야. 흙을 털어도 잡티랑 흠집이 뒤섞여 잘 안 보이네.\n부엉이|비딱하게 빛을 대고 탁본을 떠 보면 파인 자국만 따로 남지 않을까?\n탐정@3|화분 옆 바닥도 이상해. 지붕은 뚫렸는데 저쪽 벽 아래만 빛이 뚝 끊겨.\n탐정@2|먼저 빛 경계부터 짚고, 열쇠 표면의 자국을 또렷하게 떠 보자."
+result = "탐정@4|탁본에 반원 쐐기 홈 셋이 떠올랐어. 기울기가 저마다 다르네.\n부엉이|글자도 숫자도 없는데 딱 셋이야. 테라스 거울 받침 눈금이랑 닮았네.\n탐정@5|게다가 화분 그림자랑 저 벽 아래 햇빛 경계가 아예 어긋나 있어.\n탐정@2|창고 열쇠가 아냐. 탁본의 세 눈금을 테라스 거울에 대 보라는 표시야."
+captions = PackedStringArray("화분 흙", "숨긴 열쇠", "열쇠 탁본", "어긋난 경계")
 relationship = ""
-finding = "화분 열쇠에 거울 각도가 새겨졌고 햇빛 경계가 어긋나 있었다."
-brief = "열쇠에 거울 각도가 새겨졌고 햇빛 경계가 어긋났다."
+finding = "열쇠 탁본에서 기울기가 다른 반원 쐐기 셋을 얻었고 벽 아래 빛 경계가 어긋나 있었다."
+brief = "열쇠 탁본에 반원 쐐기 셋이 남았고 벽 아래 햇빛 경계가 어긋났다."
 disputed = "화분 속 쇠붙이엔 광학 장치와 관련된 표시가 없다."
 tools = PackedStringArray("GFX_04")
 prior = PackedStringArray("mold")
@@ -152,10 +140,10 @@ on_restore = ""
 [sub_resource type="Resource" id="glass_spectrum"]
 script = ExtResource("sample")
 kind = "spectrum"
-title = "문틀의 네 귀"
+title = "벽에 닿는 빛"
 source = "key"
-task = "양쪽 빛이 만나는 네 곳을 문틀의 네 홈에 모은다."
-memo = "거울 세 개가 비춘 곳에서 벽면을 따라 문틀이 끊겨 있다."
+task = "위아래 빛이 겹치는 곳을 벽의 네 표식에 맞춘다."
+memo = "테라스 쪽에서 화단 벽을 바라보면 그늘 속에 점 네 개가 빛난다."
 tip = "필요하면 F로 판의 앞뒤를 바꾼 뒤 두 판을 포갠다."
 hint = "아래 판의 구멍을 먼저 맞춘 뒤, 위 판의 앞뒤를 바꿔 네 귀를 겹친다."
 labels = PackedStringArray("거울", "벽면")
@@ -171,13 +159,13 @@ art = ExtResource("city_prism")
 other = ExtResource("city_flowers")
 reel = ExtResource("reel_glass")
 cells = Vector2i(7, 7)
-question = "거울 세 개를 45·90·135도로 모으면 무엇이 비치나?"
-opening = "탐정@2|테라스에 큰 거울 셋이 나란히 섰어. 축마다 각도를 돌리게 돼 있네.\n부엉이|화단에 햇빛 모아 주는 채광판치고는 거울 각도가 너무 정교해.\n탐정@3|45도, 90도, 135도로 두면 빛이 화단을 비껴가서 안쪽 벽을 겨냥해.\n탐정@2|셋을 차례로 돌려 빛을 모아 보자. 벽에 뭐가 비칠지."
-result = "탐정@4|빛이 한 점에 모이자 벽 한가운데 네모난 문 윤곽이 떠올랐어.\n부엉이|꽃 키우는 채광판이 아니었구나. 숨겨진 문을 여는 거울이었네.\n탐정@5|진짜 석벽이면 햇빛을 모았을 때 저런 문틀 틈새가 드러날 리 없어.\n부엉이|저 문틀 너머에 뭘 숨겼을까. 벽면이 왜 저런지 가까이서 봐야겠어."
-captions = PackedStringArray("45도 거울", "90도 거울", "135도 거울", "문의 윤곽")
+question = "열쇠 탁본 눈금대로 거울 빛을 모으면 벽 어디에 닿을까?"
+opening = "탐정@2|테라스에 큰 거울 셋이 나란히 섰어. 받침마다 탁본과 같은 반원 눈금이 있네.\n부엉이|화단에 볕 대 주는 채광판치고는 받침 눈금이 너무 정교한데.\n탐정@3|탁본의 세 쐐기 기울기대로 짚어 보면 빛이 화단이 아니라 안쪽 벽을 향해.\n탐정@2|수첩에서 반사 경로랑 빛이 모이는 네 꼭짓점부터 계산해 보자."
+result = "탐정@4|경로가 딱 맞아. 빛이 닿는 네 꼭짓점이 벽 한가운데 사각 문틀 윤곽과 겹칠 거야.\n부엉이|꽃 키우는 채광판이 아니었구나. 숨은 문틀 자리를 짚어 주는 거울이었네.\n탐정@5|그냥 돌벽이라면 열쇠 탁본까지 묻어 가며 저 네 꼭짓점을 겨냥할 리 없어.\n부엉이|테라스 거울 받침 눈금을 탁본 홈이랑 직접 맞춰 보면 저 벽 윤곽이 드러나겠네."
+captions = PackedStringArray("왼쪽 거울", "가운데 거울", "오른쪽 거울", "반사 경로")
 relationship = ""
-finding = "45·90·135도로 거울을 모으니 벽에 문 윤곽이 비쳤다."
-brief = "거울을 45·90·135도로 맞추자 벽에 문이 비쳤다."
+finding = "열쇠 탁본 눈금대로 거울 경로를 계산하면 벽 한가운데 문틀 윤곽과 겹친다."
+brief = "거울을 열쇠 눈금에 맞추면 벽에 사각 문틀 윤곽이 겹칠 것이다."
 disputed = "테라스 반사판은 화단에 볕을 대는 게 전부다."
 tools = PackedStringArray("UI_BOARD")
 prior = PackedStringArray("key", "loop")
@@ -202,19 +190,19 @@ id = "wall"
 observation = "테라스 거울 뒤 좁은 난간에 화단 벽을 향해 햇살을 쏘는 투사 장치가 숨어 있었다."
 consistent = "화단 벽은 뒷방을 가리려 쏜 광학 투사 영상이었다."
 alternative = "화단 벽은 진짜 석벽이고 장치는 온실 조명 보조기였다."
-contradiction = "진짜 석벽과 조명기라면 거울 빛을 모았을 때 벽 한가운데 문 윤곽이 비칠 수 없다."
-hint = "부엉이|거울 빛 모았을 때 벽에 뭐가 보였지?"
+contradiction = "진짜 석벽이라면 거울 경로가 문틀과 겹치고 난간 뒤 투사기가 벽을 비출 리 없다."
+hint = "부엉이|수첩에서 거울 경로 계산했을 때 저 벽 한가운데 뭐가 겹쳤지?"
 basis = PackedStringArray("glass", "cart", "mold")
-joint = "거울 빛에 비친 문 윤곽과 난간 뒤 투사기를 합쳐 막힌 석벽이 아닌 숨은 뒷방임을 드러냈다."
-title = "그림자가 없는 문"
+joint = "거울 경로로 예측한 문틀 윤곽과 난간 뒤 투사기를 합쳐 가짜 벽 뒤의 방을 입증했다."
+title = "그림자가 없는 벽"
 art = ExtResource("city_prism")
 other = ExtResource("city_safe")
 reel = ExtResource("reel_doors")
 cells = Vector2i(5, 5)
 question = "햇살 비치는 저 화단 벽은 진짜 석벽인가?"
-opening = "탐정@3|저 벽면을 봐. 햇살은 환한데 실내 화분이랑 빛의 결이 전혀 안 맞아.\n부엉이|화분 그림자는 오른쪽으로 길게 지는데, 저 벽 무늬엔 그림자가 아예 없네.\n탐정@2|문틀 테두리에 손을 대니 안쪽에서 따뜻한 공기가 살짝 새어 나와.\n탐정@2|가장자리 검열 도장 자국이랑 투사 빛을 겹쳐 보자. 뒤에 뭐가 있나."
-result = "탐정@5|막힌 석벽이 아니야. 햇살을 덧씌워 가짜 벽처럼 보이게 쏜 투사였어.\n부엉이|뒤편 렌즈가 쏜 투사 경로가 딱 잡혔어. 그림자가 어긋난 이유네.\n탐정@4|햇살 투사만 비껴 내면, 가짜 석벽 너머 숨은 방으로 들어갈 수 있어.\n부엉이|온실 뒤편에 숨겨 둔 방이라니, 안에서 대체 무슨 일이 있었을까."
-captions = PackedStringArray("투사 햇살", "어긋난 그림자", "문틀 잔열", "검열인 흔적")
+opening = "탐정@3|저 화단 벽을 봐. 햇살은 환한데 화분이랑 빛의 결이 전혀 안 맞아.\n부엉이|화분 그림자는 오른쪽으로 길게 지는데, 저 벽 무늬엔 그림자가 아예 없네.\n탐정@2|거울 뒤 좁은 난간에 벽 쪽으로 햇살을 쏘는 투사 장치가 숨어 있어.\n탐정@2|검열인 끝자국이랑 렌즈 투사 경로를 겹쳐 보자. 진짜 석벽인지 가려질 거야."
+result = "탐정@5|막힌 석벽이 아니야. 햇살을 덧씌워 가짜 벽처럼 보이게 쏜 투사였어.\n부엉이|난간 뒤 렌즈가 쏜 투사 경로가 딱 잡혔어. 그림자가 어긋난 이유네.\n탐정@4|거울로 투사를 비껴 내면 가짜 석벽 너머 숨은 방으로 들어갈 수 있겠어.\n부엉이|온실 뒤편에 방까지 숨겨 뒀다니, 안에서 대체 누가 뭘 주고받았을까."
+captions = PackedStringArray("투사 햇살", "어긋난 그림자", "두 줄 잔열", "검열인 흔적")
 relationship = ""
 finding = "화단 벽은 그림자가 어긋난 광학 투사였고 뒤에 방이 있었다."
 brief = "빛으로 만든 화단 벽 뒤에 방이 숨어 있었다."

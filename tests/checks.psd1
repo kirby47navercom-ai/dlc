@@ -147,7 +147,7 @@
         'tests/revision' = 'Correction · 7 original notes, mouse pairing, save and archive · 0 failures'
         'tests/assembly' = 'Assembly · three locks, reversible core, persistent axis, guard and counter · 0 failures'
         'tests/casework_layout' = 'Notebook · 9 instruments, page flip, findings, hypothesis and restored ability · 0 failures'
-        'tests/observations' = 'Observations · 30 experiments, pointer, pause and resume · 0 failures'
+        'tests/observations' = 'Observations · 33 experiments, pointer, pause and resume · 0 failures'
         'tests/metal' = 'Material · three impacts, live scales and four restored readings · 0 failures'
         'tests/traces' = 'Traces · 42 marks, eight visual rules and moving cloud bank · 0 failures'
         'tests/freight' = 'Freight · four shortcuts, seven stops, fifteen trace routes · 0 failures'

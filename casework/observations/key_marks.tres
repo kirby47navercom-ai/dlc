@@ -1,0 +1,16 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://casework/observations/sample.gd" id="sample"]
+
+[resource]
+script = ExtResource("sample")
+kind = "stamp"
+face = "notches"
+title = "열쇠의 흠집"
+source = "ink"
+task = "겹으로 파인 반원 안에 쐐기가 남은 자리를 모두 뜬다."
+memo = "흙 사이로 활처럼 휜 자국이 보인다. 빛을 비추는 쪽에 따라 보이는 부분이 다르다."
+tip = "W로 반원을, S로 쐐기를 비춘다. F로 채취한다."
+hint = "반원이 한 줄뿐이거나 안에 쐐기가 없는 자국은 제외한다."
+marks = PackedInt32Array(1, 1, 1, 2, 3, 1)
+rule = PackedInt32Array(37, 1, -1, 2, 1, -1, 3)

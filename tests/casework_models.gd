@@ -119,6 +119,13 @@ func inspect(lab) -> void:
                 s.parts=PackedInt32Array([1 if lamps==3 else lamps,pin_mask,lamps])
                 valid+=int(lab.solved())
         check(valid==1,"no rubbing without both lamp directions")
+        if s.sample.face=="notches":
+            var mask := 0
+            for index in 6:
+                if s.sample.marks[index]==1 and s.sample.rule[index+1]>=0:
+                    mask |= 1 << index
+            check(mask==s.sample.rule[0] and mask==37,"take only double arcs with a wedge, including old pin sets")
+            check(preload("res://casework/observations/rubbing.gd").angles()==PackedInt32Array([1,2,3]),"rubbing preserves old terrace stops")
         check(lab.resume(full),"restore after enumerating rubbings")
     elif lab.kind=="film":
         var valid:=0

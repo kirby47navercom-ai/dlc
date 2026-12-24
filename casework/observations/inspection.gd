@@ -240,6 +240,8 @@ func feedback() -> String:
             if parts[0]!=sample.marks[0]: return "짧은 바늘로 시를, 긴 바늘로 분을 읽는다."
             return "태엽의 간격과 분침 위 유리의 금을 대조한다."
         "stamp":
+            if sample.face=="notches":
+                return "두 빛을 모두 비춰 반원과 쐐기를 겹쳐 본다." if parts[2]!=3 else "반원이 두 줄이고 쐐기가 남은 자리만 채취한다."
             if sample.face=="perforations":
                 return "빛을 양쪽에서 비춰 구멍과 인쇄 자국을 확인한다." if parts[2]!=3 else "견본의 구멍 세 개와 도착 표기가 모두 맞아야 한다."
             if parts[2]!=3: return "빛을 양쪽에서 비춰 홈과 밑글자를 모두 살핀다."

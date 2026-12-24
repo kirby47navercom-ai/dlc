@@ -311,6 +311,9 @@ func experiment(model, tips: int) -> void:
     $Experiment/Question.text = Paragraph.balance($Experiment/Question,page.question)
     _exhibit($Experiment/Frame/First, page.art, page.id)
     _exhibit($Experiment/Frame/Second, page.other, page.id)
+    $Experiment/Frame/Second/Rubbing.visible = page.id == "glass"
+    if page.id == "glass":
+        $Experiment/Frame/Second.texture = null
     $Experiment/Heading.text = Manual.names[index_kind]
     $Experiment/Rule.text = Paragraph.balance($Experiment/Rule,Manual.rules[index_kind])
     gauge.display(model,registry.data.facts)
@@ -359,7 +362,9 @@ func _inspect(study, tips: int, warning: String) -> void:
                 comment="왼쪽의 납덩이는 움직이지 않는다.\n양쪽 무게가 같으면 저울이 수평이 된다."
             elif sample.rule[1]==3:
                 comment="점 하나가 부하 한 칸이다.\n오토 쪽에는 이미 한 점이 걸려 있다."
-    if sample.face=="perforations":
+    if sample.face=="notches":
+        comment="왼쪽 빛은 반원을, 오른쪽 빛은 쐐기를 드러낸다."
+    elif sample.face=="perforations":
         comment="왼쪽 빛은 구멍을, 오른쪽 빛은 글씨를 드러낸다."
     elif sample.face=="timetable":
         comment="빈칸의 양끝에서 시작해 조각 옆의 표시를 맞춘다."
@@ -594,7 +599,8 @@ func reward(page: Resource, recent: bool) -> void:
     var signed_order: bool = page.id == "order"
     $Review/Card/Transfer.visible = signed_order
     $Review/Card/Signed.visible = signed_order
-    $Review/Card/Art.visible = _animation.is_empty() and not signed_order
+    $Review/Card/Rubbing.visible = page.id == "key"
+    $Review/Card/Art.visible = _animation.is_empty() and not signed_order and page.id != "key"
     if _animation:
         $Review/Card/Motion.animation = _animation
         $Review/Card/Motion.pause()

@@ -1,5 +1,6 @@
 @tool
 extends Control
+const Rubbing := preload("res://casework/observations/rubbing.gd")
 const FILM_WIDTH := 71.0
 const Typeset := preload("res://interface/language/typeset.gd")
 ## 제본된 장치 안의 시료. 눈금판과 같은 잉크와 활자를 쓰고 조작과 그림이 좌표를 공유한다.
@@ -108,7 +109,8 @@ func _draw() -> void:
     draw_rect(Rect2(16,15,size.x-32,size.y-30),Color(metal,.42),false,1.0,true)
     match sample.kind:
         "stamp":
-            if sample.face=="perforations": _tape()
+            if sample.face=="notches": _etchings()
+            elif sample.face=="perforations": _tape()
             else: _rubbing()
         "spectrum": _project()
         "clock":
@@ -259,6 +261,36 @@ func _timetable() -> void:
     _label("조각 맞추기",Vector2(429,39),228,21,milk,g.pen)
     _label("들어오는 홈       나가는 홈",Vector2(429,347),276,18,milk,g.pen)
     _label("절단면",mid+Vector2(0,151),113,21,metal,g.pen)
+
+
+func _etchings() -> void:
+    var tilt := instrument.parts[0]
+    var seen := instrument.parts[2]
+    _label("겹홈",Vector2(128,40),160,24,metal if tilt==1 else milk,g.pen)
+    _label("쐐기",Vector2(462,40),160,24,metal if tilt==2 else milk,g.pen)
+    _line(Vector2(207,42),Vector2(380,42),Color(milk,.4))
+    var lamp := Vector2(295 + [0.0,-75.0,75.0][tilt],42)
+    _glow(lamp,40,metal)
+    _bolt(lamp,8)
+    for i in 6:
+        var at := _sample_center(i)
+        var active := instrument.focus == i
+        if active: at.y -= 3.0 + 2.0*sin(_stroke*PI)
+        _card(at,Vector2(156,128),active)
+        _label("%02d"%(i+1),at+Vector2(-48,-39),35,16,vermilion,g.small)
+        var base := at + Vector2(0,25)
+        var arcs := (2 if sample.marks[i] == 1 else 1) if seen & 1 else 0
+        var wedge := sample.rule[i+1] if seen & 2 else -1
+        Rubbing.impression(self, base + Vector2(2,2), 45, arcs, wedge, Color("fff0c7"), Color("fff0c7"))
+        Rubbing.impression(self, base, 45, arcs, wedge, wood, vermilion)
+        if arcs == 0 and wedge < 0:
+            for j in 7:
+                var slash := base + Vector2(j*11-38,-30+sin(j+i)*5)
+                _line(slash, slash+Vector2(7,18), Color(wood,.32), 2.4)
+        if instrument.parts[1] & (1<<i):
+            draw_texture_rect(pin,Rect2(at+Vector2(32,-65),Vector2(43,43)),false)
+    if seen == 3:
+        _label("반원과 쐐기",Vector2(295,350),380,20,milk,g.pen)
 
 
 func _rubbing() -> void:

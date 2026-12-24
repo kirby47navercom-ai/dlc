@@ -137,6 +137,10 @@ func move(dx: int,dy: int) -> void:
             parts[1]=offset
             parts[2]=0
         return
+    if sample.face=="circuit":
+        if dx: focus=posmod(focus+dx,rows())
+        if dy: place(1 if dy<0 else 2)
+        return
     if sample.face=="handoff":
         if dy:
             running=false
@@ -177,7 +181,7 @@ func move(dx: int,dy: int) -> void:
 
 func mark() -> void:
     if sample.kind=="balance":
-        place(0)
+        place((parts[focus]+1)%3 if sample.face=="circuit" else 0)
         return
     if sample.kind=="stamp" and parts[0]==0:
         if sample.face in ["punch","side_light"]:
@@ -357,6 +361,9 @@ func feedback() -> String:
             if parts[0]==FRAMES or parts[1]==FRAMES: return "두 필름에 핀을 하나씩 꽂는다."
             return "두 핀이 가리킨 순간과 현장 기록이 맞지 않는다."
         "balance":
+            if sample.face=="circuit":
+                if parts.has(0): return "세 플러그를 모두 꽂아 두 회로에 전력을 보낸다."
+                return "바늘이 가리키는 값이 다르다. 오토의 고정 한 칸도 계산에 넣는다."
             if parts.size()-parts.count(0)!=sample.rule[1]: return "아직 접시에 올릴 시료가 남아 있다."
             return "기울어진 쪽이 무겁다. 접시에 놓인 시료를 바꾼다."
     return ""

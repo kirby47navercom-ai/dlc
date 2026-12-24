@@ -1,0 +1,291 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://casework/observations/circuit.gd" id="script"]
+[ext_resource type="Font" path="res://interface/press/title.tres" id="title"]
+[ext_resource type="Font" path="res://interface/press/tag.tres" id="tag"]
+[ext_resource type="Script" path="res://interface/language/inscription.gd" id="inscription"]
+[ext_resource type="Texture2D" path="res://city/book/scrap.svg" id="paper"]
+[ext_resource type="Texture2D" path="res://art/mechanisms/dial.webp" id="gauge"]
+[ext_resource type="Texture2D" path="res://art/slices/owl.tres" id="owl"]
+[ext_resource type="Texture2D" path="res://art/city/circuit.tres" id="drain"]
+[ext_resource type="Texture2D" path="res://growth/ui/dial.svg" id="jack"]
+[ext_resource type="Material" path="res://art/city/ink.tres" id="cut"]
+
+[node name="Circuit" type="Control"]
+offset_left = 0
+offset_top = 0
+offset_right = 590
+offset_bottom = 386
+mouse_filter = 2
+script = ExtResource("script")
+
+[node name="Rail1" type="Control" parent="."]
+offset_left = 19
+offset_top = 11
+offset_right = 279
+offset_bottom = 195
+mouse_filter = 2
+
+[node name="Mascot" type="TextureRect" parent="Rail1"]
+offset_left = 6
+offset_top = 19
+offset_right = 104
+offset_bottom = 113
+mouse_filter = 2
+texture = ExtResource("owl")
+expand_mode = 1
+stretch_mode = 0
+stretch_mode = 5
+material = ExtResource("cut")
+
+[node name="Gauge" type="Sprite2D" parent="Rail1"]
+position = Vector2(162, 71)
+scale = Vector2(1.08, 1.08)
+texture = ExtResource("gauge")
+hframes = 6
+vframes = 4
+frame = 13
+
+[node name="Load" type="Label" parent="Rail1"]
+offset_left = 217
+offset_top = 45
+offset_right = 262
+offset_bottom = 95
+mouse_filter = 2
+theme_override_colors/font_color = Color(1,0.945,0.815,1)
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 30
+text = "1"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Title" type="Label" parent="Rail1"]
+offset_left = 5
+offset_top = 132
+offset_right = 255
+offset_bottom = 174
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.98,0.79,0.45,1)
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 25
+text = "오토의 눈  +1"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Rail2" type="Control" parent="."]
+offset_left = 311
+offset_top = 11
+offset_right = 571
+offset_bottom = 195
+mouse_filter = 2
+
+[node name="Mascot" type="TextureRect" parent="Rail2"]
+offset_left = 157
+offset_top = 19
+offset_right = 255
+offset_bottom = 113
+mouse_filter = 2
+texture = ExtResource("drain")
+expand_mode = 1
+stretch_mode = 0
+stretch_mode = 5
+material = ExtResource("cut")
+
+[node name="Gauge" type="Sprite2D" parent="Rail2"]
+position = Vector2(98, 71)
+scale = Vector2(1.08, 1.08)
+texture = ExtResource("gauge")
+hframes = 6
+vframes = 4
+frame = 14
+
+[node name="Load" type="Label" parent="Rail2"]
+offset_left = 0
+offset_top = 45
+offset_right = 45
+offset_bottom = 95
+mouse_filter = 2
+theme_override_colors/font_color = Color(1,0.945,0.815,1)
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 30
+text = "0"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Title" type="Label" parent="Rail2"]
+offset_left = 5
+offset_top = 132
+offset_right = 255
+offset_bottom = 174
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.98,0.79,0.45,1)
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 25
+text = "분배관 회로"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Plug0" type="TextureRect" parent="."]
+offset_left = 35
+offset_top = 249
+offset_right = 199
+offset_bottom = 370
+mouse_filter = 2
+texture = ExtResource("paper")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Name" type="Label" parent="Plug0"]
+offset_left = 7
+offset_top = 10
+offset_right = 156
+offset_bottom = 48
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.06,0.15,0.2,1)
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 23
+text = "기억"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="To" type="Label" parent="Plug0"]
+offset_left = 8
+offset_top = 73
+offset_right = 156
+offset_bottom = 107
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.55, 0.13, 0.10, 1)
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 21
+text = "미연결"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Contact" type="TextureRect" parent="Plug0"]
+offset_left = 67
+offset_top = -14
+offset_right = 96
+offset_bottom = 16
+mouse_filter = 2
+texture = ExtResource("jack")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Plug1" type="TextureRect" parent="."]
+offset_left = 214
+offset_top = 249
+offset_right = 378
+offset_bottom = 370
+mouse_filter = 2
+texture = ExtResource("paper")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Name" type="Label" parent="Plug1"]
+offset_left = 7
+offset_top = 10
+offset_right = 156
+offset_bottom = 48
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.06,0.15,0.2,1)
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 23
+text = "필름"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="To" type="Label" parent="Plug1"]
+offset_left = 8
+offset_top = 73
+offset_right = 156
+offset_bottom = 107
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.55, 0.13, 0.10, 1)
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 21
+text = "미연결"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Contact" type="TextureRect" parent="Plug1"]
+offset_left = 67
+offset_top = -14
+offset_right = 96
+offset_bottom = 16
+mouse_filter = 2
+texture = ExtResource("jack")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Plug2" type="TextureRect" parent="."]
+offset_left = 393
+offset_top = 249
+offset_right = 557
+offset_bottom = 370
+mouse_filter = 2
+texture = ExtResource("paper")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Name" type="Label" parent="Plug2"]
+offset_left = 7
+offset_top = 10
+offset_right = 156
+offset_bottom = 48
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.06,0.15,0.2,1)
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 23
+text = "음성"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="To" type="Label" parent="Plug2"]
+offset_left = 8
+offset_top = 73
+offset_right = 156
+offset_bottom = 107
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.55, 0.13, 0.10, 1)
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 21
+text = "미연결"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Contact" type="TextureRect" parent="Plug2"]
+offset_left = 67
+offset_top = -14
+offset_right = 96
+offset_bottom = 16
+mouse_filter = 2
+texture = ExtResource("jack")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Ink" type="Control" parent="."]
+offset_left = 0
+offset_top = 0
+offset_right = 590
+offset_bottom = 386
+mouse_filter = 2

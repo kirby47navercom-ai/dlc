@@ -370,8 +370,12 @@ func _inspect(study, tips: int, warning: String) -> void:
             if sample.rule[1]==1:
                 labels="W / S  부품    D  올리기    F  내리기"
                 comment="왼쪽의 납덩이는 움직이지 않는다.\n양쪽 무게가 같으면 저울이 수평이 된다."
-            elif sample.rule[1]==3:
-                comment="점 하나가 부하 한 칸이다.\n오토 쪽에는 이미 한 점이 걸려 있다."
+            elif sample.face=="circuit":
+                labels="A / D  플러그    W / S  오토·분배관    F  연결 전환"
+                count="연결    %d / 3" % (study.parts.size()-study.parts.count(0))
+                comment="플러그를 고르고 위쪽 계기를 눌러 연결한다."
+                if study.solved(): comment="두 계기의 바늘이 일치한다. 양쪽에 사본 한 부씩을 남길 수 있다."
+                elif not study.parts.has(0): comment="두 계기의 눈금을 맞춘다. 연결을 바꿔도 두 사본은 그대로 남는다."
     if sample.face=="punch":
         count="겹친 여백    %d / 3" % study.pins()
         labels="A / D  표본    W / S  조명    F  포개기"

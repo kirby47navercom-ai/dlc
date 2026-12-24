@@ -22,6 +22,7 @@
 [ext_resource type="Texture2D" path="res://art/city/circuit.tres" id="city_circuit"]
 [ext_resource type="Texture2D" path="res://art/mechanisms/circuit.webp" id="reel_circuit"]
 [ext_resource type="PackedScene" path="res://casework/observations/Sextant.tscn" id="face_sextant"]
+[ext_resource type="PackedScene" path="res://casework/observations/Circuit.tscn" id="face_circuit"]
 
 [sub_resource type="Resource" id="sun_spectrum"]
 script = ExtResource("sample")
@@ -290,13 +291,15 @@ follow_up = SubResource("double2")
 
 [sub_resource type="Resource" id="spare_balance"]
 script = ExtResource("sample")
+face = "circuit"
+insert = ExtResource("face_circuit")
 kind = "balance"
-title = "두 곳에 남긴 기록"
+title = "이중 백업 분배판"
 source = "replace"
-task = "기록 조각을 빠짐없이 나눠 양쪽 회로의 부하를 같게 한다."
-memo = "오토 쪽에 이미 첫 조각이 걸려 있다. 나머지 셋을 옮겨 어느 한쪽도 기울지 않게 한다."
-tip = "시료의 점 개수가 회로에 걸리는 부하다. 왼쪽 한 점은 고정이다."
-hint = "왼쪽 고정 한 점을 더해 양쪽이 다섯 점씩 되도록 조각을 나눈다."
+task = "세 플러그를 오토의 눈과 분배관에 나눠 꽂아 두 전력계의 바늘을 맞춘다."
+memo = "두 곳에 온전한 사본을 한 부씩 남긴다. 플러그의 접점 하나가 전력 한 칸을 쓴다."
+tip = "플러그를 고른 뒤 위쪽 계기를 누른다. 선택한 플러그를 다시 누르면 연결할 곳이 바뀐다."
+hint = "오토의 눈은 이미 한 칸을 쓴다. 접점이 가장 많은 플러그를 어느 쪽에 꽂을지 생각한다."
 labels = PackedStringArray("기억", "필름", "음성")
 marks = PackedInt32Array(2, 4, 3)
 rule = PackedInt32Array(1, 3)

@@ -33,7 +33,7 @@ const STEPS: Dictionary = {
     "reverse_clock": "SAFSSSAAFSFSF",
     "cups_balance": "AWD",
     "double_balance": "SSD",
-    "spare_balance": "DSASD",
+    "spare_balance": "SDWDS",
 }
 
 
@@ -114,6 +114,13 @@ static func point(lab, tray, moves: Array[Key], click: Callable) -> void:
                     if dx: await click.call(tray.frame_origin+Vector2(frame*tray.frame_spacing,0))
                     if code==KEY_F: await click.call(tray._film_at(row,frame))
             "balance":
+                if lab.study.sample.face=="circuit":
+                    if dx:
+                        row=posmod(row+dx,lab.study.rows())
+                        await click.call(tray.insert.center("Plug%d"%row))
+                    if dy: await click.call(tray.insert.center("Rail1" if dy<0 else "Rail2"))
+                    if code==KEY_F: await click.call(tray.insert.center("Plug%d"%row))
+                    continue
                 row=posmod(row+dy,lab.study.rows())
                 if not dy:
                     await click.call(tray._rack(row))

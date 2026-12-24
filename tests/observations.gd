@@ -25,6 +25,34 @@ func click_at(p:Vector2) -> void:
 
 func pointer(lab) -> void:
     var view=lab.study
+    if view.sample.face=="circuit":
+        var circuit=tray.insert
+        var meter: Sprite2D=circuit.get_node("Rail1/Gauge")
+        var last_angle: int=circuit.zero_frame
+        for slot in [0,1,2]:
+            await click_at(circuit.socket(1,slot))
+            await frames(20)
+            check(meter.frame<last_angle,"the needle rises without wrapping to an empty dial")
+            last_angle=meter.frame
+        check(last_angle==circuit.full_frame and not lab.solved(),"overloaded eye is not a backup")
+        for n in 3: await tap(KEY_X)
+        await click_at(circuit.socket(2,2))
+        await click_at(circuit.socket(1,0))
+        check(view.load_on(1)==view.load_on(2) and not lab.solved(),"power needs all three plugs even if the needles match")
+        await click_at(circuit.center("Plug0"))
+        check(view.parts[0]==2 and not lab.solved(),"cycle a connected load")
+        await click_at(circuit.center("Plug0"))
+        check(view.parts[0]==0,"unplug a routed load")
+        await tap(KEY_X)
+        check(view.parts[0]==2,"undo the disconnect")
+        await click_at(circuit.socket(1,1))
+        await frames(20)
+        check(lab.solved() and circuit.get_node("Rail1/Gauge").frame==circuit.get_node("Rail2/Gauge").frame,"equal draw at the two full backups")
+        var prior := {"sample":"balance","step":1,"values":[2,1,0],"paused":true,"plate":0,"focus":2}
+        check(lab.resume(prior) and not lab.solved(),"resume an old balance in the switchboard")
+        lab.adjust(0,1)
+        check(lab.solved(),"the third plug completes an old arrangement")
+        return
     if view.sample.kind=="sextant":
         var scope=tray.insert
         await click_at(scope.notch(0,1))

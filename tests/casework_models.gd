@@ -143,6 +143,14 @@ func inspect(lab) -> void:
                 valid+=int(lab.solved())
         check(valid==1,"unique frame pair independent of playback")
         check(lab.resume(full),"restore after enumerating film pins")
+        if s.sample.face=="handoff":
+            var old_film := full.duplicate(true)
+            old_film.focus=1
+            old_film.values=[2,4,1]
+            check(lab.resume(old_film) and s.slip()==0 and lab.solved(),"resume correct pins from the old chase")
+            old_film.values=[5,4,0]
+            check(lab.resume(old_film) and s.slip()==1 and not lab.solved(),"10:27 did not coincide")
+            check(lab.resume(full) and lab.solved(),"restore relay recording")
 
 
 func solve(lab) -> void:

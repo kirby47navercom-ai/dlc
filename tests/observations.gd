@@ -25,6 +25,27 @@ func click_at(p:Vector2) -> void:
 
 func pointer(lab) -> void:
     var view=lab.study
+    if view.sample.face=="handoff":
+        var panel=tray.insert
+        var slip=panel.get_node("Waybill")
+        check(slip.scene_file_path=="res://casework/views/Transfer.tscn","one slip from station to canal")
+        check(panel.get_node("Readout").text!="10:21","no time before the film is pinned")
+        await click_at(panel.center("Shot2"))
+        await click_at(panel.line(0).get_center())
+        check(not lab.solved() and panel.get_node("Readout").text!="10:21","the bag grab is too early")
+        await click_at(panel.line(1).get_center())
+        await click_at(panel.center("Shot4"))
+        check(not lab.solved() and panel.get_node("Readout").text=="10:21","the second hand adds freight later")
+        await click_at(panel.line(0).get_center())
+        check(lab.solved() and view.parts[0]==2 and view.parts[1]==4,"match the same minute in two places")
+        check(panel.get_node("Readout").text==slip.get_node("FirstTime").text and
+                slip.get_node("SecondTime").text=="10:27","two departure records")
+        await click_at(panel.center("Play"))
+        await frames(70)
+        check(view.running and view.focus==view.FILM and lab.solved(),"replaying preserves both pins")
+        await tap(KEY_X)
+        check(not view.running and not lab.solved() and view.slip()==1,"undo changes only the last pin")
+        return
     if view.sample.face=="drum":
         var press=tray.insert
         await click_at(press.center("Prev"))

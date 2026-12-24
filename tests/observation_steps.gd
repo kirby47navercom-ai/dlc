@@ -15,7 +15,7 @@ const STEPS: Dictionary = {
     "flower_film": "DFSDDDDF",
     "draft_film": "DDFSDF",
     "roller_film": "DDF",
-    "boots_film": "DDFSDDF",
+    "boots_film": "DDDDFSF",
     "wing_film": "DDDFSF",
     "reverse_film": "DDDDFSF",
     "key_spectrum": "DDSAAA",
@@ -92,7 +92,12 @@ static func point(lab, tray, moves: Array[Key], click: Callable) -> void:
             "film":
                 row=posmod(row+dy,2)
                 frame=posmod(frame+dx,6)
-                if tray.insert:
+                if lab.study.sample.face=="handoff":
+                    if dx: await click.call(tray.insert.center("Right" if dx>0 else "Left"))
+                    if code==KEY_F:
+                        if row==0: await click.call(tray.insert.center("Shot%d"%frame))
+                        else: await click.call(tray.insert.line(0).get_center())
+                elif tray.insert:
                     if dx: await click.call(tray.insert.moment(frame))
                     if code==KEY_F: await click.call(tray.insert.center("Clamp"))
                 else:

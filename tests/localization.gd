@@ -157,6 +157,8 @@ func _film_and_stamp_captions() -> void:
     var action := tr("A / D  한 장씩    W / S  속도    F  시쇄    R  정지    E  검증    X  실행 취소    H  도움    Esc  목록")
     expect(not hangul.search(action) and "Undo" in action and "Proof" in action and "Step" in action,
             "the brake and undo shortcuts stay distinct from settings reset")
+    var match_keys := tr("A / D  장면 선택    W / S  줄 이동    F  핀    R  재생    E  검증    X  실행 취소    H  도움    Esc  목록")
+    expect("Pin" in match_keys and "Row" in match_keys and not hangul.search(match_keys),"pin a frame or slip entry")
     # The same headline can appear on a strip, in a rubbing and on the type selector.
     var pen := preload("res://interface/press/tag.tres")
     for chapter in preload("res://casework/files.tres").files:

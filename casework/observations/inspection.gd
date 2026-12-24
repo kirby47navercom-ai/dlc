@@ -4,6 +4,9 @@ extends RefCounted
 const Sample=preload("res://casework/observations/sample.gd")
 const COLUMNS=9
 const FRAMES=6
+const FILM=0
+const FIRST=1
+const SECOND=2
 var sample: Sample
 var focus:=0
 var parts:=PackedInt32Array()
@@ -23,6 +26,7 @@ func _init(spec: Sample) -> void:
 
 
 func rows() -> int:
+    if sample.face=="handoff": return 3
     match sample.kind:
         "stamp": return 6
         "spectrum","film","watch": return 2
@@ -107,6 +111,15 @@ func move(dx: int,dy: int) -> void:
                 parts[0]=lamp
                 parts[2]|=lamp
         return
+    if sample.face=="handoff":
+        if dy:
+            running=false
+            focus=posmod(focus+dy,3)
+        elif dx and focus!=FILM:
+            focus=SECOND if focus==FIRST else FIRST
+        elif dx:
+            seek(posmod(parts[2]+dx,FRAMES))
+        return
     if sample.face=="drum" and dy:
         focus = 0 if dy<0 else 1
         return
@@ -157,11 +170,21 @@ func mark() -> void:
         "clock": parts[focus]^=4
         "film":
             running=false
-            if sample.face=="drum":
+            if sample.face=="handoff":
+                # Keep the old pair of frame IDs in saves. The right-hand pin
+                # selects a film frame and the left-hand pin selects a docket row.
+                var pin := 1 if focus==FILM else 0
+                var position := parts[2] if pin else sample.rule[focus-FIRST]
+                parts[pin]=FRAMES if parts[pin]==position else position
+            elif sample.face=="drum":
                 parts[0]=parts[2]
                 parts[1]=parts[2]
             else:
                 parts[focus]=FRAMES if parts[focus]==parts[2] else parts[2]
+
+
+func slip() -> int:
+    return sample.rule.find(parts[0])
 
 
 func seek(frame: int) -> void:
@@ -278,6 +301,10 @@ func feedback() -> String:
             if not aligned(0): return "시작 홈에 첫 조각이 맞지 않는다."
             return "엇갈린 이음새가 있다. 조각의 양끝을 대조한다."
         "film":
+            if sample.face=="handoff":
+                if parts[1]!=sample.marks[1]: return "필름에 시각이 남은 장면을 찾아 핀을 꽂는다."
+                if slip()<0: return "필름에 남은 시각과 역 전표의 한 줄을 짝지어 고정한다."
+                return "두 기록의 시각이 다르다. 수레에 짐이 더 실린 시점도 대조한다."
             if sample.face=="drum":
                 if parts[0]==FRAMES or parts[0]!=parts[1]:
                     return "시쇄 한 장을 먼저 찍는다. 멈춘 채로도 롤러를 돌릴 수 있다."

@@ -374,6 +374,12 @@ func _inspect(study, tips: int, warning: String) -> void:
         if study.parts[0]!=6 and study.parts[0]==study.parts[1]:
             count="시쇄    %02d"%(study.parts[0]+1)
             comment="종이에 남은 세 줄과 테두리를 대조한다. 새로 찍으면 앞의 시쇄를 바꾼다."
+    elif sample.face=="handoff":
+        labels="A / D  장면 선택    W / S  줄 이동    F  핀    R  "+("정지" if study.running else "재생")
+        count="고정   %d / 2" % (int(study.parts[1]!=6)+int(study.slip()>=0))
+        comment="장면을 눌러 시각을 읽고, 전표에서 해당하는 줄을 고른다."
+        if study.parts[1]!=6 and study.slip()>=0:
+            comment="필름과 전표를 다시 누르면 핀을 뺄 수 있다."
     elif sample.face=="notches":
         comment="왼쪽 빛은 반원을, 오른쪽 빛은 쐐기를 드러낸다."
     elif sample.face=="perforations":

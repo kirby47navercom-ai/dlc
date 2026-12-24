@@ -21,6 +21,7 @@
 [ext_resource type="Texture2D" path="res://art/mechanisms/circuit.webp" id="reel_circuit"]
 [ext_resource type="Texture2D" path="res://art/slices/owl.tres" id="slices_owl"]
 [ext_resource type="Texture2D" path="res://art/city/core.tres" id="city_core"]
+[ext_resource type="PackedScene" path="res://casework/observations/Handoff.tscn" id="face_handoff"]
 
 [sub_resource type="Resource" id="toby_stamp"]
 script = ExtResource("sample")
@@ -104,16 +105,19 @@ rule = PackedInt32Array(20)
 
 [sub_resource type="Resource" id="boots_film"]
 script = ExtResource("sample")
+face = "handoff"
+insert = ExtResource("face_handoff")
 kind = "film"
-title = "물가의 추격"
+rule = PackedInt32Array(2, 5)
+title = "두 현장의 시각"
 source = "time"
-task = "부츠가 처음 물러난 칸과 뒤쫓은 구두가 가방에 닿은 칸을 표시한다."
-memo = "가방을 들고 먼저 들어온 쪽과 나중에 화물을 꺼내 간 쪽의 발이 다르다."
-tip = "부츠가 두 번 밀렸다. 첫 뒷걸음을 찾고 아래에서 손이 가방에 닿은 때를 짚는다."
-hint = "첫 뒷걸음 직후 큰 구두가 접근한다. 가방에서 통이 나오기 전이다."
+task = "수문 필름에서 8kg을 들고 물가를 떠난 장면을 고른 뒤, 같은 시각의 역 전표 한 줄을 짚는다."
+memo = "역 전표의 두 줄은 필체가 다르다. 수문 필름에 남은 시각과 대조한다."
+tip = "필름에 핀을 꽂아 시각을 읽는다. 가방에서 짐을 꺼낼 때와 물가를 떠날 때를 구별한다."
+hint = "짐을 손에 넣고 물가를 떠나는 순간, 역에서는 무엇을 내렸는지 본다."
 labels = PackedStringArray("작은 부츠", "큰 구두", "진입", "멈춤", "후퇴", "후퇴", "버팀", "빈손", "…", "…", "진입", "추격", "가방", "통")
 marks = PackedInt32Array(2, 4)
-frames = Array[Texture2D]([ExtResource("shot_inquiry_boots"), ExtResource("slices_print"), ExtResource("shot_inquiry_boots"), ExtResource("slices_print"), ExtResource("city_bag"), ExtResource("shot_slices_capsule")])
+frames = Array[Texture2D]([ExtResource("shot_inquiry_boots"), ExtResource("slices_print"), ExtResource("city_bag"), ExtResource("city_core"), ExtResource("city_core"), ExtResource("city_bag")])
 
 [sub_resource type="Resource" id="boots"]
 script = ExtResource("page")

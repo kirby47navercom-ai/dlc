@@ -206,7 +206,7 @@ func contents(ch: int, selected: int, move := false) -> void:
     var n: int = registry.data.count(ch)
     $Index/District.text = folder.region
     $Index/Serial.text = "%02d    /    07" % (ch+1)
-    $Index/Title.text = folder.title
+    $Index/Title.text = folder.heading(registry.data)
     for i in 6:
         _thumbnail($Index/List.get_child(i),folder.pages[i],i==selected)
     $Index/Tape.modulate = RED if selected==6 else INK
@@ -574,7 +574,13 @@ func interpret(argument, animated := false) -> void:
         $Reason/Title.text = tr(page.title) + ("   2 / 2" if reading!=page else "   1 / 2")
     $Reason/Observed.text = Paragraph.balance($Reason/Observed,reading.observation)
     _exhibit($Reason/Sample, page.art, page.id)
-    $Reason/Authority.visible = page.id == "order"
+    var signing: bool = page.id == "order" and reading == page.follow_up
+    $Reason/Authority.visible = signing
+    $Reason/Directive.visible = signing
+    $Reason/Sample.visible = not signing
+    if signing:
+        for i in 3:
+            $Reason/Directive.get_node("Order%d"%i).write(page.captions[i])
     $Reason/Question.text = Paragraph.balance($Reason/Question,reading.question)
     $Reason/Serial.visible=comparing
     $Reason/Index.text="수첩에서 찾은 근거" if comparing else "함께 확인한 물증"
@@ -583,8 +589,8 @@ func interpret(argument, animated := false) -> void:
     _exhibit($Reason/Source/Exhibit, evidence.art if comparing else page.other, evidence.id)
     $Reason/Source/Title.text=evidence.title if comparing else page.captions[3]
     $Reason/Source/Fact.text = Paragraph.balance($Reason/Source/Fact,evidence.finding if comparing else page.exhibit if page.exhibit else "   ·   ".join(page.captions))
-    # The same waybill is available even as a distractor. Only the tower
-    # review identifies its seal. Keep the card and its hit area stationary.
+    # The second tower question reuses the station and canal slip.
+    # Compare seals before identifying the signer in the review.
     var slip: bool = comparing and evidence.id == "rails"
     $Reason/Source/Transfer.visible = slip
     $Reason/Source/Exhibit.visible = not slip

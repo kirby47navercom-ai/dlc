@@ -238,7 +238,7 @@ func travel(index: int, via_lift := false, on_foot := false, freight := false, p
         growth.read_testimony(int(state.runs.unread_case)-1)
     elif mark("visited") and (record.level == index or (index == 0 and record.level == 1)):
         _say(_arrival_lines())
-        hud.chapter(index + 1, chapter.title, chapter.region)
+        hud.chapter(index + 1, chapter.case_title(state.research), chapter.region)
     else:
         var line := goal()
         # A tracked lead already names its district; naming the street twice crowds the line.
@@ -901,7 +901,7 @@ func replay_stamp() -> void:
 func _bench() -> void:
     if zone == record.level and zone < 6 and record.can_repair():
         _mode(Mode.REPAIR)
-        hud.panel("사건 기록     /     제%d화" % (zone+1),chapter.title,
+        hud.panel("사건 기록     /     제%d화" % (zone+1),chapter.case_title(state.research),
             "사건을 보고하면 다음 노선이 열린다.\n보고 비용 무료    ·    보유 우표 %d장" % state.stamps,
             "E   무료 보고      C   기능 복원      Esc   취소",BENCH)
     else:

@@ -594,7 +594,7 @@ func _case(keep_selection := false) -> void:
     _page.get_node("Index").text = "사건 수첩    %02d / %02d" % [_at + 1, _last + 1]
     Typeset.line($Notes/Case/Index)
     _page.get_node("Snapshot/Scenery").texture = scenery[_at]
-    _page.get_node("Title").text = chapter.title
+    _page.get_node("Title").text = chapter.case_title(_state.research)
     $Notes/Case/Archive.visible = _at == 0
     $Notes/Case/Archive.tooltip_text = _story.archive
     $Notes/Case/Theory.visible = _at == 0

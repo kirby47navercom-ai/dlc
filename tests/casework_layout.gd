@@ -121,6 +121,13 @@ func play() -> void:
     for sheet in ["Experiment","Review","Board","Reason","Revision"]:
         check(not screen.spread.has_node(sheet), "the index does not create " + sheet)
     await snap("lab_index")
+    for district in [2,3,6]:
+        var item: Resource = screen.FILES.files[district]
+        screen.spread.contents(district,0)
+        check(not screen.data.proved(item.title_proof) and screen.spread.get_node("Index/Title").text==item.title_before and
+                city.story.get_child(district).case_title(screen.data)==item.title_before,
+                "arrival and index preserve the mystery "+str(district))
+    screen.spread.contents(screen.ch,screen.choice)
     await tap(KEY_D)
     await frames(11)
     await snap("lab_turn")
@@ -218,10 +225,30 @@ func play() -> void:
                 var line: Label=screen.spread.reason.get_node(lane)
                 check(line.get_visible_line_count()==line.get_line_count(),"clipped "+record.id+" "+lane)
             if record.follow_up:
+                if record.id=="order":
+                    check(not screen.spread.reason.get_node("Authority").visible,"a correction needs the press record")
                 check(screen.argument.next_question(),"open follow-up "+record.id)
                 screen.spread.interpret(screen.argument)
                 await frames(2)
                 reasons+=1
+                if record.id=="order":
+                    var stamp: TextureRect=screen.spread.reason.get_node("Authority")
+                    var paper: Control=screen.spread.reason.get_node("Source/Transfer")
+                    screen.argument.row=screen.argument.correct
+                    for i in screen.argument.proofs.size():
+                        screen.argument.selected=i
+                        screen.spread.interpret(screen.argument)
+                        await frames(2)
+                        var station_slip: bool=screen.argument.proofs[i]=="rails"
+                        check(stamp.visible and paper.visible==station_slip,"only the original slip bears both matching seals")
+                        check(screen.argument.valid()==station_slip,"picking the matching seals proves common authority")
+                        if station_slip:
+                            check(stamp.texture==paper.get_node("FirstSeal").texture and
+                                    stamp.texture==paper.get_node("SecondSeal").texture,"one seal on all three impressions")
+                    screen.argument.selected=screen.argument.proofs.find("rails")
+                    screen.argument.warning=''
+                    screen.spread.interpret(screen.argument)
+                    await frames(20)
                 for lane in ["Title","Observed","Source/Fact","Claim0/Words","Claim1/Words","Remark","Question"]:
                     var line: Label=screen.spread.reason.get_node(lane)
                     check(line.get_visible_line_count()==line.get_line_count(),"clipped second question "+record.id+" "+lane)

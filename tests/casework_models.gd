@@ -397,11 +397,18 @@ func _initialize() -> void:
     check("베르너" not in slip.finding + slip.result and "8kg" not in slip.result, "weight and authority still open")
     check(bank.basis[0] == "rails" and "10:21" in bank.observation, "canal alibi uses simultaneous records")
     check("교대" in bank.consistent and "10:27" in bank.joint, "handoff precedes the second load")
+    check("rails" not in order.basis and order.follow_up.basis[0]=="rails",
+            "read the correction first, then compare the seal on the station slip")
+    check("베르너" not in order.follow_up.observation+order.follow_up.question+order.follow_up.hint,
+            "do not identify the signer in the question")
     for fact in ["중앙역","결재인","베르너"]:
         check(fact in order.joint, "signed order resolves the station slip: "+fact)
     for c in FILES.files.size():
         var file: Resource = FILES.files[c]
         check(file.pages.size()==6 and file.hypotheses.size()==3,"case size")
+        if file.title_proof:
+            check(FILES.district(file.title_proof)==c and file.title_before!=file.title and
+                    file.heading(state.research)==file.title_before,"no chapter answer at the entrance")
         check(not state.research.close(c),"no early closure")
         for page in file.pages:
             prefix = page.id
@@ -435,6 +442,11 @@ func _initialize() -> void:
                 replay(lab)
                 solve(lab)
             check(state.research.prove(page.id) and not state.research.prove(page.id),"commit once")
+            if file.title_proof:
+                var revealed: bool = state.research.proved(file.title_proof)
+                check(file.heading(state.research)==(file.title if revealed else file.title_before),
+                        "only the relevant proof can restore the title")
+        check(file.heading(state.research)==file.title,"case title restored")
         link_case(file,c)
     # 거리 단서 a·b는 이름이 가리키는 물증 쪽을 열어야 한다. 반대 글자의 질문에 단서 이름이 나오면 뒤바뀐 것이다.
     var story: Node = load("res://city/story/Story.tscn").instantiate()

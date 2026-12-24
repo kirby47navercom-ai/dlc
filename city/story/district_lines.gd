@@ -76,6 +76,10 @@ var files: Resource:
         return files
 
 
+func case_title(research: RefCounted) -> String:
+    return files.files[get_index()].heading(research)
+
+
 func identified(slot: int, research: RefCounted) -> bool:
     return slot < clue_proofs.size() and research.proved(clue_proofs[slot])
 

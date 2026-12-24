@@ -125,6 +125,25 @@ func cases() -> void:
         check(larger>=8,"enlarge the majority of notes "+str(larger))
 
 
+func transfer_slip() -> void:
+    # Match live language switching, including labels on the hidden pages.
+    var review := preload("res://casework/views/Review.tscn").instantiate()
+    var reason := preload("res://casework/views/Reason.tscn").instantiate()
+    for page in [review,reason]:
+        page.hide()
+        root.add_child(page)
+    for locale in [0,1,0]:
+        prefs.change("locale",locale,false)
+        for slip in [review.get_node("Card/Transfer"),reason.get_node("Source/Transfer")]:
+            for label in ["Destination","FirstTime","FirstLoad","SecondTime","SecondLoad"]:
+                line(slip.get_node(label))
+        line(review.get_node("Card/Signed/By"))
+        for i in 3:
+            line(reason.get_node("Directive/Order%d" % i))
+    review.free()
+    reason.free()
+
+
 func run() -> void:
     if DirAccess.make_dir_absolute(folder)!=OK:
         quit(1)
@@ -132,6 +151,7 @@ func run() -> void:
     prefs.storage = folder.path_join("testing.json")
     prefs.use_window = false
     root.add_child(prefs)
+    transfer_slip()
     prefs.change("motion",1,false)
     record.level = 7
     for i in range(1,7):

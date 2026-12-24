@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://interface/language/inscription.gd" id="inscription"]
 [ext_resource type="PackedScene" path="res://casework/observations/Dial.tscn" id="dial_face"]
 
 [ext_resource type="PackedScene" path="res://casework/views/Transfer.tscn" id="transfer"]
@@ -85,11 +86,105 @@ visible = false
 position = Vector2(75, 79)
 scale = Vector2(0.5, 0.5)
 
+[node name="Directive" type="Control" parent="."]
+offset_left = 187
+offset_top = 223
+offset_right = 346
+offset_bottom = 390
+mouse_filter = 2
+rotation = -0.039
+visible = false
+
+[node name="Order0" type="Label" parent="Directive"]
+offset_left = 6
+offset_top = 9
+offset_right = 155
+offset_bottom = 40
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.30, 0.19, 0.11, 1)
+theme_override_fonts/font = ExtResource("face_tag")
+theme_override_font_sizes/font_size = 22
+text = "현장 위장"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Rule0" type="ColorRect" parent="Directive"]
+offset_left = 12
+offset_top = 39
+offset_right = 147
+offset_bottom = 40
+mouse_filter = 2
+color = Color(0.38,0.18,0.06,0.57)
+
+[node name="Order1" type="Label" parent="Directive"]
+offset_left = 6
+offset_top = 40
+offset_right = 155
+offset_bottom = 71
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.30, 0.19, 0.11, 1)
+theme_override_fonts/font = ExtResource("face_tag")
+theme_override_font_sizes/font_size = 22
+text = "보도 교정"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Rule1" type="ColorRect" parent="Directive"]
+offset_left = 12
+offset_top = 70
+offset_right = 147
+offset_bottom = 71
+mouse_filter = 2
+color = Color(0.38,0.18,0.06,0.57)
+
+[node name="Order2" type="Label" parent="Directive"]
+offset_left = 6
+offset_top = 71
+offset_right = 155
+offset_bottom = 102
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.30, 0.19, 0.11, 1)
+theme_override_fonts/font = ExtResource("face_tag")
+theme_override_font_sizes/font_size = 22
+text = "기억 말소"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Rule2" type="ColorRect" parent="Directive"]
+offset_left = 12
+offset_top = 101
+offset_right = 147
+offset_bottom = 102
+mouse_filter = 2
+color = Color(0.38,0.18,0.06,0.57)
+
+[node name="Sign" type="ColorRect" parent="Directive"]
+offset_left = 12
+offset_top = 139
+offset_right = 80
+offset_bottom = 140
+mouse_filter = 2
+color = Color(0.38,0.18,0.06,0.6)
+
+[node name="Sign2" type="ColorRect" parent="Directive"]
+offset_left = 12
+offset_top = 144
+offset_right = 80
+offset_bottom = 145
+mouse_filter = 2
+color = Color(0.38,0.18,0.06,0.6)
+
 [node name="Authority" parent="." instance=ExtResource("approval")]
-offset_left = 291
-offset_top = 326
-offset_right = 353
-offset_bottom = 388
+offset_left = 278
+offset_top = 327
+offset_right = 346
+offset_bottom = 395
 mouse_filter = 2
 visible = false
 rotation = 0.07

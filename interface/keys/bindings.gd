@@ -37,6 +37,8 @@ static var controller := PadProfile.new()
 
 
 static func pad_name(key: int, fallback := "") -> String:
+    # Editor previews run the cap tool script without a live profile.
+    if Engine.is_editor_hint(): return PAD.get(key,fallback)
     return controller.glyph(PAD[key]) if PAD.has(key) else fallback
 
 

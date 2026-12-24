@@ -1,4 +1,5 @@
 [gd_scene format=3]
+[ext_resource type="PackedScene" path="res://scenes/field/PrintLine.tscn" id="line"]
 [ext_resource type="Texture2D" path="res://art/slices/capsule.tres" id="dispatch"]
 [ext_resource type="PackedScene" path="res://scenes/field/InspectorBay.tscn" id="bay"]
 [ext_resource type="PackedScene" path="res://scenes/field/SortingCase.tscn" id="drawers"]
@@ -230,9 +231,12 @@ texture = ExtResource("shadow")
 position = Vector2(9480, 546.316)
 scale = Vector2(1.029, 1.029)
 
+[node name="PrintLine" parent="Decor" instance=ExtResource("line")]
+position = Vector2(5230, 747)
+
 [node name="press11" type="Sprite2D" parent="Decor" groups=["street_clockwork"]]
-position = Vector2(4500, 563.744)
-scale = Vector2(1.530182, 1.530182)
+position = Vector2(4500, 549.081)
+scale = Vector2(1.232, 1.232)
 texture = ExtResource("press")
 hframes = 6
 vframes = 4
@@ -240,7 +244,8 @@ script = ExtResource("device_film")
 duration = 1.15
 rest_time = 0.8
 phase = 0.00
-crossing_opacity = 0.48
+crossing_tint = Color(0.735, 0.751, 0.803, 1)
+self_modulate = Color(0.883, 0.892, 0.91, 1)
 
 [node name="Contact" type="Sprite2D" parent="Decor/press11"]
 show_behind_parent = true
@@ -249,8 +254,8 @@ scale = Vector2(1.7786, 0.09144)
 texture = ExtResource("shadow")
 
 [node name="press12" type="Sprite2D" parent="Decor" groups=["street_clockwork"]]
-position = Vector2(5100, 563.744)
-scale = Vector2(1.530182, 1.530182)
+position = Vector2(5100, 538.738)
+scale = Vector2(1.317, 1.317)
 texture = ExtResource("press")
 hframes = 6
 vframes = 4
@@ -258,7 +263,8 @@ script = ExtResource("device_film")
 duration = 1.15
 rest_time = 0.8
 phase = 0.27
-crossing_opacity = 0.48
+crossing_tint = Color(0.735, 0.751, 0.803, 1)
+self_modulate = Color(0.91, 0.877, 0.83, 1)
 
 [node name="Contact" type="Sprite2D" parent="Decor/press12"]
 show_behind_parent = true
@@ -267,8 +273,8 @@ scale = Vector2(1.7786, 0.09144)
 texture = ExtResource("shadow")
 
 [node name="press13" type="Sprite2D" parent="Decor" groups=["street_clockwork"]]
-position = Vector2(5700, 563.744)
-scale = Vector2(1.530182, 1.530182)
+position = Vector2(5700, 545.674)
+scale = Vector2(1.26, 1.26)
 texture = ExtResource("press")
 hframes = 6
 vframes = 4
@@ -276,7 +282,8 @@ script = ExtResource("device_film")
 duration = 1.15
 rest_time = 0.8
 phase = 0.54
-crossing_opacity = 0.48
+crossing_tint = Color(0.735, 0.751, 0.803, 1)
+self_modulate = Color(0.84, 0.837, 0.83, 1)
 
 [node name="Contact" type="Sprite2D" parent="Decor/press13"]
 show_behind_parent = true

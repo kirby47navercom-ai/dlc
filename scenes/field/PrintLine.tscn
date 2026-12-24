@@ -1,0 +1,91 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://art/field/webpress.png" id="press"]
+[ext_resource type="Texture2D" path="res://art/shadow.tres" id="shadow"]
+[ext_resource type="Material" path="res://art/cutout.tres" id="trim"]
+
+[node name="PrintLine" type="Node2D"]
+
+[node name="Contact" type="Sprite2D" parent="."]
+scale = Vector2(9.46, 0.147)
+texture = ExtResource("shadow")
+
+[node name="Bed" type="Sprite2D" parent="."]
+position = Vector2(0, -26)
+scale = Vector2(1.38904, 0.53333)
+texture = ExtResource("press")
+region_enabled = true
+region_rect = Rect2(20, 159, 1496, 105)
+region_filter_clip_enabled = true
+material = ExtResource("trim")
+self_modulate = Color(0.84, 0.835, 0.834, 1)
+
+[node name="PierWest" type="Sprite2D" parent="."]
+position = Vector2(-943, -186)
+scale = Vector2(0.55085, 1.14615)
+texture = ExtResource("press")
+region_enabled = true
+region_rect = Rect2(722, 681, 118, 260)
+region_filter_clip_enabled = true
+material = ExtResource("trim")
+self_modulate = Color(0.65, 0.65, 0.6, 1)
+
+[node name="PierEast" type="Sprite2D" parent="."]
+position = Vector2(990, -186)
+scale = Vector2(0.55085, 1.14615)
+texture = ExtResource("press")
+region_enabled = true
+region_rect = Rect2(722, 681, 118, 260)
+region_filter_clip_enabled = true
+material = ExtResource("trim")
+self_modulate = Color(0.64, 0.62, 0.61, 1)
+
+[node name="Drive" type="Sprite2D" parent="."]
+position = Vector2(-85, -245)
+scale = Vector2(0.89449, 0.54386)
+texture = ExtResource("press")
+region_enabled = true
+region_rect = Rect2(35, 553, 1469, 57)
+region_filter_clip_enabled = true
+material = ExtResource("trim")
+self_modulate = Color(0.8, 0.746, 0.722, 1)
+
+[node name="Newsprint" type="Sprite2D" parent="."]
+position = Vector2(-418, -197)
+scale = Vector2(0.44784, 0.60204)
+texture = ExtResource("press")
+region_enabled = true
+region_rect = Rect2(36, 364, 719, 98)
+region_filter_clip_enabled = true
+material = ExtResource("trim")
+self_modulate = Color(0.858, 0.857, 0.798, 1)
+
+[node name="Impression" type="Sprite2D" parent="."]
+position = Vector2(182, -197)
+scale = Vector2(0.47172, 0.56863)
+texture = ExtResource("press")
+region_enabled = true
+region_rect = Rect2(780, 361, 725, 102)
+region_filter_clip_enabled = true
+material = ExtResource("trim")
+self_modulate = Color(0.853, 0.833, 0.8, 1)
+
+[node name="PaperRoll" type="Sprite2D" parent="."]
+position = Vector2(-919, -96)
+scale = Vector2(0.39655, 0.39906)
+texture = ExtResource("press")
+region_enabled = true
+region_rect = Rect2(944, 728, 522, 213)
+region_filter_clip_enabled = true
+material = ExtResource("trim")
+self_modulate = Color(0.87, 0.88, 0.86, 1)
+
+[node name="DeliveryTray" type="Sprite2D" parent="."]
+position = Vector2(799, -104)
+scale = Vector2(0.5475, 0.55392)
+texture = ExtResource("press")
+region_enabled = true
+region_rect = Rect2(51, 731, 579, 204)
+region_filter_clip_enabled = true
+material = ExtResource("trim")
+self_modulate = Color(0.905, 0.88, 0.88, 1)

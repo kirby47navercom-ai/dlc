@@ -142,10 +142,13 @@ func play() -> void:
     var ground: float = game.street.get_node("Street/Ground").position.y
     await stand(Vector2(press.global_position.x,ground))
     await photo("press")
-    var crossing := press.self_modulate.a
+    var crossing := press.self_modulate
     await stand(Vector2(press.global_position.x+300,ground))
     await photo("press_clear")
-    check(crossing < .75 and is_equal_approx(press.self_modulate.a,1.0),"ease the wheel only while passing through")
+    check(is_equal_approx(crossing.a, 1.0) and is_equal_approx(press.self_modulate.a, 1.0),
+            "the wall must not show through the press")
+    check(crossing.get_luminance() < press.self_modulate.get_luminance() * 0.9,
+            "ease contrast on the wheel only while passing through")
     await room_sample("punch",1)
     await room_sample("paper",0)
     await enter(5)

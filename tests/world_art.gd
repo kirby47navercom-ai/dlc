@@ -45,8 +45,27 @@ func layout(city) -> void:
         if fixture.has_node("Light"):
             check(fixture.get_node("Light").is_visible_in_tree(), "unlit " + str(fixture.get_path()))
         if fixture.has_node("Contact"):
-            var ground: float = fixture.get_node("Contact").global_position.y
-            check(ground > 716.0 and ground < 765.0, "floating prop " + str(fixture.get_path()))
+            var foot: Vector2 = fixture.get_node("Contact").global_position
+            if fixture.is_in_group(&"street_clockwork") and street.has_node("Decor/PrintLine"):
+                var bed: Sprite2D = street.get_node("Decor/PrintLine/Bed")
+                var surface := bed.global_transform * bed.get_rect()
+                check(surface.has_point(foot) and foot.y - surface.position.y < 10.0,
+                        "press off its bed " + str(fixture.get_path()))
+            else:
+                check(foot.y > 716.0 and foot.y < 765.0, "floating prop " + str(fixture.get_path()))
+    if street.has_node("Decor/PrintLine"):
+        for i in 3:
+            var roller: Sprite2D = street.get_node("Decor/press%d" % (11 + i))
+            var seal: Node2D = street.get_node("Points/type%d/Icon" % i)
+            check(absf(roller.global_position.x - seal.global_position.x) < 20, "wrong inspection hatch")
+            var parts := ["Drive", "Impression" if i == 2 else "Newsprint"]
+            if i == 1:
+                parts.append("Impression")
+            for part in parts:
+                var web: Sprite2D = street.get_node("Decor/PrintLine/" + part)
+                var span := web.global_transform * web.get_rect()
+                check(span.intersects(roller.global_transform * roller.get_rect()),
+                        "detached " + part + " at " + str(roller.name))
     for point in city.points.get_children():
         var route := point.get_node_or_null("Icon/Route") as Node2D
         if route:

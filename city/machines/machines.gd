@@ -7,6 +7,7 @@ signal sound(id: StringName)
 
 const Growth := preload("res://growth/state.gd")
 const PanelMotion := preload("res://city/machines/panel_motion.gd")
+const Terrace := preload("res://city/machines/terrace.gd")
 const GOLD_FRACTION := 0.2
 const Brass := Color(1, 0.843, 0.526)
 const Mint := Color(0.48, 0.943, 0.828)
@@ -41,7 +42,10 @@ const Icons := {
 @export_range(0, 48, 1, "suffix:px") var stamp_lift := 33.0
 @export_range(0.1, 1.5, 0.01) var success_duration := 0.46
 
-@onready var terrace := $Terrace
+# A preview can bind the live mirror while the campaign is still off-tree.
+var terrace: Terrace:
+    get: return $Terrace
+
 @onready var console := $Console
 @onready var feedback := $Console/Feedback
 @onready var assembly:=$Console/Assembly

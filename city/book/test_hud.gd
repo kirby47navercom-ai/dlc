@@ -56,7 +56,7 @@ func check_lines(source: Object) -> int:
     return total
 
 
-func review() -> void:
+func review() -> bool:
     hud.clear()
     hud.chapter(7, "가짜 맑음의 끝", "중앙 의회 탑")
     check(hud.screen.get_node("Chapter").visible, "Chapter announcement")
@@ -84,7 +84,10 @@ func review() -> void:
     # Scene previews and tools can ask for a panel before @onready runs.
     var sound := campaign.get_node("Soundscape")
     for panel in [campaign.notebook, campaign.machines]:
-        check(panel.sound.is_connected(sound.cue), "sound bound before entering the tree")
+        check(panel != null and panel.sound.is_connected(sound.cue), "sound bound before entering the tree")
+    var mirror := campaign.get_node_or_null("Machines/Terrace")
+    check(mirror != null and mirror.turned.is_connected(campaign._preview_mirror),
+            "mirror preview connected before entering the tree")
     for chapter in story.get_children():
         total += check_lines(chapter)
     for file in preload("res://growth/redaction/archive.tres").files:
@@ -94,6 +97,7 @@ func review() -> void:
     first.free()
     story.free()
     campaign.free()
+    return true
 
 
 func snapshot(step: String) -> void:
@@ -231,7 +235,7 @@ func run() -> void:
     check("[u]" in hud.talk.get_node("Body").text, "Lie detector")
     await capture("lie")
     await transitions()
-    review()
+    check(review(), "HUD review ran to completion")
     if not errors:
         print("PASS growth HUD, lens, clue highlight, ring, interview, lie detector")
     quit(errors)

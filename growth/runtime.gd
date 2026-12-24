@@ -305,6 +305,8 @@ func _close() -> void:
 func _catch_press(_key: int) -> void:
     if not can_process() or game.mode != game.Mode.FIELD or salvage.catch_left <= 0 or Input.is_action_pressed(&"inspect"):
         return
+    if zone >= 0 and (game.film_paused or game.survey.active or game.reconstruction.active):
+        return
     # A standalone high-five must not start a conversation behind the bird.
     # The merged pickup deliberately handles both actions with one press.
     if _merge_catch:

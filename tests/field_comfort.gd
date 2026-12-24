@@ -116,7 +116,9 @@ func closed_direction_checks() -> void:
                 city._replay()
                 await tap(KEY_R)
                 check(city.film_paused, "opened frame review")
+        city.state.runs.chain_time = 3.0
         await frames(16)
+        check(city.state.runs.chain_time == 3.0, "chain waits in " + panel)
         key(KEY_RIGHT, true)
         await frames(10)
         if panel == "lens":
@@ -137,6 +139,7 @@ func closed_direction_checks() -> void:
         repeat.echo = true
         Input.parse_input_event(repeat)
         await frames(10)
+        check(city.state.runs.chain_time < 3.0, "chain resumes after " + panel)
         check(not paused and actor.can_move and not city.survey.active and city.mode == city.Mode.FIELD,
                 "closed " + panel)
         check(is_equal_approx(at, actor.position.x) and not Input.is_action_pressed(&"right"),
@@ -328,7 +331,10 @@ func lead_checks() -> void:
     check(volume.get_node("Route").visible and volume.tracked == 1, "return to the tracked station")
     await tap(KEY_ESCAPE)
     await tap(KEY_ESCAPE)
-    check(not paused and reg.tracking.is_empty(), "first field Escape cancels the lead")
+    check(paused and reg.tracking == "time", "Escape pauses with tracking intact")
+    await tap(KEY_ESCAPE)
+    await tap(KEY_BACKSPACE)
+    check(not paused and reg.tracking.is_empty(), "clear the lead explicitly")
     await tap(KEY_F5)
     check(not menu.journal.inspect(Journal.QUICK).state.city.growth.research.has("tracking"), "cancel persists")
     var proof := preload("res://casework/progress.gd").new()

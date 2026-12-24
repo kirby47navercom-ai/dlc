@@ -505,6 +505,10 @@ func _review_input(key: int) -> bool:
             # 첫 장과 마지막 장도 조사 가능하게 한 프레임의 잔상은 남겨둔다.
             echo_left=clampf(roundf(echo_left*replay_fps)/replay_fps,1.0/replay_fps,replay_seconds)
             hud.notice.hide()
+            hud.prompt.hide()
+            $HUD/ClimbNote.clear()
+            $Growth/Pulse.hide()
+            growth.salvage.cancel_tap()
         music.cue(&"select" if film_paused else &"reveal")
         return true
     if not film_paused:
@@ -603,6 +607,25 @@ func _prompt(spot: Node2D) -> String:
     return "E   " + spot.caption
 
 
+func _update_duration(delta: float) -> void:
+    if echo_left > 0:
+        if not film_paused:
+            echo_left = maxf(0.0, echo_left - delta)
+        $Echo.position = _echo_start.lerp(_echo_end, 1.0 - echo_left / replay_seconds)
+        # 재생한 배달부를 노라의 앞에 남긴다. 정지한 한 장에서도 어느 쪽을 보는지 읽혀야 한다.
+        var still: bool = hud.preferences and hud.preferences.values.motion
+        $Echo.modulate.a = .96 if film_paused else (.80 if still else .76 + .075 * sin(echo_left*9.))
+        if echo_left <= 0:
+            $Echo.hide()
+            _visuals()
+    if echo_left > 0:
+        hud.duration("정지" if film_paused else "잔상",echo_left,replay_seconds,state.research.proved("time"),film_paused)
+    elif thermal and not state.has("ACH_FORGE"):
+        hud.duration("열감 투시", thermal_remaining, 8.0)
+    else:
+        hud.duration("",0,1)
+
+
 func _process(delta: float) -> void:
     if not street:
         return
@@ -632,6 +655,11 @@ func _process(delta: float) -> void:
         $HUD/ClimbNote.clear()
         hero.wind = 0  # 관측하며 걷는 동안 마지막 돌풍이 남지 않게 한다.
         return
+    # 프레임 검토는 거리 위에 그려도 수첩·현상실과 같은 조사 시간이다.
+    if film_paused:
+        _update_duration(0.0)
+        hero.wind = 0
+        return
     $HUD/ClimbNote.guide(self,delta)
     if thermal and not state.has("ACH_FORGE"):
         thermal_remaining -= delta
@@ -651,22 +679,7 @@ func _process(delta: float) -> void:
             _wind_told = true
             hud.hint("맞바람    ·    잦아들 때 점프", 1.65)
         _old_wind = gust
-    if echo_left > 0:
-        if not film_paused:
-            echo_left = maxf(0.0, echo_left - delta)
-        $Echo.position = _echo_start.lerp(_echo_end, 1.0 - echo_left / replay_seconds)
-        # 재생한 배달부를 노라의 앞에 남긴다. 정지한 한 장에서도 어느 쪽을 보는지 읽혀야 한다.
-        var still: bool = hud.preferences and hud.preferences.values.motion
-        $Echo.modulate.a = .96 if film_paused else (.80 if still else .76 + .075 * sin(echo_left*9.))
-        if echo_left <= 0:
-            $Echo.hide()
-            _visuals()
-    if echo_left > 0:
-        hud.duration("정지" if film_paused else "잔상",echo_left,replay_seconds,state.research.proved("time"),film_paused)
-    elif thermal and not state.has("ACH_FORGE"):
-        hud.duration("열감 투시", thermal_remaining, 8.0)
-    else:
-        hud.duration("",0,1)
+    _update_duration(delta)
     if growth._mail > 0:
         growth.field_tick(delta)
         return

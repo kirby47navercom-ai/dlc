@@ -137,12 +137,16 @@ func study(id: String, click := false) -> void:
         if game.mode != game.Mode.TALK:
             break
         await tap(KEY_E)
+    game.state.runs.chain_time = 2.0
     await pause(16)
+    check(game.state.runs.chain_time == 2.0, "chain stopped in film " + id)
     check(film.part == film.Part.INVEST, "film choice " + id)
     if id in ["punch", "wing"]:
         await capture("inside_" + id)
     await tap(KEY_ESCAPE)
     await pause(9)
+    check(game.state.runs.chain_time < 2.0, "chain restarted after film " + id)
+    game.state.runs.chain_time = 0.0
     check(not film.active and game.street == current and current.visible and hero.can_move, "exit " + id)
     check(hero.global_position.distance_to(old_pose) < 3.5 and hero.get_node("Follow").limit_top == old_camera, "return position " + id)
     check(follow.zoom == zoom and follow.offset == offset and not hero.examining, "return lens " + id)

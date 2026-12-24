@@ -442,12 +442,10 @@ func _input(event: InputEvent) -> void:
                     _rare("chest")
                 else:
                     hud.hint("검열 상자 앞에서 X   봉인 해제")
-            elif key == KEY_ESCAPE:
-                var was_tracking: bool = not growth.dossier.registry.tracking.is_empty()
+            elif key == KEY_BACKSPACE and not growth.dossier.registry.tracking.is_empty():
                 growth.dossier.registry.untrack()
                 hud.hint(goal(), 4, true)
-                if was_tracking:
-                    hud.explain("단서 추적을 해제했다.")
+                hud.explain("단서 추적을 해제했다.")
 
 
 func _open_badges() -> void:

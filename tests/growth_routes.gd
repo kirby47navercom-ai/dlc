@@ -137,8 +137,41 @@ func mail() -> void:
             "the chest cannot interrupt an express run")
     if game.mode != game.Mode.FIELD:
         game._field()
+    await read_during_delivery()
     runtime.field_tick(25.1)
     check(runtime._mail == 0 and state.runs.route == 0 and state.runs.mail_cd == 0, "expired mail")
+
+
+func read_during_delivery() -> void:
+    state.unlock_old(["SYS_ECHO"])
+    state.research.prove("time")
+    state.tuning_levels["OC_AUTO"] = 1
+    state.runs.chain_time = 3.0
+    state.runs.chain = 2
+    runtime.salvage.catch_left = 1.0
+    var street: float = runtime._mail
+    await tap(KEY_R)
+    check(game.echo_left > 0 and not game.film_paused and runtime._mail < street,
+        "a moving street echo does not stop a delivery")
+    await tap(KEY_R)
+    check(game.film_paused and not game.hero.can_move, "open frame review while delivering")
+    var before := [runtime._mail, runtime._elapsed, state.runs.chain_time, runtime.salvage.catch_left]
+    var first: float = game.echo_left
+    await tap(KEY_D)
+    await frames(90)
+    check(game.echo_left < first and game.film_paused, "step to a different frame")
+    check(not runtime.get_node("Visuals/Patch/Catch").visible and not game.hud.prompt.visible,
+        "no street actions in a paused frame")
+    check(before == [runtime._mail, runtime._elapsed, state.runs.chain_time, runtime.salvage.catch_left],
+        "stop delivery, rank, chain and high-five clocks during inspection")
+    await tap(KEY_ESCAPE)
+    check(not game.film_paused and game.hero.can_move and runtime._mail < before[0]
+            and runtime._mail > before[0] - 0.3 and state.runs.chain_time < before[2]
+            and runtime.salvage.catch_left > before[3] - 0.3, "resume without charging review time")
+    state.tuning_levels.erase("OC_AUTO")
+    state.runs.chain_time = 0.0
+    state.runs.chain = 0
+    runtime.salvage.catch_left = 0
 
 
 func pickups() -> void:

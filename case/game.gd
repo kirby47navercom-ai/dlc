@@ -716,8 +716,6 @@ func pause_on_escape() -> bool:
     var current: Node = city if city else self
     if current.mode == current.Mode.TALK and current.hud.readback.sheet.visible:
         return false
-    if city and city.mode == city.Mode.FIELD and not city.growth.dossier.registry.tracking.is_empty():
-        return false
     return _field_available()
 
 

@@ -12,6 +12,12 @@ enum Layer { BOTH, GRID, INK }
         layer = v
         if is_node_ready():
             _layout()
+## 실제 지붕 턱에는 도르래가 없다. 너비와 발판 판정은 이동식 난간과 같다.
+@export var fixed_balcony := false:
+    set(v):
+        fixed_balcony = v
+        if is_node_ready():
+            _layout()
 var available := true
 ## 가는 길을 알려 줄 때만 쓴다. 점프와 충돌은 원래의 물리 판정으로 결정한다.
 @export_enum("모아 뛰기","공중 딛기까지","위 대시까지") var climb_moves:=0
@@ -23,6 +29,9 @@ func _ready() -> void:
 
 
 func _layout() -> void:
+    $Hoist.visible = not fixed_balcony
+    $Pulley.visible = not fixed_balcony
+    $Suspension.visible = not fixed_balcony
     $Surface.shape.size.x = width
     $Canopy.scale.x = width / 414.0
     $Suspension.scale.x = (width - 60.0) / 470.0

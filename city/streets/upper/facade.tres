@@ -1,0 +1,6 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://city/streets/upper/facade.gdshader" id="wall"]
+
+[resource]
+shader = ExtResource("wall")

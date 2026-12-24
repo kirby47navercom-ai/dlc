@@ -40,7 +40,7 @@ func route(id: String) -> Node2D:
 
 func toward(id: String, actor: CharacterBody2D) -> Node2D:
     var spot: Node2D=$Records.get_node_or_null(NodePath(id))
-    if not spot or not spot.visible:
+    if not spot or not spot.visible or spot.collected:
         return null
     var next:=foothold(spot,actor)+1
     if next>=spot.waypoints.size():return spot

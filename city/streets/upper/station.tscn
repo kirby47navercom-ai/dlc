@@ -3,10 +3,19 @@
 [ext_resource type="Script" path="res://city/streets/upper/upper.gd" id="upper"]
 [ext_resource type="PackedScene" path="res://city/streets/upper/Deck.tscn" id="deck"]
 [ext_resource type="PackedScene" path="res://city/streets/upper/Clipping.tscn" id="clue"]
-[ext_resource type="Texture2D" path="res://art/city/board.tres" id="paper_time"]
-[ext_resource type="Texture2D" path="res://art/city/diary.tres" id="paper_pause"]
-[ext_resource type="Texture2D" path="res://art/city/luggage.tres" id="paper_cart"]
+[ext_resource type="Texture2D" path="res://art/field/trades.png" id="trades"]
+[ext_resource type="Texture2D" path="res://art/field/finds.png" id="finds"]
+[ext_resource type="Material" path="res://art/cutout.tres" id="trim"]
+[ext_resource type="Texture2D" path="res://art/field/fronts.png" id="fronts"]
+[ext_resource type="Texture2D" path="res://art/field/postal.png" id="timber"]
+[ext_resource type="Material" path="res://city/streets/upper/facade.tres" id="mist"]
 [ext_resource type="PackedScene" path="res://city/streets/upper/Current.tscn" id="steam"]
+
+[ext_resource type="FontFile" path="res://interface/type/jetbrainsmono.ttf" id="matrix"]
+
+[sub_resource type="FontVariation" id="Flaps"]
+base_font = ExtResource("matrix")
+spacing_glyph = 16
 
 [node name="Upper" type="Node2D"]
 script = ExtResource("upper")
@@ -23,6 +32,29 @@ width = 332.0
 [node name="Clock" parent="Decks" instance=ExtResource("deck")]
 position = Vector2(4030, 20)
 width = 464.0
+fixed_balcony = true
+
+[node name="Masonry" type="Sprite2D" parent="Decks/Clock"]
+position = Vector2(0, 213.76)
+scale = Vector2(1.342, 2.672)
+texture = ExtResource("timber")
+region_enabled = true
+region_rect = Rect2(236, 884, 271, 160)
+region_filter_clip_enabled = true
+z_index = -3
+material = ExtResource("mist")
+self_modulate = Color(0.815, 0.849, 0.876, 0.967)
+
+[node name="Roof" type="Sprite2D" parent="Decks/Clock"]
+position = Vector2(0, -141)
+scale = Vector2(0.825, 0.791)
+texture = ExtResource("fronts")
+region_enabled = true
+region_rect = Rect2(631, 448, 611, 381)
+region_filter_clip_enabled = true
+z_index = -2
+material = ExtResource("trim")
+flip_h = true
 
 [node name="Signal" parent="Decks" instance=ExtResource("deck")]
 position = Vector2(4510, -530)
@@ -31,6 +63,33 @@ width = 445.0
 [node name="Freight" parent="Decks" instance=ExtResource("deck")]
 position = Vector2(6040, -435)
 width = 490.0
+
+[node name="Beam" type="Sprite2D" parent="Decks/Signal"]
+position = Vector2(123, -10)
+scale = Vector2(0.47, 0.22)
+texture = ExtResource("trades")
+region_enabled = true
+region_rect = Rect2(423,255,416,136)
+region_filter_clip_enabled = true
+material = ExtResource("trim")
+
+[node name="Lading" type="Sprite2D" parent="Decks/Freight"]
+position = Vector2(110, -50)
+scale = Vector2(0.739, 0.579)
+texture = ExtResource("finds")
+region_enabled = true
+region_rect = Rect2(944, 1001, 304, 193)
+region_filter_clip_enabled = true
+material = ExtResource("trim")
+
+[node name="Cleat" type="Sprite2D" parent="Decks/Freight"]
+position = Vector2(133, -86)
+scale = Vector2(0.354, 0.338)
+texture = ExtResource("finds")
+region_enabled = true
+region_rect = Rect2(1010,46,170,99)
+region_filter_clip_enabled = true
+material = ExtResource("trim")
 
 [node name="Records" type="Node2D" parent="."]
 
@@ -44,23 +103,46 @@ description = "전광판 교정 중 뜯겨 나간 도착 칸 원본이 정비 �
 dialogue = "탐정@4|모아 뛰어서 겨우 닿은 시계실이야. 뜯긴 시간표 조각이 여기 끼어 있네.\n부엉이|승강장 아래 전광판에서 쏙 빠졌던 칸이랑 크기가 딱 맞을 것 같은데."
 requires = PackedStringArray("weight")
 
-[node name="Paper" parent="Records/time" index="1"]
-scale = Vector2(0.34211, 0.34211)
-texture = ExtResource("paper_time")
+[node name="Paper" parent="Records/time" index="2"]
+scale = Vector2(0.361, 0.361)
+texture = ExtResource("finds")
+position = Vector2(139, -18)
+region_enabled = true
+region_rect = Rect2(328, 116, 291, 119)
+region_filter_clip_enabled = true
+rotation = -0.064
+[node name="Arrival" type="Label" parent="Records/time/Paper"]
+offset_left = -120.0
+offset_top = -40.0
+offset_right = 124.0
+offset_bottom = 44.0
+mouse_filter = 2
+auto_translate_mode = 2
+theme_override_fonts/font = SubResource("Flaps")
+theme_override_font_sizes/font_size = 51
+theme_override_colors/font_color = Color(1, 0.917, 0.689, 1)
+text = "10:20"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="pause" parent="Records" instance=ExtResource("clue")]
 position = Vector2(4510, -530)
 waypoints = PackedStringArray("Starts/time", "Decks/ClockStep", "Decks/Clock", "Decks/Signal")
 id = "pause"
+fixed_equipment = true
 title = "승강장 감시 필름"
 location = "중앙역 상부 캣워크"
 description = "승강장 천장 보에 걸린 기록기가 급제동 시간대 필름 한 통을 남긴 채 멈췄다."
 dialogue = "탐정@2|허공 발판을 딛고 천장 보까지 올라왔어. 감시 기록기에 필름이 남아 있네.\n부엉이|승강장 바닥이 한눈에 내려다보이는 자리야. 역장님 동선도 찍혔겠어."
 requires = PackedStringArray("rails")
 
-[node name="Paper" parent="Records/pause" index="1"]
-scale = Vector2(0.34211, 0.34211)
-texture = ExtResource("paper_pause")
+[node name="Paper" parent="Records/pause" index="2"]
+scale = Vector2(0.335, 0.335)
+texture = ExtResource("finds")
+position = Vector2(139, -53)
+region_enabled = true
+region_rect = Rect2(627, 60, 298, 231)
+region_filter_clip_enabled = true
 
 [node name="cart" parent="Records" instance=ExtResource("clue")]
 position = Vector2(6040, -435)
@@ -72,9 +154,14 @@ description = "전차 증기구 위 화물 선반에 수레가 주조소로 나�
 dialogue = "탐정@4|중앙역 증기구 위로 올라오니 수레 적재대가 보이네. 하역 기록지가 남아 있어.\n부엉이|전에 지나칠 땐 김만 뿜던 자리인데, 바람을 타고 보니 새 흔적이 잡히네."
 requires = PackedStringArray("cool")
 
-[node name="Paper" parent="Records/cart" index="1"]
-scale = Vector2(0.34211, 0.34211)
-texture = ExtResource("paper_cart")
+[node name="Paper" parent="Records/cart" index="2"]
+scale = Vector2(0.296, 0.296)
+texture = ExtResource("finds")
+position = Vector2(139, -50)
+region_enabled = true
+region_rect = Rect2(1010, 142, 218, 167)
+region_filter_clip_enabled = true
+rotation = -0.051
 
 [node name="Steam" type="Node2D" parent="."]
 

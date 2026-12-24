@@ -2,6 +2,8 @@ extends Node2D
 ## 현장 물증. 거리의 상호작용과 섞이지 않도록 착지한 사람만 받는다.
 @export var id := ""
 @export var title := ""
+## 분배관이나 투사기는 조사한 뒤에도 설비에 붙어 있다. 종이나 필름 통만 수거한다.
+@export var fixed_equipment := false
 @export var location := ""
 @export_multiline var description := ""
 @export_multiline var dialogue := ""
@@ -14,20 +16,23 @@ extends Node2D
 @onready var _home: Vector2=$Paper.position
 @onready var _shine: Vector2=$Echo.scale
 var _red:=0
+var collected := false
 var available := false
 var _seconds := 0.0
 
 
 func refresh(progress, level: int, echoes:=0) -> void:
-    visible = not progress.proved(id) and not progress.records.has(id)
-    available = visible and progress.chapter(id) <= level
+    collected = progress.proved(id) or progress.records.has(id)
+    visible = not collected or fixed_equipment
+    available = not collected and progress.chapter(id) <= level
     for proof in requires:
         if not progress.proved(proof):
             available = false
     _red=echoes
     $Echo.visible=available and _red>0
     $Spark.visible = available
-    $Paper.modulate.a = 1.0 if available else 0.36
+    $Spark.position = _home + Vector2(-12, -5)
+    $Paper.modulate = Color.WHITE if available else Color(0.78, 0.76, 0.72, 1.0 if fixed_equipment else 0.36)
     set_process(available)
 
 
@@ -35,7 +40,6 @@ func _process(delta: float) -> void:
     _seconds += delta
     $Spark.modulate.a = 0.61 + 0.21 * sin(_seconds * 3)
     $Spark.rotation = _seconds
-    $Paper.position.y = _home.y + 4.0*sin(_seconds * 2.0)
     if $Echo.visible:
         var t:=fposmod(_seconds,echo_period)/echo_period
         $Echo.position=_home+Vector2.UP*echo_lift*t*(.8+_red*.2)

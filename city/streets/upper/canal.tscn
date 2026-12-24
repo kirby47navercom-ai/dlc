@@ -3,8 +3,10 @@
 [ext_resource type="Script" path="res://city/streets/upper/upper.gd" id="upper"]
 [ext_resource type="PackedScene" path="res://city/streets/upper/Deck.tscn" id="deck"]
 [ext_resource type="PackedScene" path="res://city/streets/upper/Clipping.tscn" id="clue"]
-[ext_resource type="Texture2D" path="res://art/slices/print.tres" id="paper_boots"]
-[ext_resource type="Texture2D" path="res://art/city/diary.tres" id="paper_diary"]
+[ext_resource type="Texture2D" path="res://art/field/trades.png" id="trades"]
+[ext_resource type="Texture2D" path="res://art/field/postal.png" id="postal"]
+[ext_resource type="Texture2D" path="res://art/field/finds.png" id="finds"]
+[ext_resource type="Material" path="res://art/cutout.tres" id="trim"]
 
 [node name="Upper" type="Node2D"]
 script = ExtResource("upper")
@@ -36,6 +38,24 @@ position = Vector2(6110, -1050)
 width = 462.0
 layer = 1
 
+[node name="Coping" type="Sprite2D" parent="Decks/Sluice"]
+position = Vector2(100, -15)
+scale = Vector2(0.55, 0.278)
+texture = ExtResource("trades")
+region_enabled = true
+region_rect = Rect2(19,970,362,75)
+region_filter_clip_enabled = true
+material = ExtResource("trim")
+
+[node name="FilingBox" type="Sprite2D" parent="Decks/Log"]
+position = Vector2(121, -46)
+scale = Vector2(0.429, 0.53)
+texture = ExtResource("postal")
+region_enabled = true
+region_rect = Rect2(671,990,547,168)
+region_filter_clip_enabled = true
+material = ExtResource("trim")
+
 [node name="Records" type="Node2D" parent="."]
 
 [node name="boots" parent="Records" instance=ExtResource("clue")]
@@ -48,9 +68,13 @@ description = "상부 수문 난간에 물가 발자국을 찍어 둔 기록 필
 dialogue = "탐정@2|증기로 치고 올라와 수문 위에 섰어. 수문 감시 장치에 필름이 물렸네.\n부엉이|아래 물가에 발자국이 어지럽던데, 위에서 보면 누가 왔는지 또렷하겠어."
 requires = PackedStringArray("roller")
 
-[node name="Paper" parent="Records/boots" index="1"]
-scale = Vector2(0.23794, 0.23794)
-texture = ExtResource("paper_boots")
+[node name="Paper" parent="Records/boots" index="2"]
+scale = Vector2(0.304, 0.304)
+texture = ExtResource("finds")
+position = Vector2(139, -43)
+region_enabled = true
+region_rect = Rect2(958, 684, 289, 198)
+region_filter_clip_enabled = true
 
 [node name="diary" parent="Records" instance=ExtResource("clue")]
 position = Vector2(6110, -1050)
@@ -62,9 +86,14 @@ description = "지워진 도트 다리 끝의 숨은 격실에 설계자가 남�
 dialogue = "탐정@4|도트로 바꾸니 허공에 다리가 놓였어. 끝방 선반에 낡은 일지 묶음이 있네.\n부엉이|네 장이 한 묶음이네. 끝줄 서명에 ‘설계자 하인리히’라 적혀 있어."
 requires = PackedStringArray("bridge")
 
-[node name="Paper" parent="Records/diary" index="1"]
-scale = Vector2(0.34211, 0.34211)
-texture = ExtResource("paper_diary")
+[node name="Paper" parent="Records/diary" index="2"]
+scale = Vector2(0.36, 0.36)
+texture = ExtResource("finds")
+position = Vector2(139, -53)
+region_enabled = true
+region_rect = Rect2(17, 993, 281, 211)
+region_filter_clip_enabled = true
+rotation = -0.045
 
 [node name="Steam" type="Node2D" parent="."]
 

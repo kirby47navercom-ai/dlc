@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://city/streets/upper/clipping.gd" id="script"]
 [ext_resource type="Texture2D" path="res://art/shine.tres" id="glint"]
 [ext_resource type="Texture2D" path="res://art/city/paper.tres" id="paper"]
-[ext_resource type="Material" path="res://art/city/ink.tres" id="ink"]
+[ext_resource type="Material" path="res://art/cutout.tres" id="ink"]
 
 [node name="Clipping" type="Node2D"]
 script = ExtResource("script")
@@ -12,17 +12,16 @@ script = ExtResource("script")
 visible = false
 position = Vector2(139, -67)
 texture = ExtResource("glint")
-scale = Vector2(3.2, 1.5)
+scale = Vector2(1.45, 0.91)
 modulate = Color(1, 0.41, 0.22, 0.69)
 
 [node name="Spark" type="Sprite2D" parent="."]
 position = Vector2(139, -64)
 texture = ExtResource("glint")
-scale = Vector2(1.95, 1.65)
+scale = Vector2(0.96, 0.83)
 
 [node name="Paper" type="Sprite2D" parent="."]
 position = Vector2(139, -71)
-rotation = -0.08
 texture = ExtResource("paper")
 material = ExtResource("ink")
 scale = Vector2(0.319, 0.319)

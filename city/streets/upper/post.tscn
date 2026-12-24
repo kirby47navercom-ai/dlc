@@ -4,6 +4,9 @@
 [ext_resource type="PackedScene" path="res://city/streets/upper/Deck.tscn" id="deck"]
 [ext_resource type="PackedScene" path="res://city/streets/upper/Clipping.tscn" id="clue"]
 [ext_resource type="Texture2D" path="res://case/post/punch_slip.svg" id="paper_punch"]
+[ext_resource type="Material" path="res://art/cutout.tres" id="trim"]
+[ext_resource type="Texture2D" path="res://art/field/fronts.png" id="fronts"]
+[ext_resource type="Material" path="res://city/streets/upper/facade.tres" id="mist"]
 
 [node name="Upper" type="Node2D"]
 script = ExtResource("upper")
@@ -18,6 +21,28 @@ position = Vector2(1430, -2325)
 climb_moves = 2
 position = Vector2(1430, -395)
 width = 454.0
+fixed_balcony = true
+
+[node name="Masonry" type="Sprite2D" parent="Decks/PunchLoft"]
+position = Vector2(18, 344)
+scale = Vector2(1.034, 4.3)
+texture = ExtResource("fronts")
+region_enabled = true
+region_rect = Rect2(151, 620, 363, 160)
+region_filter_clip_enabled = true
+z_index = -3
+material = ExtResource("mist")
+self_modulate = Color(0.815, 0.849, 0.876, 0.967)
+
+[node name="Roof" type="Sprite2D" parent="Decks/PunchLoft"]
+position = Vector2(18, -130)
+scale = Vector2(0.799, 0.788)
+texture = ExtResource("fronts")
+region_enabled = true
+region_rect = Rect2(8, 482, 611, 348)
+region_filter_clip_enabled = true
+z_index = -2
+material = ExtResource("trim")
 
 [node name="Records" type="Node2D" parent="."]
 
@@ -31,9 +56,11 @@ description = "하역 골목 2층 옛 부국장실 창턱에 시험 삼아 구�
 dialogue = "탐정@4|옛 부국장실 창턱까지 올라왔어. 펀치 자국을 시험 삼아 찍은 종이네.\n부엉이|첫날엔 못 올라온 2층인데, 이 마름모 구멍을 의뢰장이랑 대 봐야겠어."
 requires = PackedStringArray("roller")
 
-[node name="Paper" parent="Records/punch" index="1"]
-scale = Vector2(0.26000, 0.26000)
+[node name="Paper" parent="Records/punch" index="2"]
+scale = Vector2(0.141, 0.141)
 texture = ExtResource("paper_punch")
+position = Vector2(139, -79)
+rotation = -0.11
 
 [node name="Steam" type="Node2D" parent="."]
 

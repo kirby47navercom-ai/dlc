@@ -21,6 +21,17 @@ func spacing(world: Node2D, growth, points: Node2D, zone: int) -> void:
     var quay_top := world.to_local(quay.to_global(quay.get_rect().position)).y
     check(train.position.y >= 0.0 and train.end.y < quay_top,
             "viaduct outside the background band " + str(world.name))
+    var ribs: Node2D = viaduct.get_node("ViaductRibs")
+    var last: Rect2
+    for rib: Node2D in ribs.get_children():
+        var arch: Sprite2D = rib.get_node("Arch")
+        var span := (rib.transform * arch.transform) * arch.get_rect()
+        check(rib.modulate.a * ribs.modulate.a * arch.modulate.a * viaduct.modulate.a == 1.0,
+                "transparent iron pier " + str(world.name))
+        check(viaduct.position.y + span.end.y >= 667.0, "short viaduct pier " + str(world.name))
+        if last.has_area():
+            check(is_equal_approx(last.end.x, span.position.x), "viaduct gap at " + rib.name)
+        last = span
     if points.has_node("Hook"):
         var support: Node2D = world.get_node("Paths/HookLanding/Structure")
         var rope: Line2D = support.get_node("Suspension")
@@ -89,7 +100,9 @@ func spacing(world: Node2D, growth, points: Node2D, zone: int) -> void:
     check(limit >= (5300 if zone < 0 else 7400), "width " + str(world.name))
     var deck_end := 0.0
     for tile: Sprite2D in world.get_node("Quay").get_children():
-        check(tile.position.x <= deck_end and not tile.centered, "gap in quay " + str(tile.get_path()))
+        check((deck_end == 0.0 or is_equal_approx(tile.position.x, deck_end)) and not tile.centered,
+                "quay overlap or gap " + str(tile.get_path()))
+        check(tile.flip_h == (tile.get_index() % 2 == 1), "mismatched pipe ends " + str(tile.get_path()))
         deck_end = tile.position.x + tile.texture.get_width() * tile.scale.x
     check(deck_end >= limit and world.get_node("Daylight").offset_right >= limit, "coverage " + str(world.name))
     check(growth.get_node("Prototype/Grid").offset_right >= limit, "grid " + str(world.name))

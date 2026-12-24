@@ -148,6 +148,7 @@ func bind(game: Node, state, zone: int) -> void:
     $Vent.position = anchors.get_node("Outlet").position
     $Vent.visible = _state.has("SYS_PRESS")
     $Viaduct.position.y = anchors.get_node("HighLine").position.y
+    $Viaduct/ViaductRibs.modulate = shadows[_index].lerp(sunlight[_index], 0.41)
     _passerby = null
     $Voices.hide()
     _grade.set_shader_parameter("shadow", shadows[_index])

@@ -106,35 +106,37 @@ color = Color(1,0.968,0.89,0.19)
 
 [node name="Span0" type="Sprite2D" parent="Quay" ]
 position = Vector2(-1, 377)
-scale = Vector2(0.738, 0.737)
+scale = Vector2(0.7366483, 0.737)
 centered = false
 material = ExtResource("cut")
 texture = ExtResource("deck")
 
 [node name="Span1" type="Sprite2D" parent="Quay" ]
 position = Vector2(1599, 377)
-scale = Vector2(0.738, 0.737)
+scale = Vector2(0.7366483, 0.737)
 centered = false
+flip_h = true
 material = ExtResource("cut")
 texture = ExtResource("deck")
 
 [node name="Span2" type="Sprite2D" parent="Quay" ]
 position = Vector2(3199, 377)
-scale = Vector2(0.738, 0.737)
+scale = Vector2(0.7366483, 0.737)
 centered = false
 material = ExtResource("cut")
 texture = ExtResource("deck")
 
 [node name="Span3" type="Sprite2D" parent="Quay" ]
 position = Vector2(4799, 377)
-scale = Vector2(0.738, 0.737)
+scale = Vector2(0.7366483, 0.737)
 centered = false
+flip_h = true
 material = ExtResource("cut")
 texture = ExtResource("deck")
 
 [node name="Span4" type="Sprite2D" parent="Quay" ]
 position = Vector2(6399, 377)
-scale = Vector2(0.738, 0.737)
+scale = Vector2(0.7366483, 0.737)
 centered = false
 material = ExtResource("cut")
 texture = ExtResource("deck")
@@ -143,6 +145,7 @@ texture = ExtResource("deck")
 position = Vector2(7999, 377)
 scale = Vector2(0.738, 0.737)
 centered = false
+flip_h = true
 material = ExtResource("cut")
 texture = ExtResource("deck")
 

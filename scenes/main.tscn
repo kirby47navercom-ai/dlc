@@ -97,21 +97,22 @@ position = Vector2(0, 0)
 
 [node name="Walkway1" type="Sprite2D" parent="World/Quay"]
 position = Vector2(-1, 377)
-scale = Vector2(0.738, 0.737)
+scale = Vector2(0.7366483, 0.737)
 material = ExtResource("Cut")
 texture = ExtResource("deck")
 centered = false
 
 [node name="Walkway2" type="Sprite2D" parent="World/Quay"]
 position = Vector2(1599, 377)
-scale = Vector2(0.738, 0.737)
+scale = Vector2(0.7366483, 0.737)
 material = ExtResource("Cut")
 texture = ExtResource("deck")
 centered = false
+flip_h = true
 
 [node name="Walkway3" type="Sprite2D" parent="World/Quay"]
 position = Vector2(3199, 377)
-scale = Vector2(0.738, 0.737)
+scale = Vector2(0.7366483, 0.737)
 material = ExtResource("Cut")
 texture = ExtResource("deck")
 centered = false
@@ -122,6 +123,7 @@ scale = Vector2(0.738, 0.737)
 material = ExtResource("Cut")
 texture = ExtResource("deck")
 centered = false
+flip_h = true
 
 [node name="PostOffice" type="Sprite2D" parent="World"]
 position = Vector2(313, 377)

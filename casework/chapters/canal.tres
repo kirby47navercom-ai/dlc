@@ -175,7 +175,7 @@ memo = "표면에는 같은 도장이 찍혀 있다. 종이에 눌린 획은 줄
 tip = "정면에서 본 도장과 옆빛에 드러난 밑글씨를 대조한다."
 hint = "날씨를 적은 줄은 남겨 둔다. 빗금이 유독 많은 자리의 필압을 살핀다."
 labels = PackedStringArray("사고", "기온", "비", "매연", "항의", "바람")
-marks = PackedInt32Array(4, 2, 4, 4, 4, 2)
+marks = PackedInt32Array(4, 2, 2, 4, 4, 2)
 rule = PackedInt32Array(25)
 
 [sub_resource type="Resource" id="ledger_spectrum"]

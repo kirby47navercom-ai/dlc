@@ -144,10 +144,17 @@ static func apply(mapping: Dictionary) -> void:
 
 static func keyboard_name(key: int) -> String:
     var button := physical(key)
-    if SYMBOLS.has(button): return SYMBOLS[button]
+    var letter := button in range(KEY_A, KEY_Z+1) or (SYMBOLS.has(button) and button < KEY_SPECIAL)
+    if letter and DisplayServer.get_name() != "headless":
+        return printed(button, DisplayServer.keyboard_get_label_from_physical(button))
+    return printed(button, button)
+
+
+## The same physical key can print a letter on one layout and punctuation on another.
+static func printed(button: int, label: int) -> String:
+    if SYMBOLS.has(label): return SYMBOLS[label]
     if button >= KEY_KP_0 and button <= KEY_KP_9: return "N%d" % (button-KEY_KP_0)
-    if button in range(KEY_A, KEY_Z+1) and DisplayServer.get_name() != "headless":
-        var name := OS.get_keycode_string(DisplayServer.keyboard_get_label_from_physical(button))
-        if name.length() == 1:
-            return name
-    return OS.get_keycode_string(button)
+    var name := OS.get_keycode_string(label)
+    if name.length() == 1:
+        return name
+    return SYMBOLS.get(button, OS.get_keycode_string(button))

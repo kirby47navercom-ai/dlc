@@ -79,6 +79,10 @@ func pointer(lab) -> void:
         await click_at(panel.center("Shot4"))
         check(not lab.solved() and panel.get_node("Readout").text=="10:21","the second hand adds freight later")
         await click_at(panel.line(0).get_center())
+        var frame: int=view.parts[2]
+        await tap(KEY_D)
+        check(view.focus==view.FILM and view.parts[2]==(frame+1)%6,"A and D always turn the film")
+        await tap(KEY_X)
         check(lab.solved() and view.parts[0]==2 and view.parts[1]==4,"match the same minute in two places")
         check(panel.get_node("Readout").text==slip.get_node("FirstTime").text and
                 slip.get_node("SecondTime").text=="10:27","two departure records")
@@ -106,6 +110,7 @@ func pointer(lab) -> void:
         check(view.parts[0]==1 and not lab.solved(),"moving the roller alone never replaces the proof")
         await click_at(press.center("Clamp"))
         check(lab.solved() and press.get_node("Proof/Sort2").text=="수로로 탈출","full proof on paper")
+        sheet.key(KEY_F)
         sheet.key(KEY_X)
         check(view.parts[0]==1 and not lab.solved(),"undo restores the earlier incomplete press proof")
         return
@@ -118,6 +123,7 @@ func pointer(lab) -> void:
         check(view.parts[2]==0 and not lab.solved(),"switching the plate requires a fresh impression")
         await click_at(stencil.center("Handle"))
         check(view.mask_print()==25 and view.parts[2]==1 and lab.solved(),"recreate the double impressions")
+        sheet.key(KEY_F)
         sheet.key(KEY_X)
         check(not lab.solved(),"undo restores the blank proof")
         return
@@ -134,6 +140,9 @@ func pointer(lab) -> void:
             await snap("watch_back")
         "stamp":
             await click_at(Vector2(127,38))
+            if view.sample.face=="side_light":
+                for i in 6:
+                    check((view.sample.marks[i]==4)==((view.sample.rule[0]&(1<<i))!=0),"double strokes under every covered record "+view.sample.labels[i])
             if tray.insert:
                 await click_at(tray.insert.rect(tray.insert.item(2)).get_center())
             else:

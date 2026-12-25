@@ -263,6 +263,8 @@ func _timetable() -> void:
         var fits:=instrument.aligned(i)
         var shape:int=sample.rule[0] if i==0 else sample.rule[1] if i==4 else instrument.joint(i-1,true)
         draw_circle(current,14,wood,true,-1,true)
+        if fits:
+            draw_arc(current,16,0,TAU,24,cold,2,true)
         if fits or i in [0,4]:
             _joint_symbol(current,shape,cold if fits else metal,9)
         else:

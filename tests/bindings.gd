@@ -98,6 +98,8 @@ func play() -> void:
         await tap(entry[0])
         check(editor.target == KEY_NONE and Keys.keyboard_name(KEY_A) == entry[1],
                 "punctuation and keypad show compact physical keys "+str(entry))
+    for entry in [[KEY_SEMICOLON,0xD6,"Ö"],[KEY_M,KEY_COMMA,","],[KEY_COMMA,KEY_SEMICOLON,";"],[KEY_SLASH,KEY_NONE,"/"],[KEY_KP_ADD,KEY_KP_ADD,"N+"]]:
+        check(Keys.printed(entry[0],entry[1]) == entry[2],"label printed on another layout "+str(entry))
     check(not Keys.allowed(KEY_6) and not Keys.allowed(KEY_F12), "reserve cipher digits and screenshots")
     await tap(KEY_ENTER)
     await tap(KEY_F5)

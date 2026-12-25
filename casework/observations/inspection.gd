@@ -145,9 +145,8 @@ func move(dx: int,dy: int) -> void:
         if dy:
             running=false
             focus=posmod(focus+dy,3)
-        elif dx and focus!=FILM:
-            focus=SECOND if focus==FIRST else FIRST
         elif dx:
+            focus=FILM
             seek(posmod(parts[2]+dx,FRAMES))
         return
     if sample.face=="drum" and dy:
@@ -192,6 +191,9 @@ func mark() -> void:
         else:
             move(0,-1)
         return
+    # Repeating a print changes nothing, so it must not take an undo step.
+    if sample.kind=="stencil" and parts[2]==1: return
+    if sample.face=="drum" and not running and parts[0]==parts[2] and parts[1]==parts[2]: return
     _keep()
     match sample.kind:
         "watch": parts[2]=2 if parts[2]==1 else 1

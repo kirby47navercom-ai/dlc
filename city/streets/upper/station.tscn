@@ -298,7 +298,7 @@ waypoints = PackedStringArray("Starts/cart", "Decks/Freight")
 id = "cart"
 title = "수레 하역 기록지"
 location = "중앙역 화물 적재대"
-description = "전차 증기구 위 화물 선반에 수레가 주조소로 나가며 남긴 하역표가 끼었다."
+description = "전차 증기구 위 화물 선반에 수레가 주조소로 나가며 흘린 온실행 하역표가 끼었다."
 dialogue = "탐정@4|중앙역 증기구 위로 올라오니 수레 적재대가 보이네. 하역 기록지가 남아 있어.\n부엉이|전에 지나칠 땐 김만 뿜던 자리인데, 바람을 타고 보니 새 흔적이 잡히네."
 requires = PackedStringArray("cool")
 

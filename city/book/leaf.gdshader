@@ -21,7 +21,7 @@ void fragment() {
     if (verso == recto) { discard; }
     float x = mix(gutter,extent.x,UV.x) * direction;
     vec2 at = spine + vec2(recto ? x : -x, (UV.y-.5)*extent.y);
-    vec2 sample_at = at * SCREEN_PIXEL_SIZE;
+    vec2 sample_at = at / SHEET;
     vec3 ink = recto ? textureLod(previous,sample_at,0.).rgb : textureLod(live,sample_at,0.).rgb;
     float turn = sin(PI*phase);
     float grazing = 1.-min(abs(facing),1.);

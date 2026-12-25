@@ -1,5 +1,7 @@
 // Local coordinates are measured from the stitching, in units of one leaf.
 // Integrate a rotating tangent along the page. Its arc length stays constant.
+// Page geometry is authored on this sheet at every render resolution.
+const vec2 SHEET = vec2(1600.,900.);
 uniform float phase : hint_range(0.0,1.0) = 0.4;
 uniform float direction = 1.0;
 uniform vec2 spine = vec2(800.,421.);

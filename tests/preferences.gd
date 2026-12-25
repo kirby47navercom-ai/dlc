@@ -101,6 +101,9 @@ func _run() -> void:
     root.add_child(game)
     await process_frame
     check(options.values == Options.DEFAULTS, "default settings")
+    options.layout.maximized = true
+    options.change("size",options.values.size)
+    check(not options.layout.maximized,"the current preset also restores a maximized window")
     var legacy := Options.DEFAULTS.duplicate()
     legacy.erase("frame_limit")
     legacy.erase("run_mode")

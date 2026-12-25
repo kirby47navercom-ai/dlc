@@ -6,7 +6,7 @@ render_mode unshaded, blend_disabled;
 uniform float opacity : hint_range(0.,.55) = .28;
 
 void fragment() {
-    vec2 pixel = SCREEN_UV / SCREEN_PIXEL_SIZE - spine;
+    vec2 pixel = SCREEN_UV * SHEET - spine;
     vec2 st = vec2((abs(pixel.x)-gutter)/(extent.x-gutter),pixel.y/extent.y+.5);
     float dist = paper_distance(st);
     float d = pixel.x*direction;

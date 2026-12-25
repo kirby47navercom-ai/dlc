@@ -201,7 +201,7 @@ lines = Dictionary[String, PackedStringArray]({
 "Letter2.timeout.0": PackedStringArray("잉크가 먼저 번졌네. 얼룩을 말리고 다시 한 쌍 맞춰 보자.", "The ink beat us to it. Let it dry and match the pair again."),
 "Letter2.ending.0": PackedStringArray("잉크가 멎었어. 온실 친전과 인쇄소 원본이 정확히 맞물렸네.", "The ink's stopped spreading. The Glasshouse letter matches the original at the Press."),
 "Letter2.ending.1": PackedStringArray("아침 일찍 다리를 절며 오신 분이에요. 작은 신발을 품고 계셨죠.", "He came limping in early that morning, clutching a tiny shoe."),
-"Letter2.ending.2": PackedStringArray("원고엔 사고를 없던 일로 쓰지 말아 달라는 부탁만 적혀 있었어요.", "His note asked only one thing—don't write the accident out of existence."),
+"Letter2.ending.2": PackedStringArray("이 원고엔 사고를 없던 일로 쓰지 말아 달라는 부탁만 적혀 있네.", "This draft asks only one thing—don't write the accident out of existence."),
 "Letter2.ending.3": PackedStringArray("봉투 안쪽에 수로 함 표식이 있어. 황동 명찰 반쪽 그림이야.", "There's an Undercanal locker mark inside the envelope. Half a brass tag."),
 "Letter2.ending.4": PackedStringArray("지워진 이름의 나머지 절반, 그 수로 함에 잠겨 있겠네. 가 보자.", "The other half of the erased name must be inside that canal locker. Let's go."),
 "Letter2.margin.0": PackedStringArray("그날 아침, 다리를 절면서도 그 작은 신발을 꼭 안고 왔댔지.", "That morning, he limped in clutching that little shoe, she said."),

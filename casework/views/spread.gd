@@ -571,7 +571,7 @@ func interpret(argument, animated := false) -> void:
     var comparing: bool=not argument.proofs.is_empty()
     $Reason/Title.text=page.title
     if page.follow_up:
-        $Reason/Title.text = tr(page.title) + ("   2 / 2" if reading!=page else "   1 / 2")
+        $Reason/Title.text = page.title + ("   2 / 2" if reading!=page else "   1 / 2")
     $Reason/Observed.text = Paragraph.balance($Reason/Observed,reading.observation)
     _exhibit($Reason/Sample, page.art, page.id)
     var signing: bool = page.id == "order" and reading == page.follow_up

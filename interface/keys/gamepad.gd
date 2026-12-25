@@ -255,6 +255,10 @@ func _logical(id: Vector2i) -> int:
         if menu.dialog.visible: return slot
         return Bindings.controller.action(slot)
     var command := Bindings.controller.action(slot)
+    # The south button always turns the page in a conversation, as the guide says.
+    if slot == KEY_SPACE and not practice and (menu.game.city if menu.game.city else menu.game).mode == \
+            (menu.game.city.Mode.TALK if menu.game.city else menu.game.Mode.TALK):
+        return KEY_ENTER
     if command == KEY_SPACE and not practice:
         var scene: Node = menu.game.city if menu.game.city else menu.game
         if menu.game.city and scene.mode in [scene.Mode.BOOK, scene.Mode.ASK, scene.Mode.MACHINE,

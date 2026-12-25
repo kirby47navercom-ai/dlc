@@ -179,6 +179,26 @@ func finish_on_site(id: String) -> void:
     check(copy.restore(data.snapshot()) and copy.proved(id) and not copy.negatives.pending(id), "shared field and book record " + id)
 
 
+## A changed option must not wait for the next conversation or district.
+func motion_option() -> void:
+    var original = game.hud.preferences
+    var options := preload("res://interface/front/preferences.gd").new()
+    options.values = options.DEFAULTS.duplicate()
+    game.hud.preferences = options
+    for kind in [1, 0]:
+        options.values.motion = kind
+        game._motion_preference()
+        var traces := 0
+        for spot in game.points.get_children():
+            var residue: Node = spot.get_node_or_null("Residue")
+            if residue:
+                traces += 1
+                check(residue.get_node("Motion").visible == (kind == 0), "street trace follows reduced motion")
+        check(traces > 0, "a trace to compare")
+    game.hud.preferences = original
+    options.free()
+
+
 func run() -> void:
     begin_route(5)
     if live:
@@ -210,6 +230,7 @@ func run() -> void:
 
     state.unlock_old(["ANI_04","GFX_05","ECO_CALL"])
     await enter(3)
+    motion_option()
     prior("cups")
     unavailable("cups")
     await pilot.current("Lantern")

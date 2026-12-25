@@ -101,6 +101,7 @@ func _ready() -> void:
     hud.insight.finished.connect(_focus_line)
     if hud.preferences:
         hud.preferences.changed.connect(_light_preference)
+        hud.preferences.changed.connect(_motion_preference)
     record.save_path = save_path
     if initial_growth:
         record.growth = initial_growth
@@ -242,7 +243,7 @@ func travel(index: int, via_lift := false, on_foot := false, freight := false, p
     else:
         var line := goal()
         # A tracked lead already names its district; naming the street twice crowds the line.
-        _field(line if line.begins_with(chapter.region) else chapter.region + "     ·     " + line)
+        _field(line if line.begins_with(chapter.region) or growth.dossier.registry.tracked_district() >= 0 else chapter.region + "     ·     " + line)
     if first_entry or resuming:
         record.save_game(place if resuming else {}, first_entry)
     else:
@@ -936,6 +937,20 @@ func _ending(deduction := false) -> void:
 func _light_preference() -> void:
     if hud.preferences.values.soft_light:
         _clear_light_cues()
+
+
+## Reduced motion chosen from the pause menu also stills the traces already on this street.
+func _motion_preference() -> void:
+    if not is_instance_valid(street) or not is_instance_valid(roofs):
+        return
+    var calm: bool = hud.preferences.values.motion
+    _refresh_films()
+    roofs.mark_trail(state, calm)
+    growth._refresh_letter()
+    for spot in points.get_children():
+        var residue := spot.get_node_or_null("Residue")
+        if residue:
+            residue.get_node("Motion").visible = not calm and state.has("GFX_02")
 
 
 func _clear_light_cues() -> void:

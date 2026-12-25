@@ -254,9 +254,11 @@ func _sluice_access(page: Resource) -> String:
 
 
 func route_tip(page: Resource) -> String:
+    var ch := FILES.district(page.id)
+    var street: int = page.rooftop if page.rooftop>=0 else ch
+    if zone>=0 and street!=zone and (page.rooftop>=0 or ch>0):
+        return "M   노선도에서 " + FILES.files[street].region+" 선택"
     if page.rooftop>=0:
-        if page.rooftop!=zone:
-            return "M   노선도에서 " + FILES.files[page.rooftop].region+" 선택"
         match _sluice_access(page):
             "NPC": return "E   주민에게 한 번 더 묻기" if game.has("npc") else "E   토비에게 말 걸기"
             "a": return "E   찢긴 배달 가방 조사"
@@ -273,7 +275,6 @@ func route_tip(page: Resource) -> String:
         return "S   몸을 낮추고 배수구에서 발자국 조사"
     if page.source=="READ":
         return "Tab   단서 가방    E   송장 판독"
-    var ch := FILES.district(page.id)
     var source := _missing_source(page,ch)
     if source=="asked":
         return "E   주민에게 한 번 더 묻기"

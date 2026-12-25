@@ -302,7 +302,7 @@ func change(key: String, amount: int, commit := true) -> void:
     var value := clampi(amount, 0, LIMITS.get(key, 1))
     if key == "mode":
         _record_window()
-    if values[key] != value or (key == "size" and layout.bounds.has_area()):
+    if values[key] != value or (key == "size" and (layout.bounds.has_area() or layout.maximized)):
         if key == "size":
             layout = Layout.new()
         values[key] = value

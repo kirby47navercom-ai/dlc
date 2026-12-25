@@ -35,14 +35,14 @@ float tooth(vec2 p) {
 
 // Simulate the outgoing palette and sampling grid on the live scene only.
 // No screenshot of the workshop or saved copy of a previous district.
-vec3 old_print(vec2 uv, vec2 pixel) {
-    vec2 cell = pixel * previous_block;
+vec3 old_print(vec2 uv, vec2 cell) {
     vec3 ink = textureLod(paper, (floor(uv/cell) + .5) * cell, 0.).rgb;
     return print_palette(ink,previous_grade);
 }
 
 void fragment() {
-    vec2 px = SCREEN_PIXEL_SIZE;
+    // One design pixel. Old dots and paper grain keep their size on a 4K screen.
+    vec2 px = SCREEN_PIXEL_SIZE * max(1.,1./(900.*SCREEN_PIXEL_SIZE.y));
     vec2 pos = SCREEN_UV;
     vec2 grain_at = pos / px;
     vec2 metric = vec2(px.y / px.x, 1.0);
@@ -58,7 +58,7 @@ void fragment() {
     vec3 ink = vec3(0.);
     if (tier == 2) {
         // Reconstruct the previous block size from the current playfield, never the workshop.
-        ink = old_print(pos,px);
+        ink = old_print(pos,previous_block > 1. ? px * previous_block : SCREEN_PIXEL_SIZE);
         if (previous_rate > 0.) {
             // Before a frame-rate upgrade, expose the page one impression at a time.
             float step_count = clamp(previous_rate * .45,3.,16.);

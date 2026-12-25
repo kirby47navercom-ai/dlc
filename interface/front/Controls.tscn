@@ -422,8 +422,8 @@ offset_left = 554
 offset_top = 0
 offset_right = 1084
 offset_bottom = 74
-keys = "N"
-caption = "수사 수첩"
+keys = "Backspace"
+caption = "단서 추적 해제"
 
 [node name="Control6" parent="Shortcuts" instance=ExtResource("command")]
 offset_left = 554

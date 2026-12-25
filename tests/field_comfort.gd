@@ -342,6 +342,8 @@ func lead_checks() -> void:
         var test := data.duplicate(true)
         test.tracking = invalid
         check(proof.restore(test) and not proof.tracking, "unknown or solved tracking never discards a save")
+    var remote: Resource = reg.FILES.page("cool")
+    check("구리 주조소" in reg.route_tip(remote) and reg.target(remote) == null,"a lead in another district names its station")
     city.state.research.tracking = "sun"
     reg.bind(city, city.state, city.zone)
     check(not reg.tracking, "later cases stay out of an earlier route")

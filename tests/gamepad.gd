@@ -267,10 +267,12 @@ func play() -> void:
         return
     sync_game()
     check(game.mode == Mode.TALK and game.hud._line_number == 1, "game entered once")
+    check(prefs.rebind_pad(KEY_SPACE,KEY_Q),"move jump to a chord")
     for i in 14:
         if game.mode != Mode.TALK:
             break
         await press(JOY_BUTTON_A)
+    prefs.reset_pad()
     await frames(14)
     check(game.mode == Mode.FIELD, "continue speaking")
     prefs.rebind(KEY_D,KEY_J)

@@ -18,9 +18,11 @@ func sample(tag: String) -> Image:
     await process_frame
     await RenderingServer.frame_post_draw
     var image := root.get_texture().get_image()
-    if not path.is_empty():
+    if image.get_width() != 1600:
+        image.resize(1600,900,Image.INTERPOLATE_BILINEAR)
+    if not path.is_empty() and not tag.begins_with("wide_"):
         check(image.save_png(path.path_join("leaf_" + tag + ".png")) == OK,"Write " + tag)
-    drawn += 1
+    drawn += int(not tag.begins_with("wide_"))
     return image
 
 
@@ -130,9 +132,11 @@ func inspect_turn(tag: String, code: Key, dir: int, tower := false) -> void:
         var landed := await sample(tag + "_landed")
         var origin := LEFT if dir > 0 else RIGHT
         var target := RIGHT if dir > 0 else LEFT
+        # The turning sheet is a 900p print, so its lettering softens briefly on a larger screen.
+        var limit := .02 if tag.begins_with("wide_") else .009
         for rect in [LEFT,RIGHT]:
-            check(difference(old,start,rect) < .009,tag + " recto matches original")
-            check(difference(end,landed,rect) < .009,tag + " verso in reading order")
+            check(difference(old,start,rect) < limit,tag + " recto matches original")
+            check(difference(end,landed,rect) < limit,tag + " verso in reading order")
         check(difference(mid,old,origin) < .012,tag + " resting page stays still")
         check(difference(mid,landed,target) < .012,tag + " next page revealed")
         check(difference(bend,old,target) > .02,tag + " front bends")
@@ -190,6 +194,17 @@ func run() -> void:
     check(book.get_node("Notes/Ledger").visible,"Open index")
     await inspect_turn("return",KEY_ESCAPE,-1)
     check(page.visible,"Dismiss index")
+    if DisplayServer.get_name() != "headless":
+        # Above 1600 x 900 the root canvas renders at the monitor's density.
+        var before := root.size
+        root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+        root.size = Vector2i(2560,1440)
+        await frames(8)
+        await inspect_turn("wide_case",KEY_D,1)
+        await inspect_turn("wide_back",KEY_A,-1)
+        root.content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT
+        root.size = before
+        await frames(8)
     await inspect_reversal(leaf)
     click(page.get_node("Next"))
     moving(leaf,1,"Click")

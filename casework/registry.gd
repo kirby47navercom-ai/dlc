@@ -123,6 +123,9 @@ func unmet(page: Resource) -> String:
         var id: String = gear
         if state.has(id):
             continue
+        # A restored old notebook can have Marco's film already on the desk.
+        if id=="GFX_03" and page.id=="pause" and (data.work.has(page.id) or data.negatives.entries.has(page.id)):
+            continue
         while true:
             var item: Resource = state.entry(id)
             if not item.need.is_empty() and not state.has(item.need):

@@ -9,7 +9,7 @@ lines = Dictionary[String, PackedStringArray]({
 "ink.002": PackedStringArray("서지 않았어요", "didn't stop|didn’t stop"),
 "ink.003": PackedStringArray("어제", "yesterday"),
 "ink.004": PackedStringArray("벽 뒤", "behind the wall"),
-"ink.005": PackedStringArray("세 군데", "three spots|three places"),
+"ink.005": PackedStringArray("같은 판", "same plate"),
 "ink.006": PackedStringArray("혼자", "on my own|alone"),
 "ink.007": PackedStringArray("모두", "every citizen|everyone"),
 "ink.008": PackedStringArray("도착 칸", "arrival slot|arrival box"),

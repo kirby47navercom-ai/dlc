@@ -82,8 +82,8 @@ func _catalogs() -> void:
         "수조":["Investigation1.start.1","Investigation1.cards.1","Investigation1.tips.1"],
         "배경":["Backup.lockgate.hints.1"],
         "기억 말소":["Tower.notes.1","Case6.order.opening.0","Case6.order.follow_up.0"],
-        "신원 미상":["Press.talk.3","Investigation4.edited.0","Investigation5.edited.0","ui.imprint.003"],
-        "배달부":["Press.talk.3","Case4.roller.result.0","Investigation4.edited.0","Investigation4.original.0"],
+        "신원 미상":["ui.imprint.020","Investigation4.edited.0","Investigation5.edited.0","ui.imprint.003"],
+        "배달부":["Press.solved.0","Case4.roller.result.0","Investigation4.edited.0","Investigation4.original.0"],
         "모두 동의":["Investigation8.c.0","Investigation8.why.0","Investigation8.findings.2",
             "Crossing4.caption.1","Tower.interview.1","ui.tower.065"]
     }
@@ -191,6 +191,9 @@ func _film_and_stamp_captions() -> void:
 
 
 func _marked() -> void:
+    for n in 4:
+        var leo: PackedStringArray=Lexicon.STORY.lines["Press.talk.%d"%n]
+        expect("세 군데" not in leo[0] and "신원 미상" not in leo[0] and "three spots" not in leo[1].to_lower() and "unidentified" not in leo[1].to_lower(), "Let the player locate the edits")
     var body := RichTextLabel.new()
     body.bbcode_enabled = true
     for i in WITNESSES.size():

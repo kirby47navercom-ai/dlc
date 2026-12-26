@@ -71,7 +71,8 @@ func invest_first() -> void:
     for confirm in [KEY_E,KEY_E,KEY_ENTER,KEY_SPACE,KEY_E]:
         await tap(confirm)
         check(book.stamps==first_budget and game.growth.shop._pending.is_empty(),"open desk without spending stamps")
-    await spend("GFX_01", [KEY_D, KEY_D, KEY_D])
+    await ResearchInput.read_offer(game.growth.shop)
+    await spend("GFX_01", [])
     await spend("UI_GUIDE", [KEY_A])
     await spend("UI_LENS", [KEY_S])
     await tap(KEY_ESCAPE)

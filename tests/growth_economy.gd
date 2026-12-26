@@ -46,7 +46,8 @@ func catalog() -> void:
             if first:
                 used[first-1]+=entry.cost
     check(totals == TOTALS and cost == 162, "branch totals")
-    check(used==[17,22,29,29,24,28,7],"postage by first field use")
+    check(used==[17,26,25,29,24,28,7],"postage by first field use")
+    check(files.first_use("GFX_03")==2 and state.entry("GFX_03").cost==4 and state.entry("GFX_03").level==5,"see the station without altering the purchase")
     for item in state.badges:
         state.badge(item.id)
         state.badge(item.id)

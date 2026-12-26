@@ -68,12 +68,18 @@ func alley() -> void:
     check(game.growth.shop.visible and actor.position.x < 1300, "no desk walk")
     await tap()
     check(book.stamps == 6, "opening the portable desk cannot buy the highlighted part")
-    for i in 3:
-        await tap(KEY_D)
+    var desk=game.growth.shop
+    check(desk._groups[desk._branch][desk._row].id=="GFX_01","choose color first")
+    await ResearchInput.read_offer(desk)
     await tap()
     await frames(33)
     await snap("reveal")
-    await frames(38)
+    for i in 150:
+        if desk._recommended=="MOV_BASE": break
+        await frames(1)
+    check(desk._groups[desk._branch][desk._row].id=="MOV_BASE","offer the affordable jump next")
+    await tap()
+    check(book.stamps==4 and not actor.mobility,"no accidental second purchase")
     await tap(KEY_ESCAPE)
     check(book.growth.has("GFX_01") and not actor.mobility, "graphics first")
     game.queue_free()

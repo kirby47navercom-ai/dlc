@@ -15,6 +15,7 @@ signal preview(id: String)
 
 @export_group("복원 미리보기")
 @export var route_map: Texture2D
+@export_range(.5,3,.1,"suffix:s") var city_reveal_time := 2.0
 
 @export_group("복원 레버")
 @export_range(0.14, 0.38, 0.005, "suffix:s") var handle_time := 0.22
@@ -729,13 +730,23 @@ func _show_world(title: String, feedback: String) -> void:
     _world.tween_property($Desk, "modulate:a", 0.0, 0.12)
     _world.parallel().tween_property($Shade, "modulate:a", 0.0, 0.12)
     _world.parallel().tween_property($Banner, "modulate:a", 1.0, 0.12)
-    _world.tween_interval(0.51 if _branch == 3 else 0.28)
+    _world.tween_interval(city_reveal_time if _pending=="GFX_03" else .51 if _branch==3 else .28)
     _world.tween_property($Desk, "modulate:a", 1.0, 0.2)
     _world.parallel().tween_property($Shade, "modulate:a", 1.0, 0.2)
     _world.parallel().tween_property(_handle, "progress", 0.0, handle_time).set_delay(0.07)
     _world.tween_interval(0.09)
     _world.tween_property($Banner, "modulate:a", 0.0, 0.18)
     _world.tween_callback($Banner.hide)
+    if _pending=="GFX_01" and _recommended==_pending and _trail.is_empty() and not _state.has("MOV_BASE") and _state.reason("MOV_BASE").is_empty():
+        # Moving to another tab or closing the desk kills this reveal and
+        # cancels the recommendation. Only a new input can buy the jump.
+        _world.finished.connect(_offer_movement)
+
+
+func _offer_movement() -> void:
+    if not visible or _show_badges or _state.has("MOV_BASE"): return
+    _recommended="MOV_BASE"
+    _jump_to(_locations[_recommended])
 
 
 func _badge_page() -> void:

@@ -6,7 +6,7 @@ const Book=preload("res://reconstruction/log.gd")
 const FILES=preload("res://casework/files.tres")
 const RECALL:=[-1,0,1,2,5,7,8]
 const PROOFS:=["hat","pause","replace","cups","paper","boots","consent"]
-const NEEDLES:=["모자","서지 않았어요","어제","벽 뒤","세 군데","혼자","모두"]
+const NEEDLES:=["모자","서지 않았어요","어제","벽 뒤","같은 판","혼자","모두"]
 @export_group("관측 범위")
 @export_range(0,32,1,"suffix:px") var caption_margin:=9.0
 @export_range(.06,.8,.01,"suffix:s") var hold_time:=.28

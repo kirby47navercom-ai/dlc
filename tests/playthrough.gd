@@ -110,6 +110,12 @@ func repair(expected: int) -> void:
     await ResearchInput.read_offer(game.growth.shop)
     check(guard.is_stopped(), "a pause enables the suggested purchase")
     await snap("bench%d" % expected)
+    if expected==Stage.MOBILITY:
+        if not book.growth.has("GFX_01") and book.stamps>=5:
+            check(game.growth.shop._recommended=="GFX_01","color on first visit")
+            for i in 3: await tap(KEY_A)
+        else:
+            check(game.growth.shop._recommended=="MOV_BASE","offer jump after an early detour")
     await tap()
     await frames(45)
     await tap(KEY_ESCAPE)

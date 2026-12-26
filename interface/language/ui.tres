@@ -3289,7 +3289,7 @@ lines = Dictionary[String, PackedStringArray]({
 "ui.survey.001": PackedStringArray("서지 않았어요", "never stopped"),
 "ui.survey.002": PackedStringArray("어제", "yesterday"),
 "ui.survey.003": PackedStringArray("벽 뒤", "behind the wall"),
-"ui.survey.004": PackedStringArray("세 군데", "three spots"),
+"ui.survey.004": PackedStringArray("같은 판", "same plate"),
 "ui.survey.005": PackedStringArray("모두", "everyone"),
 "ui.survey.006": PackedStringArray("잡음 복귀", "Restore Noise"),
 "ui.survey.007": PackedStringArray("잡음 낮추기", "Lower Noise"),
@@ -3836,5 +3836,6 @@ lines = Dictionary[String, PackedStringArray]({
 "ui.casework.errand": PackedStringArray("활자판은 챙겼어. 이건 베르너 앞에서 펼쳐야지.", "I've got the type. This one gets opened in front of Werner."),
 "ui.campaign.short": PackedStringArray("균열 수거   ·   %s까지 우표 %d장", "Collect rifts   ·   %s, %d Stamps to go"),
 "ui.terrace.help.1": PackedStringArray("탁본에서 붉은 쐐기가 향한 쪽으로 받침 바늘을 돌린다.", "Turn the needle the way the red wedge points on the rubbing."),
+"ui.earlyCity.001": PackedStringArray("색과 점프를 모두 복원할 수 있다.", "You can afford both color and jumping."),
 "ui.terrace.help.2": PackedStringArray("탁본과 방향이 맞은 거울   %d / 3", "Mirrors matching the rubbing   %d / 3")
 })

@@ -542,6 +542,11 @@ func save_now() -> void:
 func next_feature() -> String:
     if not growth.active:
         return book.next_feature()
+    # The first six stamps cover both upgrades. Never recommend spending
+    # the last stamps on color if it would strand a player without a jump.
+    if book.stage==Stage.CENSORED and book.found(Clue.PLATE | Clue.STRAP) and not book.growth.has("GFX_01"):
+        if book.growth.reason("GFX_01").is_empty() and book.stamps >= book.growth.entry("GFX_01").cost + book.growth.entry("MOV_BASE").cost:
+            return "GFX_01"
     var tool: String = growth.dossier.registry.next_tool()
     return tool if tool else book.next_feature()
 
@@ -675,6 +680,8 @@ func _hint() -> String:
         var id: String = next_feature()
         if not id:
             return "Tab   단서 가방"
+        if id=="GFX_01" and book.stage==Stage.CENSORED:
+            return growth.workbench_hint()+"    ·    색과 점프를 모두 복원할 수 있다."
         if book.stamps < book.growth.entry(id).cost:
             return "E   균열 수거    ·    %s까지 우표 %d장" % [book.growth.entry(id).title, book.growth.entry(id).cost - book.stamps]
         return growth.workbench_hint() + "    ·    다음 조사에 필요한 기능   " + book.growth.entry(id).title

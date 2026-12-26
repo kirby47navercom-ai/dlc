@@ -43,6 +43,7 @@ var _drag := Vector2.INF
 var _origin := Vector2.INF
 var _slide_changed := false
 var _recent := false
+var _field_print := ""
 var _ink := 0
 var _arrived := false
 var _preview_id := ""
@@ -142,6 +143,7 @@ func _unfold(next: View, step := 1) -> void:
 
 
 func _fold(enter_film := false) -> void:
+    _field_print = ""
     if registry.zone >= 0 and not enter_film:
         game.reconstruction.prepare_page("")
     _preview_id = ""
@@ -157,6 +159,7 @@ func _fold(enter_film := false) -> void:
 
 
 func _return_field(hint := "", back := false) -> void:
+    var subject := _field_print if view in [View.REVIEW,View.INDEX] else ""
     _memory()
     _fold()
     var return_to_book := back and _from_book
@@ -167,6 +170,8 @@ func _return_field(hint := "", back := false) -> void:
     if not hint:
         hint = game.goal() if registry.zone>=0 else game._hint()
     game._field(hint)
+    if not subject.is_empty():
+        game.get_node("PixelLayer/ClueFocus").consider(game,registry.zone,subject)
 
 
 func _say(lines: String, then: Callable) -> void:
@@ -250,6 +255,7 @@ func _start_film() -> void:
 
 
 func _entry() -> void:
+    _field_print = ""
     if choice==6:
         if data.count(ch)<6:
             choice = registry.recommend()
@@ -325,6 +331,7 @@ func _compare() -> void:
     turn.begin(1 if returning else -1,false)
     registry.review_origin = "" if returning else page.id
     page = FILES.page(link)
+    _field_print = ""
     _recent = false
     spread.reward(page,false)
     turn.refresh()
@@ -357,6 +364,7 @@ func _show_review(recent: bool) -> void:
     _recent = recent
     _unfold(View.REVIEW)
     spread.reward(page,recent)
+    _field_print = page.id if recent and spread.review.get_node("Card/ProofPrint").visible else ""
     if recent:
         _cue(&"restore")
 

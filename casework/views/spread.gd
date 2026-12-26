@@ -83,6 +83,7 @@ func _settle_motion() -> void:
         return
     if has_node("Review"):
         insert.settle()
+        $Review/Card/ProofPrint.settle()
     for tween in [_tween, _slide, _stamp]:
         if tween and tween.is_running():
             tween.custom_step(1.0)
@@ -742,3 +743,4 @@ func reward(page: Resource, recent: bool) -> void:
     _stamp.tween_property(stamp,"modulate:a",1.0,.12)
     _settle_motion()
     insert.arrange(registry.state,page)
+    $Review/Card/ProofPrint.expose(page,registry.state,recent,turn.reduced)

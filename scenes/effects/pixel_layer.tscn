@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/effects/ClueFocus.tscn" id="local"]
 [ext_resource type="Shader" path="res://scenes/effects/pixelate.gdshader" id="1_shader"]
 [ext_resource type="PackedScene" path="res://scenes/effects/Optics.tscn" id="optics"]
 [ext_resource type="Script" path="res://scenes/effects/field_cover.gd" id="cover"]
@@ -23,5 +24,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+
+[node name="ClueFocus" parent="." instance=ExtResource("local")]
 
 [node name="Optics" parent="." instance=ExtResource("optics")]

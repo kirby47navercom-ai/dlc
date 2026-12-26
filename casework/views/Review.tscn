@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://casework/views/ProofPrint.tscn" id="print"]
 [ext_resource type="Script" path="res://casework/observations/rubbing.gd" id="rubbing"]
 [ext_resource type="Texture2D" path="res://art/slices/key.tres" id="brass_key"]
 
@@ -170,6 +171,8 @@ offset_right = 459
 offset_bottom = 62
 mouse_filter = 2
 rotation = -0.07
+
+[node name="ProofPrint" parent="Card" instance=ExtResource("print")]
 
 [node name="Tape" type="TextureRect" parent="Card"]
 offset_left = 179.0

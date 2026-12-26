@@ -4,6 +4,12 @@
 [ext_resource type="Shader" path="res://growth/raw/grid.gdshader" id="shader"]
 [ext_resource type="Shader" path="res://art/field_ink.gdshader" id="ink"]
 
+[ext_resource type="Shader" path="res://growth/raw/place.gdshader" id="print"]
+
+[sub_resource type="ShaderMaterial" id="Place"]
+resource_local_to_scene = true
+shader = ExtResource("print")
+
 [sub_resource type="ShaderMaterial" id="Silhouette"]
 shader = ExtResource("ink")
 shader_parameter/paper_tone = 1.0
@@ -37,4 +43,9 @@ offset_top = 772
 offset_right = 6530
 offset_bottom = 927
 material = SubResource("Floor")
+mouse_filter = 2
+
+[node name="Place" type="ColorRect" parent="."]
+visible = false
+material = SubResource("Place")
 mouse_filter = 2

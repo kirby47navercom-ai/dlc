@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://scenes/effects/clue_focus.gdshader" id="clear"]
+[ext_resource type="Script" path="res://scenes/effects/clue_focus.gd" id="script"]
+
+[sub_resource type="ShaderMaterial" id="local"]
+resource_local_to_scene = true
+shader = ExtResource("clear")
+
+[node name="ClueFocus" type="ColorRect"]
+visible = false
+material = SubResource("local")
+mouse_filter = 2
+script = ExtResource("script")
+alley = Dictionary[String, NodePath]({
+"hat": NodePath("Spots/Hat/Floating"),
+"strap": NodePath("Spots/Hat"),
+"ink": NodePath("Spots/Awning"),
+"trail": NodePath("Spots/Drain"),
+"tube": NodePath("Spots/Capsule"),
+"weight": NodePath("PneumaticTube")
+})
+station = Dictionary[String, NodePath]({
+"watch": NodePath("a"),
+"iron": NodePath("b"),
+"time": NodePath("Records/time"),
+"tape": NodePath("NPC"),
+"rails": NodePath("rail"),
+"pause": NodePath("Records/pause")
+})
+focus_areas = Dictionary[String, Rect2]({
+"hat": Rect2(-157, -113, 314, 219),
+"strap": Rect2(-218, -109, 363, 175),
+"ink": Rect2(-135, -98, 460, 285),
+"trail": Rect2(-202, -104, 385, 181),
+"tube": Rect2(-172, -395, 332, 308),
+"weight": Rect2(-124, -534, 254, 325),
+"watch": Rect2(-172, -103, 404, 182),
+"iron": Rect2(-209, -77, 439, 175),
+"time": Rect2(-190, -231, 380, 294),
+"tape": Rect2(-170, -578, 374, 284),
+"rails": Rect2(-182, -235, 363, 265),
+"pause": Rect2(-187, -247, 375, 308)
+})

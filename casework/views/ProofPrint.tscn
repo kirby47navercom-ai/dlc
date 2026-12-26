@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://casework/views/proof_print.gd" id="script"]
+[ext_resource type="Shader" path="res://casework/views/ProofPrint.gdshader" id="print"]
+[ext_resource type="PackedScene" path="res://casework/views/ProofNegative.tscn" id="image"]
+[ext_resource type="Texture2D" path="res://art/inquiry/film.tres" id="film"]
+
+[sub_resource type="ShaderMaterial" id="photo"]
+resource_local_to_scene = true
+shader = ExtResource("print")
+
+[node name="ProofPrint" type="TextureRect"]
+visible = false
+material = SubResource("photo")
+offset_left = 16
+offset_top = 12
+offset_right = 480
+offset_bottom = 273
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 0
+script = ExtResource("script")
+negative = ExtResource("image")
+alley = "res://art/skyline.png"
+station = "res://art/city/view1.png"
+crops = Dictionary[String, Vector3]({
+"hat": Vector3(0.244, 0.414, 0.61),
+"strap": Vector3(0.199, 0.755, 0.42),
+"ink": Vector3(0.768, 0.718, 0.56),
+"trail": Vector3(0.172, 0.817, 0.36),
+"tube": Vector3(0.154, 0.584, 0.47),
+"weight": Vector3(0.122, 0.661, 0.56),
+"watch": Vector3(0.552, 0.397, 0.56),
+"iron": Vector3(0.193, 0.547, 0.55),
+"rails": Vector3(0.793, 0.593, 0.5),
+"time": Vector3(0.632, 0.372, 0.61),
+"tape": Vector3(0.221, 0.266, 0.44),
+"pause": Vector3(0.365, 0.276, 0.52)
+})
+station_clues = PackedStringArray("watch", "iron", "rails", "time", "tape", "pause")
+prints = Dictionary[String, Texture2D]({"tape": ExtResource("film"), "pause": ExtResource("film")})

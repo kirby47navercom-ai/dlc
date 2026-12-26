@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://art/city/ink.tres" id="cut"]
+[ext_resource type="Texture2D" path="res://art/shine.tres" id="light"]
+[ext_resource type="Texture2D" path="res://art/slices/cap.tres" id="cap"]
+[ext_resource type="PackedScene" path="res://casework/observations/Dial.tscn" id="watch"]
+
+[node name="ProofNegative" type="SubViewport"]
+disable_3d = true
+size = Vector2i(704, 396)
+render_target_update_mode = 0
+gui_disable_input = true
+handle_input_locally = false
+canvas_item_default_texture_filter = 1
+
+[node name="District" type="Sprite2D" parent="."]
+position = Vector2(352, 198)
+region_enabled = true
+region_filter_clip_enabled = true
+
+[node name="Object" type="Node2D" parent="."]
+position = Vector2(462, 198)
+
+[node name="Haze" type="TextureRect" parent="Object"]
+offset_left = -433
+offset_top = -392
+offset_right = 433
+offset_bottom = 392
+mouse_filter = 2
+texture = ExtResource("light")
+expand_mode = 1
+self_modulate = Color(1, 0.94, 0.78, 0.84)
+
+[node name="Shadow" type="TextureRect" parent="Object"]
+offset_left = -194
+offset_top = -128
+offset_right = 206
+offset_bottom = 156
+mouse_filter = 2
+texture = ExtResource("cap")
+material = ExtResource("cut")
+expand_mode = 1
+stretch_mode = 5
+self_modulate = Color(0.07, 0.08, 0.12, 0.65)
+
+[node name="Evidence" type="TextureRect" parent="Object"]
+offset_left = -200
+offset_top = -142
+offset_right = 200
+offset_bottom = 142
+mouse_filter = 2
+texture = ExtResource("cap")
+material = ExtResource("cut")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Watch" parent="Object" instance=ExtResource("watch")]
+visible = false
+position = Vector2(0, 12)
+scale = Vector2(1.05, 1.05)

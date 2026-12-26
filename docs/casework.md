@@ -93,6 +93,7 @@
 | [구멍판](../casework/observations/Stencil.tscn) | 1 | `A·D`로 판을 바꾸고 `W·S`로 줄을 맞춘 뒤 `F`로 찍는다. 다시 맞추면 새로 찍어 대조한다. |
 | [각도계](../casework/observations/Sextant.tscn) | 1 | 관측창의 눈금과 가운데 나사를 차례로 누른다. `A·D`로 창을 고르고 `W·S`로 팔을 돌려 `F`로 고정할 수도 있다. 한쪽을 돌려도 다른 쪽은 풀리지 않는다. |
 | [분배판](../casework/observations/Circuit.tscn) | 1 | `A·D`로 플러그를 고르고 `W·S`로 회로를 고른다. `F`나 선택한 플러그를 누르면 연결이 바뀐다. 전력과 연결 수를 모두 확인한다. |
+| [수로 단면도](../casework/observations/CanalMap.tscn) | 2 | `W·S`로 도트와 선화를 오가며 사라지는 발판을 표시한다. 이어서 두 중계 단말기의 화면을 바꾸며 우편물이 어디까지 가는지 살핀다. |
 
 마우스로도 표본과 필름을 고를 수 있다. `H`를 한 번 누르면 관찰할 곳을, 한 번 더 누르면 구체적인 단서를 알려 준다. 틀려도 조작이 남는다. 이전 버전에서 조작하던 장부와 돔의 반사판은 그 단계에 한해 예전 방식으로 마친다. 분배판에서는 이전에 올린 추의 위치가 전력 연결로 이어진다.
 
@@ -165,7 +166,7 @@
 | 반송표의 주인 | 검열 역전 | 안주머니의 주소 | 거짓 의도 간파 |
 | 물가에서 바뀐 보폭 · 수로 상부 수문 | 완전한 필름 보간 | 두 현장의 시각 | 추적 동선 재생 |
 | 모두 맑음 | 원본 선화 완성 | 장부의 필압 → 맑음 덮기 재현 | 맑음 치환 해제 |
-| 사라진 길 | — | 압력 추적 → 광로 추적 | 두 겹 발판 전환 |
+| 사라진 길 | — | 수로 단면도 → 중계 단말기 | 두 겹 발판 전환 |
 | 설계자의 네 장 · 수로 도트 격실 | 설계자 기록실 | 시간순 정리 | 설계자 도면 해독 |
 | 두 눈의 시간차 | — | 두 눈의 잔상 | 황동 날개 받침 |
 
@@ -202,4 +203,4 @@
 
 각 사건의 원문과 도구, 선행 증거, 실험 목록은 [사건 자료](../casework/files.tres)에 연결되어 있다. [수사 수첩](../casework/Casework.tscn)과 [개별 화면](../casework/views)에서 위치와 그림을 편집한다. 자료의 `id`는 저장 키로 쓰인다. [진행 기록](../casework/progress.gd)과 [고층 자료](../city/streets/upper)를 함께 확인한다.
 
-[모델 검사](../tests/casework_models.gd)는 42건의 수첩 실험 52회와 중간 상태 복구를 검증한다. [현물 실험 검사](../tests/observations.gd)는 45개 장치를 키보드와 마우스로 각각 풀고 재개 상태와 도움말 배치를 대조한다. [현장 실험 27개](../tests/reconstruction_devices.gd), [가설과 반론](../tests/reconstruction_proofs.gd), [방향키로 완주](../tests/playthrough.gd), [고층 경로](../tests/upper_routes.gd), [메모 정정](../tests/revision.gd), [편지와 제보](../tests/enclosure.gd) 검사가 실제 장면을 거친다. 투자 가격과 수입은 [게임 복원 설계](restoration.md)에 정리했다.
+[모델 검사](../tests/casework_models.gd)는 42건의 수첩 실험 52회와 중간 상태 복구를 검증한다. [현물 실험 검사](../tests/observations.gd)는 47개 장치를 키보드와 마우스로 각각 풀고 재개 상태와 도움말 배치를 대조한다. [현장 실험 27개](../tests/reconstruction_devices.gd), [가설과 반론](../tests/reconstruction_proofs.gd), [방향키로 완주](../tests/playthrough.gd), [고층 경로](../tests/upper_routes.gd), [메모 정정](../tests/revision.gd), [편지와 제보](../tests/enclosure.gd) 검사가 실제 장면을 거친다. 투자 가격과 수입은 [게임 복원 설계](restoration.md)에 정리했다.

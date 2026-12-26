@@ -1,0 +1,122 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://casework/observations/canal_map.gd" id="map"]
+[ext_resource type="Texture2D" path="res://art/slices/letter.tres" id="letter"]
+[ext_resource type="Texture2D" path="res://art/city/terminal.tres" id="switch"]
+[ext_resource type="Texture2D" path="res://art/slices/gate.tres" id="gate"]
+[ext_resource type="Texture2D" path="res://city/book/pin.svg" id="pin"]
+
+[node name="CanalMap" type="Control"]
+offset_right = 590.0
+offset_bottom = 386.0
+mouse_filter = 2
+script = ExtResource("map")
+letter = ExtResource("letter")
+relay = ExtResource("switch")
+gate = ExtResource("gate")
+pin = ExtResource("pin")
+
+[node name="Pixels" type="Control" parent="."]
+offset_left = 125.0
+offset_top = 9.0
+offset_right = 285.0
+offset_bottom = 57.0
+mouse_filter = 2
+
+[node name="InkLayer" type="Control" parent="."]
+offset_left = 305.0
+offset_top = 9.0
+offset_right = 465.0
+offset_bottom = 57.0
+mouse_filter = 2
+
+[node name="Terminal1" type="Control" parent="."]
+offset_left = 19.0
+offset_top = 228.0
+offset_right = 55.0
+offset_bottom = 270.0
+mouse_filter = 2
+
+[node name="Terminal2" type="Control" parent="."]
+offset_left = 188.0
+offset_top = 144.0
+offset_right = 224.0
+offset_bottom = 186.0
+mouse_filter = 2
+
+[node name="Terminal3" type="Control" parent="."]
+offset_left = 282.0
+offset_top = 144.0
+offset_right = 318.0
+offset_bottom = 186.0
+mouse_filter = 2
+
+[node name="Terminal4" type="Control" parent="."]
+offset_left = 445.0
+offset_top = 144.0
+offset_right = 481.0
+offset_bottom = 186.0
+mouse_filter = 2
+
+[node name="Vault" type="Control" parent="."]
+offset_left = 536.0
+offset_top = 141.0
+offset_right = 572.0
+offset_bottom = 186.0
+mouse_filter = 2
+
+[node name="Site0" type="Control" parent="."]
+offset_left = 47.0
+offset_top = 182.0
+offset_right = 95.0
+offset_bottom = 274.0
+mouse_filter = 2
+
+[node name="Site1" type="Control" parent="."]
+offset_left = 96.0
+offset_top = 140.0
+offset_right = 162.0
+offset_bottom = 232.0
+mouse_filter = 2
+
+[node name="Site2" type="Control" parent="."]
+offset_left = 226.0
+offset_top = 91.0
+offset_right = 281.0
+offset_bottom = 189.0
+mouse_filter = 2
+
+[node name="Site3" type="Control" parent="."]
+offset_left = 328.0
+offset_top = 140.0
+offset_right = 436.0
+offset_bottom = 235.0
+mouse_filter = 2
+
+[node name="Site4" type="Control" parent="."]
+offset_left = 484.0
+offset_top = 91.0
+offset_right = 534.0
+offset_bottom = 189.0
+mouse_filter = 2
+
+[node name="Choice0" type="Control" parent="."]
+offset_left = 102.0
+offset_top = 295.0
+offset_right = 275.0
+offset_bottom = 356.0
+mouse_filter = 2
+
+[node name="Choice1" type="Control" parent="."]
+offset_left = 313.0
+offset_top = 295.0
+offset_right = 487.0
+offset_bottom = 356.0
+mouse_filter = 2
+
+[node name="Ink" type="Control" parent="."]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 590.0
+offset_bottom = 386.0
+mouse_filter = 2

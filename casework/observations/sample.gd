@@ -1,7 +1,7 @@
 @tool
 extends Resource
 ## 수첩의 기존 계측기에 끼우는 현물. 제목과 두 단계 도움말도 장면에서 함께 편집한다.
-@export_enum("stamp","spectrum","clock","film","balance","watch","stencil","sextant","magnet","lamps","address","joints","pulse","pipe","order","overlay") var kind: String
+@export_enum("stamp","spectrum","clock","film","balance","watch","stencil","sextant","magnet","lamps","address","joints","pulse","pipe","order","overlay","mirror") var kind: String
 ## 같은 작업판에 올리는 실제 종이와 천공 테이프.
 @export_enum("standard","timetable","perforations","notches","punch","drum","handoff","side_light","mask","sextant","circuit","signal","patrol","treads") var face := "standard"
 ## 장치에 끼우는 계측판. 각 장면에서 배치와 조작 영역을 함께 편집한다.

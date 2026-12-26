@@ -1,6 +1,8 @@
 extends RefCounted
 ## 시각 자료를 보고 정한 조작 순서. 구현의 정답 배열과 별도로 둔다.
 const STEPS: Dictionary = {
+    "bridge_pipe": "SFDFDDF",
+    "bridge_mirror": "FDF",
     "strap_overlay": "DSF",
     "trail_order": "AFAFWFDF",
     "weight_balance": "FDFDF",
@@ -72,6 +74,14 @@ static func point(lab, tray, moves: Array[Key], click: Callable) -> void:
     for code in moves:
         var dx:=int(code==KEY_D)-int(code==KEY_A)
         var dy:=int(code==KEY_S)-int(code==KEY_W)
+        if lab.page.id=="bridge":
+            if code==KEY_F:
+                await click.call(tray.insert.center(("Choice%d" if lab.study.routing else "Site%d")%row))
+            elif dy:
+                await click.call(tray.insert.center("InkLayer" if dy>0 else "Pixels"))
+            else:
+                row=posmod(row+dx,lab.study.rows())
+            continue
         if lab.page.id=="strap":
             var arrow: String={KEY_D:"Right",KEY_A:"Left",KEY_W:"Up",KEY_S:"Down",KEY_F:"Flip"}[code]
             await click.call(tray.insert.center(arrow))

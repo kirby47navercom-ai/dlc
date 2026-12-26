@@ -24,6 +24,8 @@
 [ext_resource type="PackedScene" path="res://casework/observations/Handoff.tscn" id="face_handoff"]
 [ext_resource type="PackedScene" path="res://casework/observations/Grazing.tscn" id="face_side_light"]
 [ext_resource type="PackedScene" path="res://casework/observations/Stencil.tscn" id="face_mask"]
+[ext_resource type="Script" path="res://casework/observations/canal_test.gd" id="canal_test"]
+[ext_resource type="PackedScene" path="res://casework/observations/CanalMap.tscn" id="canal_map"]
 
 [sub_resource type="Resource" id="toby_stamp"]
 script = ExtResource("sample")
@@ -242,6 +244,30 @@ ability = "‘맑음’으로 덮인 장부와 간판의 가짜 문구를 걷어
 shortcut = ""
 on_restore = ""
 
+[sub_resource type="Resource" id="canal_pipe"]
+script = ExtResource("sample")
+kind = "pipe"
+source = "wall"
+insert = ExtResource("canal_map")
+device = ExtResource("canal_test")
+title = "수로 단면도"
+task = "두 도면을 번갈아 보며 선화에서 사라지는 발판 세 곳을 짚는다."
+memo = "첫 계단에서 보관소까지, 같은 수로를 두 번 그렸다."
+tip = "도면을 바꿀 때 발밑을 본다. 어디에 빈틈이 생길까?"
+hint = "짧은 계단과 긴 다리를 살핀다. 문은 빗장만 달라진다."
+
+[sub_resource type="Resource" id="canal_mirror"]
+script = ExtResource("sample")
+kind = "mirror"
+source = "boots"
+insert = ExtResource("canal_map")
+device = ExtResource("canal_test")
+title = "중계 단말기"
+task = "2·3번 단말기의 화면을 정해 모형 우편물을 보관소까지 보낸다."
+memo = "처음과 끝은 고정돼 있다. 그 사이에 문과 물길이 하나씩 있다."
+tip = "우편물이 처음 멎은 자리를 살핀다. 빗장일까, 끊긴 발판일까?"
+hint = "우편물이 멎은 곳 바로 앞의 단말기에서 도면을 바꾼다."
+
 [sub_resource type="Resource" id="bridge"]
 script = ExtResource("page")
 id = "bridge"
@@ -250,7 +276,7 @@ observation = "네모난 격자에서는 두 발판이 잇닿는다. 선을 잇�
 consistent = "도트로 건넌 뒤 선화로 문을 통과한다."
 alternative = "선화로 건넌 뒤 도트로 문을 통과한다."
 contradiction = "문틀 안이 빽빽할 때는 바닥만 이어진다. 빈틈이 생기는 순간을 본다."
-joint = "도트는 끊긴 발판을 잇고 선화는 막힌 문을 연다. 이제 현장에서 바꿔 볼 차례다."
+joint = "발판과 문이 엇갈리는 지점을 확인했다. 보관소까지 가는 길이 이어진다."
 hint = "부엉이|단말기를 돌릴 때 다리랑 문이 어느 화면에서 열리는지 봐."
 title = "사라진 길"
 art = ExtResource("city_terminal")
@@ -272,6 +298,7 @@ rooftop = -1
 approach = ""
 exhibit = ""
 instruments = PackedStringArray("pipe", "mirror")
+samples = Array[Resource]([SubResource("canal_pipe"), SubResource("canal_mirror")])
 difficulty = 3
 variation = 34
 columns = 6

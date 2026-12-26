@@ -23,8 +23,53 @@ func click_at(p:Vector2) -> void:
     await frames(1)
 
 
+## Place the real bridge and gate positions on the printed route. Each
+## feature must still land in its own hit target if the street is edited.
+func canal_layout() -> void:
+    var street: Node = load("res://city/streets/canal.tscn").instantiate()
+    var paper=tray.insert
+    var start: float=street.get_node("Points/switch0").position.x
+    var end: float=street.get_node("Points/Archive").position.x
+    var left: float=paper.center("Terminal1").x
+    var right: float=paper.center("Vault").x
+    var sites:=["Lost1","Lost2","Gate1","Lost3","Gate2"]
+    var spots: Array[Rect2]=[]
+    for i in sites.size():
+        var object: Node2D=street.get_node("Paths/"+sites[i])
+        var x:=remap(object.position.x,start,end,left,right)
+        var slot: Rect2=paper.rect(paper.get_node("Site%d"%i))
+        check(slot.has_point(Vector2(x,slot.get_center().y)), "canal map "+sites[i])
+        check((object.get_meta("mode")=="bridge")==bool(paper.study.PLANKS&(1<<i)),"field layer "+sites[i])
+        for other in spots: check(not other.intersects(slot),"separate canal marks")
+        spots.append(slot)
+    for i in 4:
+        var station: Node2D=street.get_node("Points/switch%d"%i)
+        var x:=remap(station.position.x,start,end,left,right)
+        var box: Rect2=paper.rect(paper.get_node("Terminal%d"%(i+1)))
+        check(box.has_point(Vector2(x,box.get_center().y)), "canal relay %d"%(i+1))
+    street.free()
+
+
 func pointer(lab) -> void:
     var view=lab.study
+    if lab.page.id=="bridge":
+        if lab.kind=="pipe":
+            canal_layout()
+            check(not view.solved() and view.parts[2]==0, "inspect both layers")
+            await click_at(tray.insert.center("InkLayer"))
+            await click_at(tray.insert.center("Site2"))
+            check(view.parts[0]==1 and view.marked(2) and not view.solved(), "doors are not steps")
+            sheet.key(KEY_X)
+            check(not view.marked(2) and view.parts[0]==1, "undo preserves layer")
+        else:
+            check(view.stop()==2, "first blocked gate")
+            await click_at(tray.insert.center("Terminal3"))
+            check(view.stop()==2, "no bridge skips the gate")
+            await click_at(tray.insert.center("Terminal2"))
+            check(view.stop()==5 and view.solved(), "parcel arrives through both relays")
+            sheet.key(KEY_X)
+            check(view.stop()==2 and not view.solved(), "undo stops the parcel")
+        return
     if lab.page.id=="strap":
         var stencil=tray.insert
         var old: Dictionary=lab.snapshot()
@@ -425,7 +470,7 @@ func play() -> void:
         for page in sheet.FILES.files[index].pages:
             for step in page.instruments.size():
                 await exercise(page,step)
-    check(exercised==45,"45 physical experiments")
+    check(exercised==47,"47 physical experiments")
     for slug in ["hat","ink","tube","tape","watch","time"]:
         sheet.page=sheet.FILES.page(slug)
         for slot in sheet.page.instruments.size():

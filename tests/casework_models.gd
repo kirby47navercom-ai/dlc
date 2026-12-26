@@ -61,6 +61,30 @@ func inspect(lab) -> void:
         check([lab.page.id,s.sample.kind] in [["hat","magnet"],["strap","overlay"]],"only the two physical finds require no earlier proof")
     else:
         check(state.research.proved(source) and (FILES.district(source)<FILES.district(lab.page.id) or source in lab.page.prior),"unrestored sense")
+    if lab.page.id=="bridge":
+        var probe=lab.study.get_script().new(s.sample)
+        var untouched=probe.snapshot(lab.slot)
+        if lab.kind=="pipe":
+            for mask in 32:
+                for i in 5:
+                    if mask & (1<<i):
+                        probe.focus=i
+                        probe.mark()
+                check(not probe.solved(),"compare both layers before submitting")
+                probe.move(0,1)
+                check(probe.solved()==(mask==11),"two steps and the long span %d"%mask)
+                check(probe.restore(untouched),"fresh tracing paper")
+        else:
+            for choice in 4:
+                for i in 2:
+                    if choice & (1<<i):
+                        probe.focus=i
+                        probe.mark()
+                check(probe.stop()==[2,3,2,5][choice] and probe.solved()==(choice==3),"first obstruction %d"%choice)
+                check(probe.restore(untouched),"relay reset")
+        var invalid:Dictionary=untouched.duplicate(true)
+        invalid.values[1]=32 if lab.kind=="pipe" else 2
+        check(not probe.restore(invalid) and probe.snapshot(lab.slot)==untouched,"ignore corrupt canal mask")
     if lab.kind=="film":
         check(s.sample.labels.size()==14 and s.sample.frames.size()==6 and not s.sample.frames.has(null),"six illustrated moments on both strips")
     var legacy=Lab.new()
@@ -615,7 +639,7 @@ func _initialize() -> void:
                     check(absi(lab.reading(i,true))==10,"missing minutes "+page.captions[i])
     check(kinds.size()==9 and count==52 and seen.size()==42,"activity count")
     check(decisions==25,"25 evidence decisions in seven cases")
-    check(studies==45 and Steps.STEPS.size()==studies,"45 physical observations")
+    check(studies==47 and Steps.STEPS.size()==studies,"47 physical observations")
     check(restorations.size()==42,"unique rules")
     check(tools.size()==32 and not tools.has("SYS_OWL"),"all tools except final repair")
     for gear in state.upgrades:

@@ -191,5 +191,10 @@ lines = Dictionary[String, PackedStringArray]({
 "ui.paperback.003": PackedStringArray("편지 건네기", "Hand over letter"),
 "ui.paperback.004": PackedStringArray("%s에게 건네기", "Deliver to %s"),
 "ui.wind.fit": PackedStringArray("오토의 태엽 맞추기", "Fit Otto’s spring"),
+"ui.awing.001": PackedStringArray("처마 밑 살피기", "Peek under the eaves"),
+"ui.awing.002": PackedStringArray("쇠판과 대조", "Compare the iron plate"),
+"ui.awing.003": PackedStringArray("모자 기록", "Cap notes"),
+"ui.awing.004": PackedStringArray("발자국 기록", "Footprint notes"),
+"ui.awing.005": PackedStringArray("기송관 기록", "Tube notes"),
 "fragment.shortcut.gold": PackedStringArray("편집기에서 금빛이 돌면", "When the Editor flashes gold")
 })

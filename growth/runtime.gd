@@ -411,7 +411,7 @@ func handle(event: InputEvent) -> bool:
         game.hud.explain("아직 사용할 수 없는 기능이다.")
         return true
     if code == KEY_N and dossier.registry.accessible():
-        dossier.open()
+        dossier.open(game.nearby_proof() if zone<0 else "")
         return true
     if code == KEY_C and state.has("ECO_CALL"):
         open()

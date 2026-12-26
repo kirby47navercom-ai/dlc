@@ -1,6 +1,7 @@
 extends "res://tests/automation.gd"
 ## 살펴본 사람만 먼저 보는 증거. 기본 동선은 playthrough에서 관찰을 생략하고 완주한다.
 const Case = preload("res://case/investigation.gd")
+const Mouse := preload("res://tests/pointer_input.gd")
 
 
 func watch_grate() -> void:
@@ -41,6 +42,8 @@ func search_roof() -> void:
     await frames(24)
     check(world.on_sill() and not world.saw_wiring() and not world.induction.visible, "returning across the canopy is not the solution")
     await snap("sill")
+    var prompt:Control=game.hud.prompt.get_node("Input").get_child(0)
+    check(prompt.is_visible_in_tree() and not prompt.clickable and prompt.keys=="S","only the player can crouch")
     var before := Vector3i(book.stamps, book.xp, book.solved)
     key(KEY_S, true)
     await frames(55)
@@ -57,6 +60,32 @@ func search_roof() -> void:
     var copy := Case.new()
     copy.save_path = file
     check(copy.restore() and copy.growth.runs.get("saw_wiring", 0) == 1, "finding did not survive the checkpoint")
+    copy.free()
+    var sheet=game.growth.dossier
+    check(not book.growth.research.proved("hat"),"observation alone cannot clear the cap")
+    check(prompt.is_visible_in_tree() and prompt.clickable and prompt.keys=="E","offer the witnessed comparison")
+    book.growth.research.work.hat={"step":0}
+    check(not sheet.compare_at_eaves() and book.growth.research.work.has("hat"),"never erase an experiment in progress")
+    book.growth.research.work.erase("hat")
+    await Mouse.hit(prompt.get_node("Caption"))
+    await frames(4)
+    check(book.growth.research.proved("hat") and game.mode==Mode.TALK,"confirm at the eaves")
+    check(before==Vector3i(book.stamps,book.xp,book.solved),"no second payment or free site comparison")
+    await finish_lines()
+    await frames(22)
+    check(sheet.visible and sheet.view==sheet.View.REVIEW and sheet.page.id=="hat","same power via field investigation")
+    await snap("observed")
+    await tap(KEY_V)
+    check(game.mode==Mode.TALK and game.hud._spoken==sheet.page.field_result.get_slice("\n",0).get_slice("|",1)
+            and sheet.page.field_result.get_slice("\n",1) in game.hud._lines,"replay follows the field route")
+    await finish_lines()
+    await frames(22)
+    await tap(KEY_ESCAPE)
+    await frames(24)
+    check(game.mode==Mode.FIELD and not game.hud.prompt.visible and not sheet.compare_at_eaves(),"only one proof")
+    copy=Case.new()
+    copy.save_path=file
+    check(copy.restore() and copy.growth.research.proved("hat") and copy.growth.runs.get("cap_eaves")==1,"save field route")
     copy.free()
 
 

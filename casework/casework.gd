@@ -386,10 +386,31 @@ func _show_review(recent: bool) -> void:
         _cue(&"restore")
 
 
-func _reading() -> String:
+func _reading(replay:=false) -> String:
+    if page.id=="hat" and state.runs.get("cap_eaves",0)==1:
+        return page.field_result
+    var lead:String=page.opening+"\n" if replay else ""
     if page.id == "order" and game.record.has("0:safe"):
-        return page.result + "\n" + game.story.safe_note
-    return page.result
+        return lead + page.result + "\n" + game.story.safe_note
+    return lead + page.result
+
+
+## On the canopy, the plate can be compared with the wiring in situ. A
+## partly tested cap always stays on the player's own bench.
+func compare_at_eaves() -> bool:
+    if registry.zone>=0 or game.mode!=game.Mode.FIELD or not game.world.on_sill() or not game.world.saw_wiring():
+        return false
+    var cap := FILES.page("hat")
+    if data.work.has("hat") or not registry.can_open(cap):
+        return false
+    _from_book=false
+    registry.review_origin=""
+    ch=0
+    choice=data.TOPICS[ch].find(cap.id)
+    page=cap
+    state.runs.cap_eaves=1
+    _complete()
+    return true
 
 
 func _complete() -> void:
@@ -709,7 +730,7 @@ func key(input: int) -> void:
             elif code==KEY_R:
                 _compare()
             elif code==KEY_V:
-                _say(page.opening+"\n"+_reading(),_show_review.bind(false))
+                _say(_reading(true),_show_review.bind(false))
 
 
 func release_drag() -> void:

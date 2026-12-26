@@ -246,7 +246,7 @@ func _observe() -> void:
     var inspecting := low and on_sill()
     if looking_from_sill != inspecting:
         looking_from_sill = inspecting
-        if inspecting and not induction.visible:
+        if inspecting and not saw_wiring():
             book.growth.runs.saw_wiring = 1
             show_circuit()
             wiring_spotted.emit()

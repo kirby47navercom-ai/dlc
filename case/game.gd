@@ -10,6 +10,8 @@ const Stage = Book.Stage
 const Clue = Book.Clue
 const Site = Book.Site
 const PROOF_SITES := {&"Hat": Site.HAT, &"Capsule": Site.TUBE, &"Drain": Site.DRAIN}
+const SITE_NOTES := {Site.HAT:"hat", Site.TUBE:"tube", Site.DRAIN:"trail"}
+const NOTE_PROMPTS := {Site.HAT:"N   모자 기록", Site.TUBE:"N   기송관 기록", Site.DRAIN:"N   발자국 기록"}
 const ITEMS := [
     preload("res://art/slices/plate.tres"), preload("res://art/slices/strap.tres"),
     preload("res://art/slices/letter.tres"), preload("res://art/slices/print.tres")
@@ -25,6 +27,7 @@ enum Mode {FIELD, TALK, BENCH, BAG, RING, RESUME, CONFIRM, BUSY, END}
 @export_range(0.0, 0.4, 0.01) var compare_guard_seconds := 0.18
 @export_range(10, 90) var hint_delay := 40.0
 @export var ending_train_seconds := 3.6
+@export var eaves_prompt_offset := Vector2(54,-192)
 
 @onready var book := $Investigation
 var world: Node
@@ -349,7 +352,28 @@ func _on_moved_crate() -> bool:
             absf(hero.global_position.x - hull.global_position.x) <= $World/Spots/Crate.reach
 
 
+func _can_compare_above() -> bool:
+    return world.on_sill() and book.found(Clue.PLATE) and not book.growth.research.proved("hat") \
+            and not book.growth.research.work.has("hat")
+
+
+func nearby_proof() -> String:
+    if book.stage!=Stage.TRACE or not book.solved:
+        return ""
+    var spot: Node2D = world.nearby()
+    if not spot or not PROOF_SITES.has(spot.name):
+        return ""
+    var site: int = PROOF_SITES[spot.name]
+    var id: String = SITE_NOTES[site]
+    return id if book.solved & site and not book.growth.research.proved(id) else ""
+
+
 func _field_prompt(delta: float) -> void:
+    if growth.studying() and _can_compare_above() and (world.saw_wiring() or $FirstSteps.enabled()):
+        var prompt: String = "E   쇠판과 대조" if world.saw_wiring() else "S   처마 밑 살피기"
+        hud.nearby(prompt,world.sight.get_global_transform_with_canvas().origin+eaves_prompt_offset)
+        hud.hold_progress(0.0)
+        return
     var spot: Node2D = world.nearby()
     if not spot and _on_moved_crate():
         spot = $World/Spots/Crate
@@ -382,7 +406,9 @@ func _prompt(id: StringName) -> String:
     if id == &"Crate" and hero.crouched and growth.asides.available("crate"):
         return "E   상자 뒤에 숨기"
     if book.stage == Stage.TRACE and PROOF_SITES.has(id):
-        return "" if book.solved & PROOF_SITES[id] else "E   단서 대조"
+        if book.solved & PROOF_SITES[id]:
+            return NOTE_PROMPTS[PROOF_SITES[id]] if nearby_proof() else ""
+        return "E   단서 대조"
     if book.stage == Stage.CENSORED:
         if id == &"Crate" and not book.found(Clue.PLATE):
             return "E   조사"
@@ -404,6 +430,8 @@ func _prompt(id: StringName) -> String:
 
 
 func _inspect() -> void:
+    if _can_compare_above() and world.saw_wiring() and growth.dossier.compare_at_eaves():
+        return
     var spot: Node2D = world.nearby()
     if not spot:
         hud.hint(_hint())
@@ -412,7 +440,11 @@ func _inspect() -> void:
     if book.stage == Stage.TRACE and PROOF_SITES.has(id):
         _site = PROOF_SITES[id]
         if book.solved & _site:
-            hud.hint(_hint())
+            var focus := nearby_proof()
+            if focus:
+                growth.dossier.open(focus)
+            else:
+                hud.hint(_hint())
         else:
             _holding = 0.001
         return
@@ -498,6 +530,8 @@ func _gain(clue: int, line: String) -> void:
             line += "\n" + text.first_desk
         else:
             line += "\n" + text.first_stamp
+    if clue in [Clue.INVOICE,Clue.TRACK] and book.found(15) and not book.growth.research.proved("strap"):
+        line += "\n" + text.open_book
     if book.stage != stage and _next_errand():
         line += "\n" + _next_errand()
     _save()
@@ -621,10 +655,10 @@ func _submit() -> void:
     elif _site == Site.HAT:
         world.show_circuit()
         world.hat.play_once()
-    var responses := {Site.HAT: text.hat, Site.TUBE: text.capsule, Site.DRAIN: text.drain}
-    if _site == Site.HAT and world.saw_wiring():
-        responses[Site.HAT] = text.hat.replace(text.hat.get_slice("\n", 0), text.seen_hat)
-    _say(responses[_site], _hint(), book.solved == 7)
+    var proved: bool = book.growth.research.proved(SITE_NOTES[_site])
+    var responses := {Site.HAT: text.seen_hat, Site.TUBE: text.seen_capsule, Site.DRAIN: text.seen_drain} if proved else \
+            {Site.HAT: text.hat, Site.TUBE: text.capsule, Site.DRAIN: text.drain}
+    _say(responses[_site], _hint() if proved else NOTE_PROMPTS[_site], book.solved == 7)
     if book.solved != 7:
         hud.match_piece(choice)
     if book.growth.last_badge:

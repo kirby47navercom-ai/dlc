@@ -8,6 +8,8 @@ extends "res://casework/interpretation.gd"
 @export var cells := Vector2i.ONE
 @export_multiline var opening: String
 @export_multiline var result: String
+## 현장에서 직접 입증했다면 수첩에서도 그때의 대화를 되살린다.
+@export_multiline var field_result: String
 @export var captions: PackedStringArray
 @export_multiline var relationship: String
 @export var observations: PackedStringArray

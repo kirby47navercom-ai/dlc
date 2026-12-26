@@ -7,7 +7,10 @@ extends Node
 @export_multiline var strap: String
 @export_multiline var invoice: String
 @export_multiline var sight: String
+@export_multiline var open_book: String
 @export_multiline var seen_hat: String
+@export_multiline var seen_capsule: String
+@export_multiline var seen_drain: String
 @export_multiline var prints: String
 @export_group("복원과 반박")
 @export_multiline var first_stamp: String

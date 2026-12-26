@@ -309,6 +309,14 @@ func pointer(lab) -> void:
             else:
                 await click_at(tray._sample_center(2))
             check(view.parts[0]==1 and view.parts[1]==4,"oblique light and pin")
+            if view.sample.face=="punch":
+                var sample: Resource = view.sample
+                var photo: TextureRect = sheet.spread.lab.get_node("Frame/Second")
+                check(sample.specimens.size()==6 and photo.texture==sample.specimens[2],"inspect the timetable, no fixed answer")
+                for i in 6:
+                    sheet.key(KEY_D)
+                    check(photo.texture==sample.specimens[view.focus],"the specimen follows the cursor")
+                check(photo.texture==sample.specimens[2],"cycled through every specimen")
         "spectrum":
             await click_at(Vector2(551,93))
             check(view.parts[0]==1,"slide the top mask")

@@ -18,6 +18,11 @@ func _initialize() -> void:
     for index in Logbook.PAGES.size():
         var id: String = Logbook.PAGES[index]
         var file: Resource = load("res://reconstruction/files/"+id+".tres")
+        if id == "punch":
+            var narration := "\n".join([file.start, file.a, file.b, file.c, file.finish, file.comparison, " ".join(file.cards)])
+            check("윗귀" not in narration and "턱끈" not in narration and "의뢰장" not in narration,
+                    "the archive leaves the three scraps to the reader")
+            check("인쇄 전" not in file.stations[1], "do not title the tool with the conclusion")
         deep += int(file.deep)
         check(file.channels.size()==2 and file.effects.size()==2,id+" benefits")
         check(file.findings.size()==3 and file.exhibits.size()==3 and file.stations.size()==3,id+" observations")

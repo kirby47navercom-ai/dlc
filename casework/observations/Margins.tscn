@@ -102,7 +102,7 @@ mouse_filter = 2
 theme_override_colors/font_color = Color(0.06,0.15,0.2,1)
 theme_override_fonts/font = ExtResource("tag")
 theme_override_font_sizes/font_size = 21
-text = "붉은 인"
+text = "송장"
 horizontal_alignment = 1
 vertical_alignment = 1
 clip_text = true
@@ -139,7 +139,7 @@ mouse_filter = 2
 theme_override_colors/font_color = Color(0.06,0.15,0.2,1)
 theme_override_fonts/font = ExtResource("tag")
 theme_override_font_sizes/font_size = 21
-text = "잉크 얼룩"
+text = "시간표"
 horizontal_alignment = 1
 vertical_alignment = 1
 clip_text = true
@@ -213,7 +213,7 @@ mouse_filter = 2
 theme_override_colors/font_color = Color(0.06,0.15,0.2,1)
 theme_override_fonts/font = ExtResource("tag")
 theme_override_font_sizes/font_size = 21
-text = "도장"
+text = "하역표"
 horizontal_alignment = 1
 vertical_alignment = 1
 clip_text = true
@@ -309,6 +309,28 @@ mouse_filter = 2
 texture = ExtResource("paper")
 expand_mode = 1
 stretch_mode = 0
+
+[node name="Leaf" type="TextureRect" parent="Lamp"]
+visible = false
+offset_left = 5
+offset_top = 4
+offset_right = 222
+offset_bottom = 134
+mouse_filter = 2
+texture = ExtResource("paper")
+expand_mode = 1
+stretch_mode = 0
+pivot_offset = Vector2(108, 65)
+z_index = 1
+
+[node name="Fragment" type="TextureRect" parent="Lamp/Leaf"]
+offset_left = 18
+offset_top = 12
+offset_right = 199
+offset_bottom = 118
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Ink" type="Control" parent="."]
 offset_left = 0

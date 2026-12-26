@@ -19,6 +19,8 @@ extends Resource
 @export_multiline var hint: String
 ## 회중시계의 시각과 원인 후보, 먹지 6칸, 광원 두 개, 시곗조각, 필름 두 줄의 이름과 자막, 또는 저울 시료.
 @export var labels: PackedStringArray
+## 선택한 표본과 함께 바뀌는 수첩 왼쪽 원본 그림.
+@export var specimens: Array[Texture2D]
 ## 회중시계의 시각·원인 정답 번호, 먹지의 양각, 투영판 두 장과 틀의 비트, 시계의 양 끝 표식, 필름 위치, 또는 시료 무게.
 @export var marks: PackedInt32Array
 ## 회중시계 시각 후보 수, 먹지 채취 위치(비트)와 천공 견본 또는 흠집별 쐐기 방향(-1은 없음), 광학 판정 방식, 시작과 끝 홈, 저울 고정추와 시료 수.

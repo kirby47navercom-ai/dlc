@@ -350,6 +350,8 @@ func experiment(model, tips: int) -> void:
 
 func _inspect(study, tips: int, warning: String) -> void:
     var sample: Resource=study.sample
+    if study.focus < sample.specimens.size():
+        _exhibit($Experiment/Frame/Second,sample.specimens[study.focus],gauge.model.page.id)
     if sample.device:
         _write_inspection(sample,tips,warning,study.readout())
         return

@@ -16,6 +16,8 @@
 [ext_resource type="Texture2D" path="res://art/slices/stamp.tres" id="slices_stamp"]
 [ext_resource type="Texture2D" path="res://case/post/punch_slip.svg" id="paper_punch"]
 [ext_resource type="Texture2D" path="res://art/slices/strap.tres" id="slices_strap"]
+[ext_resource type="Texture2D" path="res://art/field/finds.png" id="finds"]
+[ext_resource type="Texture2D" path="res://art/inquiry/margins/letters.tres" id="request"]
 [ext_resource type="PackedScene" path="res://casework/observations/Margins.tscn" id="face_punch"]
 [ext_resource type="PackedScene" path="res://casework/observations/Drum.tscn" id="face_drum"]
 
@@ -191,6 +193,16 @@ ability = "공중에서 위아래와 대각선으로 증기를 뿜어 짧게 치
 shortcut = "공중에서 W 또는 S 누른 채 Shift"
 on_restore = "탐정@5|공중에서도 원하는 쪽으로 증기를 한 번 더 터뜨려 방향을 틀 수 있어.\n부엉이|옥상 꼭대기나 비스듬한 수문도 이제 한 호흡에 파고들겠는걸."
 
+[sub_resource type="AtlasTexture" id="rooftop_time"]
+atlas = ExtResource("finds")
+region = Rect2(328, 116, 291, 119)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="rooftop_cart"]
+atlas = ExtResource("finds")
+region = Rect2(1010, 142, 218, 167)
+filter_clip = true
+
 [sub_resource type="Resource" id="punch_stamp"]
 script = ExtResource("sample")
 face = "punch"
@@ -202,7 +214,8 @@ task = "시험지와 같은 모양으로 빛이 통하는 여백 세 장을 포�
 memo = "종이에 찍힌 잉크와 뚫린 구멍은 앞에서 보면 닮았다."
 tip = "앞빛으로 모서리를 살피고 뒤에서 빛을 비춰 본다."
 hint = "도장은 뒷빛을 막는다. 오른쪽 마름모의 어느 귀가 잘렸는지도 대조한다."
-labels = PackedStringArray("의뢰장", "붉은 인", "잉크 얼룩", "턱끈", "도장", "초고")
+labels = PackedStringArray("의뢰장", "송장", "시간표", "턱끈", "하역표", "초고")
+specimens = Array[Texture2D]([ExtResource("request"), ExtResource("slices_letter"), SubResource("rooftop_time"), ExtResource("slices_strap"), SubResource("rooftop_cart"), ExtResource("city_paper")])
 marks = PackedInt32Array(5, 4, 6, 5, 2, 5)
 rule = PackedInt32Array(41)
 
@@ -223,7 +236,7 @@ other = ExtResource("slices_strap")
 reel = ExtResource("reel_press")
 cells = Vector2i(6, 4)
 question = "여백의 구멍은 앞선 사건과 어떤 관계가 있나?"
-opening = "탐정@2|여백 모서리의 마름모 구멍, 첫날 본 그 흔적이랑 자꾸 겹쳐 보여.\n부엉이|우연치곤 구멍 모양이 너무 닮았잖아. 일부러 찍은 걸까?\n탐정@3|숨으려는 위장인지 일부러 남긴 표식인지, 직접 포개 보자."
+opening = "탐정@2|오토, 옛 부국장실 시험지를 기준 삼아 수첩 조각을 포개 보자.\n부엉이|좋아, 빛에 비춰 보면 겹치는 조각이 바로 드러날 거야."
 result = "탐정@4|세 물증 다 안 잘리는 여백에 찍혔어. 잘린 윗귀까지 똑같네.\n탐정@7|숨으려는 사람이 제일 먼저 지웠을 표식이야. 내가 완전히 헛짚었어.\n부엉이|하역 골목에 둥둥 뜬 그 모자, 추적을 따돌리려 꾸민 위장이 아니었네.\n탐정@6|그냥 달아난 자작극이 아니야. 끝까지 읽을 사람한테 남긴 신호였어.\n부엉이|아까는 수첩을 덮더니, 이번엔 바로 줄을 긋네?\n탐정@9|첫날 메모는 바로 고쳐 뒀어. 신호를 보낸 사람이 누군지 곧 풀리겠지."
 captions = PackedStringArray("시험 종이", "여백 구멍", "빛 투과대", "옛 펀치 자국")
 relationship = ""

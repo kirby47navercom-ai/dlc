@@ -6,7 +6,7 @@ const ENTRIES := {"PLATE":"나무 상자의 쇠판","STRAP":"모자의 턱끈","
 const PLACES := {"PLATE":"Crate","STRAP":"Hat","INVOICE":"Awning","TRACK":"Drain","READ":"Awning"}
 const STEPS := {"time":"weight","pause":"rails","mold":"rails","ticket":"cool","cart":"cool","wall":"glass","cups":"glass","draft":"glass","punch":"roller","edit":"roller","boots":"roller","diary":"bridge","sun":"bridge","consent":"bridge","spare":"wing"}
 const DEVICE_PROOFS := {
-    "board":"time","rail":"!", "scale":"!", "prism0":"glass", "prism1":"glass", "prism2":"glass", "Vault":"!",
+    "board":"time","rail":"!", "scale":"!", "prism0":"wall", "prism1":"wall", "prism2":"wall", "Vault":"!",
     "type0":"draft","type1":"roller","type2":"!", "Archive":"!",
     "lens0":"order","lens1":"order","lens2":"double","reverse":"!"
 }
@@ -137,8 +137,23 @@ func unmet(page: Resource) -> String:
     return ""
 
 
+## The loft yields a receipt, not a view inside the room. Preserve a film
+## or experiment already started in the older, room-first case.
+func room_locked(page: Resource) -> bool:
+    return page.id=="cups" and zone>=0 and not game.record.has("3:room") \
+            and not data.proved("cups") and not data.work.has("cups") \
+            and not data.negatives.entries.has("cups") and not data.closed(3)
+
+
+func room_tip() -> String:
+    if zone!=3:
+        var region: String = FILES.files[3].region
+        return "M   노선도에서 " + region + " 선택" if state.has("UI_MAP") else "다음 목적지    ·    " + region
+    return game.terrace_tip()
+
+
 func can_open(page: Resource) -> bool:
-    return not data.proved(page.id) and exists(page.id) and not prerequisite(page) and unmet(page).is_empty()
+    return not data.proved(page.id) and exists(page.id) and not prerequisite(page) and unmet(page).is_empty() and not room_locked(page)
 
 
 func _lead() -> String:
@@ -242,6 +257,8 @@ func advice(page: Resource) -> String:
         var action:String="관측 기능을 고른다." if logbook.path(n)<0 else ("근거를 대조한다." if k==3 else "현장 기록을 확인한다.")
         if k in [0,1,2]:action=item.stations[k]+"    ·    관측 이어가기"
         return item.place+"\n"+action
+    if room_locked(page):
+        return "계산서는 찾았다. 문 너머 찻상과 맞춰 봐야 한다."
     if data.work.has(page.id):
         return "%d단계부터 조사를 이어간다." % (page.visible_step(int(data.work[page.id].step))+1)
     return "수첩에 원본을 대고 직접 검증한다."
@@ -413,6 +430,8 @@ func goal() -> String:
         if data.crossings.needed(chapter()):return "N   거리 수사    ·    되찾은 감각으로 현장을 다시 본다."
         return "N   여섯 물증을 대조해 가설 확정"
     var page: Resource = FILES.files[chapter()].pages[index]
+    if room_locked(page) and exists(page.id) and not prerequisite(page):
+        return room_tip()
     if can_open(page):
         return "N   수사 수첩    ·    " + page.title
     if not exists(page.id) and page.rooftop>=0 and unmet(page).is_empty():

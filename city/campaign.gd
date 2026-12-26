@@ -228,6 +228,9 @@ func travel(index: int, via_lift := false, on_foot := false, freight := false, p
             if sign.destination == previous and sign.has_node("Arrival"):
                 hero.position = sign.get_node("Arrival").global_position
                 break
+    if index==3 and state.runs.get("untold",0)==Untold.SOLVED:
+        hero.position = points.get_node("Vault/Visitor").global_position
+        _stage_clara()
     $Detective/Follow.reset_smoothing()
     $Detective/Follow.force_update_scroll()
     owl.position = hero.position + Vector2(-126, -182)
@@ -298,6 +301,8 @@ func _input(event: InputEvent) -> void:
     if film_focus.subject:
         film_focus.handle(event)
         return
+    if event.is_pressed() and not event.is_echo():
+        film_focus.interrupt_pan()
     if mode == Mode.BUSY or event.is_echo():
         return
     if mode == Mode.TALK and hud.dialogue_input(event):
@@ -546,6 +551,12 @@ func _submit_proof() -> void:
         music.cue(&"success")
 
 
+func _second_visit() -> void:
+    if mark("greeted"):
+        record.save_game()
+    _ask()
+
+
 func _ask() -> void:
     _mode(Mode.ASK)
     var questions := [station_question if zone == 1 else ask_question, repeat_question]
@@ -620,14 +631,20 @@ func _interact() -> void:
     match id:
         "NPC":
             if not has("npc"):
-                _reward("npc", chapter.talk)
+                var encounter: String = chapter.talk
+                if chapter.repeat_greeting:
+                    encounter = encounter.rsplit("\n",true,1)[0]
+                _reward("npc", encounter)
             elif record.level == 7 and not has("after"):
                 mark("after")
                 record.save_game()
                 _say(chapter.after)
             elif state.has("SYS_INTER"):
                 _choice = 2 if _new_interview() else 0
-                _ask()
+                if chapter.repeat_greeting and not has("asked") and not has("greeted"):
+                    _say(chapter.talk.rsplit("\n",true,1)[-1], _second_visit)
+                else:
+                    _ask()
             else:
                 hud.hint(_need("SYS_INTER"),4.0)
         "a", "b":
@@ -720,10 +737,19 @@ func _operate(id: String) -> void:
         hud.hint(goal(), 4)
         return
     if id == "Vault" and _all("prism", 3):
-        if growth.dossier.develop_here("cups"):
-            return
         if not state.research.proved("wall"):
             hud.hint("문틀은 보이지만 손이 벽에 막힌다    ·    N   그림자가 없는 벽", 4)
+            return
+        if mark("room"):
+            record.save_game(street_position())
+            _refresh_films()
+        var desk = growth.dossier
+        if desk.develop_here("cups"):
+            return
+        if not state.research.proved("cups") and not desk.registry.exists("cups"):
+            var slip: Resource = desk.FILES.page("cups")
+            hud.hint(desk.registry.location(slip)+"    ·    "+desk.registry.route_tip(slip),4.0)
+            desk.registry.focus(slip)
             return
     if growth.dossier.gate(id):
         return
@@ -757,6 +783,7 @@ func _operate(id: String) -> void:
         else:
             hud.hint(goal())
     elif id == "Vault" and _all("prism", 3):
+        _stage_clara()
         _reward("won", chapter.solved)
     elif id == _next_device() and id not in ["Vault", "Archive"]:
         _mode(Mode.MACHINE)
@@ -765,6 +792,19 @@ func _operate(id: String) -> void:
         machines.open_device(id)
     else:
         hud.hint(goal())
+
+
+func _stage_clara() -> void:
+    var visitor: Node2D = points.get_node("Vault/Attendant")
+    _bring_witness(visitor.global_position-hero.global_position)
+
+
+func terrace_tip() -> String:
+    if not _all("prism",3):
+        return _toward(_next_device()) + "열쇠 탁본과 테라스 거울 대조"
+    if not has("room") and not state.research.proved("cups"):
+        return _toward("Vault") + "테라스 아래   ·   E   문 너머 조사"
+    return _toward("Vault") + "테라스 아래   ·   E   클라라와 두 자리 확인"
 
 
 func _preview_mirror(index: int, step: int) -> void:
@@ -792,8 +832,8 @@ func _finish_mirror(id: String, commit: bool) -> void:
     _visuals()
     if focused:
         music.cue(&"success")
-        points.get_node("Vault/Icon").play_once(1.0, true)
         _field("빛이 모여 벽에 문이 드러났다. 테라스 오른쪽 아래를 살핀다.")
+        film_focus.reveal(points.get_node("Vault/Icon"))
     elif _untouched_mirror().is_empty():
         _field("빛이 흩어진다. 탁본과 세 거울의 방향을 다시 대조한다.")
     else:
@@ -983,6 +1023,8 @@ func _motion_preference() -> void:
     if not is_instance_valid(street) or not is_instance_valid(roofs):
         return
     var calm: bool = hud.preferences.values.motion
+    if calm:
+        film_focus.interrupt_pan()
     _refresh_films()
     roofs.mark_trail(state, calm)
     growth._refresh_letter()
@@ -1112,8 +1154,8 @@ func goal() -> String:
     var id := _next_device()
     if id.is_empty():
         return "E   조사하기"
-    if id.begins_with("prism"):
-        return _toward(id) + "열쇠 탁본과 테라스 거울 대조"
+    if id.begins_with("prism") or id=="Vault":
+        return terrace_tip()
     if id.begins_with("switch") or id == "Archive":
         return _toward(id) + "다리   도트    /    문   선화    ·    다음 목표   " + points.get_node(id).caption
     match id:
@@ -1124,6 +1166,5 @@ func goal() -> String:
             if state.research.proved("double") and not state.runs.has("fitted_axis") and not has("won"):
                 return "태양 편집기    ·    E   태엽심 정렬"
             return "태양 편집기    ·    X   금빛일 때 역전"
-        "Vault": return "테라스 오른쪽 아래    ·    비밀 거래실 조사"
         "scale": return _toward(id) + "Q   열감 투시    ·    " + points.get_node(id).caption + " 조사하기"
     return _toward(id) + points.get_node(id).caption + "    ·    E   조사"

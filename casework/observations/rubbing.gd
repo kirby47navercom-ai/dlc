@@ -10,10 +10,9 @@ const SAMPLE := preload("res://casework/observations/key_marks.tres")
     set(value):
         chalk = value
         queue_redraw()
-@export_range(-1,2) var active := -1:
-    set(value):
-        active = value
-        queue_redraw()
+## 세 개의 흠집은 탁본 순서와 무관한 받침의 짝 표식이다.
+const GROOVES := [2,3,1]
+const PAPER := [2,0,1]
 
 
 static func angles() -> PackedInt32Array:
@@ -45,13 +44,20 @@ static func impression(page: CanvasItem, base: Vector2, radius: float, arcs: int
         page.draw_circle(base, radius * .135, fill, true, -1, true)
 
 
+static func cut_mark(canvas: CanvasItem, at: Vector2, number: int, unit: float, color: Color) -> void:
+    for i in GROOVES[number]:
+        var dx: float = (i - (GROOVES[number]-1)*.5)*unit*1.2
+        var rim := at+Vector2(dx,0)
+        canvas.draw_polyline(PackedVector2Array([rim+Vector2(-.34,0.)*unit,
+                rim+Vector2(0.,.64)*unit,rim+Vector2(.34,0.)*unit]),color,maxf(1.75,unit*.21),true)
+
+
 func _draw() -> void:
     var marks := angles()
     var pitch := size.x / marks.size()
-    var radius := minf(pitch*.405, size.y*.68)
+    var radius := minf(pitch*.405, size.y*.65)
     for i in marks.size():
-        var at := Vector2(pitch*(i+.5), size.y*.5 + radius*.415)
-        impression(self, at, radius, 2, marks[i], ink, chalk)
-        if i == active:
-            draw_line(at + Vector2(-radius, radius*.27), at + Vector2(radius, radius*.23), chalk, 3.0, true)
-            draw_line(at + Vector2(-radius*.65, radius*.35), at + Vector2(radius*.95, radius*.31), chalk, 1.5, true)
+        var slot: int = PAPER[i]
+        var at := Vector2(pitch*(i+.5), size.y*.5 + radius*.35)
+        impression(self, at, radius, 2, marks[slot], ink, chalk)
+        cut_mark(self,at+Vector2(0,radius*.20),slot,clampf(radius*.28,6.0,14.0),ink)

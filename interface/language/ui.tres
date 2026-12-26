@@ -3835,7 +3835,7 @@ lines = Dictionary[String, PackedStringArray]({
 "ui.reverse.help": PackedStringArray("도장이 금빛으로 바뀌는 순간 X를 누른다. 일찍 누르면 백업이 하나 준다.", "Press X the moment the stamp turns gold. Pressing early costs one backup."),
 "ui.casework.errand": PackedStringArray("활자판은 챙겼어. 이건 베르너 앞에서 펼쳐야지.", "I've got the type. This one gets opened in front of Werner."),
 "ui.campaign.short": PackedStringArray("균열 수거   ·   %s까지 우표 %d장", "Collect rifts   ·   %s, %d Stamps to go"),
-"ui.terrace.help.1": PackedStringArray("탁본에서 붉은 쐐기가 향한 쪽으로 받침 바늘을 돌린다.", "Turn the needle the way the red wedge points on the rubbing."),
+"ui.terrace.help.1": PackedStringArray("아래쪽 홈의 개수가 같은 탁본을 찾고, 붉은 쐐기와 바늘의 방향을 맞춘다.", "Match the notches below each dial, then turn the needle toward its red wedge."),
 "ui.earlyCity.001": PackedStringArray("색과 점프를 모두 복원할 수 있다.", "You can afford both color and jumping."),
 "ui.railbed.001": PackedStringArray("선로에서 뜬 탁본", "Rail Rubbings"),
 "ui.railbed.002": PackedStringArray("두 방향에서 빛을 비춰, 깊게 긁힌 홈에 새 쇳가루가 함께 있는 표본을 고른다.", "Use both lights. Pin the samples with fresh metal filings in deep scratches."),
@@ -3999,5 +3999,12 @@ lines = Dictionary[String, PackedStringArray]({
 "ui.alleyMarks.041": PackedStringArray("압력을 보내 어느 통이 뜨는지 본다.", "Send air and see which capsule rises."),
 "ui.alleyMarks.042": PackedStringArray("빈 통만 올랐다. 다른 관에서도 같은지 본다.", "Only the empty capsule rose. Try the other tube."),
 "ui.alleyMarks.043": PackedStringArray("관을 바꿔도 기준추가 든 통은 움직이지 않는다.", "The loaded capsule stays put in either tube."),
+"ui.terrace.001": PackedStringArray("계산서는 찾았다. 문 너머 찻상과 맞춰 봐야 한다.", "We have the bill. Check it against the tea table behind the door."),
+"ui.terrace.002": PackedStringArray("다락의 계산서가 가리키는 찻상은 어디에 있을까?", "Where’s the tea table for the bill in the loft?"),
+"ui.terrace.003": PackedStringArray("E   클라라와 두 자리 확인", "E   Check the seats with Clara"),
+"ui.terrace.004": PackedStringArray("E   문 너머 조사", "E   Look inside"),
+"ui.terrace.005": PackedStringArray("E   찻상과 계산서 대조", "E   Check the bill against the table"),
+"ui.terrace.006": PackedStringArray("테라스 아래   ·   E   문 너머 조사", "Below the terrace   ·   E   Look inside"),
+"ui.terrace.007": PackedStringArray("테라스 아래   ·   E   클라라와 두 자리 확인", "Below the terrace   ·   E   Check the seats with Clara"),
 "ui.terrace.help.2": PackedStringArray("탁본과 방향이 맞은 거울   %d / 3", "Mirrors matching the rubbing   %d / 3")
 })

@@ -102,7 +102,6 @@ offset_right = 355
 offset_bottom = 168
 mouse_filter = 2
 script = ExtResource("impression")
-active = 0
 
 [node name="Heading" type="Label" parent="."]
 offset_left = 410

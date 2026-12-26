@@ -233,7 +233,7 @@ func terrace() -> void:
     var panel = city.machines.terrace
     check(city._prompt(city.points.get_node("Vault")).is_empty(),"no secret room name through wall")
     for i in 3:
-        check(city.growth.dossier.registry.device_proof("prism%d"%i)=="glass","all mirrors need the optical proof")
+        check(city.growth.dossier.registry.device_proof("prism%d"%i)=="wall","all mirrors need the wall proof")
     await tap()
     await tap()
     check(city.mode==city.Mode.FIELD and city.angles[2]==0 and not city.has("prism2"),"confirm alone cannot solve")
@@ -281,7 +281,7 @@ func terrace() -> void:
     check(not city._all("prism",3) and city.points.get_node("Vault/Screen").visible,"three different bases must agree")
     await tap()
     await frames(25)
-    check(panel.choice==1 and panel.get_node("Rubbing").active==1,"adjust a committed setting")
+    check(panel.choice==1 and panel._slot==1 and panel.Rubbing.PAPER[1]!=1,"adjust a committed setting")
     await Mouse.send(self,panel.get_node("Pivot").get_global_transform_with_canvas().origin + Vector2.UP * panel.dial_radius)
     await frames(22)
     check(panel.choice==2, "physical dial hit")
@@ -294,7 +294,17 @@ func terrace() -> void:
         var ray := city.points.get_node("prism%d/Ray"%i) as Line2D
         check(ray.texture==null and ray.to_global(ray.points[1]).distance_to(focus.global_position)<1.0,"three solid beams converge")
     check(focus.get_node("Beam").visible,"return beam points to the entrance")
+    var lens: Camera2D = actor.get_node("Follow")
+    var door: Sprite2D = city.points.get_node("Vault/Icon")
+    await frames(28)
+    check(absf(lens.get_screen_center_position().x-door.global_position.x)<10.0, "spotlight the door even when the middle stand opens it")
     await picture("vault")
+    await frames(119)
+    check(lens.offset==Vector2.ZERO and lens.zoom==Vector2.ONE and door.frame==23, "camera returns to Nora and the door stays open")
+    city.film_focus.reveal(door)
+    await frames(15)
+    await tap(KEY_A)
+    check(lens.offset==Vector2.ZERO and lens.zoom==Vector2.ONE and door.frame==23, "first step interrupts door pan")
 
 
 func district() -> void:

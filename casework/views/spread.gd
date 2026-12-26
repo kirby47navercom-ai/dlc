@@ -194,7 +194,7 @@ func _thumbnail(item: Control, page: Resource, which: bool) -> void:
             caption = "단서 필요"
         elif registry.unmet(page):
             caption = "복원 필요"
-        elif page.rooftop>=0:
+        elif page.rooftop>=0 and not registry.exists(page.id):
             caption = "고지대"
     if done:
         var notes:=Enclosure.attachments(registry.state,page.id)
@@ -259,7 +259,7 @@ func contents(ch: int, selected: int, move := false) -> void:
             verb = "상세 기록"
         else:
             $Index/Sub.text = "조사 기록  %02d" % (selected+1)
-            $Index/Question.text = page.question
+            $Index/Question.text = "다락의 계산서가 가리키는 찻상은 어디에 있을까?" if registry.room_locked(page) else page.question
             note = registry.advice(page)
             var prior: Resource = registry.prerequisite(page)
             var part: String = registry.unmet(page)
@@ -271,6 +271,9 @@ func contents(ch: int, selected: int, move := false) -> void:
                 verb = "작업대 안내"
                 if registry.state.has("ECO_CALL"):
                     verb = "작업대"
+            elif registry.room_locked(page) and registry.exists(page.id):
+                hint = registry.room_tip()
+                verb = "거리로"
             elif available:
                 verb = "검증 시작"
             else:

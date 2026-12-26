@@ -612,8 +612,15 @@ func _prompt(spot: Node2D) -> String:
         return "Q   열감 투시"
     if (has("won") or has(id)) and (id in ["scale", "rail", "board", "Archive", "Vault"] or id.begins_with("prism") or id.begins_with("lens") or id.begins_with("type")):
         return ""
-    if id == "Vault" and not _all("prism",3):
-        return ""
+    if id == "Vault":
+        if not _all("prism",3):
+            return ""
+        if state.research.closed(3):
+            return "E   클라라와 두 자리 확인"
+        if not has("room"):
+            return "E   문 너머 조사"
+        if growth.dossier.film_ready("cups"):
+            return "E   찻상과 계산서 대조"
     if id == "Lift":
         return "E   승강기   ·   " + spot.caption
     return "E   " + spot.caption

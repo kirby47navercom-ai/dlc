@@ -91,10 +91,13 @@ func focus(ch: int,index: int) -> void:
 
 func open_proof(id: String) -> void:
     var ch: int=data.chapter(id)
-    await focus(ch,data.TOPICS[ch].find(id))
-    var page: Resource=pages.FILES.page(id)
-    expect(pages.registry.can_open(page),id+" "+pages.registry.advice(page))
-    await key()
+    if pages.registry.zone>=0 and game.reconstruction.active:
+        expect(pages.page.id==id,"continue the film entered on foot")
+    else:
+        await focus(ch,data.TOPICS[ch].find(id))
+        var page: Resource=pages.FILES.page(id)
+        expect(pages.registry.can_open(page),id+" "+pages.registry.advice(page))
+        await key()
     if pages.registry.zone>=0 and game.reconstruction.active:
         await preload("res://tests/reconstruction_walk.gd").new().run(self)
     await read_lines()

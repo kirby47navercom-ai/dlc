@@ -157,6 +157,8 @@ func gather(district: int) -> void:
         buy("SYS_INTER")
     else:
         await tap()
+        if district==3:
+            await finish_lines()
         check(game.mode == game.Mode.ASK, "interrogate")
         await snap("ask_%d" % district)
         await tap()

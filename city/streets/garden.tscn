@@ -806,6 +806,12 @@ script = ExtResource("spot")
 caption = "비밀 거래실"
 height = 433.0
 
+[node name="Visitor" type="Marker2D" parent="Points/Vault"]
+position = Vector2(-87, 0)
+
+[node name="Attendant" type="Marker2D" parent="Points/Vault"]
+position = Vector2(297, 0)
+
 [node name="Shade" type="Sprite2D" parent="Points/Vault" ]
 position = Vector2(0, -31)
 scale = Vector2(3.64, 0.155)

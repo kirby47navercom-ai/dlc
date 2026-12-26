@@ -37,7 +37,6 @@ func open(slot: int, values: PackedInt32Array, calm: bool) -> void:
     _turns = values.duplicate()
     _tips = 0
     $Help.text = ""
-    $Rubbing.active = slot
     $Heading.text = ["왼쪽 거울","가운데 거울","오른쪽 거울"][slot]
     _calm = calm
     settle()
@@ -82,7 +81,7 @@ func _help() -> void:
     var matched := 0
     for i in 3:
         matched += int(_turns[i] == Rubbing.angles()[i])
-    $Help.text = "탁본에서 붉은 쐐기가 향한 쪽으로 받침 바늘을 돌린다." if _tips == 1 else "탁본과 방향이 맞은 거울   %d / 3" % matched
+    $Help.text = "아래쪽 홈의 개수가 같은 탁본을 찾고, 붉은 쐐기와 바늘의 방향을 맞춘다." if _tips == 1 else "탁본과 방향이 맞은 거울   %d / 3" % matched
 
 
 func _choose(next: int) -> void:
@@ -102,6 +101,7 @@ func _draw() -> void:
     if not is_node_ready(): return
     var pivot: Vector2 = $Pivot.position
     Rubbing.impression(self,pivot,dial_radius,2,_pointer,ink,vermilion)
+    Rubbing.cut_mark(self,pivot+Vector2(0,11),_slot,14.0,ink)
     for i in 4:
         var tip := pivot + Rubbing.radial(i) * dial_radius
         draw_circle(tip,7.0,ink,true,-1,true)

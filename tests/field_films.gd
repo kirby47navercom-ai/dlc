@@ -237,6 +237,22 @@ func run() -> void:
     unavailable("flower")
     await pilot.jump("Loft", true, false, true)
     await pilot.pick("cups")
+    unavailable("cups")
+    var file: Resource = game.growth.dossier.FILES.page("cups")
+    var registry = game.growth.dossier.registry
+    var lab: Dictionary = state.research.work
+    lab["cups"] = {"step":1}
+    check(registry.can_open(file), "prior notebook investigation stays open")
+    lab.erase("cups")
+    var shots: Dictionary = state.research.negatives.entries
+    shots["cups"] = {}
+    check(registry.can_open(file), "prior room film stays open")
+    shots.erase("cups")
+    check(not registry.can_open(file), "a new reader must first visit the room")
+    for i in 3:
+        game.mark("prism%d"%i)
+    game.mark("room")
+    game._visuals()
     await study("cups", true)
     await enter(3)
     prior("flower")

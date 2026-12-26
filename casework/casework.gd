@@ -314,6 +314,12 @@ func _entry() -> void:
         _return_field(registry.location(page)+"    ·    "+registry.route_tip(page))
         registry.focus(page)
         return
+    if registry.room_locked(page):
+        _return_field(registry.room_tip())
+        if registry.zone==3:
+            var spot: Node2D = game.points.get_node(game._next_device())
+            game.growth._guide_to(spot.global_position-Vector2(0,92))
+        return
     if registry.zone>=0 and data.negatives.pending(page.id):
         _start_film()
         return

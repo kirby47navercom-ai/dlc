@@ -10,6 +10,8 @@ extends Node
 @export_group("조사")
 @export_multiline var intro: String
 @export_multiline var talk: String
+## 마지막 인사는 첫 대화를 마친 뒤 손님이 다시 말을 걸 때 돌아온다.
+@export var repeat_greeting := false
 @export_multiline var ask: String
 @export_multiline var solved: String
 @export_multiline var restored: String

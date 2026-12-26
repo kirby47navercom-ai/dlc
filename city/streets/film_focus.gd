@@ -3,6 +3,9 @@ extends Node
 const Bindings := preload("res://interface/keys/bindings.gd")
 @export_range(0.15, 1.2, 0.01, "suffix:s") var duration := 0.56
 @export_range(1.0, 2.0, 0.01) var magnification := 1.48
+@export_group("온실 문")
+@export_range(0.2, 1.5, 0.01, "suffix:s") var sweep := .61
+@export_range(1.0, 1.4, 0.01) var threshold_zoom := 1.13
 @onready var city = get_parent()
 @onready var camera: Camera2D = city.get_node("Detective/Follow")
 var subject: Node2D
@@ -11,6 +14,7 @@ var _direction: float
 var _zoom: Vector2
 var _offset: Vector2
 var _target: Vector2
+var _door: Sprite2D
 
 
 func inspect(site: Node2D) -> void:
@@ -36,8 +40,35 @@ func inspect(site: Node2D) -> void:
     _lens.tween_callback(_finish.bind(true))
 
 
+## Keep the controls live. A step, the notebook or another action returns
+## to Nora immediately, even if a different stand caught the final ray.
+func reveal(door: Sprite2D) -> void:
+    cancel()
+    if (city.hud.preferences and city.hud.preferences.values.motion) \
+            or (city.state.has("ACH_TRAIN") and city.state.settings.skip):
+        door.reset(true)
+        return
+    _zoom = camera.zoom
+    _offset = camera.offset
+    _target = door.global_position
+    _door = door
+    _door.reset()
+    var transit := sweep * clampf(absf(_target.x - city.hero.position.x)/1200.,.83,1.45)
+    _lens = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+    _lens.tween_method(_frame,0.,1.,transit)
+    _lens.tween_callback(_door.play_once.bind(1.,true))
+    _lens.tween_interval(_door.duration+.15)
+    _lens.tween_method(_frame,1.,0.,transit)
+    _lens.tween_callback(cancel)
+
+
+func interrupt_pan() -> void:
+    if _door:
+        cancel()
+
+
 func _frame(t: float) -> void:
-    camera.zoom = _zoom * lerpf(1.0, magnification, t)
+    camera.zoom = _zoom * lerpf(1.0, threshold_zoom if _door else magnification, t)
     camera.force_update_scroll()
     var middle := camera.get_screen_center_position() - camera.offset
     var half := get_viewport().get_visible_rect().size * .5 / camera.zoom
@@ -56,16 +87,20 @@ func _sync_view() -> void:
 
 
 func cancel() -> void:
-    if not subject:
+    if not subject and not _door:
         return
-    subject = null
     _lens.kill()
     camera.zoom = _zoom
     camera.offset = _offset
     _sync_view()
-    city.hero.examining = false
-    city.hero.facing = _direction
-    city.owl.perch_time = 0
+    if _door:
+        _door.reset(true)
+        _door = null
+    else:
+        subject = null
+        city.hero.examining = false
+        city.hero.facing = _direction
+        city.owl.perch_time = 0
 
 
 func _finish(screen: bool) -> void:

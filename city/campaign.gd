@@ -235,6 +235,8 @@ func travel(index: int, via_lift := false, on_foot := false, freight := false, p
     $Detective/Follow.force_update_scroll()
     owl.position = hero.position + Vector2(-126, -182)
     growth.bind(state,zone)
+    horizon.arrive(zone, street, record.has("6:won") or record.level == 7, record.has("square") or record.level == 7)
+    horizon.reduce(hud.preferences and hud.preferences.values.motion, hud.preferences and hud.preferences.values.soft_light)
     hero.arrive(resuming)
     growth.dossier.registry.point_out()
     apply_growth(not first_entry)
@@ -246,7 +248,7 @@ func travel(index: int, via_lift := false, on_foot := false, freight := false, p
         if index == 6:
             _ending()
         elif index == 1:
-            _say(story.arrival + "\n" + story.square, _leave_square)
+            _say(story.arrival + "\n" + story.square, _leave_square, null, false, &"square")
     elif state.runs.has("unread_case"):
         growth.read_testimony(int(state.runs.unread_case)-1)
     elif state.runs.has("untold"):
@@ -1022,9 +1024,22 @@ func _repair() -> void:
 
 
 func _story_sound(scene: StringName, number: int) -> void:
-    if scene == &"tower" and story.spring_line > 0 and number == chapter.solved.count("\n") + 1 + story.spring_line:
-        music.cue(&"shell")
-        _wound_down = true
+    if scene == &"tower":
+        var at: int = number - chapter.solved.count("\n") - 1
+        if at == 1 and horizon.cover < 1.0:
+            # Even a quick reader sees the true sky before Werner refers to it.
+            _cancel_sky()
+            horizon.drop(false)
+        if at == story.spring_line and story.spring_line > 0:
+            music.cue(&"shell")
+        if at == story.finale.count("\n") + 1:
+            # Otto finishes his own sentence before the spring runs down.
+            _wound_down = true
+            _cancel_sky()
+            _daybreak = horizon.open_sky(_animated_sky())
+    elif scene == &"square" and number == story.arrival.count("\n") + 1 + story.clara_line:
+        _cancel_sky()
+        _daybreak = horizon.open_sky(_animated_sky(), street.get_node("Square/Guest3"))
 
 
 ## The speaker stands within view instead of answering from the far end of the street.
@@ -1046,6 +1061,9 @@ func _ending(deduction := false) -> void:
 func _light_preference() -> void:
     if hud.preferences.values.soft_light:
         _clear_light_cues()
+    elif hud.preferences.values.motion:
+        _cancel_sky()
+    horizon.reduce(hud.preferences and hud.preferences.values.motion, hud.preferences and hud.preferences.values.soft_light)
 
 
 ## Reduced motion chosen from the pause menu also stills the traces already on this street.
@@ -1070,19 +1088,23 @@ func _clear_light_cues() -> void:
         _shine.kill()
         _shine = null
         $Effects/Light.color = _light
+    _cancel_sky()
+
+
+func _cancel_sky() -> void:
     if _daybreak:
         _daybreak.kill()
         _daybreak = null
-        $Effects/Rays.modulate.a = 0.89 if record.has("6:won") else 0.47
+
+
+func _animated_sky() -> bool:
+    return not hud.preferences or not (hud.preferences.values.soft_light or hud.preferences.values.motion)
 
 
 func _dawn() -> void:
     _dawn_pending = false
-    if hud.preferences and hud.preferences.values.soft_light:
-        return
-    _daybreak = create_tween()
-    _daybreak.tween_property($Effects/Rays, "modulate:a", 2.3, 2.0)
-    _daybreak.tween_property($Effects/Rays, "modulate:a", 0.89, 3.4)
+    _cancel_sky()
+    _daybreak = horizon.drop(_animated_sky())
 
 
 func _leave_square() -> void:

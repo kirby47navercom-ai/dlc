@@ -13,6 +13,8 @@ extends Node
 @export_group("마지막 도장 이후")
 ## finale 안에서 노라가 떨어진 태엽을 받는 줄. 0이면 금속음을 끈다.
 @export_range(0, 32) var spring_line := 7
+## 광장에서 클라라가 구름 사이를 가리키는 줄. 도착 인사는 세지 않는다.
+@export_range(1, 32) var clara_line := 4
 @export_multiline var finale: String
 @export_multiline var arrival: String
 @export_multiline var square: String

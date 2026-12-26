@@ -23,6 +23,7 @@ var film_paused := false
 @onready var duet := $Detective/Duet
 @onready var record := $Record
 @onready var story := $Story
+@onready var horizon := $Effects/Rays
 @onready var hud := $HUD
 @onready var music := $Soundscape
 @onready var owl := $Owl
@@ -357,7 +358,6 @@ func _visuals(switch_light: Node2D = null) -> void:
     $Detective/Trail.emitting = _full or state.rank() >= 13
     $Owl/Gold.visible = _full or record.level == 7
     $Effects/Rays.visible = state.has("GFX_04") and zone != 5 and not thermal
-    $Effects/Rays.modulate.a = 0.89 if record.has("6:won") else 0.47
     $Detective/Gazette.emitting = zone == 4 and state.has("GFX_06")
     $Detective/Air.emitting = state.has("GFX_02")
     $Detective/Air.modulate = Color(0.3, 0.94, 1) if zone == 5 else Color.WHITE
@@ -667,7 +667,7 @@ func _process(delta: float) -> void:
     var body: Vector2 = $Detective/Body.global_position
     for device in _clockwork:
         device.clear_silhouette(body)
-        if _street_motion and absf(device.global_position.x - hero.global_position.x) < 1380.0:
+        if _street_motion and absf(device.global_position.x - hero.global_position.x) < 1380.0 and not horizon.stopped(device):
             device.wind_clock(delta)
     var resting: bool = record.has("6:won") and record.level < 7 and (_wound_down or zone != 6)
     var limits := Vector2(street.get_node("Street/West").position.x + 40,

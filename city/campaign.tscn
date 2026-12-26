@@ -35,6 +35,8 @@
 [ext_resource type="Shader" path="res://scenes/effects/pixelate.gdshader" id="screen_grid"]
 [ext_resource type="PackedScene" path="res://city/story/Credits.tscn" id="credits"]
 
+[ext_resource type="Script" path="res://city/story/daybreak.gd" id="daybreak"]
+
 [sub_resource type="ShaderMaterial" id="CanalGrid"]
 resource_local_to_scene = true
 shader = ExtResource("screen_grid")
@@ -179,6 +181,7 @@ layer = 3
 
 [node name="Rays" type="ColorRect" parent="Effects"]
 material = SubResource("Rays")
+script = ExtResource("daybreak")
 offset_right = 1600.0
 offset_bottom = 900.0
 mouse_filter = 2

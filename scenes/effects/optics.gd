@@ -23,6 +23,7 @@ var _echo: Sprite2D
 var _zone := -1
 var _grade := 0
 var _day := false
+var street_sun := 1.0
 var _dusk := false
 var _time := 0.
 var _room_id := 0
@@ -96,6 +97,8 @@ func _set_light(index: int, inside: bool, rain: float, reduced: bool, gentle: bo
     var shade := 1. - rain
     var sensitivity := .33 if gentle else 1.
     var exposure := clampf((_grade-2.)/5.,0.,1.) * (.58 if _dusk and not inside else 1.)
+    if not inside:
+        exposure *= street_sun
     if not Engine.is_editor_hint() and lamp == _lamp and _scale == exposure and _dry == shade \
             and _sensitivity == sensitivity and _reduced == reduced:
         return

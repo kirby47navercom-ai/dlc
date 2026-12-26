@@ -105,6 +105,13 @@ func exercise(icon, gesture: Sprite2D, key: String) -> void:
         for i in hz:
             city._residents_tick(dt, true)
         check(icon.texture in idle, key + " speech cancellation")
+        city.growth.asides.words.text = key + " / aside"
+        city.growth.asides.guest = key
+        city._residents_tick(dt, true)
+        check(actor.line == city.growth.asides.words.text, key + " speaks while the player walks")
+        city.growth.asides.guest = ""
+        city._residents_tick(dt, true)
+        check(actor.line.is_empty(), key + " hands the line back to the detective")
         city._residents_tick(dt, false)
         check(icon.texture == rest and icon.visible and (not gesture or not gesture.visible), key + " frozen")
 
@@ -113,6 +120,9 @@ func _initialize() -> void:
     # 실제 필드와 대화창을 쓰되 트리에 넣지 않아 게임 저장 및 복원을 시작하지 않는다.
     city = preload("res://city/campaign.tscn").instantiate()
     city.hero = city.get_node("Detective")
+    city.growth = city.get_node("Growth")
+    city.growth.asides = city.growth.get_node("Asides")
+    city.growth.asides.words = city.growth.asides.get_node("Whisper/Slip/Words")
     city.hud = city.get_node("HUD")
     city.hud.talk = city.hud.get_node("Screen/Talk")
     for district in HEIGHTS.keys() + ["canal"]:

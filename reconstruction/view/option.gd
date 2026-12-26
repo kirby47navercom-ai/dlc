@@ -1,5 +1,7 @@
 @tool
 extends Control
+const Typeset = preload("res://interface/language/typeset.gd")
+@export_range(1,5) var reading_step := 3
 signal touched(index:int,side:int)
 signal pointed(index:int)
 @export_range(38, 62, 1, "suffix:px") var edge_width := 52.0
@@ -25,15 +27,20 @@ func fill(first:String,second:String,selected:bool,move:bool,number:=0,insignia:
         _slip.tween_property($Brush,"scale",Vector2.ONE,.135)
     $Pin.text="%02d"%(number+1)
     $Pin.self_modulate=Color(1,1,.97) if active else Color(.96,.93,.81)
-    var split:=size.x-97.0
-    if second:
-        var width:float=$Reading.get_theme_font("font").get_string_size(tr(second),HORIZONTAL_ALIGNMENT_LEFT,-1,23).x
-        split=clampf(size.x-maxf(width+52,232.0),size.x*.47,size.x*.78)
-    _fit($Subject,first,64,split-63,23 if second else 22)
-    _fit($Reading,second,split+6,size.x-split-49,23)
-    $Reading.add_theme_color_override("font_color",Color("fff1c9") if active else Color("9ddcd9"))
+    _layout(first,second)
     $Pin.size.y=size.y
     queue_redraw()
+
+
+func _layout(first:String,second:String) -> void:
+    var extra:=reading_step*Typeset.step(self)
+    var split:=size.x-97.0
+    if second:
+        var width:float=$Reading.get_theme_font("font").get_string_size(tr(second),HORIZONTAL_ALIGNMENT_LEFT,-1,23+extra).x
+        split=clampf(size.x-maxf(width+52,232.0),size.x*.47,size.x*.78)
+    _fit($Subject,first,64,split-63,(23 if second else 22)+extra)
+    _fit($Reading,second,split+6,size.x-split-49,23+extra)
+    $Reading.add_theme_color_override("font_color",Color("fff1c9") if active else Color("9ddcd9"))
 
 
 func _fit(label:Label,words:String,x:float,w:float,pt:int) -> void:
@@ -61,6 +68,13 @@ func _draw() -> void:
 
 func _ready() -> void:
     mouse_filter=Control.MOUSE_FILTER_STOP
+    var prefs:=get_tree().get_first_node_in_group(&"player_preferences")
+    if prefs: prefs.changed.connect(_refit)
+
+
+func _refit() -> void:
+    if visible and $Subject.text:
+        _layout($Subject.text,$Reading.text)
 
 
 func _gui_input(event:InputEvent) -> void:

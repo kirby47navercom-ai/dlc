@@ -4,6 +4,7 @@ extends Control
 signal command(code:int)
 signal picked(index:int)
 signal revise(index:int)
+const Typeset=preload("res://interface/language/typeset.gd")
 const Paragraph=preload("res://interface/press/paragraph.gd")
 const Kit=preload("res://reconstruction/devices/kit.gd")
 const Logbook=preload("res://reconstruction/log.gd")
@@ -166,16 +167,9 @@ func _show_paper(archive:bool) -> void:
 
 
 func _lines(label:Label,words:String,maximum:int,height:int) -> void:
-    var font:=label.get_theme_font("font")
-    var pt:=maximum
-    for n in 7:
-        label.add_theme_font_size_override("font_size",pt)
-        label.text=Paragraph.balance(label,words)
-        var count:=label.text.count("\n")+1
-        var used:float=font.get_height(pt)*count+(count-1)*label.get_theme_constant("line_spacing")
-        if used<=height or pt<=17:break
-        pt-=1
     label.size.y=height
+    label.set_meta(&"paragraph_point_size",maximum)
+    label.text=Paragraph.balance(label,words,0,true)
 
 
 func _heading(left:String,right:String,top:String,title:String) -> void:
@@ -185,6 +179,8 @@ func _heading(left:String,right:String,top:String,title:String) -> void:
     $Counter.text=right
     $Page/Place.text=top
     $Page/Subject.text=title
+    for label in [$Title,$Counter,$Page/Place,$Page/Subject]:
+        Typeset.line(label)
 
 
 func _list(rows:Array,selected:int,shifts:bool,check:Array=[]) -> void:
@@ -256,6 +252,7 @@ func invest(book:Resource,index:int,logbook,choice:int) -> void:
 func develop(item,ordinal:String,seconds:float) -> void:
     measure(item,true)
     $Counter.text=ordinal
+    Typeset.line($Counter)
     _list(item.rows(),-1,false)
     _commands("","계속")
     $Commands/Close.hide()

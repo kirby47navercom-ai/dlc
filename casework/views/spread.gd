@@ -1,5 +1,6 @@
 extends Control
 ## 지면 구성, 활자, 사진과 잉크. 입력이나 게임 규칙은 이 씬에 두지 않는다.
+const Typeset = preload("res://interface/language/typeset.gd")
 const Paragraph=preload("res://interface/press/paragraph.gd")
 const Enclosure=preload("res://casework/views/enclosure.gd")
 const Manual = preload("res://casework/manual.tres")
@@ -306,6 +307,7 @@ func experiment(model, tips: int) -> void:
     var page: Resource = model.page
     var index_kind := Manual.ids.find(model.kind)
     lab.get_node("Title").text = page.title
+    Typeset.line($Experiment/Title)
     $Experiment/District.text = registry.FILES.files[registry.FILES.district(page.id)].region
     $Experiment/Serial.text = "검증    %02d  /  %02d" % [model.slot+1,page.instruments.size()]
     $Experiment/Question.text = Paragraph.balance($Experiment/Question,page.question)
@@ -315,6 +317,7 @@ func experiment(model, tips: int) -> void:
     if page.id == "glass":
         $Experiment/Frame/Second.texture = null
     $Experiment/Heading.text = Manual.names[index_kind]
+    Typeset.line($Experiment/Heading)
     $Experiment/Rule.text = Paragraph.balance($Experiment/Rule,Manual.rules[index_kind])
     gauge.display(model,registry.data.facts)
     update_device(model,tips)
@@ -407,6 +410,7 @@ func _inspect(study, tips: int, warning: String) -> void:
     var source: Resource=registry.FILES.page(sample.source)
     $Experiment/Frame/Caption.text="%d장에서 복원   ·   %s" % [registry.FILES.district(source.id)+1,source.restoration]
     $Experiment/Heading.text=sample.title
+    Typeset.line($Experiment/Heading)
     $Experiment/Rule.text=Paragraph.balance($Experiment/Rule,rule)
     $Experiment/Count.write(count)
     $Experiment/Pen.text="조사 요령" if tips else "노라의 메모"
@@ -414,6 +418,12 @@ func _inspect(study, tips: int, warning: String) -> void:
     $Experiment/Memo.text=Paragraph.balance($Experiment/Memo,note)
     _tag($Experiment/Comment,warning if warning else comment,RED if warning else INK)
     commands_for(labels+"    E  검증    X  실행 취소    H  도움    Esc  목록")
+    _fit_experiment()
+
+
+func _fit_experiment() -> void:
+    Typeset.line($Experiment/Frame/Caption)
+    Typeset.line($Experiment/Pen)
     gauge.queue_redraw()
 
 
@@ -477,7 +487,7 @@ func update_device(model, tips: int, warning := "") -> void:
     $Experiment/Pen.text = "조사 요령" if hint else "관찰 기록" if kind=="order" else "노라의 메모"
     $Experiment/Memo.text = Paragraph.balance($Experiment/Memo,hint if hint else base)
     _tag($Experiment/Comment,warning if warning else comment,RED if warning else INK)
-    gauge.queue_redraw()
+    _fit_experiment()
 
 
 func _nudge(model) -> String:

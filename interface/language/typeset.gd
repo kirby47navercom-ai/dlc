@@ -2,6 +2,19 @@ extends RefCounted
 const GROUP := &"localized_headings"
 
 
+## The inspector sets a gain per reading step on printed labels. Keep this
+## independent of the last fit so switching languages or size is reversible.
+static func step(node: Node) -> int:
+    if not node.is_inside_tree() or Engine.is_editor_hint():
+        return 0
+    var prefs := node.get_tree().get_first_node_in_group(&"player_preferences")
+    return prefs.values.type_size if prefs else 0
+
+
+static func gain(label: Label) -> int:
+    return int(label.get_meta(&"reading_step")) * step(label) if label.has_meta(&"reading_step") else 0
+
+
 static func point_size(font: Font, copy: String, room: float, point: int, minimum := 15) -> int:
     if point <= minimum:
         return point
@@ -35,7 +48,7 @@ static func line(label: Label, inset := 4.0, minimum := 16) -> void:
         label.set_meta(&"authored_point_size",current)
         label.add_to_group(GROUP)
     label.set_meta(GROUP, [inset,minimum])
-    var size := int(label.get_meta(&"authored_point_size")) + int(label.get_meta(&"reading_gain",0))
+    var size := int(label.get_meta(&"authored_point_size")) + int(label.get_meta(&"reading_gain",0)) + gain(label)
     var copy := label.tr(label.text) if label.can_auto_translate() else label.text
     var room := label.size.x - 2.0 * inset
     if room <= 0.0:
@@ -43,7 +56,7 @@ static func line(label: Label, inset := 4.0, minimum := 16) -> void:
     var lines := copy.split("\n")
     for row in lines:
         size = point_size(font,row,room,size,minimum)
-    if label.clip_text:
+    if label.clip_text or label.has_meta(&"reading_step"):
         var spacing := label.get_theme_constant("line_spacing") * (lines.size() - 1)
         while size > minimum and font.get_height(size) * lines.size() + spacing > label.size.y:
             size -= 1

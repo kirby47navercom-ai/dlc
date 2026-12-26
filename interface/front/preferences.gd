@@ -284,6 +284,7 @@ func toggle_fullscreen() -> void:
 
 
 func reset_defaults() -> void:
+    var reset_type: bool = values.type_size != DEFAULTS.type_size
     values = DEFAULTS.duplicate()
     values.locale = initial_language(system_language)
     layout = Layout.new()
@@ -294,6 +295,8 @@ func reset_defaults() -> void:
     keycaps_changed.emit()
     _dirty = true
     _apply_all()
+    if reset_type:
+        _reflow()
     flush()
 
 
@@ -321,6 +324,8 @@ func change(key: String, amount: int, commit := true) -> void:
             keycaps_changed.emit()
         elif key == "locale":
             _apply_language()
+        elif key == "type_size":
+            _reflow()
         changed.emit()
     if commit:
         flush()

@@ -178,6 +178,7 @@ theme_override_font_sizes/font_size = 27
 theme_override_colors/font_color = Color(0.2275, 0.1882, 0.1804, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
+metadata/reading_step = 2
 
 [node name="Pointer" type="Line2D" parent="Branches/MOV"]
 visible = true
@@ -228,6 +229,7 @@ theme_override_font_sizes/font_size = 27
 theme_override_colors/font_color = Color(0.2275, 0.1882, 0.1804, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
+metadata/reading_step = 2
 
 [node name="Pointer" type="Line2D" parent="Branches/SYS"]
 visible = false
@@ -278,6 +280,7 @@ theme_override_font_sizes/font_size = 27
 theme_override_colors/font_color = Color(0.2275, 0.1882, 0.1804, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
+metadata/reading_step = 2
 
 [node name="Pointer" type="Line2D" parent="Branches/UI"]
 visible = false
@@ -328,6 +331,7 @@ theme_override_font_sizes/font_size = 27
 theme_override_colors/font_color = Color(0.2275, 0.1882, 0.1804, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
+metadata/reading_step = 2
 
 [node name="Pointer" type="Line2D" parent="Branches/GFX"]
 visible = false
@@ -378,6 +382,7 @@ theme_override_font_sizes/font_size = 27
 theme_override_colors/font_color = Color(0.2275, 0.1882, 0.1804, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
+metadata/reading_step = 2
 
 [node name="Pointer" type="Line2D" parent="Branches/ECO"]
 visible = false
@@ -428,6 +433,7 @@ theme_override_font_sizes/font_size = 27
 theme_override_colors/font_color = Color(0.2275, 0.1882, 0.1804, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
+metadata/reading_step = 2
 
 [node name="Pointer" type="Line2D" parent="Branches/ANI"]
 visible = false
@@ -478,6 +484,7 @@ theme_override_font_sizes/font_size = 27
 theme_override_colors/font_color = Color(0.2275, 0.1882, 0.1804, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
+metadata/reading_step = 2
 
 [node name="Pointer" type="Line2D" parent="Branches/OC"]
 visible = false
@@ -1346,6 +1353,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 theme_override_colors/font_shadow_color = Color(0.0824, 0.1686, 0.2549, 1)
 theme_override_constants/shadow_offset_y = 2
+metadata/reading_step = 3
 
 [node name="PriceTag" type="TextureRect" parent="List/Entry0"]
 mouse_filter = 2
@@ -1374,6 +1382,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 rotation = -0.08
 pivot_offset = Vector2(45, 22)
+metadata/reading_step = 3
 
 [node name="Done" type="TextureRect" parent="List/Entry0"]
 mouse_filter = 2
@@ -1447,6 +1456,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 theme_override_colors/font_shadow_color = Color(0.0824, 0.1686, 0.2549, 1)
 theme_override_constants/shadow_offset_y = 2
+metadata/reading_step = 3
 
 [node name="PriceTag" type="TextureRect" parent="List/Entry1"]
 mouse_filter = 2
@@ -1475,6 +1485,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 rotation = -0.08
 pivot_offset = Vector2(45, 22)
+metadata/reading_step = 3
 
 [node name="Done" type="TextureRect" parent="List/Entry1"]
 mouse_filter = 2
@@ -1548,6 +1559,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 theme_override_colors/font_shadow_color = Color(0.0824, 0.1686, 0.2549, 1)
 theme_override_constants/shadow_offset_y = 2
+metadata/reading_step = 3
 
 [node name="PriceTag" type="TextureRect" parent="List/Entry2"]
 mouse_filter = 2
@@ -1576,6 +1588,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 rotation = -0.08
 pivot_offset = Vector2(45, 22)
+metadata/reading_step = 3
 
 [node name="Done" type="TextureRect" parent="List/Entry2"]
 mouse_filter = 2
@@ -1649,6 +1662,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 theme_override_colors/font_shadow_color = Color(0.0824, 0.1686, 0.2549, 1)
 theme_override_constants/shadow_offset_y = 2
+metadata/reading_step = 3
 
 [node name="PriceTag" type="TextureRect" parent="List/Entry3"]
 mouse_filter = 2
@@ -1677,6 +1691,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 rotation = -0.08
 pivot_offset = Vector2(45, 22)
+metadata/reading_step = 3
 
 [node name="Done" type="TextureRect" parent="List/Entry3"]
 mouse_filter = 2
@@ -1750,6 +1765,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 theme_override_colors/font_shadow_color = Color(0.0824, 0.1686, 0.2549, 1)
 theme_override_constants/shadow_offset_y = 2
+metadata/reading_step = 3
 
 [node name="PriceTag" type="TextureRect" parent="List/Entry4"]
 mouse_filter = 2
@@ -1778,6 +1794,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 rotation = -0.08
 pivot_offset = Vector2(45, 22)
+metadata/reading_step = 3
 
 [node name="Done" type="TextureRect" parent="List/Entry4"]
 mouse_filter = 2
@@ -1852,6 +1869,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 theme_override_colors/font_shadow_color = Color(0.0824, 0.1686, 0.2549, 1)
 theme_override_constants/shadow_offset_y = 2
+metadata/reading_step = 3
 
 [node name="PriceTag" type="TextureRect" parent="List/Entry5"]
 mouse_filter = 2
@@ -1880,6 +1898,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 rotation = -0.08
 pivot_offset = Vector2(45, 22)
+metadata/reading_step = 3
 
 [node name="Done" type="TextureRect" parent="List/Entry5"]
 mouse_filter = 2
@@ -1954,6 +1973,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 theme_override_colors/font_shadow_color = Color(0.0824, 0.1686, 0.2549, 1)
 theme_override_constants/shadow_offset_y = 2
+metadata/reading_step = 3
 
 [node name="PriceTag" type="TextureRect" parent="List/Entry6"]
 mouse_filter = 2
@@ -1982,6 +2002,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 rotation = -0.08
 pivot_offset = Vector2(45, 22)
+metadata/reading_step = 3
 
 [node name="Done" type="TextureRect" parent="List/Entry6"]
 mouse_filter = 2
@@ -2011,6 +2032,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 clip_text = true
+metadata/reading_step = 3
 
 [node name="Choice" type="Control" parent="."]
 mouse_filter = 2
@@ -2070,6 +2092,7 @@ theme_override_font_sizes/font_size = 36
 theme_override_colors/font_color = Color(0.1294, 0.2431, 0.3569, 1)
 horizontal_alignment = 0
 vertical_alignment = 1
+metadata/reading_step = 3
 
 [node name="Mark" type="TextureRect" parent="Choice"]
 mouse_filter = 2
@@ -2096,6 +2119,7 @@ horizontal_alignment = 2
 vertical_alignment = 1
 rotation = -0.109
 pivot_offset = Vector2(81, 23)
+metadata/reading_step = 2
 
 [node name="Draft" type="TextureRect" parent="Choice"]
 mouse_filter = 2
@@ -2120,6 +2144,7 @@ theme_override_font_sizes/font_size = 38
 theme_override_colors/font_color = Color(0.4078, 0.302, 0.2196, 1)
 horizontal_alignment = 0
 vertical_alignment = 1
+metadata/reading_step = 2
 
 [node name="Scene" type="TextureRect" parent="Choice"]
 mouse_filter = 2
@@ -2235,6 +2260,7 @@ theme_override_font_sizes/font_size = 23
 theme_override_colors/font_color = Color(0.6431, 0.2078, 0.1333, 1)
 horizontal_alignment = 0
 vertical_alignment = 1
+metadata/reading_step = 3
 
 [node name="Effect" type="Label" parent="Choice"]
 mouse_filter = 2
@@ -2251,6 +2277,7 @@ theme_override_constants/line_spacing = -1
 vertical_alignment = 0
 autowrap_mode = 3
 clip_text = true
+metadata/reading_step = 4
 
 [node name="FilmNote" type="Label" parent="Choice"]
 visible = false
@@ -2265,11 +2292,12 @@ theme_override_colors/font_color = Color(0.4078, 0.302, 0.2196, 1)
 vertical_alignment = 1
 autowrap_mode = 3
 clip_text = true
+metadata/reading_step = 3
 
 [node name="Need" type="Label" parent="Choice"]
 mouse_filter = 2
 offset_left = 42
-offset_top = 506
+offset_top = 500
 offset_right = 531
 offset_bottom = 542
 text = ""
@@ -2281,6 +2309,7 @@ vertical_alignment = 1
 autowrap_mode = 3
 clip_text = true
 script = ExtResource("inscription")
+metadata/reading_step = 3
 
 [node name="Follow" type="Button" parent="Choice/Need"]
 visible = false
@@ -2298,7 +2327,7 @@ accessibility_name = "선행 부품 보기"
 [node name="Status" type="Label" parent="Choice"]
 mouse_filter = 2
 offset_left = 42
-offset_top = 536
+offset_top = 542
 offset_right = 537
 offset_bottom = 591
 text = ""
@@ -2308,6 +2337,8 @@ theme_override_colors/font_color = Color(0.6431, 0.2078, 0.1333, 1)
 horizontal_alignment = 0
 vertical_alignment = 1
 autowrap_mode = 3
+clip_text = true
+metadata/reading_step = 3
 
 [node name="Restore" type="Button" parent="Choice"]
 offset_left = 56

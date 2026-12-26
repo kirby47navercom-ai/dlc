@@ -620,7 +620,8 @@ func _invest(feedback := "", just_bought := false) -> void:
             reason = ""
     effect.text = Paragraph.balance(effect,description,0,true)
     _choice.get_node("Need").write(need)
-    _choice.get_node("Status").text = feedback if not feedback.is_empty() else reason
+    var status: Label = _choice.get_node("Status")
+    status.text = Paragraph.balance(status, feedback if not feedback.is_empty() else reason)
     _choice.get_node("Restore").disabled = owned or (prerequisite.is_empty() and not reason.is_empty())
     _handle.modulate = Color("c5ad95") if _choice.get_node("Restore").disabled else Color.WHITE
     var done_label := "최고 단계" if tuning else "복원 완료"

@@ -198,6 +198,9 @@ func testimony(tag: String) -> void:
     readable(content, topic)
     check(body.tr(topic) in content, "printed question " + topic)
     check(body.get_content_height() <= body.size.y, "question height " + topic)
+    check(body.get_theme_font_size("normal_font_size") > 24 and
+            body.get_theme_font_size("bold_font_size") == body.get_theme_font_size("normal_font_size"),
+            "large text for both current and other questions "+topic)
     await snap("ask_%d_%d_%s" % [language,city.zone,tag])
     await tap(KEY_DOWN)
     check(city._choice == 0, "wrap to first")

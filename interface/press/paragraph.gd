@@ -1,5 +1,6 @@
 extends RefCounted
 ## 좁은 메모와 말풍선에서 어절을 보존하고, 줄 수를 늘리지 않는 범위에서 길이를 맞춘다.
+const Typeset := preload("res://interface/language/typeset.gd")
 const GROUP := &"localized_paragraphs"
 
 
@@ -10,10 +11,11 @@ static func balance(label: Label, source: String, width := 0.0, fit_height := fa
     var copy := TranslationServer.translate(source)
     var current := label.get_theme_font_size("font_size")
     var point := current
+    fit_height = fit_height or label.has_meta(&"reading_step")
     if fit_height:
         if not label.has_meta(&"paragraph_point_size"):
             label.set_meta(&"paragraph_point_size",current)
-        point = label.get_meta(&"paragraph_point_size")
+        point = int(label.get_meta(&"paragraph_point_size")) + Typeset.gain(label)
     var result := _layout(label, copy, width, point)
     if fit_height:
         var font := label.get_theme_font("font")

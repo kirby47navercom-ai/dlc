@@ -28,6 +28,7 @@
         'tests/localization'
         'tests/reading'
         'tests/reading_cards'
+        'tests/reading_tools'
         'tests/language_menu'
         'tests/growth_routes'
         'tests/growth_loop'
@@ -117,7 +118,7 @@
         'practice_*'=18;
         'recall_*'=5;
         'confirm_*'=4;
-        'language_*'=24; 'reading_*'=6; 'display_wide'=1;
+        'language_*'=24; 'reading_*'=6; 'type_*'=10; 'display_wide'=1;
         'watch_dial'=1; 'watch_back'=1;
         'front_*'=14; 'sight_*'=23; 'optics_*'=22;
         'reopen_*'=8; 'margin_*'=7; 'assembly_*'=8; 'lab_*'=26; 'observe_*'=33; 'memory_*'=9; 'map_*'=5;
@@ -137,6 +138,7 @@
         'tests/title_close' = 'Loading interrupted .*0 failures'
         'tests/field_readability' = 'Field visibility · 23 captures, 0 failures'
         'tests/reading_cards' = 'Reading cards .*6 captures, 0 failures'
+        'tests/reading_tools' = 'Investigation text .*10 captures, 0 failures'
         'tests/front_display' = 'Desktop display .*0 failures'
         'tests/front_end' = '14 captures, 0 failures'
         'tests/language_menu' = 'Language menu .*24 captures, 0 failures'

@@ -87,6 +87,8 @@ func glow(at: Vector2, radius: float, tint: Color) -> void:
 func caption(copy: String, at: Vector2, width: float, px: int, tint: Color, font: Font = null) -> void:
     var letters := tr(copy,&"dial")
     if not font: font = face
+    if _prefs:
+        px += 2 * int(_prefs.values.type_size)
     px = Typeset.point_size(font,letters,width,px)
     var y := (font.get_ascent(px)-font.get_descent(px))*.5
     ink.draw_string(font,at+Vector2(-width*.5,y),letters,HORIZONTAL_ALIGNMENT_CENTER,width,px,tint)

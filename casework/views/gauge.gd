@@ -44,12 +44,26 @@ var _prev_degree := 0.0
 var _last_plate := -1
 var drop_row := -1
 var known := {}
+@export_range(0,3) var print_step := 2
+var print_gain := 0
 
 
 func _ready() -> void:
     _preview()
     if not Engine.is_editor_hint():
         set_process(false)
+        var prefs := get_tree().get_first_node_in_group(&"player_preferences")
+        if prefs:
+            prefs.changed.connect(_refit)
+            _refit()
+
+
+func _refit() -> void:
+    print_gain = print_step * Typeset.step(self)
+    queue_redraw()
+    $Tray.queue_redraw()
+    if $Tray.insert:
+        $Tray.insert.ink.queue_redraw()
 
 
 func _preview() -> void:
@@ -119,7 +133,7 @@ func _text(s: String, center: Vector2, width: float, font: Font, px: int, tint: 
     s = tr(s, &"dial")
     if not font:
         return
-    px = Typeset.point_size(font,s,width,px)
+    px = Typeset.point_size(font,s,width,px+print_gain)
     var base := center + Vector2(-width*0.5,(font.get_ascent(px)-font.get_descent(px))*0.5)
     draw_string(font,base,s,align,width,px,tint)
 

@@ -25,6 +25,20 @@ var data:={}
 var t:=0.0
 var hit:=2.0
 var _left:=0.0
+@export_range(0,3) var print_step:=2
+var print_gain:=0
+
+
+func _ready() -> void:
+    var prefs:=get_tree().get_first_node_in_group(&"player_preferences")
+    if prefs:
+        prefs.changed.connect(_refit)
+        _refit()
+
+
+func _refit() -> void:
+    print_gain=Typeset.step(self)*print_step
+    queue_redraw()
 
 
 func set_state(chart:Dictionary,row:=0,strike:=false) -> void:
@@ -61,7 +75,7 @@ func _notification(what: int) -> void:
 
 func word(x:float,y:float,w:float,txt:String,c:=PAPER,pt:=22,font:Font=Writing,align:=HORIZONTAL_ALIGNMENT_CENTER) -> void:
     txt = tr(txt, &"dial")
-    pt = Typeset.point_size(font,txt,w,pt)
+    pt = Typeset.point_size(font,txt,w,pt+print_gain)
     draw_string(font,Vector2(x,y+font.get_ascent(pt)-font.get_height(pt)*0.5),txt,align,w,pt,c)
 
 

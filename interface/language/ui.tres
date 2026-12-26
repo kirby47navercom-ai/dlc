@@ -265,7 +265,7 @@ lines = Dictionary[String, PackedStringArray]({
 "ui.options.007": PackedStringArray("다른 창을 쓰는 동안만 게임 소리를 끈다.", "Mutes game audio while another window is active."),
 "ui.options.008": PackedStringArray("대사가 뜨는 속도를 정한다. 표시 중에 한 번 누르면 그 줄을 모두 보여 준다.", "Set the text speed. Press once to reveal the full line."),
 "ui.options.009": PackedStringArray("메뉴와 대사, 단서와 퍼즐에 쓸 언어를 고른다.", "Selects the language for menus, dialogue, clues, and puzzles."),
-"ui.options.010": PackedStringArray("대사와 우편 선택, 수첩의 단서, 설정 안내의 글자 크기를 조절한다.", "Set the text size for dialogue, mail, notebook clues and settings."),
+"ui.options.010": PackedStringArray("대사와 질문, 우편, 수첩, 장치, 작업대, 마지막 대결과 설정의 글자 크기를 조절한다.", "Resize text in conversations, mail, the notebook, devices, the workshop, the final scene and settings."),
 "ui.options.011": PackedStringArray("카메라 이동과 필름 떨림, 메뉴와 대화창의 움직임을 줄인다. 인물 동작은 유지한다.", "Reduce camera shake and menu motion. Characters still move."),
 "ui.options.012": PackedStringArray("햇빛과 반사광의 번짐을 낮추고 이동·복원 시 섬광을 줄인다.", "Reduce glare and flashes during travel and restoration."),
 "ui.options.013": PackedStringArray("다른 창으로 전환하면 게임을 멈춘다. 계속하기를 눌러 돌아온다.", "Pauses the game when switching windows. Select Resume to return."),

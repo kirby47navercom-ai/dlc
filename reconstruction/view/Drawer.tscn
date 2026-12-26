@@ -52,6 +52,8 @@ theme_override_colors/font_color = Color(1,0.933,0.77,1)
 text = "열 분 사이의 무게"
 horizontal_alignment = 0
 vertical_alignment = 1
+clip_text = true
+metadata/reading_step = 2
 
 [node name="Counter" type="Label" parent="."]
 offset_left = 729
@@ -65,6 +67,8 @@ theme_override_colors/font_color = Color(1,0.823,0.498,1)
 text = "현장  01 / 03"
 horizontal_alignment = 2
 vertical_alignment = 1
+clip_text = true
+metadata/reading_step = 2
 
 [node name="Ruler" type="ColorRect" parent="."]
 offset_left = 93
@@ -224,6 +228,8 @@ theme_override_colors/font_color = Color(0.567,0.16,0.11,1)
 text = "폐쇄 승강장"
 horizontal_alignment = 1
 vertical_alignment = 1
+clip_text = true
+metadata/reading_step = 2
 
 [node name="Subject" type="Label" parent="Page"]
 offset_left = -3
@@ -237,6 +243,8 @@ theme_override_colors/font_color = Color(0.1,0.211,0.242,1)
 text = "적재 철판"
 horizontal_alignment = 1
 vertical_alignment = 1
+clip_text = true
+metadata/reading_step = 3
 
 [node name="Illustration" type="TextureRect" parent="Page"]
 offset_left = 135
@@ -284,6 +292,8 @@ horizontal_alignment = 0
 vertical_alignment = 0
 autowrap_mode = 3
 theme_override_constants/line_spacing = 6
+clip_text = true
+metadata/reading_step = 4
 
 [node name="Note" type="Label" parent="Page"]
 offset_left = 12
@@ -312,6 +322,8 @@ horizontal_alignment = 0
 vertical_alignment = 0
 autowrap_mode = 3
 theme_override_constants/line_spacing = 4
+clip_text = true
+metadata/reading_step = 4
 
 [node name="Archive" type="Control" parent="Page"]
 offset_left = 0
@@ -348,6 +360,8 @@ horizontal_alignment = 0
 vertical_alignment = 0
 autowrap_mode = 3
 theme_override_constants/line_spacing = 3
+clip_text = true
+metadata/reading_step = 3
 
 [node name="Tag1" type="Label" parent="Page/Archive"]
 offset_left = 10
@@ -376,6 +390,8 @@ horizontal_alignment = 0
 vertical_alignment = 0
 autowrap_mode = 3
 theme_override_constants/line_spacing = 3
+clip_text = true
+metadata/reading_step = 3
 
 [node name="Tag2" type="Label" parent="Page/Archive"]
 offset_left = 10
@@ -404,6 +420,8 @@ horizontal_alignment = 0
 vertical_alignment = 0
 autowrap_mode = 3
 theme_override_constants/line_spacing = 3
+clip_text = true
+metadata/reading_step = 3
 
 [node name="Caution" type="Label" parent="Page"]
 offset_left = 8
@@ -420,3 +438,5 @@ vertical_alignment = 1
 visible = false
 autowrap_mode = 3
 theme_override_constants/line_spacing = 2
+clip_text = true
+metadata/reading_step = 3

@@ -4,6 +4,7 @@ signal command(code: int)
 signal evidence_picked(index: int)
 signal question_picked(index: int)
 signal line_started(scene: StringName, number: int)
+const Typeset := preload("res://interface/language/typeset.gd")
 const Pointer := preload("res://interface/keys/pointer.gd")
 const Exhibit := preload("res://case/post/exhibit.gd")
 
@@ -261,6 +262,8 @@ func _apply_reading() -> void:
         _reading_size = points
         _language = language
         _refit_prompts()
+        if card.visible:
+            _fit_card()
         if talk.visible and not _spoken.is_empty():
             _speech()
             motion.speech(false, false, _decorated, _scene == &"exchange")
@@ -476,6 +479,12 @@ func _dialogue_lines(body: RichTextLabel, words: String) -> String:
     return words if split < 0 else words.left(split) + "\n" + words.substr(split+1)
 
 
+func _fit_card() -> void:
+    # Keep the paragraph offsets used by mouse picking in sync with both
+    # font weights. A long translated question can wrap within a single row.
+    Typeset.reading_note($Screen/Card/Body, Typeset.step(self), 4)
+
+
 func _paper() -> void:
     var reading := _bag and _has("UI_LENS")
     var printed := _decorated or _has("UI_LENS")
@@ -503,6 +512,7 @@ func _paper() -> void:
                 note = note.replace(term, "[color=#9c2e1b][b]" + term + "[/b][/color]")
     $Screen/Card/Body.material = null
     $Screen/Card/Body.text = note
+    _fit_card()
     image.material = lens if reading else _soft_frames.get(image.texture, _portraits)
     if reading and image.texture:
         var region := Rect2(0, 0, 1, 1)

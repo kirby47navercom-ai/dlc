@@ -155,7 +155,7 @@ func _label(word:String, at:Vector2, width:float, px:int, color:Color, font:Font
 
 
 func _draw_caption(word:String, at:Vector2, width:float, px:int, color:Color, face:Font) -> void:
-    px = Typeset.point_size(face,word,width,px)
+    px = Typeset.point_size(face,word,width,px+g.print_gain)
     var offset:=Vector2(-width*.5,(face.get_ascent(px)-face.get_descent(px))*.5)
     draw_string(face,at+offset,word,HORIZONTAL_ALIGNMENT_CENTER,width,px,color)
 

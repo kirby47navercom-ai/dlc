@@ -52,6 +52,12 @@ func play() -> void:
     reader.use(self,game)
     driver.test_direct=true
     for ch in Ledger.CHAPTERS:
+        if ch in [2,4] and game.record.zone != ch:
+            await reader.focus(ch,6)
+            await reader.key()
+            check(game.mode==game.Mode.FIELD and not game.reconstruction.active, "missing witness sends Nora back to the street")
+            check(not data.crossings.pages.has(str(ch)), "no progress before reaching the site")
+        await enter(ch)
         checkpoint="field evidence "+str(ch)
         var pose:Vector2=game.hero.position
         var stamps:int=game.state.stamps

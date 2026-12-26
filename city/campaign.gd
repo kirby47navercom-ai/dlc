@@ -28,7 +28,7 @@ var notebook: CanvasLayer:
             notebook.hide()
             add_child(notebook)
             notebook.route_mounted.connect($PixelLayer.refresh_backdrops)
-            notebook.notes_opened.connect(growth.check_album)
+            notebook.notes_opened.connect($Growth.check_album)
             notebook.closed.connect(_leave_book)
             notebook.freight_requested.connect(_take_cart)
             notebook.badges_requested.connect(_open_badges)

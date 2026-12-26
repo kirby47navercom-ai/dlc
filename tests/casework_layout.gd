@@ -287,8 +287,13 @@ func play() -> void:
                     var question: Label=screen.spread.get_node("Index/Question")
                     var prompt: String = entry.question
                     if screen.registry.room_locked(entry):
-                        check(entry.id == "cups", "only the tea table waits behind the door")
-                        prompt = "다락의 계산서가 가리키는 찻상은 어디에 있을까?"
+                        if entry.id == "cups":
+                            prompt = "다락의 계산서가 가리키는 찻상은 어디에 있을까?"
+                        else:
+                            check(entry.id in ["replace","punch","paper","consent"] and screen.registry.zone != ch,
+                                    "only on-site inspections require returning to the district " + entry.id)
+                            check(screen.registry.room_tip(entry) == screen.registry.site_tip(ch),
+                                    "point back to the right field instead of revealing a result " + entry.id)
                     check(question.text==Paragraph.balance(question,prompt),"no early answer "+entry.id)
     screen.data.inherit_until(7)
     for ch in screen.FILES.files.size():

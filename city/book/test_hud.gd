@@ -85,6 +85,8 @@ func review() -> bool:
     var sound := campaign.get_node("Soundscape")
     for panel in [campaign.notebook, campaign.machines]:
         check(panel != null and panel.sound.is_connected(sound.cue), "sound bound before entering the tree")
+    check(campaign.notebook.notes_opened.is_connected(campaign.get_node("Growth").check_album),
+            "opening the book is connected before entering the tree")
     var mirror := campaign.get_node_or_null("Machines/Terrace")
     check(mirror != null and mirror.turned.is_connected(campaign._preview_mirror),
             "mirror preview connected before entering the tree")
@@ -213,6 +215,12 @@ func run() -> void:
     await capture("lens")
     hud.clear()
     hud.select(1, "잘린 턱끈", Vector2(680, 750))
+    check(hud.ring.visible and hud.ring.scale.is_equal_approx(Vector2.ONE),
+            "the ring works before menu motion is restored")
+    hud.clear()
+    state.unlock_old(["UI_GUIDE"])
+    hud.apply_growth(state)
+    hud.select(1, "잘린 턱끈", Vector2(680, 750))
     check(hud.ring.visible and hud.ring.scale.x < 1, "Radial entry animation")
     check(hud.card.get_index() < hud.ring.get_index() and hud.ring.get_index() < hud.get_node("Screen/Matched").get_index(),
             "the active evidence and pinned match are drawn above the card")
@@ -220,7 +228,7 @@ func run() -> void:
     hud.select(2, "붉은 송장", Vector2(680, 750))
     check(hud.ring.scale.is_equal_approx(Vector2.ONE), "Ring input cannot restart animation")
     state.badge("ACH_READ")
-    state.unlock_old(["UI_GUIDE", "SYS_INTER", "GFX_03"])
+    state.unlock_old(["SYS_INTER", "GFX_03"])
     hud.apply_growth(state)
     hud.panel("단서 가방", "붉은 송장", summary, "A / D   넘기기      B   업적      Tab   닫기", LETTER)
     check("[b]8kg[/b]" in body.text, "Highlighted evidence")

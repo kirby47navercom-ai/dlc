@@ -6,7 +6,7 @@ const ENTRIES := {"PLATE":"나무 상자의 쇠판","STRAP":"모자의 턱끈","
 const PLACES := {"PLATE":"Crate","STRAP":"Hat","INVOICE":"Awning","TRACK":"Drain","READ":"Awning"}
 const STEPS := {"time":"weight","pause":"rails","mold":"rails","ticket":"cool","cart":"cool","wall":"glass","cups":"glass","draft":"glass","punch":"roller","edit":"roller","boots":"roller","diary":"bridge","sun":"bridge","consent":"bridge","spare":"wing"}
 const DEVICE_PROOFS := {
-    "board":"time","rail":"!", "scale":"!", "prism0":"wall", "prism1":"wall", "prism2":"wall", "Vault":"!",
+    "board":"!","rail":"iron", "scale":"!", "prism0":"wall", "prism1":"wall", "prism2":"wall", "Vault":"!",
     "type0":"draft","type1":"roller","type2":"!", "Archive":"!",
     "lens0":"order","lens1":"order","lens2":"double","reverse":"!"
 }
@@ -415,9 +415,10 @@ func blocked_device(id: String) -> bool:
 
 
 func device_proof(id: String) -> String:
-    # The stop and the freight route can be established in either order.
-    if id == "board" and data.proved("time"):
-        return "rails"
+    # In earlier saves the slip might already be solved. Whichever machine
+    # is last must still wait for the station hypothesis before awarding the case.
+    if id=="rail" and game.record.has("1:board"):
+        return "!"
     return DEVICE_PROOFS[id]
 
 

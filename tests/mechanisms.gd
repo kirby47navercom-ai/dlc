@@ -314,6 +314,11 @@ func district() -> void:
     city.state.research.inherit_until(7)
     city.record.mark("1:board")
     await arrive(1,"rail")
+    var lead=city.growth.dossier.registry
+    city.state.research.sealed &= ~(1<<1)
+    check(lead.blocked_device("rail") and city._next_device()=="rail","old board-first checkpoint still needs a memo")
+    city.state.research.sealed |= 1<<1
+    check(not lead.blocked_device("rail"),"old switch reopens after the memo")
     await tap()
     await frames(25)
     var mechanism = city.get_node("Machines")

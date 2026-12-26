@@ -4,7 +4,7 @@ const Pointer := preload("res://interface/keys/pointer.gd")
 const RESTORED_KEYS := {KEY_M:"UI_MAP", KEY_C:"ECO_CALL", KEY_Q:"SYS_THERM", KEY_R:"SYS_ECHO", KEY_X:"SYS_REVERT"}
 
 const BENCH := preload("res://art/slices/desk.tres")
-const ORDER := [[], ["board","rail"], ["scale"], ["prism0","prism1","prism2","Vault"],
+const ORDER := [[], ["rail","board"], ["scale"], ["prism0","prism1","prism2","Vault"],
         ["type0","type1","type2"], ["switch0","switch1","switch2","switch3","Archive"],
         ["lens0","lens1","lens2","reverse"]]
 @export_group("도시 화면")
@@ -1276,6 +1276,8 @@ func goal() -> String:
         if zone == 6:
             return _toward("b") + "R   검열 명령서의 잔상 추적"
         return _toward("b") + chapter.clue_names[1] + " 조사하기"
+    if zone==1 and not has("rail") and not has("board") and state.research.proved("iron"):
+        return _toward("rail") + points.get_node("rail").caption + "    ·    E   조사"
     if growth.dossier.registry.needs_board():
         var board: String = growth.dossier.registry.goal()
         var gear: String = growth.dossier.registry.next_tool()

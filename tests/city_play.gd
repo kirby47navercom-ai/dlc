@@ -247,8 +247,8 @@ func solve(id: String) -> void:
 func puzzle(district: int) -> void:
     match district:
         1:
-            await solve("board")
             await solve("rail")
+            await solve("board")
         2:
             await solve("scale")
         3:

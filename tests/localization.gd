@@ -71,7 +71,9 @@ func _catalogs() -> void:
         "검수 작업대":["ui.game.020","First.hints.3"],
         "설계자 일지":["ui.catalog.008","Station.diary.0","Foundry.diary.0","Greenhouse.diary.0"],
         "설계자":["Memo.0","Memo.1","Roof5.diary.1"],
-        "작업대":["First.first_desk.1","First.first_desk.2"],
+        "실루엣 복구":["First.first_desk.1"],
+        "기본 기동 복원":["First.first_desk.1"],
+        "작업대":["First.first_desk.2"],
         "송장":["First.invoice.0","Case0.ink.result.2","Foundry.clues.0.0","Case4.edit.hint.0"],
         "유리 온실":["Foundry.quiet_journal.0","Case2.cart.result.1","Case4.paper.result.0",
             "Letter1.ending.3","Letter1.ending.4","Investigation3.b.0","Investigation3.tips.1"],
@@ -93,6 +95,8 @@ func _catalogs() -> void:
         for id: String in mentions[term]:
             var copy: String = ids[id][1]
             expect(tr(term).to_lower() in copy.to_lower(), "Shared term " + id)
+    for item in ["ui.catalog.031", "ui.catalog.001"]:
+        expect(ids[item][0] in ids["First.first_desk.1"][0], "Opening offer matches Korean button " + item)
     for id in ["Case4.roller.opening.1","Case4.roller.opening.2","Case4.roller.opening.3"]:
         for term in ["배달부","신원 미상","생존","수로로 탈출"]:
             expect(term not in ids[id][0] and tr(term).to_lower() not in ids[id][1].to_lower(),

@@ -938,7 +938,7 @@ lines = Dictionary[String, PackedStringArray]({
 "ui.catalog.017": PackedStringArray("R로 3초 전의 움직임을 재생한다.\n사라진 발자취와 숨은 기록을 찾을 수 있다.", "Press R to replay movement from 3 seconds ago.\nReveals erased tracks and hidden logs."),
 "ui.catalog.018": PackedStringArray("X로 붉은 도장을 되받아친다.\n의회 탑 결전과 검열 상자 다섯 개가 열린다.", "Press X to reflect red stamps.\nUnlocks the Council Tower finale and 5 Censor Boxes."),
 "ui.catalog.019": PackedStringArray("부엉이 원본 수리", "Repair Otto"),
-"ui.catalog.020": PackedStringArray("마지막 태엽심을 끼워 부엉이를 깨운다. 의회 탑에서 오버클럭에 도전할 수 있다.", "Fit the final spring core to wake Otto fully. Unlocks Council Tower Overclock."),
+"ui.catalog.020": PackedStringArray("탑에서 주운 태엽을 끼우고 세 바퀴 감아 오토를 깨운다. 의회 탑에서 오버클럭에 도전할 수 있다.", "Fit the spring from the tower and wind it three times to wake Otto. Unlocks Council Tower Overclock."),
 "ui.catalog.021": PackedStringArray("조사 하이라이트", "Clue Highlights"),
 "ui.catalog.022": PackedStringArray("조사 대상과 틀린 방향에 빛이 비친다. 지난 대사를 다시 읽을 수 있다. 수첩과 작업대가 펼쳐지고 장치가 움직인다.", "Highlights clues and wrong turns. Restores the dialogue backlog and animations for the Casebook, Workbench and devices."),
 "ui.catalog.023": PackedStringArray("단서 가방과 확대", "Clue Bag & Zoom"),
@@ -4038,5 +4038,8 @@ lines = Dictionary[String, PackedStringArray]({
 "ui.lastPress.021": PackedStringArray("세 인장을 모두 풀었다.", "All three seals are broken."),
 "ui.fakePress.001": PackedStringArray("붉은 잉크가 금박 위에 남았다.", "Red ink lies on top of the gold leaf."),
 "ui.fakePress.002": PackedStringArray("눈을 감았다. 한 박자 기다린다.", "Eyes closed. Wait one beat."),
+"ui.wind.001": PackedStringArray("오토의 태엽", "Otto’s Mainspring"),
+"ui.wind.002": PackedStringArray("탑에서 주운 태엽을 끼웠다.", "The spring from the tower fits."),
+"ui.wind.003": PackedStringArray("태엽 감기", "Wind the spring"),
 "ui.terrace.help.2": PackedStringArray("탁본과 방향이 맞은 거울   %d / 3", "Mirrors matching the rubbing   %d / 3")
 })

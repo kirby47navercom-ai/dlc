@@ -285,7 +285,9 @@ func _buy(id: String) -> void:
         game.book.sync()
     elif id == "SYS_OWL":
         if game.record.repair():
-            game.record.mark(preload("res://city/story/negative/exposure.gd").INSTALLED)
+            const Lens := preload("res://city/story/negative/exposure.gd")
+            game.record.mark(Lens.INSTALLED)
+            game.record.mark(Lens.WINDING[0])
             state.runs.epilogue_pending = true
     _update()
     var feedback := ""

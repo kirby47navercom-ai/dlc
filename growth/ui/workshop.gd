@@ -725,6 +725,11 @@ func _show_world(title: String, feedback: String) -> void:
     _world.tween_property(_handle, "progress", 1.0, remaining)
     _world.tween_callback(_react.bind(feedback))
     _world.tween_interval(catch_time)
+    if _pending == "SYS_OWL":
+        # 태엽을 끼우면 오토를 직접 감는다. 일반 복원 배너로 먼저 깨우지 않는다.
+        _trail.clear()
+        _world.tween_callback(_close)
+        return
     _world.tween_callback(part_seated.emit.bind(_pending))
     _world.tween_callback($Banner.show)
     _world.tween_property($Desk, "modulate:a", 0.0, 0.12)

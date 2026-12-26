@@ -7,7 +7,23 @@ const STEPS := [
 ]
 
 
+static func wind(test: SceneTree, city: Node) -> void:
+    if not city.record.has("lens:wind0"):
+        return
+    for i in 3:
+        if city.record.has("lens:wind%d" % (i+1)):
+            continue
+        test.check(city.mode==city.Mode.WINDING and city.winding.turns==i,"turn %d" % (i+1))
+        await test.tap()
+        for frame in 220:
+            if city.record.has("lens:wind%d" % (i+1)):
+                break
+            await test.physics_frame
+    test.check(city.mode==city.Mode.TALK and city.record.has("lens:wind3"),"wake before the negatives")
+
+
 static func run(test: SceneTree, city: Node) -> void:
+    await wind(test,city)
     var shot: Node = city.get_node("LastProof")
     test.check(city.mode == city.Mode.TALK and city.hud._spoken == shot.introduction.get_slice("|",1),"Last plate in the taped lens")
     await test.tap()

@@ -18,6 +18,7 @@ extends Node
 @export_multiline var finale: String
 @export_multiline var arrival: String
 @export_multiline var square: String
+@export var winding: PackedStringArray
 @export_multiline var repair: String
 ## 중앙역부터 지하 수로까지, 주민에게 직접 건넬 기록을 순서대로 둔다.
 @export var copies: PackedStringArray

@@ -57,7 +57,7 @@ func click(at: Vector2, button := MOUSE_BUTTON_LEFT) -> void:
         await frames(3)
 
 
-func start() -> void:
+func install_spring() -> void:
     await station()
     var record = city.record
     record.level = 6
@@ -89,10 +89,16 @@ func start() -> void:
     check(not city.record.has(Model.INSTALLED) and wallet==Vector2i(city.state.stamps,city.state.xp),"last slot ignores a repeated open key")
     await ResearchInput.read_offer(city.growth.shop)
     await tap()
+    before = Vector2i(city.state.stamps,city.state.xp)
+
+
+func start() -> void:
+    await install_spring()
     await frames(51)
     check(city.record.has(Model.INSTALLED),"New slot only")
-    await tap(KEY_ESCAPE)
-    before = Vector2i(city.state.stamps,city.state.xp)
+    if city.mode == city.Mode.WORKSHOP:
+        await tap(KEY_ESCAPE)
+    await preload("res://tests/last_proof_input.gd").wind(self,city)
     shot = city.get_node("LastProof")
     check(city.mode==city.Mode.TALK and not shot.visible,"Introduction")
     await photo("00_lens")

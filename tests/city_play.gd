@@ -293,7 +293,8 @@ func repair(district: int) -> void:
         await tap()
         await frames(44)
         check(game.state.has("SYS_OWL"), "repair the owl")
-        await tap(KEY_ESCAPE)
+        if game.mode == game.Mode.WORKSHOP:
+            await tap(KEY_ESCAPE)
         await preload("res://tests/last_proof_input.gd").run(self,game)
     else:
         check(game.record.can_repair(), "repair unlocked")

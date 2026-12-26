@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://city/streets/film_focus.gd" id="film_focus"]
 
 [ext_resource type="PackedScene" path="res://city/streets/upper/ClimbNote.tscn" id="climb_note"]
+[ext_resource type="PackedScene" path="res://city/story/Winding.tscn" id="winding"]
 [ext_resource type="PackedScene" path="res://city/story/negative/LastProof.tscn" id="last_proof"]
 [ext_resource type="PackedScene" path="res://reconstruction/survey/Survey.tscn" id="lens"]
 [ext_resource type="PackedScene" path="res://reconstruction/Reconstruction.tscn" id="reconstruct"]
@@ -52,6 +53,7 @@ script = ExtResource("logic")
 book_scene = ExtResource("Book")
 machines_scene = ExtResource("Machines")
 last_proof_scene = ExtResource("last_proof")
+winding_scene = ExtResource("winding")
 credits_scene = ExtResource("credits")
 ask_question = "남은 이야기를 조금 더 여쭤봐도 될까요?"
 station_question = "배달부가 가리키던 곳이 어디였나요?"

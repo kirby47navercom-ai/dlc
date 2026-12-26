@@ -22,7 +22,7 @@ colors = PackedColorArray(0.15,0.45,0.41,0,0.19,0.98,0.74,0.84,1,0.91,0.51,1)
 [node name="LastProof" type="CanvasLayer"]
 layer = 36
 script = ExtResource("script")
-introduction = "탐정@4|태엽 조각을 맞추니 감겼던 눈 속 백업 필름이 다시 돌아가네."
+introduction = "탐정@4|눈에 빛이 들어왔어… 잠깐, 안에서 필름이 돌아가네."
 reels = Array[Resource]([ExtResource("A"), ExtResource("B"), ExtResource("C")])
 
 [node name="Screen" type="Control" parent="."]
@@ -68,7 +68,7 @@ mouse_filter = 2
 theme_override_fonts/font = ExtResource("title")
 theme_override_font_sizes/font_size = 33
 theme_override_colors/font_color = Color(1,0.967,0.83,1)
-text = "문턱 너머에서 오토를 움직인 건 뭐였을까?"
+text = "그날 밤, 우리가 짝이 된 자리는 어디일까?"
 horizontal_alignment = 1
 vertical_alignment = 1
 theme_override_constants/outline_size = 6
@@ -199,7 +199,7 @@ mouse_filter = 2
 theme_override_fonts/font = ExtResource("body")
 theme_override_font_sizes/font_size = 27
 theme_override_colors/font_color = Color(0.104,0.15,0.19,1)
-text = "문 앞까지 일정한 태엽 소리가 울린다."
+text = "문 앞까지 소포 태엽이 울린다."
 horizontal_alignment = 0
 vertical_alignment = 1
 clip_text = true

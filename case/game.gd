@@ -747,6 +747,8 @@ func pause_on_escape() -> bool:
     # Esc belongs to the topmost investigation view first. F10 is available
     # during timed experiments and scenes with their own cancel action.
     var current: Node = city if city else self
+    if city and city.mode == city.Mode.WINDING:
+        return true
     if current.mode == current.Mode.TALK and current.hud.readback.sheet.visible:
         return false
     return _field_available()

@@ -11,6 +11,8 @@ const ORDER := [[], ["board","rail"], ["scale"], ["prism0","prism1","prism2","Va
 @export var book_scene: PackedScene
 @export var machines_scene: PackedScene
 @export var last_proof_scene: PackedScene
+@export var winding_scene: PackedScene
+var winding: CanvasLayer
 @export var credits_scene: PackedScene
 var last_proof: CanvasLayer:
     get:
@@ -315,6 +317,10 @@ func _input(event: InputEvent) -> void:
         var back := _after
         _after = Callable()
         if back.is_valid():back.call()
+        return
+    if mode == Mode.WINDING:
+        if event is InputEventKey and event.pressed and Bindings.code(event) in [KEY_E, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
+            winding.turn()
         return
     if mode == Mode.NEGATIVE:
         last_proof.handle(event)
@@ -1006,8 +1012,11 @@ func next_feature() -> String:
 func apply_growth(arriving := false) -> void:
     points.get_node("a").caption = chapter.clue_name(0, state.research)
     points.get_node("b").caption = chapter.clue_name(1, state.research)
-    music.visit(zone if state.rank() >= 5 or state.has("ECO_TOWN") else -1,
-        state.rank() >= 9 or state.has("ECO_TOWN"), arriving)
+    if mode == Mode.WINDING:
+        music.visit(-1)
+    else:
+        music.visit(zone if state.rank() >= 5 or state.has("ECO_TOWN") else -1,
+                state.rank() >= 9 or state.has("ECO_TOWN"), arriving)
     _visuals()
 
 
@@ -1149,16 +1158,30 @@ func _leave_square() -> void:
 
 
 func _restore_lens() -> void:
+    const Lens := preload("res://city/story/negative/exposure.gd")
     # An old save made during the final conversation resumes at the same conversation.
-    if not record.has(preload("res://city/story/negative/exposure.gd").INSTALLED) or record.has("lens:read2"):
+    if not record.has(Lens.INSTALLED) or record.has("lens:read2"):
         _reunion()
+    elif record.has(Lens.WINDING[0]) and not record.has(Lens.WINDING[-1]):
+        _mode(Mode.WINDING)
+        music.visit(-1)
+        winding = winding_scene.instantiate()
+        add_child(winding)
+        winding.open(self, _wake)
     elif record.has("lens:begin"):
         _project()
     else:
         _say(last_proof.introduction, _project)
 
 
+func _wake() -> void:
+    winding.queue_free()
+    winding = null
+    _restore_lens()
+
+
 func _project() -> void:
+    music.visit(zone,true)
     if record.mark("lens:begin"):
         record.save_game()
     last_proof.open(self, _reunion)
@@ -1217,7 +1240,10 @@ func goal() -> String:
             return "의회 탑    E   오버클럭    G   연쇄 역전    ·    Tab   수첩"
         return "의회 탑   오버클럭 도전    ·    B   업적    Tab   수첩"
     if record.has("6:won"):
-        return _need(next_feature()) if zone == 0 and next_feature() else "우체국 검수 작업대로 복귀"
+        var final_part := next_feature()
+        if zone == 0 and final_part == "SYS_OWL" and state.stamps >= state.entry(final_part).cost:
+            return growth.workbench_hint() + "    ·    오토의 태엽 맞추기"
+        return _need(final_part) if zone == 0 and final_part else "우체국 검수 작업대로 복귀"
     if record.level == 6 and not state.has("SYS_REVERT"):
         return _need("SYS_REVERT")
     if zone != record.level:

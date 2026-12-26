@@ -1,0 +1,288 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://city/story/winding.gd" id="motion"]
+[ext_resource type="Texture2D" path="res://growth/ui/oak.png" id="oak"]
+[ext_resource type="Texture2D" path="res://growth/ui/technical.svg" id="blue"]
+[ext_resource type="Texture2D" path="res://growth/ui/tape.svg" id="tape"]
+[ext_resource type="Texture2D" path="res://growth/ui/big_gear.svg" id="gear"]
+[ext_resource type="Texture2D" path="res://growth/ui/peg.svg" id="peg"]
+[ext_resource type="Texture2D" path="res://city/machines/drafting/dial.svg" id="dial"]
+[ext_resource type="Texture2D" path="res://city/machines/drafting/face.svg" id="face"]
+[ext_resource type="Texture2D" path="res://art/shine.tres" id="flare"]
+[ext_resource type="PackedScene" path="res://interface/keys/Command.tscn" id="cmd"]
+[ext_resource type="SpriteFrames" path="res://art/sd/owl/flight_book.tres" id="otto"]
+[ext_resource type="StyleBox" path="res://interface/press/paper.tres" id="paper"]
+[ext_resource type="StyleBox" path="res://interface/press/label.tres" id="label"]
+[ext_resource type="Font" path="res://interface/press/title.tres" id="title"]
+[ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
+[ext_resource type="AudioStream" path="res://audio/feedback/windup.ogg" id="sound"]
+[ext_resource type="AudioStream" path="res://audio/feedback/ticktock.ogg" id="tick"]
+
+[sub_resource type="Gradient" id="edge"]
+offsets = PackedFloat32Array(0,0.56,0.8,1)
+colors = PackedColorArray(0.17,0.075,0.025,0,0.145,0.05,0.028,0.11,0.08,0.032,0.016,0.4,0.058,0.025,0.013,0.78)
+
+[sub_resource type="GradientTexture2D" id="lamp"]
+gradient = SubResource("edge")
+width = 512
+height = 288
+fill = 1
+fill_from = Vector2(0.45,0.52)
+fill_to = Vector2(1.1,0.52)
+
+[node name="Winding" type="CanvasLayer"]
+layer = 36
+script = ExtResource("motion")
+
+[node name="Desk" type="Control" parent="."]
+offset_right = 1600.0
+offset_bottom = 900.0
+mouse_filter = 2
+
+[node name="Oak" type="TextureRect" parent="Desk"]
+offset_right = 1600.0
+offset_bottom = 900.0
+mouse_filter = 2
+texture = ExtResource("oak")
+expand_mode = 1
+stretch_mode = 6
+modulate = Color(0.93,0.85,0.78,1)
+
+[node name="Lamp" type="TextureRect" parent="Desk"]
+offset_right = 1600.0
+offset_bottom = 900.0
+texture = SubResource("lamp")
+mouse_filter = 2
+
+[node name="Draft" type="Sprite2D" parent="Desk"]
+position = Vector2(585,460)
+rotation = -0.045
+texture = ExtResource("blue")
+scale = Vector2(1.14,1.1)
+
+[node name="Corners" type="Sprite2D" parent="Desk/Draft"]
+position = Vector2(-338,-302)
+rotation = -0.29
+texture = ExtResource("tape")
+
+[node name="Tracing" type="Sprite2D" parent="Desk/Draft"]
+position = Vector2(246,-145)
+texture = ExtResource("gear")
+scale = Vector2(0.84,0.84)
+
+[node name="Drawing" type="Sprite2D" parent="Desk/Draft"]
+position = Vector2(-273,190)
+texture = ExtResource("gear")
+scale = Vector2(0.75,0.75)
+
+[node name="Ring" type="Node2D" parent="Desk"]
+position = Vector2(628,439)
+
+[node name="Shadow" type="Sprite2D" parent="Desk/Ring"]
+position = Vector2(6,16)
+modulate = Color(0.04,0.07,0.1,0.69)
+texture = ExtResource("face")
+scale = Vector2(2.67,2.67)
+
+[node name="Face" type="Sprite2D" parent="Desk/Ring"]
+texture = ExtResource("face")
+scale = Vector2(2.67,2.67)
+
+[node name="Plate" type="Sprite2D" parent="Desk/Ring"]
+texture = ExtResource("dial")
+scale = Vector2(2.01,2.01)
+
+[node name="Ember" type="Sprite2D" parent="Desk/Ring"]
+texture = ExtResource("flare")
+scale = Vector2(4.0,4.0)
+modulate = Color(1,0.93,0.76,0.18)
+
+[node name="Otto" type="AnimatedSprite2D" parent="Desk/Ring"]
+sprite_frames = ExtResource("otto")
+animation = &"answer"
+frame = 10
+position = Vector2(0,5)
+scale = Vector2(1.07,1.07)
+
+[node name="Cup" type="Node2D" parent="Desk"]
+position = Vector2(327,522)
+
+[node name="Shadow" type="Sprite2D" parent="Desk/Cup"]
+texture = ExtResource("face")
+position = Vector2(4,12)
+scale = Vector2(1.18,1.18)
+modulate = Color(0.06,0.04,0.02,0.62)
+
+[node name="Face" type="Sprite2D" parent="Desk/Cup"]
+texture = ExtResource("face")
+scale = Vector2(1.17,1.17)
+
+[node name="Rim" type="Sprite2D" parent="Desk/Cup"]
+texture = ExtResource("dial")
+scale = Vector2(0.85,0.85)
+
+[node name="Wheel" type="Node2D" parent="Desk/Cup"]
+rotation = -0.55
+
+[node name="Shade" type="Line2D" parent="Desk/Cup/Wheel"]
+points = PackedVector2Array(0,0,0,-75)
+width = 34
+default_color = Color(0.27,0.14,0.07,1)
+begin_cap_mode = 2
+end_cap_mode = 2
+antialiased = true
+
+[node name="Arm" type="Line2D" parent="Desk/Cup/Wheel"]
+points = PackedVector2Array(0,0,0,-75)
+width = 31
+default_color = Color(0.88,0.61,0.31,1)
+begin_cap_mode = 2
+end_cap_mode = 2
+antialiased = true
+
+[node name="Inset" type="Line2D" parent="Desk/Cup/Wheel"]
+points = PackedVector2Array(-7,0,-7,-72)
+width = 4
+default_color = Color(1,0.89,0.69,1)
+begin_cap_mode = 2
+end_cap_mode = 2
+antialiased = true
+
+[node name="Axle" type="Sprite2D" parent="Desk/Cup/Wheel"]
+texture = ExtResource("face")
+scale = Vector2(0.24,0.24)
+
+[node name="Bolt" type="Line2D" parent="Desk/Cup/Wheel"]
+points = PackedVector2Array(-9,0,9,0)
+width = 5
+default_color = Color(0.92,0.69,0.38,1)
+begin_cap_mode = 2
+end_cap_mode = 2
+antialiased = true
+
+[node name="Handle" type="Sprite2D" parent="Desk/Cup/Wheel"]
+position = Vector2(0,-79)
+texture = ExtResource("peg")
+scale = Vector2(1.83,1.83)
+
+[node name="Touch" type="Control" parent="Desk"]
+offset_left = 202.0
+offset_top = 164.0
+offset_right = 908.0
+offset_bottom = 714.0
+mouse_default_cursor_shape = 2
+
+[node name="Note" type="Panel" parent="Desk"]
+offset_left = 960.0
+offset_top = 168.0
+offset_right = 1495.0
+offset_bottom = 732.0
+rotation = 0.025
+pivot_offset = Vector2(267,282)
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("paper")
+
+[node name="Tape" type="Sprite2D" parent="Desk/Note"]
+position = Vector2(285,5)
+texture = ExtResource("tape")
+rotation = -0.102
+scale = Vector2(1.38,1.21)
+
+[node name="Title" type="Label" parent="Desk/Note"]
+offset_left = 35
+offset_top = 56
+offset_right = 500
+offset_bottom = 136
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 41
+theme_override_colors/font_color = Color(0.115,0.23,0.26,1)
+text = "오토의 태엽"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Rule" type="Line2D" parent="Desk/Note"]
+points = PackedVector2Array(47,154,180,152,242,151,363,154,488,154)
+width = 2.5
+default_color = Color(0.63,0.21,0.095,0.78)
+antialiased = true
+
+[node name="Reply" type="Label" parent="Desk/Note"]
+offset_left = 46
+offset_top = 169
+offset_right = 489
+offset_bottom = 345
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 27
+theme_override_colors/font_color = Color(0.20,0.119,0.065,1)
+theme_override_constants/line_spacing = 6
+text = "탑에서 주운 태엽을 끼웠다."
+autowrap_mode = 3
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Marks" type="Node2D" parent="Desk/Note"]
+position = Vector2(267,381)
+
+[node name="Link" type="Line2D" parent="Desk/Note/Marks"]
+points = PackedVector2Array(-75,0,75,0)
+width = 3
+default_color = Color(0.31,0.15,0.065,0.74)
+antialiased = true
+
+[node name="Hole0" type="Sprite2D" parent="Desk/Note/Marks"]
+position = Vector2(-72,0)
+texture = ExtResource("face")
+scale = Vector2(0.18,0.18)
+
+[node name="Pin" type="Sprite2D" parent="Desk/Note/Marks/Hole0"]
+visible = false
+texture = ExtResource("peg")
+position = Vector2(0,-13)
+scale = Vector2(4.6,4.6)
+
+[node name="Hole1" type="Sprite2D" parent="Desk/Note/Marks"]
+position = Vector2(0,0)
+texture = ExtResource("face")
+scale = Vector2(0.18,0.18)
+
+[node name="Pin" type="Sprite2D" parent="Desk/Note/Marks/Hole1"]
+visible = false
+texture = ExtResource("peg")
+position = Vector2(0,-13)
+scale = Vector2(4.6,4.6)
+
+[node name="Hole2" type="Sprite2D" parent="Desk/Note/Marks"]
+position = Vector2(72,0)
+texture = ExtResource("face")
+scale = Vector2(0.18,0.18)
+
+[node name="Pin" type="Sprite2D" parent="Desk/Note/Marks/Hole2"]
+visible = false
+texture = ExtResource("peg")
+position = Vector2(0,-13)
+scale = Vector2(4.6,4.6)
+
+[node name="Action" type="Panel" parent="Desk/Note"]
+offset_left = 94
+offset_top = 437
+offset_right = 441
+offset_bottom = 516
+theme_override_styles/panel = ExtResource("label")
+mouse_default_cursor_shape = 2
+
+[node name="Command" parent="Desk/Note/Action" instance=ExtResource("cmd")]
+offset_right = 347
+offset_bottom = 79
+caption = "태엽 감기"
+light = true
+point_size = 26
+
+[node name="Key" type="AudioStreamPlayer" parent="."]
+bus = &"Effects"
+stream = ExtResource("sound")
+volume_db = -10
+
+[node name="Tick" type="AudioStreamPlayer" parent="."]
+bus = &"Effects"
+stream = ExtResource("tick")
+volume_db = -13

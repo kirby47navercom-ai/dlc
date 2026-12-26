@@ -111,12 +111,13 @@
         'tests/mechanisms'
         'tests/return_mail'
         'tests/last_proof'
+        'tests/winding'
         'tests/command_keys'
         'tests/district_switch'
         'tests/scene_soak'
     )
     realTime = @('tests/window_close','audio/city/test_soundscape','city/book/test_book','city/machines/test_record')
-    motion = @('tests/last_proof','tests/exchange','tests/optics','tests/survey','tests/observations','tests/assembly','tests/press_duel','tests/traversal','tests/upper_routes','tests/field_films','tests/upper_pointer','tests/mirrored_motion','tests/transitions','tests/turning','tests/footwork','tests/motion_feel','tests/district_switch','tests/insight','tests/mechanisms','city/machines/test_devices')
+    motion = @('tests/last_proof','tests/winding','tests/exchange','tests/optics','tests/survey','tests/observations','tests/assembly','tests/press_duel','tests/traversal','tests/upper_routes','tests/field_films','tests/upper_pointer','tests/mirrored_motion','tests/transitions','tests/turning','tests/footwork','tests/motion_feel','tests/district_switch','tests/insight','tests/mechanisms','city/machines/test_devices')
     # Nine complete walks with two experiments, a route, a hearing and a roll each.
     renderFrameLimits = @{ 'tests/reconstruction_play' = '35000'; 'tests/field_films' = '26000' }
     captures = @{
@@ -129,7 +130,7 @@
         'front_*'=14; 'sight_*'=23; 'optics_*'=22;
         'reopen_*'=8; 'margin_*'=7; 'sunrise_*'=14; 'return_*'=12; 'assembly_*'=8; 'impression_*'=20; 'lab_*'=26; 'observe_*'=45; 'memory_*'=9; 'map_*'=5;
         'scale_*'=6; 'trace_*'=14; 'aside_*'=6; 'quiet_*'=2;
-        'cross_*'=55; 'survey_*'=9; 'apparatus_*'=42; 'interior_*'=58; 'cast_cels'=1; 'develop_*'=17; 'rewatch_*'=25;
+        'cross_*'=55; 'survey_*'=9; 'apparatus_*'=42; 'interior_*'=58; 'cast_cels'=1; 'develop_*'=17; 'wind_*'=10; 'rewatch_*'=25;
         'approach_*'=18; 'route_*'=12; 'fx_*'=18; '*_study'=14; 'leaf_*'=38; 'insight_*'=12; 'post_*'=16; 'keys_*'=12; 'gear_*'=21; 'street_*'=16; 'dispute_*'=16; 'hearing_*'=4; 'jump_HookLanding'=1; 'jump_Roof0'=1}
     rendered = @{
         'tests/witness_followup' = 'Witness follow-up · .*0 failures'
@@ -180,6 +181,7 @@
         'tests/page_turn' = '38 rendered frames, 0 failures'
         'tests/insight' = '12 rendered frames, 0 failures'
         'tests/mechanisms' = '21 rendered frames, 0 failures'
+        'tests/winding' = 'Mainspring · 3 turns, 2 languages, legacy repair, exits and clicks · 0 failures'
         'tests/last_proof' = 'Last proof · 3 scenes, 5 senses, 17 prints, 0 failures'
         'tests/return_mail' = '16 rendered frames, 0 failures'
         'tests/command_keys' = '12 rendered frames, 0 failures'

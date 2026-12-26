@@ -3,6 +3,7 @@ extends RefCounted
 const Log = preload("res://reconstruction/log.gd")
 const PAIRS := [[Log.TIME, Log.SOUND], [Log.LAYER, Log.LENS], [Log.VOICE, Log.LAYER]]
 const INSTALLED := "lens:installed"
+const WINDING := ["lens:wind0", "lens:wind1", "lens:wind2", "lens:wind3"]
 enum Result { QUIET, MOVED, TURNED, ADJUSTED, HEARD, EXPLAIN, TRY_AGAIN, FOUND, NEXT, FINISHED }
 const COUNT := 3
 # Matching street chapters, then the two possible paths in each chapter.
@@ -31,7 +32,13 @@ var attempts := 0
 # Pre-film saves have no lens markers. A new roll is always a contiguous prefix,
 # including each result that was printed but not read before leaving the game.
 static func valid_roll(flags: Dictionary, level: int, pending: bool) -> bool:
-    var progress := [INSTALLED, "lens:begin"]
+    var progress := [INSTALLED]
+    # Earlier repairs went directly from the purchase to the three films.
+    for turn in WINDING:
+        if flags.has(turn):
+            progress.append_array(WINDING)
+            break
+    progress.append("lens:begin")
     for i in COUNT:
         progress.append("lens:seen%d" % i)
         progress.append("lens:read%d" % i)

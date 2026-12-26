@@ -1,6 +1,6 @@
 extends Node2D
 ## 구역은 각기 독립된 편집용 씬이다. 이동할 때 배우와 수첩만 유지한다.
-enum Mode {FIELD, TALK, ASK, REPAIR, MACHINE, BOOK, CREDITS, BUSY, WORKSHOP, PROOF, INQUIRY, NEGATIVE}
+enum Mode {FIELD, TALK, ASK, REPAIR, MACHINE, BOOK, CREDITS, BUSY, WORKSHOP, PROOF, INQUIRY, NEGATIVE, WINDING}
 @export var districts: Array[PackedScene]
 @export var wire_reach := 410.0
 @export_range(.5,10,.1,"suffix:s") var replay_seconds := 3.0
@@ -601,6 +601,8 @@ func _prompt(spot: Node2D) -> String:
             return spot.caption + "   ·   노선 폐쇄"
     if id == "reverse" and record.level == 7:
         return "E   오버클럭      V   결전 재도전" + ("      G   연쇄 역전" if state.relay_open() else "")
+    if id == "Desk" and zone == 0 and record.level == 6 and record.has("square") and not state.last_tool():
+        return "E   오토의 태엽 맞추기"
     if id == "chest":
         return "X   검열 역전" if state.has("SYS_REVERT") else "검열 상자   ·   봉인됨"
     if id == "heat" and not state.has("SYS_THERM"):

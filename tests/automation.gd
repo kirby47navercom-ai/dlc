@@ -74,6 +74,16 @@ func alley() -> void:
     await tap()
     await frames(33)
     await snap("reveal")
+    var skip := InputEventMouseButton.new()
+    skip.button_index = MOUSE_BUTTON_LEFT
+    skip.position = Vector2(1190,775)
+    skip.pressed = true
+    root.push_input(skip,true)
+    skip = skip.duplicate()
+    skip.pressed = false
+    root.push_input(skip,true)
+    await frames(1)
+    check(not desk.get_node("Banner").visible and book.stamps == 4, "skip the ink, not the second purchase guard")
     for i in 150:
         if desk._recommended=="MOV_BASE": break
         await frames(1)

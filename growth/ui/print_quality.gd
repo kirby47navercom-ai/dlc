@@ -34,7 +34,7 @@ func register_sheet(sheet: Node) -> void:
         if control.get_viewport() != get_viewport():
             continue # 비교용 현장에는 각자 복원 단계에 맞는 재질이 있다.
         if control is TextureRect:
-            if control.name in [&"Icon", &"Postage"]:
+            if control.name in [&"Icon", &"Postage", &"Otto"]:
                 _icons[control] = control.material
             elif not control.material:
                 _controls.append(control)

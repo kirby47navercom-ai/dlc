@@ -16,6 +16,7 @@ signal preview(id: String)
 @export_group("복원 미리보기")
 @export var route_map: Texture2D
 @export_range(.5,3,.1,"suffix:s") var city_reveal_time := 2.0
+@export_range(.5,3,.1,"suffix:s") var reply_time := 1.4
 
 @export_group("복원 레버")
 @export_range(0.14, 0.38, 0.005, "suffix:s") var handle_time := 0.22
@@ -239,7 +240,18 @@ func _reset_effects() -> void:
     _reset_world()
 
 
+## 종이 아래 투명한 단추에 확인 입력이 넘어가 다음 부품을 사지 않도록 한다.
+func _finish_reply() -> bool:
+    if not $Banner.visible or _branch == TUNING_TAB or not _world or not _world.is_running():
+        return false
+    _world.custom_step(city_reveal_time + reply_time + 2.0)
+    return true
+
+
 func pointer(event: InputEventMouseButton) -> void:
+    if visible and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and _finish_reply():
+        get_viewport().set_input_as_handled()
+        return
     var step := Pointer.wheel(event)
     if not step or not visible:
         return
@@ -287,6 +299,8 @@ func _command(key: int) -> void:
         KEY_S, KEY_DOWN:
             _move(0, 1)
         KEY_ENTER, KEY_KP_ENTER, KEY_E, KEY_SPACE:
+            if _finish_reply():
+                return
             if not _show_badges:
                 _buy()
             elif _option >= 0:
@@ -712,12 +726,18 @@ func _reset_world(rewind := true) -> void:
     $Banner.hide()
 
 
+func _write_note(id: String, title: String) -> void:
+    var tuning := _branch == TUNING_TAB
+    var reply: String = "" if tuning else _state.entry(id).response
+    $Banner/Postage.visible = reply.is_empty()
+    $Banner/Otto.visible = not reply.is_empty()
+    $Banner/Patch.write(reply if reply else ("튜닝 완료    " if tuning else "복원 완료    ") + title)
+
+
 func _show_world(title: String, feedback: String) -> void:
     # 연속 튜닝 시 새 입력을 받되 손잡이를 첫 칸으로 순간이동시키지 않는다.
     _reset_world(false)
-    $Banner/Patch.write(("튜닝 완료    " if _branch == TUNING_TAB else "복원 완료    ") + title)
-    if _branch == FILM_TAB:
-        $Banner/Patch.write(_state.entry(_pending).response)
+    _write_note(_pending, title)
     # 결제는 이미 저장됐다. 손잡이가 멎은 뒤에만 현장과 인쇄 효과를 보인다.
     $Banner.modulate.a = 0.0
     _world = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
@@ -735,7 +755,7 @@ func _show_world(title: String, feedback: String) -> void:
     _world.tween_property($Desk, "modulate:a", 0.0, 0.12)
     _world.parallel().tween_property($Shade, "modulate:a", 0.0, 0.12)
     _world.parallel().tween_property($Banner, "modulate:a", 1.0, 0.12)
-    _world.tween_interval(city_reveal_time if _pending=="GFX_03" else .51 if _branch==3 else .28)
+    _world.tween_interval(city_reveal_time if _pending == "GFX_03" else .28 if _branch == TUNING_TAB else reply_time)
     _world.tween_property($Desk, "modulate:a", 1.0, 0.2)
     _world.parallel().tween_property($Shade, "modulate:a", 1.0, 0.2)
     _world.parallel().tween_property(_handle, "progress", 0.0, handle_time).set_delay(0.07)

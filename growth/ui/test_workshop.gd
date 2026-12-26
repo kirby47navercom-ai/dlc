@@ -240,6 +240,10 @@ func _exercise() -> void:
     _check(shop.get_node("Banner").visible, "Purchase reveal")
     _check(shop.get_node("Desk").modulate.a < 0.2, "World visibility after purchase")
     await create_timer(0.6).timeout
+    _check(shop.get_node("Banner/Otto").is_visible_in_tree(), "Otto's note stays on screen")
+    _check(shop.get_node("Banner/Patch").text == state.entry("MOV_BASE").response, "Note for this specific part")
+    _press(KEY_ENTER)
+    _check(not shop.get_node("Banner").visible and bought == 1, "Dismiss without purchasing again")
     _check(handle.region.position == Vector2.ZERO, "Handle springs back")
     _check(shop.get_node("Desk").modulate.a >= 0.98, "Desk restored")
     await _capture("patched")

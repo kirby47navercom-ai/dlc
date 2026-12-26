@@ -198,7 +198,10 @@ func workshop() -> void:
     await picture("down")
     await frames(14)
     check(printed == ["ANI_01"] and desk.modulate.a < 0.01, "only one restoration")
-    await frames(23)
+    await frames(24)
+    check(shop.get_node("Banner/Otto").is_visible_in_tree() and shop.get_node("Banner/Patch").text == city.state.entry("ANI_01").response,
+        "the film upgrade stays visible for Otto's reaction")
+    await create_timer(shop.reply_time - .37).timeout
     await picture("return")
     await frames(24)
     check(handle.progress == 0.0 and desk.modulate.a == 1.0, "handle returns")

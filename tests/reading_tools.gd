@@ -127,6 +127,14 @@ func desk() -> void:
             check(board._recommended==item.id,"settings preserve selection")
             await picture("desk")
         inspect(board.get_node("Desk"))
+        if item.id == "SYS_OWL":
+            check(item.response.is_empty(), "Otto does not speak before the winding")
+        else:
+            board._write_note(item.id,item.title)
+            board.get_node("Banner").show()
+            check(not item.response.is_empty() and board.get_node("Banner/Otto").visible,
+                "a reply for " + item.id)
+            inspect(board.get_node("Banner"))
     for item in city.state.badges:
         topic = item.id
         board.open(city.state,item.id,true)

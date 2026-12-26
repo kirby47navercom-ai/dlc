@@ -306,7 +306,7 @@ func play() -> void:
         for page in sheet.FILES.files[index].pages:
             for step in page.instruments.size():
                 await exercise(page,step)
-    check(exercised==39,"39 physical experiments")
+    check(exercised==31,"31 physical experiments")
     for slug in ["hat","ink","tube","tape","watch","time"]:
         sheet.page=sheet.FILES.page(slug)
         for slot in sheet.page.instruments.size():

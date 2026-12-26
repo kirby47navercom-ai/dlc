@@ -240,7 +240,7 @@ func advice(page: Resource) -> String:
         if k in [0,1,2]:action=item.stations[k]+"    ·    관측 이어가기"
         return item.place+"\n"+action
     if data.work.has(page.id):
-        return "%d단계부터 조사를 이어간다." % (int(data.work[page.id].step)+1)
+        return "%d단계부터 조사를 이어간다." % (page.visible_step(int(data.work[page.id].step))+1)
     return "수첩에 원본을 대고 직접 검증한다."
 
 

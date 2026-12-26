@@ -87,7 +87,7 @@ func tools() -> void:
                             check(tile in bench.network.travelled and bench.network.period(tile)>1,topic+" highlight live joint")
                     if level==1 and card.id=="ink" and i==1: await picture("lens")
                 count += 1
-    check(count==83,"all notebook stages")
+    check(count==52,"all notebook stages")
     sheet._return_field()
 
 

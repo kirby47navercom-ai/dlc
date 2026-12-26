@@ -78,7 +78,11 @@ func check_pointer() -> void:
 
 func drag_layers() -> void:
     screen.page=screen.FILES.page("punch")
-    screen._laboratory(false)
+    # Older saves may still have the two-layer overlay on the workbench.
+    var archived=screen.Lab.new()
+    archived.configure(screen.page,0,true,screen.page.route_for(0))
+    screen.data.work[screen.page.id]=archived.snapshot()
+    screen._laboratory(true)
     await frames(24)
     var lab=screen.model
     var target: Control=screen.spread.gauge

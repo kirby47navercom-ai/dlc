@@ -353,11 +353,16 @@ func _enter_lab() -> void:
 
 func _laboratory(resume: bool) -> void:
     var prior: Dictionary = data.work.get(page.id,{})
-    var step := clampi(int(prior.get("step",0)),0,page.instruments.size()-1) if resume else 0
+    var step := int(prior.get("step",0))
     model = Lab.new()
-    model.configure(page,step)
-    if resume and model.resume(prior) and prior.has("claim") and not page.observation.is_empty():
-        if model.solved() and model.slot+1==page.instruments.size() and (model.study or model.kind!="film" or model.paused):
+    var restored:=false
+    if resume and not prior.is_empty():
+        model.configure(page,page.visible_step(step),false,page.route_for(step))
+        restored=model.resume(prior)
+    if not restored:
+        model.configure(page,0)
+    if restored and prior.has("claim") and not page.observation.is_empty():
+        if model.solved() and model.slot+1==model.route.size() and (model.study or model.kind!="film" or model.paused):
             _interpret(prior)
             return
     tips = 0
@@ -415,12 +420,13 @@ func _check_lab() -> void:
         _cue(&"select")
         return
     _cue(&"success")
-    if model.slot+1<page.instruments.size():
+    if model.slot+1<model.route.size():
         _drag=Vector2.INF
         turn.begin(1,false)
         var step: int = model.slot+1
+        var sequence: PackedStringArray = model.route
         model = Lab.new()
-        model.configure(page,step)
+        model.configure(page,step,false,sequence)
         tips = 0
         _memory()
         save()

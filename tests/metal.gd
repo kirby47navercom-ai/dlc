@@ -105,7 +105,7 @@ func notebook() -> void:
     for id in ["strap","draft","cups","key"]:
         s.research.prove(id)
     await tap(KEY_N)
-    for pair in [["paper","order"],["double","balance"],["reverse","clock"],["punch","overlay"]]:
+    for pair in [["paper","order"],["double","balance"],["double","clock"],["wall","overlay"]]:
         sheet.page=sheet.FILES.page(pair[0])
         sheet.model=sheet.Lab.new()
         sheet.model.configure(sheet.page,sheet.page.instruments.find(pair[1]))

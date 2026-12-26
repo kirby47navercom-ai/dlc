@@ -274,7 +274,7 @@ func _overlay_hints() -> void:
     var spread := preload("res://casework/views/spread.gd").new()
     var bench := preload("res://casework/models/bench.gd").new()
     var page: Resource = preload("res://casework/files.tres").page("punch")
-    bench.configure(page,page.instruments.find("overlay"))
+    bench.configure(page,0,true,page.route_for(0))
     for i in 4:
         var direction := tr(["왼쪽","오른쪽","위","아래"][i])
         expect(direction == ["Left","Right","Up","Down"][i], "Control direction " + direction)

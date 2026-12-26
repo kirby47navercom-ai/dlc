@@ -1,6 +1,6 @@
 extends "res://tests/campaign_resume.gd"
 ## Enter via the same title and pause layer as the release. All movement,
-## purchases, 83 trials and story choices use the established keyboard route.
+## purchases, 52 trials and story choices use the established keyboard route.
 const Application := preload("res://scenes/application.tscn")
 var folder := "user://title_route_%d_%d" % [OS.get_process_id(), Time.get_ticks_usec()]
 var app: Node

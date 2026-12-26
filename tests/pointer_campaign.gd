@@ -151,6 +151,6 @@ func spawn() -> void:
 func districts() -> void:
     await super.districts()
     var pointer := investigate as PointerEvidence
-    check(pointer.trials == 83 and pointer.restores == 83 and pointer.drops > 0, "all mouse trials")
+    check(pointer.trials == 52 and pointer.restores == 52 and pointer.drops > 0, "all mouse trials")
     print("PASS ", pointer.trials, " experiments, ", pointer.actions, " clicks and wheel steps, ",
             pointer.drops, " drags, ", pointer.restores, " restored measurements")

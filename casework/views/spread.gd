@@ -313,7 +313,7 @@ func experiment(model, tips: int) -> void:
     lab.get_node("Title").text = page.title
     Typeset.line($Experiment/Title)
     $Experiment/District.text = registry.FILES.files[registry.FILES.district(page.id)].region
-    $Experiment/Serial.text = "검증    %02d  /  %02d" % [model.slot+1,page.instruments.size()]
+    $Experiment/Serial.text = "검증    %02d  /  %02d" % [model.slot+1,model.route.size()]
     $Experiment/Question.text = Paragraph.balance($Experiment/Question,page.question)
     _exhibit($Experiment/Frame/First, page.art, page.id)
     var probe: bool = model.study!=null and model.study.sample.kind=="magnet"

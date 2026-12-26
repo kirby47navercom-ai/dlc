@@ -7,6 +7,8 @@ const Flow = preload("res://casework/models/flow.gd")
 const TYPES := ["stamp","overlay","spectrum","order","pipe","balance","clock","film","mirror"]
 var page: Resource
 var slot := 0
+var saved_slot := 0
+var route: PackedStringArray
 var kind := ""
 var focus := 0
 var plate := 0
@@ -25,7 +27,7 @@ func _instrument(sample: Resource) -> Inspection:
     return Inspection.new(sample)
 
 
-func configure(data: Resource, index: int, legacy := false) -> void:
+func configure(data: Resource, index: int, legacy := false, sequence := PackedStringArray()) -> void:
     page = data
     study = null
     network = null
@@ -39,14 +41,17 @@ func configure(data: Resource, index: int, legacy := false) -> void:
     paused = false
     laps = 0
     slot = index
-    kind = page.instruments[slot]
+    route = page.instruments if sequence.is_empty() else sequence
+    kind = route[slot]
+    # Save IDs and the seeded layout stay stable when the visible order changes.
+    saved_slot = page.saved_step(kind)
     if not legacy:
         for sample in page.samples:
             if sample.fits(kind):
                 study=_instrument(sample)
                 return
     var random := RandomNumberGenerator.new()
-    random.seed = page.variation * 199 + 31 * slot + 91
+    random.seed = page.variation * 199 + 31 * saved_slot + 91
     if kind in ["pipe","mirror"]:
         network = Flow.new()
         network.configure(page,kind=="mirror",random)
@@ -239,9 +244,9 @@ func solved() -> bool:
 
 func snapshot() -> Dictionary:
     if study:
-        return study.snapshot(slot)
+        return study.snapshot(saved_slot)
     var saved: Array = Array(network.rotations if network else values)
-    var snapshot_data := {"step":slot,"values":saved,"plate":plate,"focus":focus}
+    var snapshot_data := {"step":saved_slot,"values":saved,"plate":plate,"focus":focus}
     if kind=="film":
         snapshot_data.merge({"frame":cursor,"paused":paused})
     return snapshot_data
@@ -250,7 +255,7 @@ func snapshot() -> Dictionary:
 func resume(saved: Dictionary) -> bool:
     if typeof(saved.get("focus")) not in [TYPE_INT,TYPE_FLOAT] or typeof(saved.get("plate")) not in [TYPE_INT,TYPE_FLOAT]:
         return false
-    if saved.get("step") != slot:
+    if saved.get("step") != saved_slot:
         return false
     if saved.has("sample"):
         if not study: return false
@@ -270,10 +275,10 @@ func resume(saved: Dictionary) -> bool:
     if study:
         # 이미 조작한 옛 계측기는 그 단계까지만 보존한다.
         var old=get_script().new()
-        old.configure(page,slot,true)
+        old.configure(page,slot,true,route)
         if not old.resume(saved):
             return false
-        configure(page,slot,true)
+        configure(page,slot,true,route)
     var vals = saved.get("values")
     var size: int = network.rotations.size() if network else values.size()
     if not vals is Array or vals.size() != size:

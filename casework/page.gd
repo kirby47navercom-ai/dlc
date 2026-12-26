@@ -28,6 +28,8 @@ extends "res://casework/interpretation.gd"
 @export var exhibit: String
 ## 각 단계는 직전 실험 결과에 이어진다. 종류별로 다른 수사 도구를 쓴다.
 @export var instruments: PackedStringArray
+## 이미 진행 중인 수첩에 기록된 순번이다. 새 수첩에는 instruments만 보인다.
+@export var original_sequence: PackedStringArray
 ## 기초 조작을 익힌 뒤 같은 도구에 장착하는 현물. 종류가 맞는 단계에만 적용한다.
 @export var samples: Array[Resource] = []
 @export_range(1,4) var difficulty := 1
@@ -46,3 +48,26 @@ extends "res://casework/interpretation.gd"
 ## 첫 판단을 끝낸 뒤에만 펼치는 두 번째 물음. 새 장치를 풀거나 보상을 중복 지급하지 않는다.
 @export var follow_up: Resource
 @export_multiline var joint: String
+
+
+func saved_step(tool: String) -> int:
+    return (instruments if original_sequence.is_empty() else original_sequence).find(tool)
+
+
+func route_for(step: int) -> PackedStringArray:
+    if original_sequence.is_empty() or step<0 or step>=original_sequence.size():
+        return instruments
+    var active:=original_sequence[step]
+    if instruments.has(active): return instruments
+    # Finish just the tool actually on the desk. Neither repeat completed
+    # work nor add a later retired tool when an old slot is opened.
+    var route:=PackedStringArray([active])
+    for tool in instruments:
+        if saved_step(tool)>step: route.append(tool)
+    return route
+
+
+func visible_step(step: int) -> int:
+    if original_sequence.is_empty(): return clampi(step,0,instruments.size()-1)
+    if step<0 or step>=original_sequence.size(): return 0
+    return maxi(0,instruments.find(original_sequence[step]))

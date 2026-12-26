@@ -74,6 +74,7 @@ func run() -> void:
         return
     var arrival := menu.get_node("Arrival")
     check(not ResourceLoader.has_cached("res://casework/files.tres")
+            and not ResourceLoader.has_cached("res://art/inquiry/rooms/platform.webp")
             and not ResourceLoader.has_cached("res://art/mechanisms/doors.webp")
             and not ResourceLoader.has_cached("res://art/story/doorstep0.webp"),
             "reading district names on the title should not decode the investigation reels")

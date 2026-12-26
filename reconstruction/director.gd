@@ -3,6 +3,7 @@ const Bindings := preload("res://interface/keys/bindings.gd")
 const Pointer := preload("res://interface/keys/pointer.gd")
 ## 수첩에서 원래 현장으로. 현재 거리와 노라의 실제 이동 노드를 보존하고 재연이 끝나면 돌려준다.
 const Logbook=preload("res://reconstruction/log.gd")
+const Markings=preload("res://reconstruction/rooms/marks.gd")
 const Kit=preload("res://reconstruction/devices/kit.gd")
 const Debate=preload("res://reconstruction/argument.gd")
 enum Part { WALK, INVEST, INSTRUMENT, CLAIM, READING, FILM, GLIMPSE, RESULT }
@@ -11,6 +12,8 @@ enum Part { WALK, INVEST, INSTRUMENT, CLAIM, READING, FILM, GLIMPSE, RESULT }
 @export_range(.1,3,.05) var autosave_delay:=.42
 @export_range(.15,4.0,.05,"suffix:s") var result_hold:=1.25
 @export_range(.1,.6,.01,"suffix:s") var choice_pause:=.35
+## 옥상 대화를 마치고 수첩을 바로 여는 동안에만 촬영지를 더 보관한다.
+@export_range(.2,4,.1,"suffix:s") var clipping_grace:=1.5
 @onready var game=get_parent()
 var bag:Control:
     get:
@@ -34,7 +37,8 @@ var part:=Part.WALK
 var episode:=-1
 var account:Resource
 var room
-var marks
+var marks:Markings
+var _clip_left:=0.0
 var journal
 var choice:=0
 var step:=0
@@ -53,12 +57,30 @@ var _confirm_left:=0.0
 
 
 func _ready() -> void:
+    set_process(false)
     for hit in [ground,object_hit]:
         Pointer.bind_action(hit,_inspect_here)
 
 
+func prepare_clipping(page:String) -> void:
+    if active or page not in Logbook.PAGES:return
+    var dossier=game.growth.dossier
+    if not dossier.registry.can_open(dossier.FILES.page(page)):return
+    prepare_page(page)
+    _clip_left=clipping_grace
+    set_process(true)
+
+
+func _process(delta:float) -> void:
+    if game.mode==game.Mode.TALK:return
+    _clip_left-=delta
+    if _clip_left<=0.0:prepare_page("")
+
+
 func prepare_page(page:String) -> void:
     if active:return
+    # A street camera or notebook selection takes over the same one-page cache.
+    set_process(false)
     var index:=Logbook.PAGES.find(page)
     if index<0:
         loader.prepare()
@@ -148,6 +170,7 @@ func release_glimpse(after:Callable) -> void:
 
 
 func _suspend() -> void:
+    set_process(false)
     game.survey.cancel()
     game._resolution(null)
     var hero=game.hero

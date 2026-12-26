@@ -649,6 +649,7 @@ func _interact() -> void:
         music.cue(&"reveal")
         _visuals()
         record.save_game()
+        reconstruction.prepare_clipping(clipping.id)
         _say(clipping.dialogue)
         return
     var site := film_site()

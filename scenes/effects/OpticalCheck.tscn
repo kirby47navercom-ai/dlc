@@ -3,6 +3,11 @@
 [ext_resource type="Script" path="res://scenes/effects/optical_check.gd" id="prepare"]
 [ext_resource type="Shader" path="res://city/story/negative/aperture.gdshader" id="aperture"]
 
+[ext_resource type="Shader" path="res://reconstruction/rooms/light.gdshader" id="lighting"]
+
+[sub_resource type="ShaderMaterial" id="room_light"]
+shader = ExtResource("lighting")
+
 [sub_resource type="ShaderMaterial" id="lens"]
 shader = ExtResource("aperture")
 
@@ -14,7 +19,7 @@ width = 3
 height = 3
 
 [node name="OpticalCheck" type="SubViewport"]
-editor_description = "첫 화면을 준비할 때 조리개 셰이더를 빈 종이로 한 번만 컴파일한다. 실제 필름과 음원은 읽지 않는다."
+editor_description = "첫 화면을 준비할 때 현장 조명과 조리개 셰이더를 빈 종이로 한 번만 컴파일한다. 실제 필름과 음원은 읽지 않는다."
 script = ExtResource("prepare")
 disable_3d = true
 gui_disable_input = true
@@ -23,5 +28,10 @@ render_target_update_mode = 1
 
 [node name="Blank" type="Sprite2D" parent="."]
 material = SubResource("lens")
+position = Vector2(1.5, 1.5)
+texture = SubResource("paper")
+
+[node name="Field" type="Sprite2D" parent="."]
+material = SubResource("room_light")
 position = Vector2(1.5, 1.5)
 texture = SubResource("paper")

@@ -20,6 +20,7 @@ const TINT:=[GOLD,WATER,CORAL,Color("dabfff")]
 @export_range(15,60) var refresh:=30
 @export_range(110,122) var proof_cell_width:=121
 @export_range(94,130) var wire_label_width:=100
+@export_range(130,205) var correction_margin:=162
 var cursor:=0
 var data:={}
 var t:=0.0
@@ -50,7 +51,7 @@ func set_state(chart:Dictionary,row:=0,strike:=false) -> void:
 
 
 func _process(delta:float) -> void:
-    if data.is_empty() or not is_visible_in_tree():
+    if data.is_empty() or data.kind=="correction" or not is_visible_in_tree():
         return
     t+=delta
     hit+=delta
@@ -121,10 +122,11 @@ func _draw() -> void:
     for y in 9:
         box(8,y*25,804,1,Color(STEEL,.05 if y%4 else .1))
     match data.kind:
-        "wave","strips","graph","ruler","voice","foot","blink","soil","wavefront":
+        "wave","strips","graph","ruler","voice","correction","foot","blink","soil","wavefront":
             Signals.render(self,data)
         "rail","water","layers","seam","glass","rings","punch","wire","impact":
             Machines.render(self,data)
         _:
             Objects.render(self,data)
-    word(3,226,814,data.footer,STEEL,22)
+    if data.kind!="correction":
+        word(3,226,814,data.footer,STEEL,22)

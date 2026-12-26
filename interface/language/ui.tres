@@ -3022,7 +3022,7 @@ lines = Dictionary[String, PackedStringArray]({
 "ui.press.196": PackedStringArray("분리", "Cut Off"),
 "ui.press.197": PackedStringArray("외부 구리 선", "Outer Copper Line"),
 "ui.press.198": PackedStringArray("왼쪽 가운데 떨림에서 출발    ·    교차점에서는 선을 바꾸지 않는다.", "Start from the middle-left hum    ·    Don't switch lines at crossings."),
-"ui.press.199": PackedStringArray("위   낭독     /    아래   인쇄    ·    본문이 엇갈린 곳    %d / 3", "Top   Reading     /    Bottom   Print    ·    Mismatches    %d / 3"),
+"ui.press.199": PackedStringArray("표시한 마디   %d / 3", "Pinned   %d / 3"),
 "ui.press.200": PackedStringArray("누름 자국   %d / 2     ·     안쪽 동력은 윤전기, 외부 선은 동판을 돌린다.", "Strikes   %d / 2     ·     Inner power runs the press, outer line runs the plate."),
 "ui.press.201": PackedStringArray("전환", "Switch"),
 "ui.press.202": PackedStringArray("접점 %d에서 선이 바뀌었다. 직전 핀에서 교차로를 건너간다.", "The line shifted at contact %d. Cross straight from the previous pin."),
@@ -3163,8 +3163,8 @@ lines = Dictionary[String, PackedStringArray]({
 "ui.paper.013": PackedStringArray("부고판과 정정판을 하나씩 인쇄한다. 두 자국이 나오면 마지막 원고 그대로 한 가지만 바꿔 기계 고장인지 가려낸다.", "Print Obituary and Correction. When both marks show, keep that copy and change one thing to test for faults."),
 "ui.paper.014": PackedStringArray("맨 왼쪽 가운데부터 오른쪽으로 따라간다. 두 번째에서 윗선이 맨 밑을 지난다.", "Trace left to right from far-left center. At contact 2, the top wire dives to the bottom."),
 "ui.paper.015": PackedStringArray("각 기둥의 핀을 위, 아래, 가운데, 위, 위에 둔다. 바깥벽으로 이어진다.", "Set the five column pins to Up, Down, Center, Up, Up. It leads to the outer wall."),
-"ui.paper.016": PackedStringArray("말을 멈춘 자리가 아니다. 같은 박에서 내용이 달라진 줄만 고른다.", "Not where he paused—pick only the beats whose wording differs."),
-"ui.paper.017": PackedStringArray("첫째, 셋째, 다섯째 마디를 골라 찍힌 내용과 대조한다.", "Select beats 1, 3, and 5 and compare them against the printed text."),
+"ui.paper.016": PackedStringArray("첫 줄과 물증 줄은 같다. 배달부 생사와 재조사 결론이 뒤집힌 줄을 찾는다.", "The opening and the list of evidence match. What happened to the courier? What did Leo ask for?"),
+"ui.paper.017": PackedStringArray("둘째, 셋째, 여섯째 마디를 골라 찍힌 내용과 대조한다.", "Pin the second, third and sixth lines."),
 "ui.paper.018": PackedStringArray("안쪽 전원을 끄면 종이도 나오지 않는다. 같은 원고에서 바깥 선 하나만 뺀다.", "Cutting inner power stops the press completely. Keep the same copy and pull only the outer line."),
 "ui.paper.019": PackedStringArray("두 선을 모두 잇고 부고판, 정정판을 한 번씩 찍는다. 원고를 둔 채 외부 선만 빼고 다시 인쇄한다.", "With both lines on, print Obituary then Correction. Keep the copy, pull Outer Copper Line, and print again."),
 "ui.pause.001": PackedStringArray("열 분 사이의 무게", "Weight of Ten Minutes"),
@@ -4077,5 +4077,8 @@ lines = Dictionary[String, PackedStringArray]({
 "ui.roomGuide.025": PackedStringArray("물에 비친 막을 걷으면 옛 지도가 드러난다. 우산과 우편 표시를 기준으로 거리를 잰다.", "Lift the reflection to reveal the old map. Count from the umbrella and the post box."),
 "ui.roomGuide.026": PackedStringArray("평소와 기록 중을 번갈아 고른다. 각 기록에서 두 줄의 가장 높은 막대를 찾아본다.", "Switch between the two recordings. Find the tallest bar in each row for each setting."),
 "ui.roomGuide.027": PackedStringArray("기록 옆에 남은 소리를 읽는다. 바로 앞 동작을 알 수 있는 조각부터 둘씩 이어 본다.", "Read the sound notes beside the events. Pair up entries when one tells you what happened just before it."),
+"ui.pressMatch.001": PackedStringArray("낭독", "Reading"),
+"ui.pressMatch.002": PackedStringArray("인쇄본", "Print"),
+"ui.pressBell.001": PackedStringArray("종소리", "Bell"),
 "ui.terrace.help.2": PackedStringArray("탁본과 방향이 맞은 거울   %d / 3", "Mirrors matching the rubbing   %d / 3")
 })

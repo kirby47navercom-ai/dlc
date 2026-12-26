@@ -105,6 +105,11 @@ func rooms() -> void:
                     grow(drawer.get_node("Page/Observation"))
                     await picture("room")
                 inspect(drawer)
+                if i==5 and j==1 and level==1:
+                    device.input(KEY_S)
+                    device.input(KEY_D)
+                    drawer.measure(device)
+                    await picture("correction")
                 device.input(KEY_H)
         var debate = Debate.new()
         debate.open(Kit.file(i),i)

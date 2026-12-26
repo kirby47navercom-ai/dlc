@@ -11,7 +11,26 @@ func _fail(msg:String) -> void:
     push_error("FAIL "+msg)
 
 
+func _proof_sheets() -> void:
+    var item=Kit.instrument(5,1)
+    var plate: Dictionary=item.chart()
+    if plate.kind!="correction" or plate.voice==Kit.file(4).original or plate["print"]==Kit.file(4).edited:
+        _fail("correction must differ from the earlier obituary")
+    for i in 6:
+        var was_changed:bool=Kit.file(4).original[i]!=Kit.file(4).edited[i]
+        var older={"page":1,"cursor":i,"visited":1<<i,"round":0,"values":[]}
+        var copy=Kit.instrument(5,1,older)
+        var row:Array=copy.rows()[copy.cursor]
+        if copy.mark!=1<<copy.cursor or was_changed!=(row[0]!=row[1].trim_suffix("    ◆")):
+            _fail("correction moved a pin onto the wrong kind of line")
+        if Kit.instrument(5,1,copy.snapshot()).snapshot()!=copy.snapshot():
+            _fail("correction mapped the same pin twice")
+    var ready=Kit.instrument(5,1,{"page":1,"visited":0b010101,"round":0,"values":[]})
+    if not ready.input(KEY_E): _fail("old finished proof rejected")
+
+
 func _initialize() -> void:
+    _proof_sheets()
     # 기준 음을 두 번째에 수집하고 긴 시행착오를 거친 상태도 빈 통을 다시 요구하지 않는다.
     var cart=Kit.instrument(0,0)
     cart.input(KEY_D)

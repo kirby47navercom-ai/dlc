@@ -47,6 +47,8 @@ static func render(p,d:Dictionary) -> void:
                 p.shine(at,p.CORAL)
         "ruler","graph":
             _graph(p,d)
+        "correction":
+            _correction(p,d)
         "voice":
             for i in 6:
                 var x:=76+i*132
@@ -138,6 +140,51 @@ static func render(p,d:Dictionary) -> void:
                     p.draw_arc(at,absf(delta)*20+1.8*sin(p.t*2),0,TAU,72,p.CORAL if delta<0 else c,3.0,true)
                 p.word(at.x-182,98,78,"부츠" if j==0 else "구두",c,22)
                 if d.time[2]==j:p.word(at.x+93,98,70,"먼저",p.GOLD,21,p.Note)
+
+
+## An uncut recording above a sheet of type. Both read the exact strings
+## used for the proof so the enlarged line and the pin list always agree.
+static func _correction(p,d:Dictionary) -> void:
+    const SHEET:=Color("f4e6c4")
+    const INK:=Color("402822")
+    const RULE:=Color("b46e51")
+    var edge:float=p.correction_margin
+    p.line(Vector2(26,29),Vector2(794,29),p.STEEL,2.0)
+    for i:int in d.voice.size():
+        var x:=75.0+134.0*i
+        var selected:bool=i==p.cursor
+        var pin:bool=bool(d.mark & (1<<i))
+        var tint:Color=p.CORAL if pin else p.GOLD if selected else p.STEEL
+        p.box(x-45,7,90,43,p.DARK)
+        p.box(x-45,7,90,43,tint,2.2 if selected else 1.0)
+        p.peg(Vector2(x-26,29),tint,7 if pin else 4,pin)
+        p.word(x-13,28,47,"%02d"%(i+1),tint,22,p.Note)
+        if selected:
+            p.box(x-45,51,90,4,tint)
+        if pin:
+            p.line(Vector2(x-26,34),Vector2(x-21,45),tint,2.0)
+    p.box(20,63,780,60,Color(p.WATER,.12))
+    p.box(20,63,780,60,p.WATER,1.4)
+    p.box(20,133,780,60,SHEET)
+    for x in [29,791]:
+        for y in [142,156,170,184]:
+            p.draw_circle(Vector2(x,y),3.4,p.DARK,true,-1.0,true)
+    p.line(Vector2(edge,68),Vector2(edge,118),p.WATER,1.4)
+    p.line(Vector2(edge,138),Vector2(edge,188),RULE,1.4)
+    p.word(37,93,edge-52,"낭독",p.WATER,24)
+    p.word(37,163,edge-52,"인쇄본",INK,24)
+    p.word(edge+8,93,763-edge,d.voice[p.cursor],p.WHITE,29,p.Serif)
+    p.word(edge+8,163,763-edge,d["print"][p.cursor],INK,29,p.Serif)
+    # Six evenly spaced chimes run across all six phrases without a splice.
+    p.word(16,226,125,"종소리",p.STEEL,21)
+    var rhythm:=PackedVector2Array()
+    for n in 6:
+        for k in 26:
+            var x:=145.0+73*n+2.8*k
+            var amplitude:=17.0*(1.0-k/26.0)
+            rhythm.append(Vector2(x,226.0+sin(k*PI/2.0)*amplitude))
+    p.draw_polyline(rhythm,p.WATER,2.1,true)
+    p.word(600,226,206,d.footer,p.STEEL,22)
 
 
 static func _graph(p,d:Dictionary) -> void:

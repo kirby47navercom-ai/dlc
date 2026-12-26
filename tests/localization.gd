@@ -82,7 +82,9 @@ func _catalogs() -> void:
         "수조":["Investigation1.start.1","Investigation1.cards.1","Investigation1.tips.1"],
         "배경":["Backup.lockgate.hints.1"],
         "기억 말소":["Tower.notes.1","Case6.order.opening.0","Case6.order.follow_up.0"],
-        "신원 미상":["ui.imprint.020","Investigation4.edited.0","Investigation5.edited.0","ui.imprint.003"],
+        "신원 미상":["ui.imprint.020","Investigation4.edited.0","ui.imprint.003"],
+        "부고":["Investigation5.edited.2"],
+        "모자":["Investigation5.original.3","Investigation5.edited.3"],
         "배달부":["Press.solved.0","Case4.roller.result.0","Investigation4.edited.0","Investigation4.original.0"],
         "모두 동의":["Investigation8.c.0","Investigation8.why.0","Investigation8.findings.2",
             "Crossing4.caption.1","Tower.interview.0","ui.tower.065"]
@@ -126,6 +128,12 @@ func _press_windows(english: bool) -> void:
             var width := FontBody.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x
             expect(not label.is_empty() and width <= plot.proof_cell_width-4 and
                     (not english or not hangul.search(label)), "Proof window " + label)
+    var correction: Dictionary=Kit.instrument(5,1).chart()
+    for strip in [correction.voice,correction["print"]]:
+        for source in strip:
+            var label := tr(source,&"dial")
+            expect(label==tr(source) and (not english or not hangul.search(label)),
+                    "Correction matches manuscript at full size " + source)
     for source in preload("res://reconstruction/view/machines.gd").WIRE_EXITS:
         var label := tr(source, &"dial")
         var width := FontBody.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,20).x

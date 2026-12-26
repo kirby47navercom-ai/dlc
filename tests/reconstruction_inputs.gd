@@ -7,7 +7,7 @@ const ROUTES := [
     ["sdsdssde","sssdsde","dddsaae"],  # 거울 뒤 응접실
     ["dddsdddddsdde","dsdsdddsde","dddddsddsddddsddde"],  # 온실 채광 회랑
     ["dddsdsdddde","dddsddewdddddde","ddsasdde"],  # 원본 보관실
-    ["asdssasae","dssdssde","edessde"],  # 윤전기 상부
+    ["asdssasae","sdsdsssde","edessde"],  # 윤전기 상부
     ["aasddsde","ddddsdddsde","ddsdsde"],  # 침수 격실
     ["dddsdsde","aasaae","ssaassssaaasssae"],  # 물에 잠긴 골목
     ["dsdsde","sssaaasssaae","ddsasde"],  # 의회 탑 무대 뒤

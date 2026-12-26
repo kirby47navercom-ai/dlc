@@ -4,6 +4,25 @@ const WIRING := [[1,0,2],[2,1,0],[0,2,1],[1,0,2],[0,2,1]]
 const PINS := ["위","가운데","아래"]
 
 
+func open(index:int, data:Resource, prior:Dictionary={}) -> void:
+    super.open(index,data,prior)
+    if slot==1 and phase==0 and int(prior.get("page",-1))==1 and prior.has("visited"):
+        # The first printing used the obituary here too. Move each pin to
+        # its equivalent in the correction, including any misplaced pins.
+        const CORRECTION := [1,0,2,3,5,4]
+        var old := mark
+        mark=0
+        for i in CORRECTION.size():
+            if old & (1<<i): mark |= 1<<CORRECTION[i]
+        cursor=CORRECTION[cursor]
+
+
+func snapshot() -> Dictionary:
+    var data := super.snapshot()
+    if slot==1: data.round=1
+    return data
+
+
 func initial() -> Array:
     return [[1,1,1,1,1],[],[0,1,1]][slot]
 
@@ -34,8 +53,8 @@ func chart() -> Dictionary:
     if slot==0:
         return {"kind":"wire","leads":WIRING,"pins":values,"footer":"왼쪽 가운데 떨림에서 출발    ·    교차점에서는 선을 바꾸지 않는다."}
     if slot==1:
-        return {"kind":"voice","beats":[3,3,3,3,3,3],"palms":[1,2,1,2,1,2],"mark":mark,
-            "footer":"위   낭독     /    아래   인쇄    ·    본문이 엇갈린 곳    %d / 3"%bit_count(mark)}
+        return {"kind":"correction","voice":manual.original,"print":manual.edited,"mark":mark,
+            "footer":"표시한 마디   %d / 3"%bit_count(mark)}
     return {"kind":"impact","power":values,"inks":mark,"footer":"누름 자국   %d / 2     ·     안쪽 동력은 윤전기, 외부 선은 동판을 돌린다."%bit_count(mark)}
 
 

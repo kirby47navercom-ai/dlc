@@ -15,6 +15,7 @@ const Clue = Book.Clue
 @export_range(30, 175, 1, "suffix:px") var sight_reach := 74.0
 @export_range(0.2, 0.8, 0.01, "suffix:s") var sight_pan := 0.42
 @export_group("하역장 감압")
+@export_range(.1,1.2,.05,"suffix:s") var rail_fade := .55
 @export_range(0.18, 0.55, 0.01, "suffix:s") var release_pan := 0.28
 @export_range(0.03, 0.4, 0.01, "suffix:s") var release_hold := 0.07
 @export_range(0.16, 0.55, 0.01, "suffix:s") var capsule_fall := 0.26
@@ -25,6 +26,9 @@ const Clue = Book.Clue
 @onready var owl := $Owl
 @onready var camera := $Detective/Follow
 @onready var sound := $"../Sound"
+@onready var through_pipe: AudioStreamPlayer = $"../Sound/Pressure"
+@onready var _rail_volume := through_pipe.volume_linear
+var _rails: Tween
 @onready var book := $"../Investigation"
 @onready var spots := $Spots
 @onready var hat := $Spots/Hat/Floating
@@ -107,6 +111,21 @@ func reset_position(x: float) -> void:
     owl.reset_flight()
 
 
+## 압력이 풀리면 관을 통해 다음 구역의 선로 소리가 먼저 들린다.
+## 저장을 다시 읽었거나 작업대를 닫았을 때 재생 위치를 되감지 않는다.
+func _listen_to_station(open: bool, animate: bool) -> void:
+    if not open:
+        if _rails: _rails.kill()
+        through_pipe.stop()
+        through_pipe.volume_linear = _rail_volume
+    elif not through_pipe.playing:
+        through_pipe.volume_linear = 0.0 if animate else _rail_volume
+        through_pipe.play()
+        if animate:
+            _rails = create_tween().set_trans(Tween.TRANS_SINE)
+            _rails.tween_property(through_pipe,"volume_linear",_rail_volume,rail_fade)
+
+
 func apply_stage(animate := false) -> void:
     var stage: int = book.stage
     var normal: bool = stage == Stage.NORMAL
@@ -139,6 +158,7 @@ func apply_stage(animate := false) -> void:
                 player.stop()
     if not tune.playing and (normal or book.growth.rank() >= 5):
         tune.play()
+    _listen_to_station(stage >= Stage.RELEASED, animate)
     if _filter: _filter.kill()
     pixels.set_shader_parameter("block_size", 1.0 if normal else float(book.growth.pixels()))
     var pushed: bool = book.found(Clue.PLATE)

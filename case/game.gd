@@ -716,6 +716,8 @@ func _continue_city() -> void:
     _set_mode(Mode.BUSY)
     growth.active = false
     world.camera.enabled = false
+    var rail: AudioStreamPlayer = world.through_pipe
+    var passed := rail.get_playback_position() if rail.playing else 0.0
     stop_audio()
     # Only the investigation record travels on the tram. Retire the first
     # street's input, type and sound listeners before attaching the city.
@@ -727,6 +729,7 @@ func _continue_city() -> void:
     text = null
     city = preload("res://city/campaign.tscn").instantiate()
     city.initial_growth = book.growth
+    city.get_node("Soundscape").arrival_position = passed
     city.save_path = book.save_path + ".city"
     city.get_node("Record").journal = book.journal
     add_child(city)

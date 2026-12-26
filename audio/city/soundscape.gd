@@ -15,6 +15,8 @@ var _index := -1
 var _full := false
 var _destination := -1
 var _with_score := false
+## 첫 철문과 중앙역의 생활음은 같은 녹음이다. 새 거리에서 한 번만 이어 받는다.
+var arrival_position := 0.0
 
 
 func _ready() -> void:
@@ -49,6 +51,8 @@ func visit(index: int, full := true, arriving := false) -> void:
     if _index >= 0 and _index != index:
         _crossfade($Score.get_node(districts[_index]), 0.0)
         _crossfade($Life.get_node(districts[_index]), 0.0)
+    var carried := arrival_position if index == 1 and _index < 0 else 0.0
+    arrival_position = 0.0
     _index = index
     _full = full
     if index < 0:
@@ -56,7 +60,7 @@ func visit(index: int, full := true, arriving := false) -> void:
     var score: AudioStreamPlayer = $Score.get_node(districts[index])
     var life: AudioStreamPlayer = $Life.get_node(districts[index])
     _crossfade(score, _base[score] if full else 0.0)
-    _crossfade(life, _base[life] * (db_to_linear(life_under_score_db) if full else 1.0))
+    _crossfade(life, _base[life] * (db_to_linear(life_under_score_db) if full else 1.0), carried)
 
 
 # Only the two tower loops pass under glass. Never attenuate the input
@@ -76,7 +80,7 @@ func listen(isolate:bool) -> void:
     _crossfade(room,level*db_to_linear(listen_under_db if isolate else 0.))
 
 
-func _crossfade(track: AudioStreamPlayer, level: float) -> void:
+func _crossfade(track: AudioStreamPlayer, level: float, offset := 0.0) -> void:
     if _fades.has(track):
         _fades[track].kill()
         _fades.erase(track)
@@ -84,7 +88,7 @@ func _crossfade(track: AudioStreamPlayer, level: float) -> void:
         if level == 0.0:
             return
         track.volume_linear = 0.0
-        track.play()
+        track.play(offset)
     var fade := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
     _fades[track] = fade
     fade.tween_property(track, "volume_linear", level, transition_seconds)

@@ -59,7 +59,7 @@ static func shot_for(scene: StringName, number: int) -> Shot:
             if number in [2,3,4]:
                 next = Shot.OPEN
         &"blank":
-            if number == 3:
+            if number == 5:
                 next = Shot.OPEN
         &"press":
             if number in [2,3,4]:

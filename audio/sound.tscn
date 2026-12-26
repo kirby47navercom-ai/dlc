@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="AudioStream" path="res://audio/station.wav" id="Station"]
+[ext_resource type="AudioStream" path="res://audio/city/life/terminal.ogg" id="rail"]
 [ext_resource type="AudioStream" path="res://audio/fault.wav" id="Fault"]
 [ext_resource type="AudioStream" path="res://audio/steps.wav" id="Step"]
 [ext_resource type="AudioStream" path="res://audio/jump.wav" id="Jump"]
@@ -22,6 +23,11 @@
 bus = &"Music"
 stream = ExtResource("Station")
 volume_db = -10.0
+
+[node name="Pressure" type="AudioStreamPlayer" parent="."]
+bus = &"Effects"
+stream = ExtResource("rail")
+volume_db = -17.5
 
 [node name="Fault" type="AudioStreamPlayer" parent="." ]
 bus = &"Music"

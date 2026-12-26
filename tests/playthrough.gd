@@ -269,6 +269,7 @@ func play() -> void:
     await submit(0)
     check(book.solved == 7, "all three proofs")
     await go(alley_x("Lever") + 2)
+    check(not game.world.through_pipe.playing, "no sound from the sealed rail line")
     await tap()
     check(game.growth.dossier.visible and book.stage==Stage.TRACE, "lever waits for the five records")
     investigate.use(self,game)
@@ -279,6 +280,14 @@ func play() -> void:
     await snap("release")
     await frames(85)
     check(book.stage == Stage.RELEASED, "release")
+    var ambience: AudioStreamPlayer = game.world.through_pipe
+    check(ambience.playing and ambience.bus == &"Effects" and ambience.volume_linear > 0., "train through the opened pipe")
+    for i in 10:
+        if "완료 도장" in game.hud._spoken or game.mode != Mode.TALK: break
+        game.hud.finish_line()
+        await tap()
+    check("완료 도장" in game.hud._spoken and game.hud.exhibit_open() and game.hud.exhibit.shot == game.hud.exhibit.Shot.OPEN,
+        "show the empty delivery stamp on the right line")
     await finish_lines()
     await go(alley_x("Gate") - 60)
     await tap()
@@ -290,6 +299,7 @@ func play() -> void:
     await tap(KEY_R)
     await tap(KEY_R)
     check(book.stage == Stage.NORMAL and not FileAccess.file_exists(file), "replay")
+    check(not game.world.through_pipe.playing, "the old pipe is quiet on replay")
     game.queue_free()
     # The audio mixer runs in wall time even when fixed-fps advances faster.
     var until := Time.get_ticks_msec() + 200

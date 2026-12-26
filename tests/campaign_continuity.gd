@@ -151,6 +151,9 @@ func post_office() -> void:
     await frames(8)
     city = game.city
     actor = city.hero
+    check(city.music.get_node("Life/Terminal").playing and not city.music.get_node("Score/Terminal").playing,
+        "the first station continues the pipe ambience without granting the score")
+    check(city.story.weigh_first in city._arrival_lines(), "one bridge to the remaining weight test")
     await dialogue()
     check(city.state == book.growth and city.record.growth == book.growth, "handoff instance")
     check(not previous_screen.get_ref() and game.hud == city.hud and game.growth == city.growth,

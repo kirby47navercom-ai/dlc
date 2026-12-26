@@ -271,6 +271,8 @@ func travel(index: int, via_lift := false, on_foot := false, freight := false, p
 
 
 func _arrival_lines() -> String:
+    if zone == 1 and record.level == 1 and not state.research.proved("weight"):
+        return chapter.intro + "\n" + story.weigh_first
     if zone == 0:
         if story.carrying_otto(record):
             return story.quiet_bench
@@ -1014,7 +1016,8 @@ func apply_growth(arriving := false) -> void:
     if mode == Mode.WINDING:
         music.visit(-1)
     else:
-        music.visit(zone if state.rank() >= 5 or state.has("ECO_TOWN") else -1,
+        var by_rail: bool = zone == 1 and state.has("ACH_CASE1")
+        music.visit(zone if by_rail or state.rank() >= 5 or state.has("ECO_TOWN") else -1,
                 state.rank() >= 9 or state.has("ECO_TOWN"), arriving)
     _visuals()
 

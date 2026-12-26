@@ -4,6 +4,7 @@ extends Node
 
 @export_group("우체국에 남은 기록")
 @export_multiline var delivery: String
+@export_multiline var weigh_first: String
 ## 펀치 자국이 신호임을 밝혔을 때 게시판 쪽지에 대한 오토의 반응.
 @export var delivery_signal: String
 @export_multiline var safe: String

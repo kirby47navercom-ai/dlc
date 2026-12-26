@@ -24,6 +24,9 @@ extends Resource
 @export_multiline var b: String
 @export_multiline var c: String
 @export_multiline var finish: String
+## 물증을 보고 이미 말을 거둔 증인의 답변. 원 대화와 같은 줄을 교체해 장면 시점을 지킨다.
+@export var admitted: String
+@export var admitted_end: String
 @export_group("추론")
 @export var question: String
 @export var claims: PackedStringArray

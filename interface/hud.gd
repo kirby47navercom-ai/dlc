@@ -27,6 +27,8 @@ var _pick: Tween
 @export var card_scene: PackedScene
 @export var ring_scene: PackedScene
 @export var exhibit_scene: PackedScene
+@export var statement_scene: PackedScene
+var statement: Panel
 @export var readback_scene: PackedScene
 @export var leather_sample: Texture2D
 var _ring_instructions := ""
@@ -601,6 +603,8 @@ func clear() -> void:
     $Screen/Prompt/Hold.hide()
     _prompt_value = ""
     _is_direction = false
+    if statement:
+        statement.put_away()
     if _ring:
         $Screen/Ring/Instruction/Apply.caption = _ring_instructions
         _ring.scale = Vector2.ONE
@@ -972,17 +976,29 @@ func panel(category: String, title: String, text: String, controls: String, icon
     card.show()
 
 
+func compare_statement(episode: Node) -> void:
+    if not statement:
+        statement = statement_scene.instantiate()
+        screen.add_child(statement)
+        screen.move_child(statement,ring.get_index())
+    statement.present(episode,ring,motion.enabled)
+
+
 func present_evidence(index: int, title: String) -> void:
-    select(index, title, argument_center)
+    if statement and statement.visible:
+        statement.inspect(index)
+        select(index, title, statement.pinboard())
+    else:
+        select(index, title, argument_center)
+        $Screen/Shade.hide()
     $Screen/Ring/Instruction/Apply.caption = "대조"
-    $Screen/Shade.hide()
 
 
 func select(index: int, text: String, anchor: Vector2) -> void:
     prompt.hide()
     notice.hide()
     $Screen/Shade.show()
-    if not ring.visible and _has("UI_RING"):
+    if not ring.visible and _has("UI_RING") and motion.enabled:
         ring.scale = Vector2.ONE * 0.60
         ring.modulate.a = 0.12
         _unfold = create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
@@ -990,8 +1006,11 @@ func select(index: int, text: String, anchor: Vector2) -> void:
         _unfold.tween_property(ring, "modulate:a", 1.0, motion.ring_time)
         _unfold.tween_property($Screen/Shade, "modulate:a", 1.0, motion.ring_time).from(0.0)
     ring.show()
-    ring.position.x = clampf(anchor.x - 220, 98, 1060)
-    ring.position.y = clampf(anchor.y - 676, 57, 304)
+    if statement and statement.visible:
+        ring.position = anchor-ring.pivot_offset
+    else:
+        ring.position.x = clampf(anchor.x - 220, 98, 1060)
+        ring.position.y = clampf(anchor.y - 676, 57, 304)
     ring.get_node("Name").write(text)
     if index == _choice:
         return

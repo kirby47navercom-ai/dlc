@@ -48,6 +48,7 @@ var _delay:=0.0
 var _cut:=0
 var _result_left:=0.
 var _report:=-1
+var _refresh_witness:=false
 var _confirm_left:=0.0
 
 
@@ -94,7 +95,7 @@ func begin(page:String,back:Callable) -> void:
         _observation()
     elif journal.path(episode)<0:
         choice=0
-        _read(account.start,_choose)
+        _read(_testimony(account.start,account.admitted,2),_choose)
     elif journal.flags(episode)==Logbook.DECIDED:
         _closing()
     elif slot==3:
@@ -247,6 +248,9 @@ func _uninstall() -> void:
     camera.reset_smoothing()
     camera.force_update_scroll()
     game._mode(game.Mode.INQUIRY)
+    if _refresh_witness:
+        _refresh_witness=false
+        game._visuals()
     account=null
     model=null
     debate=null
@@ -289,8 +293,18 @@ func _choose() -> void:
     _protect_choice()
     part=Part.INVEST
     game._mode(game.Mode.INQUIRY)
-    bag.invest(account,episode,journal,choice)
+    bag.invest(account,episode,journal,choice,_can_challenge())
     bag.appear()
+
+
+func _can_challenge() -> bool:
+    return game.challenge_open() and game.chapter.challenge_until==Logbook.PAGES[episode]
+
+
+func resume_channels() -> void:
+    if game.has("challenged"):
+        _refresh_witness=true
+    _choose()
 
 
 func _protect_choice() -> void:
@@ -511,12 +525,20 @@ func _answer(code:int) -> void:
     _remember()
 
 
+func _testimony(lines: String, reply: String, at: int) -> String:
+    if reply.is_empty() or not game.record.has("%d:challenged"%Logbook.DISTRICTS[episode]):
+        return lines
+    var script_lines := lines.split("\n")
+    script_lines[at] = reply
+    return "\n".join(script_lines)
+
+
 func _closing() -> void:
     if bag.visible:bag.dismiss()
     part=Part.FILM
     way.hide()
     marks.hide()
-    var lines:String=account.finish
+    var lines:=_testimony(account.finish,account.admitted_end,1)
     _cut=account.focus_line+1
     if not replaying and account.deep and not account.reply.is_empty():
         lines=account.reply+"\n"+lines
@@ -585,7 +607,7 @@ func _point(i:int) -> void:
     match part:
         Part.INVEST:
             choice=i
-            bag.invest(account,episode,journal,choice)
+            bag.invest(account,episode,journal,choice,_can_challenge())
         Part.INSTRUMENT:
             model.cursor=clampi(i,0,model.rows().size()-1)
             bag.measure(model)
@@ -629,7 +651,11 @@ func key(code:int) -> void:
             if ok:_inspect()
             if code==KEY_N:_leave()
         Part.INVEST:
-            if code in [KEY_A,KEY_D,KEY_UP,KEY_DOWN,KEY_LEFT,KEY_RIGHT,KEY_W,KEY_S]:
+            if code==KEY_F and _can_challenge():
+                part=Part.READING
+                bag.dismiss(true)
+                game.start_challenge()
+            elif code in [KEY_A,KEY_D,KEY_UP,KEY_DOWN,KEY_LEFT,KEY_RIGHT,KEY_W,KEY_S]:
                 _point(1-choice)
                 game.music.cue(&"select")
             elif ok or code==KEY_SPACE:_invest()

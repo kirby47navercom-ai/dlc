@@ -4006,5 +4006,14 @@ lines = Dictionary[String, PackedStringArray]({
 "ui.terrace.005": PackedStringArray("E   찻상과 계산서 대조", "E   Check the bill against the table"),
 "ui.terrace.006": PackedStringArray("테라스 아래   ·   E   문 너머 조사", "Below the terrace   ·   E   Look inside"),
 "ui.terrace.007": PackedStringArray("테라스 아래   ·   E   클라라와 두 자리 확인", "Below the terrace   ·   E   Check the seats with Clara"),
+"ui.challenge.001": PackedStringArray("깨진 회중시계", "Broken Watch"),
+"ui.challenge.002": PackedStringArray("선로 쇳가루", "Iron Filings"),
+"ui.challenge.003": PackedStringArray("잘린 시간표", "Cut Timetable"),
+"ui.challenge.004": PackedStringArray("우체국 송장", "Red Waybill"),
+"ui.challenge.006": PackedStringArray("뜨거운 주형", "Hot Mold"),
+"ui.challenge.007": PackedStringArray("의회행 송장", "Waybill Scrap"),
+"ui.challenge.008": PackedStringArray("냉각 기록", "Cooling Log"),
+"ui.deposition.001": PackedStringArray("어느 물증으로 반박할까?", "Which item contradicts this?"),
+"ui.refute.001": PackedStringArray("증언 반박", "Challenge"),
 "ui.terrace.help.2": PackedStringArray("탁본과 방향이 맞은 거울   %d / 3", "Mirrors matching the rubbing   %d / 3")
 })

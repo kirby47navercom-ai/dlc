@@ -318,7 +318,7 @@ func _input(event: InputEvent) -> void:
         return
     if survey.handle(event):
         return
-    if reconstruction.active and mode!=Mode.TALK:
+    if reconstruction.active and mode not in [Mode.TALK,Mode.PROOF]:
         reconstruction.handle(event)
         return
     if film_paused and event is InputEventMouseButton and event.pressed:
@@ -376,6 +376,9 @@ func _input(event: InputEvent) -> void:
             elif ok:
                 if _choice == 2 and _has_interview():
                     var tag := _interview_tag()
+                    if tag == "challenged":
+                        start_challenge()
+                        return
                     if mark(tag):
                         record.save_game()
                         _visuals()
@@ -393,10 +396,13 @@ func _input(event: InputEvent) -> void:
                     _say(chapter.after if record.level == 7 else chapter.talk)
         Mode.PROOF:
             if key == KEY_ESCAPE:
-                _ask()
+                if reconstruction.active:
+                    reconstruction.resume_channels()
+                else:
+                    _ask()
             elif key in [KEY_A, KEY_D, KEY_LEFT, KEY_RIGHT, KEY_W, KEY_S, KEY_UP, KEY_DOWN]:
                 var step := 1 if key in [KEY_D, KEY_RIGHT, KEY_S, KEY_DOWN] else -1
-                _proof = posmod(_proof + step, story.proof_names.size())
+                _proof = posmod(_proof + step, _proof_items().size())
                 music.cue(&"select")
                 _show_proof()
             elif ok:
@@ -528,19 +534,41 @@ func _say(lines: String, next := Callable(), track: Node2D = null, deduction := 
     hud.say(lines, hero.position.y < 575, deduction, scene)
 
 
+func _proof_items() -> PackedStringArray:
+    return chapter.challenge_names if challenge_open() else story.proof_names
+
+
+func start_challenge() -> void:
+    _proof = 0
+    _request_proof()
+
+
 func _request_proof() -> void:
     _mode(Mode.PROOF)
-    hud.exhibit.choose(story.proof_question, state)
+    if challenge_open():
+        hud.compare_statement(chapter)
+    else:
+        hud.exhibit.choose(story.proof_question, state)
     _show_proof()
 
 
 func _show_proof() -> void:
-    hud.present_evidence(_proof, story.proof_names[_proof])
+    hud.present_evidence(_proof, _proof_items()[_proof])
 
 
 func _submit_proof() -> void:
-    if _proof != 1:
-        _say(story.proof_wrong[_proof], _request_proof)
+    var local := challenge_open()
+    var objection: String = chapter.challenge_wrong[_proof] if local else story.proof_wrong[_proof]
+    if not objection.is_empty():
+        _say(objection, _request_proof)
+        return
+    if local:
+        if mark("challenged"):
+            record.save_game()
+            if not reconstruction.active:
+                _visuals()
+            music.cue(&"success")
+        _say(chapter.challenge_answer, reconstruction.resume_channels if reconstruction.active else Callable())
         return
     # Only the original chapter flag is needed. An older save with the answer remains valid.
     var first := mark("asked")
@@ -566,7 +594,9 @@ func _ask() -> void:
             questions[1] = recall_first
     elif zone == 5:
         questions[0] = story.proof_prompt
-    if _has_interview():
+    if challenge_open():
+        questions.append(chapter.challenge_label)
+    elif _has_interview():
         questions.append(chapter.interview_return_label if _interview_tag() == "interview_return" else chapter.interview_label)
     _choice = clampi(_choice, 0, questions.size()-1)
     for i in questions.size():
@@ -640,7 +670,7 @@ func _interact() -> void:
                 record.save_game()
                 _say(chapter.after)
             elif state.has("SYS_INTER"):
-                _choice = 2 if _new_interview() else 0
+                _choice = 2 if has("asked") and _new_interview() else 0
                 if chapter.repeat_greeting and not has("asked") and not has("greeted"):
                     _say(chapter.talk.rsplit("\n",true,1)[-1], _second_visit)
                 else:

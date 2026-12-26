@@ -292,7 +292,16 @@ func _resolution(source: Node2D) -> void:
     if not layered:_wave.tween_callback(backdrop.hide)
 
 
+func challenge_open() -> bool:
+    return not chapter.challenge_proof.is_empty() and zone==record.level and not has("won") \
+            and not has("challenged") and state.has("SYS_INTER") and has("npc") and has("a") and has("b") \
+            and state.research.proved(chapter.challenge_proof) and not state.research.proved(chapter.challenge_until) \
+            and not state.research.negatives.entries.has(chapter.challenge_until)
+
+
 func _has_interview() -> bool:
+    if challenge_open():
+        return true
     if not state.has("SYS_INTER") or not has("asked") or not chapter.interview:
         return false
     if not state.research.proved(chapter.interview_proof):
@@ -305,6 +314,8 @@ func _has_interview() -> bool:
 
 
 func _interview_tag() -> String:
+    if challenge_open():
+        return "challenged"
     return "interview_return" if zone == 4 and state.research.proved("boots") else "interview"
 
 

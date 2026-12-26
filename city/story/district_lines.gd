@@ -40,6 +40,20 @@ extends Node
 @export var interview_return_label: String
 @export_multiline var interview_return: String
 
+@export_group("증언 반박")
+## 이 물증을 입증한 뒤, 다음 현장의 첫 필름을 보기 전까지 묻는다.
+@export var challenge_proof: String
+@export var challenge_until: String
+@export var challenge_label: String
+@export var challenge_claim: String
+## 수첩의 물증 ID, 짧은 이름, 기각 대사를 순서대로 맞춘다. 정답 칸에는 기각 대사를 비운다.
+@export var challenge_pages: PackedStringArray
+@export var challenge_names: PackedStringArray
+@export var challenge_notes: PackedStringArray
+@export var challenge_wrong: PackedStringArray
+@export_multiline var challenge_answer: String
+@export var challenge_lead: String
+
 @export_group("재방문")
 @export_multiline var bonus: String
 @export_multiline var diary: String

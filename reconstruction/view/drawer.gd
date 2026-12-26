@@ -228,7 +228,7 @@ func _pick_illustration(book:Resource,slot:int) -> void:
     _picture(art,device)
 
 
-func invest(book:Resource,index:int,logbook,choice:int) -> void:
+func invest(book:Resource,index:int,logbook,choice:int,challenge:=false) -> void:
     _type="choose"
     _show_paper(false)
     _heading(book.headline,"검증 인장   1",book.place,book.channels[choice])
@@ -241,7 +241,9 @@ func invest(book:Resource,index:int,logbook,choice:int) -> void:
         rows.append([book.channels[k],book.stations[k]])
     $Chart.set_state({"kind":"arms","items":book.exhibits,"names":labels,"footer":"먼저 돌려놓을 기능을 고른다. 첫 관측을 마치면 다른 쪽도 열린다."},choice)
     _list(rows,choice,false)
-    _commands("","먼저 복원")
+    _commands("","먼저 복원",challenge)
+    if challenge:
+        $Commands/Help.assign("F","증언 반박")
     _pick_illustration(book,choice)
     $Page/Caption.text="복원 효과"
     _lines($Page/Observation,book.effects[choice],23,134)

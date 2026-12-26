@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://interface/language/inscription.gd" id="inscription"]
+[ext_resource type="Script" path="res://interface/keepsake/exhibit_slip.gd" id="slip"]
 [ext_resource type="Shader" path="res://case/post/strap.gdshader" id="leather"]
 [ext_resource type="Theme" path="res://interface/lettering.tres" id="skin"]
 [ext_resource type="Shader" path="res://art/cutout.gdshader" id="art_ink"]
@@ -192,6 +193,15 @@ offset_bottom = 21.0
 mouse_filter = 2
 texture = ExtResource("pin")
 expand_mode = 1
+
+[node name="Slip" type="Control" parent="."]
+visible = false
+offset_left = 0
+offset_top = 0
+offset_right = 80
+offset_bottom = 78
+mouse_filter = 2
+script = ExtResource("slip")
 
 [node name="RingKeys" type="Panel" parent="."]
 offset_left = -74.0

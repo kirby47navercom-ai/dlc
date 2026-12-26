@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://interface/keys/line.gd" id="keyline"]
 [ext_resource type="Script" path="res://city/story/cinema.gd" id="cinema"]
 [ext_resource type="PackedScene" path="res://case/post/Exhibit.tscn" id="mail"]
+[ext_resource type="PackedScene" path="res://interface/keepsake/Deposition.tscn" id="testimony"]
 [ext_resource type="Shader" path="res://case/post/lens.gdshader" id="lens_shader"]
 [ext_resource type="PackedScene" path="res://interface/insight/Insight.tscn" id="insight"]
 [ext_resource type="Script" path="res://interface/keepsake/motion.gd" id="motion"]
@@ -123,6 +124,7 @@ script = ExtResource("script")
 card_scene = ExtResource("card")
 ring_scene = ExtResource("ring")
 exhibit_scene = ExtResource("mail")
+statement_scene = ExtResource("testimony")
 readback_scene = ExtResource("readback")
 leather_sample = ExtResource("strap")
 speaker_names = {"탐정":"노라", "부엉이":"오토"}

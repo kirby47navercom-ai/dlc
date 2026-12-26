@@ -194,6 +194,8 @@ func proven(id: String) -> String:
         if game.book.stage != stage:
             line += "\n" + game._next_errand()
         game.world.collect_stamp(game.Clue.READ)
+    if zone>=0 and id==game.chapter.challenge_proof and game.challenge_open():
+        line = game.chapter.challenge_lead
     _update()
     return line
 

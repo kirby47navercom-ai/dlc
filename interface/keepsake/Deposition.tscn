@@ -1,0 +1,174 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://interface/keepsake/deposition.gd" id="doc"]
+[ext_resource type="Script" path="res://interface/keepsake/exhibit_slip.gd" id="slip"]
+[ext_resource type="Script" path="res://interface/language/inscription.gd" id="fit"]
+[ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
+[ext_resource type="Font" path="res://interface/press/memo.tres" id="memo"]
+[ext_resource type="Font" path="res://interface/press/title.tres" id="title"]
+[ext_resource type="Font" path="res://interface/press/tag.tres" id="tag"]
+[ext_resource type="StyleBox" path="res://interface/press/paper.tres" id="stock"]
+[ext_resource type="Material" path="res://art/cutout.tres" id="ink"]
+[ext_resource type="Texture2D" path="res://art/city/watch.tres" id="watch"]
+[ext_resource type="Texture2D" path="res://interface/keepsake/pin.svg" id="pin"]
+
+[sub_resource type="StyleBoxFlat" id="sample"]
+bg_color = Color(0.94, 0.86, 0.70, 1)
+border_width_left = 7
+border_width_right = 7
+border_width_top = 7
+border_width_bottom = 7
+border_color = Color(1, 0.97, 0.88, 1)
+shadow_color = Color(0.18, 0.10, 0.04, 0.25)
+shadow_size = 5
+shadow_offset = Vector2(1, 4)
+
+[node name="Deposition" type="Panel"]
+offset_left = 96
+offset_top = 34
+offset_right = 809
+offset_bottom = 631
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("stock")
+script = ExtResource("doc")
+
+[node name="Pinboard" type="Marker2D" parent="."]
+position = Vector2(1084, 286)
+
+[node name="Actions" type="Marker2D" parent="."]
+position = Vector2(704, 798)
+
+[node name="Header" type="ColorRect" parent="."]
+offset_left = 36
+offset_top = 35
+offset_right = 675
+offset_bottom = 106
+mouse_filter = 2
+color = Color(0.06, 0.22, 0.25, 1)
+
+[node name="Witness" type="Label" parent="Header"]
+offset_left = 24
+offset_top = 2
+offset_right = 260
+offset_bottom = 68
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.99, 0.93, 0.76, 1)
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 33
+text = "마르코"
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("fit")
+metadata/reading_step = 3
+
+[node name="Region" type="Label" parent="Header"]
+offset_left = 187
+offset_top = 3
+offset_right = 617
+offset_bottom = 67
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.99, 0.93, 0.76, 1)
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 28
+text = "어느 물증으로 반박할까?"
+horizontal_alignment = 2
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("fit")
+metadata/reading_step = 3
+
+[node name="Words" type="Label" parent="."]
+offset_left = 60
+offset_top = 117
+offset_right = 649
+offset_bottom = 262
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.16, 0.2, 0.18, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 31
+text = "화물열차는 역에 서지 않았습니다."
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+theme_override_constants/line_spacing = 2
+metadata/reading_step = 3
+
+[node name="Rule" type="ColorRect" parent="."]
+offset_left = 51
+offset_top = 273
+offset_right = 662
+offset_bottom = 275
+mouse_filter = 2
+color = Color(0.51, 0.29, 0.16, 0.58)
+
+[node name="Specimen" type="Panel" parent="."]
+offset_left = 57
+offset_top = 318
+offset_right = 275
+offset_bottom = 524
+mouse_filter = 2
+rotation = -0.045
+pivot_offset = Vector2(109,103)
+theme_override_styles/panel = SubResource("sample")
+
+[node name="Item" type="TextureRect" parent="Specimen"]
+offset_left = 13
+offset_top = 16
+offset_right = 205
+offset_bottom = 193
+mouse_filter = 2
+texture = ExtResource("watch")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("ink")
+
+[node name="Paper" type="Control" parent="Specimen"]
+visible = false
+offset_left = 8
+offset_top = 14
+offset_right = 209
+offset_bottom = 193
+mouse_filter = 2
+script = ExtResource("slip")
+
+[node name="Tack" type="TextureRect" parent="Specimen"]
+offset_left = 96
+offset_top = -17
+offset_right = 132
+offset_bottom = 22
+mouse_filter = 2
+texture = ExtResource("pin")
+expand_mode = 1
+
+[node name="Name" type="Label" parent="."]
+offset_left = 306
+offset_top = 307
+offset_right = 659
+offset_bottom = 374
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.62, 0.18, 0.09, 1)
+theme_override_fonts/font = ExtResource("memo")
+theme_override_font_sizes/font_size = 35
+text = "깨진 회중시계"
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("fit")
+metadata/reading_step = 3
+
+[node name="Note" type="Label" parent="."]
+offset_left = 307
+offset_top = 373
+offset_right = 662
+offset_bottom = 543
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.06, 0.22, 0.25, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 25
+text = "유리에 금이 갔다."
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+theme_override_constants/line_spacing = 2
+metadata/reading_step = 3

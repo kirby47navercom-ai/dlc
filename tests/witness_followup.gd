@@ -32,6 +32,8 @@ func play() -> void:
             await notebook(false)
             if district in [2,4,5]:
                 await heat_reading(false)
+            if district in [1,2]:
+                await present_at_stand()
             city.state.research.inherit_until(district+1)
             city.apply_growth()
             await notebook(true)
@@ -175,6 +177,104 @@ func first_line(lines: String) -> bool:
     var parts := lines.split("\n", false)
     return city.mode == city.Mode.TALK and city.hud._spoken == parts[0].get_slice("|",1) \
         and city.hud._lines == parts.slice(1)
+
+
+func present_at_stand() -> void:
+    var witness: Node = city.chapter
+    var file_index: int = city.state.research.negatives.PAGES.find(witness.challenge_until)
+    var director = city.reconstruction
+    var account: Resource = director.Kit.file(file_index)
+    director.episode = file_index
+    check(director._testimony(account.start,account.admitted,2)==account.start,"original statement before confrontation")
+    city.state.research.prove(witness.challenge_proof)
+    city.apply_growth()
+    check(city.challenge_open() and city._new_interview(),"the fact opens an optional confrontation")
+    var before := Vector2i(city.state.stamps,city.state.xp)
+    actor.position = city.points.get_node("NPC").position - Vector2(80,0)
+    actor.velocity = Vector2.ZERO
+    actor.get_node("Follow").reset_smoothing()
+    await frames(18)
+    await tap()
+    await frames(22)
+    check(city.mode==city.Mode.ASK and city._choice==2 and witness.challenge_label in city.hud._body,"third question")
+    await tap()
+    var hud = city.hud
+    if city.mode!=city.Mode.PROOF or not hud.statement:
+        check(false,"missing statement")
+        city._field()
+        return
+    await tap(KEY_ESCAPE)
+    check(city.mode==city.Mode.ASK and not hud.statement.visible and not city.has("challenged"),"do not auto-submit")
+    check(hud.ring.get_node("Slot1/Icon").texture==preload("res://art/slices/strap.tres"),"put back Toby's chinstrap")
+    await tap(KEY_ESCAPE)
+    director.begin(witness.challenge_until,Callable())
+    for i in 10:
+        if city.mode!=city.Mode.TALK:break
+        hud.finish_line()
+        await tap()
+    check(director.part==director.Part.INVEST and director.bag.visible,"offer an on-site confrontation before spending the seal")
+    await frames(31)
+    await tap(KEY_D)
+    var option=director.bag.get_node("Commands/Help")
+    check(option.visible and option.keys=="F" and director.choice==1,"keep the option when changing channels")
+    await frames(21)
+    await snap("hearing_%d_%d"%[language,city.zone])
+    await Mouse.hit(option.get_node("Caption"))
+    check(city.mode==city.Mode.PROOF and director.active,"choose evidence on site")
+    await tap(KEY_ESCAPE)
+    check(city.mode==city.Mode.INQUIRY and director.choice==1 and director.journal.path(file_index)<0,"back out to the same choice, no cost")
+    var in_room: bool = (language==0)==(city.zone==1)
+    if in_room:
+        await tap(KEY_F)
+    else:
+        await tap(KEY_ESCAPE)
+        await frames(10)
+        await tap()
+        await tap()
+    check(city.mode==city.Mode.PROOF and director.active==in_room,"street and room both offer the same four exhibits")
+    var seen := {}
+    var answer: int = witness.challenge_wrong.find("")
+    check(answer in [2,3] and witness.challenge_pages[answer]==witness.challenge_proof,"active answer matches the proof")
+    for step in 4:
+        var index: int = (answer+step+1)%4
+        await frames(17)
+        if step==0:
+            await tap(KEY_LEFT)
+            check(city._proof==3,"wrap clockwise")
+        await Mouse.hit(hud.ring.get_node("Slot%d"%index))
+        await frames(17)
+        check(city._proof==index and hud.statement.visible and hud.ring.visible,"selection")
+        for path in ["Words","Name","Note","Header/Witness","Header/Region"]:
+            var line: Label = hud.statement.get_node(path)
+            var localized := line.tr(line.text) if line.can_auto_translate() else line.text
+            readable(localized, path)
+            check(line.get_visible_line_count()>=line.get_line_count(),"statement fit "+path)
+        await snap("dispute_%d_%d_%d"%[language,city.zone,index])
+        await Mouse.hit(hud.ring.get_node("Instruction/Apply/Caption"))
+        var denial: String = witness.challenge_wrong[index]
+        if index!=answer:
+            check(first_line(denial) and not seen.has(denial) and not city.has("challenged"),"distinct reply for "+str(index))
+            seen[denial] = true
+            hud.finish_line()
+            await tap()
+            check(city.mode==city.Mode.PROOF and city._proof==index and hud.statement.visible,"retry the same claim")
+        else:
+            check(first_line(witness.challenge_answer) and city.has("challenged") and seen.size()==3,"admission")
+            for beat in 2:
+                hud.finish_line()
+                await tap()
+    if in_room:
+        check(city.mode==city.Mode.INQUIRY and director.choice==1 and not option.visible and director.journal.path(file_index)<0,
+                "same room, same choice, no second confrontation")
+        await tap(KEY_ESCAPE)
+    var after: String = director._testimony(account.start,account.admitted,2)
+    check(after.get_slice("\n",2)==account.admitted and after.count("\n")==account.start.count("\n"),"film remembers the admission")
+    check(city.mode==city.Mode.FIELD and not city.challenge_open() and Vector2i(city.state.stamps,city.state.xp)==before,"no penalty, payout or repeat")
+    var saved := Record.new()
+    saved.save_path = city.save_path
+    check(saved.restore() and saved.has("%d:challenged"%city.zone),"save the change of testimony")
+    saved.free()
+    director.episode = -1
 
 
 func testimony(tag: String) -> void:

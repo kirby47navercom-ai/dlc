@@ -58,7 +58,7 @@ func inspect(lab) -> void:
     var s=lab.study
     var source: String=s.sample.source
     if source.is_empty():
-        check(lab.page.id=="hat" and s.sample.kind=="magnet","only the first field test needs no restored sense")
+        check([lab.page.id,s.sample.kind] in [["hat","magnet"],["strap","overlay"]],"only the two physical finds require no earlier proof")
     else:
         check(state.research.proved(source) and (FILES.district(source)<FILES.district(lab.page.id) or source in lab.page.prior),"unrestored sense")
     if lab.kind=="film":
@@ -105,7 +105,20 @@ func inspect(lab) -> void:
     bad=full.duplicate(true)
     bad.sample="wrong"
     check(not lab.resume(bad) and lab.snapshot()==full,"reject another instrument")
-    if lab.page.id=="mold":
+    if lab.page.id=="strap":
+        var matches:=0
+        for x in 5:
+            for y in 3:
+                for nick in 2:
+                    s.parts=PackedInt32Array([x,y,nick])
+                    matches+=int(lab.solved())
+        check(matches==1 and lab.resume(full),"unique pitch, height and cut corner")
+    elif lab.page.id=="weight":
+        for mask in (1<<s.rows()):
+            s.parts[0]=mask
+            check(lab.solved()==(mask==(1<<s.rows())-1),"comparison needs every control")
+        check(lab.resume(full),"restore completed load comparison")
+    elif lab.page.id=="mold":
         var matches:=0
         for probe in 3:
             for at in 3:
@@ -592,7 +605,7 @@ func _initialize() -> void:
                     check(absi(lab.reading(i,true))==10,"missing minutes "+page.captions[i])
     check(kinds.size()==9 and count==52 and seen.size()==42,"activity count")
     check(decisions==25,"25 evidence decisions in seven cases")
-    check(studies==41 and Steps.STEPS.size()==studies,"41 physical observations")
+    check(studies==45 and Steps.STEPS.size()==studies,"45 physical observations")
     check(restorations.size()==42,"unique rules")
     check(tools.size()==32 and not tools.has("SYS_OWL"),"all tools except final repair")
     for gear in state.upgrades:

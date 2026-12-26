@@ -706,7 +706,8 @@ func release_drag() -> void:
     if view == View.LAB and _drag.is_finite():
         spread.gauge.drop_row = -1
         if _slide_changed and model:
-            model.finish_slide()
+            if model.study: model.study.finish_slide()
+            else: model.finish_slide()
     _slide_changed = false
     _drag = Vector2.INF
     _origin = Vector2.INF
@@ -771,7 +772,13 @@ func handle(event: InputEvent) -> bool:
 func _drag_device(at: Vector2, drop: bool) -> void:
     var gauge = spread.gauge
     var point: Vector2 = gauge.get_global_transform_with_canvas().affine_inverse() * at
-    if model.kind == "order":
+    if model.study:
+        var tray=gauge.get_node("Tray")
+        var dest:=Vector2i((_origin+(point-_drag)/tray.insert.stride).round())
+        if not model.study.slide(dest,not _slide_changed): return
+        _slide_changed=true
+        tray.tap()
+    elif model.kind == "order":
         gauge.drop_row = gauge.row_at(point) if point.distance_to(_drag) > pin_drag_distance else -1
         if not drop or not model.place_strip(gauge.drop_row):
             return
@@ -854,7 +861,12 @@ func _click(at: Vector2, button: int) -> void:
                 return
             if model.study:
                 var tray=gauge.get_node("Tray")
-                var action: int=tray.hit(tray.get_global_transform_with_canvas().affine_inverse()*at)
+                var position: Vector2=tray.get_global_transform_with_canvas().affine_inverse()*at
+                if model.kind=="overlay" and tray.insert.can_drag(position):
+                    _drag=local
+                    _origin=Vector2(model.study.parts[0],model.study.parts[1])
+                    return
+                var action: int=tray.hit(position)
                 if action!=KEY_NONE:
                     key(action)
                 else:

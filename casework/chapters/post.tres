@@ -21,6 +21,71 @@
 [ext_resource type="PackedScene" path="res://casework/observations/CapProbe.tscn" id="insert_CapProbe"]
 [ext_resource type="PackedScene" path="res://casework/observations/Waybill.tscn" id="insert_Waybill"]
 [ext_resource type="PackedScene" path="res://casework/observations/Pressure.tscn" id="insert_Pressure"]
+[ext_resource type="PackedScene" path="res://casework/observations/Chinstrap.tscn" id="insert_Chinstrap"]
+[ext_resource type="Script" path="res://casework/observations/strap_test.gd" id="device_strap_test"]
+[ext_resource type="PackedScene" path="res://casework/observations/MudTrail.tscn" id="insert_MudTrail"]
+[ext_resource type="Script" path="res://casework/observations/trail_test.gd" id="device_trail_test"]
+[ext_resource type="PackedScene" path="res://casework/observations/HangingLoad.tscn" id="insert_HangingLoad"]
+[ext_resource type="Script" path="res://casework/observations/lift_test.gd" id="device_lift_test"]
+[ext_resource type="PackedScene" path="res://casework/observations/TwinTubes.tscn" id="insert_TwinTubes"]
+
+[sub_resource type="Resource" id="sheet_nick"]
+script = ExtResource("sample")
+kind = "overlay"
+insert = ExtResource("insert_Chinstrap")
+device = ExtResource("device_strap_test")
+source = ""
+title = "마름모 두 개의 윗귀"
+task = "잘린 턱끈을 움직여 의뢰장 위에 포갠다. 두 구멍의 잘린 귀까지 맞춘다."
+memo = "둘 다 같은 간격으로 뚫려 있다. 낡은 펀치라면 상한 날 자국도 같을 것이다."
+tip = "아래쪽 꼭짓점을 먼저 포갠 뒤 두 구멍 윗부분을 나란히 살핀다."
+hint = "윗귀가 잘린 쪽이 반대면 뒤집어 본다. 두 구멍에 바탕 종이가 비치지 않아야 한다."
+labels = PackedStringArray()
+marks = PackedInt32Array(2, 1, 1)
+rule = PackedInt32Array(1, 0, 0)
+
+[sub_resource type="Resource" id="sheet_mud"]
+script = ExtResource("sample")
+kind = "order"
+insert = ExtResource("insert_MudTrail")
+device = ExtResource("device_trail_test")
+source = "hat"
+title = "진흙이 마르기 전에"
+task = "바닥에 남은 흔적 네 곳을 발길이 닿은 차례로 짚는다."
+memo = "굽 뒤에 끌린 선이 없다. 발을 떼고 한 걸음씩 옮겼다면 진흙은 어디서 가장 짙을까?"
+tip = "구두의 넓고 둥근 쪽이 발끝이다. 작은 네모는 굽이다."
+hint = "흙이 가장 진한 곳에서 출발해 발끝을 따른다. 철망 너머 사다리에도 진흙이 묻었다."
+labels = PackedStringArray("찢긴 천", "사다리", "발자국", "물웅덩이")
+marks = PackedInt32Array(3, 2, 0, 1)
+
+[sub_resource type="Resource" id="sheet_ceiling"]
+script = ExtResource("sample")
+kind = "balance"
+insert = ExtResource("insert_HangingLoad")
+device = ExtResource("device_lift_test")
+source = "tube"
+title = "자석에 매단 세 물건"
+task = "모자와 빈 캡슐, 시험용 기준추를 차례로 걸어 어떤 물건이 들리는지 확인한다."
+memo = "떠 있는 모자를 봤다고 해서 배달부도 따라 올라갔다고 할 수는 없다."
+tip = "시험할 물건을 직접 누르거나 자석을 그 위로 옮겨 걸어 본다."
+hint = "모자는 챙 속에 쇠판이 있다. 빈 통과 8kg 기준추도 같은 높이에서 건다."
+labels = PackedStringArray("모자와 쇠판", "빈 캡슐", "8kg 기준추")
+marks = PackedInt32Array(7)
+rule = PackedInt32Array(0, 1, 2)
+
+[sub_resource type="Resource" id="sheet_shunt"]
+script = ExtResource("sample")
+kind = "pipe"
+insert = ExtResource("insert_TwinTubes")
+device = ExtResource("device_lift_test")
+source = "tube"
+title = "기송관을 바꿔도"
+task = "두 관에 같은 압력을 보낸다. 빈 통과 8kg 기준추를 넣은 통의 자리를 바꿔 다시 시험한다."
+memo = "무거워서 못 오르는 걸까, 한쪽 관이 막힌 걸까?"
+tip = "두 통에 동시에 압력을 보내 어느 쪽이 움직이는지 본다."
+hint = "기준추를 반대편 관으로 옮겨 본다. 관이 막힌 거라면 같은 쪽에서 또 멈출 것이다."
+labels = PackedStringArray("왼쪽 관", "오른쪽 관")
+marks = PackedInt32Array(3)
 
 [sub_resource type="Resource" id="sheet_magnet"]
 script = ExtResource("sample")
@@ -124,6 +189,7 @@ on_restore = ""
 [sub_resource type="Resource" id="strap"]
 script = ExtResource("page")
 id = "strap"
+samples = Array[Resource]([SubResource("sheet_nick")])
 title = "의뢰장과 턱끈"
 art = ExtResource("slices_strap")
 other = ExtResource("request")
@@ -198,6 +264,7 @@ on_restore = ""
 [sub_resource type="Resource" id="trail"]
 script = ExtResource("page")
 id = "trail"
+samples = Array[Resource]([SubResource("sheet_mud")])
 basis = PackedStringArray()
 observation = "철망 앞까지 보폭이 고르다. 끌린 자국은 없고 사다리엔 진흙이 묻었다."
 consistent = "발자국의 주인은 제 발로 내려갔다."
@@ -273,25 +340,26 @@ on_restore = ""
 [sub_resource type="Resource" id="weight"]
 script = ExtResource("page")
 id = "weight"
-observation = "천장 자석과 기송관이 버틴 최대 하중은 모자와 얇은 쇠판 무게 수준에 그쳤다."
+samples = Array[Resource]([SubResource("sheet_ceiling"), SubResource("sheet_shunt")])
+observation = "자석은 모자와 쇠판, 기송관도 빈 통이 한계라 8kg이나 사람은 못 든다."
 consistent = "천장 장치 힘으로는 사람을 위로 끌어올릴 수 없다."
 alternative = "천장 장치 힘으로 배달부를 통째로 빨아들일 수 있다."
-contradiction = "모자와 얇은 쇠판 무게가 한계라면 성인 몸무게를 공중으로 들어 올릴 수 없다."
+contradiction = "빈 통을 띄운 관도 8kg 기준추는 올리지 못했다. 배달부까지 끌어올렸을까?"
 hint = "부엉이|그 하중으로 사람 몸을 들 수 있겠어?"
 basis = PackedStringArray()
-joint = "자석과 관의 하중이 모자 수준에 그쳐 배달부가 빨려 올라갔다는 추측을 배제했다."
+joint = "자석과 기송관 모두 8kg을 들지 못했다. 배달부가 빨려 올라갔다는 추측을 배제했다."
 title = "남지 않은 무게"
 art = ExtResource("slices_plate")
 other = ExtResource("slices_lever")
 reel = ExtResource("reel_relief")
 cells = Vector2i(5, 3)
 question = "관과 자석이 버틴 무게로 사람을 들어 올릴 수 있나?"
-opening = "탐정@3|골목에선 기송관이 사람을 통째로 빨아올렸다는 얘기도 돌 법해.\n부엉이|모자만 천장에 매달려 있으니까. 그럴싸한 괴담이지.\n탐정@2|그냥 넘기지 말고, 적어 둔 모자랑 쇠판, 빈 통 무게를 따져 보자.\n부엉이|자석이 버틴 힘의 한계가 숫자로 딱 나오겠네."
-result = "탐정@5|자석과 관이 버틴 건 모자랑 얇은 쇠판 무게뿐이야.\n부엉이|사람은커녕 8kg 화물 한 통도 못 들 힘이었네. 괴담은 여기서 끝이야.\n탐정@2|기송관에 빨려 올라간 건 아니야. 배수구로 내려간 흔적 쪽이 맞아.\n탐정@6|대체 무슨 사정으로 모자까지 띄워 두고 사라졌을까."
+opening = "탐정@3|골목에선 기송관이 사람을 통째로 빨아올렸다는 얘기도 돌 법해.\n부엉이|모자만 천장에 매달려 있으니까. 그럴싸한 괴담이지.\n탐정@2|그냥 넘기지 말고 모자랑 빈 통, 8kg 기준추를 직접 걸어 보자.\n부엉이|걸어 보면 어디까지 버티는지 한눈에 나오겠네."
+result = "탐정@5|자석은 모자랑 쇠판, 관도 빈 통까지가 한계야.\n부엉이|사람은커녕 8kg 화물 한 통도 못 들 힘이었네. 괴담은 여기서 끝이야.\n탐정@2|기송관에 빨려 올라간 건 아니야. 배수구로 내려간 흔적 쪽이 맞아.\n탐정@6|대체 무슨 사정으로 모자까지 띄워 두고 사라졌을까."
 captions = PackedStringArray("모자 무게", "얇은 쇠판", "빈 캡슐", "자석 하중")
 relationship = ""
-finding = "자석과 관의 하중은 모자와 쇠판뿐이라 사람 무게에 못 미쳤다."
-brief = "자석과 관에 실린 무게는 모자와 쇠판이 전부였다."
+finding = "자석은 모자와 쇠판, 기송관은 빈 통까지만 들었다. 사람을 들 힘은 없다."
+brief = "자석은 모자와 쇠판, 관은 빈 통까지만 들었다."
 disputed = "위쪽 장치는 어른 한 명을 거뜬히 들어 올렸다."
 tools = PackedStringArray()
 prior = PackedStringArray("tube", "trail")

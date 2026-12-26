@@ -1,0 +1,71 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://casework/observations/chinstrap.gd" id="script"]
+[ext_resource type="Texture2D" path="res://case/post/punch_slip.svg" id="request"]
+
+[node name="Chinstrap" type="Control"]
+offset_left = 0
+offset_top = 0
+offset_right = 590
+offset_bottom = 386
+mouse_filter = 2
+script = ExtResource("script")
+
+[node name="Paper" type="TextureRect" parent="."]
+offset_left = 125
+offset_top = 27
+offset_right = 465
+offset_bottom = 277
+mouse_filter = 2
+texture = ExtResource("request")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Leather" type="Control" parent="."]
+offset_left = 146
+offset_top = 88
+offset_right = 444
+offset_bottom = 216
+mouse_filter = 2
+
+[node name="Left" type="Control" parent="."]
+offset_left = 42
+offset_top = 300
+offset_right = 114
+offset_bottom = 356
+mouse_filter = 2
+
+[node name="Right" type="Control" parent="."]
+offset_left = 125
+offset_top = 300
+offset_right = 197
+offset_bottom = 356
+mouse_filter = 2
+
+[node name="Up" type="Control" parent="."]
+offset_left = 210
+offset_top = 300
+offset_right = 282
+offset_bottom = 356
+mouse_filter = 2
+
+[node name="Down" type="Control" parent="."]
+offset_left = 292
+offset_top = 300
+offset_right = 364
+offset_bottom = 356
+mouse_filter = 2
+
+[node name="Flip" type="Control" parent="."]
+offset_left = 393
+offset_top = 300
+offset_right = 544
+offset_bottom = 356
+mouse_filter = 2
+
+[node name="Ink" type="Control" parent="."]
+offset_left = 0
+offset_top = 0
+offset_right = 590
+offset_bottom = 386
+mouse_filter = 2

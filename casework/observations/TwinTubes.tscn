@@ -1,0 +1,81 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://casework/observations/twin_tubes.gd" id="script"]
+[ext_resource type="Material" path="res://art/city/ink.tres" id="cut"]
+[ext_resource type="Texture2D" path="res://art/slices/capsule.tres" id="tube"]
+[ext_resource type="Texture2D" path="res://art/inquiry/weight.tres" id="mass"]
+
+[node name="TwinTubes" type="Control"]
+offset_left = 0
+offset_top = 0
+offset_right = 590
+offset_bottom = 386
+mouse_filter = 2
+script = ExtResource("script")
+
+[node name="Line0" type="Control" parent="."]
+offset_left = 53
+offset_top = 47
+offset_right = 258
+offset_bottom = 256
+mouse_filter = 2
+
+[node name="Line1" type="Control" parent="."]
+offset_left = 332
+offset_top = 47
+offset_right = 537
+offset_bottom = 256
+mouse_filter = 2
+
+[node name="Load0" type="TextureRect" parent="."]
+offset_left = 100
+offset_top = 153
+offset_right = 208
+offset_bottom = 232
+mouse_filter = 2
+material = ExtResource("cut")
+texture = ExtResource("tube")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Load1" type="TextureRect" parent="."]
+offset_left = 380
+offset_top = 153
+offset_right = 488
+offset_bottom = 232
+mouse_filter = 2
+material = ExtResource("cut")
+texture = ExtResource("tube")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Ballast" type="TextureRect" parent="."]
+offset_left = 128
+offset_top = 145
+offset_right = 185
+offset_bottom = 200
+mouse_filter = 2
+texture = ExtResource("mass")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Swap" type="Control" parent="."]
+offset_left = 42
+offset_top = 300
+offset_right = 268
+offset_bottom = 355
+mouse_filter = 2
+
+[node name="Push" type="Control" parent="."]
+offset_left = 322
+offset_top = 300
+offset_right = 548
+offset_bottom = 355
+mouse_filter = 2
+
+[node name="Ink" type="Control" parent="."]
+offset_left = 0
+offset_top = 0
+offset_right = 590
+offset_bottom = 386
+mouse_filter = 2

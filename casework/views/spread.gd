@@ -453,7 +453,7 @@ func _write_inspection(sample: Resource, tips: int, warning: String, readout: Pa
     var count := readout[1]
     var comment := readout[2]
     if sample.source.is_empty():
-        $Experiment/Frame/Caption.text="배달 모자   ·   자석"
+        $Experiment/Frame/Caption.text="의뢰장   ·   잘린 턱끈" if sample.kind=="overlay" else "배달 모자   ·   자석"
     else:
         var source: Resource=registry.FILES.page(sample.source)
         $Experiment/Frame/Caption.text="%d장에서 복원   ·   %s" % [registry.FILES.district(source.id)+1,source.restoration]

@@ -1,0 +1,133 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://casework/observations/mud_trail.gd" id="script"]
+[ext_resource type="Material" path="res://art/city/ink.tres" id="cut"]
+[ext_resource type="Texture2D" path="res://art/slices/drain.tres" id="grate"]
+[ext_resource type="Texture2D" path="res://city/book/scrap.svg" id="paper"]
+
+[node name="MudTrail" type="Control"]
+offset_left = 0
+offset_top = 0
+offset_right = 590
+offset_bottom = 386
+mouse_filter = 2
+script = ExtResource("script")
+
+[node name="Plan" type="TextureRect" parent="."]
+offset_left = 12
+offset_top = 14
+offset_right = 578
+offset_bottom = 370
+mouse_filter = 2
+texture = ExtResource("paper")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Piece0" type="Control" parent="."]
+offset_left = 66
+offset_top = 50
+offset_right = 242
+offset_bottom = 176
+mouse_filter = 2
+
+[node name="Piece1" type="Control" parent="."]
+offset_left = 358
+offset_top = 49
+offset_right = 511
+offset_bottom = 175
+mouse_filter = 2
+
+[node name="Piece2" type="Control" parent="."]
+offset_left = 65
+offset_top = 216
+offset_right = 231
+offset_bottom = 335
+mouse_filter = 2
+
+[node name="Piece3" type="Control" parent="."]
+offset_left = 328
+offset_top = 216
+offset_right = 523
+offset_bottom = 335
+mouse_filter = 2
+
+[node name="Grate" type="TextureRect" parent="Piece0"]
+offset_left = 15
+offset_top = 4
+offset_right = 169
+offset_bottom = 87
+mouse_filter = 2
+material = ExtResource("cut")
+texture = ExtResource("grate")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Print0" type="Control" parent="."]
+offset_left = 380
+offset_top = 234
+offset_right = 415
+offset_bottom = 290
+mouse_filter = 2
+rotation = -1.48
+pivot_offset = Vector2(17,28)
+
+[node name="Print1" type="Control" parent="."]
+offset_left = 306
+offset_top = 252
+offset_right = 341
+offset_bottom = 308
+mouse_filter = 2
+rotation = -1.57
+pivot_offset = Vector2(17,28)
+
+[node name="Print2" type="Control" parent="."]
+offset_left = 235
+offset_top = 226
+offset_right = 270
+offset_bottom = 282
+mouse_filter = 2
+rotation = -1.46
+pivot_offset = Vector2(17,28)
+
+[node name="Print3" type="Control" parent="."]
+offset_left = 158
+offset_top = 240
+offset_right = 193
+offset_bottom = 296
+mouse_filter = 2
+rotation = -1.22
+pivot_offset = Vector2(17,28)
+
+[node name="Print4" type="Control" parent="."]
+offset_left = 117
+offset_top = 175
+offset_right = 152
+offset_bottom = 231
+mouse_filter = 2
+rotation = -0.27
+pivot_offset = Vector2(17,28)
+
+[node name="Print5" type="Control" parent="."]
+offset_left = 242
+offset_top = 78
+offset_right = 277
+offset_bottom = 134
+mouse_filter = 2
+rotation = 1.54
+pivot_offset = Vector2(17,28)
+
+[node name="Print6" type="Control" parent="."]
+offset_left = 314
+offset_top = 81
+offset_right = 349
+offset_bottom = 137
+mouse_filter = 2
+rotation = 1.66
+pivot_offset = Vector2(17,28)
+
+[node name="Ink" type="Control" parent="."]
+offset_left = 0
+offset_top = 0
+offset_right = 590
+offset_bottom = 386
+mouse_filter = 2

@@ -1,0 +1,86 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://casework/observations/hanging_load.gd" id="script"]
+[ext_resource type="Material" path="res://art/city/ink.tres" id="cut"]
+[ext_resource type="Texture2D" path="res://art/slices/cap.tres" id="hat"]
+[ext_resource type="Texture2D" path="res://art/slices/capsule.tres" id="tube"]
+[ext_resource type="Texture2D" path="res://casework/observations/lodestone.svg" id="stone"]
+[ext_resource type="Texture2D" path="res://art/inquiry/weight.tres" id="mass"]
+
+[node name="HangingLoad" type="Control"]
+offset_left = 0
+offset_top = 0
+offset_right = 590
+offset_bottom = 386
+mouse_filter = 2
+script = ExtResource("script")
+
+[node name="Magnet" type="TextureRect" parent="."]
+offset_left = 232
+offset_top = 30
+offset_right = 359
+offset_bottom = 143
+mouse_filter = 2
+texture = ExtResource("stone")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Station0" type="Control" parent="."]
+offset_left = 40
+offset_top = 121
+offset_right = 206
+offset_bottom = 342
+mouse_filter = 2
+
+[node name="Load0" type="TextureRect" parent="."]
+offset_left = 62
+offset_top = 174
+offset_right = 184
+offset_bottom = 264
+mouse_filter = 2
+material = ExtResource("cut")
+texture = ExtResource("hat")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Station1" type="Control" parent="."]
+offset_left = 212
+offset_top = 121
+offset_right = 378
+offset_bottom = 342
+mouse_filter = 2
+
+[node name="Load1" type="TextureRect" parent="."]
+offset_left = 234
+offset_top = 174
+offset_right = 356
+offset_bottom = 264
+mouse_filter = 2
+material = ExtResource("cut")
+texture = ExtResource("tube")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Station2" type="Control" parent="."]
+offset_left = 384
+offset_top = 121
+offset_right = 550
+offset_bottom = 342
+mouse_filter = 2
+
+[node name="Load2" type="TextureRect" parent="."]
+offset_left = 406
+offset_top = 174
+offset_right = 528
+offset_bottom = 264
+mouse_filter = 2
+texture = ExtResource("mass")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Ink" type="Control" parent="."]
+offset_left = 0
+offset_top = 0
+offset_right = 590
+offset_bottom = 386
+mouse_filter = 2

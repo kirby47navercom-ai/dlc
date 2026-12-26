@@ -25,6 +25,48 @@ func click_at(p:Vector2) -> void:
 
 func pointer(lab) -> void:
     var view=lab.study
+    if lab.page.id=="strap":
+        var stencil=tray.insert
+        var old: Dictionary=lab.snapshot()
+        var grab: Vector2=stencil.center("Leather")
+        var source: Transform2D=tray.get_global_transform_with_canvas()
+        await click_at(grab)
+        for offset in [Vector2(20,10),Vector2(39,43)]:
+            var motion:=InputEventMouseMotion.new()
+            motion.button_mask=MOUSE_BUTTON_MASK_LEFT
+            motion.position=source*(grab+offset)
+            sheet.handle(motion)
+            await frames(1)
+        var up:=InputEventMouseButton.new()
+        up.position=source*(grab+Vector2(39,43))
+        up.button_index=MOUSE_BUTTON_LEFT
+        sheet.handle(up)
+        check(view.parts==PackedInt32Array([2,1,0]) and not lab.solved(),"pitch alone does not prove the nick")
+        sheet.key(KEY_X)
+        check(lab.snapshot()==old,"one pointer gesture is one edit")
+        return
+    if lab.page.id=="weight":
+        if lab.kind=="balance":
+            await click_at(tray.insert.center("Station2"))
+            await click_at(tray.insert.center("Station2"))
+            check(not lab.solved() and view.parts[0]==4,"repeat the same load without credit for a new test")
+            sheet.key(KEY_X)
+            check(not view.parts[0],"undo the last test")
+        else:
+            await click_at(tray.insert.center("Line1"))
+            await click_at(tray.insert.center("Push"))
+            check(not lab.solved() and view.parts[0]==1,"pressure alone cannot rule out a jam")
+            await click_at(tray.insert.center("Swap"))
+            await click_at(tray.insert.center("Line0"))
+            check(lab.solved(),"same load sticks in both tubes")
+        return
+    if lab.page.id=="trail":
+        for i in [1,0,2,3]:
+            await click_at(tray.insert.center("Piece%d"%i))
+        check(not lab.solved() and not view.parts.has(4),"footprints do not point out of the drain")
+        await click_at(tray.insert.center("Piece0"))
+        check(view.parts==PackedInt32Array([1,2,3,4]),"remove a trace and close the gap")
+        return
     if lab.page.id=="mold":
         var die=tray.insert
         await click_at(die.center("Print"))
@@ -375,7 +417,7 @@ func play() -> void:
         for page in sheet.FILES.files[index].pages:
             for step in page.instruments.size():
                 await exercise(page,step)
-    check(exercised==41,"41 physical experiments")
+    check(exercised==45,"45 physical experiments")
     for slug in ["hat","ink","tube","tape","watch","time"]:
         sheet.page=sheet.FILES.page(slug)
         for slot in sheet.page.instruments.size():

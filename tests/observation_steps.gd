@@ -1,6 +1,10 @@
 extends RefCounted
 ## 시각 자료를 보고 정한 조작 순서. 구현의 정답 배열과 별도로 둔다.
 const STEPS: Dictionary = {
+    "strap_overlay": "DSF",
+    "trail_order": "AFAFWFDF",
+    "weight_balance": "FDFDF",
+    "weight_pipe": "FDF",
     "hat_stamp": "DDF",
     "ink_spectrum": "DDSAA",
     "ink_stamp": "SF",
@@ -68,6 +72,17 @@ static func point(lab, tray, moves: Array[Key], click: Callable) -> void:
     for code in moves:
         var dx:=int(code==KEY_D)-int(code==KEY_A)
         var dy:=int(code==KEY_S)-int(code==KEY_W)
+        if lab.page.id=="strap":
+            var arrow: String={KEY_D:"Right",KEY_A:"Left",KEY_W:"Up",KEY_S:"Down",KEY_F:"Flip"}[code]
+            await click.call(tray.insert.center(arrow))
+            continue
+        if lab.page.id=="weight":
+            if lab.kind=="balance":
+                row=posmod(row+dx,3)
+                if code==KEY_F: await click.call(tray.insert.center("Station%d"%row))
+            else:
+                await click.call(tray.insert.center("Swap" if dx else "Push"))
+            continue
         if lab.page.id=="mold":
             if dx:
                 var group: String="Probe" if not lab.study.parts[1] else "Stop"
@@ -94,6 +109,7 @@ static func point(lab, tray, moves: Array[Key], click: Callable) -> void:
                         await click.call(tray.insert.column(row).get_center())
                 if dx and lab.study.parts[1]: row=posmod(row+dx,3)
             "order":
+                if dy: row=row^2
                 row=posmod(row+dx,4)
                 if code==KEY_F: await click.call(tray.insert.center("Piece%d"%row))
             "magnet":

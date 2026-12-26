@@ -1,5 +1,12 @@
 # dlc 개발 기록
 
+## 12월 26일 수첩과 마지막 복원
+
+- 첫 작업대에서는 색을 먼저 추천한다. 점프를 먼저 사도 같은 사건을 진행할 수 있다. 2화 역장의 필름에는 `GFX_03`이 필요하다. [초기 물증](tests/brief_print.gd)은 구입 전 수첩 사진과 해당 구조물에만 초점이 돌아온다. [차양](tests/field_discovery.gd)에서는 모자 실험 대신 직접 배선을 볼 수 있다. 시작한 실험과 이미 받은 보상은 유지한다.
+- [현장 순서](tests/scene_order.gd)를 바꾸면 중앙역의 전환기와 전광판, 온실의 거울과 문, 인쇄소의 창과 정정판, 의회 탑의 결재인까지 확인한다. 심문에는 [물증 네 점](tests/witness_followup.gd)과 오답별 대꾸가 있다. 인쇄소의 [활판 틀](city/machines/PrintingChase.tscn)은 활자를 모두 채우고 레버를 내려야 인쇄된다.
+- [검열 역전](city/machines/redaction.gd)은 색·소리·움직임 순서다. [결전 검사](tests/press_duel.gd)는 놓친 판에서 취소, 이어하기, 연습 진입과 시간 제한 해제를 확인한다. [하늘](city/story/daybreak.gd)은 하늘막이 걷히는 장면부터 광장까지 이어진다.
+- 마지막 렌즈를 장착한 뒤 [태엽](city/story/Winding.tscn)을 감는다. [중단과 재개](tests/winding.gd)에서 예전 설치 기록과 새 진행을 분리한다. 결말은 한 번이다. 그 뒤 [편지 인계](city/story/ReturnPacket.tscn)와 [주민 다섯 명에게 돌려주는 순서](tests/returns.gd)를 확인한다. 우체국과 수로의 토비는 수신인 한 명으로 센다.
+
 ## 12월 24일 거리와 물증
 
 - [첫 하역장](scenes/field/PostalLine.tscn)에는 두 갈래 기송관을 설치했다. 왼쪽 자석 아래에 모자가 뜨고 오른쪽 관에는 캡슐이 걸린다. 압력을 풀면 두 물건이 떨어지고 캡슐이 바닥에 닿아야 열쇠가 나온다. 화면 움직임 감소 설정에서는 두 고정 구도로 보여 준다.
@@ -107,7 +114,7 @@
 
 ## 수사와 복원의 연결
 
-- [사건별 자료](casework/chapters)의 22개 물증에서 설명과 근거를 고른다. 수로의 `toby`, 탑의 `order`와 `double`에는 [두 번째 질문](casework/interpretation.gd)이 있어 판단은 모두 25회다. 장치 실험 83단계와 별도로 센다. `basis`의 첫 항목이 정답이며 `objections`는 같은 순서로 오답의 이유를 적는다. 두 번째 답까지 맞춰야 입증과 기능 복원이 일어난다.
+- [사건별 자료](casework/chapters)의 22개 물증에서 설명과 근거를 고른다. 수로의 `toby`, 탑의 `order`와 `double`에는 [두 번째 질문](casework/interpretation.gd)이 있어 판단은 모두 25회다. 수첩 실험 52단계와 별도로 센다. 첫 선택에는 표시가 없어 방향키나 마우스로 직접 골라야 한다. `basis`의 첫 항목이 정답이며 `objections`는 같은 순서로 오답의 이유를 적는다. 두 번째 답까지 맞춰야 입증과 기능 복원이 일어난다.
 - [Story 씬](city/story/Story.tscn)의 각 구역에서 `clue_proofs`와 `revealed_names`를 현장 단서 순서대로 편집한다. `link_proof` 입증 전에는 질문을, 그 뒤에는 `link`를, 배달을 마치면 `after_link`를 보여 준다. 우체국은 기존 네 단계의 가설 정정을 유지한다. 탑에서 작은 태엽을 받는 금속음은 `finale` 안의 `spring_line`으로 맞춘다.
 - [추가 심문](tests/witness_followup.gd)은 기본 심문과 `interview_proof`를 모두 마치면 열린다. 레오는 수로에서 탈취를 입증한 뒤 `interview_return`으로 바뀐다. 우체국의 질문은 오토를 수리한 뒤에만 열린다. 두 언어에서 대화 8개씩과 단서 조합 18가지씩을 검사하고 읽은 질문을 저장 파일에서 확인한다. 결말 뒤 행인의 대사는 [구역별 목록](growth/catalog.tres)의 `after_chatter`에서 편집한다.
 
@@ -116,7 +123,7 @@
 - [선택 수집 대화](city/story/city_lines.gd)의 `collectible`은 이미 입증한 사실과 오토의 상태에 따라 수집 대화를 고른다. [Story 씬](city/story/Story.tscn)의 각 구역에서 늦게 찾았을 때의 반응을 편집한다. 금고 번호를 둘 다 모으면 우체국으로 안내한다. 수로 일지를 입증했거나 주조소에서 발송 대목을 먼저 읽었다면 오토는 우체국 일지에서 발신인을 다시 묻지 않는다. 수집 여부와 보상은 기존 저장의 표시를 그대로 쓴다.
 - [도보](tests/campaign_continuity.gd)와 [전차](tests/campaign_tram.gd)는 온실과 수로에서 반대 순서로 조사한다. 전차 경로는 기억 단말기 넷을 먼저 맞춰도 보관소가 수첩 입증을 기다리는지 확인한다. `bridge`에서 전환 규칙과 T 조작을 되찾고, 가족 기록은 기억 보관소를 열 때 돌아온다. [반송 의뢰](tests/return_mail.gd)에서는 추리 정정과 증언 다시 듣기, [이어하기](tests/campaign_resume.gd)에서는 펀치 대조 직후의 저장과 마지막 수리를 확인한다.
 
-- 수첩은 42건, 83단계다. [사건별 자료](casework/chapters)에서 `instruments`가 진행 순서다. 중앙역의 3단계와 4~7화의 30단계에서는 [실험대](casework/models/bench.gd)가 [시료](casework/observations/sample.gd)의 `fits`로 도구를 찾는다. `face`와 `insert`로 장치와 장면을 고른다. `previous`는 이전 방식으로 실험하던 저장을 이어 갈 때 쓴다. `source`는 앞서 입증한 기록이고, `frames`는 필름의 여섯 순간이다. 입증 후 수첩에 쓸 `brief`가 비어 있으면 `finding`을 그대로 쓴다.
+- 수첩 실험은 [물증 42건, 52단계](docs/casework.md#수첩-실험-52단계)다. [사건별 자료](casework/chapters)의 `instruments`에서 새 진행 순서를 정한다. 그중 45단계는 [실험대](casework/models/bench.gd)가 [시료](casework/observations/sample.gd)의 `fits`로 도구를 찾는다. 기존 83단계의 번호는 `original_sequence`에 보존한다. [이전 기록 검사](tests/folio_history.gd)는 진행 중인 도구를 먼저 마치고 남은 단계만 이어 가는지 확인한다. `frames`는 필름의 여섯 순간이다. 입증 후 수첩에 쓸 `brief`가 비어 있으면 `finding`을 그대로 쓴다.
 - [사건 제목](casework/file.gd)은 `heading`으로 읽는다. 3·4·7화의 `title_before`는 각각 `replace`, `wall`, `sun`을 입증한 뒤 `title`로 바뀐다. [회수 전표](casework/views/Transfer.tscn)는 중앙역과 수로, 의회 탑에서 함께 쓴다. [명령서](casework/views/Reason.tscn)의 `Directive`와 [전표 결재인](casework/views/Approval.tscn)을 나란히 대조하고 [인쇄 폭 검사](tests/reading_cards.gd)로 한영 전환을 확인한다.
 - [실험 화면](casework/views/Experiment.tscn)의 `Gauge`에서 `specimen`, `page_index`, `step_index`로 장치 미리 보기를 바꾼다. 두 번호는 0부터 시작한다. `Gauge/Tray`에서 조명색, 영사 속도와 저울의 중심 등 배치를 편집한다. [시료 판정과 저장](casework/observations/inspection.gd)은 [그림과 입력 위치](casework/observations/tray.gd)와 분리돼 있다. 기존 저장의 `work`에 `sample`이 없으면 진행 중이던 한 단계만 기존 방식으로 작동한다.
 - [가설 보드](casework/models/board.gd)는 오른쪽 첫 줄에서 탐색을 시작한다. 다른 실을 옮기는 경우 두 번 확인한다. [의회 탑](city/machines/Reverse.tscn)은 금빛 구간 전후로 오토의 날개와 테두리 신호에 맞춰 X를 받는다. [실험 입력](tests/observations.gd), [실 연결](tests/revision.gd), [역전](tests/assembly.gd)에서 각 동작을 검사한다.
@@ -160,7 +167,7 @@
 
 ## 검증
 
-전체 검사는 [PowerShell 절차](docs/release.md)를 따른다. [검사 목록](tests/checks.psd1)의 기준은 기본 106종, 30·144 FPS 재검사 38회, 실제 렌더링 45종과 필수 캡처 634장이다. `lab_handoff`의 전표 두 줄과 `lab_approval`의 명령서, `watch_dial`과 `watch_back`의 양면, `reading_*`의 큰 글자와 `display_wide`의 여백을 대조한다. 개별 실행은 프로젝트 루트에서 Godot 실행 파일 경로를 아래 godot 자리에 쓴다. 창 닫기와 오디오 테스트는 실제 경과 시간으로 실행한다.
+전체 검사는 [PowerShell 절차](docs/release.md)를 따른다. [검사 목록](tests/checks.psd1)의 기준은 기본 115종, 30·144 FPS 재검사 42회, 실제 렌더링 52종과 필수 캡처 749장이다. `lab_handoff`의 전표 두 줄과 `lab_approval`의 명령서, `watch_dial`과 `watch_back`의 양면, `reading_*`의 큰 글자와 `display_wide`의 여백을 대조한다. 개별 실행은 프로젝트 루트에서 Godot 실행 파일 경로를 아래 godot 자리에 쓴다. 창 닫기와 오디오 테스트는 실제 경과 시간으로 실행한다.
 
 - [메뉴와 현장](tests/desktop_input.gd), [단서 제출과 창 전환](tests/evidence_controls.gd), [조작 연습](tests/practice.gd), [지난 대사](tests/readback.gd), [도시의 마우스 입력](tests/pointer_play.gd)을 함께 돌린다. [창 크기 검사](tests/front_display.gd)는 여백을 포함한 창 좌표로 연습 진입과 복귀를 반복한다. 렌더러가 필요하다.
 

@@ -1,10 +1,10 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://casework/observations/waybill.gd" id="script"]
-[ext_resource type="Material" path="res://art/city/ink.tres" id="cut"]
 [ext_resource type="Texture2D" path="res://city/book/scrap.svg" id="paper"]
 [ext_resource type="Texture2D" path="res://city/book/tape.svg" id="tape"]
-[ext_resource type="Texture2D" path="res://art/slices/stamp.tres" id="stamp"]
+[ext_resource type="Texture2D" path="res://casework/observations/impression.tres" id="stamp"]
+[ext_resource type="Material" path="res://casework/observations/imprint.tres" id="print"]
 
 [node name="Waybill" type="Control"]
 offset_left = 0
@@ -41,8 +41,9 @@ offset_top = 106
 offset_right = 381
 offset_bottom = 278
 mouse_filter = 2
-material = ExtResource("cut")
+material = ExtResource("print")
 texture = ExtResource("stamp")
+flip_h = true
 expand_mode = 1
 stretch_mode = 5
 rotation = -0.095

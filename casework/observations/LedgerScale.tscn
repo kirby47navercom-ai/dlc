@@ -1,0 +1,116 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://casework/observations/ledger_scale.gd" id="script"]
+[ext_resource type="Texture2D" path="res://art/inquiry/weight.tres" id="weight"]
+[ext_resource type="Texture2D" path="res://art/inquiry/margins.png" id="lead"]
+[ext_resource type="Texture2D" path="res://city/book/scrap.svg" id="paper"]
+
+[node name="LedgerScale" type="Control"]
+offset_left = 0
+offset_top = 0
+offset_right = 590
+offset_bottom = 386
+mouse_filter = 2
+script = ExtResource("script")
+
+[node name="Fulcrum" type="Control" parent="."]
+offset_left = 179
+offset_top = 61
+offset_right = 197
+offset_bottom = 79
+mouse_filter = 2
+
+[node name="Pivot0" type="Control" parent="."]
+offset_left = 74
+offset_top = 64
+offset_right = 86
+offset_bottom = 76
+mouse_filter = 2
+
+[node name="Pivot1" type="Control" parent="."]
+offset_left = 289
+offset_top = 64
+offset_right = 301
+offset_bottom = 76
+mouse_filter = 2
+
+[node name="Load0" type="TextureRect" parent="."]
+offset_left = 40
+offset_top = 116
+offset_right = 120
+offset_bottom = 200
+mouse_filter = 2
+texture = ExtResource("weight")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Load1" type="Control" parent="."]
+offset_left = 265
+offset_top = 167
+offset_right = 325
+offset_bottom = 212
+mouse_filter = 2
+
+[node name="Ingot" type="Polygon2D" parent="Load1"]
+texture = ExtResource("lead")
+polygon = PackedVector2Array(0, 41, 8, 18, 31, 0, 50, 1, 52, 3, 60, 21, 35, 44, 2, 43)
+uv = PackedVector2Array(685, 498, 708, 436, 778, 388, 835, 390, 844, 397, 866, 445, 792, 507, 692, 504)
+
+[node name="Sheet" type="TextureRect" parent="."]
+offset_left = 357
+offset_top = 27
+offset_right = 571
+offset_bottom = 347
+mouse_filter = 2
+texture = ExtResource("paper")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Choice0" type="Control" parent="."]
+offset_left = 36
+offset_top = 300
+offset_right = 130
+offset_bottom = 355
+mouse_filter = 2
+
+[node name="Choice1" type="Control" parent="."]
+offset_left = 140
+offset_top = 300
+offset_right = 234
+offset_bottom = 355
+mouse_filter = 2
+
+[node name="Choice2" type="Control" parent="."]
+offset_left = 244
+offset_top = 300
+offset_right = 338
+offset_bottom = 355
+mouse_filter = 2
+
+[node name="Word0" type="Control" parent="."]
+offset_left = 389
+offset_top = 163
+offset_right = 540
+offset_bottom = 210
+mouse_filter = 2
+
+[node name="Word1" type="Control" parent="."]
+offset_left = 389
+offset_top = 216
+offset_right = 540
+offset_bottom = 263
+mouse_filter = 2
+
+[node name="Word2" type="Control" parent="."]
+offset_left = 389
+offset_top = 269
+offset_right = 540
+offset_bottom = 316
+mouse_filter = 2
+
+[node name="Ink" type="Control" parent="."]
+offset_left = 0
+offset_top = 0
+offset_right = 590
+offset_bottom = 386
+mouse_filter = 2

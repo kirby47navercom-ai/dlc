@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://casework/observations/CensorMark.tscn" id="wax_mark"]
 [ext_resource type="Script" path="res://interface/language/inscription.gd" id="inscription"]
 [ext_resource type="PackedScene" path="res://casework/observations/Dial.tscn" id="dial_face"]
 
@@ -284,6 +285,9 @@ texture = ExtResource("stamp")
 expand_mode = 1
 stretch_mode = 5
 material = ExtResource("cut")
+
+[node name="CensorMark" parent="Source/Exhibit" instance=ExtResource("wax_mark")]
+visible = false
 
 [node name="Watch" parent="Source/Exhibit" instance=ExtResource("dial_face")]
 visible = false

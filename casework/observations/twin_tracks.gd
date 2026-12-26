@@ -50,7 +50,10 @@ func _paint() -> void:
         var track:=strip(row)
         var active: bool=study.focus==row
         var pen:=brass if active else blue
-        caption(sample.labels[row],track.position+Vector2(132,-24),258,21,pen,note)
+        var heading: String=sample.labels[row]
+        if row==0 and sample.face=="treads" and (study.parts[2]==5 or study.solved()):
+            heading="하역표  ·  유리 온실행"
+        caption(heading,track.position+Vector2(132,-24),258,21,pen,note)
         if active: ink.draw_line(track.position+Vector2(18,-7),track.position+Vector2(246,-7),brass,1.9,true)
         for i in 6:
             var box:=column(row,i).grow(-1.8)
@@ -60,7 +63,8 @@ func _paint() -> void:
             ink.draw_rect(box,cream if focus else slate if i==study.parts[2] else Color(black,.86))
             if focus or pinned: focus_box(box,brass if focus else blue,border)
             var mid:=box.get_center()-Vector2(0,11)
-            _glance(row,i,mid,tint)
+            if sample.face=="treads": _loads(row,i,mid,tint)
+            else: _glance(row,i,mid,tint)
             caption(sample.labels[2+row*6+i],mid+Vector2(0,48),box.size.x-6,17,tint)
             if pinned: ink.draw_circle(box.position+Vector2(10,8),5,red,true,-1,true)
 
@@ -68,6 +72,23 @@ func _paint() -> void:
 func picture(tex: Texture2D, at: Vector2, span: float) -> void:
     var fit:=tex.get_size()*(span/maxf(tex.get_width(),tex.get_height()))
     ink.draw_texture_rect(tex,Rect2(at-fit*.5,fit),false)
+
+
+func _loads(row: int,i: int,mid: Vector2,tint: Color) -> void:
+    if row==0:
+        if i==2: picture(cart,mid,61)
+        else: picture(sample.frames[i],mid,59)
+        return
+    var depth: float=sample.rule[i]
+    var rim:=mid-Vector2(0,17)
+    var points:=PackedVector2Array()
+    for j in 39:
+        var x: float=(j-19)*2
+        var h: float=depth*smoothstep(14.0,6.0,absf(absf(x)-17))
+        points.append(rim+Vector2(x,h))
+    ink.draw_dashed_line(rim+Vector2(-39,36),rim+Vector2(39,36),Color(tint,.6),1,4,true,true)
+    ink.draw_polyline(points,tint,3,true)
+    ink.draw_line(rim+Vector2(0,4),rim+Vector2(0,depth),tint,1.8,true)
 
 
 func _glance(row: int,i: int,mid: Vector2,tint: Color) -> void:

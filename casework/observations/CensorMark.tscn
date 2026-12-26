@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://casework/observations/impression.tres" id="die"]
+[ext_resource type="Material" path="res://casework/observations/imprint.tres" id="imprint"]
+
+[node name="CensorMark" type="TextureRect"]
+anchor_left = 0.345
+anchor_top = 0.30
+anchor_right = 0.655
+anchor_bottom = 0.70
+mouse_filter = 2
+material = ExtResource("imprint")
+texture = ExtResource("die")
+flip_h = true
+expand_mode = 1
+stretch_mode = 5

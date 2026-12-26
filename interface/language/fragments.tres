@@ -174,5 +174,13 @@ lines = Dictionary[String, PackedStringArray]({
 "ui.postActions.009": PackedStringArray("거울 회전", "Rotate Mirror"),
 "ui.postMark.001": PackedStringArray("선택·해제", "Mark/Clear"),
 "ui.railbedKey.002": PackedStringArray("전환기 내리기", "Pull Lever"),
+"ui.hotSteelKey.001": PackedStringArray("재 털기", "Brush"),
+"ui.hotSteelKey.002": PackedStringArray("열감 렌즈", "Lens"),
+"ui.hotSteelKey.003": PackedStringArray("본뜨기", "Trace"),
+"ui.hotSteelKey.004": PackedStringArray("본 이동", "Slide"),
+"ui.hotSteelKey.005": PackedStringArray("집기·놓기", "Pick/Place"),
+"ui.hotSteelKey.006": PackedStringArray("전표", "Slip"),
+"ui.hotSteelKey.007": PackedStringArray("주문서", "Order"),
+"ui.hotSteelKey.008": PackedStringArray("표준추", "Weight"),
 "fragment.shortcut.gold": PackedStringArray("편집기에서 금빛이 돌면", "When the Editor flashes gold")
 })

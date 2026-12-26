@@ -1,0 +1,6 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://casework/observations/impression.gdshader" id="print"]
+
+[resource]
+shader = ExtResource("print")

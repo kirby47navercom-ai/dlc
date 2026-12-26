@@ -14,6 +14,12 @@ const STEPS: Dictionary = {
     "watch_spectrum": "FDFDSA",
     "time_clock": "DFSDDWF",
     "time_stamp": "WSDDDF",
+    "lead_stamp": "WSFDDF",
+    "mold_spectrum": "DFDF",
+    "cool_clock": "FDFFDDFFAF",
+    "ticket_stamp": "WSFDFDDFDF",
+    "replace_balance": "DSF",
+    "cart_film": "DDDFSDF",
     "key_stamp": "WSFDDFDDDF",
     "type_stamp": "WSDFDDFDF",
     "punch_stamp": "WSFDDDFDDF",
@@ -62,6 +68,21 @@ static func point(lab, tray, moves: Array[Key], click: Callable) -> void:
     for code in moves:
         var dx:=int(code==KEY_D)-int(code==KEY_A)
         var dy:=int(code==KEY_S)-int(code==KEY_W)
+        if lab.page.id=="mold":
+            if dx:
+                var group: String="Probe" if not lab.study.parts[1] else "Stop"
+                await click.call(tray.insert.center(group+str(posmod(lab.study.focus+dx,3))))
+            if code==KEY_F: await click.call(tray.insert.center("Print"))
+            continue
+        if lab.page.id=="cool":
+            row=posmod(row+dx,4)
+            if code==KEY_F: await click.call(tray.insert.center("Strip%d"%row))
+            continue
+        if lab.page.id=="replace":
+            if dx: await click.call(tray.insert.center("Choice%d"%posmod(lab.study.parts[0]+dx,3)))
+            row=posmod(row+dy,3)
+            if code==KEY_F: await click.call(tray.insert.center("Word%d"%row))
+            continue
         match lab.study.sample.kind:
             "pipe":
                 if dx and not lab.study.parts[1]:

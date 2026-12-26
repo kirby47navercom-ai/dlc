@@ -124,12 +124,12 @@
 
 | 현장 기록 | 필요한 도구 | 실험 순서 | 되찾는 기능 |
 | --- | --- | --- | --- |
-| 녹다 만 케이스 | 우표 회수 증폭 | 인주 감별 | 빈 통 울림 판별 |
-| 배수로의 거푸집 · 주조소 상부 배수로 | 열감 투시 · 표정과 반사광 | 분광 렌즈 | 잔열 윤곽 감지 |
-| 식은 순서 | 도약과 착지 자세 | 시계 맞추기 | 증기 바람타기 |
-| 그을린 주문서 · 용광로 배기구 | — | 인주 감별 | 파편 재주조 보너스 |
-| 저울 옆 납덩이 | 마을 활기 복원 | 비중 대조 | 비중·저울 직감 |
-| 수레의 두 그림자 · 중앙역 화물 적재대 | 증기 대시·벽 도약 | 잔상 복원 | 화물 수레 지름길 |
+| 녹다 만 케이스 | 우표 회수 증폭 | [그을음 아래의 쇠](../casework/observations/Casing.tscn) | 빈 통 울림 판별 |
+| 배수로의 거푸집 · 주조소 상부 배수로 | 열감 투시 · 표정과 반사광 | [주형에 남은 무늬](../casework/observations/HotDie.tscn) | 잔열 윤곽 감지 |
+| 식은 순서 | 도약과 착지 자세 | [끊어진 냉각 기록](../casework/observations/CoolingLog.tscn) | 증기 바람타기 |
+| 그을린 주문서 · 용광로 배기구 | — | [불에 그을린 두 장](../casework/observations/OrderSheet.tscn) | 파편 재주조 보너스 |
+| 저울 옆 납덩이 | 마을 활기 복원 | [저울과 감사 장부](../casework/observations/LedgerScale.tscn) | 비중·저울 직감 |
+| 수레의 두 그림자 · 중앙역 화물 적재대 | 증기 대시·벽 도약 | [수레가 다시 눌린 순간](../casework/observations/TwinTracks.tscn) | 화물 수레 지름길 |
 
 ### [4화 · 유리 온실](../casework/chapters/garden.tres)
 
@@ -187,4 +187,4 @@
 
 각 사건의 원문과 도구, 선행 증거, 실험 목록은 [사건 자료](../casework/files.tres)에 연결되어 있다. [수사 수첩](../casework/Casework.tscn)과 [개별 화면](../casework/views)에서 위치와 그림을 편집한다. 자료의 `id`는 저장 키로 쓰인다. [진행 기록](../casework/progress.gd)과 [고층 자료](../city/streets/upper)를 함께 확인한다.
 
-[모델 검사](../tests/casework_models.gd)는 42건의 수첩 실험 52회와 중간 상태 복구를 검증한다. [현물 실험 검사](../tests/observations.gd)는 35개 장치를 키보드와 마우스로 각각 풀고 재개 상태와 도움말 배치를 대조한다. [현장 실험 27개](../tests/reconstruction_devices.gd), [가설과 반론](../tests/reconstruction_proofs.gd), [방향키로 완주](../tests/playthrough.gd), [고층 경로](../tests/upper_routes.gd), [메모 정정](../tests/revision.gd), [편지와 제보](../tests/enclosure.gd) 검사가 실제 장면을 거친다. 투자 가격과 수입은 [게임 복원 설계](restoration.md)에 정리했다.
+[모델 검사](../tests/casework_models.gd)는 42건의 수첩 실험 52회와 중간 상태 복구를 검증한다. [현물 실험 검사](../tests/observations.gd)는 41개 장치를 키보드와 마우스로 각각 풀고 재개 상태와 도움말 배치를 대조한다. [현장 실험 27개](../tests/reconstruction_devices.gd), [가설과 반론](../tests/reconstruction_proofs.gd), [방향키로 완주](../tests/playthrough.gd), [고층 경로](../tests/upper_routes.gd), [메모 정정](../tests/revision.gd), [편지와 제보](../tests/enclosure.gd) 검사가 실제 장면을 거친다. 투자 가격과 수입은 [게임 복원 설계](restoration.md)에 정리했다.

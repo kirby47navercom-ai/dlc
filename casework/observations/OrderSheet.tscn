@@ -1,0 +1,148 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://casework/observations/order_sheet.gd" id="script"]
+[ext_resource type="Texture2D" path="res://city/book/pin.svg" id="pin"]
+[ext_resource type="Texture2D" path="res://city/book/scrap.svg" id="paper"]
+
+[node name="OrderSheet" type="Control"]
+offset_left = 0
+offset_top = 0
+offset_right = 590
+offset_bottom = 386
+mouse_filter = 2
+script = ExtResource("script")
+raking_title = "작업 전표"
+front_title = "주문서"
+
+[node name="Raking" type="Control" parent="."]
+offset_left = 28
+offset_top = 12
+offset_right = 234
+offset_bottom = 58
+mouse_filter = 2
+
+[node name="Front" type="Control" parent="."]
+offset_left = 354
+offset_top = 12
+offset_right = 560
+offset_bottom = 58
+mouse_filter = 2
+
+[node name="Sheet" type="TextureRect" parent="."]
+offset_left = 23
+offset_top = 73
+offset_right = 569
+offset_bottom = 353
+mouse_filter = 2
+texture = ExtResource("paper")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Record0" type="Control" parent="."]
+offset_left = 53
+offset_top = 109
+offset_right = 210
+offset_bottom = 208
+mouse_filter = 2
+
+[node name="Pin0" type="TextureRect" parent="."]
+offset_left = 170
+offset_top = 105
+offset_right = 199
+offset_bottom = 138
+mouse_filter = 2
+texture = ExtResource("pin")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Record1" type="Control" parent="."]
+offset_left = 216
+offset_top = 109
+offset_right = 373
+offset_bottom = 208
+mouse_filter = 2
+
+[node name="Pin1" type="TextureRect" parent="."]
+offset_left = 333
+offset_top = 105
+offset_right = 362
+offset_bottom = 138
+mouse_filter = 2
+texture = ExtResource("pin")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Record2" type="Control" parent="."]
+offset_left = 379
+offset_top = 109
+offset_right = 536
+offset_bottom = 208
+mouse_filter = 2
+
+[node name="Pin2" type="TextureRect" parent="."]
+offset_left = 496
+offset_top = 105
+offset_right = 525
+offset_bottom = 138
+mouse_filter = 2
+texture = ExtResource("pin")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Record3" type="Control" parent="."]
+offset_left = 53
+offset_top = 216
+offset_right = 210
+offset_bottom = 315
+mouse_filter = 2
+
+[node name="Pin3" type="TextureRect" parent="."]
+offset_left = 170
+offset_top = 212
+offset_right = 199
+offset_bottom = 245
+mouse_filter = 2
+texture = ExtResource("pin")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Record4" type="Control" parent="."]
+offset_left = 216
+offset_top = 216
+offset_right = 373
+offset_bottom = 315
+mouse_filter = 2
+
+[node name="Pin4" type="TextureRect" parent="."]
+offset_left = 333
+offset_top = 212
+offset_right = 362
+offset_bottom = 245
+mouse_filter = 2
+texture = ExtResource("pin")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Record5" type="Control" parent="."]
+offset_left = 379
+offset_top = 216
+offset_right = 536
+offset_bottom = 315
+mouse_filter = 2
+
+[node name="Pin5" type="TextureRect" parent="."]
+offset_left = 496
+offset_top = 212
+offset_right = 525
+offset_bottom = 245
+mouse_filter = 2
+texture = ExtResource("pin")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Ink" type="Control" parent="."]
+offset_left = 0
+offset_top = 0
+offset_right = 590
+offset_bottom = 386
+mouse_filter = 2

@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://casework/observations/CensorMark.tscn" id="wax_mark"]
 [ext_resource type="Script" path="res://casework/observations/rubbing.gd" id="rubbing"]
 
 [ext_resource type="PackedScene" path="res://casework/observations/Dial.tscn" id="dial_face"]
@@ -143,6 +144,9 @@ texture = ExtResource("plate")
 expand_mode = 1
 stretch_mode = 5
 material = ExtResource("cut")
+
+[node name="CensorMark" parent="Frame/Second" instance=ExtResource("wax_mark")]
+visible = false
 
 [node name="Watch" parent="Frame/Second" instance=ExtResource("dial_face")]
 visible = false

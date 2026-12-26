@@ -25,6 +25,42 @@ func click_at(p:Vector2) -> void:
 
 func pointer(lab) -> void:
     var view=lab.study
+    if lab.page.id=="mold":
+        var die=tray.insert
+        await click_at(die.center("Print"))
+        check(not die.get_node("Cast").visible and view.parts[4]==1,"a cool edge cannot yield the tracing")
+        await click_at(die.center("Probe1"))
+        await click_at(die.center("Print"))
+        await click_at(die.center("Stop1"))
+        check(die.get_node("Cast").visible and not lab.solved(),"offset alone ignores the direction of the impression")
+        await click_at(die.center("Print"))
+        check(lab.solved(),"mirror the die")
+        sheet.key(KEY_X)
+        check(not lab.solved(),"undo only the mirror")
+        return
+    if lab.page.id=="cool":
+        var logbook=tray.insert
+        await click_at(logbook.center("Strip2"))
+        var in_hand: Dictionary=lab.snapshot()
+        check(view.parts[4]==2 and not lab.solved(),"keep one strip in hand")
+        await click_at(logbook.center("Strip0"))
+        check(view.parts==PackedInt32Array([2,1,0,3,4]),"trade the two clock strips")
+        sheet.key(KEY_X)
+        check(lab.snapshot()==in_hand,"undo the exchange with one strip in hand")
+        await click_at(logbook.center("Strip2"))
+        check(view.parts[4]==4,"release a strip without a swap")
+        return
+    if lab.page.id=="replace":
+        var scale=tray.insert
+        await click_at(scale.center("Choice2"))
+        await click_at(scale.center("Word1"))
+        check(view.load_on(1)>view.load_on(2) and not lab.solved(),"overweight cannot pass the audit")
+        await click_at(scale.center("Choice1"))
+        await click_at(scale.center("Word0"))
+        check(view.load_on(1)==view.load_on(2) and not lab.solved(),"size cannot substitute for mass")
+        sheet.key(KEY_X)
+        check(lab.solved(),"ledger field and both weights match")
+        return
     if view.sample.face in ["patrol","treads"]:
         var film=tray.insert
         await click_at(film.center("Play"))
@@ -339,7 +375,7 @@ func play() -> void:
         for page in sheet.FILES.files[index].pages:
             for step in page.instruments.size():
                 await exercise(page,step)
-    check(exercised==35,"35 physical experiments")
+    check(exercised==41,"41 physical experiments")
     for slug in ["hat","ink","tube","tape","watch","time"]:
         sheet.page=sheet.FILES.page(slug)
         for slot in sheet.page.instruments.size():

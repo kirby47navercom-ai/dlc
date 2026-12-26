@@ -3,7 +3,8 @@
 [ext_resource type="Script" path="res://casework/observations/pressure.gd" id="script"]
 [ext_resource type="Material" path="res://art/city/ink.tres" id="cut"]
 [ext_resource type="Texture2D" path="res://art/slices/capsule.tres" id="capsule"]
-[ext_resource type="Texture2D" path="res://art/slices/stamp.tres" id="stamp"]
+[ext_resource type="Texture2D" path="res://casework/observations/impression.tres" id="stamp"]
+[ext_resource type="Material" path="res://casework/observations/imprint.tres" id="print"]
 [ext_resource type="Texture2D" path="res://casework/observations/lodestone.svg" id="magnet"]
 
 [node name="Pressure" type="Control"]
@@ -82,8 +83,9 @@ offset_top = 0
 offset_right = 120
 offset_bottom = 97
 mouse_filter = 2
-material = ExtResource("cut")
+material = ExtResource("print")
 texture = ExtResource("stamp")
+flip_h = true
 expand_mode = 1
 stretch_mode = 5
 

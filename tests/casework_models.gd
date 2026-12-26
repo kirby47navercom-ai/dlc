@@ -105,7 +105,35 @@ func inspect(lab) -> void:
     bad=full.duplicate(true)
     bad.sample="wrong"
     check(not lab.resume(bad) and lab.snapshot()==full,"reject another instrument")
-    if lab.page.id=="rails":
+    if lab.page.id=="mold":
+        var matches:=0
+        for probe in 3:
+            for at in 3:
+                for flipped in 2:
+                    s.parts=PackedInt32Array([probe,1,at,flipped,0])
+                    if s._valid(s.parts,at):
+                        check(s.sample.rule[probe]==5,"take the casting from the hot groove")
+                        matches+=int(lab.solved())
+        check(matches==1 and lab.resume(full),"only the inverted tracing fits")
+    elif lab.page.id=="cool":
+        var matches:=0
+        for a in 4:
+            for b in 4:
+                for c in 4:
+                    for d in 4:
+                        s.parts=PackedInt32Array([a,b,c,d,4])
+                        if s._valid(s.parts,0) and lab.solved():
+                            check([a,b,c,d]==[1,3,0,2],"cooling, trough, reheating and residual heat")
+                            matches+=1
+        check(matches==1 and lab.resume(full),"one uninterrupted temperature chart")
+    elif lab.page.id=="replace":
+        var matches:=0
+        for id in 3:
+            for caption in 4:
+                s.parts=PackedInt32Array([id,caption])
+                matches+=int(lab.solved())
+        check(matches==1 and lab.resume(full) and s.load_on(1)==8 and s.load_on(2)==8,"one audit at 8kg")
+    elif lab.page.id=="rails":
         var matches:=0
         for line in 3:
             for tags in 8:
@@ -205,6 +233,10 @@ func inspect(lab) -> void:
                 s.parts=PackedInt32Array([1 if lamps==3 else lamps,pin_mask,lamps])
                 valid+=int(lab.solved())
         check(valid==1,"no rubbing without both lamp directions")
+        if lab.page.id in ["lead","ticket"]:
+            for i in 6:
+                var match_value:=1 if lab.page.id=="lead" else 3
+                check((s.sample.marks[i]==match_value)==bool(s.sample.rule[0]&(1<<i)),"all and only visibly supported choices")
         if lab.page.id=="iron":
             for i in 6:
                 check((s.sample.marks[i]==3)==bool(s.sample.rule[0]&(1<<i)),"new filings and long grooves required together")
@@ -560,7 +592,7 @@ func _initialize() -> void:
                     check(absi(lab.reading(i,true))==10,"missing minutes "+page.captions[i])
     check(kinds.size()==9 and count==52 and seen.size()==42,"activity count")
     check(decisions==25,"25 evidence decisions in seven cases")
-    check(studies==35 and Steps.STEPS.size()==studies,"35 physical observations")
+    check(studies==41 and Steps.STEPS.size()==studies,"41 physical observations")
     check(restorations.size()==42,"unique rules")
     check(tools.size()==32 and not tools.has("SYS_OWL"),"all tools except final repair")
     for gear in state.upgrades:

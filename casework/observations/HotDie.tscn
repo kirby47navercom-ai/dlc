@@ -1,0 +1,128 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://casework/observations/hot_die.gd" id="script"]
+[ext_resource type="Texture2D" path="res://art/city/mould.tres" id="mould"]
+[ext_resource type="Texture2D" path="res://casework/observations/impression.tres" id="wax"]
+[ext_resource type="Texture2D" path="res://city/book/scrap.svg" id="paper"]
+[ext_resource type="Material" path="res://casework/observations/imprint.tres" id="relief"]
+[ext_resource type="Shader" path="res://casework/observations/impression.gdshader" id="ink"]
+
+[sub_resource type="ShaderMaterial" id="blue"]
+shader = ExtResource("ink")
+shader_parameter/tracing = true
+
+[node name="HotDie" type="Control"]
+offset_left = 0
+offset_top = 0
+offset_right = 590
+offset_bottom = 386
+mouse_filter = 2
+script = ExtResource("script")
+
+[node name="Matrix" type="TextureRect" parent="."]
+offset_left = 21
+offset_top = 53
+offset_right = 273
+offset_bottom = 305
+mouse_filter = 2
+texture = ExtResource("mould")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Bill" type="TextureRect" parent="."]
+offset_left = 292
+offset_top = 67
+offset_right = 561
+offset_bottom = 269
+mouse_filter = 2
+texture = ExtResource("paper")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Original" type="TextureRect" parent="."]
+offset_left = 359
+offset_top = 101
+offset_right = 495
+offset_bottom = 237
+mouse_filter = 2
+material = ExtResource("relief")
+texture = ExtResource("wax")
+expand_mode = 1
+stretch_mode = 5
+flip_h = true
+
+[node name="Cast" type="TextureRect" parent="."]
+offset_left = 316
+offset_top = 101
+offset_right = 452
+offset_bottom = 237
+mouse_filter = 2
+material = SubResource("blue")
+texture = ExtResource("wax")
+expand_mode = 1
+stretch_mode = 5
+pivot_offset = Vector2(68,68)
+visible = false
+
+[node name="Probe0" type="Control" parent="."]
+offset_left = 45
+offset_top = 123
+offset_right = 108
+offset_bottom = 217
+mouse_filter = 2
+
+[node name="Probe1" type="Control" parent="."]
+offset_left = 108
+offset_top = 123
+offset_right = 187
+offset_bottom = 217
+mouse_filter = 2
+
+[node name="Probe2" type="Control" parent="."]
+offset_left = 187
+offset_top = 123
+offset_right = 250
+offset_bottom = 217
+mouse_filter = 2
+
+[node name="Stop0" type="Control" parent="."]
+offset_left = 291
+offset_top = 84
+offset_right = 364
+offset_bottom = 261
+mouse_filter = 2
+
+[node name="Stop1" type="Control" parent="."]
+offset_left = 364
+offset_top = 84
+offset_right = 489
+offset_bottom = 261
+mouse_filter = 2
+
+[node name="Stop2" type="Control" parent="."]
+offset_left = 489
+offset_top = 84
+offset_right = 562
+offset_bottom = 261
+mouse_filter = 2
+
+[node name="Counter" type="Control" parent="."]
+offset_left = 62
+offset_top = 282
+offset_right = 236
+offset_bottom = 314
+mouse_filter = 2
+
+[node name="Print" type="Control" parent="."]
+offset_left = 305
+offset_top = 291
+offset_right = 550
+offset_bottom = 358
+mouse_filter = 2
+
+[node name="Ink" type="Control" parent="."]
+offset_left = 0
+offset_top = 0
+offset_right = 590
+offset_bottom = 386
+mouse_filter = 2

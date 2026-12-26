@@ -171,6 +171,8 @@ func _names(page: Resource) -> String:
 func _exhibit(slot: TextureRect, art: Texture2D, id: String, catalogue := false) -> void:
     var clock: bool = art == preload("res://art/city/watch.tres") and registry.FILES.district(id) == 1
     slot.texture = null if clock else art
+    var wax := slot.get_node_or_null("CensorMark")
+    if wax: wax.visible = art == preload("res://interface/keepsake/seal.svg")
     var dial := slot.get_node_or_null("Watch")
     if dial:
         dial.visible = clock and (not catalogue or registry.exists("watch"))
@@ -500,7 +502,7 @@ func update_device(model, tips: int, warning := "") -> void:
         if page.id=="punch":
             caption = "의뢰장   ·   "+("턱끈" if model.plate==0 else "초고")
             $Experiment/Frame/First.texture = preload("res://case/post/punch_slip.svg")
-            $Experiment/Frame/Second.texture = page.other if model.plate==0 else preload("res://art/city/paper.tres")
+            _exhibit($Experiment/Frame/Second, page.other if model.plate==0 else preload("res://art/city/paper.tres"), page.id)
     else:
         for i in 4:
             matched+=int(model.reading(i)==model.reading(i,true))

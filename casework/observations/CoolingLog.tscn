@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://casework/observations/cooling_log.gd" id="script"]
+
+[node name="CoolingLog" type="Control"]
+offset_left = 0
+offset_top = 0
+offset_right = 590
+offset_bottom = 386
+mouse_filter = 2
+script = ExtResource("script")
+
+[node name="Strip0" type="Control" parent="."]
+offset_left = 67
+offset_top = 72
+offset_right = 181
+offset_bottom = 310
+mouse_filter = 2
+
+[node name="Strip1" type="Control" parent="."]
+offset_left = 181
+offset_top = 72
+offset_right = 295
+offset_bottom = 310
+mouse_filter = 2
+
+[node name="Strip2" type="Control" parent="."]
+offset_left = 295
+offset_top = 72
+offset_right = 409
+offset_bottom = 310
+mouse_filter = 2
+
+[node name="Strip3" type="Control" parent="."]
+offset_left = 409
+offset_top = 72
+offset_right = 523
+offset_bottom = 310
+mouse_filter = 2
+
+[node name="Ink" type="Control" parent="."]
+offset_left = 0
+offset_top = 0
+offset_right = 590
+offset_bottom = 386
+mouse_filter = 2

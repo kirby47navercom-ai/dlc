@@ -1,0 +1,158 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://casework/observations/splice.gd" id="script"]
+[ext_resource type="Texture2D" path="res://art/inquiry/margins/wheel.tres" id="wheel"]
+[ext_resource type="Texture2D" path="res://art/inquiry/cart.tres" id="cart"]
+[ext_resource type="Texture2D" path="res://art/inquiry/horn.tres" id="horn"]
+[ext_resource type="Texture2D" path="res://art/inquiry/margins/bell.tres" id="bell"]
+
+[node name="Splice" type="Control"]
+offset_left = 0
+offset_top = 0
+offset_right = 590
+offset_bottom = 386
+mouse_filter = 2
+script = ExtResource("script")
+
+[node name="Piece0" type="Control" parent="."]
+offset_left = 28
+offset_top = 35
+offset_right = 157
+offset_bottom = 219
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Piece0"]
+offset_left = 14
+offset_top = 10
+offset_right = 115
+offset_bottom = 102
+mouse_filter = 2
+texture = ExtResource("cart")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Track0" type="Control" parent="."]
+offset_left = 39
+offset_top = 261
+offset_right = 143
+offset_bottom = 349
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Track0"]
+offset_left = 12
+offset_top = 6
+offset_right = 92
+offset_bottom = 82
+mouse_filter = 2
+texture = ExtResource("cart")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Piece1" type="Control" parent="."]
+offset_left = 163
+offset_top = 35
+offset_right = 292
+offset_bottom = 219
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Piece1"]
+offset_left = 14
+offset_top = 10
+offset_right = 115
+offset_bottom = 102
+mouse_filter = 2
+texture = ExtResource("bell")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Track1" type="Control" parent="."]
+offset_left = 174
+offset_top = 261
+offset_right = 278
+offset_bottom = 349
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Track1"]
+offset_left = 12
+offset_top = 6
+offset_right = 92
+offset_bottom = 82
+mouse_filter = 2
+texture = ExtResource("bell")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Piece2" type="Control" parent="."]
+offset_left = 298
+offset_top = 35
+offset_right = 427
+offset_bottom = 219
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Piece2"]
+offset_left = 14
+offset_top = 10
+offset_right = 115
+offset_bottom = 102
+mouse_filter = 2
+texture = ExtResource("wheel")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Track2" type="Control" parent="."]
+offset_left = 309
+offset_top = 261
+offset_right = 413
+offset_bottom = 349
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Track2"]
+offset_left = 12
+offset_top = 6
+offset_right = 92
+offset_bottom = 82
+mouse_filter = 2
+texture = ExtResource("wheel")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Piece3" type="Control" parent="."]
+offset_left = 433
+offset_top = 35
+offset_right = 562
+offset_bottom = 219
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Piece3"]
+offset_left = 14
+offset_top = 10
+offset_right = 115
+offset_bottom = 102
+mouse_filter = 2
+texture = ExtResource("horn")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Track3" type="Control" parent="."]
+offset_left = 444
+offset_top = 261
+offset_right = 548
+offset_bottom = 349
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Track3"]
+offset_left = 12
+offset_top = 6
+offset_right = 92
+offset_bottom = 82
+mouse_filter = 2
+texture = ExtResource("horn")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Ink" type="Control" parent="."]
+offset_left = 0
+offset_top = 0
+offset_right = 590
+offset_bottom = 386
+mouse_filter = 2

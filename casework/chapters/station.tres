@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://casework/file.gd" id="chapter"]
 [ext_resource type="Script" path="res://casework/page.gd" id="page"]
 [ext_resource type="Script" path="res://casework/observations/sample.gd" id="sample"]
+[ext_resource type="Texture2D" path="res://art/slices/cap.tres" id="cap"]
 [ext_resource type="Texture2D" path="res://art/city/watch.tres" id="city_watch"]
 [ext_resource type="Texture2D" path="res://art/city/dust.tres" id="city_dust"]
 [ext_resource type="Texture2D" path="res://art/mechanisms/dial.webp" id="reel_dial"]
@@ -17,6 +18,77 @@
 [ext_resource type="Texture2D" path="res://art/inquiry/cart.tres" id="clip_cart"]
 [ext_resource type="Texture2D" path="res://art/inquiry/horn.tres" id="clip_horn"]
 [ext_resource type="Texture2D" path="res://art/inquiry/film.tres" id="clip_film"]
+[ext_resource type="PackedScene" path="res://casework/observations/RailSwabs.tscn" id="insert_RailSwabs"]
+[ext_resource type="Script" path="res://casework/observations/gauge_marks.gd" id="device_gauge_marks"]
+[ext_resource type="PackedScene" path="res://casework/observations/Points.tscn" id="insert_Points"]
+[ext_resource type="Script" path="res://casework/observations/switch_test.gd" id="device_switch_test"]
+[ext_resource type="PackedScene" path="res://casework/observations/Splice.tscn" id="insert_Splice"]
+[ext_resource type="Script" path="res://casework/observations/sequence_test.gd" id="device_sequence_test"]
+[ext_resource type="PackedScene" path="res://casework/observations/TwinTracks.tscn" id="insert_TwinTracks"]
+[ext_resource type="Script" path="res://casework/observations/paired_film.gd" id="device_paired_film"]
+[ext_resource type="Texture2D" path="res://art/inquiry/margins/hat.tres" id="clip_hat"]
+[ext_resource type="Texture2D" path="res://art/inquiry/margins/glove.tres" id="clip_glove"]
+[ext_resource type="Texture2D" path="res://art/inquiry/margins/bell.tres" id="clip_bell"]
+
+[sub_resource type="Resource" id="sheet_rubbed"]
+script = ExtResource("sample")
+kind = "stamp"
+insert = ExtResource("insert_RailSwabs")
+device = ExtResource("device_gauge_marks")
+source = "hat"
+title = "선로에서 뜬 탁본"
+task = "두 방향에서 빛을 비춰, 깊게 긁힌 홈에 새 쇳가루가 함께 있는 표본을 고른다."
+memo = "기차가 지나갈 때 날아온 가루라면 매끈한 선로에도 묻을 수 있다."
+tip = "옆에서 비추면 금속을 긁고 지나간 긴 홈이 보인다."
+hint = "정면에서 번쩍이는 입자와 옆빛에 드러난 긴 홈이 같은 표본에 있어야 한다."
+labels = PackedStringArray("1번 · 가", "2번 · 가", "2번 · 나", "2번 · 다", "1번 · 나", "3번 · 가")
+marks = PackedInt32Array(2, 3, 3, 1, 1, 0)
+rule = PackedInt32Array(6)
+
+[sub_resource type="Resource" id="sheet_junction"]
+script = ExtResource("sample")
+kind = "pipe"
+insert = ExtResource("insert_Points")
+device = ExtResource("device_switch_test")
+source = "iron"
+title = "바퀴 자국과 하차 전표"
+task = "두 바퀴가 남긴 자국에 분기기를 맞춘다. 통로에서 전표를 찾아 두 줄의 필체를 비교한다."
+memo = "짐수레 너비만큼 떨어진 두 줄이 먼지를 쓸고 지나갔다."
+tip = "분기기 끝에서 두 줄의 간격이 달라지는 곳은 지운다."
+hint = "첫 줄과 둘째 줄에서 숫자와 글자의 기울기, 도장 테두리의 흠을 대조한다."
+labels = PackedStringArray("시각", "화물", "결재")
+marks = PackedInt32Array(2, 3)
+rule = PackedInt32Array(-11, 9, 0)
+
+[sub_resource type="Resource" id="sheet_cut_track"]
+script = ExtResource("sample")
+kind = "order"
+insert = ExtResource("insert_Splice")
+device = ExtResource("device_sequence_test")
+source = "time"
+title = "잘린 방송 띠 잇기"
+task = "네 조각을 일어난 순서대로 짚어 방송 띠에 끼운다."
+memo = "정차한 열차 옆으로 수레를 들였을 때만 승객에게 길을 비우라고 알렸다."
+tip = "불꽃이 튄 바퀴는 열차의 것, 짧은 파형이 되풀이되는 쪽은 수레의 것이다."
+hint = "수레가 들어온 뒤 안내하다가 소리가 잘렸다. 그다음에 울린 종은 어느 쪽인가?"
+labels = PackedStringArray("수레 바퀴", "출발 종", "제동음", "방송 절단")
+marks = PackedInt32Array(2, 0, 3, 1)
+
+[sub_resource type="Resource" id="sheet_interrupted"]
+script = ExtResource("sample")
+kind = "film"
+face = "patrol"
+insert = ExtResource("insert_TwinTracks")
+device = ExtResource("device_paired_film")
+source = "tape"
+title = "시야에서 사라진 손짓"
+task = "위에는 역장의 손짓이 사라진 첫 칸, 아래에는 소리가 돌아온 첫 칸을 표시한다."
+memo = "역장은 수레를 본 기억이 없다고 했다. 천장 필름에는 무엇이 남았을까?"
+tip = "모자와 장갑은 역장의 것이다. 빈칸 바로 앞에 장갑이 향한 쪽을 본다."
+hint = "손짓 바로 다음의 빈칸과 고른 가로선이 끝나 파형이 다시 솟는 칸을 짚는다."
+labels = PackedStringArray("천장 필름", "승강장 소리", "역장", "손짓", "공백", "공백", "공백", "출발", "안내", "수레", "무음", "무음", "무음", "종")
+marks = PackedInt32Array(2, 5)
+frames = Array[Texture2D]([ExtResource("clip_hat"), ExtResource("clip_glove"), ExtResource("clip_film"), ExtResource("clip_film"), ExtResource("clip_film"), ExtResource("clip_bell")])
 
 [sub_resource type="Resource" id="sheet_signal"]
 script = ExtResource("sample")
@@ -83,9 +155,10 @@ on_restore = ""
 [sub_resource type="Resource" id="iron"]
 script = ExtResource("page")
 id = "iron"
+samples = Array[Resource]([SubResource("sheet_rubbed")])
 title = "2번 선로 쇳가루"
 art = ExtResource("city_dust")
-other = ExtResource("city_watch")
+other = ExtResource("cap")
 reel = ExtResource("reel_rail")
 cells = Vector2i(7, 3)
 question = "왜 2번 선로에만 새 쇳가루가 몰렸나?"
@@ -179,7 +252,7 @@ on_restore = "탐정@2|빠졌던 열 분을 잇고 나니, 눈앞의 흔적도 �
 [sub_resource type="Resource" id="tape"]
 script = ExtResource("page")
 id = "tape"
-samples = Array[Resource]([SubResource("sheet_signal")])
+samples = Array[Resource]([SubResource("sheet_cut_track"), SubResource("sheet_signal")])
 basis = PackedStringArray("time", "ink", "hat")
 observation = "급제동 뒤의 수레 안내가 중간에 잘렸다. 출발 알림은 온전하다."
 consistent = "정차 중 안내가 기록에서 일부 빠졌다."
@@ -222,6 +295,7 @@ objections = PackedStringArray("", "송장은 목적지를 알려 준다. 정차
 [sub_resource type="Resource" id="rails"]
 script = ExtResource("page")
 id = "rails"
+samples = Array[Resource]([SubResource("sheet_junction")])
 title = "분기기의 행선지"
 art = ExtResource("city_valve")
 other = ExtResource("city_dust")
@@ -255,6 +329,7 @@ on_restore = "탐정@4|허공에 얇은 증기 발판이 잠깐 잡혀. 한 번 
 [sub_resource type="Resource" id="pause"]
 script = ExtResource("page")
 id = "pause"
+samples = Array[Resource]([SubResource("sheet_interrupted")])
 observation = "역장이 수레를 안내하던 대목에서 필름이 끊긴다. 그가 기억하지 못한 열 분이다."
 consistent = "방송과 영상에서 같은 정차 구간이 잘렸다."
 alternative = "기록은 멀쩡하다. 역장의 말만 다르다."
@@ -269,7 +344,7 @@ other = ExtResource("city_watch")
 reel = ExtResource("reel_rail")
 cells = Vector2i(7, 3)
 question = "역장이 기억하지 못하는 동안 기록에는 무슨 일이 있었나?"
-opening = "탐정@2|폐쇄 승강장에선 정말 아무 기억도 없어 보였어.\n부엉이|그럼 천장 감시 필름엔 그 열 분 동안 역장님이 어떻게 찍혔을까.\n탐정@3|수레 옆을 지나던 시선이 어디서 끊기는지 필름으로 확인하자."
+opening = "탐정@2|폐쇄 승강장에선 정말 아무 기억도 없어 보였어.\n부엉이|그럼 천장 감시 필름엔 그 열 분 동안 역장님이 어떻게 찍혔을까.\n탐정@3|수레가 지나갈 때 시선이 어디를 향했는지 필름부터 돌려 보자."
 result = "탐정@4|마르코 역장님이 수레를 안내하던 대목에서 필름이 뚝 끊겼어.\n부엉이|방금 역장님 말이 막히던 바로 그 순간이네. 필름도 같이 비었어.\n탐정@8|역장님은 거짓말한 게 아냐… 기억 자체가 그 자리에서 끊겼어.\n부엉이|종이만이 아니라 사람 머릿속까지 깎아 내다니, 너무하잖아.\n탐정@9|이건 단순 은폐가 아냐. 역장님이 빼앗긴 기억까지 되찾아야 해."
 captions = PackedStringArray("역장 시선", "수레 하차", "끊긴 시계", "사라진 기억")
 relationship = ""

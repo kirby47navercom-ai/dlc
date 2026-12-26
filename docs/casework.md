@@ -114,11 +114,11 @@
 | 현장 기록 | 필요한 도구 | 실험 순서 | 되찾는 기능 |
 | --- | --- | --- | --- |
 | 멎은 회중시계 | 근경 복구 | 회중시계 감정 | 대화 박자 넘김 |
-| 2번 선로 쇳가루 | 조사 하이라이트 | 인주 감별 | 지면 흔적 시야 |
+| 2번 선로 쇳가루 | 조사 하이라이트 | [선로에서 뜬 탁본](../casework/observations/RailSwabs.tscn) | 지면 흔적 시야 |
 | 찢긴 도착 칸 · 중앙역 고가 시계실 | 전차 노선 지도 | 도착 칸의 절단면 → 시간표 천공 테이프 | 시계바늘 되짚기 |
-| 잘린 안내 방송 | 심문·모순 찌르기 | 시간순 정리 → 잔상 복원 | 증언 기록 되듣기 |
-| 분기기의 행선지 | 민첩 발놀림 | 압력 추적 | 허공 디딤판 |
-| 역장이 잃은 열 분 · 중앙역 상부 캣워크 | 질주와 방향 전환 · 표정과 반사광 | 잔상 복원 | 시선 공백 포착 |
+| 잘린 안내 방송 | 심문·모순 찌르기 | [잘린 방송 띠 잇기](../casework/observations/Splice.tscn) → 잘린 소리의 경계 | 증언 기록 되듣기 |
+| 분기기의 행선지 | 민첩 발놀림 | [바퀴 자국과 하차 전표](../casework/observations/Points.tscn) | 허공 디딤판 |
+| 역장이 잃은 열 분 · 중앙역 상부 캣워크 | 질주와 방향 전환 · 표정과 반사광 | [시야에서 사라진 손짓](../casework/observations/TwinTracks.tscn) | 시선 공백 포착 |
 
 ### [3화 · 구리 주조소](../casework/chapters/foundry.tres)
 
@@ -187,4 +187,4 @@
 
 각 사건의 원문과 도구, 선행 증거, 실험 목록은 [사건 자료](../casework/files.tres)에 연결되어 있다. [수사 수첩](../casework/Casework.tscn)과 [개별 화면](../casework/views)에서 위치와 그림을 편집한다. 자료의 `id`는 저장 키로 쓰인다. [진행 기록](../casework/progress.gd)과 [고층 자료](../city/streets/upper)를 함께 확인한다.
 
-[모델 검사](../tests/casework_models.gd)는 42건의 수첩 실험 83회와 중간 상태 복구를 검증한다. [현물 실험 검사](../tests/observations.gd)는 33개 장치를 키보드와 마우스로 각각 풀고 재개 상태와 도움말 배치를 대조한다. [현장 실험 27개](../tests/reconstruction_devices.gd), [가설과 반론](../tests/reconstruction_proofs.gd), [방향키로 완주](../tests/playthrough.gd), [고층 경로](../tests/upper_routes.gd), [메모 정정](../tests/revision.gd), [편지와 제보](../tests/enclosure.gd) 검사가 실제 장면을 거친다. 투자 가격과 수입은 [게임 복원 설계](restoration.md)에 정리했다.
+[모델 검사](../tests/casework_models.gd)는 42건의 수첩 실험 52회와 중간 상태 복구를 검증한다. [현물 실험 검사](../tests/observations.gd)는 35개 장치를 키보드와 마우스로 각각 풀고 재개 상태와 도움말 배치를 대조한다. [현장 실험 27개](../tests/reconstruction_devices.gd), [가설과 반론](../tests/reconstruction_proofs.gd), [방향키로 완주](../tests/playthrough.gd), [고층 경로](../tests/upper_routes.gd), [메모 정정](../tests/revision.gd), [편지와 제보](../tests/enclosure.gd) 검사가 실제 장면을 거친다. 투자 가격과 수입은 [게임 복원 설계](restoration.md)에 정리했다.

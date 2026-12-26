@@ -23,6 +23,7 @@ var laps := 0
 
 
 func _instrument(sample: Resource) -> Inspection:
+    if sample.device: return sample.device.new(sample)
     if sample.kind in Postal.KINDS: return Postal.new(sample)
     return Inspection.new(sample)
 

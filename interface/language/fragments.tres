@@ -173,5 +173,6 @@ lines = Dictionary[String, PackedStringArray]({
 "ui.postActions.008": PackedStringArray("접점", "Contact"),
 "ui.postActions.009": PackedStringArray("거울 회전", "Rotate Mirror"),
 "ui.postMark.001": PackedStringArray("선택·해제", "Mark/Clear"),
+"ui.railbedKey.002": PackedStringArray("전환기 내리기", "Pull Lever"),
 "fragment.shortcut.gold": PackedStringArray("편집기에서 금빛이 돌면", "When the Editor flashes gold")
 })

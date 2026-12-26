@@ -105,7 +105,25 @@ func inspect(lab) -> void:
     bad=full.duplicate(true)
     bad.sample="wrong"
     check(not lab.resume(bad) and lab.snapshot()==full,"reject another instrument")
-    if s.sample.kind in Lab.Postal.KINDS:
+    if lab.page.id=="rails":
+        var matches:=0
+        for line in 3:
+            for tags in 8:
+                s.parts=PackedInt32Array([line,1,tags,0])
+                if s._valid(s.parts,0):
+                    check(s.sample.rule[line]==0,"only a continuous track opens the slip")
+                    matches+=int(lab.solved())
+        check(matches==1 and lab.resume(full),"one handwriting comparison")
+    elif lab.kind=="order":
+        var matches:=0
+        for a in 4:
+            for b in 4:
+                for c in 4:
+                    for d in 4:
+                        s.parts=PackedInt32Array([a,b,c,d])
+                        if s._valid(s.parts,0): matches+=int(lab.solved())
+        check(matches==1 and lab.resume(full),"a single causal sequence")
+    elif s.sample.kind in Lab.Postal.KINDS:
         var matches:=0
         match s.sample.kind:
             "magnet","address":
@@ -187,6 +205,9 @@ func inspect(lab) -> void:
                 s.parts=PackedInt32Array([1 if lamps==3 else lamps,pin_mask,lamps])
                 valid+=int(lab.solved())
         check(valid==1,"no rubbing without both lamp directions")
+        if lab.page.id=="iron":
+            for i in 6:
+                check((s.sample.marks[i]==3)==bool(s.sample.rule[0]&(1<<i)),"new filings and long grooves required together")
         if s.sample.face=="punch":
             var light := 0
             for i in 6:
@@ -539,7 +560,7 @@ func _initialize() -> void:
                     check(absi(lab.reading(i,true))==10,"missing minutes "+page.captions[i])
     check(kinds.size()==9 and count==52 and seen.size()==42,"activity count")
     check(decisions==25,"25 evidence decisions in seven cases")
-    check(studies==31 and Steps.STEPS.size()==studies,"31 physical observations")
+    check(studies==35 and Steps.STEPS.size()==studies,"35 physical observations")
     check(restorations.size()==42,"unique rules")
     check(tools.size()==32 and not tools.has("SYS_OWL"),"all tools except final repair")
     for gear in state.upgrades:

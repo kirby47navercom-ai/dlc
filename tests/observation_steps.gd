@@ -6,6 +6,10 @@ const STEPS: Dictionary = {
     "ink_stamp": "SF",
     "tube_pipe": "FDDF",
     "tube_stamp": "FD",
+    "iron_stamp": "WSDFDF",
+    "rails_pipe": "AFFDF",
+    "tape_order": "DDFDDFAFDDF",
+    "pause_film": "DDFSDDDF",
     "tape_film": "DDDFSAF",
     "watch_spectrum": "FDFDSA",
     "time_clock": "DFSDDWF",
@@ -59,6 +63,18 @@ static func point(lab, tray, moves: Array[Key], click: Callable) -> void:
         var dx:=int(code==KEY_D)-int(code==KEY_A)
         var dy:=int(code==KEY_S)-int(code==KEY_W)
         match lab.study.sample.kind:
+            "pipe":
+                if dx and not lab.study.parts[1]:
+                    await click.call(tray.insert.center("Exit%d"%posmod(lab.study.focus+dx,3)))
+                if code==KEY_F:
+                    if not lab.study.parts[1]:
+                        await click.call(tray.insert.center("Lever"))
+                    else:
+                        await click.call(tray.insert.column(row).get_center())
+                if dx and lab.study.parts[1]: row=posmod(row+dx,3)
+            "order":
+                row=posmod(row+dx,4)
+                if code==KEY_F: await click.call(tray.insert.center("Piece%d"%row))
             "magnet":
                 row=posmod(row+dx,3)
                 if code==KEY_F: await click.call(tray.insert.center("Spot%d"%row))
@@ -115,7 +131,7 @@ static func point(lab, tray, moves: Array[Key], click: Callable) -> void:
             "film":
                 row=posmod(row+dy,2)
                 frame=posmod(frame+dx,6)
-                if lab.study.sample.face=="signal":
+                if lab.study.sample.face in ["signal","patrol","treads"]:
                     if code==KEY_F: await click.call(tray.insert.column(row,frame).get_center())
                 elif lab.study.sample.face=="handoff":
                     if dx: await click.call(tray.insert.center("Right" if dx>0 else "Left"))

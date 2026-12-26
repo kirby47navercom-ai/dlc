@@ -342,7 +342,9 @@ func experiment(model, tips: int) -> void:
 
 func _inspect(study, tips: int, warning: String) -> void:
     var sample: Resource=study.sample
-    var rule: String=sample.task
+    if sample.device:
+        _write_inspection(sample,tips,warning,study.readout())
+        return
     var labels: String
     var count: String
     var comment: String
@@ -441,6 +443,13 @@ func _inspect(study, tips: int, warning: String) -> void:
         comment="빈칸의 양끝에서 시작해 조각 옆의 표시를 맞춘다."
     elif sample.face=="signal":
         comment="두 조각의 시간은 이어지지 않는다. 한쪽씩 멈춰 봐도 된다."
+    _write_inspection(sample,tips,warning,PackedStringArray([labels,count,comment]))
+
+
+func _write_inspection(sample: Resource, tips: int, warning: String, readout: PackedStringArray) -> void:
+    var labels := readout[0]
+    var count := readout[1]
+    var comment := readout[2]
     if sample.source.is_empty():
         $Experiment/Frame/Caption.text="배달 모자   ·   자석"
     else:
@@ -448,7 +457,7 @@ func _inspect(study, tips: int, warning: String) -> void:
         $Experiment/Frame/Caption.text="%d장에서 복원   ·   %s" % [registry.FILES.district(source.id)+1,source.restoration]
     $Experiment/Heading.text=sample.title
     Typeset.line($Experiment/Heading)
-    $Experiment/Rule.text=Paragraph.balance($Experiment/Rule,rule)
+    $Experiment/Rule.text=Paragraph.balance($Experiment/Rule,sample.task)
     $Experiment/Count.write(count)
     $Experiment/Pen.text="조사 요령   %d / 2" % tips if tips else "노라의 메모"
     var note: String=sample.memo if not tips else sample.tip if tips==1 else sample.hint

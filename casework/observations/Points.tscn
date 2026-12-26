@@ -1,0 +1,110 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://casework/observations/points.gd" id="script"]
+[ext_resource type="Texture2D" path="res://city/book/pin.svg" id="pin"]
+[ext_resource type="Texture2D" path="res://art/inquiry/cart.tres" id="train"]
+[ext_resource type="PackedScene" path="res://casework/views/Transfer.tscn" id="node_Slip"]
+
+[node name="Points" type="Control"]
+offset_left = 0
+offset_top = 0
+offset_right = 590
+offset_bottom = 386
+mouse_filter = 2
+script = ExtResource("script")
+
+[node name="Fork" type="Control" parent="."]
+offset_left = 142
+offset_top = 185
+offset_right = 178
+offset_bottom = 221
+mouse_filter = 2
+
+[node name="Exit0" type="Control" parent="."]
+offset_left = 404
+offset_top = 19
+offset_right = 554
+offset_bottom = 108
+mouse_filter = 2
+
+[node name="Exit1" type="Control" parent="."]
+offset_left = 404
+offset_top = 151
+offset_right = 554
+offset_bottom = 240
+mouse_filter = 2
+
+[node name="Exit2" type="Control" parent="."]
+offset_left = 404
+offset_top = 282
+offset_right = 554
+offset_bottom = 371
+mouse_filter = 2
+
+[node name="Cart" type="TextureRect" parent="."]
+offset_left = 25
+offset_top = 91
+offset_right = 146
+offset_bottom = 190
+mouse_filter = 2
+texture = ExtResource("train")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Lever" type="Control" parent="."]
+offset_left = 28
+offset_top = 296
+offset_right = 284
+offset_bottom = 360
+mouse_filter = 2
+
+[node name="Paper" type="Control" parent="."]
+offset_left = 37
+offset_top = 79
+offset_right = 553
+offset_bottom = 297
+mouse_filter = 2
+
+[node name="Pin0" type="TextureRect" parent="."]
+offset_left = 0
+offset_top = -42
+offset_right = 30
+offset_bottom = -7
+mouse_filter = 2
+texture = ExtResource("pin")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Pin1" type="TextureRect" parent="."]
+offset_left = 0
+offset_top = -42
+offset_right = 30
+offset_bottom = -7
+mouse_filter = 2
+texture = ExtResource("pin")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Pin2" type="TextureRect" parent="."]
+offset_left = 0
+offset_top = -42
+offset_right = 30
+offset_bottom = -7
+mouse_filter = 2
+texture = ExtResource("pin")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Slip" parent="." instance=ExtResource("node_Slip")]
+offset_left = 59
+offset_top = 95
+offset_right = 531
+offset_bottom = 281
+visible = false
+
+[node name="Ink" type="Control" parent="."]
+offset_left = 0
+offset_top = 0
+offset_right = 590
+offset_bottom = 386
+mouse_filter = 2

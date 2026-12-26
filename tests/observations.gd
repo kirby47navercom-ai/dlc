@@ -25,6 +25,39 @@ func click_at(p:Vector2) -> void:
 
 func pointer(lab) -> void:
     var view=lab.study
+    if view.sample.face in ["patrol","treads"]:
+        var film=tray.insert
+        await click_at(film.center("Play"))
+        check(view.running,"synchronize strips in motion")
+        await click_at(film.column(0,1).get_center())
+        check(not view.running and view.parts[0]==1,"pause on the picked frame")
+        await click_at(film.column(1,4).get_center())
+        check(not lab.solved() and view.feedback()!="","a near miss points back to the scene")
+        sheet.key(KEY_X)
+        check(view.parts[1]==6,"remove just the lower pin")
+        return
+    if lab.page.id=="rails":
+        await click_at(tray.insert.center("Exit1"))
+        await click_at(tray.insert.center("Lever"))
+        check(view.parts[1]==0 and view.parts[3]==1 and not tray.insert.get_node("Slip").visible,"no paperwork without the cart track")
+        await click_at(tray.insert.center("Exit2"))
+        await click_at(tray.insert.center("Lever"))
+        check(tray.insert.get_node("Slip").visible and not lab.solved(),"open a slip without solving")
+        await click_at(tray.insert.column(2).get_center())
+        check(view.parts[2]==4 and not lab.solved(),"the seal is the same")
+        sheet.key(KEY_X)
+        sheet.key(KEY_X)
+        check(not tray.insert.get_node("Slip").visible and view.parts[0]==2,"undo the unfolding")
+        return
+    if lab.page.id=="tape" and lab.kind=="order":
+        for i in [0,1,2,3]:
+            await click_at(tray.insert.center("Piece%d"%i))
+        check(not lab.solved() and not view.parts.has(4),"a full reel can be out of order")
+        await click_at(tray.insert.center("Track1"))
+        check(view.parts==PackedInt32Array([0,2,3,4]),"lift an earlier piece without losing the others")
+        sheet.key(KEY_X)
+        check(view.parts==PackedInt32Array([0,1,2,3]),"undo the gap")
+        return
     if view.sample.face=="signal":
         var sound=tray.insert
         await click_at(sound.center("Play"))
@@ -306,7 +339,7 @@ func play() -> void:
         for page in sheet.FILES.files[index].pages:
             for step in page.instruments.size():
                 await exercise(page,step)
-    check(exercised==31,"31 physical experiments")
+    check(exercised==35,"35 physical experiments")
     for slug in ["hat","ink","tube","tape","watch","time"]:
         sheet.page=sheet.FILES.page(slug)
         for slot in sheet.page.instruments.size():

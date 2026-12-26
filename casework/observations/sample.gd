@@ -1,11 +1,13 @@
 @tool
 extends Resource
 ## 수첩의 기존 계측기에 끼우는 현물. 제목과 두 단계 도움말도 장면에서 함께 편집한다.
-@export_enum("stamp","spectrum","clock","film","balance","watch","stencil","sextant","magnet","lamps","address","joints","pulse") var kind: String
+@export_enum("stamp","spectrum","clock","film","balance","watch","stencil","sextant","magnet","lamps","address","joints","pulse","pipe","order","overlay") var kind: String
 ## 같은 작업판에 올리는 실제 종이와 천공 테이프.
-@export_enum("standard","timetable","perforations","notches","punch","drum","handoff","side_light","mask","sextant","circuit","signal") var face := "standard"
+@export_enum("standard","timetable","perforations","notches","punch","drum","handoff","side_light","mask","sextant","circuit","signal","patrol","treads") var face := "standard"
 ## 장치에 끼우는 계측판. 각 장면에서 배치와 조작 영역을 함께 편집한다.
 @export var insert: PackedScene
+## 손으로 조작하는 전용 실험. 비워 두면 기본 계측 도구의 규칙을 사용한다.
+@export var device: Script
 ## 오직 구판에서 진행 중이던 실험을 열 때만 쓰는 실물.
 @export var previous: Resource
 ## 앞선 사건에서 되찾은 기능의 증거 ID.
@@ -26,6 +28,7 @@ extends Resource
 
 
 func fits(slot: String) -> bool:
+    if device: return slot==kind
     match slot:
         "stamp": return kind in ["stamp","magnet","address","pulse"]
         "spectrum": return kind in ["spectrum","watch","stencil","sextant","lamps"]

@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://casework/observations/twin_tracks.gd" id="script"]
+[ext_resource type="Texture2D" path="res://city/book/pin.svg" id="pin"]
+[ext_resource type="Texture2D" path="res://art/inquiry/cart.tres" id="cart"]
+
+[node name="TwinTracks" type="Control"]
+offset_left = 0
+offset_top = 0
+offset_right = 590
+offset_bottom = 386
+mouse_filter = 2
+script = ExtResource("script")
+cart = ExtResource("cart")
+
+[node name="Play" type="Control" parent="."]
+offset_left = 384
+offset_top = 10
+offset_right = 559
+offset_bottom = 58
+mouse_filter = 2
+
+[node name="Strip0" type="Control" parent="."]
+offset_left = 32
+offset_top = 75
+offset_right = 558
+offset_bottom = 194
+mouse_filter = 2
+
+[node name="Strip1" type="Control" parent="."]
+offset_left = 32
+offset_top = 238
+offset_right = 558
+offset_bottom = 357
+mouse_filter = 2
+
+[node name="Pin0" type="TextureRect" parent="."]
+offset_left = 32
+offset_top = 70
+offset_right = 62
+offset_bottom = 106
+mouse_filter = 2
+texture = ExtResource("pin")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Pin1" type="TextureRect" parent="."]
+offset_left = 32
+offset_top = 233
+offset_right = 62
+offset_bottom = 269
+mouse_filter = 2
+texture = ExtResource("pin")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Ink" type="Control" parent="."]
+offset_left = 0
+offset_top = 0
+offset_right = 590
+offset_bottom = 386
+mouse_filter = 2

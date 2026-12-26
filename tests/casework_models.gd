@@ -451,9 +451,19 @@ func interrogate(page: Resource, chapter: int) -> int:
         return 0
     var turn := Argument.new()
     turn.prepare(page,{"claim":0,"prior":0})
-    check(turn.reading==page,"legacy save opens original question")
+    check(turn.reading==page and turn.row == 0,"legacy save keeps the highlighted answer")
+    turn.prepare(page,{})
     for i in 2:
         var reading: Resource = turn.reading
+        check(turn.row == -1 and not turn.valid() and turn.warning != reading.contradiction,
+            "no automatic claim on either question")
+        var empty: Dictionary = JSON.parse_string(JSON.stringify(turn.snapshot()))
+        for direction in [-1,1]:
+            turn.prepare(page,empty)
+            turn.move(1,0)
+            check(turn.reading == reading and turn.row == -1, "evidence alone does not select an answer")
+            turn.move(0,direction)
+            check(turn.row == int(direction > 0) and turn.warning.is_empty(), "explicit choice by direction")
         check(reading.hint.begins_with("부엉이|") and not reading.question.is_empty(),"contextual help")
         check(reading.consistent!=reading.alternative and not reading.contradiction.is_empty(),"distinct answers")
         for id in turn.proofs:

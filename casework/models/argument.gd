@@ -3,7 +3,7 @@ extends RefCounted
 var page: Resource
 var reading: Resource
 var proofs := PackedStringArray()
-var row := 0
+var row := -1
 var selected := 0
 var correct := 0
 var warning := ""
@@ -22,18 +22,23 @@ func prepare(item: Resource, memory: Dictionary) -> void:
         proofs[i]=proofs[k]
         proofs[k]=id
     selected=clampi(int(memory.get("prior",0)),0,maxi(proofs.size()-1,0))
-    row=clampi(int(memory.get("claim",0)),0,1)
+    # claim 자체는 판단 지면의 저장 표식이다. 예전 저장은 고르던 쪽을 그대로 연다.
+    row = -1 if memory.get("unpicked",false) else clampi(int(memory.get("claim",-1)),-1,1)
     warning=""
 
 
 func move(dx: int,dy: int) -> void:
     if dx and not proofs.is_empty():
         selected=posmod(selected+dx,proofs.size())
-    row=posmod(row+dy,2)
+    if dy:
+        row = int(dy > 0) if row < 0 else posmod(row+dy,2)
     warning=""
 
 
 func valid() -> bool:
+    if row < 0:
+        warning = "두 설명 중 하나를 먼저 고른다."
+        return false
     if row!=correct:
         warning=reading.contradiction
         return false
@@ -55,7 +60,9 @@ func next_question() -> bool:
 
 
 func snapshot() -> Dictionary:
-    var data := {"claim":row,"prior":selected}
+    var data := {"claim":maxi(0,row),"prior":selected}
+    if row < 0:
+        data.unpicked = true
     if reading != page:
         data.follow_up = true
     return data

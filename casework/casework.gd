@@ -960,7 +960,7 @@ func _click(at: Vector2, button: int) -> void:
                     if argument.row==i:
                         key(KEY_E)
                     else:
-                        key(KEY_S)
+                        key(KEY_W if i == 0 else KEY_S)
                     return
             var source: Control = spread.reason.get_node("Source")
             if not argument.proofs.is_empty() and Pointer.contains(source,at):

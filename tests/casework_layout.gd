@@ -200,6 +200,16 @@ func play() -> void:
             screen.spread.interpret(screen.argument)
             await frames(2)
             reasons+=1
+            if record.id == "ink":
+                await frames(24)
+                for slot in [0,1]:
+                    screen.argument.prepare(record,{})
+                    screen.spread.interpret(screen.argument)
+                    await Mouse.hit(screen.spread.reason.get_node("Claim%d" % slot))
+                    check(screen.view == screen.View.REASON and screen.argument.row == slot and screen.argument.warning.is_empty(),
+                        "first click chooses only the indicated interpretation")
+                await Mouse.hit(screen.spread.reason.get_node("Claim0"))
+                check(screen.argument.row == 0, "change interpretation with a single click")
             if record.id == "boots":
                 var source := screen.spread.get_node("Reason/Source") as Control
                 var slip := source.get_node("Transfer") as Control
@@ -270,7 +280,11 @@ func play() -> void:
                 var entry: Resource=screen.FILES.files[ch].pages[i]
                 if not screen.data.proved(entry.id):
                     var question: Label=screen.spread.get_node("Index/Question")
-                    check(question.text==Paragraph.balance(question,entry.question),"no early answer "+entry.id)
+                    var prompt: String = entry.question
+                    if screen.registry.room_locked(entry):
+                        check(entry.id == "cups", "only the tea table waits behind the door")
+                        prompt = "다락의 계산서가 가리키는 찻상은 어디에 있을까?"
+                    check(question.text==Paragraph.balance(question,prompt),"no early answer "+entry.id)
     screen.data.inherit_until(7)
     for ch in screen.FILES.files.size():
         for i in 6:

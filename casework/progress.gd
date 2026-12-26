@@ -135,6 +135,8 @@ func restore(data: Variant) -> bool:
             return false
         if not edit.get("follow_up",false) is bool or (edit.get("follow_up", false) and not edit.has("claim")):
             return false
+        if not edit.get("unpicked",false) is bool or (edit.get("unpicked",false) and not edit.has("claim")):
+            return false
         if not _whole(edit.get("claim",0),1) or not _whole(edit.get("prior",0),2):
             return false
         if not _whole(edit.get("frame",0),11) or not edit.get("paused",false) is bool:

@@ -215,7 +215,12 @@ func decide(id: String) -> void:
     var reading: Resource=test.reading
     for prior in test.proofs:
         expect(data.proved(prior),"unavailable earlier evidence "+prior)
-    if test.row==test.correct:
+    if test.row < 0:
+        await key()
+        expect(pages.visible and not data.proved(id) and test.row < 0 and not test.warning.is_empty(),
+            "a held confirmation cannot pass a question")
+        await key(KEY_S if test.correct == 0 else KEY_W)
+    elif test.row==test.correct:
         await key(KEY_S)
     await key()
     expect(pages.visible and not data.proved(id) and test.warning==reading.contradiction,"incorrect inference rejected")

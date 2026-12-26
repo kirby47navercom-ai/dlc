@@ -49,6 +49,7 @@ var terrace: Terrace:
 @onready var console := $Console
 @onready var feedback := $Console/Feedback
 @onready var assembly:=$Console/Assembly
+@onready var plates := $Console/Reverse
 @onready var programs := $Programs
 @onready var _partner_rest: Vector2 = $Console/Partner.position
 @onready var _train_rest: float = $Console/Rail/Train.position.x
@@ -120,6 +121,7 @@ func _ready() -> void:
 
 
 func open_terrace(id: String, angles: PackedInt32Array) -> void:
+    plates.stop(false)
     _rest_motion()
     _device = id
     _busy = false
@@ -151,6 +153,7 @@ func open_device(id: String, initial: int = 0) -> void:
             return
     if _ending:
         _ending.kill()
+    plates.stop(false)
     _rest_motion()
     _device = id
     _seen_id = "seen_"+display
@@ -239,10 +242,23 @@ func _load_row(id: String, initial: int) -> void:
     $Console/Instructions/Adjust.caption = _row.adjust
     $Console/Instructions/Accept.keys = "X" if reverse else "E"
     $Console/Instructions/Accept.caption = _row.accept
-    _message("오토가 날개를 펴면 X를 눌러도 된다." if reverse and assembly.reflecting() else _row.clue)
+    if reverse and assembly.reflecting():
+        if not plates.active:
+            backups = maxi(0, backups - plates.start(get_parent().get("_practice") == true))
+        _wing = false
+        _queued = false
+        _sweep = sweep_duration * plates.begin(assembly, assisted, _dimmed())
+        $Console/Instructions/Accept.caption = "도장 반사"
+        _message(plates.hint())
+    else:
+        _message(_row.clue)
     _redraw(false)
     if id=="load" and _ring:
         sound.emit(&"shell")
+
+
+func _dimmed() -> bool:
+    return not _motion_enabled or (_preferences != null and _preferences.values.soft_light)
 
 
 func _sync_motion() -> void:
@@ -255,6 +271,12 @@ func _sync_motion() -> void:
         return
     var moving := _motion_enabled
     _finish_panel()
+    if plates.active:
+        plates.adjust_effects(_dimmed())
+        if _dimmed():
+            $Console/Reverse/Axis/Flash.hide()
+            assembly.get_node("Flare").hide()
+            assembly.get_node("Spare").hide()
     if moving and not _motion_enabled:
         _intro.reset()
         if _animation and _animation.is_valid():
@@ -375,7 +397,10 @@ func _command(key: int) -> void:
         _fit_input(key)
         return
     if _device == "reverse":
-        if key == KEY_H:
+        if key == KEY_H and plates.active:
+            plates.toggle_hold(_golden)
+            _message("금빛에서 바늘이 기다린다." if plates.untimed else plates.hint())
+        elif key == KEY_H:
             _message("도장이 금빛으로 바뀌는 순간 X를 누른다. 일찍 누르면 백업이 하나 준다.")
         if key == KEY_X:
             if _wing and not _golden:
@@ -385,12 +410,13 @@ func _command(key: int) -> void:
                 else:
                     _submit(true)
                 return
-            if not _golden and backups > 0:
+            if not _golden and plates.active:
+                _miss_plate()
+            elif not _golden and backups > 0:
                 backups -= 1
                 assembly.guard()
                 _message("백업 사용   ·   검열 도장 무효화", BACKUP_INK)
                 sound.emit(&"reveal")
-                _sweep = maxf(0.0, sweep_duration*0.5 - _gold_radius() - assembly.early_flap - .28)
                 _last_gold = true
                 _process(0.0)
             else:
@@ -405,6 +431,35 @@ func _command(key: int) -> void:
             _preview_choice()
         KEY_E, KEY_ENTER, KEY_KP_ENTER:
             _submit(_cursor == _row.answer)
+
+
+func _miss_plate() -> void:
+    # One blocked impression per pass, even if a button repeats over the fake.
+    if plates.penalized:
+        return
+    var guarded := backups > 0
+    plates.miss(guarded)
+    if guarded:
+        backups -= 1
+        if not _dimmed():
+            assembly.guard()
+        _message("백업 사용   ·   검열 도장 무효화", BACKUP_INK)
+        sound.emit(&"reveal")
+    else:
+        _message(plates.hint(), WARNING_INK)
+        sound.emit(&"error")
+    _show_beat()
+
+
+func _show_beat() -> void:
+    if _golden:
+        plates.get_node("Beat").text = "금빛 구간"
+    elif plates.active and plates.decoy:
+        plates.get_node("Beat").text = "덧찍힌 자국" if plates.phase == 1 else "접힌 날개"
+    elif backups:
+        plates.get_node("Beat").text = "백업  %d회" % backups
+    else:
+        plates.get_node("Beat").text = "날개를 펼 때" if plates.active else "바늘이 중앙에 올 때"
 
 
 func _message(text: String, color := INK) -> void:
@@ -466,7 +521,35 @@ func _submit(correct: bool) -> void:
         $Console/Reverse/Beat.text = "검열 해제"
     sound.emit(&"fit")
     _ending = create_tween().set_speed_scale(replay_speed if _fast else 1.0)
-    _finish_device()
+    if plates.active:
+        _reflect_plate()
+    else:
+        _finish_device()
+
+
+func _reflect_plate() -> void:
+    var delay: float = plates.response_time
+    _message(["첫 번째 인장을 풀었다.", "두 번째 인장을 풀었다.", "세 인장을 모두 풀었다."][plates.phase])
+    plates.release_plate(_ending, assembly, delay)
+    assembly.get_node("Flare").hide()
+    if _motion_enabled:
+        var stamp := $Console/Reverse/Seal
+        _ending.parallel().tween_property(stamp, "rotation", TAU, delay * 0.47)
+        _ending.parallel().tween_property(stamp, "scale", Vector2.ZERO, delay * 0.47).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+        assembly.counter(_ending, delay * 0.47)
+    # Both the colour front and the handoff finish within this one reply.
+    _ending.parallel().tween_interval(delay)
+    if plates.phase == 2:
+        _ending.tween_callback(_close.bind(true))
+    else:
+        _ending.tween_callback(_next_plate)
+
+
+func _next_plate() -> void:
+    plates.advance()
+    _busy = false
+    _load_row("reverse", 0)
+    set_process(true)
 
 
 func _finish_device() -> void:
@@ -533,6 +616,9 @@ func _finish_device() -> void:
 
 
 func _close(success: bool) -> void:
+    if _ending and _ending.is_running() and not success:
+        _ending.kill()
+    plates.stop(success)
     var progress=get_parent().get("state")
     if terrace.visible:
         terrace.settle()
@@ -692,38 +778,52 @@ func _process(delta: float) -> void:
             $Console/Lens/Pointer.position.y = _arrow_y + pointer_lift * sin(TAU * _age / pointer_period)
     if _device != "reverse" or assembly.fitting:
         return
-    _sweep = fmod(_sweep + delta, sweep_duration * 2)
-    # 바늘의 왕복 주기와 금색 눈금은 고정한다. 눈금 안에서만 시간이 늘어난다.
-    var half := sweep_duration*.5
-    var offset := pingpong(_sweep,sweep_duration)-half
+    var prior_decoy: bool = plates.active and plates.decoy
+    if plates.active:
+        _sweep = plates.tick(_sweep, _sweep + delta, sweep_duration)
+    else:
+        _sweep = fmod(_sweep + delta, sweep_duration * 2)
+    # Remap each side separately so the needle enters the printed arc at
+    # the exact instant its input window opens, even on a displaced plate.
+    var center: float = plates.center() if plates.active else 0.5
+    var offset := pingpong(_sweep, sweep_duration) - center * sweep_duration
     var elapsed := absf(offset)
     var radius := _gold_radius()
     var width := _gold_width()
     _golden = elapsed<=radius
-    var distance := width * elapsed / radius if _golden else remap(elapsed,radius,half,width,.5)
-    var progress := .5 + signf(offset)*distance
+    var edge := center if offset < 0.0 else 1.0 - center
+    var distance := width * elapsed / radius if _golden else remap(elapsed, radius, edge * sweep_duration, width, edge)
+    var progress := center + signf(offset) * distance
+    if plates.active:
+        plates.mark_false(progress, width)
+    var broken: bool = plates.stuttering()
     if _motion_enabled:
-        $Console/Reverse/Axis/Mechanism.progress = progress
+        $Console/Reverse/Axis/Mechanism.progress = roundf(progress * 2.0) * 0.5 if broken else progress
     $Console/Reverse/Axis/Needle.rotation = (progress-.5)*deg_to_rad(144)
     _approaching = offset<0.0 if _sweep<sweep_duration else offset>0.0
     var prev_wing := _wing
     _wing = assembly.reflecting() and elapsed<=radius+assembly.early_flap
-    assembly.signal_impact(offset,radius,_golden)
+    assembly.signal_impact(offset, radius, _golden, broken, _dimmed())
     var focus: Line2D = $Console/Reverse/Axis/Focus
     focus.visible = _wing
     if _wing:
-        focus.scale = Vector2.ONE * lerpf(.54,1.16,smoothstep(0.0,radius+assembly.early_flap,elapsed))
-    if _last_gold==_golden and prev_wing==_wing:
+        focus.scale = Vector2.ONE if _dimmed() else Vector2.ONE * lerpf(.54,1.16,smoothstep(0.0,radius+assembly.early_flap,elapsed))
+    if _last_gold == _golden and prev_wing == _wing and prior_decoy == (plates.active and plates.decoy):
         return
     _last_gold = _golden
-    $Console/Reverse/Axis/Flash.visible = _golden
+    $Console/Reverse/Axis/Flash.visible = _golden and not _dimmed()
     $Console/Reverse/Window.text = "X    반사" if _golden or _wing else "대기"
     $Console/Reverse/Window.add_theme_color_override("font_color", Brass if _golden or _wing else Muted)
-    $Console/Reverse/Beat.text = "금빛 구간" if _golden else ("백업  %d회" % backups if backups else "바늘이 중앙에 올 때")
+    _show_beat()
     if _golden and assembly.reflecting():
         _message("지금 X를 눌러 도장을 받아친다.")
     elif prev_wing and not _wing:
-        _message("오토가 날개를 펴면 X를 눌러도 된다.")
+        if plates.penalized:
+            _message(plates.hint())
+        else:
+            _miss_plate()
+    elif plates.active and (prior_decoy != plates.decoy or _wing):
+        _message(plates.hint())
     if _queued and _golden:
         _queued = false
         _submit(true)
@@ -734,4 +834,6 @@ func _gold_width() -> float:
 
 
 func _gold_radius() -> float:
-    return sweep_duration*_gold_width()/(reflection_speed if assembly.reflecting() else 1.0)
+    if not plates.active:
+        return sweep_duration * _gold_width()
+    return 0.5 * plates.span(2.0 * sweep_duration * _gold_width() / reflection_speed, sweep_duration, assembly.early_flap)

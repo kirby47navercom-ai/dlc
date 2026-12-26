@@ -1660,5 +1660,14 @@ lines = Dictionary[String, PackedStringArray]({
 "Foundry.challenge_notes.1": PackedStringArray("배수로 틈에서 찾았다. 거푸집 가장자리에 아직 열이 남아 있다.", "Warm along the rim. Found in a gap by the drain."),
 "Foundry.challenge_notes.2": PackedStringArray("짐의 무게는 8kg이다. 받는 곳에 의회라고 적혀 있다.", "The waybill lists 8kg and names the Council as the recipient."),
 "Foundry.challenge_notes.3": PackedStringArray("화로의 온도를 잰 기록이다. 10시 반을 지나 곡선이 꺾인다.", "The furnace thermometer left a sharp bend in the trace just after 10:30."),
+"Counter.warning.0": PackedStringArray("흐린 빛깔은 덮어 두는 편이 낫지요.", "Gray skies are better painted over."),
+"Counter.warning.1": PackedStringArray("불안한 목소리는 잠재워야 합니다.", "Best to hush those anxious voices."),
+"Counter.warning.2": PackedStringArray("잠시 멈추고 잊으시면 편해집니다.", "Be still and let it go. It's kinder."),
+"Counter.kept.0": PackedStringArray("이 빛깔은 한 점도 안 뺏겨!", "You're not taking a drop of color!"),
+"Counter.kept.1": PackedStringArray("내 잔소리까진 못 끄지!", "Can't mute me that easily!"),
+"Counter.kept.2": PackedStringArray("발도 안 묶였어! 하늘이 열려!", "Still on my feet! Look at the sky!"),
+"Counter.recovery.0": PackedStringArray("빛깔이 돌아왔어! 진짜 색이야!", "The color's back! That's more like it!"),
+"Counter.recovery.1": PackedStringArray("소리 돌아왔네! 내 목소리 반갑지?", "Sound's back! Missed my voice, huh?"),
+"Counter.recovery.2": PackedStringArray("발이 풀렸어! 이제 하늘이 열려!", "Free again! The sky's breaking open!"),
 "Story.square.8": PackedStringArray("하역 골목 작업대에서 이걸 맞춰 볼게요. 다시 움직일지도 몰라요.", "I'll try fitting this at the alley Workbench. It might get him moving again.")
 })

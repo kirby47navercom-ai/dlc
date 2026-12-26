@@ -113,6 +113,7 @@ func _initialize() -> void:
     _scene(preload("res://city/story/Story.tscn"),"Story")
     _scene(preload("res://city/campaign.tscn"),"City")
     _scene(preload("res://city/machines/Machines.tscn"),"Machine")
+    _scene(preload("res://city/machines/Reverse.tscn"),"Counter")
     _scene(preload("res://growth/asides/Aside.tscn"),"Aside")
     for i in FILES.files.size():
         var folder: Resource=FILES.files[i]

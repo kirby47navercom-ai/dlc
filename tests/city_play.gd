@@ -216,14 +216,26 @@ func solve(id: String) -> void:
             await tap(KEY_A)
             await tap(KEY_A)
             await tap()
-        for i in 300:
-            if panel._golden:
+        for plate in 3:
+            for i in 850:
+                if panel._golden and not panel._busy and (not panel.plates.active or panel.plates.phase == plate):
+                    break
+                await frames(1)
+            if plate == 0:
+                await snap(id)
+            check(panel._golden and not panel._busy, "gold signal %d" % plate)
+            await tap(KEY_X)
+            if not panel.plates.active:
+                break
+        for i in 350:
+            if game.mode != game.Mode.MACHINE:
                 break
             await frames(1)
-    await snap(id)
-    for code: Key in ANSWERS[id]:
-        await tap(code)
-    await frames(36)
+    else:
+        await snap(id)
+        for code: Key in ANSWERS[id]:
+            await tap(code)
+        await frames(36)
     check(game.mode != game.Mode.MACHINE, "complete " + id)
     if id == "lens0":
         check(not game.thermal and game.get_node("Effects/Light").color.a==0,"successful lens clears heat")

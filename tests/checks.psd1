@@ -67,6 +67,7 @@
         'tests/traces'
         'tests/metal'
         'tests/assembly'
+        'tests/press_duel'
         'tests/window_close'
         'city/book/test_book'
         'city/machines/test_record'
@@ -113,7 +114,7 @@
         'tests/scene_soak'
     )
     realTime = @('tests/window_close','audio/city/test_soundscape','city/book/test_book','city/machines/test_record')
-    motion = @('tests/last_proof','tests/exchange','tests/optics','tests/survey','tests/observations','tests/assembly','tests/traversal','tests/upper_routes','tests/field_films','tests/upper_pointer','tests/mirrored_motion','tests/transitions','tests/turning','tests/footwork','tests/motion_feel','tests/district_switch','tests/insight','tests/mechanisms','city/machines/test_devices')
+    motion = @('tests/last_proof','tests/exchange','tests/optics','tests/survey','tests/observations','tests/assembly','tests/press_duel','tests/traversal','tests/upper_routes','tests/field_films','tests/upper_pointer','tests/mirrored_motion','tests/transitions','tests/turning','tests/footwork','tests/motion_feel','tests/district_switch','tests/insight','tests/mechanisms','city/machines/test_devices')
     # Nine complete walks with two experiments, a route, a hearing and a roll each.
     renderFrameLimits = @{ 'tests/reconstruction_play' = '35000'; 'tests/field_films' = '26000' }
     captures = @{
@@ -124,7 +125,7 @@
         'language_*'=24; 'reading_*'=6; 'type_*'=10; 'contact_*'=17; 'display_wide'=1;
         'watch_dial'=1; 'watch_back'=1;
         'front_*'=14; 'sight_*'=23; 'optics_*'=22;
-        'reopen_*'=8; 'margin_*'=7; 'assembly_*'=8; 'lab_*'=26; 'observe_*'=45; 'memory_*'=9; 'map_*'=5;
+        'reopen_*'=8; 'margin_*'=7; 'assembly_*'=8; 'impression_*'=20; 'lab_*'=26; 'observe_*'=45; 'memory_*'=9; 'map_*'=5;
         'scale_*'=6; 'trace_*'=14; 'aside_*'=6; 'quiet_*'=2;
         'cross_*'=55; 'survey_*'=9; 'apparatus_*'=42; 'interior_*'=58; 'cast_cels'=1; 'develop_*'=17; 'rewatch_*'=25;
         'approach_*'=18; 'route_*'=12; 'fx_*'=18; '*_study'=14; 'leaf_*'=38; 'insight_*'=12; 'post_*'=16; 'keys_*'=12; 'gear_*'=21; 'street_*'=16; 'dispute_*'=16; 'hearing_*'=4; 'jump_HookLanding'=1; 'jump_Roof0'=1}
@@ -156,6 +157,7 @@
         'tests/optics' = 'Optics · 7 districts, tape, rain, handoff, 22 captures, 0 failures'
         'tests/enclosure' = 'Enclosures · 18 reports and 3 recovered letters · 0 failures'
         'tests/revision' = 'Correction · 7 original notes, mouse pairing, save and archive · 0 failures'
+        'tests/press_duel' = 'Press · 3 plates, 2 languages, saved losses and optional hold · 0 failures'
         'tests/assembly' = 'Assembly · three locks, reversible core, persistent axis, guard and counter · 0 failures'
         'tests/casework_layout' = 'Notebook · 9 instruments, page flip, findings, hypothesis and restored ability · 0 failures'
         'tests/observations' = 'Observations · 45 experiments, pointer, pause and resume · 0 failures'

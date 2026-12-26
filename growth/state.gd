@@ -639,6 +639,18 @@ func restore(data: Variant) -> bool:
                 for item in upgrades:
                     if not item.id in data.owned:
                         return false
+            "stamp_set":
+                if not _integer(value) or value > 2:
+                    return false
+            "stamp_spent":
+                if not _integer(value) or value > 3:
+                    return false
+            "stamp_misses":
+                if not _integer(value) or value > 12:
+                    return false
+            "stamp_wait", "stamp_loss":
+                if not _integer(value) or value > 1:
+                    return false
             "relay_best":
                 if not _integer(value) or value >= Press.miss_limit:
                     return false

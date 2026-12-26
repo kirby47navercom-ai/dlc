@@ -59,6 +59,13 @@ func visit(index: int, full := true, arriving := false) -> void:
     _crossfade(life, _base[life] * (db_to_linear(life_under_score_db) if full else 1.0))
 
 
+# Only the two tower loops pass under glass. Never attenuate the input
+# cue, stop a stream or overwrite either of the listener's volume settings.
+func silence_tower(covered: bool) -> void:
+    $Score/Sunloom.bus = &"DistantMusic" if covered else &"Music"
+    $Life/Sunloom.bus = &"MuffledLife" if covered else &"Effects"
+
+
 func listen(isolate:bool) -> void:
     if is_physics_processing():
         visit(_destination, _with_score)
@@ -100,6 +107,7 @@ func weigh(difference: int) -> void:
 
 
 func stop_all() -> void:
+    silence_tower(false)
     set_physics_process(false)
     for fade: Tween in _fades.values():
         fade.kill()

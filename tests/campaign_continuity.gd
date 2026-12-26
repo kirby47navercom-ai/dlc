@@ -354,14 +354,22 @@ func solve(id: String) -> void:
         await tap(KEY_D)
         await tap(KEY_D)
         await tap()
-        for i in 300:
-            if panel._golden:
+        for plate in 3:
+            for i in 850:
+                if panel._golden and not panel._busy and panel.plates.phase == plate:
+                    break
+                await frames(1)
+            check(panel._golden and not panel._busy and panel.plates.phase == plate, "reach plate %d" % plate)
+            await tap(KEY_X)
+        check(city.state.runs.has("fitted_axis"),"retained original core")
+        for i in 350:
+            if city.mode != city.Mode.MACHINE:
                 break
             await frames(1)
-        check(panel._golden and city.state.runs.has("fitted_axis"),"retained original core")
-    for code: Key in ANSWERS[id]:
-        await tap(code)
-    await frames(42)
+    else:
+        for code: Key in ANSWERS[id]:
+            await tap(code)
+        await frames(42)
     await dialogue()
     if id != "reverse":
         check(city.has(id), "complete " + id)

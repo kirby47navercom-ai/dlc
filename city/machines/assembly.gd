@@ -163,7 +163,7 @@ func reflecting() -> bool:
     return _stamp!=null and not fitting
 
 
-func signal_impact(until_middle: float, radius: float, golden: bool) -> void:
+func signal_impact(until_middle: float, radius: float, golden: bool, stutter := false, calm := false) -> void:
     if not _stamp or fitting:
         return
     var near:=absf(until_middle)<=radius+early_flap
@@ -171,9 +171,18 @@ func signal_impact(until_middle: float, radius: float, golden: bool) -> void:
         _near=near
         owl.play(&"answer" if near else &"rest")
     var approach:=1.0-smoothstep(.0,radius+early_flap,absf(until_middle))
+    # The source answer sequence dips back to a closed-eye pose. Scrub only
+    # the open-eye spread here, so the cue stays true throughout both passes.
+    if stutter:
+        approach=roundf(approach*2.0)*0.5
+    if near:
+        owl.pause()
+        owl.frame=2 if calm else roundi(lerpf(4.0,1.0,approach))
+    if calm:
+        approach=0.47
     owl.position=_perch+Vector2.UP*approach*13.0
     _stamp.position=_origin+Vector2.DOWN*(approach-.47)*stamp_drop
-    $Flare.visible=golden
+    $Flare.visible=golden and not calm
     $Flare.scale=_shine*(.45+.62*approach)
 
 

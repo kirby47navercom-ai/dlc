@@ -123,7 +123,18 @@ func strike() -> void:
     await tap(KEY_X)
     await frames(9)
     await snap("assembly_strike")
-    await frames(36)
+    for plate in [1, 2]:
+        for i in 850:
+            if not panel._busy and panel.plates.phase == plate and panel._golden:
+                break
+            await frames(1)
+        check(panel._golden and panel.plates.phase == plate and not panel._busy, "new impression")
+        check(not mechanism.locks[plate-1].get_node("Item").visible, "prior catch is open")
+        await tap(KEY_X)
+    for i in 350:
+        if not panel.visible:
+            break
+        await frames(1)
     check(not panel.visible and not mechanism.visible,"reflected")
     panel.open_device("board")
     check(not mechanism.visible and panel.get_node("Console/Partner").visible,"no residual echo")

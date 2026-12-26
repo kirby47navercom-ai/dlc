@@ -15,6 +15,9 @@
 [ext_resource type="Font" path="res://interface/press/tag.tres" id="tag"]
 [ext_resource type="Material" path="res://city/machines/drafting/wash.tres" id="wash"]
 
+[ext_resource type="Script" path="res://city/machines/redaction.gd" id="redact"]
+[ext_resource type="StyleBox" path="res://interface/press/paper.tres" id="paper"]
+
 [sub_resource type="AtlasTexture" id="film"]
 resource_local_to_scene = true
 atlas = ExtResource("solar")
@@ -43,6 +46,10 @@ offset_right = 1020
 offset_bottom = 320
 mouse_filter = 2
 theme = ExtResource("theme")
+script = ExtResource("redact")
+kept = PackedStringArray("탐정@5|이 빛깔은 한 점도 안 뺏겨!", "부엉이|내 잔소리까진 못 끄지!", "탐정@5|발도 안 묶였어! 하늘이 열려!")
+warning = PackedStringArray("베르너@1|흐린 빛깔은 덮어 두는 편이 낫지요.", "베르너@2|불안한 목소리는 잠재워야 합니다.", "베르너@3|잠시 멈추고 잊으시면 편해집니다.")
+recovery = PackedStringArray("탐정@5|빛깔이 돌아왔어! 진짜 색이야!", "부엉이|소리 돌아왔네! 내 목소리 반갑지?", "탐정@5|발이 풀렸어! 이제 하늘이 열려!")
 
 [node name="Marks" type="TextureRect" parent="."]
 offset_left = 34
@@ -183,6 +190,35 @@ antialiased = true
 begin_cap_mode = 2
 end_cap_mode = 2
 
+[node name="Overprint" type="Node2D" parent="Axis"]
+visible = false
+rotation = -0.402124
+
+[node name="Band" type="Line2D" parent="Axis/Overprint"]
+points = PackedVector2Array(-60, -235, -54, -237, -48, -238, -42, -239, -35, -240, -29, -241, -22, -242, -16, -242, -10, -243, -3, -243, 3, -243, 10, -243, 16, -242, 22, -242, 29, -241, 35, -240, 42, -239, 48, -238, 54, -237, 60, -235)
+width = 22
+default_color = Color(0.956, 0.74, 0.386, 1)
+antialiased = true
+begin_cap_mode = 0
+end_cap_mode = 0
+
+[node name="Scratch" type="Line2D" parent="Axis/Overprint"]
+points = PackedVector2Array(-68, -237, -30, -255, -46, -231, -6, -257, -22, -232, 20, -256, 4, -232, 46, -251, 30, -230, 67, -240)
+width = 6.0
+default_color = Color(0.48, 0.118, 0.082, 1)
+antialiased = true
+
+[node name="Glimmer" type="TextureRect" parent="Axis/Overprint"]
+visible = false
+offset_left = -94.0
+offset_top = -321.0
+offset_right = 94.0
+offset_bottom = -165.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("glow")
+
 [node name="Needle" type="Node2D" parent="Axis"]
 position = Vector2(0, 0)
 rotation = -1.256637
@@ -261,3 +297,65 @@ offset_right = 1114.0
 offset_bottom = 254.0
 rotation = -0.2
 scale = Vector2(0.42, 0.42)
+
+[node name="Radio" type="Panel" parent="."]
+visible = false
+offset_left = -201.0
+offset_top = -235.0
+offset_right = 151.0
+offset_bottom = -119.0
+rotation = -0.049
+pivot_offset = Vector2(176, 58)
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("paper")
+
+[node name="Name" type="Label" parent="Radio"]
+offset_left = 18.0
+offset_top = 6.0
+offset_right = 334.0
+offset_bottom = 39.0
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("tag")
+theme_override_font_sizes/font_size = 25
+theme_override_colors/font_color = Color(0.577, 0.168, 0.122, 1)
+text = "베르너"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Sentence" type="Label" parent="Radio"]
+offset_left = 17.0
+offset_top = 37.0
+offset_right = 335.0
+offset_bottom = 109.0
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.256, 0.181, 0.139, 1)
+text = "흐린 빛깔은 덮어 두는 편이 낫지요."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Bulletin" type="Panel" parent="."]
+visible = false
+offset_left = 300
+offset_top = -86
+offset_right = 720
+offset_bottom = -4
+rotation = 0.035
+pivot_offset = Vector2(210, 41)
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("paper")
+
+[node name="Forecast" type="Label" parent="Bulletin"]
+offset_left = 9.0
+offset_top = 2.0
+offset_right = 411.0
+offset_bottom = 80.0
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("tag")
+theme_override_colors/font_color = Color(0.588, 0.182, 0.126, 1)
+theme_override_font_sizes/font_size = 39
+text = "오늘도 맑음"
+horizontal_alignment = 1
+vertical_alignment = 1

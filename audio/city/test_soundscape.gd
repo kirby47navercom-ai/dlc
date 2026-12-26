@@ -31,6 +31,24 @@ func run() -> void:
         city.cue(effect.name)
         check(effect.playing, "Cannot play effect " + str(effect.name))
         effect.stop()
+    city.visit(6)
+    await create_timer(0.15).timeout
+    var tower: AudioStreamPlayer = music.get_node("Sunloom")
+    var street: AudioStreamPlayer = life.get_node("Sunloom")
+    var start := tower.get_playback_position()
+    city.silence_tower(true)
+    check(tower.bus == &"DistantMusic" and street.bus == &"MuffledLife", "Tower filter routing")
+    for player in [tower, street]:
+        var bus := AudioServer.get_bus_index(player.bus)
+        var output := &"Music" if player == tower else &"Effects"
+        check(bus > 0 and AudioServer.get_bus_send(bus) == output and
+                AudioServer.get_bus_effect_count(bus) == 1 and
+                AudioServer.get_bus_effect(bus, 0) is AudioEffectLowPassFilter and
+                AudioServer.is_bus_effect_enabled(bus, 0), "Live low-pass to original mix")
+    await create_timer(0.13).timeout
+    city.silence_tower(false)
+    check(tower.get_playback_position() > start and tower.bus == &"Music" and street.bus == &"Effects",
+            "Reflection restores the original tracks mid-bar")
     city.visit(1, false)
     await create_timer(0.17).timeout
     var station_life: AudioStreamPlayer = life.get_node("Terminal")

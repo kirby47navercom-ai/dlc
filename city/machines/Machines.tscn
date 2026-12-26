@@ -29,6 +29,12 @@
 [ext_resource type="Material" path="res://city/machines/drafting/wash.tres" id="wash"]
 [ext_resource type="Shader" path="res://city/machines/drafting/patina.gdshader" id="patina"]
 
+[ext_resource type="Shader" path="res://city/machines/ink_out.gdshader" id="drain"]
+
+[sub_resource type="ShaderMaterial" id="colour"]
+resource_local_to_scene = true
+shader = ExtResource("drain")
+
 [sub_resource type="ShaderMaterial" id="iron"]
 resource_local_to_scene = true
 shader = ExtResource("patina")
@@ -449,6 +455,16 @@ clickable = true
 light = true
 point_size = 24
 
+[node name="Wait" parent="Console/Instructions" instance=ExtResource("command")]
+visible = false
+layout_mode = 2
+alignment = 1
+keys = "H"
+caption = "시간 제한 해제"
+clickable = true
+light = true
+point_size = 22
+
 [node name="Fast" parent="Console/Instructions" instance=ExtResource("command")]
 visible = false
 layout_mode = 2
@@ -473,3 +489,13 @@ visible = false
 
 [node name="Terrace" parent="." instance=ExtResource("terrace")]
 visible = false
+
+[node name="Impression" type="BackBufferCopy" parent="."]
+visible = false
+copy_mode = 2
+
+[node name="Bleach" type="ColorRect" parent="Impression"]
+material = SubResource("colour")
+offset_right = 1600.0
+offset_bottom = 900.0
+mouse_filter = 2

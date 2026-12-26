@@ -113,7 +113,7 @@ func _test() -> void:
                 model.input(route[step])
             drawer.measure(model)
             await snap("%02d_%s"%[i,account.devices[j]])
-            for h in 2:
+            for h in 3:
                 model.input(KEY_H)
                 drawer.measure(model)
                 _bounds(account.devices[j]+" hint")

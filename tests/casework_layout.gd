@@ -151,6 +151,7 @@ func play() -> void:
                 screen.page=page
                 screen.model=screen.Lab.new()
                 screen.model.configure(page,i)
+                screen.tips=0
                 screen._unfold(screen.View.LAB)
                 screen.spread.experiment(screen.model,0)
                 await frames(32)
@@ -159,6 +160,10 @@ func play() -> void:
                 await frames(4)
                 if kind in ["overlay","film","order","mirror"]:
                     await snap("lab_tip_"+kind)
+                check(screen.tips==1,kind+" first hint")
+                for h in (2 if screen.model.study else 3):
+                    await tap(KEY_H)
+                check(screen.tips==0,kind+" hint cycle")
                 check(screen.visible and screen.spread.lab.visible,kind)
                 await check_pointer()
     check(seen.size()==9,"all experiments")

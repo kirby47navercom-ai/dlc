@@ -526,18 +526,21 @@ func update_device(model, tips: int, warning := "") -> void:
         if model.solved() or (kind=="overlay" and model.layer_ready()):
             hint = base
         else:
-            hint = _observe(model) if tips==1 else _nudge(model)
+            match tips:
+                1: hint = Manual.landmarks[j]
+                2: hint = _observe(model)
+                3: hint = _nudge(model)
     $Experiment/Count.write(tally)
     $Experiment/Frame/Caption.text = caption
-    $Experiment/Pen.text = "조사 요령   %d / 2" % tips if tips and hint!=base else "관찰 기록" if kind=="order" else "노라의 메모"
+    $Experiment/Pen.text = "조사 요령   %d / 3" % tips if tips and hint!=base else "관찰 기록" if kind=="order" else "노라의 메모"
     $Experiment/Memo.text = Paragraph.balance($Experiment/Memo,hint if hint else base)
     _tag($Experiment/Comment,warning if warning else comment,RED if warning else INK)
     _fit_experiment()
     reprint.emit()
 
 
-## Hint one is a visible discrepancy. Hint two is one edit, recomputed
-## after every turn, including undo. Keep the rest of the proof open.
+## After locating the relevant markings, describe the current discrepancy.
+## The third hint offers a single edit. Both update after each turn and undo.
 func _observe(model) -> String:
     if model.network:
         var flow = model.network

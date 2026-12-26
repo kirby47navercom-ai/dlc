@@ -284,7 +284,7 @@ func measure(item,strike:=false) -> void:
     _commands(item.adjustment(),item.verb(),true,true)
     $Commands/Reset.caption = "초기화 취소" if item.can_restore() else "초기화"
     _pick_illustration(book,slot)
-    $Page/Caption.text="관찰 방법" if item.hint==0 else ("첫 번째 힌트" if item.hint==1 else "두 번째 힌트")
+    $Page/Caption.text="관찰 방법" if item.hint==0 else "조사 요령   %d / 3"%item.hint
     _lines($Page/Observation,item.instruction() if item.hint==0 else item.clue(),23,137)
     var indication:String=item.indication()
     $Page/Note.text="다시 살필 점" if item.fault else ("관측 기록" if indication else "남은 의문")

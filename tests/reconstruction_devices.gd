@@ -25,7 +25,7 @@ func _initialize() -> void:
         _fail("lost empty control in a long test")
     for i in 9:
         var book=Kit.file(i)
-        if book.instructions.size()!=3 or book.hints.size()!=6:
+        if book.instructions.size()!=3 or book.landmarks.size()!=3 or book.hints.size()!=6:
             _fail(book.place+" directions")
         if book.deep and (not book.challenge or not book.reply or book.options.size()!=3 or book.remarks.size()!=2):
             _fail(book.place+" objection")
@@ -36,10 +36,19 @@ func _initialize() -> void:
                 _fail("free pass "+id)
             item.input(KEY_R)
             var unused=item.snapshot()
-            for k in [KEY_H,KEY_H,KEY_H]:
-                item.input(k)
-                if item.hint>0 and item.clue().is_empty():
-                    _fail(id+" empty hint")
+            var shown: Array=[item.instruction()]
+            for level in range(1,4):
+                item.input(KEY_H)
+                var line: String=item.clue()
+                if item.hint!=level or not line or line in shown:
+                    _fail(id+" repeated hint")
+                shown.append(line)
+                var saved: Dictionary=item.snapshot()
+                if Kit.instrument(i,slot,saved).clue()!=line:
+                    _fail(id+" lost hint")
+                if level>1 and (saved.ink!=level-1 or line!=book.hints[slot*2+level-2]):
+                    _fail(id+" changed legacy bookmark")
+            item.input(KEY_H)
             if item.snapshot()!=unused:
                 _fail(id+" hint changes solution")
             var keys:=Actions.route(i,slot)

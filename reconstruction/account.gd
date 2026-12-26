@@ -17,6 +17,7 @@ extends Resource
 @export var exhibits: Array[Texture2D]
 @export var devices: PackedStringArray
 @export var instructions: PackedStringArray
+@export var landmarks: PackedStringArray
 @export var hints: PackedStringArray
 @export_group("증언")
 @export_multiline var start: String

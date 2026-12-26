@@ -1,6 +1,9 @@
 extends RefCounted
 ## 이동과 확인을 분리한다. 영상을 멈추거나 소리를 꺼도 같은 기록을 읽을 수 있다.
 ## 노트에 남는 것은 입력과 실측값뿐이다. 검증 결과는 현장에서만 확정한다.
+# Keep bookmarks 1 and 2 on the same hints in earlier saves.
+const INK_ORDER := [0,3,1,2]
+
 var slot := 0
 var cursor := 0
 var values := []
@@ -38,14 +41,14 @@ func open(index: int, data: Resource, prior: Dictionary={}) -> void:
     samples=prior.get("samples",[]).duplicate()
     pins=prior.get("pins",[]).duplicate()
     notes=prior.get("notes",[]).duplicate()
-    hint=clampi(int(prior.get("ink",0)),0,2)
+    hint=maxi(0,INK_ORDER.find(int(prior.get("ink",0))))
     if not valid():
         reset()
     cursor=clampi(int(prior.get("cursor",0)),0,rows().size()-1)
 
 
 func snapshot() -> Dictionary:
-    return {"page":slot,"cursor":cursor,"round":phase,"values":values.duplicate(),"ink":hint,
+    return {"page":slot,"cursor":cursor,"round":phase,"values":values.duplicate(),"ink":INK_ORDER[hint],
         "visited":mark,"samples":samples.duplicate(),"pins":pins.duplicate(),"notes":notes.duplicate(),"focus":selected+1}
 
 
@@ -169,7 +172,7 @@ func input(code:int) -> bool:
             pulse+=1
             solved=verify()
         KEY_H:
-            hint=(hint+1)%3
+            hint=(hint+1)%INK_ORDER.size()
         KEY_R:
             _reset_or_restore()
     return solved
@@ -216,4 +219,6 @@ func indication() -> String:
 
 
 func clue() -> String:
-    return manual.hints[slot*2+hint-1] if hint>0 else ""
+    if hint==1:
+        return manual.landmarks[slot]
+    return manual.hints[slot*2+hint-2] if hint>1 else ""

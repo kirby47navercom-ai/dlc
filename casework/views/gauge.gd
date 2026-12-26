@@ -401,7 +401,7 @@ func _network() -> void:
     var half := step*0.5
     var points := PackedVector2Array()
     var pulse := clock*3.0
-    var highlight: int = board.inspect_cell() if help_level==1 else board.next_joint().x if help_level==2 else -1
+    var highlight: int = board.inspect_cell() if help_level in [1,2] else board.next_joint().x if help_level==3 else -1
     for i in board.kinds.size():
         var pos: Vector2 = corner+(Vector2(board.cell(i))+Vector2(.5,.5))*step
         points.append(pos)

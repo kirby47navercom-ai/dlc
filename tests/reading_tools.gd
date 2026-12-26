@@ -69,7 +69,7 @@ func tools() -> void:
                     grow(lab.get_node("Question"))
                     check(bench.snapshot() == partial, "setting does not move the apparatus")
                 var notes := PackedStringArray()
-                for level in 3:
+                for level in (3 if bench.study else 4):
                     topic = "%s#%d help%d"%[card.id,i,level]
                     sheet.spread.update_device(bench,level)
                     inspect(lab)
@@ -98,7 +98,7 @@ func rooms() -> void:
         for j in 3:
             topic = "room%d.%d"%[i,j]
             var device = Kit.instrument(i,j)
-            for level in 3:
+            for level in 4:
                 drawer.measure(device)
                 if i==0 and j==0 and level==0:
                     grow(drawer.get_node("Choices/Pick1/Subject"))

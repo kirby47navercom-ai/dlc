@@ -627,7 +627,7 @@ func key(input: int) -> void:
             elif code==KEY_X:
                 model.undo()
             elif code==KEY_H:
-                tips = (tips+1)%3
+                tips = (tips+1) % (3 if model.study else 4)
             elif code==KEY_R and model.study and model.kind=="film":
                 if model.study.sample.face=="handoff": model.study.focus=model.study.FILM
                 model.study.running=not model.study.running

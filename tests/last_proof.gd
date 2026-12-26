@@ -92,6 +92,19 @@ func install_spring() -> void:
     before = Vector2i(city.state.stamps,city.state.xp)
 
 
+func prepared(index: int) -> void:
+    var spool = shot.get_node("Prepare")
+    var picture: String = shot.reels[index].picture
+    var current: int = shot.book.sheet
+    var shown: int = shot.get_node("Screen").get_child_count()
+    var deadline := Time.get_ticks_msec() + 8000
+    while not spool.prepared(picture) and Time.get_ticks_msec() < deadline:
+        await process_frame
+    check(spool.prepared(picture) and spool._textures.size() == 3, "only the next three strips " + picture)
+    check(not spool.is_processing() and shot.book.sheet == current and
+        shot.get_node("Screen").get_child_count() == shown, "reading does not turn the page")
+
+
 func start() -> void:
     await install_spring()
     await frames(51)
@@ -102,6 +115,7 @@ func start() -> void:
     shot = city.get_node("LastProof")
     check(city.mode==city.Mode.TALK and not shot.visible,"Introduction")
     await photo("00_lens")
+    await prepared(0)
     await tap()
     check(shot.visible and not city.hero.can_move,"Film owns input")
 
@@ -202,6 +216,7 @@ func play() -> void:
     check(shot.book.found and not shot._filtering,"First trace, ambience returns")
     check(rain.playing,"street returns after the evidence")
     await photo("06_first",49)
+    await prepared(1)
     if not playback:
         await reload_film()
         check(shot.visible and shot.book.sheet==0 and shot.book.found,"Unread answer")
@@ -229,6 +244,7 @@ func play() -> void:
     await tap()
     await photo("11_signal",42)
     check(shot.book.found,"Matched holes")
+    await prepared(2)
     await tap()
     if not playback:
         await reload_film()
@@ -276,6 +292,9 @@ func play() -> void:
     await photo("16_owner",48)
     await click(Vector2(1152,512))
     check(city.mode==city.Mode.TALK and city.hud._scene==&"repair","Same conversation")
+    var spool = shot.get_node("Prepare")
+    check(not spool.is_processing() and spool._textures.is_empty() and not shot.plate,
+        "release every strip before the reunion")
     check(before==Vector2i(city.state.stamps,city.state.xp),"No extra charge")
     verify_roll()
     if not playback:

@@ -1,5 +1,5 @@
 extends Control
-## 움직이는 원화와 조사 지점은 같은 좌표계를 쓴다. 다른 컷은 동시에 적재하지 않는다.
+## 움직이는 원화와 조사 지점은 같은 좌표계를 쓴다. 현재 원판만 재생한다.
 @export var reels: Array[Texture2D]
 @export_range(6, 24, 1) var fps := 12
 @export_range(0.1, 2.0, 0.01) var aperture := 0.48

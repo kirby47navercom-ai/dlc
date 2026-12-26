@@ -63,6 +63,7 @@ enum Untold {SOLVED = 1, RESTORED, ARRIVAL}
 @export var archive_place := Vector2(-320, 78)
 var _credits_tap := 0.0
 var _dawn_pending := false
+var _case_receipt := ""
 var _daybreak: Tween
 var _choice := 0
 var _proof := 0
@@ -231,6 +232,12 @@ func travel(index: int, via_lift := false, on_foot := false, freight := false, p
             if sign.destination == previous and sign.has_node("Arrival"):
                 hero.position = sign.get_node("Arrival").global_position
                 break
+    elif index == 0 and record.has("square") and story.carrying_otto(record):
+        # Give the injured owl and the repair bench a clear sight line.
+        # A chosen entry sign or an exact saved position still takes priority.
+        hero.position = points.get_node("Desk/SpringApproach").global_position
+        hero.facing = 1.0
+        hero.align_art()
     if index==3 and state.runs.get("untold",0)==Untold.SOLVED:
         hero.position = points.get_node("Vault/Visitor").global_position
         _stage_clara()
@@ -539,6 +546,7 @@ func _say(lines: String, next := Callable(), track: Node2D = null, deduction := 
     # The same flag is present when resuming this scene after an interruption.
     if zone == 5 and state.runs.get("untold",0) == Untold.SOLVED and lines == chapter.solved:
         scene = &"family"
+        next = _finish_archive
     _mode(Mode.TALK, deduction and state.has("UI_RING"), scene == &"family")
     _after = next
     if track and state.has("SYS_OWL") and state.motion_stage() == 4 and state.owl_moving():
@@ -782,15 +790,27 @@ func _reward(id: String, lines: String) -> void:
         if id != "won" or not hud.insight.visible:
             music.cue(&"success")
         var receipt: String = state.bonus_notice(before[0],before[1],before[2])
-        if zone == 5 and id == "won":
-            _after = _finish_archive.bind(receipt)
+        if zone in [5,6] and id == "won":
+            _case_receipt = receipt
         else:
             growth.announce(receipt)
 
 
-func _finish_archive(receipt: String) -> void:
+func _finish_archive() -> void:
     _field(goal())
-    growth.announce(receipt)
+    _show_case_receipt(5)
+
+
+## The journal already contains the reward. On a mid-scene reload only
+## remind the player of the badge, without replaying or guessing the payout.
+func _show_case_receipt(district: int) -> void:
+    var line := _case_receipt
+    _case_receipt = ""
+    var badge: String = state.STORY_BADGES[district]
+    if line.is_empty() and state.has(badge):
+        line = "업적 달성  " + state.entry(badge).title
+    if not line.is_empty():
+        growth.announce(line, goal())
 
 
 func _rare(id: String) -> void:
@@ -1177,6 +1197,8 @@ func _dawn() -> void:
 func _leave_square() -> void:
     record.mark("square")
     await travel(0)
+    if zone == 0 and mode == Mode.FIELD:
+        _show_case_receipt(6)
 
 
 func _restore_lens() -> void:
@@ -1193,7 +1215,7 @@ func _restore_lens() -> void:
     elif record.has("lens:begin"):
         _project()
     else:
-        _say(last_proof.introduction, _project)
+        _say(last_proof.introduce(), _project)
 
 
 func _wake() -> void:

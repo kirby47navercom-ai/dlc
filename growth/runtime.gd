@@ -609,8 +609,8 @@ func _pay(kind: String, errors := 0, special := false, rescue := false, passive 
     _update()
 
 
-func announce(message: String) -> void:
-    game.hud.hint(message, _receipt_seconds(message))
+func announce(message: String, next_goal := "") -> void:
+    game.hud.hint(message, _receipt_seconds(message), false, next_goal)
 
 
 func _receipt_seconds(message: String) -> float:

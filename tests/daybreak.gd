@@ -28,10 +28,12 @@ func tower() -> void:
     await snap("sunrise_00_projector")
     city._reward("won", city.chapter.solved)
     await until(&"tower",1)
+    check(city.state.has("ACH_FINAL") and not city.hud.notice.visible, "store the reward without naming the coming sky")
     await frames(24)
     check(sky.cover == 0.0 and sky.unlit == 0.0, "hold after the strike")
     await frames(56)
     check(sky.unlit > sky.cover and sky.cover > 0., "the lens goes dark before the clouds roll in")
+    check(not city.hud.notice.visible, "no spoiler while the sky is still gold")
     await snap("sunrise_01_dim")
     await frames(86)
     check(sky.cover > .99 and sky.unlit > .99 and sky.beam == 0, "no sunlight")
@@ -63,6 +65,8 @@ func square() -> void:
     var hand: Vector2 = city.street.get_node("Square/Guest3").get_global_transform_with_canvas().origin + sky.hand_offset
     check(city.hud._speaker == "클라라" and sky.beam > .95 and sky.cover < .5, "Clara sees the break in the clouds")
     check(absf(sky.material.get_shader_parameter("reaches") * sky.size.x - hand.x) < 4., "light reaches Clara")
+    check(not city.hud.notice.visible, "let Clara finish without a receipt")
+    var paid := Vector2i(city.state.stamps, city.state.xp)
     await snap("sunrise_05_clara")
     for i in 60:
         if city.zone != 1 and not city.changing_district():
@@ -74,6 +78,13 @@ func square() -> void:
             await frames(2)
     check(city.zone == 0 and city.record.has("square"), "walk home")
     await frames(48)
+    var bench: Node2D = city.points.get_node("Desk")
+    var gap: float = bench.global_position.x - actor.global_position.x
+    check(gap > 260.0 and gap < 560.0 and actor.facing > 0 and city.growth.nearest() == -1,
+            "see the repair bench without landing on a pickup")
+    check(city.hud.notice.visible and city.state.entry("ACH_FINAL").title in city.hud.notice.get_node("Line").text and
+            city.hud._return_tip == city.goal(), "the achievement at home leads back to Otto")
+    check(Vector2i(city.state.stamps, city.state.xp) == paid, "unchanged pay after the square")
     await snap("sunrise_06_way_back")
 
 

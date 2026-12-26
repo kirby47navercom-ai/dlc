@@ -95,6 +95,15 @@ func ending() -> void:
     await frames(20)
     await leave_and_return()
     check(city.zone == 1 and city.mode == city.Mode.TALK and not city.record.has("square"), "the square scene resumes at the square")
+    var before := Vector2i(city.state.stamps, city.state.xp)
+    for i in 160:
+        if city.zone == 0 and city.mode == city.Mode.FIELD:
+            break
+        await tap()
+    var notice: String = city.hud.notice.get_node("Line").text
+    check(city.zone == 0 and city.hud.notice.visible and city.state.entry("ACH_FINAL").title in notice and "+" not in notice,
+            "after resuming, show only the earned badge on arrival")
+    check(before == Vector2i(city.state.stamps, city.state.xp), "the square never rewards a replay")
     await unload()
 
 

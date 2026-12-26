@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://interface/language/inscription.gd" id="inscription"]
 [ext_resource type="Script" path="res://city/story/negative/last_proof.gd" id="script"]
+[ext_resource type="Script" path="res://reconstruction/film_loader.gd" id="loader"]
 [ext_resource type="Resource" path="res://city/story/negative/doorstep.tres" id="A"]
 [ext_resource type="Resource" path="res://city/story/negative/wharf.tres" id="B"]
 [ext_resource type="Resource" path="res://city/story/negative/lockgate.tres" id="C"]
@@ -24,6 +25,10 @@ layer = 36
 script = ExtResource("script")
 introduction = "탐정@4|눈에 빛이 들어왔어… 잠깐, 안에서 필름이 돌아가네."
 reels = Array[Resource]([ExtResource("A"), ExtResource("B"), ExtResource("C")])
+
+[node name="Prepare" type="Node" parent="."]
+script = ExtResource("loader")
+dwell = 0.0
 
 [node name="Screen" type="Control" parent="."]
 offset_left = 0

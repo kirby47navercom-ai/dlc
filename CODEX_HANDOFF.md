@@ -7,6 +7,8 @@
 - [거리 대화](tests/street_beats.gd)는 5·7화에 역과 온실을 지날 때 들을 수 있다. 지나쳐도 필수 물증은 사라지지 않는다. 주물소 저울은 추리 전에도 반응한다. 수로에서 토비가 가족 기록을 읽을 때는 주변 음악과 물소리를 낮춘다. 길이는 [대화 씬](city/story/Story.tscn)의 `archive_lines`로 조정한다.
 - [작업대 비교 그림](tests/graphic_previews.gd)은 오토의 답이 끝나고 작업대가 돌아올 때 다시 재생된다. `bought4_study`에 열차가 보이고 대답을 건너뛰어도 인쇄광이 움직이는지 살핀다.
 - [검열 역전](city/machines/redaction.gd)은 색·소리·움직임 순서다. [결전 검사](tests/press_duel.gd)는 놓친 판에서 취소, 이어하기, 연습 진입과 시간 제한 해제를 확인한다. [하늘](city/story/daybreak.gd)은 하늘막이 걷히는 장면부터 광장까지 이어진다.
+- 6화 가족 기록의 보상은 대화를 마친 뒤, 7화 하늘 업적은 광장을 떠나 우체국으로 돌아온 뒤에 보인다. 도중에 불러오면 업적 이름만 다시 알리고 보상을 더하지 않는다. 우체국에서 오토를 안고 도착하는 위치는 `Points/Desk/SpringApproach`로 조절한다.
+- [마지막 필름](city/story/negative/LastProof.tscn)의 `Prepare`는 소개와 정답을 읽을 때 다음 원판 한 장에 필요한 그림 세 장만 준비한다. [원판 검사](tests/last_proof.gd)에서 다음 장으로 넘어가기 전에 소리나 대사가 새어 나오지 않는지, 다시 불러오거나 빨리 넘길 때도 이전 장이 남지 않는지 확인한다.
 - 마지막 렌즈를 장착한 뒤 [태엽](city/story/Winding.tscn)을 감는다. [중단과 재개](tests/winding.gd)에서 예전 설치 기록과 새 진행을 분리한다. 결말은 한 번이다. 그 뒤 [편지 인계](city/story/ReturnPacket.tscn)와 [주민 다섯 명에게 돌려주는 순서](tests/returns.gd)를 확인한다. 우체국과 수로의 토비는 수신인 한 명으로 센다.
 
 ## 12월 24일 거리와 물증

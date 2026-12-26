@@ -733,7 +733,7 @@ func _before_notice_fade() -> void:
         _timer.pause()
 
 
-func hint(line: String, duration := 2.6, direction := false) -> void:
+func hint(line: String, duration := 2.6, direction := false, next_goal := "") -> void:
     if line.strip_edges().is_empty():
         return
     if _timer:
@@ -741,7 +741,7 @@ func hint(line: String, duration := 2.6, direction := false) -> void:
     _is_direction = direction
     _over_notice = false
     _waiting_for_exit = false
-    _return_tip = ""
+    _return_tip = next_goal
     _tutorial_notice = false
     _return_tutorial = false
     _save_notice = false
@@ -759,6 +759,8 @@ func hint(line: String, duration := 2.6, direction := false) -> void:
     if motion.enabled:
         _timer.tween_property(notice, "modulate:a", 0.0, 0.10)
     _timer.tween_callback(notice.hide)
+    if not next_goal.is_empty():
+        _timer.tween_callback(_resume_tip)
     if insight.visible:
         _timer.pause()
 

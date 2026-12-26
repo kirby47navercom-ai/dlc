@@ -32,6 +32,13 @@ func _ready() -> void:
     hide()
 
 
+## 원판을 펼치기 전 대사를 읽는 동안 다음 한 장의 그림만 준비한다.
+## 소리와 입력, 장면 전환은 플레이어가 확인한 뒤에만 시작한다.
+func introduce() -> String:
+    $Prepare.prepare(reels[0].picture)
+    return introduction
+
+
 func open(game: Node, when_done: Callable) -> void:
     _owner = game
     _end = when_done
@@ -52,7 +59,8 @@ func open(game: Node, when_done: Callable) -> void:
 func _print() -> void:
     _reset_plate()
     _note = reels[book.sheet]
-    plate = load(_note.picture).instantiate()
+    var scene: PackedScene = $Prepare.take(_note.picture)
+    plate = scene.instantiate()
     $Screen.add_child(plate)
     $Location.write(_note.place)
     $Question.write(_note.question)
@@ -83,6 +91,7 @@ func _reset_plate() -> void:
 
 
 func _release() -> void:
+    $Prepare.prepare()
     _reset_plate()
     if _glide: _glide.kill()
     if _twist: _twist.kill()
@@ -207,6 +216,8 @@ func _refresh(event: int) -> void:
     _row.get_node("Confirm").caption = "계속" if book.found else "확정"
     var message: String = ""
     if book.found:
+        if book.sheet + 1 < reels.size():
+            $Prepare.prepare(reels[book.sheet + 1].picture)
         message = _note.solved
     elif event == Result.EXPLAIN and book.hint > 0:
         message = _note.hints[book.hint-1]

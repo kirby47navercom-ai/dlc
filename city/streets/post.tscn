@@ -401,6 +401,9 @@ script = ExtResource("spot")
 caption = "검수 작업대"
 height = 465.0
 
+[node name="SpringApproach" type="Marker2D" parent="Points/Desk"]
+position = Vector2(-410, 0)
+
 [node name="Shade" type="Sprite2D" parent="Points/Desk" ]
 position = Vector2(16, -17)
 scale = Vector2(1.96, 0.153)

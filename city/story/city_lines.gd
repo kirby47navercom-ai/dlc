@@ -9,6 +9,7 @@ extends Node
 @export_multiline var safe: String
 @export var delivery_closed: String
 @export var safe_closed: String
+@export var safe_note: String
 
 @export_group("마지막 도장 이후")
 ## finale 안에서 노라가 떨어진 태엽을 받는 줄. 0이면 금속음을 끈다.

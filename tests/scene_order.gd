@@ -49,10 +49,38 @@ func errands() -> void:
     await unload()
 
 
+func handwritings() -> void:
+    await fixture(6)
+    var dossier: Node = city.growth.dossier
+    var research = city.state.research
+    var order: Resource = dossier.FILES.page("order")
+    var safe: String = city.story.safe_note
+    dossier.page = order
+    # A player may pick up the orders before meeting Werner, or in the other order.
+    research.facts.erase("order")
+    city.record.flags.erase("6:asked")
+    check(not dossier.registry.can_open(order) and dossier.registry.target(order) == city.points.get_node("NPC"),
+        "the orders need Werner's denial first")
+    city.record.flags["6:asked"] = true
+    city.record.flags.erase("6:b")
+    check(not dossier.registry.can_open(order) and dossier.registry.target(order) == city.points.get_node("b"),
+        "a denial is not physical proof")
+    city.record.flags["6:b"] = true
+    check(dossier.registry.can_open(order), "compare the station slip after both observations")
+    check(dossier._reading() == order.result and "온실" in order.result and "필체" in order.result,
+        "identify both guests without opening the safe")
+    city.record.mark("0:safe")
+    check(dossier._reading() == order.result + "\n" + safe, "only the extra signature needs the safe")
+    dossier.page = dossier.FILES.page("spare")
+    check(safe not in dossier._reading() and safe not in order.result, "leave the printed page unchanged")
+    await unload()
+
+
 func play() -> void:
     await archive()
     await finale()
     await errands()
+    await handwritings()
     await drain_audio()
-    print("Scene order · archive, finale, lift, petition · %d failures" % failures)
+    print("Scene order · archive, finale, lift, petition, handwritings · %d failures" % failures)
     quit(1 if failures else 0)

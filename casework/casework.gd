@@ -386,6 +386,12 @@ func _show_review(recent: bool) -> void:
         _cue(&"restore")
 
 
+func _reading() -> String:
+    if page.id == "order" and game.record.has("0:safe"):
+        return page.result + "\n" + game.story.safe_note
+    return page.result
+
+
 func _complete() -> void:
     if data.negatives.pending(page.id) or not registry.can_open(page) or not data.prove(page.id):
         _index()
@@ -395,7 +401,7 @@ func _complete() -> void:
     model = null
     _dirty = false
     var extra: String = game.growth.proven(page.id)
-    var lines: String = page.result
+    var lines := _reading()
     if extra:
         lines+="\n"+extra
     if page.on_restore:
@@ -703,7 +709,7 @@ func key(input: int) -> void:
             elif code==KEY_R:
                 _compare()
             elif code==KEY_V:
-                _say(page.opening+"\n"+page.result,_show_review.bind(false))
+                _say(page.opening+"\n"+_reading(),_show_review.bind(false))
 
 
 func release_drag() -> void:

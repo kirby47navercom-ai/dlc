@@ -85,7 +85,7 @@ func _catalogs() -> void:
         "신원 미상":["ui.imprint.020","Investigation4.edited.0","Investigation5.edited.0","ui.imprint.003"],
         "배달부":["Press.solved.0","Case4.roller.result.0","Investigation4.edited.0","Investigation4.original.0"],
         "모두 동의":["Investigation8.c.0","Investigation8.why.0","Investigation8.findings.2",
-            "Crossing4.caption.1","Tower.interview.1","ui.tower.065"]
+            "Crossing4.caption.1","Tower.interview.0","ui.tower.065"]
     }
     for term: String in mentions:
         for id: String in mentions[term]:

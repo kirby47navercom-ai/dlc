@@ -113,8 +113,8 @@ func tip() -> String:
     if analyzed:
         return "한 통에서만 원화 열여덟 장이 사라졌다."
     if held:
-        return "한 컷씩 넘겨도 번호가 그대로인 필름이 있다."
-    return "가장 자주 멈칫하는 발걸음을 찾는다."
+        return "한 컷씩 넘기며 원화 번호를 비교한다."
+    return "세 영상에 찍힌 발걸음을 비교한다."
 
 
 func keys() -> Array:

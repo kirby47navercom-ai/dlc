@@ -25,6 +25,21 @@ func click_at(p:Vector2) -> void:
 
 func pointer(lab) -> void:
     var view=lab.study
+    if view.sample.face=="signal":
+        var sound=tray.insert
+        await click_at(sound.center("Play"))
+        check(view.running,"play the recording")
+        await click_at(sound.column(0,2).get_center())
+        check(not view.running and not lab.solved() and view.parts[0]==2,"catch an early announcement")
+        await click_at(sound.column(1,3).get_center())
+        check(not lab.solved() and "이어진다" in view.feedback(),"reject a continuing voice")
+        await click_at(sound.column(0,3).get_center())
+        check(not lab.solved() and "출발 종" in view.feedback(),"a late ring is not its onset")
+        await click_at(sound.column(1,2).get_center())
+        check(lab.solved(),"cut and bell")
+        sheet.key(KEY_X)
+        check(not lab.solved() and view.parts[1]==3,"one click on a different frame is one edit")
+        return
     if view.sample.face=="circuit":
         var circuit=tray.insert
         var meter: Sprite2D=circuit.get_node("Rail1/Gauge")
@@ -128,6 +143,34 @@ func pointer(lab) -> void:
         check(not lab.solved(),"undo restores the blank proof")
         return
     match view.sample.kind:
+        "magnet":
+            var cap=tray.insert
+            check(not sheet.spread.lab.get_node("Frame/Compare").visible and sheet.spread.lab.get_node("Frame/Second").texture!=lab.page.other,"no plate before discovery")
+            await click_at(cap.center("Tab1"))
+            check(view.parts[0]==1 and not lab.solved() and "장식" in view.feedback(),"badge reflects light only")
+            await click_at(cap.center("Spot2"))
+            check(lab.solved(),"locate the lift")
+            sheet.key(KEY_X)
+            check(not lab.solved() and view.focus==1,"unprobe the brim")
+        "lamps":
+            await click_at(tray.insert.stop(1,0))
+            check(view.parts[1]==0 and not lab.solved() and "가운데" in view.feedback(),"beams overlap off the stain")
+        "address":
+            await click_at(tray.insert.center("Record2"))
+            check(not lab.solved() and "화물 분류" in view.feedback(),"classification is not a destination")
+            await click_at(tray.insert.center("Loupe")+Vector2(0,5))
+            check(view.focus==2,"clicking the lens does not select the covered row")
+        "joints":
+            await click_at(tray.insert.center("Joint1"))
+            check(view.pressure()==0 and not lab.solved(),"main line closed")
+        "pulse":
+            await click_at(tray.insert.center("Terminal1"))
+            check(view.parts[1]==0 and not lab.solved(),"cannot answer before the switch")
+            await click_at(tray.insert.center("Capsule"))
+            check(not lab.solved(),"must explicitly choose a terminal")
+            await click_at(tray.insert.center("Terminal0"))
+            check(not lab.solved() and view.parts[1]==1,"interrupted stamp lead")
+            sheet.key(KEY_X)
         "watch":
             var face = tray.get_node("Pocket/Case/Dial")
             var left = sheet.spread.lab.get_node("Frame/First/Watch")
@@ -139,6 +182,13 @@ func pointer(lab) -> void:
             check(view.parts[2]==1 and tray.get_node("Pocket/Case/Spring").visible,"reveal the wound spring")
             await snap("watch_back")
         "stamp":
+            sheet.key(KEY_F)
+            check(view.parts[1]==1 and view.parts[2]==1,"first press selects a sample "+lab.page.id)
+            sheet.key(KEY_F)
+            check(view.parts[1]==0,"second press clears it "+lab.page.id)
+            sheet.key(KEY_X)
+            sheet.key(KEY_X)
+            check(view.parts[2]==0,"undo also restores lighting "+lab.page.id)
             await click_at(Vector2(127,38))
             if view.sample.face=="side_light":
                 for i in 6:
@@ -247,12 +297,17 @@ func play() -> void:
     check(not miniature.visible,"other cases do not keep the watch")
     sheet._unfold(sheet.View.LAB)
     await frames(28)
-    for index in range(1,7):
+    # A station save inherits the alley. Exercise those plates under a new
+    # journal first, then restore the original station journal.
+    var journal=sheet.data
+    sheet.data=preload("res://casework/progress.gd").new()
+    for index in 7:
+        if index==1: sheet.data=journal
         for page in sheet.FILES.files[index].pages:
             for step in page.instruments.size():
                 await exercise(page,step)
-    check(exercised==33,"33 physical experiments")
-    for slug in ["watch","time"]:
+    check(exercised==39,"39 physical experiments")
+    for slug in ["hat","ink","tube","tape","watch","time"]:
         sheet.page=sheet.FILES.page(slug)
         for slot in sheet.page.instruments.size():
             var prior=sheet.Lab.new()

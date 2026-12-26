@@ -73,6 +73,11 @@ func tools() -> void:
                     topic = "%s#%d help%d"%[card.id,i,level]
                     sheet.spread.update_device(bench,level)
                     inspect(lab)
+                    if prefs.values.locale==1:
+                        for command in sheet.spread.commands.get_children():
+                            var action: Label=command.get_node("Caption")
+                            if action.is_visible_in_tree():
+                                check(not hangul.search(action.tr(action.text)),topic+" command "+action.text)
                     var note: String = lab.get_node("Memo").text
                     if not bench.study:
                         check(not note.is_empty() and note not in notes and note!=lab.get_node("Rule").text,topic+" new observation "+note)

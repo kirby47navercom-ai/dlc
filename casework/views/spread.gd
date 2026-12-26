@@ -312,7 +312,13 @@ func experiment(model, tips: int) -> void:
     $Experiment/Serial.text = "검증    %02d  /  %02d" % [model.slot+1,page.instruments.size()]
     $Experiment/Question.text = Paragraph.balance($Experiment/Question,page.question)
     _exhibit($Experiment/Frame/First, page.art, page.id)
-    _exhibit($Experiment/Frame/Second, page.other, page.id)
+    var probe: bool = model.study!=null and model.study.sample.kind=="magnet"
+    var mono: bool = probe and not registry.state.has("GFX_01")
+    var cut: Material = preload("res://casework/observations/silver.tres") if mono else preload("res://art/city/ink.tres")
+    $Experiment/Frame/First.material=cut
+    $Experiment/Frame/Second.material=cut
+    $Experiment/Frame/Compare.visible=not probe
+    _exhibit($Experiment/Frame/Second,preload("res://casework/observations/lodestone.svg") if probe else page.other,page.id)
     $Experiment/Frame/Second/Rubbing.visible = page.id == "glass"
     if page.id == "glass":
         $Experiment/Frame/Second.texture = null
@@ -320,6 +326,7 @@ func experiment(model, tips: int) -> void:
     Typeset.line($Experiment/Heading)
     $Experiment/Rule.text = Paragraph.balance($Experiment/Rule,Manual.rules[index_kind])
     gauge.display(model,registry.data.facts)
+    if probe: gauge.get_node("Tray").insert.emulsion(cut)
     update_device(model,tips)
     if model.study:
         return
@@ -336,12 +343,34 @@ func _inspect(study, tips: int, warning: String) -> void:
     var count: String
     var comment: String
     match sample.kind:
+        "magnet":
+            labels="A / D  부위    F  자석 대기"
+            count="자석 접촉" if study.parts[0] else "접근 전"
+            comment="모자 천과 장식, 챙을 각각 눌러도 자석을 댈 수 있다."
+            if study.parts[0]:
+                comment="챙이 들리고 모자가 기울었다. 이 자리를 검증한다." if study.solved() else study.feedback()
+        "lamps":
+            labels="W / S  등불    A / D  빛 이동"
+            count=sample.labels[study.focus]
+            comment="빛이 하나로 모였다. 도장 밑에 세 줄이 보인다." if study.solved() else "양쪽 눈금의 밝은 고리는 빛이 닿은 자리다."
+        "address":
+            labels="W / S  줄 선택    F  확대"
+            count="확대   %d / 3" % study.pins()
+            comment="이 줄이 행선지인지 판단한다. 다른 줄도 확대해 볼 수 있다." if study.parts[0] else "선택한 줄에 돋보기를 대면 번진 인쇄 획이 또렷해진다."
+        "joints":
+            labels="A / D  밸브    F  열기·잠그기"
+            count="본관 차단" if study.parts[1] else "압력 안정" if study.solved() else "압력 저하"
+            comment="김이 멎었다. 바늘이 압력계의 빗금 구간을 가리킨다." if study.solved() else "핸들을 돌리면 김과 바늘의 움직임이 달라진다."
+        "pulse":
+            labels="F  캡슐 투입    A / D  접점"
+            count="신호 도착" if study.parts[0] else "투입 전"
+            comment="두 접점에 남은 흔적을 대조한다. 캡슐을 다시 넣어도 된다." if study.parts[0] else "캡슐을 누르면 배선을 따라 신호가 퍼진다."
         "watch":
             labels="W / S  항목    A / D  선택    F  앞뒤 보기"
             count="시계 뒷면" if study.parts[2]==1 else "시계 앞면"
             comment=["회중시계를 누르거나 F로 뒤집어 태엽을 확인한다.","태엽이 촘촘히 감겨 있다. 앞면의 바늘 주위를 살핀다.","두 면을 모두 살폈다. 시각과 원인을 함께 기록한다."][study.parts[2]]
         "stamp":
-            labels="A / D  표본    W / S  조명    F  탁본"
+            labels="A / D  표본    W / S  조명    F  선택·해제"
             count="채취   %d / %d" % [study.pins(),study.pins(true)]
             comment=["왼쪽 빛은 홈을, 오른쪽 빛은 밑글자를 비춘다.","오른쪽에서 비추면 밑글자가 드러난다.","왼쪽에서 비추면 홈의 모양이 드러난다.","핀을 뽑으려면 같은 자리에 다시 꽂는다."][study.parts[2]]
         "stencil":
@@ -381,7 +410,6 @@ func _inspect(study, tips: int, warning: String) -> void:
                 elif not study.parts.has(0): comment="두 계기의 눈금을 맞춘다. 연결을 바꿔도 두 사본은 그대로 남는다."
     if sample.face=="punch":
         count="겹친 여백    %d / 3" % study.pins()
-        labels="A / D  표본    W / S  조명    F  포개기"
         comment="양쪽 빛을 번갈아 비춰 시험지와 대조한다." if study.parts[2]!=3 else "같은 여백을 한 번 더 누르면 빼낼 수 있다."
         if study.pins()>3: comment="세 장을 넘겼다. 다시 눌러 빼낸다."
     elif sample.face=="drum":
@@ -398,7 +426,7 @@ func _inspect(study, tips: int, warning: String) -> void:
         if study.parts[1]!=6 and study.slip()>=0:
             comment="필름과 전표를 다시 누르면 핀을 뺄 수 있다."
     elif sample.face=="side_light":
-        labels="A / D  줄 선택    W / S  조명    F  걷기·복구"
+        labels="A / D  줄 선택    W / S  조명    F  선택·해제"
         comment="옆빛과 정면 빛을 모두 비춰 감춰진 획을 살핀다."
         if study.parts[2]==3: comment="인주를 걷은 줄을 다시 누르면 도장이 돌아온다."
     elif sample.face=="notches":
@@ -407,8 +435,13 @@ func _inspect(study, tips: int, warning: String) -> void:
         comment="왼쪽 빛은 구멍을, 오른쪽 빛은 글씨를 드러낸다."
     elif sample.face=="timetable":
         comment="빈칸의 양끝에서 시작해 조각 옆의 표시를 맞춘다."
-    var source: Resource=registry.FILES.page(sample.source)
-    $Experiment/Frame/Caption.text="%d장에서 복원   ·   %s" % [registry.FILES.district(source.id)+1,source.restoration]
+    elif sample.face=="signal":
+        comment="두 조각의 시간은 이어지지 않는다. 한쪽씩 멈춰 봐도 된다."
+    if sample.source.is_empty():
+        $Experiment/Frame/Caption.text="배달 모자   ·   자석"
+    else:
+        var source: Resource=registry.FILES.page(sample.source)
+        $Experiment/Frame/Caption.text="%d장에서 복원   ·   %s" % [registry.FILES.district(source.id)+1,source.restoration]
     $Experiment/Heading.text=sample.title
     Typeset.line($Experiment/Heading)
     $Experiment/Rule.text=Paragraph.balance($Experiment/Rule,rule)

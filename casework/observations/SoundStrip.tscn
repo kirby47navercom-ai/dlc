@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://casework/observations/sound_strip.gd" id="script"]
+[ext_resource type="Texture2D" path="res://city/book/pin.svg" id="pin"]
+[ext_resource type="Texture2D" path="res://art/inquiry/margins/bell.tres" id="bell"]
+
+[node name="SoundStrip" type="Control"]
+offset_left = 0
+offset_top = 0
+offset_right = 590
+offset_bottom = 386
+mouse_filter = 2
+script = ExtResource("script")
+bell = ExtResource("bell")
+
+[node name="Strip0" type="Control" parent="."]
+offset_left = 38
+offset_top = 69
+offset_right = 551
+offset_bottom = 187
+mouse_filter = 2
+
+[node name="Strip1" type="Control" parent="."]
+offset_left = 38
+offset_top = 224
+offset_right = 551
+offset_bottom = 342
+mouse_filter = 2
+
+[node name="Play" type="Control" parent="."]
+offset_left = 349
+offset_top = 24
+offset_right = 548
+offset_bottom = 67
+mouse_filter = 2
+
+[node name="Pin0" type="TextureRect" parent="."]
+offset_left = 57
+offset_top = 58
+offset_right = 90
+offset_bottom = 91
+mouse_filter = 2
+texture = ExtResource("pin")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Pin1" type="TextureRect" parent="."]
+offset_left = 57
+offset_top = 212
+offset_right = 90
+offset_bottom = 245
+mouse_filter = 2
+texture = ExtResource("pin")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Ink" type="Control" parent="."]
+offset_left = 0
+offset_top = 0
+offset_right = 590
+offset_bottom = 386
+mouse_filter = 2

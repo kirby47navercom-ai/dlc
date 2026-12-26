@@ -1,0 +1,119 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://casework/observations/pressure.gd" id="script"]
+[ext_resource type="Material" path="res://art/city/ink.tres" id="cut"]
+[ext_resource type="Texture2D" path="res://art/slices/capsule.tres" id="capsule"]
+[ext_resource type="Texture2D" path="res://art/slices/stamp.tres" id="stamp"]
+[ext_resource type="Texture2D" path="res://casework/observations/lodestone.svg" id="magnet"]
+
+[node name="Pressure" type="Control"]
+offset_left = 0
+offset_top = 0
+offset_right = 590
+offset_bottom = 386
+mouse_filter = 2
+script = ExtResource("script")
+
+[node name="Pipe" type="Control" parent="."]
+offset_left = 36
+offset_top = 157
+offset_right = 495
+offset_bottom = 207
+mouse_filter = 2
+
+[node name="Joint0" type="Control" parent="."]
+offset_left = 58
+offset_top = 124
+offset_right = 166
+offset_bottom = 240
+mouse_filter = 2
+
+[node name="Joint1" type="Control" parent="."]
+offset_left = 188
+offset_top = 124
+offset_right = 296
+offset_bottom = 240
+mouse_filter = 2
+
+[node name="Joint2" type="Control" parent="."]
+offset_left = 318
+offset_top = 124
+offset_right = 426
+offset_bottom = 240
+mouse_filter = 2
+
+[node name="Meter" type="Control" parent="."]
+offset_left = 438
+offset_top = 124
+offset_right = 558
+offset_bottom = 240
+mouse_filter = 2
+
+[node name="Capsule" type="TextureRect" parent="."]
+offset_left = 43
+offset_top = 67
+offset_right = 184
+offset_bottom = 178
+mouse_filter = 2
+material = ExtResource("cut")
+texture = ExtResource("capsule")
+expand_mode = 1
+stretch_mode = 5
+pivot_offset = Vector2(70, 55)
+rotation = 0.33
+
+[node name="Switch" type="Control" parent="."]
+offset_left = 52
+offset_top = 192
+offset_right = 175
+offset_bottom = 318
+mouse_filter = 2
+
+[node name="Terminal0" type="Control" parent="."]
+offset_left = 231
+offset_top = 150
+offset_right = 371
+offset_bottom = 325
+mouse_filter = 2
+
+[node name="Stamp" type="TextureRect" parent="Terminal0"]
+offset_left = 25
+offset_top = 0
+offset_right = 120
+offset_bottom = 97
+mouse_filter = 2
+material = ExtResource("cut")
+texture = ExtResource("stamp")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Terminal1" type="Control" parent="."]
+offset_left = 397
+offset_top = 150
+offset_right = 537
+offset_bottom = 325
+mouse_filter = 2
+
+[node name="Magnet" type="TextureRect" parent="Terminal1"]
+offset_left = 25
+offset_top = 5
+offset_right = 114
+offset_bottom = 91
+mouse_filter = 2
+texture = ExtResource("magnet")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Branch" type="Control" parent="."]
+offset_left = 232
+offset_top = 80
+offset_right = 471
+offset_bottom = 110
+mouse_filter = 2
+
+[node name="Ink" type="Control" parent="."]
+offset_left = 0
+offset_top = 0
+offset_right = 590
+offset_bottom = 386
+mouse_filter = 2

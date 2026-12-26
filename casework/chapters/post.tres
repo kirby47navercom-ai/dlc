@@ -16,10 +16,81 @@
 [ext_resource type="Texture2D" path="res://art/slices/pipe.tres" id="slices_pipe"]
 [ext_resource type="Texture2D" path="res://art/slices/lever.tres" id="slices_lever"]
 [ext_resource type="Texture2D" path="res://art/mechanisms/relief.webp" id="reel_relief"]
+[ext_resource type="Script" path="res://casework/observations/sample.gd" id="sample"]
+[ext_resource type="PackedScene" path="res://casework/observations/CapProbe.tscn" id="insert_CapProbe"]
+[ext_resource type="PackedScene" path="res://casework/observations/Waybill.tscn" id="insert_Waybill"]
+[ext_resource type="PackedScene" path="res://casework/observations/Pressure.tscn" id="insert_Pressure"]
+
+[sub_resource type="Resource" id="sheet_magnet"]
+script = ExtResource("sample")
+kind = "magnet"
+insert = ExtResource("insert_CapProbe")
+source = ""
+title = "모자에 남은 자력"
+task = "세 곳에 자석을 대 본다. 모자가 들리는 자리에서 검증한다."
+memo = "바람이 불어도 모자는 한쪽만 꼼짝하지 않았다."
+tip = "반짝이는 곳이 전부 자석에 끌리지는 않는다. 천이 따라 움직이는지 본다."
+hint = "자석을 가까이 댔을 때 모자의 기울기가 바뀌는 곳을 찾는다."
+labels = PackedStringArray("모자 천", "앞면 금장", "챙 안쪽")
+marks = PackedInt32Array(2)
+
+[sub_resource type="Resource" id="sheet_lamps"]
+script = ExtResource("sample")
+kind = "lamps"
+insert = ExtResource("insert_Waybill")
+source = "strap"
+title = "인주와 인쇄 잉크"
+task = "두 등불의 빛을 한곳에 모아 도장 밑의 인쇄선을 드러낸다."
+memo = "접힌 종이에 붉은 얼룩이 번졌다. 인쇄 잉크는 종이 깊이 스며들었다."
+tip = "등불마다 종이에 비치는 자리가 다르다. 위아래 눈금의 밝은 테를 따라간다."
+hint = "가운데 도장 위에서 두 원이 겹치도록 위아래 빛을 각각 옮긴다."
+labels = PackedStringArray("위 등불", "아래 등불")
+marks = PackedInt32Array(2, 2)
+rule = PackedInt32Array(0, 4)
+
+[sub_resource type="Resource" id="sheet_address"]
+script = ExtResource("sample")
+kind = "address"
+insert = ExtResource("insert_Waybill")
+source = "strap"
+title = "송장 밑글자"
+task = "세 줄을 돋보기로 읽는다. 원래 행선지가 적힌 줄을 찾아 검증한다."
+memo = "의뢰장에는 주인 없는 반송 화물이라고 적혀 있다. 송장에도 그럴까?"
+tip = "한 줄은 숫자다. 의뢰장에도 같은 무게가 적혀 있었다."
+hint = "짐을 어떻게 다룰지를 적은 줄과 어디로 보낼지를 적은 줄을 구별한다."
+labels = PackedStringArray("8 kg", "중앙 의회 지구", "기밀 화물")
+marks = PackedInt32Array(1)
+
+[sub_resource type="Resource" id="sheet_joints"]
+script = ExtResource("sample")
+kind = "joints"
+insert = ExtResource("insert_Pressure")
+source = "ink"
+title = "기송관의 누기"
+task = "김이 새는 곳만 잠가 오른쪽 압력계까지 공기를 보낸다."
+memo = "빈 캡슐은 가볍다. 공기가 어디로 새는지 알아야 스위치를 시험할 수 있다."
+tip = "밸브 밑으로 관이 뻗은 곳이 있다. 관 끝에서 흰 김이 피어오른다."
+hint = "압력계 바늘이 떨어졌다면 가로로 이어진 본관까지 잠갔다. 그곳은 연다."
+labels = PackedStringArray("첫 이음새", "가운데 밸브", "끝 이음새")
+marks = PackedInt32Array(1, 0, 1)
+
+[sub_resource type="Resource" id="sheet_pulse"]
+script = ExtResource("sample")
+kind = "pulse"
+insert = ExtResource("insert_Pressure")
+source = "ink"
+title = "압력 스위치"
+task = "빈 캡슐을 넣는다. 압력계에서 보낸 신호가 닿은 접점을 고른다."
+memo = "스위치 곁에 두 가닥이 지나간다. 한 번에 둘 다 켜지는 걸까?"
+tip = "스위치에서부터 선을 따라간다. 끊긴 곳에서는 신호가 더 나아가지 못한다."
+hint = "도장과 자석 중 어디에 흰 고리와 떨림 자국이 남는지 본다."
+labels = PackedStringArray("검열 도장", "천장 자석")
+marks = PackedInt32Array(1)
 
 [sub_resource type="Resource" id="hat"]
 script = ExtResource("page")
 id = "hat"
+samples = Array[Resource]([SubResource("sheet_magnet")])
 title = "자석이 잡은 물건"
 art = ExtResource("slices_cap")
 other = ExtResource("slices_plate")
@@ -85,6 +156,7 @@ on_restore = ""
 [sub_resource type="Resource" id="ink"]
 script = ExtResource("page")
 id = "ink"
+samples = Array[Resource]([SubResource("sheet_lamps"), SubResource("sheet_address")])
 observation = "차양 천막에 걸린 송장의 검열인을 걷자 의회행 8kg 기밀 표기가 드러났다."
 consistent = "송장 원문에 의회행 기밀 화물이라고 적혔다."
 alternative = "도장 아래에도 일반 반송 우편이라고 적혔다."
@@ -166,6 +238,7 @@ on_restore = "탐정@5|발끝 무게가 돌아오니 공중에서도 아래로 �
 [sub_resource type="Resource" id="tube"]
 script = ExtResource("page")
 id = "tube"
+samples = Array[Resource]([SubResource("sheet_joints"), SubResource("sheet_pulse")])
 title = "비어 있는 기송관"
 art = ExtResource("slices_capsule")
 other = ExtResource("slices_pipe")

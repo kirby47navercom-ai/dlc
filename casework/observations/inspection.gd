@@ -58,6 +58,15 @@ func restore(saved: Dictionary) -> bool:
         if typeof(v) not in [TYPE_INT,TYPE_FLOAT] or v<0 or v>63 or v!=int(v):
             return false
     var p:=PackedInt32Array(raw)
+    if not _valid(p,int(saved.focus)): return false
+    parts=p
+    running=not saved.paused
+    focus=int(saved.focus)
+    history.clear()
+    return true
+
+
+func _valid(p: PackedInt32Array, _selection: int) -> bool:
     match sample.kind:
         "watch":
             if p[0]>=watch_choices(0) or p[1]>=watch_choices(1) or p[2]>2:
@@ -85,10 +94,6 @@ func restore(saved: Dictionary) -> bool:
                 if side>2: return false
             if sample.rule[1]==1 and (p.has(1) or p.count(2)>1): return false
             if sample.rule[1]==2 and (p.count(1)>1 or p.count(2)>1): return false
-    parts=p
-    running=not saved.paused
-    focus=int(saved.focus)
-    history.clear()
     return true
 
 
@@ -183,13 +188,12 @@ func mark() -> void:
         place((parts[focus]+1)%3 if sample.face=="circuit" else 0)
         return
     if sample.kind=="stamp" and parts[0]==0:
-        if sample.face in ["punch","side_light"]:
-            _keep()
-            parts[0]=1
-            parts[2]=1
-            parts[1]=1<<focus
-        else:
-            move(0,-1)
+        # The first click both lights the sample and marks the actual
+        # target, regardless of which material this mount holds.
+        _keep()
+        parts[0]=1
+        parts[2]=1
+        parts[1]=1<<focus
         return
     # Repeating a print changes nothing, so it must not take an undo step.
     if sample.kind=="stencil" and parts[2]==1: return
@@ -218,6 +222,14 @@ func mark() -> void:
 
 func slip() -> int:
     return sample.rule.find(parts[0])
+
+
+func pin_sound(row: int, frame: int) -> void:
+    running=false
+    _keep()
+    focus=row
+    parts[2]=frame
+    parts[row]=FRAMES if parts[row]==frame else frame
 
 
 func seek(frame: int) -> void:
@@ -352,6 +364,11 @@ func feedback() -> String:
             if not aligned(0): return "시작 홈에 첫 조각이 맞지 않는다."
             return "엇갈린 이음새가 있다. 조각의 양끝을 대조한다."
         "film":
+            if sample.face=="signal":
+                if parts[0]==FRAMES or parts[1]==FRAMES: return "끊긴 자리와 다시 소리가 난 자리에 핀을 하나씩 꽂는다."
+                if parts[0]<sample.marks[0]: return "여기서는 안내가 아직 이어진다. 파형이 끊긴 칸을 찾는다."
+                if parts[0]>sample.marks[0]: return "이 칸에선 이미 조용하다. 소리가 끊기는 순간으로 되감는다."
+                return "출발 종이 울리기 시작한 칸을 찾는다. 바로 앞은 고요해야 한다."
             if sample.face=="handoff":
                 if parts[1]!=sample.marks[1]: return "필름에 시각이 남은 장면을 찾아 핀을 꽂는다."
                 if slip()<0: return "필름에 남은 시각과 역 전표의 한 줄을 짝지어 고정한다."

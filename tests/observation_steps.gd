@@ -1,6 +1,12 @@
 extends RefCounted
 ## 시각 자료를 보고 정한 조작 순서. 구현의 정답 배열과 별도로 둔다.
 const STEPS: Dictionary = {
+    "hat_stamp": "DDF",
+    "ink_spectrum": "DDSAA",
+    "ink_stamp": "SF",
+    "tube_pipe": "FDDF",
+    "tube_stamp": "FD",
+    "tape_film": "DDDFSAF",
     "watch_spectrum": "FDFDSA",
     "time_clock": "DFSDDWF",
     "time_stamp": "WSDDDF",
@@ -61,6 +67,21 @@ static func point(lab, tray, moves: Array[Key], click: Callable) -> void:
         var dx:=int(code==KEY_D)-int(code==KEY_A)
         var dy:=int(code==KEY_S)-int(code==KEY_W)
         match lab.study.sample.kind:
+            "magnet":
+                row=posmod(row+dx,3)
+                if code==KEY_F: await click.call(tray.insert.center("Spot%d"%row))
+            "lamps":
+                row=posmod(row+dy,2)
+                if dx: await click.call(tray.insert.stop(row,lab.study.parts[row]+dx))
+            "address":
+                row=posmod(row+dy,3)
+                if code==KEY_F: await click.call(tray.insert.center("Record%d"%row))
+            "joints":
+                row=posmod(row+dx,3)
+                if code==KEY_F: await click.call(tray.insert.center("Joint%d"%row))
+            "pulse":
+                if code==KEY_F: await click.call(tray.insert.center("Capsule"))
+                if dx: await click.call(tray.insert.center("Terminal%d"%int(dx>0)))
             "watch":
                 row=posmod(row+dy,2)
                 var face=tray.get_node("Pocket")
@@ -102,7 +123,9 @@ static func point(lab, tray, moves: Array[Key], click: Callable) -> void:
             "film":
                 row=posmod(row+dy,2)
                 frame=posmod(frame+dx,6)
-                if lab.study.sample.face=="handoff":
+                if lab.study.sample.face=="signal":
+                    if code==KEY_F: await click.call(tray.insert.column(row,frame).get_center())
+                elif lab.study.sample.face=="handoff":
                     if dx: await click.call(tray.insert.center("Right" if dx>0 else "Left"))
                     if code==KEY_F:
                         if row==0: await click.call(tray.insert.center("Shot%d"%frame))

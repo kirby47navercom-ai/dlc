@@ -1,6 +1,7 @@
 extends RefCounted
 ## 물증의 조작 상태. 화면과 저장은 이 모델을 함께 쓰고, 시간 제한은 두지 않는다.
 const Inspection=preload("res://casework/observations/inspection.gd")
+const Postal=preload("res://casework/observations/postal.gd")
 var study: Inspection
 const Flow = preload("res://casework/models/flow.gd")
 const TYPES := ["stamp","overlay","spectrum","order","pipe","balance","clock","film","mirror"]
@@ -17,6 +18,11 @@ var network
 var cursor := 0
 var paused := false
 var laps := 0
+
+
+func _instrument(sample: Resource) -> Inspection:
+    if sample.kind in Postal.KINDS: return Postal.new(sample)
+    return Inspection.new(sample)
 
 
 func configure(data: Resource, index: int, legacy := false) -> void:
@@ -37,7 +43,7 @@ func configure(data: Resource, index: int, legacy := false) -> void:
     if not legacy:
         for sample in page.samples:
             if sample.fits(kind):
-                study=Inspection.new(sample)
+                study=_instrument(sample)
                 return
     var random := RandomNumberGenerator.new()
     random.seed = page.variation * 199 + 31 * slot + 91
@@ -256,7 +262,7 @@ func resume(saved: Dictionary) -> bool:
             if not spec.fits(kind): continue
             var candidate: Resource = spec if spec.kind==saved.sample else spec.previous
             if not candidate or candidate.kind!=saved.sample: continue
-            var resumed := Inspection.new(candidate)
+            var resumed := _instrument(candidate)
             if not resumed.restore(saved): return false
             study=resumed
             return true

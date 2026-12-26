@@ -57,7 +57,10 @@ func inspect(lab) -> void:
     studies+=1
     var s=lab.study
     var source: String=s.sample.source
-    check(state.research.proved(source) and (FILES.district(source)<FILES.district(lab.page.id) or source in lab.page.prior),"unrestored sense")
+    if source.is_empty():
+        check(lab.page.id=="hat" and s.sample.kind=="magnet","only the first field test needs no restored sense")
+    else:
+        check(state.research.proved(source) and (FILES.district(source)<FILES.district(lab.page.id) or source in lab.page.prior),"unrestored sense")
     if lab.kind=="film":
         check(s.sample.labels.size()==14 and s.sample.frames.size()==6 and not s.sample.frames.has(null),"six illustrated moments on both strips")
     var legacy=Lab.new()
@@ -102,7 +105,41 @@ func inspect(lab) -> void:
     bad=full.duplicate(true)
     bad.sample="wrong"
     check(not lab.resume(bad) and lab.snapshot()==full,"reject another instrument")
-    if s.sample.kind=="watch":
+    if s.sample.kind in Lab.Postal.KINDS:
+        var matches:=0
+        match s.sample.kind:
+            "magnet","address":
+                for spot in 3:
+                    s.focus=spot
+                    s.parts=PackedInt32Array([0,0])
+                    check(not s.solved(),"reading requires contact, not cursor position")
+                    s.mark()
+                    matches+=int(lab.solved())
+                var phantom:=full.duplicate(true)
+                phantom.values=[1,0]
+                check(not lab.resume(phantom),"cannot magnify an unexamined spot")
+            "lamps":
+                for a in 5:
+                    for b in 5:
+                        s.parts=PackedInt32Array([a,b])
+                        matches+=int(lab.solved())
+            "joints":
+                for mask in 8:
+                    s.parts=PackedInt32Array([mask&1,(mask>>1)&1,(mask>>2)&1])
+                    check(lab.solved()==(s.pressure()==2),"gauge agrees with air reaching outlet")
+                    matches+=int(lab.solved())
+            "pulse":
+                for live in 2:
+                    for wire in 2:
+                        s.parts=PackedInt32Array([live,0])
+                        s.contact(wire)
+                        matches+=int(lab.solved())
+                var phantom:=full.duplicate(true)
+                phantom.values=[0,2]
+                check(not lab.resume(phantom),"cannot choose a live contact without sending the capsule")
+        check(matches==1,"one physical observation consistent with the proof")
+        check(lab.resume(full),"restore after testing the manifold")
+    elif s.sample.kind=="watch":
         var matches:=0
         for hand in s.watch_choices(0):
             for why in s.watch_choices(1):
@@ -502,7 +539,7 @@ func _initialize() -> void:
                     check(absi(lab.reading(i,true))==10,"missing minutes "+page.captions[i])
     check(kinds.size()==9 and count==83 and seen.size()==42,"activity count")
     check(decisions==25,"25 evidence decisions in seven cases")
-    check(studies==33 and Steps.STEPS.size()==studies,"33 physical observations")
+    check(studies==39 and Steps.STEPS.size()==studies,"39 physical observations")
     check(restorations.size()==42,"unique rules")
     check(tools.size()==32 and not tools.has("SYS_OWL"),"all tools except final repair")
     for gear in state.upgrades:

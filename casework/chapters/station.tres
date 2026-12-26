@@ -12,6 +12,26 @@
 [ext_resource type="Texture2D" path="res://art/mechanisms/freight.webp" id="reel_freight"]
 [ext_resource type="Texture2D" path="res://art/city/valve.tres" id="city_valve"]
 [ext_resource type="Texture2D" path="res://art/city/diary.tres" id="city_diary"]
+[ext_resource type="PackedScene" path="res://casework/observations/SoundStrip.tscn" id="insert_SoundStrip"]
+[ext_resource type="Texture2D" path="res://art/inquiry/margins/wheel.tres" id="clip_wheel"]
+[ext_resource type="Texture2D" path="res://art/inquiry/cart.tres" id="clip_cart"]
+[ext_resource type="Texture2D" path="res://art/inquiry/horn.tres" id="clip_horn"]
+[ext_resource type="Texture2D" path="res://art/inquiry/film.tres" id="clip_film"]
+
+[sub_resource type="Resource" id="sheet_signal"]
+script = ExtResource("sample")
+kind = "film"
+face = "signal"
+insert = ExtResource("insert_SoundStrip")
+source = "time"
+title = "잘린 소리의 경계"
+task = "위 띠에서 안내가 끊긴 칸과 아래 띠에서 출발 종이 시작된 칸에 핀을 꽂는다."
+memo = "기록은 두 조각이다. 소리가 없는 동안에도 종이에는 가는 선이 남는다."
+tip = "안내가 자연스럽게 끝났다면 물결이 조금씩 작아졌을 텐데, 한곳만 다르다."
+hint = "위에서는 굵은 물결이 뚝 잘린 칸을, 아래에서는 평평한 선이 처음 솟는 칸을 찾는다."
+labels = PackedStringArray("안내 방송", "출발 종", "제동", "수레", "안내", "안내", "무음", "무음", "무음", "무음", "종", "종", "메아리", "무음")
+marks = PackedInt32Array(3, 2)
+frames = Array[Texture2D]([ExtResource("clip_wheel"), ExtResource("clip_cart"), ExtResource("clip_horn"), ExtResource("clip_horn"), ExtResource("clip_film"), ExtResource("clip_film")])
 
 [sub_resource type="Resource" id="watch_face"]
 script = ExtResource("sample")
@@ -158,6 +178,7 @@ on_restore = "탐정@2|빠졌던 열 분을 잇고 나니, 눈앞의 흔적도 �
 [sub_resource type="Resource" id="tape"]
 script = ExtResource("page")
 id = "tape"
+samples = Array[Resource]([SubResource("sheet_signal")])
 basis = PackedStringArray("time", "ink", "hat")
 observation = "급제동 뒤의 수레 안내가 중간에 잘렸다. 출발 알림은 온전하다."
 consistent = "정차 중 안내가 기록에서 일부 빠졌다."

@@ -1,0 +1,98 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://casework/observations/waybill.gd" id="script"]
+[ext_resource type="Material" path="res://art/city/ink.tres" id="cut"]
+[ext_resource type="Texture2D" path="res://city/book/scrap.svg" id="paper"]
+[ext_resource type="Texture2D" path="res://city/book/tape.svg" id="tape"]
+[ext_resource type="Texture2D" path="res://art/slices/stamp.tres" id="stamp"]
+
+[node name="Waybill" type="Control"]
+offset_left = 0
+offset_top = 0
+offset_right = 590
+offset_bottom = 386
+mouse_filter = 2
+script = ExtResource("script")
+
+[node name="Paper" type="TextureRect" parent="."]
+offset_left = 57
+offset_top = 83
+offset_right = 538
+offset_bottom = 309
+mouse_filter = 2
+texture = ExtResource("paper")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Tape" type="TextureRect" parent="."]
+offset_left = 86
+offset_top = 74
+offset_right = 202
+offset_bottom = 100
+mouse_filter = 2
+texture = ExtResource("tape")
+expand_mode = 1
+stretch_mode = 0
+rotation = -0.09
+
+[node name="Seal" type="TextureRect" parent="."]
+offset_left = 209
+offset_top = 106
+offset_right = 381
+offset_bottom = 278
+mouse_filter = 2
+material = ExtResource("cut")
+texture = ExtResource("stamp")
+expand_mode = 1
+stretch_mode = 5
+rotation = -0.095
+pivot_offset = Vector2(86,86)
+
+[node name="Guide0" type="Control" parent="."]
+offset_left = 60
+offset_top = 22
+offset_right = 530
+offset_bottom = 81
+mouse_filter = 2
+
+[node name="Guide1" type="Control" parent="."]
+offset_left = 60
+offset_top = 305
+offset_right = 530
+offset_bottom = 364
+mouse_filter = 2
+
+[node name="Record0" type="Control" parent="."]
+offset_left = 84
+offset_top = 101
+offset_right = 436
+offset_bottom = 160
+mouse_filter = 2
+
+[node name="Record1" type="Control" parent="."]
+offset_left = 84
+offset_top = 163
+offset_right = 436
+offset_bottom = 222
+mouse_filter = 2
+
+[node name="Record2" type="Control" parent="."]
+offset_left = 84
+offset_top = 225
+offset_right = 436
+offset_bottom = 284
+mouse_filter = 2
+
+[node name="Loupe" type="Control" parent="."]
+offset_left = 250
+offset_top = 41
+offset_right = 534
+offset_bottom = 325
+mouse_filter = 2
+
+[node name="Ink" type="Control" parent="."]
+offset_left = 0
+offset_top = 0
+offset_right = 590
+offset_bottom = 386
+mouse_filter = 2

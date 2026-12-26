@@ -1,0 +1,86 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://casework/observations/cap_probe.gd" id="script"]
+[ext_resource type="Material" path="res://art/city/ink.tres" id="cut"]
+[ext_resource type="Texture2D" path="res://art/slices/cap.tres" id="cap"]
+[ext_resource type="Texture2D" path="res://casework/observations/lodestone.svg" id="magnet"]
+
+[node name="CapProbe" type="Control"]
+offset_left = 0
+offset_top = 0
+offset_right = 590
+offset_bottom = 386
+mouse_filter = 2
+script = ExtResource("script")
+
+[node name="Cap" type="TextureRect" parent="."]
+offset_left = 105
+offset_top = 67
+offset_right = 485
+offset_bottom = 309
+mouse_filter = 2
+material = ExtResource("cut")
+texture = ExtResource("cap")
+expand_mode = 1
+stretch_mode = 5
+pivot_offset = Vector2(80, 154)
+
+[node name="Spot0" type="Control" parent="."]
+offset_left = 146
+offset_top = 107
+offset_right = 218
+offset_bottom = 176
+mouse_filter = 2
+
+[node name="Spot1" type="Control" parent="."]
+offset_left = 276
+offset_top = 116
+offset_right = 348
+offset_bottom = 184
+mouse_filter = 2
+
+[node name="Spot2" type="Control" parent="."]
+offset_left = 370
+offset_top = 223
+offset_right = 444
+offset_bottom = 285
+mouse_filter = 2
+
+[node name="Magnet" type="TextureRect" parent="."]
+offset_left = 139
+offset_top = 38
+offset_right = 225
+offset_bottom = 120
+mouse_filter = 2
+texture = ExtResource("magnet")
+expand_mode = 1
+stretch_mode = 5
+pivot_offset = Vector2(43, 80)
+
+[node name="Tab0" type="Control" parent="."]
+offset_left = 37
+offset_top = 308
+offset_right = 199
+offset_bottom = 356
+mouse_filter = 2
+
+[node name="Tab1" type="Control" parent="."]
+offset_left = 214
+offset_top = 308
+offset_right = 376
+offset_bottom = 356
+mouse_filter = 2
+
+[node name="Tab2" type="Control" parent="."]
+offset_left = 391
+offset_top = 308
+offset_right = 553
+offset_bottom = 356
+mouse_filter = 2
+
+[node name="Ink" type="Control" parent="."]
+offset_left = 0
+offset_top = 0
+offset_right = 590
+offset_bottom = 386
+mouse_filter = 2

@@ -786,7 +786,7 @@ func _click(at: Vector2, button: int) -> void:
             key(KEY_D if button==MOUSE_BUTTON_WHEEL_DOWN else KEY_A)
         elif view == View.LAB and not Pointer.contains(spread.gauge, at):
             return
-        elif view==View.LAB and model.study and model.kind in ["stamp","film"]:
+        elif view==View.LAB and model.study and (model.kind in ["stamp","film"] or model.study.sample.kind=="joints"):
             key(KEY_D if button==MOUSE_BUTTON_WHEEL_DOWN else KEY_A)
         elif view==View.LAB and (model.network or model.kind=="overlay"):
             if model.network:

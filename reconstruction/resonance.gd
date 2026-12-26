@@ -24,10 +24,15 @@ const CUES:={
 var cache:={}
 
 
-func play_sample(id:String) -> bool:
+func prepare_sample(id:String) -> bool:
     if not id in CUES and not id.begins_with("weight"):return false
     if not cache.has(id):
         cache[id]=synthesize(id)
+    return true
+
+
+func play_sample(id:String) -> bool:
+    if not prepare_sample(id): return false
     stream=cache[id]
     play()
     return true

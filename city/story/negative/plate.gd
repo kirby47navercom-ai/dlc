@@ -1,4 +1,6 @@
 extends Control
+const Trace := preload("res://city/story/negative/trace.gd")
+@onready var trace: Trace = $Trace
 ## 움직이는 원화와 조사 지점은 같은 좌표계를 쓴다. 현재 원판만 재생한다.
 @export var reels: Array[Texture2D]
 @export_range(6, 24, 1) var fps := 12
@@ -100,4 +102,4 @@ func refresh(reading, effect: bool) -> void:
     if has_node("Docket"):
         holding = reading.has_aid(reading.Aid.HOLD) and reading.side==1 and reading.raised>0 and not reading.found
         $Docket.apply(reading)
-    $Trace.observe(reading, effect)
+    trace.observe(reading, effect)

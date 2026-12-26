@@ -114,6 +114,8 @@ func start() -> void:
     await preload("res://tests/last_proof_input.gd").wind(self,city)
     shot = city.get_node("LastProof")
     check(city.mode==city.Mode.TALK and not shot.visible,"Introduction")
+    var spool: AudioStreamPlayer=shot.get_node("Resonance")
+    check(not spool.playing and spool.stream==null and spool.cache.has("spool"),"prime the projector without playing it")
     await photo("00_lens")
     await prepared(0)
     await tap()

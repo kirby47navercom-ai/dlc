@@ -74,8 +74,11 @@ func run() -> void:
         return
     var arrival := menu.get_node("Arrival")
     check(not ResourceLoader.has_cached("res://casework/files.tres")
-            and not ResourceLoader.has_cached("res://art/mechanisms/doors.webp"),
+            and not ResourceLoader.has_cached("res://art/mechanisms/doors.webp")
+            and not ResourceLoader.has_cached("res://art/story/doorstep0.webp"),
             "reading district names on the title should not decode the investigation reels")
+    var calibration: SubViewport = app.get_node("OpticalCheck")
+    check(calibration.gui_disable_input and calibration.size==Vector2i(3,3),"no visible or interactive lens preview")
     var start := Time.get_ticks_msec()
     key(KEY_ENTER)
     check(menu.get_node("Transit").visible and not menu.game,"start awaits resources")
@@ -87,6 +90,9 @@ func run() -> void:
     key(KEY_DOWN)
     check(menu.items.get_node("Options").has_focus(), "skip disabled load")
     await early_practice(arrival)
+    if DisplayServer.get_name()!="headless":
+        await RenderingServer.frame_post_draw
+    check(calibration.render_target_update_mode==SubViewport.UPDATE_DISABLED, "no continuing optical pass")
     key(KEY_ENTER)
     check(menu.options.visible and menu.page == menu.Page.OPTIONS,"open options while preparing")
     key(KEY_ESCAPE)

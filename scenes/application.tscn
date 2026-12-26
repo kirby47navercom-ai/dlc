@@ -17,8 +17,11 @@
 
 [ext_resource type="Script" path="res://interface/front/arrival.gd" id="arrival"]
 [ext_resource type="PackedScene" path="res://interface/front/Transit.tscn" id="transit"]
+[ext_resource type="PackedScene" path="res://scenes/effects/OpticalCheck.tscn" id="optical_check"]
 
 [node name="Application" type="Node"]
+
+[node name="OpticalCheck" parent="." instance=ExtResource("optical_check")]
 
 [node name="Session" type="Node" parent="."]
 process_mode = 1

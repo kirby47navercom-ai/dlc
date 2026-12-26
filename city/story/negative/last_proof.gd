@@ -1,6 +1,7 @@
 extends CanvasLayer
 const Bindings := preload("res://interface/keys/bindings.gd")
 ## 세 장의 원판은 우체국 작업대에서 마지막 기능을 고친 뒤에만 들어온다.
+const Plate := preload("res://city/story/negative/plate.gd")
 const Model = preload("res://city/story/negative/exposure.gd")
 const Log = preload("res://reconstruction/log.gd")
 const Result = Model.Result
@@ -17,7 +18,7 @@ const Result = Model.Result
 var _owner: Node
 var book := Model.new()
 var _end: Callable
-var plate: Control
+var plate: Plate
 var _glide: Tween
 var _flight: Tween
 var _status: Tween
@@ -36,6 +37,7 @@ func _ready() -> void:
 ## 소리와 입력, 장면 전환은 플레이어가 확인한 뒤에만 시작한다.
 func introduce() -> String:
     $Prepare.prepare(reels[0].picture)
+    _pipe.prepare_sample("spool")
     return introduction
 
 

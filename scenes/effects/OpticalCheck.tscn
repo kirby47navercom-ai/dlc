@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/effects/optical_check.gd" id="prepare"]
+[ext_resource type="Shader" path="res://city/story/negative/aperture.gdshader" id="aperture"]
+
+[sub_resource type="ShaderMaterial" id="lens"]
+shader = ExtResource("aperture")
+
+[sub_resource type="Gradient" id="blank"]
+
+[sub_resource type="GradientTexture2D" id="paper"]
+gradient = SubResource("blank")
+width = 3
+height = 3
+
+[node name="OpticalCheck" type="SubViewport"]
+editor_description = "첫 화면을 준비할 때 조리개 셰이더를 빈 종이로 한 번만 컴파일한다. 실제 필름과 음원은 읽지 않는다."
+script = ExtResource("prepare")
+disable_3d = true
+gui_disable_input = true
+size = Vector2i(3, 3)
+render_target_update_mode = 1
+
+[node name="Blank" type="Sprite2D" parent="."]
+material = SubResource("lens")
+position = Vector2(1.5, 1.5)
+texture = SubResource("paper")

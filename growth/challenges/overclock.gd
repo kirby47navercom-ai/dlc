@@ -91,7 +91,7 @@ func refresh_key() -> void:
 
 
 func _switch_labels() -> void:
-    var key := Bindings.pad_name(KEY_E) if Bindings.using_pad else Bindings.keyboard_name(KEY_E)
+    var key := Bindings.pad_name(KEY_T) if Bindings.using_pad else Bindings.keyboard_name(KEY_T)
     $Pads/P1/Switch/Name.write("도트" if _pixel else key)
     $Pads/P3/Switch/Name.write(key if _pixel else "선화")
 
@@ -180,7 +180,7 @@ func handle_key(code: Key, pressed: bool) -> void:
     match code:
         KEY_SPACE:
             _jump = jump_buffer
-        KEY_E:
+        KEY_T, KEY_E:
             _set_pixel(not _pixel)
             sound.emit(&"select")
         KEY_X:

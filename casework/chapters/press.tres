@@ -28,7 +28,7 @@ task = "본문에서 테두리가 두 겹으로 찍힌 자리를 모두 뜬다."
 memo = "레오의 서명과 호외 제목을 빼고 본문만 대조한다."
 tip = "W로 테두리를 비춘다. 안쪽에 마름모가 하나 더 있으면 두 번 찍힌 활자다."
 hint = "제목과 서명은 본문 바깥이다. 활자 안쪽에 남은 선을 본다."
-labels = PackedStringArray("제목", "신원 미상", "서명", "사고사", "사고 종결", "발행호")
+labels = PackedStringArray("제목", "신원 미상", "서명", "사고사", "단순 사고 종결", "발행호")
 marks = PackedInt32Array(2, 4, 4, 4, 4, 2)
 rule = PackedInt32Array(26)
 
@@ -102,7 +102,7 @@ other = ExtResource("slices_letter")
 reel = ExtResource("reel_tube")
 cells = Vector2i(6, 4)
 question = "옥상 초고와 윤전기 호외 중 어느 쪽이 먼저인가?"
-opening = "탐정@2|구겨진 초고를 펴 보니 윤전기 호외랑 내용이 완전히 달라.\n부엉이|호외가 이미 나간 뒤에 기자가 변명하려고 새로 써 둔 건 아냐?\n탐정@3|잉크 마른 결이 달라. 어느 쪽이 먼저 쓰였는지 따져 보면 돼.\n탐정@2|초고가 기송관을 떠난 시각이랑 윤전기 기록을 나란히 짚어 보자."
+opening = "탐정@2|구겨진 초고를 펴 보니 윤전기 호외랑 내용이 완전히 달라.\n부엉이|호외가 이미 나간 뒤에 기자가 변명하려고 새로 써 둔 건 아냐?\n탐정@3|어느 쪽이 먼저 나왔는지 따져 보면 돼.\n탐정@2|초고가 기송관을 떠난 시각이랑 윤전기 기록을 나란히 짚어 보자."
 result = "탐정@5|윤전기 활자가 바뀌기 직전에 올려 보낸 진짜 원본이야.\n부엉이|뒤늦게 꾸민 변명이 아니었구나. 원본을 살리려고 옥상으로 날렸네.\n탐정@2|초고가 빠진 뒤 활자가 바뀌어 부고가 됐네. 생사는 따로 봐야지.\n부엉이|바람 센 지붕에 원고를 쏘아 올릴 정도면 레오 씨도 참 절박했어."
 captions = PackedStringArray("옥상 기송관", "구겨진 초고", "윤전기 호외", "발송 시각")
 relationship = ""
@@ -150,7 +150,7 @@ task = "덧인쇄가 닿기 전에 롤러를 세워, 본문 세 칸이 모두 �
 memo = "제동쇠를 당기면 그 순간의 판면이 종이에 찍힌다. 몇 번이고 다시 찍을 수 있다."
 tip = "롤러를 한 칸씩 돌려 본다. 종이가 들어와도 처음에는 일부만 찍힌다."
 hint = "인주가 묻고 두 번째 테두리가 생기기 직전, 세 칸이 또렷한 순간을 잡는다."
-labels = PackedStringArray("인물", "행선지", "배달부", "생존", "생존", "생존", "사고사", "사고사", "번짐", "수로 탈출", "수로 탈출", "덧인쇄", "사고 종결", "사고 종결")
+labels = PackedStringArray("인물", "행선지", "배달부", "생존", "생존", "생존", "사고사", "사고사", "번짐", "수로 탈출", "수로 탈출", "덧인쇄", "단순 사고 종결", "단순 사고 종결")
 marks = PackedInt32Array(2, 2)
 frames = Array[Texture2D]([ExtResource("city_type"), ExtResource("shot_inquiry_margins_type"), ExtResource("city_paper"), ExtResource("shot_inquiry_margins_roller"), ExtResource("city_press"), ExtResource("city_paper")])
 

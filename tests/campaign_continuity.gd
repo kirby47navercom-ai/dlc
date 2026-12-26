@@ -101,6 +101,7 @@ func post_office() -> void:
     await frames(12)
     await tap()
     key(KEY_S, false)
+    check(game.text.detail in "\n".join(game.hud._lines), "a lens bought early still gets its errand")
     await finish_lines()
     check(book.stage == Stage.DETAIL and book.evidence == 15, "prepaid lens")
     await go(alley_x("Bench") - 61)
@@ -409,8 +410,9 @@ func ask_again() -> void:
     check(city.has("asked"),"interrogated")
 
 
-func collect_proof(id: String) -> void:
-    await pilot.pick(id)
+func collect_proof(id: String, held := false) -> void:
+    if not held:
+        await pilot.pick(id)
     await investigate.prove(id)
 
 
@@ -635,11 +637,12 @@ func districts() -> void:
     await pilot.jump("Press",true)
     await pilot.jump("Attic",true)
     await pilot.jump("Ballot",true)
-    await collect_proof("consent")
+    await pilot.pick("consent")
     await landing_walk(6630)
     if not rail:
         await exit_at("West",1)
     await exit_at("Lift",6)
+    await collect_proof("consent",true)
     await investigate.prove("double")
     await pilot.wire("Winch")
     await pilot.jump("Finial",true,true,false,true)

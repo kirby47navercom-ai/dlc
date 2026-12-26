@@ -1,4 +1,6 @@
 extends Control
+## The visible sheet changed ink after it was laid down, so the next turn needs a new print of it.
+signal reprint
 ## 지면 구성, 활자, 사진과 잉크. 입력이나 게임 규칙은 이 씬에 두지 않는다.
 const Typeset = preload("res://interface/language/typeset.gd")
 const Paragraph=preload("res://interface/press/paragraph.gd")
@@ -121,6 +123,7 @@ func appear() -> void:
     _tween.tween_property(self,"rotation",0.0,settle)
     _tween.tween_property(self,"modulate:a",1.0,settle*.65)
     _tween.tween_property(self,"scale",Vector2.ONE,settle)
+    _tween.finished.connect(reprint.emit)
     _settle_motion()
 
 
@@ -487,7 +490,7 @@ func update_device(model, tips: int, warning := "") -> void:
         tally = "대조   %d / %d" % [model.plate+1,model.values.size()/3]
         if page.id=="punch":
             caption = "의뢰장   ·   "+("턱끈" if model.plate==0 else "초고")
-            $Experiment/Frame/First.texture = preload("res://art/slices/letter.tres")
+            $Experiment/Frame/First.texture = preload("res://case/post/punch_slip.svg")
             $Experiment/Frame/Second.texture = page.other if model.plate==0 else preload("res://art/city/paper.tres")
     else:
         for i in 4:
@@ -516,6 +519,7 @@ func update_device(model, tips: int, warning := "") -> void:
     $Experiment/Memo.text = Paragraph.balance($Experiment/Memo,hint if hint else base)
     _tag($Experiment/Comment,warning if warning else comment,RED if warning else INK)
     _fit_experiment()
+    reprint.emit()
 
 
 ## Hint one is a visible discrepancy. Hint two is one edit, recomputed
@@ -586,7 +590,7 @@ func _nudge(model) -> String:
     elif model.kind=="order":
         for i in 4:
             if model.values[i]!=i:
-                return "%d번째 장면은 ‘%s’다. 이 장면을 옮긴 뒤 나머지 관계도 확인한다." % [i+1,model.page.captions[i]]
+                return "%d번째 칸에는 ‘%s’ 장면을 놓는다. 그 뒤 나머지 관계도 확인한다." % [i+1,model.page.captions[i]]
     else:
         for i in 4:
             if model.values[i]!=model.reference[i]:

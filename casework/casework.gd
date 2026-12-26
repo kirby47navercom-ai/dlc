@@ -12,6 +12,7 @@ enum View { INDEX, LAB, BOARD, REVIEW, REASON, CORRECTION }
 @export_range(2.0, 20.0, 0.5, "suffix:px") var pin_drag_distance := 8.0
 var argument
 @export var pages_scene: PackedScene
+@export_multiline var errand := "탐정@2|활자판은 챙겼어. 이건 베르너 앞에서 펼쳐야지."
 var turn: Node2D
 var spread: Control:
     get:
@@ -20,6 +21,7 @@ var spread: Control:
             add_child(pages)
             turn = pages.get_node("Turn")
             spread = pages.get_node("Spread")
+            spread.reprint.connect(turn.refresh)
             spread.registry = registry
             for command in spread.commands.get_children():
                 command.activated.connect(key)
@@ -250,6 +252,10 @@ func develop_here(id: String) -> bool:
 
 
 func _start_film() -> void:
+    # The petition is laid out before Werner. Collecting its type at the press is only the errand.
+    if page.id == "consent" and registry.zone != 6:
+        _say(errand, _return_field)
+        return
     _fold(true)
     game.reconstruction.begin(page.id, _enter_lab)
 

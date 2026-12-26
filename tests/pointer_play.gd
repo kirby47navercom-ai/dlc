@@ -123,7 +123,7 @@ func devices() -> void:
                 await Mouse.send(self, left)
                 check(panel.feedback.text == panel._row.clue, "the previous pan stops accepting answers")
                 await Mouse.send(self, right)
-                check(panel.feedback.text == panel._row.correction and not panel._busy,
+                check(panel.feedback.text == panel._row.doubt and not panel._busy,
                         "press the active pan to test the selected cargo")
             "lens0":
                 await Mouse.hit(panel.get_node("Console/Lens/Socket%d" % dest))

@@ -49,6 +49,7 @@
 | 주조소 | 중앙역 | `Points/Copper/Arrival` |
 | 온실 | 중앙역 | `Points/Glass/Arrival` |
 | 인쇄소 | 중앙역 | `Points/News/Arrival` |
+| 의회 탑 | 중앙역 | `Points/Lift/Arrival` |
 | 수로 | 우체국 | `Points/Drain/Arrival` |
 | 우체국 | 수로 | `Points/Drain/Arrival` |
 | 주조소 | 수로 | `Points/Canal/Arrival` |

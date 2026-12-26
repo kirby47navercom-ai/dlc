@@ -27,7 +27,7 @@ offset_bottom = 900.0
 mouse_filter = 2
 
 [node name="District" type="Label" parent="."]
-offset_left = 153.0
+offset_left = 235.0
 offset_top = 69.0
 offset_right = 589.0
 offset_bottom = 108.0

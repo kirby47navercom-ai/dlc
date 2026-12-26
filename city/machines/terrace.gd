@@ -14,6 +14,7 @@ signal accepted(commit: bool)
 @export_range(52,104,1,"suffix:px") var separation := 83.0
 var _turns := PackedInt32Array([0,0,0])
 var _slot := 0
+var _tips := 0
 var _pointer := 0.0
 var _tween: Tween
 var _calm := false
@@ -34,6 +35,8 @@ func _ready() -> void:
 func open(slot: int, values: PackedInt32Array, calm: bool) -> void:
     _slot = slot
     _turns = values.duplicate()
+    _tips = 0
+    $Help.text = ""
     $Rubbing.active = slot
     $Heading.text = ["왼쪽 거울","가운데 거울","오른쪽 거울"][slot]
     _calm = calm
@@ -70,10 +73,21 @@ func handle(key: int) -> void:
         KEY_D, KEY_RIGHT, KEY_DOWN, KEY_S: _choose(posmod(choice-1,4))
         KEY_E, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE: accepted.emit(true)
         KEY_ESCAPE: accepted.emit(false)
+        KEY_H: _help()
+
+
+## First where to look, then how many bases already match. The angles themselves stay on the rubbing.
+func _help() -> void:
+    _tips += 1
+    var matched := 0
+    for i in 3:
+        matched += int(_turns[i] == Rubbing.angles()[i])
+    $Help.text = "탁본에서 붉은 쐐기가 향한 쪽으로 받침 바늘을 돌린다." if _tips == 1 else "탁본과 방향이 맞은 거울   %d / 3" % matched
 
 
 func _choose(next: int) -> void:
     if next == choice: return
+    $Help.text = ""
     _turns[_slot] = next
     if _calm or is_zero_approx(pivot_time):
         settle()

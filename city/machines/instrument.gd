@@ -4,6 +4,8 @@ extends Node
 @export var heading: String
 @export var question: String
 @export var clue: String
+## 첫 오답에는 까닭만 말한다. 비워 두면 correction을 바로 쓴다.
+@export var doubt: String
 @export var correction: String
 @export var result: String
 @export var adjust: String

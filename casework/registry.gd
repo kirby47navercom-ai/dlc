@@ -192,6 +192,14 @@ func recommend() -> int:
     return best
 
 
+## The rooftop evidence still waiting in another street, so a trip is not sent back midway.
+func errand() -> Resource:
+    if not needs_board() or recommend() == 6:
+        return null
+    var page: Resource = FILES.files[chapter()].pages[recommend()]
+    return page if page.rooftop >= 0 and not exists(page.id) and not prerequisite(page) and unmet(page).is_empty() else null
+
+
 func location(page: Resource) -> String:
     if page.rooftop>=0:
         return FILES.files[page.rooftop].region + "  ·  " + page.approach

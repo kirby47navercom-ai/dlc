@@ -297,10 +297,10 @@ kind = "balance"
 title = "이중 백업 분배판"
 source = "replace"
 task = "세 플러그를 오토의 눈과 분배관에 나눠 꽂아 두 전력계의 바늘을 맞춘다."
-memo = "두 곳에 온전한 사본을 한 부씩 남긴다. 플러그의 접점 하나가 전력 한 칸을 쓴다."
+memo = "두 곳의 사본은 이미 온전하다. 플러그는 전력만 나눈다. 접점 하나가 전력 한 칸을 쓴다."
 tip = "플러그를 고른 뒤 위쪽 계기를 누른다. 선택한 플러그를 다시 누르면 연결할 곳이 바뀐다."
 hint = "오토의 눈은 이미 한 칸을 쓴다. 접점이 가장 많은 플러그를 어느 쪽에 꽂을지 생각한다."
-labels = PackedStringArray("기억", "필름", "음성")
+labels = PackedStringArray("첫째 선", "둘째 선", "셋째 선")
 marks = PackedInt32Array(2, 4, 3)
 rule = PackedInt32Array(1, 3)
 

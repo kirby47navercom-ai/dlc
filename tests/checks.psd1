@@ -79,6 +79,7 @@
         'tests/automation'
         'tests/save_recovery'
         'tests/early_exit'
+        'tests/scene_order'
         'tests/journal'
         'tests/preferences'
         'tests/chain_fx'

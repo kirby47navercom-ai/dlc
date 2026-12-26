@@ -79,6 +79,7 @@ var _row: Node
 var _busy := false
 var _sweep := 0.0
 var _golden := false
+var _missed := false
 var _last_gold := false
 var _wing := false
 var _approaching := false
@@ -226,6 +227,7 @@ func _enable_counter() -> void:
 
 func _load_row(id: String, initial: int) -> void:
     _row = programs.get_node(id)
+    _missed = false
     _cursor = clampi(initial, 0, maxi(0, _row.options.size() - 1))
     $Console/Section.text = _row.section
     $Console/Heading.text = _row.heading
@@ -373,6 +375,8 @@ func _command(key: int) -> void:
         _fit_input(key)
         return
     if _device == "reverse":
+        if key == KEY_H:
+            _message("도장이 금빛으로 바뀌는 순간 X를 누른다. 일찍 누르면 백업이 하나 준다.")
         if key == KEY_X:
             if _wing and not _golden:
                 if _approaching:
@@ -393,6 +397,8 @@ func _command(key: int) -> void:
                 _submit(_golden)
         return
     match key:
+        KEY_H:
+            _message(_row.clue)
         KEY_A, KEY_LEFT, KEY_D, KEY_RIGHT:
             var step := -1 if key == KEY_A or key == KEY_LEFT else 1
             _cursor = wrapi(_cursor + step, 0, _row.options.size())
@@ -408,7 +414,8 @@ func _message(text: String, color := INK) -> void:
 
 func _submit(correct: bool) -> void:
     if not correct:
-        _message(_row.correction, WARNING_INK)
+        _message(_row.correction if _missed or not _row.doubt else _row.doubt, WARNING_INK)
+        _missed = true
         sound.emit(&"error")
         if _device.begins_with("lens"):
             assembly.lock_lens(int(_device.right(1)),false,success_duration)

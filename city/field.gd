@@ -62,6 +62,8 @@ var _street_motion := false
 var _light := Color.TRANSPARENT
 var _wire_used := false
 var _last_goal := ""
+## 결전 뒤 오토의 태엽은 스스로 멎었다고 말한 다음에 선다.
+var _wound_down := false
 var _full := false
 @onready var _courier_texture: Texture2D = $Echo.texture
 @onready var _courier_scale: Vector2 = $Echo.scale
@@ -352,7 +354,7 @@ func _visuals(switch_light: Node2D = null) -> void:
     var npc := points.get_node("NPC")
     if npc != _witness:
         _bind_residents(npc)
-    npc.visible = (zone != 0 or record.level == 7) and (zone != 6 or not has("won"))
+    npc.visible = (zone != 0 or record.level == 7) and (zone != 6 or not has("won") or not record.has("square"))
     if zone == 1:
         street.get_node("Square").visible = record.has("6:won") and record.level < 7
     if zone == 3:
@@ -649,7 +651,7 @@ func _process(delta: float) -> void:
         device.clear_silhouette(body)
         if _street_motion and absf(device.global_position.x - hero.global_position.x) < 1380.0:
             device.wind_clock(delta)
-    var resting: bool = record.has("6:won") and record.level < 7
+    var resting: bool = record.has("6:won") and record.level < 7 and (_wound_down or zone != 6)
     var limits := Vector2(street.get_node("Street/West").position.x + 40,
             street.get_node("Street/East").position.x - 40)
     var expressive: bool = state.owl_moving()

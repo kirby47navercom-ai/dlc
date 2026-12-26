@@ -3,7 +3,7 @@ extends "res://casework/observations/insert.gd"
 ## The proof stays on the table while the cylinder is jogged or played.
 @export var stages := PackedStringArray(["인주 묻음","급지","원본 인쇄","덧인쇄","압착","배출"])
 @export var original := PackedStringArray(["배달부","생존","수로로 탈출"])
-@export var altered := PackedStringArray(["신원 미상","사고사","사고 종결"])
+@export var altered := PackedStringArray(["신원 미상","사고사","단순 사고 종결"])
 @export_range(62,86) var radius := 77.0
 @export_range(0.2,0.8,0.05) var slow_rate := 0.4
 var _proof := -1

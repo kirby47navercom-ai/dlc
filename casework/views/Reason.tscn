@@ -26,9 +26,9 @@ offset_bottom = 900.0
 mouse_filter = 2
 
 [node name="Tag" type="Label" parent="."]
-offset_left = 162.0
+offset_left = 244.0
 offset_top = 66.0
-offset_right = 612.0
+offset_right = 694.0
 offset_bottom = 123.0
 mouse_filter = 2
 text = "현장에서 확인한 사실"

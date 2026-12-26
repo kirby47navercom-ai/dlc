@@ -681,7 +681,7 @@ one_way_collision = true
 [node name="heat" type="Node2D" parent="Points" ]
 position = Vector2(3740, 412)
 script = ExtResource("spot")
-caption = "그을린 주문서"
+caption = "그을린 수령지"
 height = 104.0
 
 [node name="Shade" type="Sprite2D" parent="Points/heat" ]

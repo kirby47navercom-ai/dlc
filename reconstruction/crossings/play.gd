@@ -361,6 +361,8 @@ func _effect() -> void:
     sheet.set_shader_parameter("origin",Vector2((spots[side].x-origin.x+800.)/1600.,.64))
     sheet.set_shader_parameter("sky",index==2 or index==4)
     if index==2:sheet.set_shader_parameter("dawn",chart.negative)
+    sheet.set_shader_parameter("overcast",float(index==4))
+    $Evidence/Memories.visible=index==4 and side==0
     _glow=create_tween()
     _glow.tween_method(_uncover,0.,1.,shutter+dwell).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
     _glow.tween_interval(1.6)
@@ -370,6 +372,9 @@ func _effect() -> void:
 
 func _uncover(a:float) -> void:
     tint.material.set_shader_parameter("strength",a)
+    # 네 주민의 물건은 갈라진 틈을 따라 하나씩 떠오른다.
+    var memories:=$Evidence/Memories.get_children()
+    for i in memories.size():memories[i].modulate.a=smoothstep(.45+i*.1,.6+i*.1,a)
 
 
 func _conversation() -> void:

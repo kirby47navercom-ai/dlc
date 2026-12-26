@@ -324,9 +324,9 @@ stretch_mode = 0
 
 [node name="Current" type="Label" parent="."]
 offset_left = 104
-offset_top = 555
-offset_right = 1125
-offset_bottom = 609
+offset_top = 548
+offset_right = 590
+offset_bottom = 612
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.0941, 0.2157, 0.2784, 1)
 theme_override_fonts/font = ExtResource("body")

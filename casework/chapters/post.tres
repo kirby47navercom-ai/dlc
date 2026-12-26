@@ -7,7 +7,8 @@
 [ext_resource type="Texture2D" path="res://art/mechanisms/hat.webp" id="reel_hat"]
 [ext_resource type="Texture2D" path="res://art/slices/strap.tres" id="slices_strap"]
 [ext_resource type="Texture2D" path="res://art/slices/letter.tres" id="slices_letter"]
-[ext_resource type="Texture2D" path="res://art/slices/stamp.tres" id="slices_stamp"]
+[ext_resource type="Texture2D" path="res://interface/keepsake/seal.svg" id="censor"]
+[ext_resource type="Texture2D" path="res://case/post/punch_slip.svg" id="request"]
 [ext_resource type="Texture2D" path="res://art/mechanisms/tube.webp" id="reel_tube"]
 [ext_resource type="Texture2D" path="res://art/slices/print.tres" id="slices_print"]
 [ext_resource type="Texture2D" path="res://art/city/bag.tres" id="city_bag"]
@@ -99,7 +100,7 @@ cells = Vector2i(5, 4)
 question = "천장 자석은 무엇을 붙들고 있나?"
 opening = "탐정@3|바람이 부는데 모자 챙이 꼼짝도 안 해.\n탐정@2|보이지 않는 줄인가 했는데, 위쪽 기송관 자석이 잡아당기고 있어.\n부엉이|모자 금속 장식이 걸렸나? 아님 상자 뒤 쇠판이랑 같은 게 들었나.\n탐정@2|손대면 알겠지. 자력이 어디에 물렸는지 보자."
 result = "탐정@4|챙 안쪽이 딱딱해. 얇은 쇠판을 본드로 붙여 놨어.\n부엉이|모자 장식이 아니었네. 처음부터 모자만 공중에 걸 셈이었어.\n탐정@5|사람은 없고 모자 하나만 매달린 거야.\n탐정@3|멀리서 보면 감쪽같이 사라진 것처럼 보이겠지. 왜 굳이 띄웠을까."
-captions = PackedStringArray("모자 챙", "모자 안쪽", "본드 자국", "천장 자석")
+captions = PackedStringArray("배달 모자", "모자 안쪽", "본드 자국", "얇은 쇠판")
 relationship = ""
 finding = "자석은 배달부가 아닌 모자 안쪽 쇠판만 붙들었다."
 disputed = "천장 고리에 걸려서 저 높이에 매달린 거다."
@@ -125,13 +126,13 @@ script = ExtResource("page")
 id = "strap"
 title = "의뢰장과 턱끈"
 art = ExtResource("slices_strap")
-other = ExtResource("slices_letter")
+other = ExtResource("request")
 reel = ExtResource("reel_hat")
 cells = Vector2i(5, 4)
 question = "턱끈과 의뢰장의 구멍은 같은 펀치인가?"
 opening = "탐정@2|끊어진 턱끈 끝이 뜯긴 게 아니야. 칼날로 한 번에 스윽 베었어.\n부엉이|바람에 날아간 척하려면 좀 거칠게 찢지, 손놀림이 너무 차분하네.\n탐정@3|끝자락에 찍힌 작은 마름모 구멍 둘… 어젯밤 의뢰장이랑 닮았어.\n부엉이|우연히 비슷한 건지 같은 펀치인지, 둘이 딱 포개 봐."
 result = "탐정@4|오른쪽 윗귀가 살짝 이가 나간 자국까지 똑같아.\n부엉이|그럼 의뢰장 보낸 쪽이랑 이 모자 주인이 한패라는 얘기네.\n탐정@3|글쎄, 같은 사무실 펀치를 다른 사람이 썼을 수도 있어.\n탐정@2|아직 누가 찍었는지는 몰라.\n부엉이|그래도 의뢰장이랑 현장 모자가 같은 펀치라니, 그냥 넘길 흔적은 아니지."
-captions = PackedStringArray("의뢰장 귀퉁이", "잘린 턱끈", "마름모 둘", "구멍 모서리")
+captions = PackedStringArray("잘린 턱끈", "마름모 둘", "구멍 모서리", "의뢰장")
 relationship = ""
 finding = "의뢰장과 턱끈에 같은 펀치의 윗귀 잘린 구멍이 남았다."
 brief = "의뢰장과 턱끈에는 윗귀가 잘린 같은 펀치 자국이 있다."
@@ -166,13 +167,13 @@ basis = PackedStringArray()
 joint = "송장은 의회행 기밀 화물로 적혔다. 왜 돌려 달라고 했는지는 아직 모른다."
 title = "접힌 붉은 송장"
 art = ExtResource("slices_letter")
-other = ExtResource("slices_stamp")
+other = ExtResource("censor")
 reel = ExtResource("reel_tube")
 cells = Vector2i(6, 4)
 question = "도장 밑에 가려진 원래 행선지는 어디인가?"
 opening = "탐정@2|접힌 주름을 펴 봐도 도장 인주가 너무 진해. 밑글씨가 뭉개졌어.\n부엉이|의뢰장엔 주인 없는 8kg 반송 화물이라 적혀 있었지.\n탐정@3|인주랑 인쇄 잉크는 빛을 먹는 결이 달라. 비스듬히 비추면 갈릴 거야.\n탐정@2|일단 도장 밑에 뭐라고 적혀 있는지부터 읽어 보자."
 result = "탐정@4|‘중앙 의회 지구, 기밀 화물, 8kg.’ 송장엔 이렇게 적혔어.\n부엉이|8kg은 맞아. 그런데 반송 얘긴 어디 갔지?\n탐정@3|기밀 송장인데, 의뢰인은 왜 굳이 반송이라 불렀을까.\n탐정@9|의회 이름이 박힌 기밀 화물이야. 이 짐이 어디로 빠졌는지 봐야지."
-captions = PackedStringArray("접힌 송장", "겹친 인주", "가려진 행선지", "8kg 표기")
+captions = PackedStringArray("접힌 송장", "가려진 행선지", "8kg 표기", "붉은 검열인")
 relationship = ""
 finding = "송장에 적힌 원래 표기는 의회행 기밀 화물 8kg이다."
 brief = "송장 밑글자는 의회행 8kg 기밀 화물이었다."
@@ -182,7 +183,7 @@ prior = PackedStringArray("strap")
 source = "INVOICE"
 rooftop = -1
 approach = "하역 골목 차양"
-exhibit = "기송관 바람에 찢겨 날아온 송장이 높은 차양 천막 모서리에 걸려 있었다."
+exhibit = "캡슐에서 터진 것과 같은 붉은 도장이 화물 분류 칸을 덮고 있었다."
 instruments = PackedStringArray("spectrum", "stamp")
 difficulty = 1
 variation = 3
@@ -246,8 +247,8 @@ reel = ExtResource("reel_tube")
 cells = Vector2i(6, 4)
 question = "빈 캡슐이 천장 자석과 어떻게 이어져 있나?"
 opening = "탐정@3|아까 손대자마자 함정이 터진 빈 캡슐이야. 톡 치면 깡통처럼 울려.\n부엉이|8kg짜리 짐 나르던 통치고는 속이 너무 허전한데.\n탐정@2|기송관 밸브 옆을 봐. 얇은 구리 배선이 천장 자석까지 이어져 있어.\n탐정@3|우편 보내는 관이 왜 자석이랑 물려 있을까. 압력 흐름을 따져 보자."
-result = "탐정@5|화물 통을 비워 압력 스위치로 썼어. 자석 회로랑 맞물려 있네.\n부엉이|모자 붙드는 자력이랑 아까 우리 괴롭힌 함정이 같은 관에 걸렸네.\n탐정@2|누군가 8kg 짐을 빼낸 뒤 빈 통을 걸어 자석을 켠 거야.\n부엉이|그 함정에 걸린 우리만 애먼 날벼락을 맞았구나. 억울해지는데.\n탐정@6|자석 작동과 검열 도장이 따로 걸렸어. 같은 사람 짓일까."
-captions = PackedStringArray("빈 캡슐", "압력 밸브", "자석 배선", "검열 함정")
+result = "탐정@5|화물 통을 비워 압력 스위치로 썼어. 자석 회로랑 맞물려 있네.\n부엉이|모자 붙든 자석도 아까 터진 함정도, 다 이 캡슐을 거쳐 움직이네.\n탐정@2|누군가 8kg 짐을 빼낸 뒤 빈 통을 걸어 자석을 켠 거야.\n부엉이|그 함정에 걸린 우리만 애먼 날벼락을 맞았구나. 억울해지는데.\n탐정@6|그런데 배선은 따로야. 자석 건 사람이랑 도장 심은 사람이 같을까."
+captions = PackedStringArray("빈 캡슐", "검열 함정", "자석 배선", "압력 밸브")
 relationship = ""
 finding = "빈 통이 자석을 켠 뒤 검열 도장이 따로 터졌다."
 brief = "빈 캡슐 압력 신호는 천장 자석만 켰고, 함정은 따로 설치됐다."

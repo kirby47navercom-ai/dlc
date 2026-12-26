@@ -693,6 +693,9 @@ caption = "의회 탑 방면"
 height = 390.0
 destination = 6
 
+[node name="Arrival" type="Marker2D" parent="Points/Lift"]
+position = Vector2(-240, 0)
+
 [node name="Shade" type="Sprite2D" parent="Points/Lift" ]
 position = Vector2(0, 0)
 scale = Vector2(2.20, 0.18)

@@ -238,8 +238,8 @@ texture = ExtResource("flowers")
 material = ExtResource("ink")
 
 [node name="PlanterShade" type="Sprite2D" parent="Decor"]
-position = Vector2(2801, 736)
-scale = Vector2(1.71, 0.151)
+position = Vector2(2868, 737)
+scale = Vector2(2.35, 0.175)
 texture = ExtResource("shadow")
 
 [node name="PottingBed" type="Sprite2D" parent="Decor"]

@@ -188,8 +188,11 @@ func _cue(id: StringName) -> void:
 
 func proven(id: String) -> String:
     var line := ""
+    var stage: int = game.book.stage if zone < 0 else 0
     if id == "ink" and zone < 0 and game.book.collect(game.Clue.READ):
         line = game.text.decoded
+        if game.book.stage != stage:
+            line += "\n" + game._next_errand()
         game.world.collect_stamp(game.Clue.READ)
     _update()
     return line

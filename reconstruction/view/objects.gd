@@ -60,7 +60,6 @@ static func render(p,d:Dictionary) -> void:
             for i in 41:
                 var loc:=Vector2(61+fmod(i*148,680),fmod(i*330+p.t*203.0,175.0))
                 p.line(loc,loc+Vector2(-5,15),Color(p.WATER,.1 if d.position[2] else .72),1.7)
-            if not d.position[2]:p.word(156,103,512,"물에 잠긴 골목",p.PAPER,26,p.Serif)
         "time":
             p.line(Vector2(72,99),Vector2(746,99),p.STEEL,2.0)
             for i in 5:

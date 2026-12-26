@@ -484,6 +484,7 @@ func _censor() -> void:
 
 func _gain(clue: int, line: String) -> void:
     var old := [book.stamps,book.xp,book.growth.rank()]
+    var stage: int = book.stage
     if not book.collect(clue):
         return
     if clue == Clue.INVOICE and not world.saw_wiring():
@@ -497,6 +498,8 @@ func _gain(clue: int, line: String) -> void:
             line += "\n" + text.first_desk
         else:
             line += "\n" + text.first_stamp
+    if book.stage != stage and _next_errand():
+        line += "\n" + _next_errand()
     _save()
     world.apply_stage(true)
     growth.refresh()
@@ -518,12 +521,14 @@ func lock_growth() -> void:
 
 func close_growth(previous: int) -> void:
     if book.stage != previous:
-        match book.stage:
-            Stage.MOBILITY: _say(text.mobility, _hint())
-            Stage.DETAIL: _say(text.detail, _hint())
-            Stage.TRACE: _say(text.tracing, _hint())
+        _say(_next_errand(), _hint())
     else:
         _field(_hint())
+
+
+## Tools bought early move the case on at a clue instead of the workbench. The errand is told either way.
+func _next_errand() -> String:
+    return {Stage.MOBILITY: text.mobility, Stage.DETAIL: text.detail, Stage.TRACE: text.tracing}.get(book.stage, "")
 
 
 func apply_growth() -> void:

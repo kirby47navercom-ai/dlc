@@ -20,6 +20,7 @@
 [ext_resource type="Texture2D" path="res://art/city/safe.tres" id="city_safe"]
 [ext_resource type="Texture2D" path="res://art/mechanisms/doors.webp" id="reel_doors"]
 [ext_resource type="Texture2D" path="res://art/city/paper.tres" id="city_paper"]
+[ext_resource type="Texture2D" path="res://art/inquiry/record.tres" id="bill"]
 
 [sub_resource type="Resource" id="loop_clock"]
 script = ExtResource("sample")
@@ -193,6 +194,7 @@ alternative = "화단 벽은 진짜 석벽이고 장치는 온실 조명 보조�
 contradiction = "진짜 석벽이라면 거울 경로가 문틀과 겹치고 난간 뒤 투사기가 벽을 비출 리 없다."
 hint = "부엉이|수첩에서 거울 경로 계산했을 때 저 벽 한가운데 뭐가 겹쳤지?"
 basis = PackedStringArray("glass", "cart", "mold")
+objections = PackedStringArray("", "수레 자국은 짐이 지나간 길이다. 벽이 무엇인지는 말하지 않는다.", "주형은 열쇠와 다른 곳에서 나왔다. 빛이 닿은 자리를 찾는다.")
 joint = "거울 경로로 예측한 문틀 윤곽과 난간 뒤 투사기를 합쳐 가짜 벽 뒤의 방을 입증했다."
 title = "그림자가 없는 벽"
 art = ExtResource("city_prism")
@@ -255,7 +257,7 @@ script = ExtResource("page")
 id = "cups"
 samples = Array[Resource]([SubResource("cups_clock"), SubResource("cups_balance")])
 title = "한 사람 몫"
-art = ExtResource("city_paper")
+art = ExtResource("bill")
 other = ExtResource("tea")
 reel = ExtResource("reel_glass")
 cells = Vector2i(7, 7)
@@ -268,7 +270,7 @@ finding = "잔 두 개의 온기가 같다. 잔상에는 서로 다른 두 사�
 brief = "두 잔의 온기와 따로 움직이는 그림자 둘이 남았다."
 disputed = "뒷방 찻상에는 손님 한 사람만 앉았다."
 tools = PackedStringArray()
-prior = PackedStringArray("glass", "cool")
+prior = PackedStringArray("glass", "cool", "wall")
 source = ""
 rooftop = 3
 approach = "온실 위층 다락"
@@ -307,6 +309,7 @@ alternative = "회수원이 혼자 꽃을 사다 쉬면서 호외만 읽고 나�
 contradiction = "클라라가 나간 뒤에도 탁자 양쪽에 따로 움직이는 그림자가 남았다."
 hint = "부엉이|뒷방 탁자 찻잔 자국이 몇 개였는지 봐."
 basis = PackedStringArray("cups", "key", "rails")
+objections = PackedStringArray("", "열쇠는 방을 여는 법만 알려 준다. 방 안에 누가 앉았는지 찾는다.", "하차 전표는 온실 밖의 일이다. 뒷방에 남은 자리를 살핀다.")
 joint = "잔상 속 두 사람이 상자를 주고받았다. 꽃은 남았고 호외는 사라졌다."
 title = "두고 간 꽃"
 art = ExtResource("city_flowers")

@@ -70,6 +70,37 @@ offset_bottom = 900
 mouse_filter = 2
 material = SubResource("Mat")
 
+[node name="Memories" type="Node2D" parent="Evidence"]
+visible = false
+
+[node name="Memory0" type="Sprite2D" parent="Evidence/Memories"]
+position = Vector2(560, 150)
+rotation = 0.09
+scale = Vector2(0.44, 0.44)
+flip_v = true
+texture = ExtResource("twatch")
+
+[node name="Memory1" type="Sprite2D" parent="Evidence/Memories"]
+position = Vector2(735, 215)
+rotation = -0.06
+scale = Vector2(0.44, 0.44)
+flip_v = true
+texture = ExtResource("tchild")
+
+[node name="Memory2" type="Sprite2D" parent="Evidence/Memories"]
+position = Vector2(925, 150)
+rotation = 0.05
+scale = Vector2(0.44, 0.44)
+flip_v = true
+texture = ExtResource("tsign")
+
+[node name="Memory3" type="Sprite2D" parent="Evidence/Memories"]
+position = Vector2(1110, 200)
+rotation = -0.08
+scale = Vector2(0.44, 0.44)
+flip_v = true
+texture = ExtResource("tletters")
+
 [node name="Catch" type="CanvasLayer" parent="."]
 layer = 5
 visible = false

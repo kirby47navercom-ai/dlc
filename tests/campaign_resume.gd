@@ -32,8 +32,8 @@ func resume_question(id: String) -> void:
         "resume before the second answer, without paying early")
 
 
-func collect_proof(id: String) -> void:
-    await super.collect_proof(id)
+func collect_proof(id: String, held := false) -> void:
+    await super.collect_proof(id,held)
     if id in ["pause", "cups", "punch", "boots", "consent"]:
         await _continue_at(id)
     if id == "boots":

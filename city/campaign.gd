@@ -55,6 +55,9 @@ var _after: Callable
 enum Untold {SOLVED = 1, RESTORED, ARRIVAL}
 ## Seconds without a confirm key before that key may close the credits.
 @export_range(0.0, 3.0, 0.1) var credits_quiet := 1.2
+## Where the speaker stands from Nora after the final reversal and at the archive.
+@export_range(120.0, 600.0, 10.0) var finale_distance := 260.0
+@export var archive_place := Vector2(-320, 78)
 var _credits_tap := 0.0
 var _dawn_pending := false
 var _daybreak: Tween
@@ -716,6 +719,12 @@ func _operate(id: String) -> void:
     if (has("won") and not id.begins_with("switch")) or not _ready_for_case():
         hud.hint(goal(), 4)
         return
+    if id == "Vault" and _all("prism", 3):
+        if growth.dossier.develop_here("cups"):
+            return
+        if not state.research.proved("wall"):
+            hud.hint("문틀은 보이지만 손이 벽에 막힌다    ·    N   그림자가 없는 벽", 4)
+            return
     if growth.dossier.gate(id):
         return
     var missing := _main_feature()
@@ -739,6 +748,7 @@ func _operate(id: String) -> void:
         _visuals(points.get_node(id + "/Light"))
         hud.hint("도트    ·    다리 복원" if pixel else "선화    ·    통로 개방")
     elif id == "Archive" and _all("switch", 4) and not pixel:
+        _bring_witness(archive_place)
         _reward("won", chapter.solved)
     elif id.begins_with("prism"):
         if not has(id):
@@ -850,8 +860,9 @@ func _need(id: String) -> String:
     var target: Resource = state.entry(id)
     if state.rank() < target.level:
         return "%s   ·   게임 Lv. %d 필요    /    균열과 제보로 경험치 획득" % [target.title,target.level]
-    var help: String = "균열 수거" if state.stamps < target.cost else growth.workbench_hint()
-    return "%s   ·   %s    우표 %d장 필요 / 보유 %d장" % [help,target.title,target.cost,state.stamps]
+    if state.stamps < target.cost:
+        return "균열 수거   ·   %s까지 우표 %d장" % [target.title,target.cost-state.stamps]
+    return "%s   ·   %s 복원    우표 %d장" % [growth.workbench_hint(),target.title,target.cost]
 
 
 ## Arrow toward a clue spot that is still off to one side.
@@ -943,9 +954,18 @@ func _repair() -> void:
 func _story_sound(scene: StringName, number: int) -> void:
     if scene == &"tower" and story.spring_line > 0 and number == chapter.solved.count("\n") + 1 + story.spring_line:
         music.cue(&"shell")
+        _wound_down = true
+
+
+## The speaker stands within view instead of answering from the far end of the street.
+func _bring_witness(offset: Vector2) -> void:
+    var npc: Node2D = points.get_node("NPC")
+    npc.position = hero.position + offset - npc.get_node("Icon").position * Vector2(1, 0)
 
 
 func _ending(deduction := false) -> void:
+    _wound_down = false
+    _bring_witness(Vector2(finale_distance, 0))
     music.cue(&"finale")
     _say(chapter.solved + "\n" + story.finale, func(): travel(1), null, deduction, &"tower")
     _dawn_pending = hud.insight.visible
@@ -1058,6 +1078,9 @@ func goal() -> String:
         var here: Resource = lead.waiting_here()
         if here:
             return lead.location(here)+"    ·    "+lead.route_tip(here)
+        var errand: Resource = lead.errand()
+        if errand:
+            return lead.location(errand)+"    ·    "+lead.route_tip(errand)
         var dest: String = story.get_child(record.level).region
         return ("M   노선도에서 " + dest + " 선택") if state.has("UI_MAP") else ("다음 목적지    ·    " + dest)
     if has("won"):
@@ -1078,7 +1101,7 @@ func goal() -> String:
             return _heading(points.get_node_or_null("../Paths/RoofStart")) + "첫 차양 끝에서 점프    ·    Shift   대시    ·    R   옥상에서 호외 추적"
         if zone == 6:
             return _toward("b") + "R   검열 명령서의 잔상 추적"
-        return _toward("b") + ("Q   열감 투시    ·    " if zone == 3 else "") + chapter.clue_names[1] + " 조사하기"
+        return _toward("b") + chapter.clue_names[1] + " 조사하기"
     if growth.dossier.registry.needs_board():
         var board: String = growth.dossier.registry.goal()
         var gear: String = growth.dossier.registry.next_tool()

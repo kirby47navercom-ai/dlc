@@ -123,6 +123,9 @@ func run() -> void:
         await capture(id,true,false)
         press(KEY_ESCAPE)
     var first = preview.get_node("Before")
+    # The campaign covers the color-first offer. Buy movement first here
+    # so its recommendation never replaces the degree of detail under study.
+    check(state.purchase("MOV_BASE"), "movement first keeps the graphics tab open")
     var required := [80,130,220,330,570,700,840]
     for i in 7:
         state.earn(0,required[i]-state.xp)
@@ -162,7 +165,27 @@ func run() -> void:
         if i == 3: check(b.get_node("Towpath/Train").position.x > start.x,"moving train")
         if i == 4: check(not is_zero_approx(b.coat.get_shader_parameter("swing")),"sway")
         press(KEY_E)
-        await frames(96)
+        # The paper lifts for Otto's reply. An isolated workshop has no
+        # street behind it, so only sample the restored print once it settles.
+        var exposed := false
+        for frame in 360:
+            await process_frame
+            if not exposed and shop.get_node("Banner").visible and shop.get_node("Desk").modulate.a < 0.02:
+                exposed = true
+                check(last.render_target_update_mode != SubViewport.UPDATE_ALWAYS, key+" hidden print rests")
+                check(is_zero_approx(preview.sheet.get_shader_parameter("spread")), key+" wait for paper")
+                if i == 4:
+                    press(KEY_E) # Even a skipped reply must start the print.
+            if exposed and not shop.get_node("Banner").visible:
+                break
+        check(exposed and not shop.get_node("Banner").visible, key+" field reveal completes")
+        check(shop.get_node("Desk").modulate.a > 0.99 and preview.is_visible_in_tree(), key+" return to the print")
+        await frames(32 if i == 4 else 2)
+        check(last.render_target_update_mode == SubViewport.UPDATE_ALWAYS,key+" live restored print")
+        check(is_equal_approx(preview.sheet.get_shader_parameter("spread"),1.0),key+" ink catches up")
+        if i == 3:
+            var engine: float = b.get_node("Towpath/Train").position.x
+            check(engine > 120 and engine < 364,"train passes across the visible paper")
         check(state.has(key) and first.render_target_update_mode == SubViewport.UPDATE_DISABLED,key+" purchase")
         check(not desk.get_node("Divider").visible and not desk.get_node("Comparison").visible,key+" one print")
         if i == 2: check(faces.get_node("Single").is_visible_in_tree(),"Portrait stays after purchase")

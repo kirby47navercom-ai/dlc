@@ -646,7 +646,7 @@ func _invest(feedback := "", just_bought := false) -> void:
     button.get_node("Guide").point_size = 26 if prerequisite.is_empty() else 23
     button.get_node("Guide").caption = action
     button.accessibility_name = button.text if button.disabled else action
-    _preview(can_preview)
+    _preview(can_preview, just_bought)
     if not just_bought:
         preview.emit(choice.id if _pending.is_empty() else "")
 
@@ -658,7 +658,7 @@ func _complete(id: String) -> bool:
 
 
 
-func _preview(enabled: bool) -> void:
+func _preview(enabled: bool, just_bought: bool) -> void:
     var animated := _branch == FILM_TAB
     var strip := _choice.get_node("Film")
     if animated:
@@ -671,7 +671,7 @@ func _preview(enabled: bool) -> void:
     var paper: bool = visual and _state.rank() >= 3
     var portrait: bool = _faces.compare(paper and _row == 2, _state, not split)
     if paper:
-        _graphics.show_change(_row+1, _state, split, not _pending.is_empty() and not split, portrait)
+        _graphics.show_change(_row+1, _state, split, just_bought and not split, portrait)
     else:
         _graphics.stop()
     _choice.get_node("Scene").texture = route_map if _branch == 2 else _graphics.backdrop
@@ -756,6 +756,8 @@ func _show_world(title: String, feedback: String) -> void:
     _world.parallel().tween_property($Shade, "modulate:a", 0.0, 0.12)
     _world.parallel().tween_property($Banner, "modulate:a", 1.0, 0.12)
     _world.tween_interval(city_reveal_time if _pending == "GFX_03" else .28 if _branch == TUNING_TAB else reply_time)
+    if _pending.begins_with("GFX_"):
+        _world.tween_callback(_graphics.develop)
     _world.tween_property($Desk, "modulate:a", 1.0, 0.2)
     _world.parallel().tween_property($Shade, "modulate:a", 1.0, 0.2)
     _world.parallel().tween_property(_handle, "progress", 0.0, handle_time).set_delay(0.07)

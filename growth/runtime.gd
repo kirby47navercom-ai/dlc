@@ -876,6 +876,10 @@ func _entrance_guide() -> void:
     _guide_due = false
     if _mail > 0: return
     var targets: Array[Vector2] = []
+    if game.record.recipient_at(zone) > 0:
+        targets.append(game.points.get_node("NPC/Icon").global_position)
+    elif zone == 0 and game.record.waiting_at_bench():
+        targets.append(game.points.get_node("Seat").global_position - Vector2(0,78))
     for id in ["a","b"]:
         if not game.has(id) and game._needs(id).is_empty():
             targets.append(game.points.get_node(id).global_position - Vector2(0,78))

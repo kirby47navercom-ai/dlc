@@ -135,18 +135,26 @@ func reset_motion_input(clear_jump := true) -> void:
 
 ## 조작 중 장치를 가리지 않도록 물리 이동과 기존 보행 원화를 그대로 사용한다.
 func stand_at(marker: Node2D) -> void:
-    _stand_x = marker.global_position.x
+    await take_place(marker.global_position.x, 1.0)
+
+
+## Keep a hand-to-hand exchange on the pavement, including a right-side approach.
+func take_place(x: float, look: float) -> void:
+    _stand_x = x
     # 입력 직전 떠올랐다면 착지까지 기다린다. 복귀 전에 원래 발판에 서 있어야 한다.
     var wait := absf(global_position.x - _stand_x) / run_speed + 2.0 * jump_speed / gravity
     while (absf(global_position.x - _stand_x) > 0.3 or not is_on_floor()) and wait > 0.0:
         await get_tree().physics_frame
         if can_process():
             wait -= get_physics_process_delta_time()
-    if facing < 0.0:
-        facing = 1.0
+        if _stand_x != x:
+            return
+    if facing != look:
+        facing = look
         if film_stage() >= 2:
             await get_tree().create_timer(art.turn_time, false, true).timeout
-    _stand_x = NAN
+    if _stand_x == x:
+        _stand_x = NAN
 
 
 func positioning() -> bool:

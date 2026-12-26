@@ -231,6 +231,7 @@ func _mode(next: Mode, film := false) -> void:
     $Growth/Postbox.modulate.a = $Growth/Rifts.modulate.a
     if gathering:
         $Growth/Pulse.hide()  # 탐색으로 돌아가면 field_tick이 방향을 갱신한다.
+    $Detective/Trail.visible = next == Mode.FIELD
     hero.can_move = next == Mode.FIELD
     hero.examining = next in [Mode.ASK, Mode.REPAIR, Mode.PROOF]
     hud.clear()
@@ -363,6 +364,8 @@ func _visuals(switch_light: Node2D = null) -> void:
     $Detective/Air.modulate = Color(0.3, 0.94, 1) if zone == 5 else Color.WHITE
     street.get_node("Daylight").modulate.a = 0.56 if state.has("GFX_03") else 1.0
     var npc := points.get_node("NPC")
+    if record.level == 7 and zone < 6:
+        $ReturnPacket.prepare(npc)
     if npc != _witness:
         _bind_residents(npc)
     npc.visible = (zone != 0 or record.level == 7) and (zone != 6 or not has("won") or not record.has("square"))
@@ -388,7 +391,7 @@ func _visuals(switch_light: Node2D = null) -> void:
             residue.visible = hidden
             residue.get_node("Motion").visible = not calm and state.has("GFX_02")
         glow.visible = state.has("UI_GUIDE") and not done and not hidden and (marked or id == "NPC")
-        if id == "NPC" and _new_interview():
+        if id == "NPC" and (_new_interview() or record.recipient_at(zone) > 0):
             glow.visible = state.has("UI_GUIDE")
         if state.has("ACH_GLASS") and has("pin") and id == "b":
             glow.visible = true
@@ -604,6 +607,8 @@ func _prompt(spot: Node2D) -> String:
         return ""
     if not has(id) and not _needs(id).is_empty():
         return _needs(id)
+    if id == "NPC" and record.recipient_at(zone) > 0:
+        return "E   편지 건네기" if zone in [0,5] else "E   기록 건네기"
     if id == "NPC" and _new_interview():
         return "E   새 질문     V   거짓 제보" if zone in range(1,6) else "E   새 질문"
     if id == "NPC" and state.has("SYS_INTER") and zone in range(1,6):

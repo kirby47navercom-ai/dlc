@@ -19,6 +19,7 @@
 [ext_resource type="Script" path="res://city/campaign.gd" id="logic"]
 [ext_resource type="Script" path="res://city/record.gd" id="save"]
 [ext_resource type="PackedScene" path="res://city/story/Duet.tscn" id="Duet"]
+[ext_resource type="PackedScene" path="res://city/story/ReturnPacket.tscn" id="packet"]
 [ext_resource type="PackedScene" path="res://city/story/Story.tscn" id="Story"]
 [ext_resource type="PackedScene" path="res://actors/detective.tscn" id="Detective"]
 [ext_resource type="PackedScene" path="res://actors/companion.tscn" id="companion"]
@@ -66,6 +67,9 @@ script = ExtResource("save")
 [node name="Story" parent="." instance=ExtResource("Story")]
 
 [node name="Block" type="Node2D" parent="." ]
+
+[node name="ReturnPacket" parent="." instance=ExtResource("packet")]
+visible = false
 
 [node name="Detective" parent="." instance=ExtResource("Detective")]
 position = Vector2(570, 772)

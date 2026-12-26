@@ -510,6 +510,9 @@ func _route() -> void:
         pin.get_node("Point").self_modulate=Color("82f1ff") if i==tracked else Color.WHITE
         if i==tracked and not pin.disabled:
             pin.text="● "+pin.text
+        var slip := pin.get_node_or_null("Point/ReturnSlip")
+        if slip:
+            slip.visible = _record.recipient_at(i) > 0
         pin.get_node("Point/Notch").visible = not pin.disabled and not _record.seal_on_map(i).is_empty()
     var on_site: bool = _at == _record.zone
     $Route/Origin.text = "현재 위치" if on_site else "출발  ·  " + _story.get_child(_record.zone).region
@@ -521,6 +524,10 @@ func _route() -> void:
     $Route/Limited.text = "운행 중   %d / %d" % [_last + 1, _pins.size()] if not stamped else "마름모   ·   "+stamped
     if _at==tracked:
         $Route/Limited.text="현장 물증 추적 중"
+    elif _record.recipient_at(_at) > 0:
+        $Route/Limited.text = "%s에게 건네기" % _story.get_child(_at).speaker
+    elif _at == 0 and _record.waiting_at_bench():
+        $Route/Limited.text = "우체국 벤치"
     _plot_route(on_site)
     var area: Dictionary = _state.archive.get(str(_at), {})
     var mask := int(area.get("mask", 0))

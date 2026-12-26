@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://city/book/ReturnSlip.tscn" id="return"]
 [ext_resource type="PackedScene" path="res://city/book/Notch.tscn" id="notch"]
 [ext_resource type="PackedScene" path="res://interface/keys/Command.tscn" id="command"]
 [ext_resource type="Texture2D" path="res://city/book/ripple.svg" id="ripple"]
@@ -117,6 +118,8 @@ texture_normal = ExtResource("pin")
 
 [node name="Notch" parent="Stops/Post/Point" instance=ExtResource("notch")]
 
+[node name="ReturnSlip" parent="Stops/Post/Point" instance=ExtResource("return")]
+
 [node name="Station" type="Button" parent="Stops"]
 offset_left = 704
 offset_top = 341
@@ -164,6 +167,8 @@ texture_normal = ExtResource("pin")
 
 [node name="Notch" parent="Stops/Station/Point" instance=ExtResource("notch")]
 
+[node name="ReturnSlip" parent="Stops/Station/Point" instance=ExtResource("return")]
+
 [node name="Foundry" type="Button" parent="Stops"]
 offset_left = 92
 offset_top = 584
@@ -209,6 +214,8 @@ stretch_mode = 0
 texture_normal = ExtResource("pin")
 
 [node name="Notch" parent="Stops/Foundry/Point" instance=ExtResource("notch")]
+
+[node name="ReturnSlip" parent="Stops/Foundry/Point" instance=ExtResource("return")]
 
 [node name="Glasshouse" type="Button" parent="Stops"]
 offset_left = 141
@@ -256,6 +263,8 @@ texture_normal = ExtResource("pin")
 
 [node name="Notch" parent="Stops/Glasshouse/Point" instance=ExtResource("notch")]
 
+[node name="ReturnSlip" parent="Stops/Glasshouse/Point" instance=ExtResource("return")]
+
 [node name="Press" type="Button" parent="Stops"]
 offset_left = 1250
 offset_top = 351
@@ -301,6 +310,8 @@ stretch_mode = 0
 texture_normal = ExtResource("pin")
 
 [node name="Notch" parent="Stops/Press/Point" instance=ExtResource("notch")]
+
+[node name="ReturnSlip" parent="Stops/Press/Point" instance=ExtResource("return")]
 
 [node name="Canal" type="Button" parent="Stops"]
 offset_left = 735

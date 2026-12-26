@@ -15,6 +15,7 @@ var _zoom: Vector2
 var _offset: Vector2
 var _target: Vector2
 var _door: Sprite2D
+var _pair := false
 
 
 func inspect(site: Node2D) -> void:
@@ -62,6 +63,20 @@ func reveal(door: Sprite2D) -> void:
     _lens.tween_callback(cancel)
 
 
+## 대사는 곧바로 넘길 수 있다. 상대가 기록을 받아 들면 거리의 구도로 돌아온다.
+func handover(target: Vector2, hold: float) -> void:
+    cancel()
+    _pair = true
+    _zoom = camera.zoom
+    _offset = camera.offset
+    _target = target
+    _lens = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+    _lens.tween_method(_frame,0.,1.,duration)
+    _lens.tween_interval(hold)
+    _lens.tween_method(_frame,1.,0.,duration)
+    _lens.tween_callback(cancel)
+
+
 func interrupt_pan() -> void:
     if _door:
         cancel()
@@ -87,13 +102,15 @@ func _sync_view() -> void:
 
 
 func cancel() -> void:
-    if not subject and not _door:
+    if not subject and not _door and not _pair:
         return
     _lens.kill()
     camera.zoom = _zoom
     camera.offset = _offset
     _sync_view()
-    if _door:
+    if _pair:
+        _pair = false
+    elif _door:
         _door.reset(true)
         _door = null
     else:

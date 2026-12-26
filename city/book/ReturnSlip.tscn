@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://art/slices/letter.tres" id="letter"]
+
+[node name="ReturnSlip" type="TextureRect"]
+visible = false
+offset_left = -38.0
+offset_top = 7.0
+offset_right = 10.0
+offset_bottom = 54.0
+rotation = -0.17
+pivot_offset = Vector2(24,23)
+mouse_filter = 2
+texture = ExtResource("letter")
+texture_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Shadow" type="Polygon2D" parent="."]
+show_behind_parent = true
+polygon = PackedVector2Array(-2,17,12,2,47,0,50,5,48,43,5,50,-1,49)
+color = Color(0.12,0.06,0.025,0.72)
+antialiased = true

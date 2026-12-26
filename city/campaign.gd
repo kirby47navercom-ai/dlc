@@ -668,10 +668,14 @@ func _interact() -> void:
                 if chapter.repeat_greeting:
                     encounter = encounter.rsplit("\n",true,1)[0]
                 _reward("npc", encounter)
+            elif record.recipient_at(zone) > 0:
+                var recipient: int = record.recipient_at(zone)
+                if zone == 0 and not has("after"):
+                    _say(chapter.after, _give_copy.bind(recipient))
+                else:
+                    _give_copy(recipient)
             elif record.level == 7 and not has("after"):
-                mark("after")
-                record.save_game()
-                _say(chapter.after)
+                _say(chapter.after, _file_return.bind(0))
             elif state.has("SYS_INTER"):
                 _choice = 2 if has("asked") and _new_interview() else 0
                 if chapter.repeat_greeting and not has("asked") and not has("greeted"):
@@ -710,7 +714,10 @@ func _interact() -> void:
             hud.hint("X   검열 역전" if state.has("SYS_REVERT") else _need("SYS_REVERT"))
         "Seat":
             if record.level == 7:
-                _say(story.bench, Callable(), duet.get_node("Bench"))
+                var resting: String = story.bench
+                if record.returned_count() < story.copies.size():
+                    resting = resting.rsplit("\n",true,1)[0]
+                _say(resting, _finish_bench if record.waiting_at_bench() else Callable(), duet.get_node("Bench"))
             else:
                 _say(_arrival_lines())
         "Sky":
@@ -718,6 +725,31 @@ func _interact() -> void:
             _say(story.without_otto(sky_lines) if story.carrying_otto(record) else sky_lines)
         _:
             _operate(id)
+
+
+func _give_copy(person: int) -> void:
+    var lines: String = story.copies[person-1] + "\n" + story.get_child(person).after
+    if record.returned_count() == story.copies.size()-1:
+        lines += "\n" + story.delivered
+    _say(lines, _file_return.bind(person), null, false, &"exchange")
+    $ReturnPacket.offer(hero, points.get_node("NPC"), person, hud.preferences and hud.preferences.values.motion)
+
+
+## 끝까지 들었을 때만 기록한다. 우체국장이 된 토비의 인사와 편지는 별도 후일담이다.
+func _file_return(person: int) -> void:
+    $ReturnPacket.stop()
+    record.mark("%d:after" % person)
+    if zone == 0:
+        mark("after")
+    _visuals()
+    _field(goal())
+    save_now()
+
+
+func _finish_bench() -> void:
+    record.mark("last_bench")
+    _field(goal())
+    save_now()
 
 
 func _reward(id: String, lines: String) -> void:
@@ -1074,6 +1106,9 @@ func _motion_preference() -> void:
     var calm: bool = hud.preferences.values.motion
     if calm:
         film_focus.interrupt_pan()
+        if $ReturnPacket.visible:
+            film_focus.cancel()
+            $ReturnPacket.settle()
     _refresh_films()
     roofs.mark_trail(state, calm)
     growth._refresh_letter()
@@ -1153,7 +1188,20 @@ func _finish_roll() -> void:
     $Credits.hide()
     $Credits.queue_free()
     music.visit(0, true)
-    _field("사건 종결    ·    B   남은 업적 확인")
+    _field(goal())
+
+
+func _return_goal() -> String:
+    var count := "돌려준 기록  %d / 5" % record.returned_count()
+    if record.recipient_at(zone) > 0:
+        return count + "    ·    " + _toward("NPC") + "E   %s에게 건네기" % chapter.speaker
+    # 노선도는 우체국을 토비의 기본 주소로 쓴다. 수로에서 직접 만나도 된다.
+    for i in range(5):
+        if record.recipient_at(i) > 0:
+            return count + "    ·    M   " + story.get_child(i).region
+    if record.waiting_at_bench():
+        return count + "    ·    " + ((_toward("Seat") + "E   ") if zone == 0 else "M   ") + "우체국 벤치"
+    return ""
 
 
 func goal() -> String:
@@ -1162,6 +1210,9 @@ func goal() -> String:
         var item: Resource=lead.FILES.page(lead.tracking)
         return lead.location(item)+"    ·    "+lead.route_tip(item)
     if record.level == 7:
+        var returns := _return_goal()
+        if returns:
+            return returns
         if state.relay_open():
             return "의회 탑    E   오버클럭    G   연쇄 역전    ·    Tab   수첩"
         return "의회 탑   오버클럭 도전    ·    B   업적    Tab   수첩"

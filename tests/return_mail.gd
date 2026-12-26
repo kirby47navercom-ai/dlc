@@ -63,7 +63,11 @@ func recall(expected: int) -> void:
     var diary = city.notebook
     if expected == 3:
         await tap(KEY_TAB)
-        check(city.mode == city.Mode.BOOK and diary.visible, "open notebook on the street")
+        check(city.mode == city.Mode.TALK, "the first notebook visit offers the album stamp")
+        await advance_city()
+        check(city.growth.press.visible and city.growth.press.is_album, "album stamp before the archive")
+        await tap(KEY_ESCAPE)
+        check(city.mode == city.Mode.BOOK and diary.visible, "return to the notebook after stamping")
     else:
         diary.open(false,city.story,city.record,city.goal())
     diary._turn(-diary._at)
@@ -235,12 +239,8 @@ func friends() -> void:
     check(not h.exhibit.visible and (not is_instance_valid(film) or not film.is_processing()), "scene clears")
     if city.mode == city.Mode.CREDITS:
         await tap(KEY_ESCAPE)
-    # The final restored feature can still start the album stamp scene.
-    # Reach the street before testing real pointer delivery to the notebook.
-    await advance_city()
-    if city.mode == city.Mode.WORKSHOP:
-        await tap(KEY_ESCAPE)
-    check(city.mode == city.Mode.FIELD, "back on the street after the end roll")
+    check(city.mode == city.Mode.FIELD and city.state.runs.album == Growth.Album.WAITING,
+            "back on the street before the stamp")
     await recall(3)
     await check_released_film(h.cinema)
     await unload()

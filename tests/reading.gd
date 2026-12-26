@@ -24,6 +24,12 @@ func _layout() -> void:
         var pair: PackedStringArray = Words.STORY.lines.get(row.id,PackedStringArray())
         if pair.size()!=2 or pair[0] != row.line or pair[1].is_empty():
             _error("Missing or stale translation " + row.id)
+    if errors:
+        hud.free()
+        prefs.free()
+        DirAccess.remove_absolute(folder)
+        quit(1)
+        return
     for language in [0,1]:
         prefs.change("locale",language,false)
         for step in Prefs.POINTS.size():

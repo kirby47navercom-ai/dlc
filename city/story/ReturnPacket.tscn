@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://city/story/return_packet.gd" id="script"]
+[ext_resource type="Texture2D" path="res://art/inquiry/margins/forms.tres" id="forms"]
+[ext_resource type="Texture2D" path="res://art/city/diary.tres" id="log"]
+[ext_resource type="Texture2D" path="res://art/slices/letter.tres" id="letter"]
+[ext_resource type="Texture2D" path="res://art/city/paper.tres" id="paper"]
+
+[node name="ReturnPacket" type="Node2D"]
+z_index = 6
+script = ExtResource("script")
+sheets = Array[Texture2D]([ExtResource("forms"), ExtResource("log"), ExtResource("forms"), ExtResource("paper"), ExtResource("letter")])
+
+[node name="Sheet" type="Sprite2D" parent="."]
+texture = ExtResource("letter")
+texture_filter = 2
+scale = Vector2(0.15, 0.15)
+
+[node name="Sender" type="Marker2D" parent="."]
+position = Vector2(36,-64)
+
+[node name="Receiver" type="Marker2D" parent="."]
+position = Vector2(49,-54)

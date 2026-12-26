@@ -85,6 +85,28 @@ func mark(tag: String) -> bool:
     return true
 
 
+## 수로와 우체국에서 만나는 토비는 같은 수신인이다.
+## 이전 저장에서 이미 본 주민의 후일담도 돌려준 기록으로 친다.
+func recipient_at(district: int) -> int:
+    if level == LAST_LEVEL and district >= 0 and district <= 5:
+        var person := 5 if district == 0 else district
+        if not has("%d:after" % person):
+            return person
+    return -1
+
+
+func returned_count() -> int:
+    var total := 0
+    for i in range(1,6):
+        if has("%d:after" % i):
+            total += 1
+    return total
+
+
+func waiting_at_bench() -> bool:
+    return level == LAST_LEVEL and not has("last_bench") and returned_count() == 5
+
+
 func freight(destination: int) -> bool:
     if not growth.has("UI_MAP") or not growth.research.proved("cart"):
         return false

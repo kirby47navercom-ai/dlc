@@ -119,6 +119,11 @@ texture_normal = ExtResource("pin")
 [node name="Notch" parent="Stops/Post/Point" instance=ExtResource("notch")]
 
 [node name="ReturnSlip" parent="Stops/Post/Point" instance=ExtResource("return")]
+layout_mode = 0
+offset_left = -38.0
+offset_top = 7.0
+offset_right = 10.0
+offset_bottom = 54.0
 
 [node name="Station" type="Button" parent="Stops"]
 offset_left = 704
@@ -168,6 +173,11 @@ texture_normal = ExtResource("pin")
 [node name="Notch" parent="Stops/Station/Point" instance=ExtResource("notch")]
 
 [node name="ReturnSlip" parent="Stops/Station/Point" instance=ExtResource("return")]
+layout_mode = 0
+offset_left = -38.0
+offset_top = 7.0
+offset_right = 10.0
+offset_bottom = 54.0
 
 [node name="Foundry" type="Button" parent="Stops"]
 offset_left = 92
@@ -216,6 +226,11 @@ texture_normal = ExtResource("pin")
 [node name="Notch" parent="Stops/Foundry/Point" instance=ExtResource("notch")]
 
 [node name="ReturnSlip" parent="Stops/Foundry/Point" instance=ExtResource("return")]
+layout_mode = 0
+offset_left = -38.0
+offset_top = 7.0
+offset_right = 10.0
+offset_bottom = 54.0
 
 [node name="Glasshouse" type="Button" parent="Stops"]
 offset_left = 141
@@ -264,6 +279,11 @@ texture_normal = ExtResource("pin")
 [node name="Notch" parent="Stops/Glasshouse/Point" instance=ExtResource("notch")]
 
 [node name="ReturnSlip" parent="Stops/Glasshouse/Point" instance=ExtResource("return")]
+layout_mode = 0
+offset_left = -38.0
+offset_top = 7.0
+offset_right = 10.0
+offset_bottom = 54.0
 
 [node name="Press" type="Button" parent="Stops"]
 offset_left = 1250
@@ -312,6 +332,11 @@ texture_normal = ExtResource("pin")
 [node name="Notch" parent="Stops/Press/Point" instance=ExtResource("notch")]
 
 [node name="ReturnSlip" parent="Stops/Press/Point" instance=ExtResource("return")]
+layout_mode = 0
+offset_left = -38.0
+offset_top = 7.0
+offset_right = 10.0
+offset_bottom = 54.0
 
 [node name="Canal" type="Button" parent="Stops"]
 offset_left = 735

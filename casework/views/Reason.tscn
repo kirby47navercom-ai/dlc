@@ -288,6 +288,14 @@ material = ExtResource("cut")
 
 [node name="CensorMark" parent="Source/Exhibit" instance=ExtResource("wax_mark")]
 visible = false
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.345
+anchor_top = 0.30
+anchor_right = 0.655
+anchor_bottom = 0.70
+offset_right = 0.0
+offset_bottom = 0.0
 
 [node name="Watch" parent="Source/Exhibit" instance=ExtResource("dial_face")]
 visible = false

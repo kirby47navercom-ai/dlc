@@ -4,10 +4,8 @@
 
 [node name="ReturnSlip" type="TextureRect"]
 visible = false
-offset_left = -38.0
-offset_top = 7.0
-offset_right = 10.0
-offset_bottom = 54.0
+offset_right = 48.0
+offset_bottom = 47.0
 rotation = -0.17
 pivot_offset = Vector2(24,23)
 mouse_filter = 2

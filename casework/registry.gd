@@ -257,7 +257,8 @@ func route_tip(page: Resource) -> String:
     var ch := FILES.district(page.id)
     var street: int = page.rooftop if page.rooftop>=0 else ch
     if zone>=0 and street!=zone and (page.rooftop>=0 or ch>0):
-        return "M   노선도에서 " + FILES.files[street].region+" 선택"
+        var region: String = FILES.files[street].region
+        return "M   노선도에서 " + region + " 선택" if state.has("UI_MAP") else "다음 목적지    ·    " + region
     if page.rooftop>=0:
         match _sluice_access(page):
             "NPC": return "E   주민에게 한 번 더 묻기" if game.has("npc") else "E   토비에게 말 걸기"

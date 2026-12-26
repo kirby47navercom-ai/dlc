@@ -361,11 +361,13 @@ func feedback() -> String:
                 if parts[0]<sample.marks[0]: return "활자가 덜 찍혔다. 한 칸 더 돌려 본다."
                 return "테두리가 두 겹이다. 인주가 겹치기 전으로 돌려 본다."
             if parts[0]==FRAMES or parts[1]==FRAMES: return "두 필름에 핀을 하나씩 꽂는다."
+            if parts[0]==sample.marks[0]: return "위쪽 핀은 맞다. 아래쪽 핀이 현장 기록과 어긋난다."
+            if parts[1]==sample.marks[1]: return "아래쪽 핀은 맞다. 위쪽 핀이 현장 기록과 어긋난다."
             return "두 핀이 가리킨 순간과 현장 기록이 맞지 않는다."
         "balance":
             if sample.face=="circuit":
                 if parts.has(0): return "세 플러그를 모두 꽂아 두 회로에 전력을 보낸다."
                 return "바늘이 가리키는 값이 다르다. 오토의 고정 한 칸도 계산에 넣는다."
             if parts.size()-parts.count(0)!=sample.rule[1]: return "아직 접시에 올릴 시료가 남아 있다."
-            return "기울어진 쪽이 무겁다. 접시에 놓인 시료를 바꾼다."
+            return "기울어진 쪽의 값이 더 크다. 접시에 놓인 시료를 바꾼다."
     return ""

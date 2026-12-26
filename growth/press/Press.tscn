@@ -212,5 +212,4 @@ grow_vertical = 2
 alignment = 1
 keys = "Esc"
 caption = "닫기"
-light = true
 point_size = 21

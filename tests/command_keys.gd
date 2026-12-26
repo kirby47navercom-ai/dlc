@@ -52,7 +52,7 @@ func alley_keys() -> void:
     await finish_lines()
     var h = game.hud
     await frames(19)
-    inspect_caps(h.notice,"A D Space")
+    inspect_caps(h.notice,"A D Shift Space")
     await capture("intro")
     game._censor()
     await frames(124)

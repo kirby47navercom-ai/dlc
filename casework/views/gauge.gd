@@ -412,8 +412,8 @@ func _network() -> void:
             draw_rect(square.grow(-1.0),brass,false,3.4+sin(pulse)*.75,true)
     var first := points[board.path[0]]
     var last := points[board.path[-1]]
-    _text("입구",first-Vector2(half+30,0),55,pen,20,ivory)
-    _text("출구",last+Vector2(half+30,0),55,pen,20,cyan if board.arrived else ivory)
+    _text("입구",Vector2(maxf(first.x-half-30,32),first.y),55,pen,20,ivory)
+    _text("출구",Vector2(minf(last.x+half+30,size.x-32),last.y),55,pen,20,cyan if board.arrived else ivory)
     var trace := PackedVector2Array([first-Vector2(half+4,0)])
     for i in board.travelled:
         trace.append(points[i])

@@ -366,7 +366,7 @@ func _inspect(study, tips: int, warning: String) -> void:
         "balance":
             labels="W / S  시료    A / D  접시    F  내리기"
             count="시료   %d / %d" % [study.parts.size()-study.parts.count(0),sample.rule[1]]
-            comment="기울어진 쪽이 무겁다. 한 접시에는 시료 하나만 올린다."
+            comment="기울어진 쪽의 값이 더 크다. 한 접시에는 시료 하나만 올린다."
             if sample.rule[1]==1:
                 labels="W / S  부품    D  올리기    F  내리기"
                 comment="왼쪽의 납덩이는 움직이지 않는다.\n양쪽 무게가 같으면 저울이 수평이 된다."

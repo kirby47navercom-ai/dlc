@@ -266,7 +266,6 @@ grow_vertical = 2
 alignment = 1
 keys = "Esc"
 caption = "덮기"
-light = true
 point_size = 21
 
 [node name="Ink" type="ColorRect" parent="Sheet"]
@@ -601,7 +600,6 @@ grow_vertical = 2
 alignment = 1
 keys = "Space"
 caption = "시간 제한 해제"
-light = true
 point_size = 20
 
 [node name="Continue" type="Button" parent="Result/Note"]
@@ -679,5 +677,4 @@ grow_vertical = 2
 alignment = 1
 keys = "Esc"
 caption = "덮기"
-light = true
 point_size = 21

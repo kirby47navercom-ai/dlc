@@ -110,6 +110,17 @@ func play() -> void:
             "next dialogue uses its original baseline")
     for i in 5: await next_line()
     await unload()
+    var bag := preload("res://reconstruction/view/Drawer.tscn").instantiate()
+    root.add_child(bag)
+    for calm in [0,1]:
+        preferences.values.motion = calm
+        bag.dismiss(true)
+        bag.appear()
+        await process_frame
+        check((bag.position == bag.origin and bag.modulate.a == 1.0) == (calm == 1), "reduced motion opens the device sheet in place")
+    bag.dismiss()
+    check(not bag.visible, "reduced motion closes the device sheet at once")
+    bag.free()
     preferences.queue_free()
     await process_frame
     Slot.clear(file+".preferences")

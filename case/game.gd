@@ -662,6 +662,10 @@ func _hint() -> String:
         index = 5 if book.found(Clue.INVOICE) else 4
     elif book.stage == Stage.DETAIL:
         if not book.growth.research.proved("ink"):
+            var file: Object = growth.dossier.registry
+            var ink: Resource = file.FILES.page("ink")
+            if file.prerequisite(ink) or file.unmet(ink):
+                return file.goal()
             return "N   수사 수첩    ·    송장 판독"
         index = 6
     elif book.stage == Stage.TRACE:

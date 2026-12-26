@@ -344,6 +344,13 @@ func lead_checks() -> void:
         check(proof.restore(test) and not proof.tracking, "unknown or solved tracking never discards a save")
     var remote: Resource = reg.FILES.page("cool")
     check("구리 주조소" in reg.route_tip(remote) and reg.target(remote) == null,"a lead in another district names its station")
+    var line_map := {"UI_MAP": city.state.owned.get("UI_MAP", false)}
+    city.state.owned["UI_MAP"] = true
+    check(reg.route_tip(remote).begins_with("M "),"the restored map offers its key")
+    city.state.owned.erase("UI_MAP")
+    check(not "M " in reg.route_tip(remote) and "구리 주조소" in reg.route_tip(remote),"no map key before the map is restored")
+    if line_map.UI_MAP:
+        city.state.owned["UI_MAP"] = true
     city.state.research.tracking = "sun"
     reg.bind(city, city.state, city.zone)
     check(not reg.tracking, "later cases stay out of an earlier route")

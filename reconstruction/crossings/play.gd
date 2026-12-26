@@ -194,7 +194,12 @@ func walk() -> void:
         var t:=create_tween().set_parallel().set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
         t.tween_property(tag,"scale",Vector2.ONE,unfold)
         t.tween_property(tag,"modulate:a",1.,unfold)
+        if _calm():t.custom_step(unfold)
     _save(false)
+
+
+func _calm() -> bool:
+    return game.hud.preferences!=null and game.hud.preferences.values.motion!=0
 
 
 func _hints() -> void:
@@ -205,7 +210,7 @@ func _hints() -> void:
         if hit:nearest=i
         trails[i].get_node("Button").visible=hit
         trails[i].get_node("Tip").modulate=Color("fff1a8") if hit else Color("d09e61")
-        trails[i].get_node("Tip").position.y=trails[i].size.y+8+sin(clock*3.7+i)*6.
+        trails[i].get_node("Tip").position.y=trails[i].size.y+8+(0. if _calm() else sin(clock*3.7+i)*6.)
     $Catch/Guide/Walk.visible=nearest<0
     $Catch/Guide/Cancel.visible=nearest>=0
 
@@ -229,6 +234,7 @@ func look(which:int) -> void:
     _motion.tween_property(paper,"scale",Vector2.ONE,unfold)
     _motion.tween_property(paper,"position",_open_point,unfold)
     _motion.tween_property(paper,"modulate:a",1.0,unfold)
+    if _calm():_motion.custom_step(unfold)
     paper.get_node("Title/Heading").write(text.title)
     paper.get_node("Title/Path").write(Logbook.CHANNELS[text.senses[which]]+"    ·    "+text.markings[which])
     var move_names:=[["시각","박자"],["좌우","좌우"],["천 선택","좌우"],["기울이기","필름 밀기"],["기록 고르기","서명 고르기"]]

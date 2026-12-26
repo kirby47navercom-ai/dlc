@@ -45,6 +45,8 @@ func open(game: Node, when_done: Callable) -> void:
     $Console.position.y = 0.0
     _glide = create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUART)
     _glide.tween_property($Console, "position:y", 0.0, travel).from(230.0)
+    if _owner.hud.preferences and _owner.hud.preferences.values.motion:
+        _glide.custom_step(travel)
 
 
 func _print() -> void:

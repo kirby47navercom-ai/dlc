@@ -13,7 +13,7 @@ const TIPS = {
     "SYS":"제보 오답 한 개 제거, 역전 판정 폭 +15%",
     "UI":"부엉이가 가까운 활동의 방향을 가리킨다.",
     "GFX":"황금 균열 확률 25% · 우표 두 배",
-    "ECO":"주변 균열 자동 흡입 · 연계 90초에서 130초로 연장",
+    "ECO":"걸으며 회수 · 균열당 우표 1장 6 XP · 연계 90→130초",
     "ANI":"주홍 균열에서 필름 분석과 검열 지연 해금",
 }
 var upgrades: Array[Resource] = CATALOG.upgrades
@@ -647,6 +647,9 @@ func restore(data: Variant) -> bool:
                     return false
             "unread_case":
                 if not _integer(value) or value < 1 or value > 3 or "ACH_COUNTER%d" % int(value) not in data.owned:
+                    return false
+            "untold":
+                if not _integer(value) or value < 1 or value > 3:
                     return false
             "commission":
                 if not _integer(value) or value >= CATALOG.commission_pairs.size():

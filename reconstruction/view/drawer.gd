@@ -83,12 +83,17 @@ func _process(delta:float) -> void:
     _texture.region=Rect2((idx%5)*288,(idx/5)*288,288,288)
 
 
+func _calm() -> bool:
+    var preferences:=get_tree().get_first_node_in_group(&"player_preferences")
+    return preferences!=null and preferences.values.motion!=0
+
+
 func appear(immediate:=false) -> void:
     if _motion:_motion.kill()
     _active=true
     _fresh=true
     show()
-    if immediate:
+    if immediate or _calm():
         position=origin
         scale=Vector2.ONE
         modulate.a=1
@@ -110,7 +115,7 @@ func dismiss(immediate:=false) -> void:
     if _print:_print.kill()
     $Expose.hide()
     if _motion:_motion.kill()
-    if immediate or not visible:
+    if immediate or not visible or _calm():
         hide()
         _release()
         return

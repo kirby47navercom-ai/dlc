@@ -71,7 +71,7 @@ func origin() -> void:
     check(city.mode == city.Mode.TALK and city.hud._spoken == city.story.repair.get_slice("\n",0).get_slice("|",1), "Repair first")
     await conversation()
     check(city.mode == city.Mode.CREDITS, "Credits before album")
-    await tap()
+    await tap(KEY_ESCAPE)
     await frames(10)
     check(city.mode == city.Mode.TALK and city.hud._spoken == Editions.finish.get_slice("\n",0).get_slice("|",1), "Album after credits")
     await unload()

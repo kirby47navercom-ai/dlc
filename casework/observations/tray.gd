@@ -484,7 +484,7 @@ func _movement() -> void:
         var center:=_joint_row(i)
         var face:Vector2=center+Vector2.RIGHT*(sin(_stroke*PI)*4.0 if active else 0.0)
         _card(face,Vector2(253,68),active)
-        _label(sample.labels[instrument.parts[i]&3],face,140,21,wood)
+        _label(sample.labels[instrument.parts[i]&3],face+Vector2(4,0),112,21,wood)
         var forward:=Vector2.RIGHT.rotated(start+PI*.25)
         draw_arc(c,r,start+.06,start+PI*.5-.06,32,tint,6 if active else 3,true)
         _label(str(i+1),c+forward*(r-48),32,22,tint,g.small)

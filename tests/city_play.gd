@@ -295,7 +295,7 @@ func repair(district: int) -> void:
             await snap("city_credits_begin")
             await frames(380)
             await snap("city_credits")
-        await tap()
+        await tap(KEY_ESCAPE)
         await finish_lines()
         if game.growth.press.visible:
             await tap(KEY_ESCAPE)

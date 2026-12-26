@@ -47,6 +47,7 @@ var games: CanvasLayer:
             _games.finished.connect(_finish)
             _games.get_node("Report").mistake.connect(_report_error)
             _games.get_node("Report").accepted.connect(_file_report)
+            _games.get_node("Overclock").accepted.connect(_file_overclock)
         return _games
 var redaction: CanvasLayer:
     get:
@@ -536,7 +537,13 @@ func overclock() -> void:
         return
     game.lock_growth()
     var stage: int = state.runs.get("stage",1) if state.rank() >= 11 else 1
+    _report_receipt = ""
     games.start_overclock(stage,state.linked("SYS"))
+
+
+func _file_overclock(errors: int) -> void:
+    _report_receipt = _earn("overclock", errors)
+    game.save_now()
 
 
 func racing() -> bool:
@@ -548,7 +555,7 @@ func _finish(kind: String, won: bool, errors: int) -> void:
     if not won:
         game.save_now()
         game.hud.hint("도전 종료    ·    재도전 가능")
-    elif kind == "inspect":
+    elif kind == "inspect" or _report_receipt:
         if not _report_receipt.is_empty():
             $Visuals.reward()
             announce(_report_receipt)

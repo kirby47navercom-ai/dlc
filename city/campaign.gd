@@ -50,6 +50,12 @@ var machines: CanvasLayer:
 @export var recall_first: String
 @export_multiline var complete_lines: String
 var _after: Callable
+## Progress is stored before these scenes play. The mark stays until the street
+## returns, so leaving the game early keeps the scene for the next visit.
+enum Untold {SOLVED = 1, RESTORED, ARRIVAL}
+## Seconds without a confirm key before that key may close the credits.
+@export_range(0.0, 3.0, 0.1) var credits_quiet := 1.2
+var _credits_tap := 0.0
 var _dawn_pending := false
 var _daybreak: Tween
 var _choice := 0
@@ -119,7 +125,7 @@ func _ready() -> void:
 ## residents and scenery can enter on their own frame.
 func enter_street() -> void:
     if record.has("6:won") and not record.has("square"):
-        travel(6)
+        travel(1 if record.zone == 1 else 6)
     else:
         travel(record.zone, false, false, false, record.resume_at)
         if record.level == 7 and state.runs.get("epilogue_pending",false):
@@ -237,7 +243,10 @@ func travel(index: int, via_lift := false, on_foot := false, freight := false, p
             _say(story.arrival + "\n" + story.square, _leave_square)
     elif state.runs.has("unread_case"):
         growth.read_testimony(int(state.runs.unread_case)-1)
+    elif state.runs.has("untold"):
+        _say([chapter.solved, chapter.restored, _arrival_lines()][int(state.runs.untold)-1])
     elif mark("visited") and (record.level == index or (index == 0 and record.level == 1)):
+        state.runs.untold = Untold.ARRIVAL
         _say(_arrival_lines())
         hud.chapter(index + 1, chapter.case_title(state.research), chapter.region)
     else:
@@ -396,8 +405,12 @@ func _input(event: InputEvent) -> void:
         Mode.MACHINE:
             machines.handle_key(event)
         Mode.CREDITS:
-            if ok or key == KEY_ESCAPE:
+            # Keys still tapping through the last conversation must not close the credits.
+            var now := _credits.get_total_elapsed_time()
+            if key == KEY_ESCAPE or (ok and now - _credits_tap > credits_quiet):
                 _finish_roll()
+            elif ok:
+                _credits_tap = now
         Mode.FIELD:
             if RESTORED_KEYS.has(key) and not state.has(RESTORED_KEYS[key]):
                 hud.explain(_need(RESTORED_KEYS[key]))
@@ -660,6 +673,8 @@ func _reward(id: String, lines: String) -> void:
     if first:
         growth.refresh()
         apply_growth()
+    if first and id == "won" and zone != 6:
+        state.runs.untold = Untold.SOLVED
     record.save_game()
     if id == "won" and zone == 6:
         _ending(first)
@@ -841,7 +856,10 @@ func _need(id: String) -> String:
 
 ## Arrow toward a clue spot that is still off to one side.
 func _toward(id: String) -> String:
-    var spot: Node2D = points.get_node_or_null(id)
+    return _heading(points.get_node_or_null(id))
+
+
+func _heading(spot: Node2D) -> String:
     if spot == null or absf(spot.global_position.x - hero.global_position.x) < 160.0:
         return ""
     return ("A" if hero.global_position.x > spot.global_position.x else "D") + "   "
@@ -913,6 +931,7 @@ func _repair() -> void:
     if not record.repair():
         _field(goal())
         return
+    state.runs.untold = Untold.RESTORED
     record.save_game()
     _visuals()
     music.cue(&"restore")
@@ -1001,6 +1020,7 @@ func _reunion() -> void:
 
 func _roll() -> void:
     _mode(Mode.CREDITS)
+    _credits_tap = 0.0
     music.visit(7, true)
     add_child(credits_scene.instantiate())
     $Credits/Roll/Leaf/Hint/Action.activated.connect(_hud_command)
@@ -1055,9 +1075,9 @@ func goal() -> String:
         return lead.goal()
     if not has("b"):
         if zone == 4:
-            return "첫 차양 끝에서 점프    ·    Shift   대시    ·    R   옥상에서 호외 추적"
+            return _heading(points.get_node_or_null("../Paths/RoofStart")) + "첫 차양 끝에서 점프    ·    Shift   대시    ·    R   옥상에서 호외 추적"
         if zone == 6:
-            return "R   검열 명령서의 잔상 추적"
+            return _toward("b") + "R   검열 명령서의 잔상 추적"
         return _toward("b") + ("Q   열감 투시    ·    " if zone == 3 else "") + chapter.clue_names[1] + " 조사하기"
     if growth.dossier.registry.needs_board():
         var board: String = growth.dossier.registry.goal()
@@ -1072,11 +1092,11 @@ func goal() -> String:
     if id.begins_with("prism"):
         return _toward(id) + "열쇠 탁본과 테라스 거울 대조"
     if id.begins_with("switch") or id == "Archive":
-        return "다리   도트    /    문   선화    ·    다음 목표   " + points.get_node(id).caption
+        return _toward(id) + "다리   도트    /    문   선화    ·    다음 목표   " + points.get_node(id).caption
     match id:
-        "lens0": return "첫 렌즈    ·    Q   검열 흔적 추적"
-        "lens1": return "두 번째 렌즈    ·    R   잔상 재생"
-        "lens2": return "세 번째 렌즈    ·    F   와이어 고리"
+        "lens0": return _toward(id) + "첫 렌즈    ·    Q   검열 흔적 추적"
+        "lens1": return _toward(id) + "두 번째 렌즈    ·    R   잔상 재생"
+        "lens2": return _toward(id) + "세 번째 렌즈    ·    F   와이어 고리"
         "reverse":
             if state.research.proved("double") and not state.runs.has("fitted_axis") and not has("won"):
                 return "태양 편집기    ·    E   태엽심 정렬"

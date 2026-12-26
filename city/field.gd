@@ -190,7 +190,7 @@ func street_position(player_save := false) -> Dictionary:
 
 
 func _allows_street_resume() -> bool:
-    return has("visited") and not state.runs.has("unread_case") and not state.runs.get("epilogue_pending", false)
+    return has("visited") and not state.runs.has("unread_case") and not state.runs.has("untold") and not state.runs.get("epilogue_pending", false)
 
 
 func _clear_sidewalk(x: float) -> bool:
@@ -249,6 +249,8 @@ func film_site() -> Node2D:
 
 func _field(line := "") -> void:
     _mode(Mode.FIELD)
+    if state.runs.erase("untold"):
+        record.save_game()
     _refresh_films()
     if is_instance_valid(roofs):
         roofs.mark_trail(state, hud.preferences != null and hud.preferences.values.motion)

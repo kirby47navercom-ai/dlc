@@ -1,6 +1,8 @@
 extends Control
 ## 발판은 다른 필드와 같은 World2D를 공유하지 않도록 이 장면의 좌표로 착지 판정한다.
 signal completed(success: bool, errors: int)
+## The goal is met. Leaving through any door keeps the reward.
+signal accepted(errors: int)
 signal sound(id: StringName)
 
 const PanelMotion := preload("res://city/machines/panel_motion.gd")
@@ -405,6 +407,8 @@ func tick(delta: float) -> void:
         _goal = _pads.size() - 1 if _goal == 0 else 0
         _update_goal()
         sound.emit(&"success")
+        if _score == _needed:
+            accepted.emit(_errors)
         if _score < _needed:
             _flash("렌즈 충전  +1", MINT, 0.8)
     if _notice > 0:

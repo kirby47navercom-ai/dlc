@@ -132,12 +132,12 @@ func inspect_turn(tag: String, code: Key, dir: int, tower := false) -> void:
         var landed := await sample(tag + "_landed")
         var origin := LEFT if dir > 0 else RIGHT
         var target := RIGHT if dir > 0 else LEFT
-        # The turning sheet is a 900p print, so its lettering softens briefly on a larger screen.
+        # The turning sheet is a 900p print, so its lettering softens briefly at other window sizes.
         var limit := .02 if tag.begins_with("wide_") else .009
         for rect in [LEFT,RIGHT]:
             check(difference(old,start,rect) < limit,tag + " recto matches original")
             check(difference(end,landed,rect) < limit,tag + " verso in reading order")
-        check(difference(mid,old,origin) < .012,tag + " resting page stays still")
+        check(difference(mid,old,origin) < maxf(limit,.012),tag + " resting page stays still")
         check(difference(mid,landed,target) < .012,tag + " next page revealed")
         check(difference(bend,old,target) > .02,tag + " front bends")
         check(difference(verso,landed,origin) > .02,tag + " back unfurls")
@@ -195,13 +195,14 @@ func run() -> void:
     await inspect_turn("return",KEY_ESCAPE,-1)
     check(page.visible,"Dismiss index")
     if DisplayServer.get_name() != "headless":
-        # Above 1600 x 900 the root canvas renders at the monitor's density.
+        # Away from 1600 x 900 the root canvas renders at the window's own density.
         var before := root.size
         root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
-        root.size = Vector2i(2560,1440)
-        await frames(8)
-        await inspect_turn("wide_case",KEY_D,1)
-        await inspect_turn("wide_back",KEY_A,-1)
+        for size: Vector2i in [Vector2i(2560,1440), Vector2i(1280,720)]:
+            root.size = size
+            await frames(8)
+            await inspect_turn("wide_case_%d" % size.x,KEY_D,1)
+            await inspect_turn("wide_back_%d" % size.x,KEY_A,-1)
         root.content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT
         root.size = before
         await frames(8)

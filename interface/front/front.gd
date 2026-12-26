@@ -2,6 +2,7 @@ extends CanvasLayer
 signal closing
 
 const Bindings := preload("res://interface/keys/bindings.gd")
+const Paragraph := preload("res://interface/press/paragraph.gd")
 const Pointer := preload("res://interface/keys/pointer.gd")
 ## This layer handles the desktop and menus. A paused child cannot consume a
 ## menu command. The running investigation still owns all gameplay and evidence.
@@ -337,7 +338,7 @@ func _index(focus: Control = null, automatic: Dictionary = {}) -> void:
             $Rail/Stopped/Progress.text = "첫 의뢰   ·   3번 운송구"
         # 쉬었다 돌아와도 할 일을 바로 떠올리게 현재 목표를 함께 적는다.
         var aim: String = tr(game.city.goal() if game.city else game._hint())
-        $Rail/Stopped/Goal.text = " ".join(aim.split(" ", false))
+        $Rail/Stopped/Goal.text = Paragraph._layout($Rail/Stopped/Goal, " ".join(aim.split(" ", false)), 0.0, 19)
     else:
         if not $Postcard/Score.playing:
             $Postcard/Score.play()

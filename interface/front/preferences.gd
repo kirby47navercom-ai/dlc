@@ -224,11 +224,12 @@ func _record_window() -> void:
 func _refresh_resolution() -> void:
     if not is_inside_tree() or not use_window: return
     var window := get_window()
-    # Keep the composition and button coordinates fixed. Above the design
-    # resolution, rasterize fonts at the monitor's density.
+    # Keep the composition and button coordinates fixed. Rasterize at the
+    # window's own pixels: a finished 1600x900 picture reaches the window with
+    # nearest sampling and loses every fifth row at 1280x720.
     _last_pixels = window.size
-    var high := window.size.x > 1600 and window.size.y > 900
-    var mode := Window.CONTENT_SCALE_MODE_CANVAS_ITEMS if high else Window.CONTENT_SCALE_MODE_VIEWPORT
+    var scaled := minf(window.size.x / 1600.0, window.size.y / 900.0) != 1.0
+    var mode := Window.CONTENT_SCALE_MODE_CANVAS_ITEMS if scaled else Window.CONTENT_SCALE_MODE_VIEWPORT
     if window.content_scale_mode != mode:
         window.content_scale_mode = mode
     window_resized.emit()

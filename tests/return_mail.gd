@@ -234,7 +234,7 @@ func friends() -> void:
     await advance_city()
     check(not h.exhibit.visible and (not is_instance_valid(film) or not film.is_processing()), "scene clears")
     if city.mode == city.Mode.CREDITS:
-        await tap()
+        await tap(KEY_ESCAPE)
     # The final restored feature can still start the album stamp scene.
     # Reach the street before testing real pointer delivery to the notebook.
     await advance_city()

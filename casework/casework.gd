@@ -652,7 +652,7 @@ func key(input: int) -> void:
                 else:
                     board.anchor(board.row)
             elif code==KEY_H:
-                help = "검토할 물증    ·    "+board.book.pages[board.claims[board.row]].title
+                help = "검토할 물증    ·    오른쪽 %d번째 카드" % (board.findings.find(board.claims[board.row])+1)
             else:
                 return
             _cue()

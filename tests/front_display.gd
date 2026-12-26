@@ -25,7 +25,7 @@ func settle() -> void:
     # ViewportTexture.get_size() can include oversampling a second time.
     # Inspect the pixels the GPU actually produced.
     var actual := Vector2(root.get_texture().get_image().get_size())
-    var factor := maxf(1.0,minf(root.size.x/1600.0,root.size.y/900.0))
+    var factor := minf(root.size.x/1600.0,root.size.y/900.0)
     var wanted := Vector2(1600,900)*factor
     check(actual.distance_to(wanted)<2.5, "render target %s got %s expected %s"%[root.size,actual,wanted])
     check(root.get_oversampling() >= factor-0.02,"font resolution %s"%root.size)

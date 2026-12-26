@@ -276,7 +276,8 @@ func _activities() -> bool:
     await game.growth._deliver()
     _check(game.zone == 0 and game.growth._mail > 0, "delivery in progress")
     game = await _interrupt(game)
-    _check(game.zone == 0 and game.mode == game.Mode.FIELD and game.growth._mail == 0, "delivery timer reset")
+    _check(game.zone == 0 and game.mode == game.Mode.TALK and game.growth._mail == 0, "delivery timer reset, first arrival still to be read")
+    game._field()
     _check(game.state.stamps == stamps and game.state.runs.get("route",0) == 0, "no unpaid route advance")
     game.state.runs.sweep_cd = 9.0
     game.growth.salvage.catch_left = 1.0

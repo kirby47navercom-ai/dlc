@@ -660,7 +660,7 @@ func districts() -> void:
     await preload("res://tests/last_proof_input.gd").run(self,city)
     await dialogue()
     check(city.mode==city.Mode.CREDITS,"credits")
-    await tap()
+    await tap(KEY_ESCAPE)
     await dialogue()
     check(city.growth.press.visible,"album after credit")
     await tap(KEY_ESCAPE)

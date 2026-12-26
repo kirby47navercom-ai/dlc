@@ -743,7 +743,6 @@ func _give_copy(person: int) -> void:
 
 ## 끝까지 들었을 때만 기록한다. 우체국장이 된 토비의 인사와 편지는 별도 후일담이다.
 func _file_return(person: int) -> void:
-    $ReturnPacket.stop()
     record.mark("%d:after" % person)
     if zone == 0:
         mark("after")

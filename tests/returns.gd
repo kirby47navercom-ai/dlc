@@ -77,6 +77,11 @@ func route(lang: int) -> void:
         await offer(1,false)
         await leave_and_return()
         check(city.record.recipient_at(1)==1 and city.record.returned_count()==0, "closing early keeps the address")
+        await offer(1,false)
+        await city.travel(2)
+        await frames(35)
+        check(not city.get_node("ReturnPacket").visible and city.record.recipient_at(1)==1,
+            "changing streets cancels the film before its recipient leaves the tree")
     var done := 0
     for district in ([0,2,4,3,1] if not lang else [3,1,4,2,5]):
         var wallet := Vector2i(city.state.stamps,city.state.xp)

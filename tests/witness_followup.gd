@@ -62,6 +62,17 @@ func play() -> void:
         check(not city._has_interview(), "meet the postmaster before showing him the request")
         city.mark("asked")
         city.apply_growth()
+        city.hero.position = city.points.get_node("NPC").position - Vector2(62,0)
+        city.hero.position.y = 772
+        city.hero.velocity = Vector2.ZERO
+        await frames(7)
+        await tap()
+        check(city.hud._scene == &"exchange", "the letter reaches Toby before the postmaster interview")
+        for line in 15:
+            if city.mode != city.Mode.TALK: break
+            city.hud.finish_line()
+            await tap()
+        check(city.mode == city.Mode.FIELD and city.record.has("5:after"), "the letter has been read")
         await testimony("interview")
         for district in range(1,7):
             city.travel(district)

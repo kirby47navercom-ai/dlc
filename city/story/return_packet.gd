@@ -11,6 +11,7 @@ var _nora: CharacterBody2D
 var _guest: Sprite2D
 var _side: float
 var _move: Tween
+var _still := false
 
 
 func prepare(resident: Node2D) -> void:
@@ -21,6 +22,7 @@ func prepare(resident: Node2D) -> void:
 
 
 func offer(hero, resident: Node2D, person: int, calm: bool) -> void:
+    _still = calm
     _nora = hero
     _guest = resident.get_node("Icon")
     _side = 1. if hero.global_position.x <= _guest.global_position.x else -1.
@@ -32,9 +34,9 @@ func offer(hero, resident: Node2D, person: int, calm: bool) -> void:
     if not calm:
         get_parent().film_focus.handover(Vector2(at + _side*distance*.5, _guest.global_position.y), pass_time+.42)
     await hero.take_place(at, _side)
-    if not visible or not _nora:
+    if not visible or not is_instance_valid(resident) or _guest != resident.get_node("Icon"):
         return
-    if calm:
+    if _still:
         settle()
         return
     _move = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
@@ -43,6 +45,9 @@ func offer(hero, resident: Node2D, person: int, calm: bool) -> void:
 
 
 func _pass(t: float) -> void:
+    if not is_instance_valid(_guest) or not is_instance_valid(_nora):
+        stop()
+        return
     var side := Vector2(_side,1)
     var start: Vector2 = _nora.global_position + $Sender.position * side
     var end: Vector2 = _guest.global_position + $Receiver.position * Vector2(-_side,1)
@@ -54,6 +59,7 @@ func _pass(t: float) -> void:
 func settle() -> void:
     if not _nora:
         return
+    _still = true
     if _move:
         _move.kill()
         _move = null
@@ -61,9 +67,9 @@ func settle() -> void:
 
 
 func stop() -> void:
-    if not _nora:
-        return
-    settle()
+    if _move:
+        _move.kill()
+        _move = null
     _nora = null
     _guest = null
     hide()

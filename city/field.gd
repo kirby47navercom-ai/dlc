@@ -218,6 +218,8 @@ func _mode(next: Mode, film := false) -> void:
     film_focus.cancel()
     survey.cancel()
     duet.stop()
+    if $ReturnPacket.visible:
+        $ReturnPacket.stop()
     if next != Mode.FIELD:
         $HUD/ClimbNote.clear()
         film_paused=false

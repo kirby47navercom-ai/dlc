@@ -288,6 +288,8 @@ func run() -> void:
     expect(game.state.has("ACH_100"), "all upgrades and collectibles")
     game.record.save_game()
     await wait_frames(4)
+    expect(game.mode == game.Mode.FIELD, "legacy stamp waits for the notebook")
+    await tap(KEY_TAB)
     expect(game.mode == game.Mode.TALK, "final stamp story")
     for i in 12:
         if game.mode != game.Mode.TALK:
@@ -295,7 +297,8 @@ func run() -> void:
         await tap()
     expect(game.growth.press.visible and game.growth.press.is_album, "legacy album")
     await tap(KEY_ESCAPE)
-    expect(game.mode == game.Mode.FIELD and game.state.runs.album == Growth.Album.ANGLED, "skip still files stamp")
+    expect(game.mode == game.Mode.BOOK and game.state.runs.album == Growth.Album.ANGLED, "skip still files stamp")
+    await tap(KEY_ESCAPE)
     await approach("Seat")
     await tap()
     await snap("bench_ending")

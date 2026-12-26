@@ -8,6 +8,7 @@ const INSERT_LINKS := ["Action/Map", "Action/Desk", "Action/CaseLog", "Other/Bad
 ## 삽화는 우체국부터 각 사건의 단서 A와 B 순으로 넣는다.
 
 signal route_mounted
+signal notes_opened
 signal closed(destination: int)
 signal freight_requested(destination: int)
 signal badges_requested()
@@ -432,6 +433,8 @@ func _switch(to_map: bool, initial := false) -> void:
     set_process(_wait_seconds > 0 if _map else _reader.visible)
     var pin: Control = _pins[_record.zone].get_node("Point") if _map else null
     $PageMotion.open_page(_map, _state.has("UI_GUIDE"), pin)
+    if not _map:
+        notes_opened.emit()
 
 
 func _turn(step: int, keep_selection := false) -> void:

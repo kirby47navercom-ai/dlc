@@ -78,6 +78,7 @@ var _guide_due := false
 var _clock := 0.0
 var _before := 0
 var _from_book := false
+var _stamp_book := false
 var _current := -1
 var _report_receipt := ""
 var _wire_collect := false
@@ -505,6 +506,18 @@ func _begin_relay() -> void:
     press.open_relay(state.linked("SYS"),state.has("UI_GUIDE"))
 
 
+# The final stamp belongs to the notebook. Do not ambush the player on
+# the street after the credits or when opening only the route map.
+func check_album() -> void:
+    if zone < 0 or game.record.level != 7 or game.mode != game.Mode.BOOK or _mail > 0:
+        return
+    if state.runs.get("album", 0) != state.Album.WAITING:
+        return
+    game.notebook.suspend()
+    _stamp_book = true
+    game._say(Editions.finish, _begin_album)
+
+
 func _begin_album() -> void:
     game.lock_growth()
     press.open_album()
@@ -525,7 +538,13 @@ func _pressed(album: bool, success: bool, errors: int, cards: PackedInt32Array) 
 
 
 func _after_press(album: bool, success: bool, skipped: bool) -> void:
-    if skipped:
+    if album and _stamp_book:
+        _stamp_book = false
+        if skipped:
+            game.return_to_book()
+        else:
+            game._say(Editions.caught if success else Editions.miss, game.return_to_book)
+    elif skipped:
         game._field("P   누르는 동안 검열 첫날과 비교" if album else "")
     elif album:
         game._say(Editions.caught if success else Editions.miss)
@@ -877,10 +896,6 @@ func _entrance_guide() -> void:
 
 func field_tick(delta: float) -> void:
     if not active:
-        return
-    if zone >= 0 and game.record.level == 7 and game.mode == game.Mode.FIELD and _mail <= 0 and state.runs.get("album", 0) == state.Album.WAITING:
-        # 부엉이가 마지막 복원 항목이면 수리 대화와 엔딩을 모두 본 뒤에 열어 준다.
-        game._say(Editions.finish, _begin_album)
         return
     if zone>=0 and dossier.registry.tracking and _mail<=0:
         _guide_due=false

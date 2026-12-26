@@ -259,7 +259,7 @@ func contents(ch: int, selected: int, move := false) -> void:
             verb = "상세 기록"
         else:
             $Index/Sub.text = "조사 기록  %02d" % (selected+1)
-            $Index/Question.text = "다락의 계산서가 가리키는 찻상은 어디에 있을까?" if registry.room_locked(page) else page.question
+            $Index/Question.text = "다락의 계산서가 가리키는 찻상은 어디에 있을까?" if page.id=="cups" and registry.room_locked(page) else page.question
             note = registry.advice(page)
             var prior: Resource = registry.prerequisite(page)
             var part: String = registry.unmet(page)
@@ -272,7 +272,7 @@ func contents(ch: int, selected: int, move := false) -> void:
                 if registry.state.has("ECO_CALL"):
                     verb = "작업대"
             elif registry.room_locked(page) and registry.exists(page.id):
-                hint = registry.room_tip()
+                hint = registry.room_tip(page)
                 verb = "거리로"
             elif available:
                 verb = "검증 시작"
@@ -292,6 +292,9 @@ func contents(ch: int, selected: int, move := false) -> void:
             $Index/Question.text=account.caption[0]+"\n"+account.caption[1]
             note="되찾은 감각을 거리에서 쓴다. 두 곳 가운데 한 곳을 확인하면 가설을 검증할 수 있다."
             status=account.markings[0]+"    /    "+account.markings[1]
+            if registry.return_for_survey(ch):
+                hint=registry.site_tip(ch)
+                note="주조소의 저울 뒤 선반을 살핀다." if ch==2 else "공중 인쇄소에서 필름 세 장을 영사한다."
             verb="거리로"
         else:
             if path<2:

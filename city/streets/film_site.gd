@@ -5,6 +5,9 @@ enum Method { INSPECT, VENT, REFLECTION }
 @export var action: String
 @export var method := Method.INSPECT
 @export var reach := Vector2(96, 26)
+@export_range(1.0, 2.0, 0.05) var hold := 1.0
+@onready var paper: Node2D = get_node_or_null("Sample")
+@onready var _rest: Vector2 = paper.position if paper else Vector2.ZERO
 @onready var step: Marker2D = $Footing
 @onready var caption: Marker2D = $Caption
 @onready var _floor := get_parent() as StaticBody2D
@@ -18,6 +21,18 @@ var _owl: Sprite2D
 
 func _ready() -> void:
     set_process(false)
+
+
+## A carried specimen enters the light only while the detective handles it.
+func expose(t: float) -> void:
+    if not paper:
+        return
+    paper.visible = t > .001
+    var lift := smoothstep(.0, .39, t)
+    paper.position = _rest + Vector2(-36,54) * (1.0-lift)
+    paper.rotation = -.24 * (1.0-lift)
+    paper.modulate.a = smoothstep(.0, .18, t)
+    paper.get_node("Rays").modulate.a = smoothstep(.29, .62, t)
 
 
 func refresh(city: Node) -> void:

@@ -35,9 +35,10 @@ func inspect(site: Node2D) -> void:
     if absf(_target.x - city.hero.position.x) > 4:
         city.hero.facing = signf(_target.x - city.hero.position.x)
     city.hero.examining = true
-    city.owl.set_perch(site.get_node("Perch").global_position, duration)
+    var shot: float = duration * site.hold
+    city.owl.set_perch(site.get_node("Perch").global_position, shot)
     _lens = create_tween()
-    _lens.tween_method(_frame, 0.0, 1.0, duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+    _lens.tween_method(_frame, 0.0, 1.0, shot).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
     _lens.tween_callback(_finish.bind(true))
 
 
@@ -83,6 +84,8 @@ func interrupt_pan() -> void:
 
 
 func _frame(t: float) -> void:
+    if subject:
+        subject.expose(t)
     camera.zoom = _zoom * lerpf(1.0, threshold_zoom if _door else magnification, t)
     camera.force_update_scroll()
     var middle := camera.get_screen_center_position() - camera.offset
@@ -114,6 +117,7 @@ func cancel() -> void:
         _door.reset(true)
         _door = null
     else:
+        subject.expose(0.)
         subject = null
         city.hero.examining = false
         city.hero.facing = _direction

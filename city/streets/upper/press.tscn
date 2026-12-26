@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://city/streets/film_site.gd" id="observation"]
+[ext_resource type="Texture2D" path="res://case/post/punch_slip.svg" id="paper_punch"]
 [ext_resource type="Texture2D" path="res://art/field/film_windows.png" id="film_windows"]
 [ext_resource type="Script" path="res://city/streets/upper/upper.gd" id="upper"]
 [ext_resource type="PackedScene" path="res://city/streets/upper/Deck.tscn" id="deck"]
@@ -68,6 +69,61 @@ _data = {
 &"expose": SubResource("expose_paper")
 }
 
+[sub_resource type="Animation" id="reset_punch"]
+resource_name = "RESET"
+length = 0.001
+tracks/0/type = "value"
+tracks/0/path = NodePath("Trace:modulate:a")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.88]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath("Trace:position:x")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0]
+}
+
+[sub_resource type="Animation" id="expose_punch"]
+resource_name = "expose"
+length = 4.2
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/path = NodePath("Trace:modulate:a")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 1.3, 2.5, 3.37, 4.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.88, 0.64, 1, 0.82, 0.88]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath("Trace:position:x")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.95, 1.22, 1.7, 2.98, 4.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [0, -1, 1, 0.2, 1.5, 0]
+}
+
+[sub_resource type="AnimationLibrary" id="library_punch"]
+_data = {
+&"RESET": SubResource("reset_punch"),
+&"expose": SubResource("expose_punch")
+}
+
 [node name="Upper" type="Node2D"]
 script = ExtResource("upper")
 
@@ -105,6 +161,67 @@ region_rect = Rect2(628, 883, 616, 320)
 region_filter_clip_enabled = true
 z_index = -2
 material = ExtResource("trim")
+
+[node name="TestStrip" type="Node2D" parent="Decks/Manuscript" groups=["film_site"]]
+script = ExtResource("observation")
+film = "punch"
+action = "창빛에 구멍 맞춰 보기"
+reach = Vector2(65, 27)
+hold = 1.65
+
+[node name="Footing" type="Marker2D" parent="Decks/Manuscript/TestStrip"]
+position = Vector2(-90, 0)
+
+[node name="Caption" type="Marker2D" parent="Decks/Manuscript/TestStrip"]
+position = Vector2(0, -259)
+
+[node name="Focus" type="Marker2D" parent="Decks/Manuscript/TestStrip"]
+position = Vector2(32, -119)
+
+[node name="Perch" type="Marker2D" parent="Decks/Manuscript/TestStrip"]
+position = Vector2(155, -129)
+
+[node name="Trace" type="Node2D" parent="Decks/Manuscript/TestStrip"]
+
+[node name="Sun" type="Polygon2D" parent="Decks/Manuscript/TestStrip/Trace"]
+polygon = PackedVector2Array(111, -188, 176, -211, 210, -171, -27, -1, -108, -28)
+self_modulate = Color(1, 0.896, 0.635, 0.37)
+vertex_colors = PackedColorArray(1, 1, 1, 0.8, 1, 1, 1, 1, 1, 1, 1, 0.34, 1, 1, 1, 0, 1, 1, 1, 0)
+
+[node name="Shaft" type="Polygon2D" parent="Decks/Manuscript/TestStrip/Trace"]
+polygon = PackedVector2Array(127, -183, 149, -184, -49, -37, -66, -40)
+self_modulate = Color(1, 0.965, 0.815, 0.5)
+vertex_colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0)
+
+[node name="Sample" type="Node2D" parent="Decks/Manuscript/TestStrip"]
+visible = false
+position = Vector2(32, -116)
+z_index = 4
+
+[node name="Backlight" type="Polygon2D" parent="Decks/Manuscript/TestStrip/Sample"]
+polygon = PackedVector2Array(-37, -18, 37, -18, 37, 18, -37, 18)
+color = Color(1.25, 1.12, 0.82, 1)
+
+[node name="Slip" type="Sprite2D" parent="Decks/Manuscript/TestStrip/Sample"]
+texture = ExtResource("paper_punch")
+scale = Vector2(0.18, 0.18)
+
+[node name="Rays" type="Node2D" parent="Decks/Manuscript/TestStrip/Sample"]
+
+[node name="FirstHole" type="Polygon2D" parent="Decks/Manuscript/TestStrip/Sample/Rays"]
+polygon = PackedVector2Array(-31, -1, -20, -12, -9, -1, -108, 85, -131, 61)
+self_modulate = Color(1, 0.955, 0.713, 0.7)
+vertex_colors = PackedColorArray(1, 1, 1, 0.55, 1, 1, 1, 1, 1, 1, 1, 0.65, 1, 1, 1, 0, 1, 1, 1, 0)
+
+[node name="SecondHole" type="Polygon2D" parent="Decks/Manuscript/TestStrip/Sample/Rays"]
+polygon = PackedVector2Array(9, -1, 15, -7, 26, -7, 31, -1, -76, 88, -96, 74)
+self_modulate = Color(1, 0.936, 0.695, 0.65)
+vertex_colors = PackedColorArray(1, 1, 1, 0.55, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0.45, 1, 1, 1, 0, 1, 1, 1, 0)
+
+[node name="Motion" type="AnimationPlayer" parent="Decks/Manuscript/TestStrip"]
+libraries = {
+&"": SubResource("library_punch")
+}
 
 [node name="Type" parent="Decks" instance=ExtResource("deck")]
 position = Vector2(5520, -1190)
@@ -296,7 +413,7 @@ id = "consent"
 title = "시민 청원 활자판"
 location = "인쇄소 지워진 서고"
 description = "인쇄소 공중 허공에 도트로 전환해야 드러나는 지워진 서고와 청원 활자가 있다."
-dialogue = "탐정@4|인쇄소에 돌아와 두 겹을 바꾸니 숨은 서고가 열렸어. 시민 청원 활자판이야.\n부엉이|예전에 몇 번이나 지나친 빈 허공에 이런 방이 감춰져 있었을 줄이야."
+dialogue = "탐정@4|인쇄소에 돌아와 두 겹을 바꾸니 숨은 서고가 열렸어. 시민 청원 활자판이야.\n부엉이|예전에 몇 번이나 지나친 빈 허공에 이런 방이 감춰져 있었을 줄이야.\n탐정@2|활자판은 챙겼어. 이건 베르너 앞에서 펼쳐야지."
 requires = PackedStringArray("bridge")
 
 [node name="Paper" parent="Records/consent" index="2"]

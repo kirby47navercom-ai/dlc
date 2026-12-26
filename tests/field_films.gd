@@ -128,7 +128,12 @@ func study(id: String, click := false) -> void:
     if id in ["punch", "wing", "pause", "replace"]:
         await pause(19)
         check(game.film_focus.subject == site and hero.examining, "observe the fixture " + id)
-        await capture("focus_" + id)
+        if id != "punch":
+            await capture("focus_" + id)
+    if id == "punch":
+        check(site.paper.is_visible_in_tree(), "the window lights the actual sheet only while inspecting")
+        await pause(13)
+        await capture("focus_punch")
     await pause(41)
     check(film.active and film.episode == Film.PAGES.find(id), "wrong reconstruction " + id)
     check(dossier.page == proof and dossier.ch == dossier.FILES.district(id) and not dossier.visible, "page mismatch " + id)
@@ -149,6 +154,7 @@ func study(id: String, click := false) -> void:
     game.state.runs.chain_time = 0.0
     check(not film.active and game.street == current and current.visible and hero.can_move, "exit " + id)
     check(hero.global_position.distance_to(old_pose) < 3.5 and hero.get_node("Follow").limit_top == old_camera, "return position " + id)
+    check(not site.paper or not site.paper.visible, "the evidence returns to the notebook " + id)
     check(follow.zoom == zoom and follow.offset == offset and not hero.examining, "return lens " + id)
     check(layer == game.pixel and game.mode == game.Mode.FIELD, "field layer " + id)
     check(balance == Vector2i(game.state.stamps, game.state.xp) and not data.proved(id), "free economy or proof " + id)
@@ -165,7 +171,7 @@ func finish_on_site(id: String) -> void:
     var docket = game.growth.dossier
     var landing := hero.position
     await tap(KEY_E)
-    await pause(41)
+    await pause(64 if id == "punch" else 41)
     check(game.reconstruction.active, "resume at the fixture " + id)
     await preload("res://tests/reconstruction_walk.gd").new().run(reader)
     await reader.read_lines()
@@ -260,24 +266,25 @@ func run() -> void:
     await study("flower")
 
     state.unlock_old(["MOV_WIRE","GFX_06","ANI_05"])
-    await enter(0)
+    await enter(4)
     prior("draft")
     prior("punch")
     unavailable("punch")
+    await enter(0)
     await pilot.walk_to(868)
     await pilot.leap_to(game.street.get_node("Paths/Awning"))
     await pilot.walk_to(868)
     await pilot.jump("PunchLoft", true, true)
     await pilot.pick("punch")
-    await study("punch")
-    await finish_on_site("punch")
+    check(not find_site("punch") and not game.growth.dossier.film_ready("punch"), "carry the test sheet back to Leo")
     await enter(4)
     unavailable("paper")
-    prior("paper")
-    game.apply_growth()
-    check(not find_site("punch"), "left the post office")
     await pilot.wire("Hanger")
     await pilot.jump("Manuscript", true, false, true)
+    await study("punch")
+    await finish_on_site("punch")
+    prior("paper")
+    game.apply_growth()
     await pilot.jump("Errata", true, false, true)
     await study("paper")
     # 맞바람을 타고 낮은 초고 지붕으로 되돌아올 때는 활공을 접는다.

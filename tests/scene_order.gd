@@ -40,12 +40,54 @@ func errands() -> void:
     check(absf(actor.position.x - city.points.get_node("Lift").position.x) < 400.0, "the tower lift opens at the station lift")
     await city.travel(4)
     await frames(20)
-    var dossier: Node = city.growth.dossier
-    dossier.page = dossier.FILES.page("consent")
-    dossier._start_film()
-    await frames(4)
-    check(not city.reconstruction.active and city.mode == city.Mode.TALK, "the petition waits for the tower")
-    await read_out("petition errand")
+    await read_out("press")
+    await outside(6, "consent", "의회 탑")
+    await unload()
+
+
+func outside(ch: int, item: String, place: String) -> void:
+    var dossier = city.growth.dossier
+    var research = city.state.research
+    research.facts.erase(item)
+    research.sealed &= ~(1 << ch)
+    research.negatives.entries.erase(item)
+    research.records[item] = true
+    check(not dossier.develop_here(item), "no off-site film of " + item)
+    dossier.open(item)
+    await frames(22)
+    check(place in dossier.spread.get_node("Index/Note").text.replace("\n", " "), "the log names " + place)
+    dossier.key(KEY_L)
+    check(dossier.visible and not city.reconstruction.active, "the projector cannot open " + item)
+    dossier.key(KEY_E)
+    await frames(12)
+    check(not city.reconstruction.active and city.mode == city.Mode.FIELD, "return to the site for " + item)
+    var film: int = research.negatives.PAGES.find(item)
+    check(research.negatives.choose(film, 1) and dossier.film_ready(item), "keep an observation begun in an old save")
+
+
+func carry_paper() -> void:
+    await fixture(4)
+    await city.travel(0)
+    await frames(20)
+    await read_out("post")
+    await outside(4, "punch", "보관실")
+    await unload()
+    await fixture(2)
+    await city.travel(1)
+    await frames(20)
+    await read_out("station")
+    var research = city.state.research
+    var dossier = city.growth.dossier
+    research.sealed &= ~(1 << 2)
+    research.crossings.pages.erase("2")
+    check(dossier.registry.return_for_survey(2), "Greta is still at the Foundry")
+    dossier.open()
+    await frames(22)
+    check(dossier.choice == 6 and "선반" in dossier.spread.get_node("Index/Note").text, "the log points back to the shelf")
+    dossier.key(KEY_L)
+    check(city.mode == city.Mode.FIELD and not city.reconstruction.active, "the replay key respects the route")
+    research.crossings.remember(2, {"step":1})
+    check(not dossier.registry.return_for_survey(2), "a partly examined survey still opens")
     await unload()
 
 
@@ -80,7 +122,8 @@ func play() -> void:
     await archive()
     await finale()
     await errands()
+    await carry_paper()
     await handwritings()
     await drain_audio()
-    print("Scene order · archive, finale, lift, petition, handwritings · %d failures" % failures)
+    print("Scene order · archive, finale, lift, shelf, test sheet, petition, handwritings · %d failures" % failures)
     quit(1 if failures else 0)

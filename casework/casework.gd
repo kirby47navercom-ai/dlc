@@ -12,7 +12,6 @@ enum View { INDEX, LAB, BOARD, REVIEW, REASON, CORRECTION }
 @export_range(2.0, 20.0, 0.5, "suffix:px") var pin_drag_distance := 8.0
 var argument
 @export var pages_scene: PackedScene
-@export_multiline var errand := "탐정@2|활자판은 챙겼어. 이건 베르너 앞에서 펼쳐야지."
 var turn: Node2D
 var spread: Control:
     get:
@@ -226,6 +225,9 @@ func _index() -> void:
 
 func _glimpse() -> void:
     if registry.zone<0 or not data.crossings.ready(ch,data.negatives):return
+    if registry.return_for_survey(ch):
+        _return_field(registry.site_tip(ch))
+        return
     var review:bool=not data.crossings.needed(ch)
     _fold()
     game.reconstruction.glimpse(ch,_index if review else _entry)
@@ -252,10 +254,6 @@ func develop_here(id: String) -> bool:
 
 
 func _start_film() -> void:
-    # The petition is laid out before Werner. Collecting its type at the press is only the errand.
-    if page.id == "consent" and registry.zone != 6:
-        _say(errand, _return_field)
-        return
     _fold(true)
     game.reconstruction.begin(page.id, _enter_lab)
 
@@ -315,8 +313,8 @@ func _entry() -> void:
         registry.focus(page)
         return
     if registry.room_locked(page):
-        _return_field(registry.room_tip())
-        if registry.zone==3:
+        _return_field(registry.room_tip(page))
+        if page.id=="cups" and registry.zone==3:
             var spot: Node2D = game.points.get_node(game._next_device())
             game.growth._guide_to(spot.global_position-Vector2(0,92))
         return
@@ -423,6 +421,10 @@ func _complete() -> void:
     _dirty = false
     var extra: String = game.growth.proven(page.id)
     var lines := _reading()
+    if page.id=="cart" and registry.zone!=2:
+        lines+="\n"+game.story.cart_return
+    elif page.id=="order" and not data.records.has("consent"):
+        lines+="\n"+game.story.fetch_type
     if extra:
         lines+="\n"+extra
     if page.on_restore:

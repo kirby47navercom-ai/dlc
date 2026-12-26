@@ -33,7 +33,7 @@
 | [지하 냉각실](../reconstruction/rooms/replace.tscn) | 주조소의 냉각 펌프에서 새는 김을 보고 통풍구 앞에 앉거나 열감 투시를 켠다. | 3,760px |
 | [거울 뒤 응접실](../reconstruction/rooms/cups.tscn) | 온실 다락에서 계산서를 챙기고 거울에 비친 두 의자를 본다. | 4,000px |
 | [온실 채광 회랑](../reconstruction/rooms/flower.tscn) | 온실 상부에 빛이 드는 유리 대에 필름을 포개 본다. | 4,340px |
-| [원본 보관실](../reconstruction/rooms/punch.tscn) | 우체국 옛 부국장실에서 펀치 시험지의 구멍을 창빛에 맞춘다. | 3,900px |
+| [원본 보관실](../reconstruction/rooms/punch.tscn) | 우체국 옛 부국장실에서 시험지를 챙긴다. 공중 인쇄소의 초고 창가에서 구멍을 창빛에 맞춘다. | 3,900px |
 | [윤전기 상부](../reconstruction/rooms/paper.tscn) | 인쇄소 옥상 기송관에서 건너가 배출구 쪽으로 이어진 배선을 짚는다. | 4,230px |
 | [침수 격실](../reconstruction/rooms/boots.tscn) | 수로 상부 수문에서 왼쪽 감시대로 건너가 필름을 돌린다. | 4,030px |
 | [물에 잠긴 골목](../reconstruction/rooms/wing.tscn) | 수로 동쪽 환류 수조에서 도트 층으로 바꾸고 수면에 비친 오토를 본다. | 3,880px |

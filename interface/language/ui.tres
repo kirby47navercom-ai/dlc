@@ -3831,7 +3831,6 @@ lines = Dictionary[String, PackedStringArray]({
 "ui.station.object.2": PackedStringArray("송장은 역장이 열차를 보기 전에 적혔다. 역에 남은 기록을 찾는다.", "The waybill was written before he saw the train. Find a record from the station."),
 "ui.foundry.receipt": PackedStringArray("그을린 수령지", "Scorched Receipt"),
 "ui.reverse.help": PackedStringArray("도장이 금빛으로 바뀌는 순간 X를 누른다. 일찍 누르면 백업이 하나 준다.", "Press X the moment the stamp turns gold. Pressing early costs one backup."),
-"ui.casework.errand": PackedStringArray("활자판은 챙겼어. 이건 베르너 앞에서 펼쳐야지.", "I've got the type. This one gets opened in front of Werner."),
 "ui.campaign.short": PackedStringArray("균열 수거   ·   %s까지 우표 %d장", "Collect rifts   ·   %s, %d Stamps to go"),
 "ui.terrace.help.1": PackedStringArray("아래쪽 홈의 개수가 같은 탁본을 찾고, 붉은 쐐기와 바늘의 방향을 맞춘다.", "Match the notches below each dial, then turn the needle toward its red wedge."),
 "ui.earlyCity.001": PackedStringArray("색과 점프를 모두 복원할 수 있다.", "You can afford both color and jumping."),
@@ -4080,5 +4079,11 @@ lines = Dictionary[String, PackedStringArray]({
 "ui.pressMatch.001": PackedStringArray("낭독", "Reading"),
 "ui.pressMatch.002": PackedStringArray("인쇄본", "Print"),
 "ui.pressBell.001": PackedStringArray("종소리", "Bell"),
+"ui.filmReturn.001": PackedStringArray("우체국에서 챙긴 시험지를 인쇄소 보관실의 원본과 대조한다.", "Compare the test sheet from the Post Office with the originals in the Sky Press archive."),
+"ui.filmReturn.002": PackedStringArray("윤전기 위층에서 정정 기사가 바뀐 자리를 찾는다.", "Find where the correction was altered in the Upper Pressroom."),
+"ui.filmReturn.003": PackedStringArray("주조소 냉각실에서 받침에 남은 자국을 확인한다.", "Check the marks on the stand in the Foundry cooling room."),
+"ui.filmReturn.004": PackedStringArray("시민 청원 활자판을 의회 탑 무대 뒤에서 대조한다.", "Compare the petition plate with the records backstage at Council Tower."),
+"ui.filmReturn.005": PackedStringArray("주조소의 저울 뒤 선반을 살핀다.", "Inspect the shelf behind the scales at the Foundry."),
+"ui.filmReturn.006": PackedStringArray("공중 인쇄소에서 필름 세 장을 영사한다.", "Project the three strips of film at the Sky Press."),
 "ui.terrace.help.2": PackedStringArray("탁본과 방향이 맞은 거울   %d / 3", "Mirrors matching the rubbing   %d / 3")
 })

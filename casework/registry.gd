@@ -137,19 +137,33 @@ func unmet(page: Resource) -> String:
     return ""
 
 
-## The loft yields a receipt, not a view inside the room. Preserve a film
-## or experiment already started in the older, room-first case.
+## Collecting a document on another street does not move the room there.
+## Earlier saves can always finish the observation they already began.
 func room_locked(page: Resource) -> bool:
-    return page.id=="cups" and zone>=0 and not game.record.has("3:room") \
-            and not data.proved("cups") and not data.work.has("cups") \
-            and not data.negatives.entries.has("cups") and not data.closed(3)
+    if zone<0 or data.proved(page.id) or data.work.has(page.id) or data.negatives.entries.has(page.id):
+        return false
+    match page.id:
+        "cups": return not game.record.has("3:room") and not data.closed(3)
+        "replace","punch","paper","consent":
+            var ch:=FILES.district(page.id)
+            return zone!=ch and not data.closed(ch)
+    return false
 
 
-func room_tip() -> String:
-    if zone!=3:
-        var region: String = FILES.files[3].region
-        return "M   노선도에서 " + region + " 선택" if state.has("UI_MAP") else "다음 목적지    ·    " + region
-    return game.terrace_tip()
+func site_tip(ch:int) -> String:
+    var region: String=FILES.files[ch].region
+    return "M   노선도에서 " + region + " 선택" if state.has("UI_MAP") else "다음 목적지    ·    " + region
+
+
+func room_tip(page:Resource) -> String:
+    if page.id=="cups" and zone==3:
+        return game.terrace_tip()
+    return site_tip(FILES.district(page.id))
+
+
+func return_for_survey(ch:int) -> bool:
+    return ch in [2,4] and zone>=0 and ch!=zone and data.crossings.needed(ch) \
+            and not data.crossings.pages.has(str(ch))
 
 
 func can_open(page: Resource) -> bool:
@@ -249,6 +263,13 @@ func advice(page: Resource) -> String:
     if not exists(page.id):
         var action := route_tip(page)
         return "현장  ·  " + location(page) + ("\n"+action if action else "")
+    if room_locked(page):
+        match page.id:
+            "cups": return "계산서는 찾았다. 문 너머 찻상과 맞춰 봐야 한다."
+            "punch": return "우체국에서 챙긴 시험지를 인쇄소 보관실의 원본과 대조한다."
+            "paper": return "윤전기 위층에서 정정 기사가 바뀐 자리를 찾는다."
+            "replace": return "주조소 냉각실에서 받침에 남은 자국을 확인한다."
+            "consent": return "시민 청원 활자판을 의회 탑 무대 뒤에서 대조한다."
     if zone>=0 and data.negatives.pending(page.id):
         var logbook=data.negatives
         var n:int=logbook.PAGES.find(page.id)
@@ -257,8 +278,6 @@ func advice(page: Resource) -> String:
         var action:String="관측 기능을 고른다." if logbook.path(n)<0 else ("근거를 대조한다." if k==3 else "현장 기록을 확인한다.")
         if k in [0,1,2]:action=item.stations[k]+"    ·    관측 이어가기"
         return item.place+"\n"+action
-    if room_locked(page):
-        return "계산서는 찾았다. 문 너머 찻상과 맞춰 봐야 한다."
     if data.work.has(page.id):
         return "%d단계부터 조사를 이어간다." % (page.visible_step(int(data.work[page.id].step))+1)
     return "수첩에 원본을 대고 직접 검증한다."
@@ -428,11 +447,12 @@ func goal() -> String:
         return "작업대    ·    " + state.entry(first).title + " 복원"
     var index := recommend()
     if index==6:
+        if return_for_survey(chapter()):return site_tip(chapter())
         if data.crossings.needed(chapter()):return "N   거리 수사    ·    되찾은 감각으로 현장을 다시 본다."
         return "N   여섯 물증을 대조해 가설 확정"
     var page: Resource = FILES.files[chapter()].pages[index]
     if room_locked(page) and exists(page.id) and not prerequisite(page):
-        return room_tip()
+        return room_tip(page)
     if can_open(page):
         return "N   수사 수첩    ·    " + page.title
     if not exists(page.id) and page.rooftop>=0 and unmet(page).is_empty():

@@ -99,7 +99,12 @@ if (Test-Path -LiteralPath $checker) {
     try {
         $env:GODOT_EXE = (Get-Command $Godot -CommandType Application).Source
         $env:PYTHONUTF8 = '1'
-        & python $checker --project $project 2>&1 | Tee-Object -FilePath (Join-Path $work 'shaders.log')
+        # Keep ignored checkouts, exports and imported caches out of the shader set.
+        # Include new shaders during development, before they are added to the index.
+        $files = @(git -C $project -c core.quotePath=false ls-files --cached --others --exclude-standard -- '*.gdshader')
+        if ($LASTEXITCODE -or !$files.Count) { throw '게임 셰이더 목록을 읽지 못했다.' }
+        $shaders = @($files | ForEach-Object { "res://$_" })
+        & python $checker --project $project @shaders 2>&1 | Tee-Object -FilePath (Join-Path $work 'shaders.log')
         if ($LASTEXITCODE -ne 0) { $failed.Add('shaders') }
     } finally {
         $env:GODOT_EXE = $oldGodot

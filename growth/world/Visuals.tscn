@@ -217,31 +217,16 @@ modulate = Color(0.95,0.975,1,1)
 [node name="ViaductRibs" type="Node2D" parent="Viaduct"]
 
 [node name="Support0" parent="Viaduct/ViaductRibs" instance=ExtResource("rib")]
-position = Vector2(-250,0)
+position = Vector2(-750, 0)
 
 [node name="Support1" parent="Viaduct/ViaductRibs" instance=ExtResource("rib")]
-position = Vector2(0,0)
+position = Vector2(0, 0)
 
 [node name="Support2" parent="Viaduct/ViaductRibs" instance=ExtResource("rib")]
-position = Vector2(250,0)
+position = Vector2(750, 0)
 
 [node name="Support3" parent="Viaduct/ViaductRibs" instance=ExtResource("rib")]
-position = Vector2(500,0)
-
-[node name="Support4" parent="Viaduct/ViaductRibs" instance=ExtResource("rib")]
-position = Vector2(750,0)
-
-[node name="Support5" parent="Viaduct/ViaductRibs" instance=ExtResource("rib")]
-position = Vector2(1000,0)
-
-[node name="Support6" parent="Viaduct/ViaductRibs" instance=ExtResource("rib")]
-position = Vector2(1250,0)
-
-[node name="Support7" parent="Viaduct/ViaductRibs" instance=ExtResource("rib")]
-position = Vector2(1500,0)
-
-[node name="Support8" parent="Viaduct/ViaductRibs" instance=ExtResource("rib")]
-position = Vector2(1750,0)
+position = Vector2(1500, 0)
 
 [node name="Track" type="Line2D" parent="Viaduct"]
 points = PackedVector2Array(-100,0,1700,0)

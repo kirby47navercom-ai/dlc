@@ -5,8 +5,8 @@
 
 [sub_resource type="ShaderMaterial" id="distance"]
 shader = ExtResource("paint")
-shader_parameter/air = 0.59
-shader_parameter/contrast = 0.75
+shader_parameter/air = 0.69
+shader_parameter/contrast = 0.62
 
 [node name="Rib" type="Node2D"]
 
@@ -16,5 +16,35 @@ scale = Vector2(0.96899225, 0.79)
 texture = ExtResource("steel")
 centered = false
 region_enabled = true
-region_rect = Rect2(419, 49, 258, 772)
+region_rect = Rect2(419, 49, 129, 772)
+region_filter_clip_enabled = true
+
+[node name="Girder" type="Sprite2D" parent="."]
+position = Vector2(125, 0)
+material = SubResource("distance")
+scale = Vector2(0.96899225, 0.79)
+texture = ExtResource("steel")
+centered = false
+region_enabled = true
+region_rect = Rect2(419, 49, 258, 32)
+region_filter_clip_enabled = true
+
+[node name="Joint" type="Sprite2D" parent="."]
+position = Vector2(375, 0)
+material = SubResource("distance")
+scale = Vector2(0.96899225, 0.79)
+texture = ExtResource("steel")
+centered = false
+region_enabled = true
+region_rect = Rect2(419, 49, 258, 32)
+region_filter_clip_enabled = true
+
+[node name="Spring" type="Sprite2D" parent="."]
+position = Vector2(625, 0)
+material = SubResource("distance")
+scale = Vector2(0.96899225, 0.79)
+texture = ExtResource("steel")
+centered = false
+region_enabled = true
+region_rect = Rect2(548, 49, 129, 772)
 region_filter_clip_enabled = true

@@ -31,7 +31,17 @@ func spacing(world: Node2D, growth, points: Node2D, zone: int) -> void:
         check(viaduct.position.y + span.end.y >= 667.0, "short viaduct pier " + str(world.name))
         if last.has_area():
             check(is_equal_approx(last.end.x, span.position.x), "viaduct gap at " + rib.name)
+        var edge := span.end.x
+        for segment: Sprite2D in rib.get_children().slice(1):
+            var join := (rib.transform * segment.transform) * segment.get_rect()
+            check(is_equal_approx(edge, join.position.x), "girder joint at " + segment.name)
+            edge = join.end.x
+        check(is_equal_approx(edge - span.position.x, 750.0), "one pier per three carriages")
+        span.end.x = edge
         last = span
+    for camera_x in [0.0, 1790.0, 2272.72, 2272.73, 8200.0]:
+        var shift := 125.0 - fposmod(camera_x * 0.33, 750.0)
+        check(ribs.get_child(0).position.x + shift <= 0 and last.end.x + shift >= 1600, "iron covers viewport")
     if points.has_node("Hook"):
         var support: Node2D = world.get_node("Paths/HookLanding/Structure")
         var rope: Line2D = support.get_node("Suspension")

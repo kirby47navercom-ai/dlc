@@ -405,7 +405,9 @@ func align_view() -> void:
         $Cloudbank.material.set_shader_parameter("scroll", scroll)
     if $Viaduct.visible:
         $Viaduct.position.x = scroll
-        $Viaduct/ViaductRibs.position.x = -fmod(scroll * .33, 250)
+        var ribs: Node2D = $Viaduct/ViaductRibs
+        var span: float = ribs.get_child(1).position.x - ribs.get_child(0).position.x
+        ribs.position.x = 125.0 - fposmod(scroll * .33, span)
 
 
 func _fabric(delta: float) -> void:

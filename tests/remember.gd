@@ -16,10 +16,10 @@ func cue(ch: int, part: String, line: int, mark: String, shot := "") -> void:
     check(body.get_content_height()<=body.size.y+2,"body "+mark)
     var english: bool = body.tr("해결") != "해결"
     if mark=="type":
-        var altered := "unidentified" if english else "신원 미상"
+        var altered := "same plate" if english else "같은 판"
         check("[u]"+altered+"[/u]" in body.text.replace("\n"," "),"ink overprint")
         var note: Label = ink.get_node("Annotation/Words")
-        check(note.is_visible_in_tree() and altered in note.tr(note.text),"annotation names the altered text")
+        check(note.is_visible_in_tree() and altered in note.tr(note.text),"annotation recalls two editions without disclosing the edits")
         check(body.get_parsed_text().replace("\n"," ")==body.tr(city.hud._spoken),"overprint preserves testimony")
     if mark=="toby":
         check(("[u]newspaper" if english else "[u]신문사") in body.text,"unprompted defense")
@@ -65,7 +65,7 @@ func test_lines() -> void:
     await cue(2,"talk",3,"")
     await cue(4,"talk",4,"")
     archive.prove("type")
-    await cue(4,"talk",4,"type","type")
+    await cue(4,"talk",3,"type","type")
     check(ink._highlight("신원\n미상","신원 미상").contains("[u]신원\n미상[/u]"),"line wrap keeps the whole phrase")
     archive.prove("toby")
     await cue(5,"talk",3,"toby","toby")
@@ -140,7 +140,7 @@ func measurements() -> void:
     TranslationServer.add_translation(english)
     TranslationServer.set_locale("en")
     await clock_readings()
-    await cue(4,"talk",4,"type")
+    await cue(4,"talk",3,"type")
     await cue(5,"talk",3,"toby")
     TranslationServer.remove_translation(english)
     TranslationServer.set_locale(previous)

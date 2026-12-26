@@ -89,7 +89,7 @@
 - **필름**은 [조사 지점](../city/streets/film_site.gd)의 `Footing`으로 발 위치, `Caption`으로 안내 위치, `Focus`와 `Perch`로 시선과 오토의 착지 위치를 정한다. [카메라](../city/streets/film_focus.gd)의 시간과 배율은 도시 씬에서 편집한다.
 - **주홍 균열**은 시계대의 필름함과 주조소 광차, 온실 벤치의 친전과 인쇄소 원고, 수조 명찰함과 탑 배선의 자물쇠에 남는다. `RedLetter`는 조사하는 발 위치다. `fixture`가 가리키는 설비는 `Decor`에 두고 `Trace`를 잉크가 묻은 부분에 맞춘다.
 - **거리**에서는 물증을 받치는 배경과 조사 지점을 함께 편집한다. 우편 분류함은 `Decor/SortingCase`와 `Points/chest`, 온실의 벽과 화단은 `Decor/Plaster`, `Decor/PottingBed`와 `Points/a`, `Points/b`가 짝이다. 수로의 `Decor/SideChannel`에는 수면 높이에 맞춰 물증을 놓는다.
-- **인쇄소**의 [윤전기 받침대](../scenes/field/PrintLine.tscn)에서 `Bed`, `Drive`, `Newsprint`, `Impression`을 조절한다. 본체는 `Decor/press11`부터 `press13`까지다. 각 발이 받침대에 닿고 봉인이 해당 점검 발판에 놓여야 한다. 인쇄소와 의회 탑의 `ReplayFrom`과 `ReplayTo`는 노라의 위치에 상관없이 잔상이 지나갈 시작과 끝을 정한다.
+- **인쇄소**의 [윤전기 받침대](../scenes/field/PrintLine.tscn)에서 `Bed`, `Drive`, `Newsprint`, `Impression`을 조절한다. 본체는 `Decor/press11`부터 `press13`까지다. 각 발이 받침대에 닿고 봉인이 해당 점검 발판에 놓여야 한다. 초고와 롤러 기록을 찾았다면 이미 돌아오는 길에 아래층에서 두 칸을 먼저 조판할 수 있다. 마지막 칸은 가설을 확정한 뒤 연다. [인쇄판](../city/machines/PrintingChase.tscn)에서 거꾸로 물린 세 활자를 확인하고 `E`를 누르거나 붉은 손잡이를 클릭해 정정 호외를 찍는다. 손잡이를 아래로 끌어도 된다. 인쇄소와 의회 탑의 `ReplayFrom`과 `ReplayTo`는 노라의 위치에 상관없이 잔상이 지나갈 시작과 끝을 정한다.
 - **옥상**의 고정 건물은 `Upper/Decks` 아래 발판에서 `fixed_balcony`를 켜고 `Masonry`와 `Roof`를 맞춘다. `Upper/Records` 아래의 `Paper`는 현장 물증이다. 조사한 다음에도 남는 장비에만 `fixed_equipment`를 켠다. 와이어 받침의 줄은 `Paths/HookLanding/Structure/RailHoist/Trolley/Pin`에 닿게 한다. 열차가 인물과 겹치면 [도시 연출](../growth/world/Visuals.tscn)의 구역별 `Anchors` 아래 `HighLine`을 확인한다.
 - **균열**은 [거리 균열](../growth/world/StreetRift.tscn)의 `Crack` 또는 `DeckSeam`에 맞춘다. 지나갈 때는 표면에 난 금만 남는다. 수로 `Area6`의 `Amplifier`와 `Archive`는 `bridge`가 가리키는 발판이 사라지면 함께 사라진다. 이때 아래층이나 자석으로 회수할 수 없다.
 

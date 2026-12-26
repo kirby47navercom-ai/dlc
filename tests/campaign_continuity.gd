@@ -372,7 +372,7 @@ func solve(id: String) -> void:
     else:
         for code: Key in ANSWERS[id]:
             await tap(code)
-        await frames(42)
+        await frames(84 if id=="type2" else 42)
     await dialogue()
     if id != "reverse":
         check(city.has(id), "complete " + id)
@@ -593,6 +593,18 @@ func districts() -> void:
     await collect_proof("draft")
     await pilot.jump("Type",true,true)
     await collect_proof("edit")
+    if rail:
+        # The two recovered words can go straight down to the composing room.
+        await landing_walk(platform_x("Roof0"))
+        for i in 2:
+            var id := "type%d"%i
+            check(city.points.get_node(id).caption in city.goal(),"ready to set "+id)
+            await solve(id)
+            if i==0:
+                await walk(actor.position.x+145)
+                await leap()
+        check(not city.has("won") and city.growth.dossier.registry.blocked_device("type2"),
+                "the press cannot print before the film and the case are proved")
     await landing_walk(830)
     if not rail:
         await exit_at("West",1)
@@ -622,7 +634,11 @@ func districts() -> void:
     for i in 3:
         await walk(actor.position.x+145)
         await leap()
-        await solve("type%d" % i)
+        if not rail or i==2:
+            await solve("type%d" % i)
+        else:
+            await reach("type%d" % i)
+            check(city.has("type%d"%i),"the first two slugs remained locked")
     await report(4)
     equipment()
     await buy_list(["SYS_REVERT"])

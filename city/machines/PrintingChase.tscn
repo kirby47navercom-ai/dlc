@@ -1,0 +1,167 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://city/machines/printing_chase.gd" id="chase"]
+[ext_resource type="Texture2D" path="res://art/mechanisms/rail.webp" id="brake"]
+[ext_resource type="Script" path="res://city/machines/handle.gd" id="pull"]
+[ext_resource type="Script" path="res://scenes/mechanisms/reel.gd" id="reel"]
+[ext_resource type="Font" path="res://interface/press/title.tres" id="title"]
+[ext_resource type="StyleBox" path="res://interface/press/slip.tres" id="slip"]
+[ext_resource type="Script" path="res://interface/language/inscription.gd" id="inscription"]
+
+[sub_resource type="StyleBoxFlat" id="typecase"]
+bg_color = Color(0.17255,0.21076,0.21961,1)
+border_width_left = 3
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 7
+border_color = Color(0.714,0.58,0.347,1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_left = 6
+corner_radius_bottom_right = 6
+shadow_color = Color(0.08,0.038,0.019,0.78)
+shadow_size = 4
+shadow_offset = Vector2(0,4)
+
+[sub_resource type="AtlasTexture" id="handle"]
+resource_local_to_scene = true
+atlas = ExtResource("brake")
+region = Rect2(0, 0, 320, 320)
+filter_clip = true
+
+[node name="Chase" type="Control"]
+offset_right = 1020
+offset_bottom = 320
+mouse_filter = 2
+script = ExtResource("chase")
+
+[node name="Bed" type="Panel" parent="."]
+offset_left = 407
+offset_top = 176
+offset_right = 987
+offset_bottom = 296
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("slip")
+
+[node name="Block2" type="Panel" parent="Bed"]
+offset_left = 12
+offset_top = 12
+offset_right = 256
+offset_bottom = 108
+mouse_filter = 2
+theme_override_styles/panel = SubResource("typecase")
+
+[node name="Proof" type="Label" parent="Bed/Block2"]
+offset_left = 6
+offset_top = 9
+offset_right = 238
+offset_bottom = 83
+mouse_filter = 2
+pivot_offset = Vector2(116,37)
+scale = Vector2(-1, 1)
+theme_override_colors/font_color = Color(1, 0.93, 0.753, 1)
+theme_override_colors/font_shadow_color = Color(0.108,0.09,0.072,1)
+theme_override_constants/shadow_offset_y = 3
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 29
+text = "수로로 탈출"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Nick" type="ColorRect" parent="Bed/Block2"]
+offset_left = 110
+offset_top = 81
+offset_right = 134
+offset_bottom = 85
+mouse_filter = 2
+color = Color(0.861,0.624,0.296,1)
+
+[node name="Block1" type="Panel" parent="Bed"]
+offset_left = 264
+offset_top = 12
+offset_right = 400
+offset_bottom = 108
+mouse_filter = 2
+theme_override_styles/panel = SubResource("typecase")
+
+[node name="Proof" type="Label" parent="Bed/Block1"]
+offset_left = 6
+offset_top = 9
+offset_right = 130
+offset_bottom = 83
+mouse_filter = 2
+pivot_offset = Vector2(62,37)
+scale = Vector2(-1, 1)
+theme_override_colors/font_color = Color(1, 0.93, 0.753, 1)
+theme_override_colors/font_shadow_color = Color(0.108,0.09,0.072,1)
+theme_override_constants/shadow_offset_y = 3
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 29
+text = "생존"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Nick" type="ColorRect" parent="Bed/Block1"]
+offset_left = 56
+offset_top = 81
+offset_right = 80
+offset_bottom = 85
+mouse_filter = 2
+color = Color(0.861,0.624,0.296,1)
+
+[node name="Block0" type="Panel" parent="Bed"]
+offset_left = 408
+offset_top = 12
+offset_right = 568
+offset_bottom = 108
+mouse_filter = 2
+theme_override_styles/panel = SubResource("typecase")
+
+[node name="Proof" type="Label" parent="Bed/Block0"]
+offset_left = 6
+offset_top = 9
+offset_right = 154
+offset_bottom = 83
+mouse_filter = 2
+pivot_offset = Vector2(74,37)
+scale = Vector2(-1, 1)
+theme_override_colors/font_color = Color(1, 0.93, 0.753, 1)
+theme_override_colors/font_shadow_color = Color(0.108,0.09,0.072,1)
+theme_override_constants/shadow_offset_y = 3
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 29
+text = "배달부"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("inscription")
+
+[node name="Nick" type="ColorRect" parent="Bed/Block0"]
+offset_left = 68
+offset_top = 81
+offset_right = 92
+offset_bottom = 85
+mouse_filter = 2
+color = Color(0.861,0.624,0.296,1)
+
+[node name="Handle" type="Control" parent="."]
+offset_left = 249
+offset_top = 141
+offset_right = 418
+offset_bottom = 310
+mouse_default_cursor_shape = 2
+script = ExtResource("pull")
+notch = 64.0
+
+[node name="Die" type="TextureRect" parent="Handle"]
+offset_right = 169
+offset_bottom = 169
+mouse_filter = 2
+texture = SubResource("handle")
+expand_mode = 1
+stretch_mode = 5
+script = ExtResource("reel")

@@ -5,6 +5,8 @@ extends Control
 @export var rewind := "벽 뒤 직후 인사 되감김"
 @export var changed := "‘신원 미상’ 위에 겹친 잉크"
 @export var altered_name := "신원 미상"
+@export var plate := "같은 판"
+@export var second_copy := "같은 판, 서로 다른 두 호외"
 @export var shelter := "묻기 전 신문사부터 감쌈"
 @export var underlying := "맑음 밑 사고·항의 밑글"
 @export var safety := "복원 기록 이중 보관 표식"
@@ -112,6 +114,9 @@ func read(speaker: String, original: String, wrapped: String, guest: TextureRect
         _mark("ledger",underlying,pencil)
     elif proof.proved("diary") and ("기록은 이중" in original or "우표와 업적" in original):
         _mark("diary",safety,pencil)
+    elif proof.proved("type") and speaker=="레오" and plate and plate in original:
+        _mark("type",second_copy,vermilion)
+        wrapped=_highlight(wrapped,tr(plate))
     elif proof.proved("type") and speaker=="레오" and altered_name and altered_name in original:
         _mark("type",changed,vermilion)
     elif greeting and proof.proved("loop"):

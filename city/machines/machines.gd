@@ -47,6 +47,7 @@ var terrace: Terrace:
     get: return $Terrace
 
 @onready var console := $Console
+@onready var chase := $Console/Press/Chase
 @onready var feedback := $Console/Feedback
 @onready var assembly:=$Console/Assembly
 @onready var plates := $Console/Reverse
@@ -103,6 +104,7 @@ func _ready() -> void:
     for dial in [$Console/Board/Arrival, $Console/Board/Watch/Outer, $Console/Press/Selected]:
         Pointer.enable(dial,true)
         dial.gui_input.connect(_dial.bind(dial))
+    chase.pulled.connect(_command.bind(KEY_E))
     $Console/Rail/Handle.stepped.connect(_pull_lever)
     $Console/Rail/Handle.center_pressed.connect(_command.bind(KEY_D))
     $Console/Rail/Tracks.gui_input.connect(_track)
@@ -393,6 +395,10 @@ func _command(key: int) -> void:
     if key == KEY_ESCAPE:
         _close(false)
         return
+    if chase.visible:
+        if key in [KEY_E,KEY_ENTER,KEY_KP_ENTER]:
+            _submit(true)
+        return
     if assembly.fitting:
         _fit_input(key)
         return
@@ -493,6 +499,20 @@ func _submit(correct: bool) -> void:
             _animation.tween_property(slug, "position:y", _press_rest - 19, 0.09)
             _animation.tween_property(slug, "position:y", _press_rest, 0.28).set_trans(Tween.TRANS_BOUNCE)
         return
+    if _device == "type2" and not chase.visible:
+        _redraw(false)
+        var slugs := PackedStringArray()
+        for i in 3:
+            var row := programs.get_node("type%d"%i)
+            slugs.append(row.options[row.answer])
+        chase.seat(slugs, _motion_enabled)
+        $Console/Heading.text = "정정 호외"
+        $Console/Question.text = "세 활자가 한 판에 물렸다. 붉은 손잡이를 내린다."
+        $Console/Instructions/Adjust.hide()
+        $Console/Instructions/Accept.caption = "호외 인쇄"
+        _message("거꾸로 놓인 활자는 찍어야 바로 읽힌다.")
+        sound.emit(&"select")
+        return
     if _device == "scale" and _row.name == &"scale":
         _load_row("load", 0)
         if _motion_enabled:
@@ -503,9 +523,13 @@ func _submit(correct: bool) -> void:
     _busy = true
     set_process(false)
     # Resolve a selection even if the player confirms midway through a lever change.
-    if _device != "reverse":
+    if _device != "reverse" and not chase.visible:
         _redraw(false)
-    _message(_row.result)
+    if chase.visible:
+        $Console/Question.text = "압력에 눌린 활자가 종이에 또렷이 찍힌다."
+        _message("따끈할 때 한 장 챙겨.")
+    else:
+        _message(_row.result)
     $Console/Instructions.hide()
     if _device == "scale":
         $Console/Scale/Pan1/Value.write("납  8 kg")
@@ -513,7 +537,7 @@ func _submit(correct: bool) -> void:
             $Console/Scale/Balance.progress = 0.5
         $Console/Scale/Log.text = "균형 확인"
     elif _device.begins_with("type"):
-        var headlines := ["배달부  사고사", "배달부  생존", "배달부 생존,  수로로 탈출"]
+        var headlines := ["배달부  [       ]  [           ]", "배달부  생존", "배달부 생존,  수로로 탈출"]
         $Console/Press/Sheet/Facsimile.text = headlines[int(_device.right(1))]
         $Console/Press/Selected.modulate = Mint
     elif _device == "reverse":
@@ -558,7 +582,13 @@ func _finish_device() -> void:
     var settle := success_duration - travel
     if _device.begins_with("lens"):
         assembly.lock_lens(int(_device.right(1)),true,success_duration/(replay_speed if _fast else 1.0))
-    if not _motion_enabled and _device != "rail":
+    if chase.visible:
+        if _motion_enabled:
+            _ending.tween_method(chase.imprint,0.,1.,chase.print_time)
+        else:
+            chase.imprint(1.)
+            _ending.tween_interval(chase.print_time*.65)
+    elif not _motion_enabled and _device != "rail":
         _ending.tween_interval(success_duration)
     elif _device == "board":
         var arrival := $Console/Board/Arrival/Value
@@ -703,7 +733,7 @@ func _redraw(tween: bool) -> void:
         "type0", "type1", "type2":
             var index := int(_device.right(1))
             var source: String = false_words[index]
-            $Console/Press/Sheet/Facsimile.text = ["[             ]  사고사", "배달부  [             ]", "배달부 생존,  [             ]"][index]
+            $Console/Press/Sheet/Facsimile.text = ["[       ]  [       ]  [           ]", "배달부  [             ]", "배달부 생존,  [             ]"][index]
             $Console/Press/Chute/Wrong.write(source)
             $Console/Press/Selected/Value.write(_row.options[_cursor])
             $Console/Press/Selected.modulate = Color.WHITE
@@ -747,6 +777,7 @@ func _rest_motion() -> void:
     for i in 3:
         get_node("Console/Rail/Stop%d" % i).modulate = Color.WHITE
     $Console/Scale/Balance.progress = 0.5
+    chase.clear()
     $Console/Press/Roller.progress = 0.0
     $Console/Lens/Projection.progress = 0.0
     $Console/Reverse/Axis/Mechanism.progress = 0.0

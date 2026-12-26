@@ -21,6 +21,7 @@ func play() -> void:
         await tap()
     await testimony()
     await devices()
+    await red_handle()
     await challenges()
     await reconstruction_pointer()
     await unload()
@@ -138,6 +139,42 @@ func devices() -> void:
             await Mouse.send(self, Vector2(215,420), MOUSE_BUTTON_RIGHT)
         check(not panel.visible, "back from " + id)
         await frames(15)
+
+
+func red_handle() -> void:
+    var panel = city.machines
+    var outcomes: Array[bool] = []
+    var finish := func(_id,done): outcomes.append(done)
+    panel.finished.disconnect(city._finish_machine)
+    panel.finished.connect(finish)
+    for attempt in 3:
+        city._mode(city.Mode.MACHINE)
+        panel.open_device("type2")
+        await frames(19)
+        check(not panel.chase.visible and panel.chase.ink.visible_ratio==1., "no ink or lever carried over")
+        await Mouse.hit(panel.get_node("Console/Press/Right"))
+        await Mouse.hit(panel.get_node("Console/Instructions/Accept/Caption"))
+        check(panel.chase.visible and not panel._busy, "letterpress ready")
+        var handle: Control = panel.chase.get_node("Handle")
+        var grip := Mouse.center(handle)
+        if attempt==0:
+            await Mouse.send(self,grip,MOUSE_BUTTON_RIGHT)
+        else:
+            if attempt==1:
+                await Mouse.drag(self,[grip+Vector2.UP*48,grip+Vector2.DOWN*42])
+            else:
+                await Mouse.hit(handle)
+            check(panel._busy,"pull or click the red handle")
+            await Mouse.hit(handle)
+            for i in 148:
+                if not panel.visible:
+                    break
+                await frames(1)
+        check(not panel.visible and outcomes.size()==attempt+1, "exactly one result for each impression")
+    check(outcomes==[false,true,true],"cancel, drag, click")
+    panel.finished.disconnect(finish)
+    panel.finished.connect(city._finish_machine)
+    city._field()
 
 
 func challenges() -> void:

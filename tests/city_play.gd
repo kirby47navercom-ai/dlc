@@ -9,7 +9,7 @@ const ANSWERS := {
     "scale": [KEY_D, KEY_E, KEY_A, KEY_E],
     "type0": [KEY_D, KEY_E],
     "type1": [KEY_A, KEY_E],
-    "type2": [KEY_D, KEY_E],
+    "type2": [KEY_D, KEY_E, KEY_E],
     "lens0": [KEY_D, KEY_E],
     "lens1": [KEY_A, KEY_E],
     "lens2": [KEY_D, KEY_E],
@@ -235,7 +235,7 @@ func solve(id: String) -> void:
         await snap(id)
         for code: Key in ANSWERS[id]:
             await tap(code)
-        await frames(36)
+        await frames(84 if id=="type2" else 36)
     check(game.mode != game.Mode.MACHINE, "complete " + id)
     if id == "lens0":
         check(not game.thermal and game.get_node("Effects/Light").color.a==0,"successful lens clears heat")

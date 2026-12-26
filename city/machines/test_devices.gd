@@ -12,7 +12,7 @@ const INPUTS := {
     "scale": [KEY_D, KEY_E, KEY_A, KEY_E],
     "type0": [KEY_D, KEY_E],
     "type1": [KEY_A, KEY_ENTER],
-    "type2": [KEY_D, KEY_KP_ENTER],
+    "type2": [KEY_D, KEY_KP_ENTER, KEY_E],
     "lens0": [KEY_D, KEY_E],
     "lens1": [KEY_LEFT, KEY_E],
     "lens2": [KEY_D, KEY_E],
@@ -110,6 +110,11 @@ func _exercise() -> void:
             await _capture("gold")
         for key: Key in INPUTS[id]:
             _press(key)
+            if id=="type2" and key==KEY_KP_ENTER:
+                _expect(machine.chase.visible and not machine._busy and results==[id+"-"],"the form locks before it prints")
+                _expect(machine.chase.ink.visible_ratio==0.0 and not guide.get_node("Adjust").visible,"paper waits for the operator")
+                _press(KEY_E,true,true)
+                _expect(not machine._busy,"key repeat cannot send the extra to press")
             if cues.back() == &"reveal":
                 _expect(guide.get_node("Accept/Caption").text == machine.get_node("Programs/load").accept,
                     "scale second step")
@@ -123,7 +128,8 @@ func _exercise() -> void:
         # Inspect the train after the switch has locked and the train has
         # reached its stop. A capture can start the tween one tick later.
         var phase := 0.62 if id == "rail" else 0.37
-        await create_timer(machine.success_duration * phase).timeout
+        var delay: float = machine.chase.print_time if id=="type2" else machine.success_duration
+        await create_timer(delay * phase).timeout
         _expect(machine.visible and machine._busy, id + " answer held")
         match id:
             "rail":
@@ -136,14 +142,17 @@ func _exercise() -> void:
                 var pans = machine.get_node("Console/Scale/Balance")
                 _expect(pans.progress > 0.5 and pans.rotation == 0.0, "right pan settles on a fixed base")
             "reverse": _expect(machine.get_node("Console/Reverse/Seal").scale.x < 0.4,"stamp falls off")
-            "type0","type1","type2":
+            "type2":
+                _expect(machine.chase.die.progress>.99 and machine.chase.ink.visible_ratio<1.0, "the lever drops before the ink appears")
+                _expect(machine.get_node("Console/Press/Roller").progress>0.0, "the roller advances on the final impression")
+            "type0","type1":
                 _expect(machine.get_node("Console/Press/Selected").position.y < machine._press_rest, "type strikes paper")
                 _expect(machine.get_node("Console/Press/Roller").progress > 0.0, "press advances the paper")
             _:
                 _expect(machine.get_node("Console/Lens/Evidence").visible, "evidence enters lens")
                 _expect(machine.get_node("Console/Lens/Projection").progress > 0.0, "brass rings turn")
         _press(KEY_ESCAPE)
-        await create_timer(machine.success_duration*0.79).timeout
+        await create_timer(delay*0.79).timeout
         _expect(is_equal_approx(start_x,train.position.x) and machine.get_node("Console/Board/Arrival/Value").scale.y == 1.0, "restored after " + id)
         _expect(results == [id + "-", id + "+"] and not machine.visible, id + " complete")
     machine.assisted = true

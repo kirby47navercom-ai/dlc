@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://city/machines/PrintingChase.tscn" id="chase"]
+
 [ext_resource type="Script" path="res://interface/language/inscription.gd" id="inscription"]
 [ext_resource type="Theme" path="res://interface/lettering.tres" id="theme"]
 [ext_resource type="Texture2D" path="res://art/city/type.tres" id="type"]
@@ -127,7 +129,8 @@ offset_bottom = 90
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.259, 0.2, 0.18, 1)
 theme_override_font_sizes/font_size = 30
-text = "배달부 사고사"
+visible_characters_behavior = 1
+text = "[       ]  [       ]  [           ]"
 horizontal_alignment = 1
 vertical_alignment = 1
 theme_override_fonts/font = ExtResource("title")
@@ -234,3 +237,6 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 3
 texture = ExtResource("arrow")
+
+[node name="Chase" parent="." instance=ExtResource("chase")]
+visible = false

@@ -1278,6 +1278,14 @@ func goal() -> String:
         return _toward("b") + chapter.clue_names[1] + " 조사하기"
     if zone==1 and not has("rail") and not has("board") and state.research.proved("iron"):
         return _toward("rail") + points.get_node("rail").caption + "    ·    E   조사"
+    if zone==4 and not has("type1") and state.has("MOV_WIRE"):
+        # A return across the lower roofs can set both initial slugs. Off the
+        # press floor, keep pointing to the next clue instead of sending Nora back.
+        var stand := _next_device()
+        var target: Node2D = points.get_node(stand)
+        if absf(hero.position.y-target.position.y)<95 and absf(hero.position.x-target.position.x)<1120 \
+                and not lead.blocked_device(stand):
+            return _toward(stand) + target.caption + "    ·    E   조사"
     if growth.dossier.registry.needs_board():
         var board: String = growth.dossier.registry.goal()
         var gear: String = growth.dossier.registry.next_tool()

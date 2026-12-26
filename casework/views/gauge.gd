@@ -43,6 +43,7 @@ var _press := 0.0
 var _prev_degree := 0.0
 var _last_plate := -1
 var drop_row := -1
+var help_level := 0
 var known := {}
 @export_range(0,3) var print_step := 2
 var print_gain := 0
@@ -315,9 +316,15 @@ func _cel(center: Vector2, number: int, tint: Color) -> void:
     var slice := sheet.get_size()/Vector2(cells)
     var index := roundi((cells.x*cells.y-1)*number/11.0)
     var source := Rect2(Vector2(index%cells.x,index/cells.x)*slice,slice)
-    var extent := slice * minf(89/slice.x,62/slice.y)
+    var extent := slice * minf(89/slice.x,48/slice.y)
     draw_rect(Rect2(center-Vector2(51,35),Vector2(102,70)),Color(tint,0.15))
-    draw_texture_rect_region(sheet,Rect2(center-extent*0.5,extent),source)
+    draw_texture_rect_region(sheet,Rect2(center-extent*0.5-Vector2(0,5),extent),source)
+    # Registration notches distinguish even visually identical reel frames.
+    for i in model.period:
+        var tick := center+Vector2((i-5.5)*7,28)
+        var weight := 4.0 if i==number else 1.0
+        var height := 10.0 if i==number else 4.0
+        draw_line(tick-Vector2(0,height),tick,tint,weight,true)
     for side in [-1,1]:
         for k in 5:
             draw_rect(Rect2(center.x+side*47-2,center.y-30+k*13,4,6),tint)
@@ -394,6 +401,7 @@ func _network() -> void:
     var half := step*0.5
     var points := PackedVector2Array()
     var pulse := clock*3.0
+    var highlight: int = board.inspect_cell() if help_level==1 else board.next_joint().x if help_level==2 else -1
     for i in board.kinds.size():
         var pos: Vector2 = corner+(Vector2(board.cell(i))+Vector2(.5,.5))*step
         points.append(pos)
@@ -422,6 +430,13 @@ func _network() -> void:
             draw_line(pos-arm-Vector2(0,1.7),pos+arm-Vector2(0,1.7),Color("64b5e1"),2.6,true)
         else:
             draw_circle(pos,3.0,Color(ink.lightened(.27),0.8),true,-1,true)
+        if i==highlight:
+            var guide := square.grow(-6.0)
+            var span := step*.18
+            for sign_x in [-1,1]:
+                for sign_y in [-1,1]:
+                    var edge := guide.get_center()+guide.size*.5*Vector2(sign_x,sign_y)
+                    draw_polyline(PackedVector2Array([edge-Vector2(sign_x*span,0),edge,edge-Vector2(0,sign_y*span)]),ivory,3.2,true)
         if active:
             draw_rect(square.grow(-1.0),brass,false,3.4+sin(pulse)*.75,true)
     var first := points[board.path[0]]

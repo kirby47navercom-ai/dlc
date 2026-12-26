@@ -342,7 +342,7 @@ func _inspect(study, tips: int, warning: String) -> void:
             comment=["회중시계를 누르거나 F로 뒤집어 태엽을 확인한다.","태엽이 촘촘히 감겨 있다. 앞면의 바늘 주위를 살핀다.","두 면을 모두 살폈다. 시각과 원인을 함께 기록한다."][study.parts[2]]
         "stamp":
             labels="A / D  표본    W / S  조명    F  탁본"
-            count="채취   %d" % study.pins()
+            count="채취   %d / %d" % [study.pins(),study.pins(true)]
             comment=["왼쪽 빛은 홈을, 오른쪽 빛은 밑글자를 비춘다.","오른쪽에서 비추면 밑글자가 드러난다.","왼쪽에서 비추면 홈의 모양이 드러난다.","핀을 뽑으려면 같은 자리에 다시 꽂는다."][study.parts[2]]
         "stencil":
             labels="A / D  구멍판    W / S  줄 맞춤    F  날인"
@@ -413,7 +413,7 @@ func _inspect(study, tips: int, warning: String) -> void:
     Typeset.line($Experiment/Heading)
     $Experiment/Rule.text=Paragraph.balance($Experiment/Rule,rule)
     $Experiment/Count.write(count)
-    $Experiment/Pen.text="조사 요령" if tips else "노라의 메모"
+    $Experiment/Pen.text="조사 요령   %d / 2" % tips if tips else "노라의 메모"
     var note: String=sample.memo if not tips else sample.tip if tips==1 else sample.hint
     $Experiment/Memo.text=Paragraph.balance($Experiment/Memo,note)
     _tag($Experiment/Comment,warning if warning else comment,RED if warning else INK)
@@ -428,6 +428,7 @@ func _fit_experiment() -> void:
 
 
 func update_device(model, tips: int, warning := "") -> void:
+    gauge.help_level = tips
     if model.study:
         _inspect(model.study,tips,warning)
         return
@@ -442,24 +443,18 @@ func update_device(model, tips: int, warning := "") -> void:
     var caption: String = page.captions[0]+"   ·   "+page.captions[3]
     if model.network:
         tally = "경유   %d / 3" % model.network.lit
-        if tips>0:
-            hint = "세 검수점은 번호 순으로 지난다. 출구가 막혔다면 가장 먼저 끊긴 곳을 살핀다."
     elif kind=="order":
         tally = "선택 칸   %d / 4" % (model.focus+1)
         caption = page.captions[model.values[model.focus]]
         base = page.relationship
         if not page.observations.is_empty():
             comment = page.observations[model.values[model.focus]]
-        if tips>0:
-            comment = Manual.tips[j]
     elif kind=="overlay":
         tally = "대조   %d / %d" % [model.plate+1,model.values.size()/3]
         if page.id=="punch":
             caption = "의뢰장   ·   "+("턱끈" if model.plate==0 else "초고")
             $Experiment/Frame/First.texture = preload("res://art/slices/letter.tres")
             $Experiment/Frame/Second.texture = page.other if model.plate==0 else preload("res://art/city/paper.tres")
-        if tips>0:
-            hint = "사본의 대각선 귀를 오른쪽 위로 돌린 뒤, 표시가 어긋난 칸만큼 가로와 세로로 민다."
     else:
         for i in 4:
             matched+=int(model.reading(i)==model.reading(i,true))
@@ -468,40 +463,83 @@ func update_device(model, tips: int, warning := "") -> void:
             tally = "정지   %d / 4" % matched if model.paused else "재생 중"
         if kind=="balance" and page.difficulty>2:
             comment = "첫 접시는 추 1·2·3의 합, 나머지는 각각 1·2, 2·3, 3·4의 합을 잰다."
-            if tips>0:
-                hint = "첫 저울과 셋째 저울의 차가 첫 추다. 남은 세 저울은 위에서부터 푼다."
-        elif tips>0:
-            hint = "먼저 한 줄만 맞춘 뒤 아래 줄로 내려간다. 현재 값은 왼쪽, 기준은 오른쪽이다."
     if not base:
         base = "    ·    ".join(page.captions)
     if model.solved():
         comment = "모든 기록이 맞물렸다. 검증을 마친다."
     elif kind=="overlay" and model.layer_ready():
         comment = "첫 번째 자국이 맞았다. 다음 원본을 포갠다."
-    if tips>=2:
-        var help: String = _nudge(model)
-        if help:
-            hint = help
+    if kind=="film" and not model.paused and model.solved():
+        comment = "두 필름이 맞았다. 정지한 뒤 검증한다."
+    if tips:
+        if model.solved() or (kind=="overlay" and model.layer_ready()):
+            hint = base
+        else:
+            hint = _observe(model) if tips==1 else _nudge(model)
     $Experiment/Count.write(tally)
     $Experiment/Frame/Caption.text = caption
-    $Experiment/Pen.text = "조사 요령" if hint else "관찰 기록" if kind=="order" else "노라의 메모"
+    $Experiment/Pen.text = "조사 요령   %d / 2" % tips if tips and hint!=base else "관찰 기록" if kind=="order" else "노라의 메모"
     $Experiment/Memo.text = Paragraph.balance($Experiment/Memo,hint if hint else base)
     _tag($Experiment/Comment,warning if warning else comment,RED if warning else INK)
     _fit_experiment()
+
+
+## Hint one is a visible discrepancy. Hint two is one edit, recomputed
+## after every turn, including undo. Keep the rest of the proof open.
+func _observe(model) -> String:
+    if model.network:
+        var flow = model.network
+        if flow.arrived:
+            return "출구에 먼저 닿았다. 아직 켜지지 않은 %d번까지 길을 되짚는다." % (flow.lit+1)
+        if flow.exit_side>=0:
+            return "흔적이 판 밖으로 샌다. 흰 모서리 안에서 어느 쪽으로 나가는지 살핀다."
+        if flow.optical:
+            return "빛이 같은 거울로 돌아온다. 흰 모서리 안의 거울을 살핀다."
+        return "흰 모서리 안에서 흐름이 끊겼다. 압력이 들어오는 쪽에 관이 열려 있는지 본다."
+    if model.kind=="overlay":
+        var k: int = model.plate*3
+        if model.values[k+2]:
+            return "청록색 사본의 빗금이 금빛 원본과 다른 귀퉁이에 있다. 아직 밀지 않아도 된다."
+        if model.values[k]!=model.reference[k]:
+            return "각도는 맞다. 위아래 높이는 그대로 두고 두 장의 세로변부터 겹친다."
+        return "세로변이 한 줄로 만났다. 이제 두 장의 위쪽 테두리를 살핀다."
+    if model.kind=="order":
+        for i in range(1,4):
+            if model.values[i-1]>model.values[i]:
+                return "지금 %d번째와 %d번째 장면은 앞뒤가 맞지 않는다. 각 장면의 기록을 비교한다." % [i,i+1]
+    for i in 4:
+        if model.values[i]==model.reference[i]: continue
+        var row: String = model.page.captions[i]
+        match model.kind:
+            "stamp":
+                var diff: int = model.impression(i,model.values[i]) ^ model.impression(i,model.reference[i])
+                var dots := PackedInt32Array()
+                for j in 13:
+                    if diff & (1<<j): dots.append(j+1)
+                return "‘%s’에서 왼쪽부터 %d번째와 %d번째 점이 다르다. 위아래를 짝지어 본다." % [row,dots[0],dots[1]]
+            "balance":
+                if i==0 and model.page.difficulty>2:
+                    return "첫 저울과 셋째 저울에 함께 올라간 추를 뺀다. 남는 추는 하나다."
+                return "‘%s’의 왼쪽 접시가 더 무겁다. 이 줄의 추를 덜어 낸다." % row if model.reading(i)>model.reading(i,true) else "‘%s’의 왼쪽 접시가 더 가볍다. 이 줄에 무게를 더한다." % row
+            "spectrum":
+                return "‘%s’에서 삼각형 아래의 띠를 찾는다. 사각 테두리가 그 띠에서 벗어나 있다." % row
+            "clock":
+                if i==0: return "맨 위 시계만 시각을 그대로 쓴다. 두 번째 시계부터는 간격이다."
+                return "‘%s’의 바늘을 앞줄과 비교한다. 음수는 앞줄보다 이른 시각이다." % row
+            "film":
+                if not model.paused: return "영사 중에도 좌우 필름 사이의 간격은 같다. 정지하면 두 장을 나란히 볼 수 있다."
+                return "‘%s’에서 필름 아래쪽의 눈금을 대조한다. 원본은 오른쪽이다." % row
+    return ""
 
 
 func _nudge(model) -> String:
     if model.solved():
         return ""
     if model.network:
-        var path: PackedInt32Array = model.network.path
-        for i in path.size():
-            var cell := path[i]
-            var into: int = model.network._side(path[i-1],cell) if i>0 else 0
-            var out: int = model.network._side(cell,path[i+1]) if i+1<path.size() else 0
-            if model.network.turn(cell,into)!=out:
-                var at: Vector2i = model.network.cell(cell)
-                return "한 가지 길은 %d행 %d열에서 %s 향한다. 여기에 닿는 각도를 살핀다." % [at.y+1,at.x+1,["오른쪽으로","아래로","왼쪽으로","위로"][out]]
+        var joint: Vector2i = model.network.next_joint()
+        if joint.x>=0:
+            var at: Vector2i = model.network.cell(joint.x)
+            return "한 가지 길은 %d행 %d열에서 %s 향한다. 여기에 닿는 각도를 살핀다." % [at.y+1,at.x+1,["오른쪽으로","아래로","왼쪽으로","위로"][joint.y]]
     elif model.kind=="overlay":
         var index: int = model.plate*3
         if model.values[index+2]!=0:
@@ -519,6 +557,8 @@ func _nudge(model) -> String:
         for i in 4:
             if model.values[i]!=model.reference[i]:
                 var delta := posmod(model.reference[i]-model.values[i],model.period)
+                if delta*2>model.period:
+                    return "‘%s’에서 왼쪽으로 %d칸 돌린다." % [model.page.captions[i],model.period-delta]
                 return "한 줄만 먼저 맞추려면 ‘%s’에서 오른쪽으로 %d칸 돌린다." % [model.page.captions[i],delta]
     return ""
 

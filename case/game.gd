@@ -294,7 +294,7 @@ func _input(event: InputEvent) -> void:
                     if book.growth.research.proved("ink"):
                         _gain(Clue.READ, text.decoded)
                     else:
-                        growth.dossier.open("ink")
+                        growth.dossier.open(_invoice_page())
                 else:
                     _field(_hint())
         Mode.RING:
@@ -550,6 +550,12 @@ func _can_read_invoice() -> bool:
     return choice == 2 and book.stage == Stage.DETAIL and not book.found(Clue.READ)
 
 
+func _invoice_page() -> String:
+    var dossier = growth.dossier
+    var prior: Resource = dossier.registry.prerequisite(dossier.FILES.page("ink"))
+    return prior.id if prior else "ink"
+
+
 func return_to_book() -> void:
     _bag()
 
@@ -560,14 +566,25 @@ func _bag() -> void:
         hud.exhibit.archive(false, null)
         return
     var body: String = text.notes[choice]
+    var inspect := ""
     if choice == 2 and not book.found(Clue.READ):
         # A prepaid lens can expose the bag before the second field clue is found.
-        body = "검열인 아래에 화물 기록이 남아 있다." if _can_read_invoice() else _hint()
+        if not _can_read_invoice():
+            body = _hint()
+        elif _invoice_page()=="strap":
+            body = "검열인 밑의 글씨가 뭉개졌다. 먼저 턱끈과 의뢰장의 구멍을 포개 문서 대조를 복원한다."
+            inspect = "E   턱끈 대조      "
+        elif not book.growth.has("GFX_01"):
+            body = "돋보기로도 인주와 인쇄가 한 덩어리로 보인다. 작업대에서 실루엣 복구로 색을 되찾는다."
+            inspect = "E   복원 조건      "
+        else:
+            body = "검열인 아래에 화물 기록이 남아 있다."
+            inspect = "E   송장 판독      "
     if not book.found(1 << choice):
         hud.panel("단서 가방     /     %d  ·  4" % (choice + 1), "미발견", "아직 수집하지 않은 단서", "A / D   넘기기      F   의뢰장      B   업적      Tab   닫기", COMPANION)
         return
     hud.panel("단서 가방     /     %d  ·  4            우표 %d장    게임 경험치 %d" % [choice + 1, book.stamps, book.xp],
-        text.names[choice], body, "A / D   넘기기      F   의뢰장      " + ("E   송장 판독      " if _can_read_invoice() else "") + "Tab   닫기",
+        text.names[choice], body, "A / D   넘기기      F   의뢰장      " + inspect + "Tab   닫기",
         ITEMS[choice])
 
 

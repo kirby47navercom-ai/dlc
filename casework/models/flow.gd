@@ -119,5 +119,26 @@ func trace() -> void:
         i = at.y * columns + at.x
 
 
+## The first clue follows this trace. The second may suggest one of
+## several valid routes. Never invalidate a complete alternative route.
+func inspect_cell() -> int:
+    if solved(): return -1
+    for step in range(travelled.size()-1,-1,-1):
+        var at := travelled[step]
+        if period(at)>1: return at
+    return -1
+
+
+func next_joint() -> Vector2i:
+    if not solved():
+        for i in path.size():
+            var index := path[i]
+            var into := _side(path[i-1],index) if i>0 else 0
+            var out := _side(index,path[i+1]) if i+1<path.size() else 0
+            if turn(index,into)!=out:
+                return Vector2i(index,out)
+    return Vector2i(-1,-1)
+
+
 func solved() -> bool:
     return arrived and lit == checkpoints.size()

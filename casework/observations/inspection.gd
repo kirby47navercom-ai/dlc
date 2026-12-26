@@ -231,10 +231,11 @@ func advance(step: int) -> void:
     parts[2]=posmod(parts[2]+step,FRAMES)
 
 
-func pins() -> int:
+func pins(target := false) -> int:
+    var mask := sample.rule[0] if target else parts[1]
     var count:=0
     for i in 6:
-        count+=int((parts[1]&(1<<i))!=0)
+        count+=int((mask&(1<<i))!=0)
     return count
 
 

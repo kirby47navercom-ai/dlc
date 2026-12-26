@@ -7,6 +7,7 @@ var prefs := preload("res://interface/front/preferences.gd").new()
 var checks := 0
 var shots := 0
 var topic := ""
+var hangul := RegEx.create_from_string("[가-힣]")
 
 
 func inspect(area: Node) -> void:
@@ -14,6 +15,8 @@ func inspect(area: Node) -> void:
         if not label.is_visible_in_tree() or label.text.is_empty(): continue
         if not label.has_meta(&"reading_step") and label.get_parent().get_parent().name != &"Choices": continue
         var center := label.tr(label.text) if label.can_auto_translate() else label.text
+        if prefs.values.locale == 1:
+            check(hangul.search(center)==null,topic+" untranslated "+str(label.get_path())+" "+center)
         var face := label.get_theme_font("font")
         var px := label.get_theme_font_size("font_size")
         var n := label.get_line_count()
@@ -65,10 +68,18 @@ func tools() -> void:
                     var partial: Dictionary = bench.snapshot()
                     grow(lab.get_node("Question"))
                     check(bench.snapshot() == partial, "setting does not move the apparatus")
+                var notes := PackedStringArray()
                 for level in 3:
                     topic = "%s#%d help%d"%[card.id,i,level]
                     sheet.spread.update_device(bench,level)
                     inspect(lab)
+                    var note: String = lab.get_node("Memo").text
+                    if not bench.study:
+                        check(not note.is_empty() and note not in notes and note!=lab.get_node("Rule").text,topic+" new observation "+note)
+                        notes.append(note)
+                        if bench.network and level==1:
+                            var tile: int=bench.network.inspect_cell()
+                            check(tile in bench.network.travelled and bench.network.period(tile)>1,topic+" highlight live joint")
                     if level==1 and card.id=="ink" and i==1: await picture("lens")
                 count += 1
     check(count==83,"all notebook stages")
@@ -151,6 +162,9 @@ func play() -> void:
     for lang in 2:
         prefs.change("locale",lang,false)
         await station()
+        for action in ["턱끈 대조","복원 조건","송장 판독"]:
+            var cmd := tr("A / D   넘기기      F   의뢰장      E   "+action+"      Tab   닫기       B   업적")
+            check((hangul.search(cmd)!=null)==(lang==0),"invoice action "+cmd)
         city.state.earn(500,2500)
         city.state.unlock_old(["GFX_01","GFX_02","UI_GUIDE","UI_LENS","SYS_INTER"])
         city.state.research.inherit_until(7)

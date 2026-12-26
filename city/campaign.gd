@@ -536,7 +536,10 @@ func _focus_line() -> void:
 
 
 func _say(lines: String, next := Callable(), track: Node2D = null, deduction := false, scene := &"") -> void:
-    _mode(Mode.TALK, deduction and state.has("UI_RING"))
+    # The same flag is present when resuming this scene after an interruption.
+    if zone == 5 and state.runs.get("untold",0) == Untold.SOLVED and lines == chapter.solved:
+        scene = &"family"
+    _mode(Mode.TALK, deduction and state.has("UI_RING"), scene == &"family")
     _after = next
     if track and state.has("SYS_OWL") and state.motion_stage() == 4 and state.owl_moving():
         duet.start(track, owl_distance)
@@ -778,7 +781,16 @@ func _reward(id: String, lines: String) -> void:
             $Growth/Visuals.discovery(points.get_node(id + "/Icon"))
         if id != "won" or not hud.insight.visible:
             music.cue(&"success")
-        growth.announce(state.bonus_notice(before[0],before[1],before[2]))
+        var receipt: String = state.bonus_notice(before[0],before[1],before[2])
+        if zone == 5 and id == "won":
+            _after = _finish_archive.bind(receipt)
+        else:
+            growth.announce(receipt)
+
+
+func _finish_archive(receipt: String) -> void:
+    _field(goal())
+    growth.announce(receipt)
 
 
 func _rare(id: String) -> void:
@@ -806,6 +818,12 @@ func _ready_for_case() -> bool:
 func _operate(id: String) -> void:
     # The canal terminals keep moving the bridges after the case is closed.
     if (has("won") and not id.begins_with("switch")) or not _ready_for_case():
+        if id == "scale" and not has("won") and (not has("a") or not has("b")) \
+                and not state.research.proved("replace") and growth.asides.test_balance():
+            if hud.motion.enabled:
+                points.get_node("scale/Icon").play_once(0.56)
+            growth._cue(&"latch")
+            return
         hud.hint(goal(), 4)
         return
     if id == "Vault" and _all("prism", 3):
@@ -1068,7 +1086,9 @@ func _repair() -> void:
 
 
 func _story_sound(scene: StringName, number: int) -> void:
-    if scene == &"tower":
+    if scene == &"family":
+        music.read_names(number <= story.archive_lines)
+    elif scene == &"tower":
         var at: int = number - chapter.solved.count("\n") - 1
         if at == 1 and horizon.cover < 1.0:
             # Even a quick reader sees the true sky before Werner refers to it.

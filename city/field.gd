@@ -122,6 +122,9 @@ func _bind_residents(npc: Node2D) -> void:
 
 func _residents_tick(delta: float, moving: bool, limited := false) -> void:
     var speaker: String = hud.talk.get_node("Speaker").text if moving and mode == Mode.TALK and hud.talk.visible else ""
+    var passing: bool = moving and mode == Mode.FIELD and not growth.asides.guest.is_empty()
+    if passing:
+        speaker = growth.asides.guest
     for i in _residents.size():
         var person := _residents[i]
         if not person.still.get_parent().visible:
@@ -140,7 +143,9 @@ func _residents_tick(delta: float, moving: bool, limited := false) -> void:
         person.direction = move_toward(person.direction, 1.0 if person.looks_right else -1.0, 2.0 * delta / look_time)
         var turn := 1.0 - person.direction * person.direction
         var speaking := speaker == person.speaker
-        var line: String = hud.talk.get_node("Body").text if speaking else ""
+        var line := ""
+        if speaking:
+            line = growth.asides.words.text if passing else hud.talk.get_node("Body").text
         person.still.play_resident(delta, speaking, line != person.line, limited)
         # 정지한 기본 그림에만 미세한 호흡과 첫 음절의 무게를 준다.
         # 고개를 끄덕이는 원화에는 별도로 키를 늘리거나 줄이지 않는다.
@@ -214,7 +219,9 @@ func _clear_sidewalk(x: float) -> bool:
     return true
 
 
-func _mode(next: Mode, film := false) -> void:
+func _mode(next: Mode, film := false, reading_names := false) -> void:
+    if mode == Mode.TALK:
+        music.read_names(false)
     film_focus.cancel()
     survey.cancel()
     duet.stop()
@@ -227,11 +234,11 @@ func _mode(next: Mode, film := false) -> void:
     $Growth/Visuals/Discovery.cancel()
     mode = next
     $Growth/Visuals.dialogue(mode == Mode.TALK and not film,$PixelLayer/Resolution.material)
-    # 광장 엔딩 때만 주민을 가리는 수거·배달 표시를 가린다. 해금과 수거 기록은 유지한다.
+    # 광장과 수로의 가족 기록 장면에서는 수거·배달 표시만 가린다.
     var gathering: bool = next == Mode.TALK and zone == 1 and record.has("6:won") and not record.has("square")
-    $Growth/Rifts.modulate.a = 0.0 if gathering else 1.0
+    $Growth/Rifts.modulate.a = 0.0 if gathering or reading_names else 1.0
     $Growth/Postbox.modulate.a = $Growth/Rifts.modulate.a
-    if gathering:
+    if gathering or reading_names:
         $Growth/Pulse.hide()  # 탐색으로 돌아가면 field_tick이 방향을 갱신한다.
     $Detective/Trail.visible = next == Mode.FIELD
     hero.can_move = next == Mode.FIELD

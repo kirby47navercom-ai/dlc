@@ -1723,5 +1723,13 @@ lines = Dictionary[String, PackedStringArray]({
 "First.seen_drain.1": PackedStringArray("근데 이상해. 숨을 거면서 모자랑 구멍 표식은 왜 남겨 뒀을까.", "Still odd, though. Why hide down there and leave his cap and marks behind?"),
 "Story.cart_return.0": PackedStringArray("역 수레 기록은 여기까지야. 주조소로 돌아가 그레타 씨랑 대조해 보자.", "That's the station cart log done. Back to the Foundry to check with Greta."),
 "Story.fetch_type.0": PackedStringArray("여기서 원문은 지웠어도, 공중 인쇄소에 원본 활자판은 아직 남았을 거야.", "Even if they wiped the text here, the original plate is still at the Sky Press."),
+"Aside.pass_news.0": PackedStringArray("어젯밤에 들렀던 분인데… 부고가 이상해요.", "He stopped by last night—this obituary seems off."),
+"Aside.pass_news.1": PackedStringArray("걱정 마세요. 지금 확인하러 가는 길이에요.", "Don't worry, Marco. I'm on my way to check it."),
+"Aside.pass_station.0": PackedStringArray("열 분을 지워 달라고 한 적, 전 없어요.", "I never asked anyone to erase ten minutes."),
+"Aside.pass_station.1": PackedStringArray("그 말씀, 똑똑히 담아 둘게요.", "I hear you, Marco. I won't forget that."),
+"Aside.pass_garden.0": PackedStringArray("손등에까지 적었는데, 잊길 바랐을까요.", "I wrote on my hand—why'd I want to forget?"),
+"Aside.pass_garden.1": PackedStringArray("‘모두 원했다’더니, 여기부터 틀렸네.", "\"Everyone wanted this,\" huh? Not here."),
+"Aside.scale_check.0": PackedStringArray("저울이 한쪽으로 푹 기우네.", "The scale tips hard."),
+"Aside.scale_check.1": PackedStringArray("눈대중은 사양이야. 화로랑 수조부터 보자.", "No eyeballing it—check the furnace and basin."),
 "Story.square.8": PackedStringArray("하역 골목 작업대에서 이걸 맞춰 볼게요. 다시 움직일지도 몰라요.", "I'll try fitting this at the alley Workbench. It might get him moving again.")
 })

@@ -4,6 +4,8 @@
 
 - 첫 작업대에서는 색을 먼저 추천한다. 점프를 먼저 사도 같은 사건을 진행할 수 있다. 2화 역장의 필름에는 `GFX_03`이 필요하다. [초기 물증](tests/brief_print.gd)은 구입 전 수첩 사진과 해당 구조물에만 초점이 돌아온다. [차양](tests/field_discovery.gd)에서는 모자 실험 대신 직접 배선을 볼 수 있다. 시작한 실험과 이미 받은 보상은 유지한다.
 - [현장 순서](tests/scene_order.gd)를 바꾸면 중앙역의 전환기와 전광판, 온실의 거울과 문, 인쇄소의 창과 정정판, 의회 탑의 결재인까지 확인한다. 심문에는 [물증 네 점](tests/witness_followup.gd)과 오답별 대꾸가 있다. 인쇄소의 [활판 틀](city/machines/PrintingChase.tscn)은 활자를 모두 채우고 레버를 내려야 인쇄된다.
+- [거리 대화](tests/street_beats.gd)는 5·7화에 역과 온실을 지날 때 들을 수 있다. 지나쳐도 필수 물증은 사라지지 않는다. 주물소 저울은 추리 전에도 반응한다. 수로에서 토비가 가족 기록을 읽을 때는 주변 음악과 물소리를 낮춘다. 길이는 [대화 씬](city/story/Story.tscn)의 `archive_lines`로 조정한다.
+- [작업대 비교 그림](tests/graphic_previews.gd)은 오토의 답이 끝나고 작업대가 돌아올 때 다시 재생된다. `bought4_study`에 열차가 보이고 대답을 건너뛰어도 인쇄광이 움직이는지 살핀다.
 - [검열 역전](city/machines/redaction.gd)은 색·소리·움직임 순서다. [결전 검사](tests/press_duel.gd)는 놓친 판에서 취소, 이어하기, 연습 진입과 시간 제한 해제를 확인한다. [하늘](city/story/daybreak.gd)은 하늘막이 걷히는 장면부터 광장까지 이어진다.
 - 마지막 렌즈를 장착한 뒤 [태엽](city/story/Winding.tscn)을 감는다. [중단과 재개](tests/winding.gd)에서 예전 설치 기록과 새 진행을 분리한다. 결말은 한 번이다. 그 뒤 [편지 인계](city/story/ReturnPacket.tscn)와 [주민 다섯 명에게 돌려주는 순서](tests/returns.gd)를 확인한다. 우체국과 수로의 토비는 수신인 한 명으로 센다.
 
@@ -167,7 +169,7 @@
 
 ## 검증
 
-전체 검사는 [PowerShell 절차](docs/release.md)를 따른다. [검사 목록](tests/checks.psd1)의 기준은 기본 115종, 30·144 FPS 재검사 42회, 실제 렌더링 52종과 필수 캡처 749장이다. `lab_handoff`의 전표 두 줄과 `lab_approval`의 명령서, `watch_dial`과 `watch_back`의 양면, `reading_*`의 큰 글자와 `display_wide`의 여백을 대조한다. 개별 실행은 프로젝트 루트에서 Godot 실행 파일 경로를 아래 godot 자리에 쓴다. 창 닫기와 오디오 테스트는 실제 경과 시간으로 실행한다.
+전체 검사는 [PowerShell 절차](docs/release.md)를 따른다. [검사 목록](tests/checks.psd1)의 기준은 기본 116종, 30·144 FPS 재검사 42회, 실제 렌더링 53종과 필수 캡처 767장이다. `lab_handoff`의 전표 두 줄과 `lab_approval`의 명령서, `watch_dial`과 `watch_back`의 양면, `reading_*`의 큰 글자와 `display_wide`의 여백을 대조한다. 개별 실행은 프로젝트 루트에서 Godot 실행 파일 경로를 아래 godot 자리에 쓴다. 창 닫기와 오디오 테스트는 실제 경과 시간으로 실행한다.
 
 - [메뉴와 현장](tests/desktop_input.gd), [단서 제출과 창 전환](tests/evidence_controls.gd), [조작 연습](tests/practice.gd), [지난 대사](tests/readback.gd), [도시의 마우스 입력](tests/pointer_play.gd)을 함께 돌린다. [창 크기 검사](tests/front_display.gd)는 여백을 포함한 창 좌표로 연습 진입과 복귀를 반복한다. 렌더러가 필요하다.
 

@@ -6,6 +6,12 @@ extends Node2D
 @export_multiline var rail: String
 @export_multiline var garden: String
 @export_multiline var wire: String
+@export_group("현장을 지날 때")
+@export_multiline var pass_news: String
+@export_multiline var pass_station: String
+@export_multiline var pass_garden: String
+@export_multiline var scale_check: String
+@export_range(160,480,10,"suffix:px") var greeting_reach := 330.0
 @export_group("말풍선")
 @export_range(0.08,0.3,0.01) var pop_time := .16
 @export_range(0.05,0.18,0.01) var char_time := .096
@@ -29,6 +35,7 @@ var _hero
 var _owl
 var _state
 var _zone := -1
+var guest := ""
 var _lines := PackedStringArray()
 var _pending := ""
 var _line := 0
@@ -86,6 +93,7 @@ func _stop() -> void:
     if is_instance_valid(_owl):
         _owl.perch_time=0
     _pending=""
+    guest=""
     _lines.clear()
 
 
@@ -101,8 +109,44 @@ func behind_box(box: Node2D) -> bool:
 
 
 func boarded() -> void:
-    if available("rail") and _game.record.level in [2,3,4,5]:
+    if available("rail") and _game.record.level in [2,3,4,5] and _passing_line().is_empty():
         _queue("rail",1.5)
+
+
+## Leave the side trip optional. A passenger who never visits the station
+## or who brings the evidence back first loses no clues or rewards.
+func _passing_line() -> String:
+    if _zone not in [1,3]:
+        return ""
+    var book = _game.record
+    if _zone==1 and book.level==4 and book.has("4:visited") and not book.has("4:won") \
+            and not _state.research.records.has("punch") and not _state.research.proved("punch"):
+        return "pass_news"
+    if book.level==6 and book.has("6:npc") and not book.has("6:won") \
+            and not _state.research.records.has("consent") and not _state.research.proved("consent"):
+        return "pass_station" if _zone==1 else "pass_garden"
+    return ""
+
+
+func _greet() -> void:
+    if _rest > 0 or absf(_hero.velocity.x)<12.0:
+        return
+    var id := _passing_line()
+    if id.is_empty() or not available(id):
+        return
+    var witness: Node2D = _game.points.get_node("NPC")
+    var portrait: Sprite2D = witness.get_node("Icon")
+    var delta_x: float = portrait.global_position.x - _hero.global_position.x
+    if portrait.is_visible_in_tree() and absf(delta_x) <= greeting_reach and delta_x * _hero.velocity.x >= 0.0 \
+            and absf(witness.global_position.y - _hero.global_position.y) <= 72.0:
+        _start_line(id)
+
+
+func test_balance() -> bool:
+    if _zone != 2 or not available("scale_check"):
+        return false
+    _start_line("scale_check")
+    return true
 
 
 func hooked(from: Vector2) -> void:
@@ -151,6 +195,8 @@ func _observe(delta: float) -> void:
             $Petals.restart()
             runtime._cue(&"fit")
             _queue("garden",.24)
+    if _zone in [1,3] and _expected.is_empty():
+        _greet()
     _start=at
     _air=false
     _hook=false
@@ -190,7 +236,9 @@ func _next() -> void:
     slip.material=null if hud._painted else hud.graphite
     face.visible=decorated
     words.position.x=_illustrated_left if decorated else draft_margin
-    var speaker: String=hud.speaker_names.get(parts[0].get_slice("@",0),"")
+    var actor := parts[0].get_slice("@",0)
+    var speaker: String=hud.speaker_names.get(actor,actor)
+    guest = actor if actor != "부엉이" and not nora else ""
     words.text=parts[1] if decorated else speaker+"　"+parts[1]
     var ink := Color("193549") if nora else Color("7d3928")
     words.add_theme_color_override("font_color",ink if hud._painted else hud.PENCIL)
@@ -200,12 +248,18 @@ func _next() -> void:
             pose=1
         face.texture=hud.expressions[pose-1]
         face.material=hud._cutout(face.texture)
+    elif decorated and guest in hud.FACES:
+        var portraits: Array = hud.FACES[guest]
+        var number := clampi(int(parts[0].get_slice("@",1)),1,portraits.size())
+        face.texture=portraits[number-1]
+        face.material=hud._cutout(face.texture)
     elif decorated:
         face.texture=preload("res://art/dialogue/otto.tres")
         face.material=hud._cutout(face.texture)
-    if not nora and _state.owl_moving():
+    if actor=="부엉이" and _state.owl_moving():
         _owl.acknowledge()
-    var span := words.get_theme_font("font").get_string_size(tr(words.text),HORIZONTAL_ALIGNMENT_LEFT,-1,words.get_theme_font_size("font_size")).x
+    var printed := tr(words.text)
+    var span := words.get_theme_font("font").get_string_size(printed,HORIZONTAL_ALIGNMENT_LEFT,-1,words.get_theme_font_size("font_size")).x
     words.size.x=ceilf(span)+4
     slip.size.x=words.position.x+words.size.x+21
     var point: Vector2 = _hero.get_global_transform_with_canvas().origin
@@ -221,7 +275,8 @@ func _next() -> void:
         _busy=create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
         _busy.tween_property(slip,"position",target,pop_time).from(target+Vector2(-9,13))
         _busy.tween_property(slip,"modulate:a",1.0,pop_time*.7).from(.0)
-    _deadline=maxf(2.26,words.text.length()*char_time+.79)
+    var pace := char_time / 1.8 if TranslationServer.get_locale().begins_with("en") else char_time
+    _deadline=maxf(2.26,printed.length()*pace+.79)
     _line+=1
 
 

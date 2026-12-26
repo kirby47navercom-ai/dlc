@@ -4,6 +4,7 @@ extends Node
 @export_range(0.05, 3.0, 0.05) var transition_seconds := 0.85
 @export_range(-30, 0, 0.5) var life_under_score_db := -5.0
 @export_range(-28,0,.5) var listen_under_db:=-14.0
+@export_range(-30,0,0.5) var archive_under_db := -16.0
 @export var districts := PackedStringArray([
     "Post", "Terminal", "Foundry", "Glasshouse", "Press", "Archive", "Sunloom", "Sunrise"
 ])
@@ -15,6 +16,7 @@ var _index := -1
 var _full := false
 var _destination := -1
 var _with_score := false
+var _reading_names := false
 ## 첫 철문과 중앙역의 생활음은 같은 녹음이다. 새 거리에서 한 번만 이어 받는다.
 var arrival_position := 0.0
 
@@ -53,14 +55,34 @@ func visit(index: int, full := true, arriving := false) -> void:
         _crossfade($Life.get_node(districts[_index]), 0.0)
     var carried := arrival_position if index == 1 and _index < 0 else 0.0
     arrival_position = 0.0
+    if index != _index:
+        _reading_names = false
     _index = index
     _full = full
     if index < 0:
         return
-    var score: AudioStreamPlayer = $Score.get_node(districts[index])
-    var life: AudioStreamPlayer = $Life.get_node(districts[index])
-    _crossfade(score, _base[score] if full else 0.0)
-    _crossfade(life, _base[life] * (db_to_linear(life_under_score_db) if full else 1.0), carried)
+    _mix(carried)
+
+
+func _mix(carried := 0.0) -> void:
+    var score: AudioStreamPlayer = $Score.get_node(districts[_index])
+    var life: AudioStreamPlayer = $Life.get_node(districts[_index])
+    var gain := db_to_linear(archive_under_db) if _reading_names else 1.0
+    _crossfade(score, _base[score] * gain if _full else 0.0)
+    _crossfade(life, _base[life] * gain * (db_to_linear(life_under_score_db) if _full else 1.0), carried)
+
+
+## 토비가 가족의 이름을 읽을 동안만 두 거리 트랙을 낮춘다.
+## 마스터, 대화 효과음과 각 트랙의 재생 위치는 그대로 둔다.
+func read_names(quiet: bool) -> void:
+    if _reading_names == quiet:
+        return
+    if is_physics_processing():
+        visit(_destination, _with_score)
+    if _index < 0 or districts[_index] != "Archive":
+        return
+    _reading_names = quiet
+    _mix()
 
 
 # Only the two tower loops pass under glass. Never attenuate the input
@@ -111,6 +133,7 @@ func weigh(difference: int) -> void:
 
 
 func stop_all() -> void:
+    _reading_names = false
     silence_tower(false)
     set_physics_process(false)
     for fade: Tween in _fades.values():

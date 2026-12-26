@@ -64,6 +64,7 @@
         'tests/daybreak'
         'tests/returns'
         'tests/asides'
+        'tests/street_beats'
         'tests/remember'
         'tests/freight'
         'tests/traces'
@@ -125,11 +126,11 @@
         'practice_*'=18;
         'recall_*'=5;
         'confirm_*'=4;
-        'language_*'=24; 'reading_*'=6; 'type_*'=10; 'contact_*'=17; 'display_wide'=1;
+        'language_*'=24; 'reading_*'=6; 'type_*'=12; 'contact_*'=17; 'display_wide'=1;
         'watch_dial'=1; 'watch_back'=1;
         'front_*'=14; 'sight_*'=23; 'optics_*'=22;
         'reopen_*'=8; 'margin_*'=7; 'sunrise_*'=14; 'return_*'=12; 'assembly_*'=8; 'impression_*'=20; 'lab_*'=26; 'observe_*'=45; 'memory_*'=9; 'map_*'=5;
-        'scale_*'=6; 'trace_*'=14; 'aside_*'=6; 'quiet_*'=2;
+        'scale_*'=6; 'trace_*'=14; 'aside_*'=6; 'streetbeat_*'=16; 'quiet_*'=2;
         'cross_*'=55; 'survey_*'=9; 'apparatus_*'=42; 'interior_*'=58; 'cast_cels'=1; 'develop_*'=17; 'wind_*'=10; 'rewatch_*'=25;
         'approach_*'=18; 'route_*'=12; 'fx_*'=18; '*_study'=14; 'leaf_*'=38; 'insight_*'=12; 'post_*'=16; 'keys_*'=12; 'gear_*'=21; 'street_*'=16; 'dispute_*'=16; 'hearing_*'=4; 'jump_HookLanding'=1; 'jump_Roof0'=1}
     rendered = @{
@@ -147,7 +148,7 @@
         'tests/field_readability' = 'Field visibility · 23 captures, 0 failures'
         'tests/reading_cards' = 'Reading cards .*6 captures, 0 failures'
         'tests/brief_print' = 'Proof prints .*12 plates, 17 images, 0 failures'
-        'tests/reading_tools' = 'Investigation text .*10 captures, 0 failures'
+        'tests/reading_tools' = 'Investigation text .*12 captures, 0 failures'
         'tests/front_display' = 'Desktop display .*0 failures'
         'tests/front_end' = '14 captures, 0 failures'
         'tests/language_menu' = 'Language menu .*24 captures, 0 failures'
@@ -170,6 +171,7 @@
         'tests/traces' = 'Traces · 42 marks, eight visual rules and moving cloud bank · 0 failures'
         'tests/freight' = 'Freight · four shortcuts, seven stops, fifteen trace routes · 0 failures'
         'tests/remember' = 'Memory · watch, rewind, six testimony marks and press · 0 failures'
+        'tests/street_beats' = 'Street beats · 3 passing witnesses, scale, family record · 0 failures'
         'tests/asides' = 'Asides · 5 optional interruptions avoided, fall, tram, gliding, wire, crate · 0 failures'
         'tests/field_films' = 'PASS 9 street films'
         'tests/upper_routes' = 'PASS 15 upper records, 7 streets, 12 screenshots'

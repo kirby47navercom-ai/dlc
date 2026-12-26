@@ -93,6 +93,25 @@ func run() -> void:
     city.visit(2, true, true)
     city.listen(true)
     check(city._index == 2 and not city.is_physics_processing(), "Listening applies to the destination")
+    city.visit(5, true, true)
+    city.read_names(true)
+    await create_timer(0.17).timeout
+    var archive: AudioStreamPlayer = music.get_node("Archive")
+    var water: AudioStreamPlayer = life.get_node("Archive")
+    var volume: float = city._base[water] * db_to_linear(city.life_under_score_db)
+    var lowered := db_to_linear(city.archive_under_db)
+    check(is_equal_approx(archive.volume_linear, city._base[archive] * lowered) and
+            is_equal_approx(water.volume_linear, volume * lowered), "Toby can read over both loops")
+    var beat := archive.get_playback_position()
+    city.read_names(false)
+    await create_timer(0.17).timeout
+    check(archive.get_playback_position() >= beat and is_equal_approx(archive.volume_linear, city._base[archive])
+            and is_equal_approx(water.volume_linear, volume), "Return to the same music without starting it over")
+    city.visit(5, false)
+    city.read_names(true)
+    await create_timer(0.17).timeout
+    check(not archive.playing and is_equal_approx(water.volume_linear,city._base[water] * lowered),
+            "a quiet scene cannot unlock a track")
     city.visit(1, false, true)
     city.cue(&"travel")
     city.stop_all()

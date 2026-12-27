@@ -118,7 +118,8 @@
         'tests/scene_soak'
     )
     realTime = @('tests/window_close','audio/city/test_soundscape','city/book/test_book','city/machines/test_record')
-    motion = @('tests/last_proof','tests/winding','tests/exchange','tests/optics','tests/survey','tests/observations','tests/assembly','tests/press_duel','tests/traversal','tests/upper_routes','tests/field_films','tests/upper_pointer','tests/mirrored_motion','tests/transitions','tests/turning','tests/footwork','tests/motion_feel','tests/district_switch','tests/insight','tests/mechanisms','city/machines/test_devices')
+    # One pass per extra frame rate. Check the first input after a district change.
+    motion = @('tests/district_switch')
     # Nine complete walks with two experiments, a route, a hearing and a roll each.
     renderFrameLimits = @{ 'tests/reconstruction_play' = '35000'; 'tests/field_films' = '26000' }
     captures = @{

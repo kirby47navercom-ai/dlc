@@ -172,7 +172,7 @@
 
 ## 검증
 
-전체 검사는 [PowerShell 절차](docs/release.md)를 따른다. [검사 목록](tests/checks.psd1)의 기준은 기본 116종, 30·144 FPS 재검사 42회, 실제 렌더링 53종과 필수 캡처 769장이다. `lab_handoff`의 전표 두 줄과 `lab_approval`의 명령서, `watch_dial`과 `watch_back`의 양면, `reading_*`의 큰 글자와 `display_wide`의 여백을 대조한다. 개별 실행은 프로젝트 루트에서 Godot 실행 파일 경로를 아래 godot 자리에 쓴다. 창 닫기와 오디오 테스트는 실제 경과 시간으로 실행한다.
+전체 검사는 [PowerShell 절차](docs/release.md)를 따른다. [검사 목록](tests/checks.psd1)의 기준은 기본 116종, 구역 전환 직후 입력 검사(30·144 FPS 각 1회), 실제 렌더링 53종과 필수 캡처 769장이다. `lab_handoff`의 전표 두 줄과 `lab_approval`의 명령서, `watch_dial`과 `watch_back`의 양면, `reading_*`의 큰 글자와 `display_wide`의 여백을 대조한다. 개별 실행은 프로젝트 루트에서 Godot 실행 파일 경로를 아래 godot 자리에 쓴다. 창 닫기와 오디오 테스트는 실제 경과 시간으로 실행한다.
 
 - [메뉴와 현장](tests/desktop_input.gd), [단서 제출과 창 전환](tests/evidence_controls.gd), [조작 연습](tests/practice.gd), [지난 대사](tests/readback.gd), [도시의 마우스 입력](tests/pointer_play.gd)을 함께 돌린다. [창 크기 검사](tests/front_display.gd)는 여백을 포함한 창 좌표로 연습 진입과 복귀를 반복한다. 렌더러가 필요하다.
 

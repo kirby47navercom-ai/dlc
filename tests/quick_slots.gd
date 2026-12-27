@@ -550,6 +550,17 @@ func play() -> void:
     root.focus_entered.emit()
     await frames(4)
     check(load_button.disabled and not journal.can_load(), "unreadable and temp files are not saves")
+    check(menu.items.get_node("Manage").visible and not load_button.visible,"only damaged quicksave exposes management")
+    await choose("Manage")
+    await frames(18)
+    check(menu.page == Menu.Page.LOAD and menu.saves.selected == Journal.QUICK
+            and menu.saves.get_node("Delete").visible and menu.saves.cards[3].disabled, "focus the damaged slot and protect newer saves")
+    await tap(KEY_DELETE)
+    check(menu.dialog.visible and menu.get_node("Dialog/Page/Cancel").has_focus(), "deletion still needs confirmation")
+    await tap(KEY_ESCAPE)
+    await tap(KEY_ESCAPE)
+    await frames(18)
+    check(menu.page == Menu.Page.TITLE and FileAccess.get_file_as_string(quick) == "{broken", "cancel preserves the damaged file")
     await tap(KEY_F9)
     check(not menu.dialog.visible and menu.game == null and "손상" in menu.get_node("Toast/Text").text,
             "no load of damaged data")

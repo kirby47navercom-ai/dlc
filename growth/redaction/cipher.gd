@@ -1,13 +1,18 @@
 extends Control
 ## 자물쇠 안에서만 투자 순위를 읽는다. 보유 목록과 필드 조작은 바꾸지 않는다.
 signal input_key(key: int)
+signal unfolded
 const Pointer := preload("res://interface/keys/pointer.gd")
 const Archive = preload("res://growth/redaction/archive.tres")
 const TOOLS = {
-    "MOV":preload("res://art/slices/key.tres"), "SYS":preload("res://art/city/watch.tres"),
-    "UI":preload("res://art/city/board.tres"), "GFX":preload("res://art/city/prism.tres"),
-    "ECO":preload("res://art/city/press.tres"), "ANI":preload("res://art/city/solar.tres")
+    "MOV":{"label":"와이어","icon":preload("res://growth/redaction/wire.svg")},
+    "SYS":{"label":"잔상","icon":preload("res://art/inquiry/veil.tres")},
+    "UI":{"label":"확대경","icon":preload("res://growth/redaction/loupe.svg")},
+    "GFX":{"label":"분광경","icon":preload("res://art/city/prism.tres")},
+    "ECO":{"label":"선별기","icon":preload("res://growth/redaction/sorter.svg")},
+    "ANI":{"label":"영사기","icon":preload("res://art/inquiry/film.tres")}
 }
+const MANUAL = {"label":"수동 판독","icon":preload("res://art/inquiry/record.tres")}
 @export var symbols: Array[Texture2D] = [preload("res://art/city/watch.tres"),preload("res://art/city/bag.tres"),preload("res://art/slices/key.tres")]
 @export var names := PackedStringArray(["시계","가방","열쇠"])
 var blocked := ""
@@ -23,8 +28,10 @@ var show_check := false
 var _frames := [null,null]
 var _turns := [null,null,null]
 var _typed_last := false
+@onready var _prefs := get_tree().get_first_node_in_group(&"player_preferences")
 @onready var _reels := [$Dial0,$Dial1,$Dial2]
 @onready var _sheets := [$Slip0,$Slip1]
+@onready var _digit_y: float = $Dial0/Value.position.y
 
 
 func _ready() -> void:
@@ -85,30 +92,38 @@ func start(state, fresh: bool) -> void:
     for i in 2:
         var tool: String = tools[i]
         var sheet: Node = _sheets[i]
-        sheet.get_node("Tool").text = Archive.TOOLS[tool] if money[tool] else "수동 판독"
-        sheet.get_node("ToolPic").texture = TOOLS[tool]
+        var instrument: Dictionary = TOOLS[tool] if money[tool] else MANUAL
+        sheet.get_node("Tool").text = instrument.label
+        sheet.get_node("ToolPic").texture = instrument.icon
         if _frames[i]:
             _frames[i].kill()
+            _frames[i] = null
+            shown[i] = not fresh
         sheet.scale = Vector2.ONE
         _show_data(i)
     for j in 3:
+        if _turns[j]:
+            _turns[j].kill()
+            _turns[j] = null
+        _reels[j].get_node("Value").position.y = _digit_y
         _reels[j].get_node("Glyph").texture = symbols[j]
         _reels[j].get_node("Tag").text = names[j]
     _show_digits()
 
 
-func _show_data(i: int) -> void:
+func _show_data(i: int, reveal := false) -> void:
     var sheet: Node = _sheets[i]
-    sheet.get_node("ToolPic").visible = not shown[i]
+    var visible_clue: bool = reveal or shown[i]
+    sheet.get_node("ToolPic").visible = not visible_clue
     var button: Button = sheet.get_node("Scan")
-    button.get_node("Guide").visible = not shown[i]
-    button.text = "판독 완료" if shown[i] else ""
-    button.accessibility_name = "판독 완료" if shown[i] else "판독"
-    button.disabled = shown[i]
-    button.mouse_default_cursor_shape = Control.CURSOR_ARROW if shown[i] else Control.CURSOR_POINTING_HAND
+    button.get_node("Guide").visible = not visible_clue
+    button.text = "판독 완료" if shown[i] else ("판독 중" if reveal else "")
+    button.accessibility_name = button.text if visible_clue else "판독"
+    button.disabled = visible_clue
+    button.mouse_default_cursor_shape = Control.CURSOR_ARROW if visible_clue else Control.CURSOR_POINTING_HAND
     for j in 2:
         var note := sheet.get_node("Fact%d" % j) as Control
-        note.visible = shown[i] and (i == 0 or j == 0)
+        note.visible = visible_clue and (i == 0 or j == 0)
         if not note.visible:
             continue
         var index: int = order[j if i == 0 else 2]
@@ -118,21 +133,45 @@ func _show_data(i: int) -> void:
         note.get_node("Code").text = str(solution[index])
 
 
+func _still() -> bool:
+    return _prefs and _prefs.values.motion
+
+
+func _available(i: int) -> bool:
+    return not shown[i] and _frames[i] == null
+
+
+func unfolding() -> bool:
+    return not _available(0) and not _available(1) and not (shown[0] and shown[1])
+
+
 func _scan(i: int) -> void:
-    if shown[i]:
+    if not _available(i):
         return
-    shown[i] = true
     var sheet: Control = _sheets[i]
+    if _still():
+        _finish_scan(i)
+        return
+    sheet.get_node("Scan").disabled = true
     var motion := create_tween().set_trans(Tween.TRANS_QUAD)
     _frames[i] = motion
     motion.tween_property(sheet,"scale:x",0.06,0.085)
-    motion.tween_callback(_show_data.bind(i))
+    motion.tween_callback(_show_data.bind(i,true))
     motion.tween_property(sheet,"scale:x",1.0,0.15).set_ease(Tween.EASE_OUT)
+    motion.tween_callback(_finish_scan.bind(i))
+
+
+func _finish_scan(i: int) -> void:
+    _frames[i] = null
+    shown[i] = true
+    _sheets[i].scale = Vector2.ONE
+    _show_data(i)
     if assisted and shown[0] and shown[1]:
         dials[0] = solution[0]
         cursor = 1
         _typed_last = false
         _show_digits()
+    unfolded.emit()
 
 
 func _show_digits() -> void:
@@ -150,9 +189,13 @@ func _set_digit(digit: int, move: bool) -> void:
     dials[i] = posmod(digit,10)
     if _turns[i]:
         _turns[i].kill()
-    var motion := create_tween().set_trans(Tween.TRANS_QUAD)
-    _turns[i] = motion
-    motion.tween_property(_reels[i].get_node("Value"),"position:y",116,0.12).from(126)
+    var value: Label = _reels[i].get_node("Value")
+    value.position.y = _digit_y
+    _turns[i] = null
+    if not _still():
+        var motion := create_tween().set_trans(Tween.TRANS_QUAD)
+        _turns[i] = motion
+        motion.tween_property(value,"position:y",_digit_y,0.12).from(_digit_y+10.0)
     _typed_last = move and cursor == 2
     if move and not _typed_last:
         cursor += 1
@@ -173,8 +216,10 @@ func key(code: int) -> int:
             if not _typed_last: cursor = maxi(0,cursor - 1)
             _set_digit(0,false)
         KEY_E:
-            if not shown[0] or not shown[1]:
-                _scan(0 if not shown[0] else 1)
+            if _available(0) or _available(1):
+                _scan(0 if _available(0) else 1)
+            elif unfolding():
+                return 0
             elif dials == solution:
                 return 1
             else:
@@ -206,6 +251,7 @@ func keys() -> Array:
 
 
 func action() -> String:
+    if unfolding(): return "판독 중"
     return "열기" if shown[0] and shown[1] else "판독"
 
 

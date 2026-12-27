@@ -2,11 +2,15 @@ extends Control
 signal practice_requested
 const Bindings := preload("res://interface/keys/bindings.gd")
 const Pointer := preload("res://interface/keys/pointer.gd")
+const Typeset := preload("res://interface/language/typeset.gd")
+@export_range(1,5) var reading_step := 3
 @onready var pages := [$Common, $Evidence, $Tools, $Shortcuts, $MouseGuide, $PadGuide]
 @onready var practice := $Practice
 @onready var _guide := [$Tabs, $Rule, $Tab, $Move, $Hint, $Start]
 @onready var _hint: String = $Hint.text
 var page := 0
+var _read_step := -1
+var _language := ""
 
 
 func _ready() -> void:
@@ -18,7 +22,31 @@ func _ready() -> void:
     var prefs := get_tree().get_first_node_in_group(&"player_preferences")
     if prefs:
         prefs.keycaps_changed.connect(_show_jump)
+        prefs.changed.connect(_read)
     _show_jump()
+    _read()
+
+
+func _read() -> void:
+    var step := Typeset.step(self)
+    var locale := TranslationServer.get_locale()
+    if _read_step == step and _language == locale:
+        return
+    _read_step = step
+    _language = locale
+    for sheet in pages:
+        for row in sheet.get_children():
+            if row.has_node("Name"):
+                Typeset.reading_block(row.get_node("Name"),step,reading_step)
+            elif row.has_node("Example"):
+                Typeset.reading_line(row.get_node("Title"),step,2)
+                Typeset.reading_block(row.get_node("Example"),step,reading_step)
+    Typeset.reading_line($Move,step,2)
+    # The HBox measures this label from its text. Fitting against its last
+    # minimum would shrink it each time the player changes language.
+    var practice_label: Label = $Start/Action/Name
+    practice_label.add_theme_font_size_override("font_size",Typeset.reading_point(practice_label,step,2))
+    Typeset.reading_block($Hint,step,reading_step)
 
 
 func _show_jump() -> void:
@@ -65,6 +93,7 @@ func switch(index: int) -> void:
         $Hint.text = "이동과 점프는 키보드나 패드로 한다.\n가까이 다가가 조사 표시를 클릭한다."
     elif pages[page] == $PadGuide:
         $Hint.text = "패드를 누르면 다른 쪽의 조작 안내도 패드 표시로 바뀐다."
+    Typeset.reading_block($Hint,Typeset.step(self),reading_step)
     for i in pages.size():
         $Tabs.get_child(i).theme_type_variation = &"Tab" if i == page else &""
         pages[i].visible = i == page

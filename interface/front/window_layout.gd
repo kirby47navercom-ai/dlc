@@ -4,6 +4,7 @@ extends RefCounted
 var bounds := Rect2i()
 var maximized := false
 var _applied := Rect2i()
+const MIN_CLIENT := Vector2i(960,540)
 
 
 static func decode(value: Variant) -> Rect2i:
@@ -14,7 +15,7 @@ static func decode(value: Variant) -> Rect2i:
             return Rect2i()
     if value[2] < 320 or value[3] < 180 or value[2] > 32768 or value[3] > 32768:
         return Rect2i()
-    return Rect2i(int(value[0]), int(value[1]), int(value[2]), int(value[3]))
+    return Rect2i(Vector2i(int(value[0]), int(value[1])), Vector2i(int(value[2]), int(value[3])).max(MIN_CLIENT))
 
 
 func encode() -> Array:
@@ -34,7 +35,7 @@ func remember(window: Window) -> bool:
     if bounds.has_area() and actual.size == _applied.size:
         bounds.position = actual.position
     else:
-        bounds = actual
+        bounds = Rect2i(actual.position,actual.size.max(MIN_CLIENT))
     _applied = actual
     return true
 
@@ -51,12 +52,18 @@ func screen(fallback: int) -> int:
     return picked
 
 
+static func minimum(area: Rect2i, decorated: bool) -> Vector2i:
+    var space := area.size - (Vector2i(16,44) if decorated else Vector2i.ZERO)
+    var scale := minf(1.0, minf(float(space.x)/MIN_CLIENT.x, float(space.y)/MIN_CLIENT.y))
+    return Vector2i(Vector2(MIN_CLIENT)*scale).max(Vector2i.ONE)
+
+
 static func fit(area: Rect2i, requested: Rect2i, decorated: bool) -> Rect2i:
     # Window.position is the client origin. Leave room for the Windows caption.
     var inner := area.grow_individual(-8,-36,-8,-8) if decorated else area
     var size := requested.size
     var factor := minf(1.0,minf(float(inner.size.x)/size.x,float(inner.size.y)/size.y))
-    size = Vector2i(Vector2(size)*factor).max(Vector2i.ONE)
+    size = Vector2i(Vector2(size)*factor).max(minimum(area,decorated))
     var point := requested.position
     if not area.intersects(requested):
         point = area.position + (area.size - size)/2
@@ -66,6 +73,7 @@ static func fit(area: Rect2i, requested: Rect2i, decorated: bool) -> Rect2i:
 func apply(window: Window, mode: int, preset: Vector2i) -> void:
     var monitor := screen(window.current_screen)
     if mode == 2:
+        window.min_size = Vector2i.ZERO
         if window.current_screen != monitor:
             window.current_screen = monitor
         window.mode = Window.MODE_FULLSCREEN
@@ -73,6 +81,7 @@ func apply(window: Window, mode: int, preset: Vector2i) -> void:
     var area := DisplayServer.screen_get_usable_rect(monitor)
     window.mode = Window.MODE_WINDOWED
     window.borderless = mode == 1
+    window.min_size = minimum(area,mode == 0)
     var target := bounds if bounds.has_area() else Rect2i(area.position+(area.size-preset)/2,preset)
     target = fit(area,target,mode==0)
     window.size = target.size

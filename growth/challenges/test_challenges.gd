@@ -93,7 +93,7 @@ func inspect_cases() -> void:
         key(KEY_E, false)
         expect(report.get_node("Hint").text.replace("\n"," ") == tr(question[5]), "retry hint " + str(i))
         expect(report.get_node("Hint").get_line_count() <= 2, "hint fits postscript " + str(i))
-        expect(report.get_node("Letter/Shield").text == "첫 오답 무효", "shield")
+        expect(report.get_node("Letter/Shield").text == "우표 차감 면제\n무오답 보너스 제외", "shield explains both reward conditions")
         if i == 0:
             await capture("retry")
         choose(report._answer)

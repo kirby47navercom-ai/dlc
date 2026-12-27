@@ -176,7 +176,9 @@ func capture(event: InputEventKey) -> void:
         description.emit("이 키는 지정할 수 없다.")
         return
     cancel()
-    if other == action:
+    if Bindings.keypad_digit(raw):
+        description.emit("자물쇠에서는 숫자패드로 숫자를 입력하고 Enter로 확인한다.")
+    elif other == action:
         description.emit("이미 같은 동작에 지정돼 있다.")
     elif Bindings.CAPTIONS.has(other):
         var message := tr("키를 맞바꿨다   %s %s · %s %s", &"commands") % [

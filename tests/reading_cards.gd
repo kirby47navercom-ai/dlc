@@ -62,7 +62,7 @@ func mail() -> void:
     var order: Array = slips.orders.duplicate(true)
     slips._pick(0,1)
     slips._pick(1,2)
-    slips.key(KEY_Q)
+    panel.key(KEY_Q)
     for locale in [0,1]:
         prefs.change("locale",locale,false)
         for step in [0,1,2,0]:
@@ -75,6 +75,12 @@ func mail() -> void:
             for i in 2:
                 for j in 3:
                     var slip: Control = slips._card(i,j)
+                    var number: int = slip.get_node("Code").text.to_int()
+                    check(number in [1,2,3] and slip.get_node("Stamp/Print/Tube").text == str(number), "Tube mark matches printed code")
+                    check(slip.get_node("Stamp/Tick").visible == (j == slips.columns[i]), "Only the pair has bookmarks")
+                    var ref_code: String = slips._card(1,2).get_node("Code").text
+                    var linked: bool = (j == 2 if i == 1 else slip.get_node("Code").text == ref_code)
+                    check(slip.get_node("Stamp/Match").visible == linked, "Tracking follows the active tube only")
                     for part in PRINT:
                         line(slip.get_node(part),PRINT[part]+step)
                     check(slip.get_node("Code").get_rect().end.x <= slip.get_node("Stamp").position.x,"stamp clear")
@@ -161,6 +167,15 @@ func run() -> void:
     record.growth.claim_case(0)
     root.add_child(panel)
     await mail()
+    var cipher = panel.get_node("Sheet/Cipher")
+    cipher.start(record.growth,true)
+    cipher.key(KEY_Q)
+    cipher.key(KEY_R)
+    cipher.key(KEY_UP)
+    check(cipher.shown == [true,true] and cipher.get_node("Slip1/Fact0").visible and cipher._frames == [null,null],
+            "Reduced motion reveals both clues without pending tweens")
+    check(cipher._turns == [null,null,null] and cipher.get_node("Dial0/Value").position.y == cipher._digit_y,
+            "Reduced motion keeps the digit on its baseline")
     panel.free()
     root.add_child(book)
     await cases()

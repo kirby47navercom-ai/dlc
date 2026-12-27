@@ -114,7 +114,7 @@ func begin(question: PackedStringArray, protect: bool, synergy: bool, prior_erro
     for i in 4:
         _plates[i].get_node("Name").text = "자동 제외" if i == _excluded else _copy[order[i]]
     $Letter/Quote.text = _transcribe(_copy[0])
-    $Letter/Shield.text = "첫 오답 보호" if protect else ""
+    $Letter/Shield.text = "첫 오답 차감 면제" if protect else ""
     $Letter/Task.text = "대조 사항"
     $Hint.show()
     _clear_evidence()
@@ -282,7 +282,7 @@ func _retry_hint() -> void:
     $Letter/Task.text = "재검토"
     $Hint.add_theme_color_override("font_color", WAX)
     if _protected and _errors == 1:
-        $Letter/Shield.text = "첫 오답 무효"
+        $Letter/Shield.text = "우표 차감 면제\n무오답 보너스 제외"
     else:
         $Letter/Shield.text = "오답  %d회" % _errors
 

@@ -13,6 +13,8 @@
 [ext_resource type="Texture2D" path="res://art/city/bag.tres" id="bag"]
 [ext_resource type="Texture2D" path="res://art/slices/key.tres" id="keypic"]
 [ext_resource type="Texture2D" path="res://art/city/safe.tres" id="lock"]
+[ext_resource type="Texture2D" path="res://growth/redaction/wire.svg" id="wire"]
+[ext_resource type="Texture2D" path="res://art/inquiry/veil.tres" id="echo"]
 [ext_resource type="Texture2D" path="res://city/book/tape.svg" id="tape"]
 [ext_resource type="Texture2D" path="res://city/book/stroke.svg" id="pad"]
 
@@ -506,7 +508,7 @@ offset_top = 94
 offset_right = 208
 offset_bottom = 220
 mouse_filter = 2
-texture = ExtResource("keypic")
+texture = ExtResource("wire")
 expand_mode = 1
 stretch_mode = 5
 material = ExtResource("outline")
@@ -701,7 +703,7 @@ offset_top = 94
 offset_right = 208
 offset_bottom = 220
 mouse_filter = 2
-texture = ExtResource("watch")
+texture = ExtResource("echo")
 expand_mode = 1
 stretch_mode = 5
 material = ExtResource("outline")

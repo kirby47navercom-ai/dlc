@@ -621,6 +621,8 @@ horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="Hint" type="Label" parent="."]
+clip_text = true
+theme_override_constants/line_spacing = -3
 offset_left = 251
 offset_top = 532
 offset_right = 768

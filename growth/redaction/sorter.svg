@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="280" height="280" viewBox="0 0 140 140">
+  <defs>
+    <linearGradient id="brass" x2=".83" y2=".6">
+      <stop stop-color="#965527"/><stop offset=".25" stop-color="#ffe397"/><stop offset=".51" stop-color="#bd7128"/><stop offset=".76" stop-color="#ffdc89"/><stop offset="1" stop-color="#7f3a16"/>
+    </linearGradient>
+    <linearGradient id="steel" x2="0" y2="1"><stop stop-color="#448787"/><stop offset=".6" stop-color="#174652"/><stop offset="1" stop-color="#102b39"/></linearGradient>
+  </defs>
+  <g stroke="#4f2f20" stroke-width="2.2" stroke-linejoin="round" fill="url(#brass)">
+    <path d="M15 91V42h110v49H113V52H27v39z" fill="url(#steel)"/>
+    <path d="M24 31h92L82 66v15H58V66z"/><rect x="19" y="26" width="102" height="9" rx="3"/>
+    <path d="M51 27V9h39v18" fill="#f9e0ae"/><path d="M51 10l20 13 19-13M45 27l-3-12 8-2"/>
+    <path d="M59 63L20 92h24L70 77l26 15h24L81 63z"/>
+    <circle cx="70" cy="67" r="15"/><circle cx="70" cy="67" r="10" fill="url(#steel)"/><circle cx="70" cy="67" r="4"/>
+    <path d="M17 97l-2-13 32-5 3 16m42 0 3-16 32 6-3 11" fill="#ffe9b6"/>
+    <rect x="8" y="92" width="124" height="34" rx="4" fill="url(#steel)"/>
+    <path d="M9 99h122M70 92v34" stroke="#ffd87a"/>
+    <rect x="26" y="106" width="26" height="9" rx="3"/><rect x="88" y="106" width="26" height="9" rx="3"/>
+    <rect x="6" y="124" width="128" height="7" rx="2"/>
+    <path d="M31 40h78" stroke="#ffedac"/>
+  </g>
+</svg>

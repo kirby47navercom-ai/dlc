@@ -309,7 +309,7 @@ func _entry() -> void:
             registry.untrack()
             _return_field()
             return
-        _return_field(registry.location(page)+"    ·    "+registry.route_tip(page))
+        _return_field(registry.field_route(page))
         registry.focus(page)
         return
     if registry.room_locked(page):

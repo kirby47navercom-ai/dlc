@@ -78,6 +78,20 @@ func play() -> void:
     await boot()
     live_legends()
     await choose("Options")
+    prefs.rebind(KEY_TAB, KEY_SHIFT)
+    var shift := Keys.shortcut(KEY_TAB)
+    shift.shift_pressed = true
+    root.push_input(shift,true)
+    shift.pressed = false
+    root.push_input(shift,true)
+    check(menu.options.page == 1, "Shift bound to Tab moves forward once")
+    prefs.reset_keys()
+    var reverse := Keys.shortcut(KEY_TAB)
+    reverse.shift_pressed = true
+    root.push_input(reverse,true)
+    reverse.pressed = false
+    root.push_input(reverse,true)
+    check(menu.options.page == 0, "a separate Shift modifier still moves backward")
     await revisit_tabs()
     for i in 3:
         await tap(KEY_TAB)

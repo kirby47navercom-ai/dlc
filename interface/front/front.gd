@@ -121,6 +121,7 @@ func _ready() -> void:
     $Rail/Items/New.pressed.connect(_new_game)
     $Rail/Items/Save.pressed.connect(_show_page.bind(Page.SAVE))
     $Rail/Items/Load.pressed.connect(_show_page.bind(Page.LOAD))
+    $Rail/Items/Manage.pressed.connect(_show_page.bind(Page.LOAD))
     $Rail/Items/Options.pressed.connect(_show_page.bind(Page.OPTIONS))
     $Rail/Items/Controls.pressed.connect(_show_page.bind(Page.GUIDE))
     $Rail/Notices.pressed.connect(_show_page.bind(Page.NOTICES))
@@ -281,10 +282,14 @@ func _refresh_records(entry: Dictionary = {}) -> bool:
         # The pause page and its slot list see the same record in quick
         # succession. Reuse validation only when the files still match.
         entry = journal.inspect(Journal.AUTO, true)
-    var available: bool = journal.can_load(entry)
+    var access: int = journal.list_access(entry)
+    var available := access == Journal.Access.LOAD
+    var manage := access == Journal.Access.MANAGE
     var load_button: Button = $Rail/Items/Load
-    var lost_focus: bool = (load_button.has_focus() and not available) or (
+    var lost_focus: bool = (load_button.has_focus() and not available) or ($Rail/Items/Manage.has_focus() and not manage) or (
             not game and $Rail/Items/Continue.has_focus() and entry.state.is_empty())
+    load_button.visible = not manage
+    $Rail/Items/Manage.visible = manage
     load_button.disabled = not available
     load_button.focus_mode = Control.FOCUS_ALL if available else Control.FOCUS_NONE
     load_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if available else Control.CURSOR_ARROW
@@ -304,7 +309,7 @@ func _refresh_records(entry: Dictionary = {}) -> bool:
             $Rail/Place.write("%d장   ·   %s" % [info.chapter, story.get_child(info.zone).region])
     if lost_focus and rail.visible:
         ($Rail/Items/Continue if $Rail/Items/Continue.visible else $Rail/Items/New).grab_focus()
-    return available
+    return available or manage
 
 
 func _index(focus: Control = null, automatic: Dictionary = {}) -> void:
@@ -369,7 +374,7 @@ func _show_page(next: Page) -> void:
     rail.hide()
     $Shade.show()
     $Shade.color.a = 0.68
-    $Folio/Heading.text = {Page.SAVE:"저장하기", Page.LOAD:"불러오기", Page.OPTIONS:"설정",
+    $Folio/Heading.text = {Page.SAVE:"저장하기", Page.LOAD:"기록 관리" if $Rail/Items/Manage.visible else "불러오기", Page.OPTIONS:"설정",
             Page.GUIDE:"조작 안내", Page.NOTICES:"라이선스"}[page]
     saves.visible = next in [Page.SAVE, Page.LOAD]
     options.visible = next == Page.OPTIONS
@@ -655,7 +660,7 @@ func _finish_quick(notify := true) -> bool:
     match journal.inspect(Journal.QUICK).status:
         Status.DAMAGED:
             _toast("손상된 빠른 저장 기록을 불러오기에서 먼저 지운다." if journal.can_load() else
-                    "빠른 저장 기록이 손상됐고 복구할 백업이 없다.")
+                    "손상된 빠른 저장 기록을 기록 관리에서 먼저 지운다.")
         Status.BLOCKED:
             _toast("빠른 저장 기록이 보호되어 있다. 파일 버전과 저장 폴더를 확인한다.")
         _:
@@ -864,9 +869,10 @@ func _refresh_load(index := -1) -> void:
     var automatic := {}
     if page == Page.LOAD:
         automatic = journal.inspect(Journal.AUTO, true)
-        if not journal.can_load(automatic):
+        if not _refresh_records(automatic):
             _index(null, automatic)
             return
+        $Folio/Heading.text = "기록 관리" if $Rail/Items/Manage.visible else "불러오기"
     saves.populate(journal, story, page == Page.SAVE, index, automatic)
 
 
@@ -1354,6 +1360,8 @@ func _input(event: InputEvent) -> void:
         get_viewport().set_input_as_handled()
         return
     if code in [KEY_F5, KEY_F9] and not dialog.visible and page in [Page.PLAY, Page.PAUSE, Page.TITLE]:
+        if page == Page.PLAY and game and game.growth and game.growth.cipher_digit(event):
+            return
         get_viewport().set_input_as_handled()
         if not event.echo and not _changing and not event.alt_pressed and not event.ctrl_pressed:
             if code == KEY_F9:
@@ -1385,7 +1393,7 @@ func _input(event: InputEvent) -> void:
         _back()
         return
     var focus := get_viewport().gui_get_focus_owner()
-    var previous: bool = code == KEY_TAB and event.shift_pressed
+    var previous: bool = code == KEY_TAB and event.shift_pressed and Bindings.raw_key(event) != KEY_SHIFT
     if page == Page.OPTIONS:
         if previous:
             options.switch(options.page - 1)

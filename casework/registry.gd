@@ -300,10 +300,23 @@ func _sluice_access(page: Resource) -> String:
     return "switch0"
 
 
+func _away(street: int, rooftop: bool) -> bool:
+    return zone >= 0 and street != zone and (rooftop or street > 0)
+
+
+## Keep the approach in the notebook. In the field it only helps on arrival.
+func field_route(page: Resource) -> String:
+    var street: int = page.rooftop if page.rooftop >= 0 else FILES.district(page.id)
+    var tip := route_tip(page)
+    if _away(street, page.rooftop >= 0):
+        return tip
+    return location(page) + "    ·    " + tip
+
+
 func route_tip(page: Resource) -> String:
     var ch := FILES.district(page.id)
     var street: int = page.rooftop if page.rooftop>=0 else ch
-    if zone>=0 and street!=zone and (page.rooftop>=0 or ch>0):
+    if _away(street,page.rooftop>=0):
         var region: String = FILES.files[street].region
         return "M   노선도에서 " + region + " 선택" if state.has("UI_MAP") else "다음 목적지    ·    " + region
     if page.rooftop>=0:
@@ -457,7 +470,7 @@ func goal() -> String:
         return "N   수사 수첩    ·    " + page.title
     if not exists(page.id) and page.rooftop>=0 and unmet(page).is_empty():
         if _sluice_access(page):
-            return location(page) + "    ·    " + route_tip(page)
+            return field_route(page)
         return "N   현장 추적    ·    " + location(page)
     var gear := unmet(page)
     if gear:

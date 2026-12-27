@@ -195,18 +195,29 @@ static func _revision(primary: String, legacy := "") -> Dictionary:
     return files
 
 
-func can_load(automatic: Dictionary = {}) -> bool:
+enum Access { EMPTY, MANAGE, LOAD }
+
+
+func list_access(automatic: Dictionary = {}) -> Access:
     if automatic.is_empty():
         automatic = inspect(AUTO)
     # Loading a different slot must first be allowed to replace the autosave.
     if automatic.status == Status.BLOCKED:
-        return false
+        return Access.EMPTY
     if not automatic.state.is_empty():
-        return true
+        return Access.LOAD
+    var access := Access.EMPTY
     for index in range(1, QUICK + 1):
-        if not inspect(index).state.is_empty():
-            return true
-    return false
+        var entry := inspect(index)
+        if not entry.state.is_empty():
+            return Access.LOAD
+        if entry.status == Status.DAMAGED:
+            access = Access.MANAGE
+    return access
+
+
+func can_load(automatic: Dictionary = {}) -> bool:
+    return list_access(automatic) == Access.LOAD
 
 
 func summary(entry: Dictionary) -> Dictionary:

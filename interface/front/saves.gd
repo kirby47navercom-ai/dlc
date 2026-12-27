@@ -52,9 +52,15 @@ func populate(source: RefCounted, chapters: Node, save_mode: bool, start := -1, 
         if target < 0 or cards[target].disabled or not writing and entries[0].state.is_empty():
             target = -1
             for i in range(1, cards.size()):
-                if not cards[i].disabled and cards[i].visible and (writing or not entries[i].state.is_empty()):
+                if cards[i].disabled or not cards[i].visible:
+                    continue
+                if writing or not entries[i].state.is_empty():
                     target = i
                     break
+                # A damaged manual or quick slot is selectable for deletion
+                # only. Prefer a playable save further down the list.
+                if target < 0:
+                    target = i
     $Note.text = "수동 저장은 아래 여섯 칸에 남긴다." if writing else "조사가 진행될 때 자동으로 저장한다."
     if writing and resume_at_gate:
         $Note.text = "불러오면 구역 입구에서 시작한다."
@@ -196,7 +202,7 @@ func _hint(entry: Dictionary) -> String:
         Status.BLOCKED:
             return "새 버전의 기록이거나 접근할 수 없어 덮어쓰지 않는다."
         Status.DAMAGED:
-            return "손상된 기록이다. 덮어쓰려면 한 번 더 확인한다." if writing else "복구할 수 있는 백업이 없다."
+            return "손상된 기록이다. 덮어쓰려면 한 번 더 확인한다." if writing else "복구할 백업이 없다. 삭제하려면 ‘지우기’를 누른다."
         Status.EMPTY:
             return "이 칸에 현재 조사를 저장한다." if writing else "이 칸에는 저장한 기록이 없다."
         Status.BACKUP:

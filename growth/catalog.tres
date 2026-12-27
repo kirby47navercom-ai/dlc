@@ -460,7 +460,7 @@ script = ExtResource("Entry")
 resource_name = "잉크의 반격"
 id = "ACH_PRESS"
 title = "잉크의 반격"
-effect = "거짓 제보마다 첫 오답은 우표가 깎이지 않는다."
+effect = "제보의 첫 오답은 우표만 차감하지 않는다. 무오답 보너스는 받을 수 없다."
 need = "5화 인쇄소 진실 호외 발행"
 
 [sub_resource type="Resource" id="ACH_DEEP"]

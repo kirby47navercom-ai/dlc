@@ -128,6 +128,9 @@ func run() -> void:
     await enter(5)
     var guide = game.growth.dossier.registry
     var film: Resource = guide.FILES.page("boots")
+    check(guide.field_route(proof) == guide.route_tip(proof) and not proof.approach in guide.field_route(proof),
+            "give the map destination once and defer the local approach")
+    check(film.approach in guide.field_route(film), "restore local directions on arrival")
     guide.focus(film)
     game.record.flags.erase("5:b")
     check(guide.target(film)==game.points.get_node("b") and "기억 회로" in game.goal(),

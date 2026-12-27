@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="280" height="280" viewBox="0 0 140 140">
+  <defs>
+    <linearGradient id="brass" x2=".64" y2="1">
+      <stop stop-color="#8b4820"/><stop offset=".23" stop-color="#ffe296"/><stop offset=".45" stop-color="#b36b25"/><stop offset=".68" stop-color="#ffdc84"/><stop offset="1" stop-color="#754020"/>
+    </linearGradient>
+    <linearGradient id="winding">
+      <stop stop-color="#172739"/><stop offset=".17" stop-color="#62818c"/><stop offset=".35" stop-color="#c3d5d6"/><stop offset=".62" stop-color="#4b6670"/><stop offset="1" stop-color="#142537"/>
+    </linearGradient>
+  </defs>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <g transform="rotate(-14 53 71)" stroke="#55321f" stroke-width="2.2" fill="url(#brass)">
+      <ellipse cx="51" cy="104" rx="43" ry="15"/>
+      <rect x="17" y="32" width="68" height="73" fill="url(#winding)"/>
+      <path d="M17 50q34 15 68 0M17 56q34 15 68 0M17 62q34 15 68 0M17 68q34 15 68 0M17 74q34 15 68 0M17 80q34 15 68 0M17 86q34 15 68 0M17 92q34 15 68 0M17 98q34 15 68 0" fill="none" stroke="#222e38"/>
+      <path d="M8 97q43 25 86 0v8q-42 25-86 0zM8 31q43 25 86 0v8Q54 66 8 39z"/>
+      <ellipse cx="51" cy="30" rx="43" ry="16"/>
+      <ellipse cx="51" cy="29" rx="33" ry="11" stroke-width="1.4"/>
+      <ellipse cx="51" cy="29" rx="17" ry="7" fill="#442c20"/>
+      <path d="M43 29v-9l8-5 9 5v9l-9 5z" fill="url(#winding)"/>
+    </g>
+    <path d="M59 86C110 74 129 119 84 128Q62 132 65 115" stroke="#152e3c" stroke-width="5" fill="none"/>
+    <path d="M59 85C110 73 129 118 84 127Q62 131 65 114" stroke="#9eb7b9" stroke-width="1.4" fill="none"/>
+    <path d="M71 83C113 71 109 85 115 52" stroke="#162d37" stroke-width="5" fill="none"/>
+    <path d="M71 82C113 70 109 84 115 52" stroke="#a8bdc2" stroke-width="1.6" fill="none"/>
+    <path d="M111 49c1-11 14-12 14-21 0-11-12-12-17-5l5 4-15 2 1-16 5 4c11-15 34-8 31 12-1 13-12 14-15 22z" stroke="#482916" fill="url(#brass)" stroke-width="2"/>
+    <rect x="107" y="47" width="17" height="12" rx="3" fill="url(#brass)" stroke="#4e2c1d" stroke-width="2"/>
+  </g>
+</svg>

@@ -67,8 +67,16 @@ static func back_click(event: InputEvent) -> bool:
     return event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT
 
 
+static func raw_key(event: InputEventKey) -> int:
+    return event.physical_keycode if event.physical_keycode else event.keycode
+
+
+static func keypad_digit(raw: int) -> bool:
+    return raw >= KEY_KP_0 and raw <= KEY_KP_9
+
+
 static func code(event: InputEventKey) -> int:
-    var raw := event.physical_keycode if event.physical_keycode else event.keycode
+    var raw := raw_key(event)
     if _reverse.has(raw):
         return _reverse[raw]
     return KEY_NONE if assigned.has(raw) else raw

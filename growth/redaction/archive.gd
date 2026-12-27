@@ -1,12 +1,11 @@
 extends Resource
-## 원본과 위조 우편은 각인|소인|기록 순이다. 두 단서가 모두 같은 한 쌍이 정답이다.
+## 원본과 위조 우편은 발신 관|소인|기록 순이다. 두 단서가 모두 같은 한 쌍이 정답이다.
 @export var files: Array[Resource]
 @export_group("번지는 수첩")
 @export var sent: PackedStringArray
 @export var received: PackedStringArray
 
 const BRANCHES := {"MOV":"조작", "SYS":"시스템", "UI":"편의", "GFX":"그래픽", "ECO":"성장", "ANI":"동작"}
-const TOOLS := {"MOV":"와이어", "SYS":"잔상", "UI":"확대경", "GFX":"분광경", "ECO":"선별기", "ANI":"영사기"}
 
 
 func matches(a: int, b: int) -> bool:

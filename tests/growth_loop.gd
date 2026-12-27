@@ -195,7 +195,7 @@ func repeated_reports() -> void:
         var prior_stamps: int = city.state.stamps
         if i < 2:
             await argue(false)
-            check(city.get_node("Growth/Challenges/Report/Letter/Shield").text == "첫 오답 무효", "first error shield")
+            check(city.get_node("Growth/Challenges/Report/Letter/Shield").text == "우표 차감 면제\n무오답 보너스 제외", "first error shields stamps only")
             await tap(KEY_ESCAPE)
             check(city.state.stamps == prior_stamps and city.state.xp == prior_xp, "no cancellation payout")
             check(city.state.runs.mistakes == 1, "mistake saved")
@@ -210,7 +210,7 @@ func repeated_reports() -> void:
             await open_report()
             check(city.state.runs.question == question, "same question on retry")
             var panel: Control = city.get_node("Growth/Challenges/Report")
-            check(panel.get_node("Letter/Shield").text == "첫 오답 무효"
+            check(panel.get_node("Letter/Shield").text == "우표 차감 면제\n무오답 보너스 제외"
                     and panel.get_node("Letter/Task").text == "재검토", "retry keeps the previous mistake and hint")
             if i == 1:
                 await argue(false)

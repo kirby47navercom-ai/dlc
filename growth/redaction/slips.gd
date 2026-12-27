@@ -1,10 +1,11 @@
 extends Control
-## 두 장에 적힌 소인과 각인이 모두 같아야 한다. 각인만 맞는 묶음에는 오답도 남는다.
+## 관 번호와 소인 시각을 함께 대조한다. 추적은 현재 한 장과 같은 관만 짚는다.
 signal input_key(key: int)
 const Archive = preload("res://growth/redaction/archive.tres")
 const Typeset := preload("res://interface/language/typeset.gd")
 @export_range(1,5) var point_step := 4
 @export_range(15,75) var pin_offset := 30.0
+@export var tube_inks := PackedColorArray([Color("234c71"),Color("66502d"),Color("7a3825")])
 @onready var _prefs := get_tree().get_first_node_in_group(&"player_preferences")
 var columns := Vector2i(0,0)
 var row := 0
@@ -44,6 +45,9 @@ func start(state, fresh: bool) -> void:
             var fields := data[orders[i][j]].split("|")
             var slip := _card(i,j)
             slip.get_node("Code").text = fields[0]
+            var tube := fields[0].to_int()
+            slip.get_node("Stamp/Print/Tube").text = str(tube)
+            slip.get_node("Stamp/Print").modulate = tube_inks[posmod(tube-1,tube_inks.size())]
             slip.get_node("Time").text = fields[1]
             slip.get_node("Memo").text = fields[2]
     _select(true)
@@ -72,6 +76,7 @@ func _select(snap: bool) -> void:
     snap = snap or (_prefs and _prefs.values.motion)
     if not snap:
         _shift = create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+    var reference: String = _card(row,columns[row]).get_node("Code").text
     for i in 2:
         rows[i].get_node("Cursor").visible = row == i
         var pin := get_node("Pin%d" % i) as TextureRect
@@ -87,15 +92,18 @@ func _select(snap: bool) -> void:
             var active := current and i == row
             slip.get_node("Chosen").visible = current
             slip.get_node("Chosen").modulate = Color.WHITE if active else Color("c28965")
+            slip.get_node("Chosen").position = Vector2(-6,-6) if active else Vector2(-3,-3)
+            slip.get_node("Chosen").size = slip.size + Vector2.ONE * (12 if active else 6)
+            slip.get_node("Stamp/Tick").visible = current
             var target := Vector2.ONE * (1.029 if active else 1.0)
             if snap:
                 slip.scale = target
             else:
                 _shift.tween_property(slip,"scale",target,0.14)
-            var match_code := _card(1-i,columns[1-i]).get_node("Code").text as String
-            var dim: bool = magnify and row != i and slip.get_node("Code").text != match_code
-            slip.modulate = Color("c7bbab") if dim and not current else Color.WHITE
-            slip.get_node("Code").add_theme_color_override("font_color",Color("8c270e") if magnify and not dim else Color("243648"))
+            var same: bool = magnify and (active or (row != i and slip.get_node("Code").text == reference))
+            slip.get_node("Stamp/Match").visible = same
+            slip.modulate = Color("d2c9bd") if magnify and not current and not same else Color.WHITE
+            slip.get_node("Code").add_theme_color_override("font_color",Color("07524e") if same else Color("243648"))
     _thread()
 
 
@@ -129,7 +137,7 @@ func key(code: int) -> int:
 
 func tip() -> String:
     if magnify:
-        return "붉은 각인이 같은 우편을 추렸다. 이제 시각을 대조한다."
+        return "밑줄은 같은 관 번호를, 붉은 책갈피는 선택한 두 장을 가리킨다."
     return "윗줄과 아랫줄에서 한 장씩 고른다. 같은 시각만으로는 부족하다."
 
 
@@ -142,4 +150,4 @@ func action() -> String:
 
 
 func aid() -> String:
-    return ("원본 보기" if magnify else "각인 추적") if assist else ""
+    return ("원본 보기" if magnify else "관 추적") if assist else ""

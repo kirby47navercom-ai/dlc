@@ -336,6 +336,14 @@ func compare_city(pointer := false) -> bool:
     return true
 
 
+## Only the three number wheels own physical keypad digits. A controller
+## may emulate a rebound key and must still perform its logical action.
+func cipher_digit(event: InputEventKey) -> bool:
+    return active and _redaction != null and _redaction.visible and _redaction.index == 2 \
+            and _redaction.phase == _redaction.Phase.OBSERVE and not event.has_meta(Bindings.PAD_EVENT) \
+            and Bindings.keypad_digit(Bindings.raw_key(event))
+
+
 func handle(event: InputEvent) -> bool:
     if not active:
         return false
@@ -355,7 +363,7 @@ func handle(event: InputEvent) -> bool:
     if counter or relay:
         if event is InputEventKey and event.pressed and not event.echo:
             var panel: Node = _press if relay else _redaction
-            panel.key(Bindings.code(event))
+            panel.key(Bindings.raw_key(event) if counter and cipher_digit(event) else Bindings.code(event))
         return true
     if event is InputEventKey and not event.is_echo():
         var button: int = Bindings.code(event)

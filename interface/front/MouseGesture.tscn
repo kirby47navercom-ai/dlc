@@ -112,6 +112,7 @@ theme_override_font_sizes/font_size = 29
 vertical_alignment = 1
 
 [node name="Example" type="Label" parent="."]
+clip_text = true
 offset_left = 348
 offset_top = 3
 offset_right = 1069

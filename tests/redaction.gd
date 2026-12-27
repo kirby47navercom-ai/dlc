@@ -2,6 +2,7 @@ extends "res://tests/automation.gd"
 ## 여섯 거리의 물증에서 키보드로 세 사건에 진입한다. 이 테스트 전용 저장 하나만 사용한다.
 const Archive = preload("res://growth/redaction/archive.tres")
 const LetterMouse = preload("res://tests/pointer_input.gd")
+const Keys = preload("res://interface/keys/bindings.gd")
 var panel
 
 
@@ -141,9 +142,31 @@ func cipher() -> void:
     check(spent[p.blocked] == spent.values().max() and not p.blocked in p.tools and p.tools[0] != p.tools[1], "Investment-sensitive ban")
     check(p.solution[0] != p.solution[1] and p.solution[0] != p.solution[2] and p.solution[1] != p.solution[2], "Distinct digits")
     var code: Array = p.solution.duplicate()
+    var tools_seen := []
+    for tool in p.TOOLS.values():
+        check(tool.icon and not tool.icon in p.symbols and not tool.icon in tools_seen, "Unique instrument: " + tool.label)
+        tools_seen.append(tool.icon)
+    for i in 2:
+        var sheet: Node = p.get_node("Slip%d" % i)
+        var instrument: Dictionary = p.TOOLS[p.tools[i]] if spent[p.tools[i]] else p.MANUAL
+        check(sheet.get_node("ToolPic").texture == instrument.icon and sheet.get_node("Tool").text == instrument.label, "Tool matches its caption")
+    var old := Keys.assigned.duplicate()
+    Keys.apply(Keys.replacement(KEY_E,KEY_KP_1))
+    await tap(KEY_KP_1)
+    check(p.dials == [1,0,0] and p.cursor == 1 and not p.shown[0], "Keypad enters a digit before the rebound inspect action")
+    await tap(KEY_BACKSPACE)
+    Keys.apply(old)
     await LetterMouse.hit(p.get_node("Slip0/Scan"))
+    await frames(18)
     await LetterMouse.hit(p.get_node("Slip1/Scan"))
-    check(p.shown == [true,true], "Both clues visible")
+    panel.key(KEY_E)
+    panel.key(KEY_KP_ENTER)
+    check(panel.phase == panel.Phase.OBSERVE and panel.get_node("Sheet/Action").disabled and not p.shown[1],
+            "Discard early submission while the second scan is folding")
+    await frames(18)
+    check(p.shown == [true,true] and p.get_node("Slip1/Fact0").is_visible_in_tree()
+            and p.get_node("Slip1").scale == Vector2.ONE and not panel.get_node("Sheet/Action").disabled,
+            "Unlock only after both results are completely unfolded")
     await reject()
     await timed_retry()
     check(code == p.solution and p.shown == [true,true], "Numbers and scans survive retry")

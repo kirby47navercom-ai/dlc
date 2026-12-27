@@ -5,6 +5,7 @@ signal resolved(index: int)
 signal closed(index: int, solved: bool)
 const Archive = preload("res://growth/redaction/archive.tres")
 const Typeset := preload("res://interface/language/typeset.gd")
+const Bindings := preload("res://interface/keys/bindings.gd")
 @onready var _prefs := get_tree().get_first_node_in_group(&"player_preferences")
 enum Phase { CLOSED, OBSERVE, RETRY, SOLVED }
 @export_range(0.1,0.6) var paper_time := 0.27
@@ -33,6 +34,7 @@ func _ready() -> void:
         _prefs.keycaps_changed.connect(_fit_tip)
     for board in _boards:
         board.input_key.connect(key)
+    $Sheet/Cipher.unfolded.connect(_unfolded)
     for action in $Sheet/Input.get_children():
         action.activated.connect(key)
     $Sheet/Action.pressed.connect(key.bind(KEY_E))
@@ -152,6 +154,11 @@ func _process(delta: float) -> void:
             _failure(true)
 
 
+func _unfolded() -> void:
+    if phase == Phase.OBSERVE and _board == $Sheet/Cipher:
+        _refresh()
+
+
 func _refresh() -> void:
     $Sheet/Tip.text = _board.tip()
     _fit_tip()
@@ -161,6 +168,10 @@ func _refresh() -> void:
         action.visible = i < prompts.size()
         if action.visible:
             action.assign(prompts[i][0],prompts[i][1])
+    var busy: bool = _board == $Sheet/Cipher and _board.unfolding()
+    $Sheet/Action.disabled = busy
+    $Sheet/Action.mouse_default_cursor_shape = Control.CURSOR_ARROW if busy else Control.CURSOR_POINTING_HAND
+    $Sheet/Action/Guide.keys = "Enter" if _board == $Sheet/Cipher and Bindings.keypad_digit(Bindings.physical(KEY_E)) and not Bindings.using_pad else "E"
     $Sheet/Action/Guide.caption = _board.action()
     $Sheet/Action.accessibility_name = $Sheet/Action/Guide.caption
     var aid: String = _board.aid()
@@ -187,6 +198,8 @@ func key(code: int) -> void:
             _begin(false)
         elif code == KEY_E:
             _begin(false)
+        return
+    if code == KEY_E and _board == $Sheet/Cipher and _board.unfolding():
         return
     var result: int = _board.key(code)
     if result == 1:

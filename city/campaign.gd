@@ -859,7 +859,7 @@ func _operate(id: String) -> void:
             return
         if not state.research.proved("cups") and not desk.registry.exists("cups"):
             var slip: Resource = desk.FILES.page("cups")
-            hud.hint(desk.registry.location(slip)+"    ·    "+desk.registry.route_tip(slip),4.0)
+            hud.hint(desk.registry.field_route(slip),4.0)
             desk.registry.focus(slip)
             return
     if growth.dossier.gate(id):
@@ -1276,7 +1276,7 @@ func goal() -> String:
     var lead=growth.dossier.registry
     if lead.tracking and lead.tracked_district()>=0:
         var item: Resource=lead.FILES.page(lead.tracking)
-        return lead.location(item)+"    ·    "+lead.route_tip(item)
+        return lead.field_route(item)
     if record.level == 7:
         var returns := _return_goal()
         if returns:
@@ -1294,10 +1294,10 @@ func goal() -> String:
     if zone != record.level:
         var here: Resource = lead.waiting_here()
         if here:
-            return lead.location(here)+"    ·    "+lead.route_tip(here)
+            return lead.field_route(here)
         var errand: Resource = lead.errand()
         if errand:
-            return lead.location(errand)+"    ·    "+lead.route_tip(errand)
+            return lead.field_route(errand)
         var dest: String = story.get_child(record.level).region
         return ("M   노선도에서 " + dest + " 선택") if state.has("UI_MAP") else ("다음 목적지    ·    " + dest)
     if has("won"):

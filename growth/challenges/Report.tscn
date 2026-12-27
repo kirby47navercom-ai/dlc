@@ -201,15 +201,16 @@ horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="Shield" type="Label" parent="Letter"]
-offset_left = 241
-offset_top = 409
-offset_right = 453
-offset_bottom = 455
+offset_left = 222
+offset_top = 401
+offset_right = 460
+offset_bottom = 457
 mouse_filter = 2
 theme_override_fonts/font = ExtResource("body")
 theme_override_colors/font_color = Color(0.443, 0.282, 0.212, 1)
-theme_override_font_sizes/font_size = 24
-text = "첫 오답 보호"
+theme_override_font_sizes/font_size = 21
+theme_override_constants/line_spacing = -2
+text = "첫 오답 차감 면제"
 horizontal_alignment = 2
 vertical_alignment = 1
 

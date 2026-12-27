@@ -92,6 +92,12 @@ func _run() -> void:
     check(Options.initial_language("en")==1 and Options.initial_language("ko")==0 and Options.initial_language("fr-FR")==0,"first locale fallback")
     var monitor := Rect2i(-1366,0,1366,720)
     var fitted := Options.Layout.fit(monitor,Rect2i(3600,460,2448,1820),true)
+    var tiny := Options.Layout.decode([25,50,320,180])
+    check(tiny.size == Vector2i(960,540), "legacy tiny window starts at the smallest readable preset")
+    var small := Rect2i(-800,0,800,480)
+    var limited := Options.Layout.fit(small,tiny,true)
+    check(small.encloses(limited) and limited.size == Options.Layout.minimum(small,true),
+            "the minimum still fits on a small monitor")
     check(monitor.encloses(fitted) and fitted.position.y>=36 and fitted.size.y<=676,"move oversized geometry off a missing monitor")
     for bad in [[0,1,"900",720],[0,0,-50,0],{},[1,2,3],[200000,0,1280,720]]:
         check(Options.Layout.decode(bad)==Rect2i(),"ignore invalid optional position")

@@ -517,7 +517,7 @@ func _open_badges() -> void:
 func return_to_book() -> void:
     _mode(Mode.BOOK)
     notebook.tracked = growth.dossier.registry.tracked_district()
-    notebook.resume(goal())
+    notebook.resume(goal(), challenge_open())
 
 
 func _take_cart(destination: int) -> void:

@@ -214,9 +214,10 @@ func suspend() -> void:
     hide()
 
 
-func resume(goal: String) -> void:
+func resume(goal: String, challenge := false) -> void:
     # Refresh progress while preserving the open spread, chosen clue,
     # unfinished comparison, open insert, and selected tram stop.
+    _challenge_zone = _record.zone if challenge else -1
     _objective = goal
     if not _map:
         var ledger_open := _accounts_open()

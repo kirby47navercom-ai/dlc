@@ -1,3 +1,4 @@
+@tool
 extends Control
 ## Read the same document by heat distribution or by the sequence of ink layers.
 signal sent
@@ -7,21 +8,44 @@ const Pointer := preload("res://interface/keys/pointer.gd")
 const Typeset := preload("res://interface/language/typeset.gd")
 enum Tool { NONE, HEAT, ECHO }
 
-@export_range(0, 2) var original_slot := 1
-@export_range(1, 2) var seconds_before := 1
+@export_range(0, 2) var original_slot := 1:
+    set(value):
+        original_slot = value
+        _preview()
+@export_range(1, 2) var seconds_before := 1:
+    set(value):
+        seconds_before = value
+        _preview()
+@export_range(0., .5, .01) var unfold_seconds := .18
+@export_range(0., 1., .01) var send_seconds := .32
+## Godot 편집기에서 선택한 도구의 원본 위치와 필름 간격을 확인한다.
+@export var preview_tool: Tool = Tool.ECHO:
+    set(value):
+        preview_tool = value
+        _preview()
 var tool := Tool.NONE
 var cursor := 0
 var _sending := false
 var _motion := true
-var _flight: Tween
+
+
+func _preview() -> void:
+    if not Engine.is_editor_hint() or not is_node_ready():
+        return
+    tool = preview_tool
+    cursor = original_slot if tool == Tool.HEAT else 3 - seconds_before
+    _refresh()
 
 
 func _ready() -> void:
+    $Papers.draw.connect(_draw_ink)
+    if Engine.is_editor_hint():
+        _preview()
+        return
     for action in $Keys.get_children():
         action.activated.connect(key)
     for card in $Papers.get_children():
         Pointer.bind_action(card, _select.bind(card.get_index()))
-    $Papers.draw.connect(_draw_ink)
 
 
 func open(heat: bool, echo: bool, motion: bool) -> void:
@@ -34,6 +58,10 @@ func open(heat: bool, echo: bool, motion: bool) -> void:
     $Letter.hide()
     show()
     _refresh()
+    if _motion and unfold_seconds > 0.:
+        var reveal := create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+        reveal.tween_property(self, "modulate:a", 1., unfold_seconds).from(0.)
+        reveal.tween_property($Stamp, "rotation", 0., unfold_seconds).from(.15)
 
 
 func key(code: int) -> void:
@@ -148,11 +176,11 @@ func _send() -> void:
         return
     _sending = true
     cue.emit(&"fit")
-    if _motion:
+    if _motion and send_seconds > 0.:
         $Letter.position = $Papers.position + $Papers.get_child(cursor).position + Vector2(25, 4)
         $Letter.show()
-        _flight = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-        _flight.tween_property($Letter, "position", $Stamp.position, .32)
-        await _flight.finished
+        var flight := create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+        flight.tween_property($Letter, "position", $Stamp.position, send_seconds)
+        await flight.finished
     hide()
     sent.emit()

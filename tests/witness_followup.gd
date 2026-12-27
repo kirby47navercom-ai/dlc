@@ -235,6 +235,7 @@ func present_at_stand() -> void:
         hud.finish_line()
         await tap()
     check(director.part==director.Part.INVEST and director.bag.visible,"offer an on-site confrontation before spending the seal")
+    check(director.bag.get_node("Page/Note").text=="복원하면 반박 기회가 끝난다.", "warn before the film takes the opportunity")
     await frames(31)
     await tap(KEY_D)
     var option=director.bag.get_node("Commands/Help")
@@ -288,6 +289,7 @@ func present_at_stand() -> void:
     if in_room:
         check(city.mode==city.Mode.INQUIRY and director.choice==1 and not option.visible and director.journal.path(file_index)<0,
                 "same room, same choice, no second confrontation")
+        check(director.bag.get_node("Page/Note").text=="현장에 남은 의문", "no stale warning after the admission")
         await tap(KEY_ESCAPE)
     var after: String = director._testimony(account.start,account.admitted,2)
     check(after.get_slice("\n",2)==account.admitted and after.count("\n")==account.start.count("\n"),"film remembers the admission")

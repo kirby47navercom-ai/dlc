@@ -280,15 +280,21 @@ func play() -> void:
     var clock: Control = game.growth.games.get_node("Overclock")
     var prompt: Label = clock.get_node("Response/Button/X")
     var switch: Label = clock.get_node("Pads/P1/Switch/Name")
-    check(prompt.text == "Y" and switch.text == Keys.pad_name(KEY_T), "challenge uses pad controls")
+    var primary = clock.get_node("Mode/Cap")
+    primary.ensure_label()
+    check(prompt.text == "Y" and switch.text == Keys.pad_name(KEY_E) and switch.text == primary.get_node("Top/Glyph").text,
+            "challenge pad and platform show the same primary button")
     prefs.rebind(KEY_X, KEY_SPACE)
     pad._select_pad(false)
+    primary.ensure_label()
     check(prompt.text == "Space" and prompt.get_theme_font_size("font_size") < 39
-            and switch.text == "T", "challenge fits reassigned keys")
+            and switch.text == "K" and switch.text == primary.get_node("Top/Glyph").text, "challenge fits reassigned keys")
     prefs.rebind(KEY_X, KEY_X)
     pad._select_pad(true)
+    primary.ensure_label()
     check(prompt.text == "Y" and prompt.get_theme_font_size("font_size") == 39
-            and switch.text == Keys.pad_name(KEY_T), "challenge restores pad legends and type size")
+            and switch.text == Keys.pad_name(KEY_E) and switch.text == primary.get_node("Top/Glyph").text,
+            "challenge restores pad legends and type size")
     var x: float = actor.position.x
     axis(JOY_AXIS_LEFT_X,0.98)
     await frames(19)

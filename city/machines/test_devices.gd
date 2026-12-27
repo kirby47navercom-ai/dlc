@@ -15,7 +15,7 @@ const INPUTS := {
     "type2": [KEY_D, KEY_KP_ENTER, KEY_E],
     "lens0": [KEY_D, KEY_E],
     "lens1": [KEY_LEFT, KEY_E],
-    "lens2": [KEY_D, KEY_E],
+    "lens2": [KEY_LEFT, KEY_E],
     "reverse": [KEY_X],
 }
 
@@ -103,6 +103,10 @@ func _exercise() -> void:
         _expect(guide.visible and guide.get_node("Adjust").visible != reverse, id + " controls")
         _expect(guide.get_node("Accept/Caps/First/Top/Glyph").text == ("X" if reverse else "E"), id + " confirm key")
         await _capture(id)
+        # The original edition is already under the middle axis. Select
+        # the cap for the mistake, then return to the first socket.
+        if id == "lens1":
+            _press(KEY_RIGHT)
         _press(KEY_X if id == "reverse" else KEY_E)
         _expect(cues.back() == &"error" and machine.visible, id + " wrong answer")
         if id == "reverse":

@@ -106,6 +106,8 @@ func _exit_tree() -> void:
 
 
 func _ready() -> void:
+    $HUD/Dispatch.sent.connect(_order_sent)
+    $HUD/Dispatch.cue.connect(music.cue)
     hud.command.connect(_hud_command)
     $HUD/ClimbNote.requested.connect(_hud_command)
     hud.question_picked.connect(_pick_question)
@@ -319,6 +321,11 @@ func _input(event: InputEvent) -> void:
         film_focus.interrupt_pan()
     if mode == Mode.BUSY or event.is_echo():
         return
+    if $HUD/Dispatch.visible:
+        if event is InputEventKey and event.pressed:
+            get_viewport().set_input_as_handled()
+            $HUD/Dispatch.key(Bindings.code(event))
+        return
     if mode == Mode.TALK and hud.dialogue_input(event):
         return
     if reconstruction.replaying and (Bindings.back_click(event) or event is InputEventKey and event.pressed and (
@@ -373,6 +380,13 @@ func _input(event: InputEvent) -> void:
             if ok or hud.skip_read(key):
                 if hud.insight.visible:
                     hud.insight.finish()
+                    return
+                if ok and hud._scene == &"tower" and story.dispatch_after > 0 and \
+                        hud._line_number == chapter.solved.count("\n") + 1 + story.dispatch_after and \
+                        (state.has("SYS_THERM") or state.has("SYS_ECHO")):
+                    hud.talk.hide()
+                    $HUD/Dispatch.open(state.has("SYS_THERM"), state.has("SYS_ECHO"),
+                            not hud.preferences or not hud.preferences.values.motion)
                     return
                 music.cue(&"select")
                 if hud.advance():
@@ -449,7 +463,7 @@ func _input(event: InputEvent) -> void:
             elif key in [KEY_TAB, KEY_M]:
                 _mode(Mode.BOOK)
                 notebook.tracked=growth.dossier.registry.tracked_district()
-                notebook.open(key == KEY_M, story, record, goal())
+                notebook.open(key == KEY_M, story, record, goal(), challenge_open())
             elif ok:
                 _interact()
             elif key == KEY_Q and state.has("SYS_THERM"):
@@ -1131,6 +1145,12 @@ func _story_sound(scene: StringName, number: int) -> void:
 func _bring_witness(offset: Vector2) -> void:
     var npc: Node2D = points.get_node("NPC")
     npc.position = hero.position + offset - npc.get_node("Icon").position * Vector2(1, 0)
+
+
+func _order_sent() -> void:
+    hud.talk.show()
+    if hud.advance():
+        duet.advance()
 
 
 func _ending(deduction := false) -> void:

@@ -59,7 +59,14 @@ func _command(code:int) -> void:
     if _active:command.emit(code)
 
 
+var _confirm_word := ""
+var _guarded := false
+
+
 func show_confirm_ready(progress:float) -> void:
+    if _guarded != (progress<1.0):
+        _guarded=progress<1.0
+        $Commands/Submit.caption="잠시 대기" if _guarded else _confirm_word
     $Commands/Submit.modulate.a=lerpf(.42,1.0,smoothstep(.55,1.0,progress))
 
 
@@ -214,7 +221,8 @@ func _commands(adj:String,verb:String,hint:=false,reset:=false,back:=false) -> v
     if not adj.is_empty():$Commands/Turn.assign("A/D",adj)
     $Commands/Help.visible=hint or back
     $Commands/Help.assign("X" if back else "H","고치기" if back else "도움")
-    $Commands/Submit.assign("E",verb)
+    _confirm_word=verb
+    $Commands/Submit.assign("E","잠시 대기" if _guarded else verb)
     $Commands/Reset.visible=reset
     $Commands.columns=3 if reset else 2+int($Commands/Move.visible)+int($Commands/Help.visible)
 
@@ -247,7 +255,7 @@ func invest(book:Resource,index:int,logbook,choice:int,challenge:=false) -> void
     _pick_illustration(book,choice)
     $Page/Caption.text="복원 효과"
     _lines($Page/Observation,book.effects[choice],23,134)
-    $Page/Note.text="현장에 남은 의문"
+    $Page/Note.text="복원하면 반박 기회가 끝난다." if challenge else "현장에 남은 의문"
     _lines($Page/Message,book.question,23,125)
 
 

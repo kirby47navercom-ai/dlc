@@ -21,6 +21,8 @@ extends Node
 @export_range(0, 16) var archive_lines := 3
 ## 광장에서 클라라가 구름 사이를 가리키는 줄. 도착 인사는 세지 않는다.
 @export_range(1, 32) var clara_line := 4
+## 편집기가 멎은 뒤 원본 지시서를 회수하는 지점. 0이면 생략한다.
+@export_range(0, 32) var dispatch_after := 2
 @export_multiline var finale: String
 @export_multiline var arrival: String
 @export_multiline var square: String

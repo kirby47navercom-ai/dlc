@@ -149,6 +149,17 @@ func restore(data: Variant) -> bool:
         var board = data.boards[key]
         if not board is Dictionary or not _whole(board.get("theory"), 2) or not _list_valid(board.get("pins"), 6, 6) or board.pins.size()!=6:
             return false
+        if not _whole(board.get("row",0),5):
+            return false
+        var steps = board.get("undo",[])
+        if not steps is Array or steps.size()>preload("res://casework/models/board.gd").UNDO_LIMIT:
+            return false
+        for pins in steps:
+            if not _list_valid(pins,6,6) or pins.size()!=6:
+                return false
+            for pin in range(1,7):
+                if pins.count(pin)>1:
+                    return false
         if board.has("correction"):
             var step=board.correction
             if not _list_valid(step,4,3) or step.size()!=4 or step[1]>2 or step[2]>2 or step[3]>1:

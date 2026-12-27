@@ -194,6 +194,12 @@ func dialogue() -> void:
         if city.mode == city.Mode.BUSY:
             await physics_frame
         elif city.mode == city.Mode.TALK:
+            if city.get_node("HUD/Dispatch").visible:
+                await tap(KEY_Q)
+                await tap(KEY_D)
+                await tap()
+                await frames(30)
+                continue
             await tap()
         else:
             return

@@ -186,7 +186,7 @@ func _watch() -> bool:
     var place:=3+stage if route==0 else 2+stage
     if x!=place:
         if route==0:
-            warning="초침은 여기서 한 칸씩 간다. 건너뛰기 직전을 잡는다." if stage==0 else "빈 열 분 다음에 역장이 처음 본 시각을 찾는다."
+            warning="분침이 한 칸씩 가다 건너뛰기 직전을 잡는다." if stage==0 else "공백 뒤에 역장이 처음 본 시각을 찾는다."
         else:
             var signals:int=SWITCH[x]
             if signals==0:warning="분기기도 시계도 조용하다. 레버가 움직여야 한다."

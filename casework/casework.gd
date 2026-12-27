@@ -683,7 +683,6 @@ func key(input: int) -> void:
                 elif code==KEY_E:
                     _index()
                 return
-            var help := ""
             if code!=KEY_E:
                 board.replacing=false
             if code==KEY_F:
@@ -706,13 +705,13 @@ func key(input: int) -> void:
                         _cue(&"latch")
                 else:
                     board.anchor(board.row)
-            elif code==KEY_H:
-                help = "검토할 물증    ·    오른쪽 %d번째 카드" % (board.findings.find(board.claims[board.row])+1)
+            elif code in [KEY_H,KEY_R]:
+                board.clue(code==KEY_R)
             else:
                 return
             _cue()
             _memory()
-            spread.theory(board,help)
+            spread.theory(board)
         View.REASON:
             if code==KEY_E:
                 _submit_argument()

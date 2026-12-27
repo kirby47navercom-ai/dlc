@@ -70,6 +70,20 @@ func mail() -> void:
         await dispatch(confirm)
         var cutoff := 15 + i * 3
         check(game.zone == 0 and runtime._mail > 24.0 and runtime._rank_time == cutoff, "mail rank window")
+        if i == 0:
+            var old_clock := [runtime._mail, runtime._elapsed]
+            runtime._mail = 15.
+            runtime._elapsed = 10.
+            runtime._show_route()
+            var route: Label = runtime.get_node("Overlay/Clock/Route")
+            check("15.0" in route.text and " 5.0" in route.text, "rank counts remaining seconds")
+            runtime._mail = 9.
+            runtime._elapsed = 16.
+            runtime._show_route()
+            check("9.0" in route.text and tr("일반 완료 가능") in route.text, "no expired S target")
+            runtime._mail = old_clock[0]
+            runtime._elapsed = old_clock[1]
+            runtime._show_route()
         if game.zone != 0:
             return
         if i == 0:
@@ -242,6 +256,9 @@ func overclock() -> void:
     var before: int = state.xp
     for f in 3650:
         if not layer.visible:
+            break
+        if clock._score == clock._needed:
+            await tap(KEY_ESCAPE)
             break
         if clock._travel > 0.0 and clock._travel < clock._window * 0.75:
             key(KEY_X, true)

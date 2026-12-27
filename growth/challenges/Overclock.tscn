@@ -769,8 +769,16 @@ offset_bottom = 331
 mouse_filter = 2
 legend = "E"
 
+[node name="Alternate" parent="Modal/Book" instance=ExtResource("key")]
+offset_left = 148
+offset_top = 286
+offset_right = 215
+offset_bottom = 331
+mouse_filter = 2
+legend = "T"
+
 [node name="Shift" type="Label" parent="Modal/Book"]
-offset_left = 160
+offset_left = 231
 offset_top = 272
 offset_right = 724
 offset_bottom = 343
@@ -778,7 +786,7 @@ mouse_filter = 2
 theme_override_fonts/font = ExtResource("body")
 theme_override_colors/font_color = Color(0.259, 0.2, 0.18, 1)
 theme_override_font_sizes/font_size = 28
-text = "도트와 선화를 바꿔 발판 전환"
+text = "둘 중 하나로 발판 전환"
 horizontal_alignment = 0
 vertical_alignment = 1
 

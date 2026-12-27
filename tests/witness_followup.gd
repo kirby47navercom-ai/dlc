@@ -50,6 +50,11 @@ func play() -> void:
         for i in range(1, cue):
             city.hud.finish_line()
             await tap()
+            if city.get_node("HUD/Dispatch").visible:
+                await tap(KEY_Q)
+                await tap(KEY_D)
+                await tap()
+                await frames(30)
         check("태엽심" in city.hud._spoken and city.music.get_node("Resonance").voice == &"shell", "spring lands on the right line")
         check(not city._has_interview(), "no more interviews while Otto is stopped")
         city._field()
@@ -200,6 +205,12 @@ func present_at_stand() -> void:
     city.state.research.prove(witness.challenge_proof)
     city.apply_growth()
     check(city.challenge_open() and city._new_interview(),"the fact opens an optional confrontation")
+    await tap(KEY_TAB)
+    await frames(30)
+    check(city.notebook._challenge_zone==city.zone and city.notebook._page.get_node("Snapshot/Place").text ==
+            tr("%s  ·  증언 반박 가능") % tr(witness.speaker), "the notebook marks the witness")
+    await tap(KEY_ESCAPE)
+    await frames(24)
     var before := Vector2i(city.state.stamps,city.state.xp)
     actor.position = city.points.get_node("NPC").position - Vector2(80,0)
     actor.velocity = Vector2.ZERO

@@ -55,6 +55,7 @@ var _link_width: float
 
 var _story: Node
 var _record: Node
+var _challenge_zone := -1
 var tracked := -1
 var _at := 0
 var _last := 0
@@ -138,7 +139,8 @@ func _bind_route() -> void:
     route_mounted.emit()
 
 
-func open(is_map: bool, story: Node, record: Node, goal: String) -> void:
+func open(is_map: bool, story: Node, record: Node, goal: String, challenge := false) -> void:
+    _challenge_zone = record.zone if challenge else -1
     if is_map and not record.growth.has("UI_MAP"):
         return
     _close_letter()
@@ -614,6 +616,8 @@ func _case(keep_selection := false) -> void:
     _page.get_node("Snapshot/Place").text = chapter.region
     if _at > 0 and _marked("npc"):
         _page.get_node("Snapshot/Place").text += "   /   " + chapter.speaker
+    if _at == _challenge_zone:
+        _page.get_node("Snapshot/Place").text = tr("%s  ·  증언 반박 가능") % tr(chapter.speaker)
     _page.get_node("Stamp/Status").text = "해결" if complete else "조사 중"
     if not keep_selection:
         _pair = 0

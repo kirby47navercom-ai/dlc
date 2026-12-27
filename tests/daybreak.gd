@@ -9,11 +9,36 @@ func until(scene: StringName, line: int) -> void:
         if city.mode == city.Mode.TALK and city.hud._scene == scene and city.hud._line_number == line:
             return
         if city.mode == city.Mode.TALK:
+            if city.get_node("HUD/Dispatch").visible:
+                await recover_order()
+                continue
             city.hud.finish_line()
             await tap()
         else:
             await frames(2)
     check(false, "did not reach %s line %d" % [scene, line])
+
+
+func recover_order() -> void:
+    var panel = city.get_node("HUD/Dispatch")
+    var mouse = preload("res://tests/pointer_input.gd")
+    check(not city.hud.talk.visible and not city._wound_down, "recover the original while Otto can help")
+    await tap()
+    check(panel.visible and panel.tool == panel.Tool.NONE, "a dialogue press cannot send a copy")
+    await mouse.hit(panel.get_node("Keys/Heat/Caption"))
+    check(panel.tool == panel.Tool.HEAT, "click thermal sight")
+    await snap("dispatch_heat")
+    await tap()
+    check(panel.visible and not panel._sending,"reject roller heat")
+    await mouse.hit(panel.get_node("Keys/Echo/Caption"))
+    check(panel.tool == panel.Tool.ECHO, "switch to replay")
+    await tap()
+    check(panel.visible and not panel._sending,"reject the overwritten order")
+    await mouse.hit(panel.get_node("Papers/Paper2"))
+    await snap("dispatch_echo")
+    await mouse.hit(panel.get_node("Keys/Send/Caption"))
+    await frames(30)
+    check(not panel.visible and city.hud._speaker == "부엉이" and "지시서" in city.hud._spoken, "send once to Leo")
 
 
 func tower() -> void:

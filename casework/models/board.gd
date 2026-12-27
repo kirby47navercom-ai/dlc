@@ -2,6 +2,7 @@ extends RefCounted
 ## 가설과 개별 반증을 분리한다. 여섯 줄의 양쪽 순서를 따로 섞는다.
 ## 선은 주장 번호에 물증 번호+1을 저장한다. 0은 빈 압정이다.
 const Revision=preload("res://casework/models/revision.gd")
+const UNDO_LIMIT := 48
 var revision:=Revision.new()
 var book: Resource
 var claims := PackedInt32Array()
@@ -9,7 +10,12 @@ var findings := PackedInt32Array()
 var versions := PackedInt32Array()
 var theory := 0
 var pins := PackedInt32Array()
-var row := 0
+var clue_step := 0
+var row := 0:
+    set(value):
+        if row != value:
+            clue_step = 0
+        row = value
 var replacing := false
 var target := 0:
     set(value):
@@ -47,18 +53,28 @@ func configure(folder: Resource, saved := {}) -> void:
             if pinned>=1 and pinned<=pins.size() and not pins.has(pinned):
                 pins[i] = pinned
     theory = clampi(int(saved.get("theory",0)),0,versions.size()-1)
-    row = 0
+    row = clampi(int(saved.get("row",0)),0,pins.size()-1)
+    clue_step = 0
     target = 0
     replacing = false
     inking = false
     reviewed = false
     history.clear()
+    for step in saved.get("undo",[]):
+        history.append(PackedInt32Array(step))
     revision=Revision.new()
     revision.prepare(book,saved,solved())
 
 
 func snapshot() -> Dictionary:
-    return {"theory":theory, "pins":Array(pins), "correction":revision.snapshot()}
+    var undo_steps := []
+    for step in history:
+        undo_steps.append(Array(step))
+    return {"theory":theory, "pins":Array(pins), "row":row, "undo":undo_steps, "correction":revision.snapshot()}
+
+
+func clue(direct: bool) -> void:
+    clue_step = 3 if direct else mini(3,clue_step+1)
 
 
 func select_theory(index: int) -> void:
@@ -99,7 +115,7 @@ func connect_to(index: int) -> void:
     var source := claims[row]
     if other != source:
         history.append(pins.duplicate())
-        if history.size()>48:
+        if history.size()>UNDO_LIMIT:
             history.pop_front()
         if other>=0:
             pins[other] = pins[source]
@@ -121,8 +137,8 @@ func undo() -> void:
         inking = false
     elif not history.is_empty():
         pins = history.pop_back()
-    elif wire(row)>=0:
-        pins[claims[row]]=0
+    else:
+        return
     reviewed = false
 
 

@@ -17,6 +17,8 @@ extends "res://casework/interpretation.gd"
 ## 입증 후 목록에 쓰는 짧은 결론. 비우면 원문을 쓴다.
 @export var brief: String
 @export var disputed: String
+## 물증을 바로 지목하지 않고, 먼저 따져 볼 점과 관찰할 흔적을 차례로 제시한다.
+@export var thread_clues: PackedStringArray
 @export_group("현장")
 ## 다룰 수 있는 도구와 직접 확인해야 하는 앞선 사실.
 @export var tools: PackedStringArray

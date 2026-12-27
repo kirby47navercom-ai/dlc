@@ -121,6 +121,10 @@ func aim(position: int) -> void:
 
 
 func move(dx: int,dy: int) -> void:
+    if paired_film():
+        if dx:
+            seek(posmod(parts[2]+dx,FRAMES))
+        return
     if sample.kind=="sextant":
         if dx: focus=0 if dx<0 else 1
         if dy: aim(posmod(parts[focus]+dy,sample.rule[0]))
@@ -207,7 +211,16 @@ func mark() -> void:
         "clock": parts[focus]^=4
         "film":
             running=false
-            if sample.face=="handoff":
+            if paired_film():
+                # A splice holds the last gesture and the following line. For
+                # a shutter the two strips must be exposed simultaneously.
+                if parts[0]!=FRAMES or parts[1]!=FRAMES:
+                    parts[0]=FRAMES
+                    parts[1]=FRAMES
+                else:
+                    parts[0]=parts[2]
+                    parts[1]=paired_frame()
+            elif sample.face=="handoff":
                 # Keep the old pair of frame IDs in saves. The right-hand pin
                 # selects a film frame and the left-hand pin selects a docket row.
                 var pin := 1 if focus==FILM else 0
@@ -218,6 +231,14 @@ func mark() -> void:
                 parts[1]=parts[2]
             else:
                 parts[focus]=FRAMES if parts[focus]==parts[2] else parts[2]
+
+
+func paired_film() -> bool:
+    return sample.face in ["cut","sync"]
+
+
+func paired_frame() -> int:
+    return (parts[2]+1)%FRAMES if sample.face=="cut" else parts[2]
 
 
 func slip() -> int:
@@ -364,6 +385,12 @@ func feedback() -> String:
             if not aligned(0): return "시작 홈에 첫 조각이 맞지 않는다."
             return "엇갈린 이음새가 있다. 조각의 양끝을 대조한다."
         "film":
+            if sample.face=="cut":
+                if parts[0]==FRAMES: return "첫인사 직전의 손짓과 그다음 말을 한 번에 묶는다."
+                return "손짓 다음에 무슨 말이 이어졌는지 본다. 고정을 풀고 다시 짚는다."
+            if sample.face=="sync":
+                if parts[0]==FRAMES: return "빛과 압력판을 한 번에 고정한다."
+                return "빛과 압력판 중 하나가 어긋났다. 고정을 풀고 두 띠를 함께 본다."
             if sample.face=="signal":
                 if parts[0]==FRAMES or parts[1]==FRAMES: return "끊긴 자리와 다시 소리가 난 자리에 핀을 하나씩 꽂는다."
                 if parts[0]<sample.marks[0]: return "여기서는 안내가 아직 이어진다. 파형이 끊긴 칸을 찾는다."

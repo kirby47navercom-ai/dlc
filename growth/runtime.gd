@@ -862,10 +862,14 @@ func _deliver() -> void:
     else:
         _mail = 0
         $Overlay/Clock.hide()
-        _pay("mail",0,_elapsed <= _rank_time)
+        _pay("mail",0,_express_on_time())
 
 
 var _elapsed := 0.0
+
+
+func _express_on_time() -> bool:
+    return _elapsed <= _rank_time or is_equal_approx(_elapsed,_rank_time)
 
 
 func _show_route() -> void:
@@ -874,7 +878,10 @@ func _show_route() -> void:
     if $Postbox.position.y < game.hero.position.y-200:
         arrow += " 위"
     $Overlay/Clock.position.y = 104 if game.hud.notice.visible else 34
-    $Overlay/Clock/Route.text = "유리 도장함   %.1f초     /     %s  %d m     /     S등급  %d초" % [_mail,arrow,absi(roundi(dx/state.CATALOG.METRE)),int(_rank_time)]
+    var rank := tr("일반 완료 가능")
+    if _express_on_time():
+        rank = tr("S등급 %.1f초 남음") % (ceilf(maxf(0.0,_rank_time-_elapsed)*10.0-0.0001)/10.0)
+    $Overlay/Clock/Route.text = tr("배달 %.1f초 남음   ·   %s %d m   ·   %s") % [ceilf(_mail*10.0-0.0001)/10.0,tr(arrow),absi(roundi(dx/state.CATALOG.METRE)),rank]
 
 
 func _guide_to(target: Vector2, entering := false) -> void:

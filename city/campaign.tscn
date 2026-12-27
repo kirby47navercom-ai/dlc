@@ -30,6 +30,7 @@
 [ext_resource type="Texture2D" path="res://art/city/paper.tres" id="news"]
 [ext_resource type="PackedScene" path="res://scenes/effects/pixel_layer.tscn" id="PixelLayer"]
 [ext_resource type="PackedScene" path="res://interface/hud.tscn" id="HUD"]
+[ext_resource type="PackedScene" path="res://city/story/Dispatch.tscn" id="dispatch"]
 [ext_resource type="PackedScene" path="res://city/book/Book.tscn" id="Book"]
 [ext_resource type="PackedScene" path="res://city/machines/Machines.tscn" id="Machines"]
 [ext_resource type="PackedScene" path="res://audio/city/Soundscape.tscn" id="Soundscape"]
@@ -204,6 +205,9 @@ color = Color(0.09,0.35,0.56,0)
 [node name="HUD" parent="." instance=ExtResource("HUD")]
 
 [node name="ClimbNote" parent="HUD" instance=ExtResource("climb_note")]
+
+[node name="Dispatch" parent="HUD" instance=ExtResource("dispatch")]
+visible = false
 
 [node name="Soundscape" parent="." instance=ExtResource("Soundscape")]
 

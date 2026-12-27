@@ -112,7 +112,7 @@ func _process(delta: float) -> void:
             return
         _projector+=delta*film_rate
         if _projector<1.0: return
-        instrument.advance(floori(_projector))
+        instrument.advance(floori(_projector)*(-1 if sample.face=="cut" else 1))
         _projector=fposmod(_projector,1.0)
     elif sample.kind=="balance":
         var diff:=instrument.load_on(2)-instrument.load_on(1)
@@ -535,15 +535,16 @@ static func film_lines(copy: String, font: Font) -> PackedStringArray:
 
 func _splice() -> void:
     var frame:=instrument.parts[2]
+    var next_frame:=instrument.paired_frame()
     for row in 2:
-        var active:=row==instrument.focus
+        var active:=instrument.paired_film() or row==instrument.focus
         var tint:=metal if active else cold
         var origin:=_film_at(row,0)
         var start:=origin-Vector2(38,39)
         draw_rect(Rect2(start,Vector2(5*strip_spacing.x+76,78)),Color("10222e"))
         for i in 6:
             var p:=_film_at(row,i)
-            var selected:=i==frame
+            var selected:=i==(next_frame if row else frame)
             var cell:=Rect2(p-Vector2(37,28),Vector2(74,56))
             draw_rect(cell,Color("ffedc6") if selected else Color("355262"))
             if selected and active:
@@ -568,10 +569,14 @@ func _splice() -> void:
             _line(label_at+Vector2(-24,18),label_at+Vector2(24,18),tint,2.4)
             _diamond(label_at+Vector2(0,18),5,tint)
     var p:=_film_at(0,frame)
-    var y:=_film_at(1,frame).y
-    _line(p+Vector2(0,38),Vector2(p.x,y-38),metal,3)
-    _line(Vector2(p.x,y+39),Vector2(p.x,y+55),metal,2)
-    _diamond(Vector2(p.x,y+57),5,metal)
+    var bottom:=_film_at(1,next_frame)
+    if next_frame < frame:
+        _arrow(p+Vector2(13,49),1,metal)
+        _arrow(bottom-Vector2(13,49),1,metal)
+    else:
+        _line(p+Vector2(0,38),bottom-Vector2(0,38),metal,3)
+    _line(bottom+Vector2(0,39),bottom+Vector2(0,55),metal,2)
+    _diamond(bottom+Vector2(0,57),5,metal)
     draw_rect(Rect2(48,256,494,86),Color("10222e"))
     for n in 6:
         var center:=frame_origin+Vector2(n*frame_spacing,0)
@@ -582,7 +587,10 @@ func _splice() -> void:
         if selected: draw_rect(shot.grow(2),metal,false,2.8,true)
     _arrow(frame_origin+Vector2(-54,0),-1,metal)
     _arrow(frame_origin+Vector2(5*frame_spacing+53,0),1,metal)
-    _label("두 띠가 흐르는 중" if instrument.running else "멈춘 필름",Vector2(295,359),280,18,milk,g.pen)
+    var caption:="두 띠가 흐르는 중" if instrument.running else "멈춘 필름"
+    if sample.face=="cut": caption="역재생 중" if instrument.running else "손짓 → 다음 말"
+    if sample.face=="sync": caption="두 띠 동시 노출"
+    _label(caption,Vector2(295,359),280,18,milk,g.pen)
 
 
 func _pan_y(side:int) -> Vector2:
@@ -697,6 +705,9 @@ func hit(at: Vector2) -> int:
                 for track in 2:
                     var d:=at-_film_at(track,i)
                     if absf(d.y)<41 and absf(d.x)<=strip_spacing.x*.5:
+                        if instrument.paired_film():
+                            instrument.parts[2]=posmod(i-int(track==1 and sample.face=="cut"),instrument.FRAMES)
+                            return KEY_F
                         instrument.focus=track
                         instrument.parts[2]=i
                         return KEY_F

@@ -1,7 +1,7 @@
 @tool
 extends Control
 const Typeset := preload("res://interface/language/typeset.gd")
-## 모서리와 선, 초침은 장식이 아니라 판독하는 물증이다. 900×350 원판을 인스펙터에서 미리 본다.
+## 분 단위로 대조하는 원판. 900×350 기준으로 인스펙터에서 미리 본다.
 const Check=preload("res://reconstruction/crossings/proof.gd")
 const BODY=preload("res://interface/press/body.tres")
 const TAG=preload("res://interface/press/tag.tres")
@@ -16,6 +16,7 @@ const PAPER:=Vector2(900,350)
 const OUT:=Vector2i(-1,-1)
 @export_range(10,60,1,"suffix:px") var drag_step:=23.0
 @export var exhibits:Array[Texture2D]
+@export_range(140,183,1) var paired_register_width:=170.0
 @export var sky:Texture2D
 @export var negative:Texture2D
 @export_range(0,4) var page:=0:
@@ -286,6 +287,22 @@ func _point(p:Vector2,turns:float,reach:float,col:Color,w:float) -> void:
     draw_line(p,tip,col,w,true)
 
 
+func _hands(center:Vector2, width:float, minute:float, angle:=0.0) -> void:
+    var ratio:=width/183.0
+    var p:=center+Vector2(0,15*ratio).rotated(angle)
+    _point(p,(10.+minute/60.)/12.+angle/TAU,33.*ratio,INK,5.*ratio)
+    _point(p,minute/60.+angle/TAU,47.*ratio,BRICK,2.4*ratio)
+    draw_circle(p,4*ratio,INK)
+
+
+func _register(x:float, minute:int, label:String, color:Color) -> void:
+    var ratio:=paired_register_width/237.0
+    _art(1,Vector2(x,133),paired_register_width)
+    _text(Vector2(x,58),label,color,22)
+    _text(Vector2(x-43*ratio,133+19*ratio),"10",color,27,true)
+    _text(Vector2(x+42*ratio,133+19*ratio),"%02d"%minute,color,27,true)
+
+
 func _watch() -> void:
     if exam.route==0:
         var now:int=exam.MOMENTS[exam.x]
@@ -293,19 +310,25 @@ func _watch() -> void:
         for k in 2:
             var p:=Vector2(201+498*k,135)
             _art(0,p,183)
-            p.y+=15
-            _point(p,(10.+now/60.)/12.,33.,INK,5.)
-            _point(p,_lerp(before,now)/60.,47.,BRICK,2.4)
-            _point(p,(k*7.+_lerp(before,now)*.45+sin(clock*4.)*.55)/60.,51.,Color("947440"),1.0)
-            draw_circle(p,4,INK)
-        _art(1,Vector2(450,135),237)
-        _text(Vector2(407,154),"10",GOLD,35,true)
-        _text(Vector2(492,154),"%02d"%now,GOLD,35,true)
-        draw_dashed_line(Vector2(292,156),Vector2(336,156),AQUA,2.,7.)
-        draw_dashed_line(Vector2(564,156),Vector2(608,156),AQUA,2.,7.)
+            _hands(p,183,_lerp(before,now))
+        if exam.marks:
+            var first:=0
+            while first+1<exam.MOMENTS.size() and not (exam.marks & (1<<first)):
+                first+=1
+            _register(361,exam.MOMENTS[first],"고정 시각",AQUA)
+            _register(539,now,"대조 시각",GOLD)
+            if exam.won:
+                _text(Vector2(450,225),tr("간격 %d분")%(now-exam.MOMENTS[first]),CREAM,23)
+        else:
+            _art(1,Vector2(450,135),237)
+            _text(Vector2(407,154),"10",GOLD,35,true)
+            _text(Vector2(492,154),"%02d"%now,GOLD,35,true)
+            draw_dashed_line(Vector2(292,156),Vector2(336,156),AQUA,2.,7.)
+            draw_dashed_line(Vector2(564,156),Vector2(608,156),AQUA,2.,7.)
     else:
         _art(2,Vector2(112,89),91,sin(clock*3.)*.18)
         _art(0,Vector2(112,184),86)
+        _hands(Vector2(112,184),86,30)
         for k in 2:
             var y:=94+k*88
             draw_line(Vector2(176,y),Vector2(830,y),Color(CREAM,.29),1.8)
@@ -472,9 +495,11 @@ func _hearing() -> void:
             _text(column+Vector2(0,88),exam.OWNERS[who],AQUA,23,true)
             if exam.route==1:_text(column+Vector2(0,118),"빗길 수리" if who in [0,3] else "매연 저감",CREAM,20)
             _art(icon,p,113)
+            if icon==0:_hands(p,113,30)
         elif exam.route==0:
             draw_line(column+Vector2(0,48),p-Vector2(0,44),GOLD,2,true)
             _art(icon,p,132,_turn(i,4)*PI*.5)
+            if icon==0:_hands(p,132,30,_turn(i,4)*PI*.5)
             _text(column+Vector2(0,266),str(i+1),GOLD)
         else:
             _art(icon,p,124,0.,Color(1,1,1,.55))

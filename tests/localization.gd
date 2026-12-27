@@ -232,7 +232,8 @@ func _field_prompts() -> void:
         "우체국 하역 골목    ·    관측 이어가기", "우체국 하역 골목   ·   균열 재생"
     ]
     for direction in ["왼쪽","오른쪽","왼쪽 위","오른쪽 위"]:
-        instructions.append("유리 도장함   14.9초     /     %s  7 m     /     S등급  18초" % direction)
+        for rank in [tr("S등급 %.1f초 남음") % 7.9, tr("일반 완료 가능")]:
+            instructions.append(tr("배달 %.1f초 남음   ·   %s %d m   ·   %s") % [14.9,tr(direction),7,rank])
     for medium in ["도트","선화"]:
         var midair := tr("T   공중에서 %s로 바꿔 다음 발판을 연다." % medium)
         expect(midair.begins_with("T ") and tr(medium) in midair and not hangul.search(midair),
@@ -552,7 +553,7 @@ func _check_all() -> void:
     prefs.keycaps_changed.emit()
     expect(" X" in tr(source) and " X" in label.text,"Controller inspect key")
     expect(tr("배달 S")=="Delivery S" and tr("배달 A")=="Delivery A","Delivery grades")
-    var delivery := tr("유리 도장함   14.9초     /     왼쪽 위  7 m     /     S등급  18초")
+    var delivery := tr("배달 %.1f초 남음   ·   %s %d m   ·   %s") % [14.9,tr("왼쪽 위"),7,tr("S등급 %.1f초 남음") % 7.9]
     expect("S-Rank" in delivery and "↓" not in delivery, "Grade is not a controller direction " + delivery)
     expect(tr("T   선화로 바꿔 다음 발판을 연다.").begins_with("RT "), "Controller ledge prompt")
     Bindings.using_pad = false

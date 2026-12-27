@@ -91,6 +91,12 @@ func ending() -> void:
     for i in 200:
         if city.zone == 1:
             break
+        if city.get_node("HUD/Dispatch").visible:
+            await tap(KEY_Q)
+            await tap(KEY_D)
+            await tap()
+            await frames(30)
+            continue
         await tap()
     await frames(20)
     await leave_and_return()

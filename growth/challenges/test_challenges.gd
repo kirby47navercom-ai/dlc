@@ -184,7 +184,16 @@ func round_trip(stage: int) -> void:
             last_score = clock._score
             if stage == 5 and last_score == 1:
                 await capture("delivered")
-        if f < 3599 and not layer.visible:
+        if last_score == clock._needed:
+            var final := [clock._time, clock._errors, clock._score, clock.get_node("Target/Goal").text]
+            tap(KEY_X)
+            tap(KEY_E)
+            advance(240)
+            expect(layer.visible and final == [clock._time, clock._errors, clock._score, clock.get_node("Target/Goal").text],
+                    "score and instructions stay fixed until exit")
+            tap(KEY_ESCAPE)
+            break
+        if not layer.visible:
             expect(false, "finished too soon")
             return
     expect(last_score == stage + 1, "lens delivery count on stage %d" % stage)
@@ -277,7 +286,7 @@ func run() -> void:
     tap(KEY_E)
     advance(3600)
     expect(clock._errors > 1 and outcomes.pop_back() == "overclock/false/%d" % clock._errors, "inaction")
-    print("Challenge tests: 18 reports, 5 full 60s courses, %d failures" % failures)
+    print("Challenge tests: 18 reports, 5 courses and a timeout, %d failures" % failures)
     layer.queue_free()
     await process_frame
     quit(1 if failures else 0)

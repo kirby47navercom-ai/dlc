@@ -20,6 +20,8 @@ func lenses() -> void:
     for i in 3:
         panel.open_device("lens%d"%i)
         await frames(16)
+        if i==1:
+            await tap(KEY_D)
         await tap()
         check(not panel._busy and mechanism.get_node("Chain").visible,"retry")
         for j in 3:
@@ -27,16 +29,16 @@ func lenses() -> void:
         if i==2:
             await snap("assembly_retry")
         if i == 1:
-            var socket: Control = panel.get_node("Console/Lens/Socket2")
+            var socket: Control = panel.get_node("Console/Lens/Socket0")
             var item: Control = socket.get_node("Item")
             var from := Mouse.center(item)
             var to := Mouse.center(panel.get_node("Console/Lens/Projection"))
             await Mouse.drag(self, [from, from.lerp(to, 0.5), to])
-            check(panel._cursor == 2 and panel._busy, "carry evidence from an unselected socket to the projector")
+            check(panel._cursor == 0 and panel._busy, "carry evidence from an unselected socket to the projector")
             var transferred: Control = panel.get_node("Console/Lens/Evidence")
             check(Mouse.center(transferred).distance_to(to) < 16.0, "projection starts where the hand let go")
         else:
-            await tap(KEY_D)
+            await tap(KEY_D if i==0 else KEY_A)
             await tap()
             check(Mouse.center(panel.get_node("Console/Lens/Evidence")).x > 750.0,
                     "a keyboard submission starts at its socket even after a pointer drop")

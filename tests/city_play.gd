@@ -11,8 +11,8 @@ const ANSWERS := {
     "type1": [KEY_A, KEY_E],
     "type2": [KEY_D, KEY_E, KEY_E],
     "lens0": [KEY_D, KEY_E],
-    "lens1": [KEY_A, KEY_E],
-    "lens2": [KEY_D, KEY_E],
+    "lens1": [KEY_E],
+    "lens2": [KEY_A, KEY_E],
     "reverse": [KEY_X],
 }
 
@@ -72,6 +72,12 @@ func finish_lines() -> void:
         if game.mode == game.Mode.BUSY:
             await physics_frame
         elif game.mode == game.Mode.TALK:
+            if game.get_node("HUD/Dispatch").visible:
+                await tap(KEY_R)
+                await tap(KEY_A)
+                await tap()
+                await frames(30)
+                continue
             await tap()
         else:
             return

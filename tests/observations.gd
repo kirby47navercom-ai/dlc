@@ -383,9 +383,10 @@ func pointer(lab) -> void:
             for tick in 110:
                 if view.parts[2]!=0: break
                 await frames(1)
-            check(view.running and view.parts[2]==1,"playback moves the film")
+            var reverse_cut: bool = view.sample.face=="cut"
+            check(view.running and view.parts[2]==(5 if reverse_cut else 1),"playback follows the film direction")
             await click_at(tray._film_at(1,4))
-            check(view.parts[1]==4 and view.parts[2]==4 and not view.running,"pinning stops the two tracks")
+            check(view.parts[1]==4 and view.parts[2]==(3 if reverse_cut else 4) and not view.running,"pinning stops the two tracks")
     sheet.key(KEY_X)
     check(view.history.is_empty() or lab.kind=="stamp","undo pointer edit")
 

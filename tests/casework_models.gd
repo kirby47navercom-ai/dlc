@@ -109,6 +109,17 @@ func inspect(lab) -> void:
         check(current.resume(plate.snapshot()) and current.snapshot()==plate.snapshot(),"old plate settings survive upgrading")
         check(current.resume(lab.snapshot()) and current.snapshot()==lab.snapshot(),"a different slot can resume the new tool")
     check(not s.feedback().is_empty(),"concrete retry hint")
+    if lab.kind=="film" and lab.page.id in ["loop","reverse"]:
+        var duplicate_lab=Lab.new()
+        duplicate_lab.configure(lab.page,lab.slot)
+        var other: String = "cart_film" if lab.page.id=="loop" else "boots_film"
+        for letter in Steps.STEPS[other]:
+            Steps.press(duplicate_lab,letter.unicode_at(0) as Key)
+        check(not duplicate_lab.solved(),"another case cannot solve this film "+lab.page.id)
+        if lab.page.id=="loop":
+            duplicate_lab.study.seek(5)
+            duplicate_lab.action()
+            check(duplicate_lab.study.parts[1]==0,"the splice wraps at the end of the reel")
     for key in Steps.keys(lab):
         var old: Dictionary=lab.snapshot()
         var n:int=s.history.size()
@@ -420,6 +431,20 @@ func link_case(book: Resource, chapter: int) -> void:
     check(copy.restore(JSON.parse_string(JSON.stringify(state.snapshot()))),"save incomplete board")
     b.configure(book,copy.research.boards[str(chapter)])
     check(b.linked()==5,"keep incomplete board")
+    var saved_pins := b.pins.duplicate()
+    b.undo()
+    check(b.linked()==4 and b.wire(4)==-1 and b.wire(0)>=0, "undo follows save order, not cursor")
+    b.configure(book,{"pins":Array(saved_pins)})
+    b.undo()
+    check(b.pins==saved_pins,"no history in an older save cannot remove a thread")
+    b.anchor(0)
+    b.connect_to(b.wire(1))
+    b.configure(book,b.snapshot())
+    b.undo()
+    check(b.pins==saved_pins,"undo a swap after reopening")
+    for page in book.pages:
+        check(page.thread_clues.size()==2 and page.thread_clues[0]!=page.thread_clues[1]
+                and not "번째 카드" in "".join(page.thread_clues),"two independent hints "+page.id)
     for i in 6:
         b.anchor(i)
         b.connect_to(b.findings.find(b.claims[i]))

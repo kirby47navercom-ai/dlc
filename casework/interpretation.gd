@@ -7,5 +7,6 @@ extends Resource
 @export_multiline var contradiction: String
 @export_multiline var hint: String
 @export var basis: PackedStringArray
+@export var evidence_prompt: String
 ## 선택한 근거별로 왜 부족한지 적는다. 첫 칸(정답)은 비워 둔다.
 @export var objections: PackedStringArray

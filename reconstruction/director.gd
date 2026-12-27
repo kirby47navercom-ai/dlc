@@ -331,7 +331,7 @@ func resume_channels() -> void:
 
 
 func _protect_choice() -> void:
-    # 마지막 대사를 넘긴 연타가 끊겨야 인장을 쓴다. 이동과 취소는 계속 받는다.
+    # 대사를 넘긴 키는 버리되 진입 시점부터 한 번만 보호한다.
     _confirm_left=choice_pause
     bag.show_confirm_ready(0.0)
 
@@ -667,7 +667,6 @@ func key(code:int) -> void:
         return
     var ok:=code in [KEY_E,KEY_ENTER,KEY_KP_ENTER]
     if _confirm_left>0 and part in [Part.INVEST,Part.CLAIM] and (ok or code==KEY_SPACE):
-        _protect_choice()
         return
     match part:
         Part.WALK:

@@ -78,6 +78,7 @@ func _ready() -> void:
     refresh_key()
     Pointer.bind_action($Response/Button, _click.bind(KEY_X))
     Pointer.bind_action($Bolt/Seal, _click.bind(KEY_X))
+    Pointer.bind_action($Target, _finish_course)
     _response(false)
     for control in [$Modal/Start, $Modal/Play, $Mode, $Pads/P1/Switch, $Pads/P3/Switch]:
         Pointer.bind_action(control, _click.bind(KEY_E))
@@ -91,7 +92,7 @@ func refresh_key() -> void:
 
 
 func _switch_labels() -> void:
-    var key := Bindings.pad_name(KEY_T) if Bindings.using_pad else Bindings.keyboard_name(KEY_T)
+    var key := Bindings.pad_name(KEY_E) if Bindings.using_pad else Bindings.keyboard_name(KEY_E)
     $Pads/P1/Switch/Name.write("도트" if _pixel else key)
     $Pads/P3/Switch/Name.write(key if _pixel else "선화")
 
@@ -163,6 +164,8 @@ func handle_key(code: Key, pressed: bool) -> void:
     if code == KEY_ESCAPE and pressed:
         _running = false
         completed.emit(_score >= _needed, _errors)
+        return
+    if _needed>0 and _score>=_needed:
         return
     _held[code] = pressed
     if not _running:
@@ -347,7 +350,13 @@ func _flash(line: String, color: Color, seconds: float) -> void:
     $Target/Goal.add_theme_color_override("font_color", color)
 
 
+func _finish_course() -> void:
+    if _running and _score >= _needed:
+        handle_key(KEY_ESCAPE,true)
+
+
 func _update_goal() -> void:
+    Pointer.enable($Target,_score>=_needed)
     for index in [0, _pads.size() - 1]:
         var active: bool = index == _goal and _score < _needed
         var pad: Node2D = _pads[index]
@@ -358,6 +367,14 @@ func _update_goal() -> void:
     $Status/Faults.text = "실수  %d" % _errors
     var target := "왼쪽" if _goal == 0 else "오른쪽"
     if _score >= _needed:
+        _held.clear()
+        _returning = false
+        _travel = 0.0
+        _bolt.hide()
+        _response(false)
+        $Mode.hide()
+        for i in [1,3]:
+            _pads[i].get_node("Switch").hide()
         _flash("충전 완료   ·   Esc   도전 마치기", MINT, 0.0)
     elif _charged:
         _flash("%s 렌즈로 빛 운반" % target, BRASS, 0.0)
@@ -385,12 +402,6 @@ func tick(delta: float) -> void:
             $Modal/Card/Clock.rotation = _card_angle + angle
     if not _running:
         return
-    _time -= delta
-    if _time <= 0.00001:
-        _running = false
-        completed.emit(_score >= _needed, _errors)
-        return
-    _countdown()
     if $Pulse.visible:
         _pulse_age += delta
         var progress := minf(_pulse_age / pulse_duration, 1.0)
@@ -398,6 +409,14 @@ func tick(delta: float) -> void:
         $Pulse.modulate.a = 1.0 - progress
         if progress >= 1.0:
             $Pulse.hide()
+    if _score >= _needed:
+        return
+    _time -= delta
+    if _time <= 0.00001:
+        _running = false
+        completed.emit(false, _errors)
+        return
+    _countdown()
     _move(delta)
     _fly(delta)
     if _charged and _floor == _goal and _score < _needed:

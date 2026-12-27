@@ -305,6 +305,11 @@ func contents(ch: int, selected: int, move := false) -> void:
         extra = "    V  증언"
     if selected<6 and registry.film(page.id):
         extra += "    L  필름 다시 보기"
+    if ch == registry.zone and ch > 0 and registry.game and registry.game.has_method("challenge_open") and registry.game.challenge_open():
+        var witness = registry.game.chapter
+        $Index/Sub.text = tr("%s  ·  증언 반박 가능") % tr(witness.speaker)
+        if selected < 6 and page.id == witness.challenge_until and registry.can_open(page):
+            status = "이 물증을 입증하면 반박 기회가 끝난다."
     $Index/Note.text = Paragraph.balance($Index/Note,note)
     $Index/Question.text = Paragraph.balance($Index/Question,$Index/Question.text,0,true)
     $Index/Steps.text = Paragraph.balance($Index/Steps,status,0,true)
@@ -411,6 +416,12 @@ func _inspect(study, tips: int, warning: String) -> void:
             labels="A / D  한 장씩    W / S  띠    F  핀    R  "+("정지" if study.running else "재생")
             count="고정   %d / 2" % (int(study.parts[0]!=6)+int(study.parts[1]!=6))
             comment="두 줄의 같은 칸은 같은 순간이다. 멈춘 채 한 장씩 넘길 수 있다."
+            if study.paired_film():
+                var pinned:bool=study.parts[0]!=6 or study.parts[1]!=6
+                var verb:="고정 해제" if pinned else "이음새 고정" if sample.face=="cut" else "동시 고정"
+                labels="A / D  한 장씩    F  "+verb+"    R  "+("정지" if study.running else "역재생" if sample.face=="cut" else "재생")
+                count="고정 완료" if pinned else "고정 전"
+                comment="윗줄 손짓과 바로 다음 말을 대조한다." if sample.face=="cut" else "같은 순간의 빛과 압력판을 함께 찍는다."
         "balance":
             labels="W / S  시료    A / D  접시    F  내리기"
             count="시료   %d / %d" % [study.parts.size()-study.parts.count(0),sample.rule[1]]
@@ -641,6 +652,7 @@ func theory(board, message := "", archived := false) -> void:
     $Board/Theory.text = "가설    %d / 3" % (board.theory+1)
     $Board/Linked.text = "연결    %d / 6" % board.linked()
     $Board/Name.text = folder.title
+    $Board/Status.add_theme_color_override("font_color",INK)
     $Board/Request.text = "주장마다 반박할 물증을 한 점씩 댄다."
     for i in 6:
         var left := $Board/Claims.get_child(i)
@@ -671,8 +683,18 @@ func theory(board, message := "", archived := false) -> void:
         hint = "이미 다른 실이 걸려 있다."
         if board.replacing:
             hint = "한 번 더 누르면 두 실을 맞바꾼다." if swap else "한 번 더 누르면 기존 실을 풀고 잇는다."
-    _tag($Board/Help,message if message else hint,RED if message or board.occupied() else BROWN)
-    commands_for("A / D  가설    W / S  "+("물증" if board.inking else "주장")+"    E  "+action+"    F  입증    X  실행 취소    H  도움    Esc  보관")
+    if message:
+        _tag($Board/Help,message,RED)
+    elif board.clue_step:
+        if board.occupied():
+            _tag($Board/Status,hint,RED)
+        var claim = folder.pages[board.claims[board.row]]
+        var note := tr("검토할 물증    ·    오른쪽 %d번째 카드") % (board.findings.find(board.claims[board.row])+1) if board.clue_step==3 else tr(claim.thread_clues[board.clue_step-1])
+        _tag($Board/Help,tr("단서 %d/3  ·  %s") % [board.clue_step,note],GREEN)
+    else:
+        _tag($Board/Help,hint,RED if board.occupied() else BROWN)
+    var undo := "    X  실행 취소" if board.inking or not board.history.is_empty() else ""
+    commands_for("A / D  가설    W / S  "+("물증" if board.inking else "주장")+"    E  "+action+"    F  입증"+undo+"    H  단서    R  정답 위치    Esc  보관")
 
 
 func interpret(argument, animated := false) -> void:
@@ -721,6 +743,8 @@ func interpret(argument, animated := false) -> void:
         _tag(claim.get_node("Words"),reading.consistent if argument.correct==i else reading.alternative,INK if highlight else BROWN)
     $Reason/Caution.text="다시 짚을 부분" if argument.warning else "노라의 메모"
     var message := "이 설명을 뒷받침할 기록을 꺼내 함께 제시한다." if comparing else "확인한 사실을 더 잘 설명하는 쪽을 고른다."
+    if comparing and reading.evidence_prompt:
+        message=reading.evidence_prompt
     _tag($Reason/Remark,argument.warning if argument.warning else message,RED if argument.warning else INK)
     commands_for(("A / D  근거    " if comparing else "")+"W / S  해석    E  제시    H  오토에게 묻기    Esc  보관")
 

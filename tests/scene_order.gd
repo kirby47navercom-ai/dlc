@@ -25,10 +25,21 @@ func finale() -> void:
     await frames(4)
     beside("Werner answers beside the editor")
     check(not city._wound_down, "Otto still moves while he speaks")
+    var dispatches := 0
     for i in 200:
         if city.zone != 6 or city._wound_down:
             break
+        if city.get_node("HUD/Dispatch").visible:
+            dispatches += 1
+            check(city.hud._speaker == "탐정" and "굴뚝" in city.hud._spoken, "the sky is visible before recovering the order")
+            await tap(KEY_R)
+            await tap(KEY_A)
+            await tap()
+            await frames(30)
+            check(not city._wound_down and "지시서" in city.hud._spoken, "Otto sends the recovered order himself")
+            continue
         await tap()
+    check(dispatches == 1, "recover the order once before Otto stops")
     check(city.zone == 6 and city._wound_down, "Otto winds down inside the last tower scene")
     await unload()
 

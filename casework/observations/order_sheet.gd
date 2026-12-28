@@ -56,4 +56,4 @@ func _paint() -> void:
             ink.draw_colored_polygon(diamond,red)
         caption(sample.labels[i],mid+Vector2(0,27),cell.size.x-13,19,black)
     if study.parts[2]==3:
-        caption("의회 검열국",Vector2(294,337),253,16,red,note)
+        caption("의회 검열국 회수원",Vector2(294,326),253,16,red,note)

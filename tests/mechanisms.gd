@@ -255,6 +255,11 @@ func terrace() -> void:
     check(city.mode==city.Mode.FIELD and glass.frame==0 and city.angles[2]==0,"cancel restores physical ray")
     await tap()
     await frames(20)
+    var advice := []
+    for i in 4:
+        await tap(KEY_H)
+        advice.append(panel.get_node("Help").text)
+    check(advice[3].is_empty() and advice[0] != advice[1] and advice[1] != advice[2] and not advice[2].is_empty(), "three mirror tips, then off")
     await Mouse.hit(panel.get_node("Right"))
     check(panel.choice==3,"right arrow wraps to the leftmost stop")
     await Mouse.hit(panel.get_node("Left"))
@@ -281,7 +286,7 @@ func terrace() -> void:
     await tap(KEY_A)
     await tap()
     await frames(23)
-    check(not city._all("prism",3) and city.points.get_node("Vault/Screen").visible,"three different bases must agree")
+    check(not city._all("prism",3) and not city.points.get_node("Vault/Icon").visible and city.points.get_node("a").visible,"three different bases must agree")
     await tap()
     await frames(25)
     check(panel.choice==1 and panel._slot==1 and panel.Rubbing.PAPER[1]!=1,"adjust a committed setting")
@@ -291,7 +296,7 @@ func terrace() -> void:
     await picture("focus")
     await tap()
     await frames(34)
-    check(city._all("prism",3) and not city.points.get_node("Vault/Screen").visible, "opening follows the last beam")
+    check(city._all("prism",3) and city.points.get_node("Vault/Icon").visible and not city.points.get_node("a").visible, "opening follows the last beam")
     var focus := city.street.get_node("Focus") as Marker2D
     for i in 3:
         var ray := city.points.get_node("prism%d/Ray"%i) as Line2D

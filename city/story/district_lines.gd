@@ -52,6 +52,13 @@ extends Node
 @export var challenge_notes: PackedStringArray
 @export var challenge_wrong: PackedStringArray
 @export_multiline var challenge_answer: String
+@export_subgroup("더 센 물증")
+## 먼저 밝혔다면 반박 고리의 마지막 칸을 이 물증으로 바꾼다. 원래 물증과 함께 정답으로 받는다.
+@export var stronger_page: String
+@export var stronger_name: String
+@export var stronger_note: String
+@export_multiline var stronger_answer: String
+@export_subgroup("")
 @export var challenge_lead: String
 
 @export_group("재방문")

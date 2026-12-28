@@ -355,6 +355,7 @@ scale = Vector2(0.92, 0.127)
 texture = ExtResource("shadow")
 
 [node name="Handle" parent="World/Spots/Lever" instance=ExtResource("pressure")]
+modulate = Color(0.72, 0.74, 0.78, 1)
 position = Vector2(0, -84)
 scale = Vector2(0.47, 0.47)
 

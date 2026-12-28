@@ -109,6 +109,8 @@ func route(lang: int) -> void:
     await frames(6)
     await tap()
     check(city.hud._lines[-1]==city.story.bench.split("\n")[-1], "real sky")
+    var sky: Node = city.horizon
+    check(sky._passage.is_equal_approx(Vector3(sky.bench_sky.x, sky.bench_sky.y, 0.0)), "clouds over the bench match the words")
     await read_out("bench")
     await leave_and_return()
     check(city.record.has("last_bench") and "오버클럭" in city.goal(), "the original free-roam goals resume")

@@ -299,7 +299,7 @@ func contents(ch: int, selected: int, move := false) -> void:
         else:
             if path<2:
                 status=account.recalls[path]
-                hint=account.benefits[path]+" 복원"
+                hint=account.benefits[path].trim_suffix(" 복원")+" 복원"
             extra="    L  재수사"
     elif ch>0 and registry.data.proved("tape"):
         extra = "    V  증언"
@@ -314,15 +314,19 @@ func contents(ch: int, selected: int, move := false) -> void:
     $Index/Question.text = Paragraph.balance($Index/Question,$Index/Question.text,0,true)
     $Index/Steps.text = Paragraph.balance($Index/Steps,status,0,true)
     var key_width: float = $Index/Hint.display(hint,21,540)
-    $Index/Alternative.visible = key_width<=0
+    $Index/Alternative.visible = key_width<=0 and (hint or not registry.data.facts.is_empty())
     $Index/Alternative.text = hint if hint else ("수사 규칙   %d / 42" % registry.data.facts.size())
     var paging := "A / D  사건    " if registry.chapter()>0 else ""
     commands_for(paging+"W / S  물증    E  "+verb+extra+"    Esc  덮기")
 
 
+var _district := 0
+
+
 func experiment(model, tips: int) -> void:
     var page: Resource = model.page
     var index_kind := Manual.ids.find(model.kind)
+    _district = registry.FILES.district(page.id)
     lab.get_node("Title").text = page.title
     Typeset.line($Experiment/Title)
     $Experiment/District.text = registry.FILES.files[registry.FILES.district(page.id)].region
@@ -358,7 +362,7 @@ func _inspect(study, tips: int, warning: String) -> void:
     if study.focus < sample.specimens.size():
         _exhibit($Experiment/Frame/Second,sample.specimens[study.focus],gauge.model.page.id)
     if sample.device:
-        _write_inspection(sample,tips,warning,study.readout())
+        _write_inspection(study,tips,warning,study.readout())
         return
     var labels: String
     var count: String
@@ -464,10 +468,11 @@ func _inspect(study, tips: int, warning: String) -> void:
         comment="빈칸의 양끝에서 시작해 조각 옆의 표시를 맞춘다."
     elif sample.face=="signal":
         comment="두 조각의 시간은 이어지지 않는다. 한쪽씩 멈춰 봐도 된다."
-    _write_inspection(sample,tips,warning,PackedStringArray([labels,count,comment]))
+    _write_inspection(study,tips,warning,PackedStringArray([labels,count,comment]))
 
 
-func _write_inspection(sample: Resource, tips: int, warning: String, readout: PackedStringArray) -> void:
+func _write_inspection(study, tips: int, warning: String, readout: PackedStringArray) -> void:
+    var sample: Resource=study.sample
     var labels := readout[0]
     var count := readout[1]
     var comment := readout[2]
@@ -475,13 +480,18 @@ func _write_inspection(sample: Resource, tips: int, warning: String, readout: Pa
         $Experiment/Frame/Caption.text="의뢰장   ·   잘린 턱끈" if sample.kind=="overlay" else "배달 모자   ·   자석"
     else:
         var source: Resource=registry.FILES.page(sample.source)
-        $Experiment/Frame/Caption.text="%d장에서 복원   ·   %s" % [registry.FILES.district(source.id)+1,source.restoration]
+        var origin: int=registry.FILES.district(source.id)
+        $Experiment/Frame/Caption.text="앞서 밝힌 것   ·   %s" % source.title if origin==_district \
+                else "%d화에서 밝힌 것   ·   %s" % [origin+1,source.title]
     $Experiment/Heading.text=sample.title
     Typeset.line($Experiment/Heading)
     $Experiment/Rule.text=Paragraph.balance($Experiment/Rule,sample.task)
     $Experiment/Count.write(count)
     $Experiment/Pen.text="조사 요령   %d / 2" % tips if tips else "노라의 메모"
-    var note: String=sample.memo if not tips else sample.tip if tips==1 else sample.hint
+    var late: bool=not sample.late_tip.is_empty() and study.parts[1]==1
+    var tip: String=sample.late_tip if late else sample.tip
+    var hint: String=sample.late_hint if late else sample.hint
+    var note: String=sample.memo if not tips else tip if tips==1 else hint
     $Experiment/Memo.text=Paragraph.balance($Experiment/Memo,note)
     _tag($Experiment/Comment,warning if warning else comment,RED if warning else INK)
     commands_for(labels+"    E  검증    X  실행 취소    H  도움    Esc  목록")

@@ -89,7 +89,7 @@ lines = Dictionary[String, PackedStringArray]({
 "ui.hotSteelDial.027": PackedStringArray("보관", "Keep"),
 "ui.hotSteelDial.028": PackedStringArray("작업 전표", "Work slip"),
 "ui.hotSteelDial.029": PackedStringArray("주문서", "Order"),
-"ui.hotSteelDial.030": PackedStringArray("의회 검열국", "Censor Bureau"),
+"ui.hotSteelDial.030": PackedStringArray("의회 검열국 회수원", "Censor Bureau Collector"),
 "ui.hotSteelDial.031": PackedStringArray("크기", "Size"),
 "ui.hotSteelDial.032": PackedStringArray("무게", "Weight"),
 "ui.hotSteelDial.033": PackedStringArray("재질", "Material"),

@@ -68,17 +68,17 @@ func mail() -> void:
         game.apply_growth()
         var confirm: Key = [KEY_E, KEY_ENTER, KEY_KP_ENTER][i]
         await dispatch(confirm)
-        var cutoff := 15 + i * 3
-        check(game.zone == 0 and runtime._mail > 24.0 and runtime._rank_time == cutoff, "mail rank window")
+        var cutoff: float = [8.68, 13.94, 13.68][i]
+        check(game.zone == 0 and runtime._mail > 24.0 and is_equal_approx(runtime._rank_time, cutoff), "mail rank window")
         if i == 0:
             var old_clock := [runtime._mail, runtime._elapsed]
             runtime._mail = 15.
-            runtime._elapsed = 10.
+            runtime._elapsed = 3.68
             runtime._show_route()
             var route: Label = runtime.get_node("Overlay/Clock/Route")
             check("15.0" in route.text and " 5.0" in route.text, "rank counts remaining seconds")
             runtime._mail = 9.
-            runtime._elapsed = 16.
+            runtime._elapsed = 9.
             runtime._show_route()
             check("9.0" in route.text and tr("일반 완료 가능") in route.text, "no expired S target")
             runtime._mail = old_clock[0]
@@ -126,7 +126,7 @@ func mail() -> void:
                 await physics_frame
             key(KEY_D, false)
             await frames(3)
-        print("Express %d in %.2fs (S %ds)" % [i+1, runtime._elapsed, cutoff])
+        print("Express %d in %.2fs (S %.2fs)" % [i+1, runtime._elapsed, cutoff])
         check(runtime._elapsed > 0.0 and runtime._elapsed < cutoff - 0.4, "S reachable without clock adjustment")
         check(game.hero.position.distance_to(target) < 106, "reach mail target %d" % i)
         # Advance the actual field timer close to either side of the rank boundary.

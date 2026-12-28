@@ -64,6 +64,7 @@ var terrace: Terrace:
 var _ring := false
 var _density := false
 var _seen_id := ""
+var _tips := 0
 var _fast := false
 var _intro := PanelMotion.new()
 var _motion_enabled := false
@@ -253,7 +254,10 @@ func _load_row(id: String, initial: int) -> void:
         $Console/Instructions/Accept.caption = "도장 반사"
         _message(plates.hint())
     else:
-        _message(_row.clue)
+        $Console/Instructions/Wait.caption = "도움"
+        $Console/Instructions/Wait.visible = true
+        _tips = 0 if id.begins_with("lens") else 1
+        _message("세 물증 가운데 하나를 렌즈에 끼운다." if id.begins_with("lens") else _row.clue)
     _redraw(false)
     if id=="load" and _ring:
         sound.emit(&"shell")
@@ -398,6 +402,8 @@ func _command(key: int) -> void:
     if chase.visible:
         if key in [KEY_E,KEY_ENTER,KEY_KP_ENTER]:
             _submit(true)
+        elif key == KEY_H:
+            _message("붉은 손잡이를 내리면 찍힌다.")
         return
     if assembly.fitting:
         _fit_input(key)
@@ -409,6 +415,7 @@ func _command(key: int) -> void:
         elif key == KEY_H:
             _message("도장이 금빛으로 바뀌는 순간 X를 누른다. 일찍 누르면 백업이 하나 준다.")
         if key == KEY_X:
+            plates.warmup = 0
             if _wing and not _golden:
                 if _approaching:
                     _queued = true
@@ -430,13 +437,22 @@ func _command(key: int) -> void:
         return
     match key:
         KEY_H:
-            _message(_row.clue)
+            _help()
         KEY_A, KEY_LEFT, KEY_D, KEY_RIGHT:
             var step := -1 if key == KEY_A or key == KEY_LEFT else 1
             _cursor = wrapi(_cursor + step, 0, _row.options.size())
             _preview_choice()
         KEY_E, KEY_ENTER, KEY_KP_ENTER:
             _submit(_cursor == _row.answer)
+
+
+## 단서, 다시 살필 곳, 끼울 답을 차례로 알려 준다.
+func _help() -> void:
+    match _tips:
+        0: _message(_row.clue)
+        1: _message(_row.correction)
+        2: _message(tr("‘%s’에 맞춘다.") % tr(_row.options[_row.answer]))
+    _tips = (_tips + 1) % 3
 
 
 func _miss_plate() -> void:
@@ -851,6 +867,9 @@ func _process(delta: float) -> void:
     elif prev_wing and not _wing:
         if plates.penalized:
             _message(plates.hint())
+        elif plates.warmup > 0:
+            plates.warmup -= 1
+            _message("이번 박자는 보기만 한다. 금빛에서 X.")
         else:
             _miss_plate()
     elif plates.active and (prior_decoy != plates.decoy or _wing):

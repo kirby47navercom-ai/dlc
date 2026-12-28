@@ -28,6 +28,8 @@ extends Resource
 ## 물증을 보고 이미 말을 거둔 증인의 답변. 원 대화와 같은 줄을 교체해 장면 시점을 지킨다.
 @export var admitted: String
 @export var admitted_end: String
+## 마지막 대화에서 위 답변으로 바꿀 줄. 0부터 센다.
+@export var admitted_line := 1
 @export_group("추론")
 @export var question: String
 @export var claims: PackedStringArray

@@ -7,6 +7,10 @@ var targets := 0
 var arrivals := 0
 
 
+func _one_wall(first: String, second: String) -> bool:
+    return [first, second] in [["a", "Vault"], ["Vault", "a"]]
+
+
 func spacing(world: Node2D, growth, points: Node2D, zone: int) -> void:
     var locations: Array[Vector2] = []
     var names: Array[String] = []
@@ -70,14 +74,15 @@ func spacing(world: Node2D, growth, points: Node2D, zone: int) -> void:
         names.append(point.name)
         locations.append(point.global_position)
         radii.append(point.reach)
-        if is_equal_approx(point.position.y,772.0):
+        # The hidden door replaces the wall trace at the same spot. Only one of them answers E.
+        if is_equal_approx(point.position.y,772.0) and point.name != &"Vault":
             ground.append(point.position.x)
     var boxes: Array[Rect2] = points.reach_boxes()
     check(boxes.size() == names.size() and not points.is_processing(), "editor guide off " + str(world.name))
     for i in boxes.size():
         check(boxes[i].get_center().is_equal_approx(locations[i]), "misplaced reach box " + names[i])
         for j in i:
-            check(not boxes[i].intersects(boxes[j]), "overlapping E rectangles " + names[i] + "/" + names[j])
+            check(_one_wall(names[i], names[j]) or not boxes[i].intersects(boxes[j]), "overlapping E rectangles " + names[i] + "/" + names[j])
     ground.sort()
     var longest := 0.0
     for i in range(1, ground.size()):
@@ -125,7 +130,7 @@ func spacing(world: Node2D, growth, points: Node2D, zone: int) -> void:
         for j in i:
             var gap := (locations[i] - locations[j]).abs()
             if gap.y < 68:
-                check(gap.x > radii[i] + radii[j], "%s overlap %s/%s" % [world.name, names[i], names[j]])
+                check(_one_wall(names[i], names[j]) or gap.x > radii[i] + radii[j], "%s overlap %s/%s" % [world.name, names[i], names[j]])
     print("%s %d px, %d targets, longest interval %d px" % [world.name,limit,locations.size(),longest])
 
 

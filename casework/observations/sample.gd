@@ -17,6 +17,9 @@ extends Resource
 @export_multiline var memo: String
 @export_multiline var tip: String
 @export_multiline var hint: String
+## 두 단계 실험의 둘째 단계에서 쓰는 도움말. 비우면 위의 두 문장을 그대로 쓴다.
+@export_multiline var late_tip: String
+@export_multiline var late_hint: String
 ## 회중시계의 시각과 원인 후보, 먹지 6칸, 광원 두 개, 시곗조각, 필름 두 줄의 이름과 자막, 또는 저울 시료.
 @export var labels: PackedStringArray
 ## 선택한 표본과 함께 바뀌는 수첩 왼쪽 원본 그림.

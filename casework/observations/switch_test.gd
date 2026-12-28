@@ -57,5 +57,5 @@ func feedback() -> String:
 
 func readout() -> PackedStringArray:
     if not parts[1]:
-        return PackedStringArray(["A / D  분기    F  전환기 내리기","분기   %d / 3"%(focus+1),feedback() if parts[3] else "수레 바퀴 두 줄이 나란히 이어지는 출구를 찾아 전환기를 내린다."])
+        return PackedStringArray(["A / D  분기    F  전환기 내리기","출구   %s"%["가","나","다"][focus],feedback() if parts[3] else "수레 바퀴 두 줄이 나란히 이어지는 출구를 찾아 전환기를 내린다."])
     return PackedStringArray(["A / D  항목    F  선택·해제","하차 전표 대조","둘째 줄에서 첫 줄과 필체가 달라진 칸을 전부 표시한다."])

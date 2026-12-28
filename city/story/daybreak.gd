@@ -10,6 +10,8 @@ extends ColorRect
 @export_group("골목 · 중앙역 · 주조소 · 온실 · 인쇄소 · 운하 · 의회 탑")
 @export var cloud_cover := PackedFloat32Array([0.28,0.36,0.63,0.24,0.48,0.0,0.91])
 @export var sun_break := PackedFloat32Array([0.46,0.49,0.16,0.33,0.21,0.0,0.15])
+## 다섯 기록을 돌려준 뒤 벤치에 앉을 때. 구름양과 햇살.
+@export var bench_sky := Vector2(0.62,0.30)
 
 @onready var _vista: ShaderMaterial = $"../../Growth/Visuals".vista
 @onready var _optics := $"../../PixelLayer/Optics"
@@ -34,6 +36,15 @@ func arrive(district: int, street: Node2D, won: bool, assembled: bool) -> void:
         sky = Vector3(.94, 0.0, 0.0)
     _paint(sky)
     _passage = sky
+
+
+## 오토가 비를 걱정하는 마지막 벤치에 맞춰 골목 하늘을 흐린다.
+func cloud_over(animated: bool) -> void:
+    _passage = Vector3(bench_sky.x,bench_sky.y,0.0)
+    if not animated:
+        _paint(_passage)
+        return
+    create_tween().tween_method(_paint,Vector3(cover,beam,unlit),_passage,ray_time)
 
 
 func reduce(still: bool, gentle: bool) -> void:

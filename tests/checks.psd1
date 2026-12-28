@@ -131,7 +131,7 @@
         'watch_dial'=1; 'watch_back'=1;
         'front_*'=14; 'sight_*'=23; 'optics_*'=22;
         'reopen_*'=8; 'margin_*'=7; 'sunrise_*'=14; 'return_*'=12; 'assembly_*'=8; 'impression_*'=20; 'lab_*'=26; 'observe_*'=47; 'memory_*'=9; 'map_*'=5;
-        'scale_*'=6; 'trace_*'=14; 'aside_*'=6; 'streetbeat_*'=16; 'quiet_*'=2;
+        'scale_*'=6; 'trace_*'=14; 'aside_*'=6; 'streetbeat_*'=20; 'quiet_*'=2;
         'cross_*'=55; 'survey_*'=9; 'apparatus_*'=42; 'interior_*'=58; 'cast_cels'=1; 'develop_*'=17; 'wind_*'=10; 'rewatch_*'=25;
         'approach_*'=18; 'route_*'=12; 'fx_*'=18; '*_study'=14; 'leaf_*'=38; 'insight_*'=12; 'post_*'=16; 'keys_*'=12; 'gear_*'=21; 'street_*'=16; 'dispute_*'=16; 'hearing_*'=4; 'jump_HookLanding'=1; 'jump_Roof0'=1}
     rendered = @{
@@ -169,10 +169,10 @@
         'tests/casework_layout' = 'Notebook · 9 instruments, page flip, findings, hypothesis and restored ability · 0 failures'
         'tests/observations' = 'Observations · 47 experiments, pointer, pause and resume · 0 failures'
         'tests/metal' = 'Material · three impacts, live scales and four restored readings · 0 failures'
-        'tests/traces' = 'Traces · 42 marks, eight visual rules and moving cloud bank · 0 failures'
+        'tests/traces' = 'Traces · 40 marks, eight visual rules and moving cloud bank · 0 failures'
         'tests/freight' = 'Freight · four shortcuts, seven stops, fifteen trace routes · 0 failures'
         'tests/remember' = 'Memory · watch, rewind, six testimony marks and press · 0 failures'
-        'tests/street_beats' = 'Street beats · 3 passing witnesses, scale, family record · 0 failures'
+        'tests/street_beats' = 'Street beats · 4 passing witnesses, scale, family record · 0 failures'
         'tests/asides' = 'Asides · 5 optional interruptions avoided, fall, tram, gliding, wire, crate · 0 failures'
         'tests/field_films' = 'PASS 9 street films'
         'tests/upper_routes' = 'PASS 15 upper records, 7 streets, 12 screenshots'

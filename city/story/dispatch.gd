@@ -73,6 +73,9 @@ func key(code: int) -> void:
     elif code == KEY_R and $Keys/Echo.visible:
         tool = Tool.ECHO
         cursor = 3
+    elif code == KEY_H:
+        _message("직접 찍은 결재는 도장에만 열이 남는다." if $Keys/Heat.visible else "붉은 결재인은 덧인쇄보다 먼저 찍혔다.")
+        return
     elif tool == Tool.NONE:
         return
     elif code in [KEY_A, KEY_LEFT, KEY_D, KEY_RIGHT]:

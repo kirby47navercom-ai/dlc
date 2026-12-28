@@ -75,13 +75,17 @@ func handle(key: int) -> void:
         KEY_H: _help()
 
 
-## First where to look, then how many bases already match. The angles themselves stay on the rubbing.
+## Where to look, how many bases already match, then which rubbing belongs here. A fourth press clears it.
 func _help() -> void:
-    _tips += 1
+    _tips = (_tips + 1) % 4
     var matched := 0
     for i in 3:
         matched += int(_turns[i] == Rubbing.angles()[i])
-    $Help.text = "아래쪽 홈의 개수가 같은 탁본을 찾고, 붉은 쐐기와 바늘의 방향을 맞춘다." if _tips == 1 else "탁본과 방향이 맞은 거울   %d / 3" % matched
+    match _tips:
+        0: $Help.text = ""
+        1: $Help.text = "아래쪽 홈의 개수가 같은 탁본을 찾고, 붉은 쐐기와 바늘의 방향을 맞춘다."
+        2: $Help.text = "탁본과 방향이 맞은 거울   %d / 3" % matched
+        3: $Help.text = tr("이 받침은 홈이 %d개다. 왼쪽에서 %d번째 탁본대로 돌린다.") % [Rubbing.GROOVES[_slot], Rubbing.PAPER.find(_slot)+1]
 
 
 func _choose(next: int) -> void:

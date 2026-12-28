@@ -342,7 +342,10 @@ func _index(focus: Control = null, automatic: Dictionary = {}) -> void:
         if not game.city and game.book.stage == game.Stage.NORMAL:
             $Rail/Stopped/Progress.text = "첫 의뢰   ·   3번 운송구"
         # 쉬었다 돌아와도 할 일을 바로 떠올리게 현재 목표를 함께 적는다.
-        var aim: String = tr(game.city.goal() if game.city else game._hint())
+        var aim: String = game.city.goal() if game.city else game._hint()
+        if aim.begins_with("A   "): aim = "왼쪽   ·   " + aim.substr(4)
+        elif aim.begins_with("D   "): aim = "오른쪽   ·   " + aim.substr(4)
+        aim = tr(aim)
         $Rail/Stopped/Goal.text = Paragraph._layout($Rail/Stopped/Goal, " ".join(aim.split(" ", false)), 0.0, 19)
     else:
         if not $Postcard/Score.playing:

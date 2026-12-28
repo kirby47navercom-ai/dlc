@@ -275,7 +275,7 @@ func device_keys() -> void:
     machine.open_device("board")
     await frames(26)
     var row := machine.get_node("Console/Instructions") as Control
-    inspect_caps(row,"A D E Esc")
+    inspect_caps(row,"A D E H Esc")
     var first: int = machine._cursor
     await click(row.get_node("Adjust/Caps/Second"))
     check(first != machine._cursor,"machine keypad click")

@@ -60,6 +60,8 @@ enum Untold {SOLVED = 1, RESTORED, ARRIVAL}
 @export_range(0.0, 3.0, 0.1) var credits_quiet := 1.2
 ## Where the speaker stands from Nora after the final reversal and at the archive.
 @export_range(120.0, 600.0, 10.0) var finale_distance := 260.0
+## 7화 심부름 길에 마르코가 승강기 앞에서 기다리는 자리.
+@export_range(8300.0, 9900.0, 10.0) var lift_witness := 8800.0
 @export var archive_place := Vector2(-320, 78)
 var _credits_tap := 0.0
 var _dawn_pending := false
@@ -243,11 +245,18 @@ func travel(index: int, via_lift := false, on_foot := false, freight := false, p
     if index==3 and state.runs.get("untold",0)==Untold.SOLVED:
         hero.position = points.get_node("Vault/Visitor").global_position
         _stage_clara()
+    elif index==3 and _all("prism",3) and not has("won"):
+        _stage_clara()
     $Detective/Follow.reset_smoothing()
     $Detective/Follow.force_update_scroll()
     owl.position = hero.position + Vector2(-126, -182)
     growth.bind(state,zone)
+    if index==1 and growth.asides._passing_line()=="pass_station":
+        # 의회 탑과 인쇄소를 오가는 길은 승강기와 인쇄소 방면 사이뿐이다.
+        points.get_node("NPC").position.x = lift_witness
     horizon.arrive(zone, street, record.has("6:won") or record.level == 7, record.has("square") or record.level == 7)
+    if zone == 0 and record.level == 7 and record.returned_count() == 5:
+        horizon.cloud_over(false)
     horizon.reduce(hud.preferences and hud.preferences.values.motion, hud.preferences and hud.preferences.values.soft_light)
     hero.arrive(resuming)
     growth.dossier.registry.point_out()
@@ -463,7 +472,7 @@ func _input(event: InputEvent) -> void:
             elif key in [KEY_TAB, KEY_M]:
                 _mode(Mode.BOOK)
                 notebook.tracked=growth.dossier.registry.tracked_district()
-                notebook.open(key == KEY_M, story, record, goal(), challenge_open())
+                notebook.open(key == KEY_M, story, record, _book_goal(), challenge_open())
             elif ok:
                 _interact()
             elif key == KEY_Q and state.has("SYS_THERM"):
@@ -517,7 +526,7 @@ func _open_badges() -> void:
 func return_to_book() -> void:
     _mode(Mode.BOOK)
     notebook.tracked = growth.dossier.registry.tracked_district()
-    notebook.resume(goal(), challenge_open())
+    notebook.resume(_book_goal(), challenge_open())
 
 
 func _take_cart(destination: int) -> void:
@@ -582,10 +591,22 @@ func start_challenge() -> void:
 func _request_proof() -> void:
     _mode(Mode.PROOF)
     if challenge_open():
+        _stronger_proof()
         hud.compare_statement(chapter)
     else:
         hud.exhibit.choose(story.proof_question, state)
     _show_proof()
+
+
+## 증인의 말을 더 곧장 깨는 물증을 이미 밝혔다면 마지막 칸에 올린다.
+func _stronger_proof() -> void:
+    var page: String = chapter.stronger_page
+    if page.is_empty() or chapter.challenge_pages[-1] == page or not state.research.proved(page):
+        return
+    chapter.challenge_pages[-1] = page
+    chapter.challenge_names[-1] = chapter.stronger_name
+    chapter.challenge_notes[-1] = chapter.stronger_note
+    chapter.challenge_wrong[-1] = ""
 
 
 func _show_proof() -> void:
@@ -604,7 +625,8 @@ func _submit_proof() -> void:
             if not reconstruction.active:
                 _visuals()
             music.cue(&"success")
-        _say(chapter.challenge_answer, reconstruction.resume_channels if reconstruction.active else Callable())
+        var answer: String = chapter.stronger_answer if chapter.challenge_pages[_proof] == chapter.stronger_page else chapter.challenge_answer
+        _say(answer, reconstruction.resume_channels if reconstruction.active else Callable())
         return
     # Only the original chapter flag is needed. An older save with the answer remains valid.
     var first := mark("asked")
@@ -774,6 +796,8 @@ func _file_return(person: int) -> void:
     record.mark("%d:after" % person)
     if zone == 0:
         mark("after")
+        if record.returned_count() == 5:
+            horizon.cloud_over(_animated_sky())
     _visuals()
     _field(goal())
     save_now()
@@ -793,6 +817,8 @@ func _reward(id: String, lines: String) -> void:
         apply_growth()
     if first and id == "won" and zone != 6:
         state.runs.untold = Untold.SOLVED
+        if zone in [1, 2, 4]:
+            _bring_witness(Vector2(finale_distance, 0))
     record.save_game()
     if id == "won" and zone == 6:
         _ending(first)
@@ -928,8 +954,8 @@ func terrace_tip() -> String:
     if not _all("prism",3):
         return _toward(_next_device()) + "열쇠 탁본과 테라스 거울 대조"
     if not has("room") and not state.research.proved("cups"):
-        return _toward("Vault") + "테라스 아래   ·   E   문 너머 조사"
-    return _toward("Vault") + "테라스 아래   ·   E   클라라와 두 자리 확인"
+        return _toward("Vault") + "화단 벽   ·   E   문 너머 조사"
+    return _toward("Vault") + "화단 벽   ·   E   클라라와 두 자리 확인"
 
 
 func _preview_mirror(index: int, step: int) -> void:
@@ -957,7 +983,8 @@ func _finish_mirror(id: String, commit: bool) -> void:
     _visuals()
     if focused:
         music.cue(&"success")
-        _field("빛이 모여 벽에 문이 드러났다. 테라스 오른쪽 아래를 살핀다.")
+        _stage_clara()
+        _field("빛이 모여 화단 벽에 문이 드러났다. 클라라 곁으로 돌아간다.")
         film_focus.reveal(points.get_node("Vault/Icon"))
     elif _untouched_mirror().is_empty():
         _field("빛이 흩어진다. 탁본과 세 거울의 방향을 다시 대조한다.")
@@ -1279,6 +1306,15 @@ func _finish_roll() -> void:
     _field(goal())
 
 
+## 수첩에서는 거리의 방향키를 빼고 받을 사람과 남은 수만 적는다.
+func _book_goal() -> String:
+    if record.level == 7:
+        for i in range(5):
+            if record.recipient_at(i) > 0:
+                return "%s에게 기록 건네기   ·   %d / 5" % [story.get_child(record.recipient_at(i)).speaker, record.returned_count()]
+    return goal()
+
+
 func _return_goal() -> String:
     var count := "돌려준 기록  %d / 5" % record.returned_count()
     if record.recipient_at(zone) > 0:
@@ -1339,7 +1375,8 @@ func goal() -> String:
         if zone == 6:
             return _toward("b") + "R   검열 명령서의 잔상 추적"
         return _toward("b") + chapter.clue_names[1] + " 조사하기"
-    if zone==1 and not has("rail") and not has("board") and state.research.proved("iron"):
+    if zone==1 and not has("rail") and not has("board") and state.research.proved("iron") \
+            and not state.research.proved("rails"):
         return _toward("rail") + points.get_node("rail").caption + "    ·    E   조사"
     if zone==4 and not has("type1") and state.has("MOV_WIRE"):
         # A return across the lower roofs can set both initial slugs. Off the
@@ -1349,6 +1386,11 @@ func goal() -> String:
         if absf(hero.position.y-target.position.y)<95 and absf(hero.position.x-target.position.x)<1120 \
                 and not lead.blocked_device(stand):
             return _toward(stand) + target.caption + "    ·    E   조사"
+    if zone == 6 and state.research.proved("order") and not lead.exists("consent"):
+        # 노라가 활자판을 찾으러 가자고 한 직후에는 인쇄소 길이 먼저다.
+        var trip: Resource = lead.errand()
+        if trip:
+            return lead.field_route(trip)
     if growth.dossier.registry.needs_board():
         var board: String = growth.dossier.registry.goal()
         var gear: String = growth.dossier.registry.next_tool()

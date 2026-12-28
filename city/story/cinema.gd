@@ -3,6 +3,8 @@ extends Node2D
 @export_file("*.tscn") var scene := "res://city/story/Reunion.tscn"
 @export_range(1, 32) var repair_question := 7
 @export_range(1, 32) var bench_question := 3
+## 벤치 장면 뒤 하늘의 흐린 정도. 수리 직후의 하늘은 맑게 둔다.
+@export_range(0.0, 1.0, 0.05) var bench_overcast := 0.6
 var _queued := false
 var film: Node2D
 
@@ -63,6 +65,7 @@ func line(event: StringName, index: int, state: RefCounted) -> void:
         film = resource.instantiate()
         add_child(film)
     if not visible:
+        film.get_node("Sky").material.set_shader_parameter("overcast", bench_overcast if event == &"bench" else 0.0)
         film.begin(state)
         show()
     if index == start+1:

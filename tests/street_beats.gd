@@ -42,7 +42,7 @@ func pass_witness(district: int, tag: String, speaker: String, item: String) -> 
     check(show._passing_line().is_empty(), "no obituary or claim before it is heard")
     city.record.flags[seen] = true
     check(show._passing_line()==tag, "the witness can respond to the current case")
-    show._rest = 0
+    show._rest = 45
     await place_actor(spot - 220, floor_y)
     check(not show.slip.visible, "standing by a witness does not start a conversation")
     await place_actor(spot - 390, floor_y)
@@ -73,7 +73,7 @@ func pass_witness(district: int, tag: String, speaker: String, item: String) -> 
     check(city.growth.dossier.visible and not show.slip.visible, "notebook takes priority")
     await tap(KEY_N)
     await frames(24)
-    show._rest = 0
+    show._rest = 45
     check(not show.available(tag) and wallet == Vector2i(city.state.stamps, city.state.xp),
             "the optional exchange cannot repeat or give stamps " + tag)
 
@@ -132,12 +132,19 @@ func play() -> void:
         await pass_witness(1, "pass_news", "마르코", "punch")
         await unload()
         await fixture(6)
+        city.state.research.sealed &= ~(1 << 6)
+        city.state.research.facts.erase("consent")
+        city.state.research.records.erase("consent")
+        await city.travel(1)
+        await read_out("station")
+        check(city.points.get_node("NPC").position.x == city.lift_witness, "Marco waits on the way from the lift to the press")
         await pass_witness(1, "pass_station", "마르코", "consent")
         await pass_witness(3, "pass_garden", "클라라", "consent")
+        await pass_witness(4, "pass_press", "레오", "consent")
         await unload()
         await early_scale()
         await names()
     prefs.queue_free()
     await drain_audio()
-    print("Street beats · 3 passing witnesses, scale, family record · %d failures" % failures)
+    print("Street beats · 4 passing witnesses, scale, family record · %d failures" % failures)
     quit(int(failures>0))

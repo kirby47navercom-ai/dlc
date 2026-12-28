@@ -12,9 +12,6 @@ shader = ExtResource("holes")
 shader_parameter/rim = Color(0.16, 0.06, 0.025, 1)
 shader_parameter/lip = Color(0.98, 0.63, 0.23, 1)
 
-[sub_resource type="ShaderMaterial" id="Cut"]
-shader = ExtResource("holes")
-
 [sub_resource type="ShaderMaterial" id="Soaked"]
 shader = ExtResource("holes")
 shader_parameter/rim = Color(0.08, 0.048, 0.058, 1)
@@ -158,28 +155,12 @@ mouse_filter = 2
 [node name="punch" type="Node2D" parent="."]
 visible = false
 
-[node name="Strap" type="ColorRect" parent="punch"]
-material = SubResource("Brass")
-offset_left = 622.0
-offset_top = 78.0
-offset_right = 750.0
-offset_bottom = 146.0
-mouse_filter = 2
-
-[node name="Letter" type="ColorRect" parent="punch"]
-material = SubResource("Cut")
-offset_left = 622.0
-offset_top = 198.0
-offset_right = 750.0
-offset_bottom = 266.0
-mouse_filter = 2
-
 [node name="Draft" type="ColorRect" parent="punch"]
 material = SubResource("Soaked")
 offset_left = 622.0
-offset_top = 348.0
+offset_top = 202.0
 offset_right = 750.0
-offset_bottom = 416.0
+offset_bottom = 270.0
 mouse_filter = 2
 
 [node name="wing" type="Node2D" parent="."]

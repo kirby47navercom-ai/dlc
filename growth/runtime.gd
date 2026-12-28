@@ -843,9 +843,7 @@ func _deliver() -> void:
             return
         _mail = 25.0
         _elapsed = 0.0
-        _rank_time = 15.0 + 3*int(state.has("MOV_AGILE")) + 3*int(state.linked("MOV"))
-        if state.has("ANI_02"):
-            _rank_time += state.CATALOG.motion_mail_seconds
+        _rank_time = _express_limit()
         await game.travel(0)
         if not is_inside_tree():
             return
@@ -853,7 +851,7 @@ func _deliver() -> void:
         # only runs in FIELD, so let that dialogue play instead of clearing it.
         if game.mode in [game.Mode.BUSY, game.Mode.FIELD]:
             game._field()
-        game.hero.position.x = 600
+        game.hero.position.x = MAIL_START
         salvage.reset_distance_origin()
         game.get_node("Detective/Follow").reset_smoothing()
         # A first visit can hold the field clock during the opening dialogue.
@@ -865,7 +863,17 @@ func _deliver() -> void:
         _pay("mail",0,_express_on_time())
 
 
+const MAIL_START := 600.0
 var _elapsed := 0.0
+
+
+## 뛰어야 닿는 시간. 위층 우체통은 와이어를 타는 만큼 더 준다.
+func _express_limit() -> float:
+    var target: Vector2 = $Routes.get_node("Mail%d" % int(state.runs.get("route", 0))).position
+    var limit: float = absf(target.x - MAIL_START) / state.CATALOG.express_speed
+    if target.y < 700.0:
+        limit += state.CATALOG.express_climb
+    return limit + (state.CATALOG.motion_mail_seconds if state.has("ANI_02") else 0.0)
 
 
 func _express_on_time() -> bool:

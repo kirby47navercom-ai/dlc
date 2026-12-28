@@ -115,7 +115,7 @@ func post_office() -> void:
     await tap()
     key(KEY_S, false)
     if not rail:
-        check(game.text.detail in "\n".join(game.hud._lines), "a lens bought early still gets its errand")
+        check(game.text.open_book in "\n".join(game.hud._lines), "a lens bought early still gets its errand")
     await finish_lines()
     var expected:=Stage.MOBILITY if rail else Stage.DETAIL
     check(book.stage == expected and book.evidence == 15, "lens advances only when owned")
@@ -130,7 +130,7 @@ func post_office() -> void:
     if not rail: await investigate.purchase("GFX_01")
     await tap(KEY_ESCAPE)
     if rail:
-        var lines: PackedStringArray=game.text.detail.split("\n",false)
+        var lines: PackedStringArray=game.text.detail_strap.split("\n",false)
         check(game.mode==Mode.TALK and game.hud._spoken==lines[0].get_slice("|",1)
                 and "\n".join(game.hud._lines)=="\n".join(lines.slice(1)),"color-first lens errand at the desk")
         await finish_lines()

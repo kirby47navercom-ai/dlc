@@ -244,10 +244,10 @@ func _refresh() -> void:
         slot.get_node("Name").add_theme_color_override("font_color", Color("A13726") if selected else Color("42332E"))
     $Footer/Turn.visible = _state != State.SOLVED
     $Footer/Duration.visible = _state == State.HOLD or (active and not _pointer_choice)
-    $Footer/Turn/Action.text = "단서 선택" if _pointer_choice else "누른 채로 단서 선택"
+    $Footer/Turn/Action.text = "단서 선택"
     $Footer/Duration.scale.x = 1.0 if active else 0.0
     match _state:
-        State.READ: $Footer/Keys.text = "길게 누르기"
+        State.READ: $Footer/Keys.text = "단서 고르기"
         State.HOLD: $Footer/Keys.text = "단서 선택 준비 중"
         State.CHOOSE: $Footer/Keys.text = "반박하기" if _pointer_choice else "떼면 반박"
         State.SOLVED: $Footer/Keys.text = "제보 정리"

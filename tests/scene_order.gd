@@ -18,6 +18,47 @@ func archive() -> void:
     await unload()
 
 
+## Each street case ends with its own witness beside Nora.
+func witnesses() -> void:
+    for stand in [[1, "board"], [2, "scale"], [4, "type2"]]:
+        await fixture(stand[0])
+        actor.position.x = city.points.get_node(stand[1]).position.x
+        city._reward("won", city.chapter.solved)
+        await frames(2)
+        beside("%s answers beside the last device" % city.chapter.speaker)
+        await unload()
+
+
+## Nora proposes the trip to the press before the notebook offers the brass part here.
+func petition_first() -> void:
+    await fixture(6)
+    var research = city.state.research
+    for id in ["consent", "double"]:
+        research.facts.erase(id)
+        research.records.erase(id)
+    research.sealed &= ~(1 << 6)
+    for id in ["npc", "asked", "a", "b"]:
+        city.record.flags["6:"+id] = true
+    var errand: Resource = city.growth.dossier.registry.errand()
+    check(errand != null and errand.id == "consent", "the trip follows Nora's own line")
+    check(city.goal() == city.growth.dossier.registry.field_route(errand), "the goal points to the press")
+    await unload()
+
+
+## An unloading slip already proved can replace the parcel invoice against Marco.
+func stronger_slip() -> void:
+    await fixture(1)
+    var research = city.state.research
+    research.facts.erase("rails")
+    city._stronger_proof()
+    check(city.chapter.challenge_pages[-1] == "ink", "an unseen slip is not offered")
+    research.facts["rails"] = true
+    city._stronger_proof()
+    check(city.chapter.challenge_pages[-1] == "rails" and city.chapter.challenge_wrong[-1].is_empty()
+            and city.chapter.challenge_wrong[2].is_empty(), "both papers break the denial")
+    await unload()
+
+
 func finale() -> void:
     await fixture(6)
     actor.position.x = 6930
@@ -132,6 +173,9 @@ func handwritings() -> void:
 func play() -> void:
     await archive()
     await finale()
+    await witnesses()
+    await petition_first()
+    await stronger_slip()
     await errands()
     await carry_paper()
     await handwritings()

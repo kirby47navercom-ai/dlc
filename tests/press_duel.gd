@@ -37,6 +37,7 @@ func inspect_plate(label: String) -> void:
 func reserve() -> void:
     await launch(2)
     check(panel.backups == 3, "three independent backups")
+    check(not city.street_position().is_empty(), "quitting at the editor resumes at the editor")
     var before: float = panel._sweep
     await tap(KEY_X)
     await tap(KEY_X)
@@ -54,6 +55,18 @@ func reserve() -> void:
     panel._process(0.89)
     check(panel.backups == 0 and not dial.lost, "an unplayed beat consumes one backup")
     await tap(KEY_ESCAPE)
+
+
+func first_look() -> void:
+    city._practice = true
+    await launch(0)
+    var reserve_before: int = panel.backups
+    for i in 3:
+        sweep_to(0.5)
+        panel._process(0.89)
+        check(panel.backups == reserve_before - maxi(0, i - 1), "two free beats before the first X, pass %d" % i)
+    panel._command(KEY_ESCAPE)
+    city._practice = false
 
 
 func practice() -> void:
@@ -154,6 +167,7 @@ func play() -> void:
             var bad: Dictionary = city.state.snapshot().duplicate(true)
             bad.runs[entry] = limits[entry]
             check(not Growth.new().restore(bad), "reject invalid press state")
+        await first_look()
         await reserve()
         await practice()
         await duel()

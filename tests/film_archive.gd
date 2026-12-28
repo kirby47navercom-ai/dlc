@@ -111,10 +111,8 @@ func inspect_print() -> void:
     check(marks.get_node("consent/Seal").text.replace("\n"," ")=="모두 동의","petition stamp")
     check(marks.get_node("wing/Slip/LastLine").text=="탐정 사무실 앞 전달 완료","last delivery")
     var cuts=marks.get_node("punch")
-    check(cuts.get_child_count()==3 and
-            is_equal_approx(cuts.get_node("Letter").position.x,cuts.get_node("Strap").position.x) and
-            is_equal_approx(cuts.get_node("Letter").position.x,cuts.get_node("Draft").position.x),
-            "three aligned holes from one die")
+    check(cuts.get_child_count()==1 and cuts.has_node("Draft"),
+            "the storage-room print does not show which other papers share the hole")
     for stage in range(-1,5):
         still.roll(sheet,stage,"pause")
         check(still.marks == marks, "reuse the same press on a different animation tier")

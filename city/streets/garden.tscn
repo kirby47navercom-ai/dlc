@@ -130,7 +130,7 @@ position = Vector2(4820, -432)
 
 [node name="Beam" type="Line2D" parent="Focus"]
 visible = false
-points = PackedVector2Array(0, 0, 1601, 827)
+points = PackedVector2Array(0, 0, -2549, 827)
 width = 4.0
 default_color = Color(1.0, 0.9, 0.52, 0.94)
 antialiased = true
@@ -384,6 +384,14 @@ texture = ExtResource("shadow")
 [node name="Upper" parent="." instance=ExtResource("roofs")]
 
 [node name="Paths" type="Node2D" parent="." ]
+
+[node name="GatePanel" type="Sprite2D" parent="Decor"]
+position = Vector2(6370, 608)
+scale = Vector2(0.803, 0.954)
+texture = ExtResource("trades")
+region_enabled = true
+region_rect = Rect2(3, 478, 404, 305)
+region_filter_clip_enabled = true
 
 [node name="Points" type="Node2D" parent="." ]
 script = ExtResource("reach_guide")
@@ -801,7 +809,7 @@ texture = ExtResource("shine")
 visible = false
 
 [node name="Vault" type="Node2D" parent="Points" ]
-position = Vector2(6370, 772)
+position = Vector2(2220, 772)
 script = ExtResource("spot")
 caption = "비밀 거래실"
 height = 433.0
@@ -831,14 +839,6 @@ position = Vector2(0, -442)
 scale = Vector2(0.395, 0.395)
 texture = ExtResource("shine")
 visible = false
-
-[node name="Screen" type="Sprite2D" parent="Points/Vault" ]
-position = Vector2(0, -164)
-scale = Vector2(0.803, 0.954)
-texture = ExtResource("trades")
-region_enabled = true
-region_rect = Rect2(3, 478, 404, 305)
-region_filter_clip_enabled = true
 
 [node name="East" type="Node2D" parent="Points" ]
 position = Vector2(7160, 772)
@@ -1041,16 +1041,6 @@ scale = Vector2(1.01, 1.01)
 [node name="TraceSplit" parent="Points/a" instance=ExtResource("trace_Split")]
 position = Vector2(49, -133)
 scale = Vector2(0.78, 0.78)
-
-[node name="TraceSplit" parent="Points/Vault" instance=ExtResource("trace_Split")]
-position = Vector2(105, -165)
-scale = Vector2(1.2, 1.2)
-before_opening = true
-
-[node name="TraceThreshold" parent="Points/Vault" instance=ExtResource("trace_Threshold")]
-position = Vector2(0, -167)
-scale = Vector2(1.08, 1.08)
-before_opening = true
 
 [node name="TraceBackup" parent="Points/diary" instance=ExtResource("trace_Backup")]
 position = Vector2(-37, -43)

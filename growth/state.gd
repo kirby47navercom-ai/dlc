@@ -9,7 +9,7 @@ const STORY_BADGES = ["ACH_CASE1","ACH_TRAIN","ACH_FORGE","ACH_GLASS","ACH_PRESS
 const SYNERGY = {"MOV":3, "SYS":3, "UI":3, "GFX":4, "ECO":2, "ANI":3}
 const JOBS := {"patrol":"균열", "mail":"배달", "inspect":"제보", "overclock":"역전"}
 const TIPS = {
-    "MOV":"대시·와이어로 균열 수거, 특급 배달 S 기준 +3초",
+    "MOV":"대시·와이어로 지나며 균열 수거",
     "SYS":"제보 오답 한 개 제거, 역전 판정 폭 +15%",
     "UI":"부엉이가 가까운 활동의 방향을 가리킨다.",
     "GFX":"황금 균열 확률 25% · 우표 두 배",

@@ -27,6 +27,8 @@ func recover_order() -> void:
     check(panel.visible and panel.tool == panel.Tool.NONE, "a dialogue press cannot send a copy")
     await mouse.hit(panel.get_node("Keys/Heat/Caption"))
     check(panel.tool == panel.Tool.HEAT, "click thermal sight")
+    var row: Control = panel.get_node("Keys")
+    check(row.get_combined_minimum_size().x <= 1016, "the key row stays on the paper %s" % row.get_combined_minimum_size().x)
     await snap("dispatch_heat")
     await tap()
     check(panel.visible and not panel._sending,"reject roller heat")

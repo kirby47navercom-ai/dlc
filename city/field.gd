@@ -187,7 +187,8 @@ func street_position(player_save := false) -> Dictionary:
     # A map, a case page, a lens or a purchase can checkpoint with the
     # detective still on the same pavement. Resume the street, not the UI.
     var reading: bool = mode == Mode.BOOK or (mode == Mode.FIELD and (survey.active or film_paused)) \
-            or (mode == Mode.WORKSHOP and (growth.workshop_open() or growth.dossier.visible))
+            or (mode == Mode.WORKSHOP and (growth.workshop_open() or growth.dossier.visible)) \
+            or mode == Mode.MACHINE
     if mode != Mode.FIELD and not reading:
         return {}
     if not hero.can_mark_pavement(player_save and not reading) or not _allows_street_resume():
@@ -381,10 +382,12 @@ func _visuals(switch_light: Node2D = null) -> void:
     if zone == 1:
         street.get_node("Square").visible = record.has("6:won") and record.level < 7
     if zone == 3:
-        points.get_node("Vault/Screen").visible = not _all("prism", 3)
         street.get_node("Focus/Beam").visible = _all("prism",3) and not has("won")
         var vault := points.get_node("Vault/Icon")
-        vault.visible = not points.get_node("Vault/Screen").visible
+        vault.visible = _all("prism", 3)
+        # 문이 열리면 같은 벽의 잔열 윤곽을 거두고, 조사할 곳도 문 하나만 남긴다.
+        points.get_node("a").visible = not vault.visible or has("won")
+        points.get_node("a/Icon").visible = not vault.visible
         if vault.visible and not vault.frame:
             vault.reset(true)
     for spot in points.get_children():
@@ -623,7 +626,7 @@ func _prompt(spot: Node2D) -> String:
     if id == "NPC" and _new_interview():
         return "E   새 질문     V   거짓 제보" if zone in range(1,6) else "E   새 질문"
     if id == "NPC" and state.has("SYS_INTER") and zone in range(1,6):
-        return ("E   심문" if has("npc") else "E   " + spot.caption) + "     V   거짓 제보"
+        return ("E   말 걸기" if record.level == 7 else "E   심문" if has("npc") else "E   " + spot.caption) + "     V   거짓 제보"
     if id == "NPC" and has("npc") and state.has("SYS_INTER"):
         return "E   " + chapter.speaker + "에게 묻기"
     if id in ["a", "b"] and has(id):

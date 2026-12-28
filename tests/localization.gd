@@ -83,7 +83,7 @@ func _catalogs() -> void:
         "태양 편집기":["Press.journal_detail.0","Press.journal_known.0","Tower.intro.0"],
         "수조":["Investigation1.start.1","Investigation1.cards.1","Investigation1.tips.1"],
         "배경":["Backup.lockgate.hints.1"],
-        "기억 말소":["Tower.notes.1","Case6.order.opening.0","Case6.order.follow_up.0"],
+        "기억 말소":["Tower.notes.1","Case6.order.follow_up.0"],
         "신원 미상":["ui.imprint.020","Investigation4.edited.0","ui.imprint.003"],
         "부고":["Investigation5.edited.2"],
         "모자":["Investigation5.original.3","Investigation5.edited.3"],

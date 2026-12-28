@@ -14,6 +14,7 @@ const LOSSES := [
     "소리가 막혔다. 빗금 없는 눈금에 집중한다.",
     "움직임이 끊긴다. 날개를 펼 때 받아친다.",
 ]
+const CALM_LOSS := "박자를 놓쳤다. 날개를 펼 때 받아친다."
 const RECOVERED := ["색 복원", "소리 복원", "움직임 복원"]
 const SWEEP := deg_to_rad(144.0)
 
@@ -40,6 +41,8 @@ var untimed := false
 var lost := false
 var decoy := false
 var penalized := false
+## 판마다 X를 처음 누르기 전에 그냥 흘려보내도 되는 박자.
+var warmup := 0
 var _practice := false
 var _quiet := false
 var _frozen := false
@@ -61,6 +64,7 @@ func start(practice: bool) -> int:
 func begin(assembly, assist: bool, calm: bool) -> float:
     _quiet = calm
     penalized = false
+    warmup = 0 if misses or lost else 2
     _on_pass = misses
     _frozen = false
     decoy = false
@@ -98,7 +102,7 @@ func _broadcast(line: String) -> void:
 
 func hint() -> String:
     if lost:
-        return LOSSES[phase]
+        return CALM_LOSS if _quiet and phase == 2 else LOSSES[phase]
     if decoy:
         return "붉은 잉크가 금박 위에 남았다." if phase == 1 else "눈을 감았다. 한 박자 기다린다."
     return "오토가 날개를 펴면 X를 눌러도 된다."

@@ -200,6 +200,11 @@ func next_tool() -> String:
 
 func recommend() -> int:
     var folder: Resource = FILES.files[chapter()]
+    # The alley reads the strap, then the waybill, so the cap stays for the eaves.
+    if chapter() == 0:
+        for i in [1, 2]:
+            if not data.proved(folder.pages[i].id) and can_open(folder.pages[i]):
+                return i
     var best := 6
     var score := -1
     for i in folder.pages.size():
@@ -228,8 +233,14 @@ func recommend() -> int:
 func errand() -> Resource:
     if not needs_board() or recommend() == 6:
         return null
-    var page: Resource = FILES.files[chapter()].pages[recommend()]
-    return page if page.rooftop >= 0 and not exists(page.id) and not prerequisite(page) and unmet(page).is_empty() else null
+    # 지금 있는 거리에서 풀 기록이 남았더라도, 대사가 보낸 다른 거리의 물증을 놓치지 않는다.
+    var pages: Array = FILES.files[chapter()].pages
+    # 의회 탑에서는 노라가 먼저 말한 인쇄소 활자판이 편집기 부품보다 앞선다.
+    var first: Array = [] if chapter() == 6 else [pages[recommend()]]
+    for page: Resource in first + pages:
+        if page.rooftop >= 0 and not data.proved(page.id) and not exists(page.id) and not prerequisite(page) and unmet(page).is_empty():
+            return page
+    return null
 
 
 func location(page: Resource) -> String:
@@ -454,10 +465,17 @@ func device_proof(id: String) -> String:
     return DEVICE_PROOFS[id]
 
 
+func _restore_tip(id: String) -> String:
+    var tool: Object = state.entry(id)
+    if zone < 0 and state.stamps < tool.cost:
+        return "E   균열 수거    ·    %s까지 우표 %d장" % [tool.title, tool.cost - state.stamps]
+    return "작업대    ·    " + tool.title.trim_suffix(" 복원") + " 복원"
+
+
 func goal() -> String:
     var first := _lead()
     if first:
-        return "작업대    ·    " + state.entry(first).title + " 복원"
+        return _restore_tip(first)
     var index := recommend()
     if index==6:
         if return_for_survey(chapter()):return site_tip(chapter())
@@ -474,5 +492,5 @@ func goal() -> String:
         return "N   현장 추적    ·    " + location(page)
     var gear := unmet(page)
     if gear:
-        return "작업대    ·    " + state.entry(gear).title + " 복원"
+        return _restore_tip(gear)
     return "N   수사 수첩    ·    " + location(page)

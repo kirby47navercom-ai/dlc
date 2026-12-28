@@ -17,9 +17,12 @@ extends Node
 @export_multiline var first_desk: String
 @export_multiline var mobility: String
 @export_multiline var detail: String
+@export_multiline var detail_strap: String
+@export_multiline var detail_blur: String
 @export_multiline var decoded: String
 @export_multiline var tracing: String
 @export_multiline var hat: String
+@export_multiline var hat_wired: String
 @export_multiline var capsule: String
 @export_multiline var drain: String
 @export_multiline var release: String

@@ -35,7 +35,10 @@ const METRE := 40.0
 @export_group("동작과 연계")
 @export var motion_reach := 1.3
 @export var motion_shard_xp := 2
-@export var motion_mail_seconds := 2.0
+@export var motion_mail_seconds := 1.0
+## 특급 배달 S등급: 이 속도로 쉬지 않고 가는 시간에 위층은 여유를 더한다.
+@export var express_speed := 500.0
+@export var express_climb := 1.5
 @export var motion_sweep_walk := 480.0
 @export var motion_catch_seconds := 3.5
 @export var landing_window := 0.32

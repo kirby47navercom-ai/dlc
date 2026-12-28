@@ -76,7 +76,7 @@ func _paint() -> void:
                 focus_box(port,Color("ff9878") if study.parts[3] else brass,2.6)
                 glow(origin,41,brass)
             else: ink.draw_rect(port,Color(cream,.36),false,1.7)
-            caption(str(i+1),port.get_center()-Vector2(0,34),90,17,brass if active else cream,note)
+            caption(["가","나","다"][i],port.get_center()-Vector2(0,34),90,17,brass if active else cream,note)
             # Fixed wheel prints at the three exits have different spacing.
             for side in [-1,1]:
                 var offset: float=side*axle_half+(sample.rule[i] if side==1 else 0)

@@ -10,6 +10,7 @@ extends Node2D
 @export_multiline var pass_news: String
 @export_multiline var pass_station: String
 @export_multiline var pass_garden: String
+@export_multiline var pass_press: String
 @export_multiline var scale_check: String
 @export_range(160,480,10,"suffix:px") var greeting_reach := 330.0
 @export_group("말풍선")
@@ -82,8 +83,9 @@ func _quiet() -> bool:
     return runtime.active and _game.mode==_game.Mode.FIELD and runtime._mail<=0 and not _game.hud.insight.visible and not (_zone>=0 and _game.record.has("6:won") and _game.record.level<7)
 
 
-func available(id: String) -> bool:
-    return _state and _pending.is_empty() and _expected.is_empty() and _rest<=0 and not _state.runs.has("aside_"+id) and _quiet()
+## 길에서 한 번만 스치는 증인의 말은 잡담 사이의 쉬는 시간을 기다리지 않는다.
+func available(id: String, urgent := false) -> bool:
+    return _state and _pending.is_empty() and _expected.is_empty() and (urgent or _rest<=0) and not _state.runs.has("aside_"+id) and _quiet()
 
 
 func _stop() -> void:
@@ -116,7 +118,7 @@ func boarded() -> void:
 ## Leave the side trip optional. A passenger who never visits the station
 ## or who brings the evidence back first loses no clues or rewards.
 func _passing_line() -> String:
-    if _zone not in [1,3]:
+    if _zone not in [1,3,4]:
         return ""
     var book = _game.record
     if _zone==1 and book.level==4 and book.has("4:visited") and not book.has("4:won") \
@@ -124,15 +126,15 @@ func _passing_line() -> String:
         return "pass_news"
     if book.level==6 and book.has("6:npc") and not book.has("6:won") \
             and not _state.research.records.has("consent") and not _state.research.proved("consent"):
-        return "pass_station" if _zone==1 else "pass_garden"
+        return {1:"pass_station",3:"pass_garden",4:"pass_press"}[_zone]
     return ""
 
 
 func _greet() -> void:
-    if _rest > 0 or absf(_hero.velocity.x)<12.0:
+    if absf(_hero.velocity.x)<12.0:
         return
     var id := _passing_line()
-    if id.is_empty() or not available(id):
+    if id.is_empty() or not available(id,true):
         return
     var witness: Node2D = _game.points.get_node("NPC")
     var portrait: Sprite2D = witness.get_node("Icon")
@@ -195,7 +197,7 @@ func _observe(delta: float) -> void:
             $Petals.restart()
             runtime._cue(&"fit")
             _queue("garden",.24)
-    if _zone in [1,3] and _expected.is_empty():
+    if _zone in [1,3,4] and _expected.is_empty():
         _greet()
     _start=at
     _air=false

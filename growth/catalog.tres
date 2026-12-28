@@ -21,7 +21,7 @@ resource_name = "민첩 발놀림"
 id = "MOV_AGILE"
 title = "민첩 발놀림"
 response = "구두 밑창에 기름이라도 친 모양이네."
-effect = "이동 속도가 15% 빨라지고 공중 제어가 쉬워진다. 특급 배달 S등급에 3초의 여유가 생긴다."
+effect = "이동 속도가 15% 빨라지고 공중 제어가 쉬워진다."
 need = "MOV_BASE"
 level = 3
 cost = 4
@@ -128,7 +128,7 @@ script = ExtResource("Entry")
 resource_name = "부엉이 원본 수리"
 id = "SYS_OWL"
 title = "부엉이 원본 수리"
-effect = "탑에서 주운 태엽을 끼우고 세 바퀴 감아 오토를 깨운다. 의회 탑에서 오버클럭에 도전할 수 있다."
+effect = "탑에서 주운 작은 태엽을 오토의 등에 맞춘다."
 need = "SYS_REVERT"
 level = 10
 cost = 6
@@ -343,7 +343,7 @@ script = ExtResource("Entry")
 resource_name = "질주와 방향 전환"
 id = "ANI_02"
 title = "질주와 방향 전환"
-effect = "걷기 16프레임과 질주 10프레임을 되찾는다.\n회전과 가감속 동작이 이어진다.\n특급 배달 S등급에 2초의 여유가 생긴다."
+effect = "걷기 16프레임과 질주 10프레임을 되찾는다.\n회전과 가감속 동작이 이어진다.\n특급 배달 S등급에 1초의 여유가 생긴다."
 need = "ANI_01"
 memo = "돌아서는 순간에도 시선이 흔들리지 않는다."
 response = "코트 자락이 바람에 따라 도네."
@@ -437,7 +437,7 @@ resource_name = "승강장의 증인"
 id = "ACH_TRAIN"
 title = "승강장의 증인"
 effect = "전차 이동 연출을 끌 수 있다. H로 다음 목표를 확인한다."
-need = "2화 중앙역 선로 퍼즐 해결"
+need = "2화 중앙역 하차 전표 대조로 사건 해결"
 
 [sub_resource type="Resource" id="ACH_FORGE"]
 script = ExtResource("Entry")
@@ -477,7 +477,7 @@ resource_name = "노미스 추리"
 id = "ACH_ZERO"
 title = "노미스 추리"
 effect = "V로 거짓 제보를 반박할 때마다 우표 한 장을 더 받는다."
-need = "어느 구역이든 현장 반박 무오답"
+need = "1화 대조 세 곳 무오답, 또는 거짓 제보 한 건 무오답"
 
 [sub_resource type="Resource" id="ACH_FINAL"]
 script = ExtResource("Entry")

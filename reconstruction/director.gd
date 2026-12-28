@@ -561,7 +561,7 @@ func _closing() -> void:
     part=Part.FILM
     way.hide()
     marks.hide()
-    var lines:=_testimony(account.finish,account.admitted_end,1)
+    var lines:=_testimony(account.finish,account.admitted_end,account.admitted_line)
     _cut=account.focus_line+1
     if not replaying and account.deep and not account.reply.is_empty():
         lines=account.reply+"\n"+lines

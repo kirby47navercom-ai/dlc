@@ -161,8 +161,8 @@ func _menu(which: Mode) -> void:
                 "마지막 방문 구역에서 조사를 재개한다.\nTab   사건 수첩에서 다음 목표 확인",
                 "E   이어하기          R   처음부터", COMPANION)
             return
-        hud.panel("제1화     /     사건 해결", "공중에 뜬 배달 모자",
-            "위장 실종 사건 종결\n다음 단서   ·   화물 열차의 검열인",
+        hud.panel("제1화     /     임시 기록", "공중에 뜬 배달 모자",
+            "배달부 자작극으로 적어 둠   ·   완료 도장 비움\n다음 단서   ·   화물 열차의 검열인",
             "E   중앙역으로" if book.journal else "E   중앙역으로          R   다시 시작", KEY)
     elif which == Mode.CONFIRM:
         hud.panel("제1화     /     다시 시작", "조사 기록 초기화",
@@ -532,7 +532,7 @@ func _gain(clue: int, line: String) -> void:
             line += "\n" + text.first_stamp
     if clue in [Clue.INVOICE,Clue.TRACK] and book.found(15) and not book.growth.research.proved("strap"):
         line += "\n" + text.open_book
-    if book.stage != stage and _next_errand():
+    elif book.stage != stage and _next_errand():
         line += "\n" + _next_errand()
     _save()
     world.apply_stage(true)
@@ -562,7 +562,9 @@ func close_growth(previous: int) -> void:
 
 ## Tools bought early move the case on at a clue instead of the workbench. The errand is told either way.
 func _next_errand() -> String:
-    return {Stage.MOBILITY: text.mobility, Stage.DETAIL: text.detail, Stage.TRACE: text.tracing}.get(book.stage, "")
+    var reading: String = text.detail_strap if not book.growth.research.proved("strap") \
+            else text.detail if book.growth.has("GFX_01") else text.detail_blur
+    return {Stage.MOBILITY: text.mobility, Stage.DETAIL: reading, Stage.TRACE: text.tracing}.get(book.stage, "")
 
 
 func apply_growth() -> void:
@@ -650,6 +652,7 @@ func _submit() -> void:
         _say(text.wrong[choice], _hint())
         return
     _save()
+    var wired: bool = world.saw_wiring()
     if _site == Site.TUBE:
         world.spin()
     elif _site == Site.HAT:
@@ -657,7 +660,7 @@ func _submit() -> void:
         world.hat.play_once()
     var proved: bool = book.growth.research.proved(SITE_NOTES[_site])
     var responses := {Site.HAT: text.seen_hat, Site.TUBE: text.seen_capsule, Site.DRAIN: text.seen_drain} if proved else \
-            {Site.HAT: text.hat, Site.TUBE: text.capsule, Site.DRAIN: text.drain}
+            {Site.HAT: text.hat_wired if wired else text.hat, Site.TUBE: text.capsule, Site.DRAIN: text.drain}
     _say(responses[_site], _hint() if proved else NOTE_PROMPTS[_site], book.solved == 7)
     if book.solved != 7:
         hud.match_piece(choice)
@@ -734,9 +737,11 @@ func _hint() -> String:
     elif book.stage == Stage.TRACE:
         if book.solved != 7:
             var remaining := PackedStringArray()
-            for site in [Site.HAT, Site.TUBE, Site.DRAIN]:
+            for site in [Site.DRAIN, Site.TUBE, Site.HAT]:
                 if not (book.solved & site):
                     remaining.append({Site.HAT:"모자", Site.TUBE:"캡슐", Site.DRAIN:"배수구"}[site])
+            if not (book.solved & Site.DRAIN) and next_feature() == "ANI_01" and book.stamps >= book.growth.entry("ANI_01").cost:
+                return growth.workbench_hint() + "    ·    발자국을 재려면   부드러운 걸음"
             return "대조  %d / 3     ·     %s     ·     E   단서 대조" % [3 - remaining.size(), "  /  ".join(remaining)]
         if not book.growth.research.alley_ready():
             return growth.dossier.registry.goal()
@@ -784,7 +789,7 @@ func pause_on_escape() -> bool:
     # Esc belongs to the topmost investigation view first. F10 is available
     # during timed experiments and scenes with their own cancel action.
     var current: Node = city if city else self
-    if city and city.mode == city.Mode.WINDING:
+    if city and (city.mode == city.Mode.WINDING or city.get_node("HUD/Dispatch").visible):
         return true
     if current.mode == current.Mode.TALK and current.hud.readback.sheet.visible:
         return false

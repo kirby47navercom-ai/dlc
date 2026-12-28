@@ -4,8 +4,6 @@ extends AudioStreamPlayer
 @export_range(.05,.6,.01) var beat:=.22
 const RATE:=22050
 const CUES:={
-    # 마른 철판 위의 바퀴, 물기 머금은 두 걸음, 뒤따라오는 같은 바퀴.
-    "wet_boots":[[0.,187.,.16,.7],[.11,187.,.2,.68],[.58,132.,.17,.78],[.6,484.,.15,.49],[.66,610.,.09,.3],[.84,154.,.17,.72],[.87,543.,.18,.41],[.92,733.,.12,.38],[1.17,187.,.16,.7],[1.28,187.,.2,.68]],
     "escapement":[[.04,722.,.053,.71],[.24,930.,.047,.73],[.44,722.,.053,.71],[.64,930.,.047,.73],[.84,722.,.053,.71]],
     "stop":[[.0,205.,.12,.72]],
     "claws":[[.24,1407.,.066,.76],[.32,1157.,.059,.67],[.52,807.,.095,.52]],
@@ -27,7 +25,7 @@ var cache:={}
 
 
 func prepare_sample(id:String) -> bool:
-    if not id in CUES and not id.begins_with("weight"):return false
+    if id != "wet_boots" and not id in CUES and not id.begins_with("weight"):return false
     if not cache.has(id):
         cache[id]=synthesize(id)
     return true
@@ -40,7 +38,48 @@ func play_sample(id:String) -> bool:
     return true
 
 
+## 10:21과 10:27의 바퀴 소리를 그대로 포갤 수 있게 한다.
+## 두 번째 녹음에만 구두 굽과 밑창에서 물이 튀는 두 걸음이 먼저 들린다.
+func _platform_recording() -> PackedFloat32Array:
+    var raw := PackedFloat32Array()
+    raw.resize(int(1.60 * RATE))
+    var rng := RandomNumberGenerator.new()
+    rng.seed = 1027
+    var rumble := 0.0
+    for i in int(0.38 * RATE):
+        var t := float(i) / RATE
+        var grit := rng.randf_range(-1.0, 1.0)
+        rumble = lerpf(rumble, grit, 0.12)
+        var rail := (rumble * 0.33 + grit * 0.012) * sin(PI * t / 0.38)
+        var hit := t - (0.026 if t < 0.163 else 0.163)
+        if hit >= 0.0:
+            var steel := sin(1081.0 * hit) + 0.43 * sin(2855.0 * hit) + 0.21 * sin(6527.0 * hit)
+            rail += (0.20 * steel + 0.15 * grit) * exp(-31.0 * hit)
+        raw[i] = rail
+        raw[i + int(1.20 * RATE)] = rail
+    for step in [0.49, 0.85]:
+        var start := int(step * RATE)
+        var heel := 132.0 if step < 0.8 else 110.0
+        var filtered := 0.0
+        for i in int(0.29 * RATE):
+            var t := float(i) / RATE
+            var grit := rng.randf_range(-1.0, 1.0)
+            filtered = lerpf(filtered, grit, 0.28)
+            var sole := sin(TAU * t * (heel - 330.0 * t)) * 0.39 + filtered * 0.62
+            var spray := smoothstep(0.012, 0.045, t) * exp(-15.0 * t)
+            raw[start+i] += sole * exp(-30.0 * t) + (grit + filtered) * spray * 0.18
+        for drop in 53:
+            var at := start + int(rng.randf_range(0.023, 0.195) * RATE)
+            var pitch := rng.randf_range(470.0, 2350.0)
+            var gain := rng.randf_range(0.04, 0.115)
+            for i in int(0.035 * RATE):
+                var t := float(i) / RATE
+                raw[at+i] += gain * sin(TAU * pitch * t * (1.0 + 6.0 * t)) * exp(-109.0 * t)
+    return raw
+
+
 func synthesize(id:String) -> AudioStreamWAV:
+    if id == "wet_boots":return _wave(_platform_recording())
     var voices:Array=CUES.get(id,[])
     if id.begins_with("weight"):
         var kg:=clampi(int(id.trim_prefix("weight")),0,14)
@@ -72,6 +111,10 @@ func synthesize(id:String) -> AudioStreamWAV:
                 noise+=z*.8
                 bell*=.64
             raw[first+i]+=env*(impact*noise+bell*.32)*power
+    return _wave(raw)
+
+
+func _wave(raw:PackedFloat32Array) -> AudioStreamWAV:
     var pcm:=PackedByteArray()
     pcm.resize(raw.size()*2)
     for i in raw.size():

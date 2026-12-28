@@ -29,6 +29,28 @@ func _proof_sheets() -> void:
     if not ready.input(KEY_E): _fail("old finished proof rejected")
 
 
+func _platform_sound(cue: String) -> void:
+    var note := preload("res://reconstruction/resonance.gd").new()
+    if cue != "wet_boots" or not note.prepare_sample(cue):
+        _fail("missing platform recording")
+    else:
+        var sample: AudioStreamWAV = note.cache[cue]
+        var bytes := sample.data
+        var second := sample.mix_rate * 2
+        var wheels := int(second * 0.38)
+        var after := int(second * 1.20)
+        if bytes.slice(0, wheels) != bytes.slice(after, after+wheels):
+            _fail("the second wagon must have the same wheels")
+        for start in [0.0, 0.49, 0.85]:
+            var first := int(start * sample.mix_rate) * 2
+            var peak := 0
+            for n in range(first, first + int(0.22 * second), 2):
+                peak = maxi(peak, absi(bytes.decode_s16(n)))
+            if peak < 2000 or peak >= 32000:
+                _fail("inaudible or clipped platform sound at " + str(start))
+    note.free()
+
+
 func _initialize() -> void:
     _proof_sheets()
     # 기준 음을 두 번째에 수집하고 긴 시행착오를 거친 상태도 빈 통을 다시 요구하지 않는다.
@@ -100,6 +122,8 @@ func _initialize() -> void:
                     _fail("%s key #%d %s %s"%[id,n,item.message,item.snapshot()])
             if not item.solved:
                 _fail(book.place+" "+id)
+            if i==0 and slot==1:
+                _platform_sound(item.sound)
             if item.input(KEY_E):
                 _fail(id+" duplicate")
             var bad=Kit.instrument(i,slot,{"page":slot,"cursor":900,"values":unused.values.map(func(_n):return 65535),

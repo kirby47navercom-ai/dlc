@@ -481,6 +481,8 @@ func _open() -> void:
     targets.hide()
     game._mode(game.Mode.INQUIRY)
     model=Kit.instrument(episode,slot,journal.recalled(episode))
+    if episode==0 and slot==1:
+        $Note.prepare_sample("wet_boots")
     bag.measure(model)
     bag.get_node("Counter").text=_ordinal()
     bag.appear()
@@ -506,7 +508,9 @@ func _measure(code:int) -> void:
         model=null
         slot=journal.next_slot(episode)
         _remember(true)
-        game.music.cue(&"restore" if journal.flags(episode) in [1,2] else &"fit")
+        # 성공음이 10시 21분의 첫 바퀴를 덮지 않게 한다.
+        if _report!=1 or episode!=0:
+            game.music.cue(&"restore" if journal.flags(episode) in [1,2] else &"fit")
         _project()
         return
     bag.measure(model,code in [KEY_E,KEY_ENTER,KEY_KP_ENTER,KEY_SPACE])

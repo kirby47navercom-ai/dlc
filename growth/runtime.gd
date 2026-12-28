@@ -356,6 +356,7 @@ func trial_goal() -> String:
 func tried(id: String) -> void:
     state.runs.erase("try_" + id)
     if _trial and _trial.id==id:
+        game.hud.dismiss_hint(_trial.trial_text)
         _trial = null
         _trial_due = true
         $Guide.cancel()

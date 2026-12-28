@@ -661,7 +661,9 @@ func fit(label: Label, width: float, size: int) -> float:
     return ceilf(extent)
 
 
-func dismiss_hint() -> void:
+func dismiss_hint(only_if_ending := "") -> void:
+    if only_if_ending and not $Screen/Notice/Line.text.ends_with(only_if_ending):
+        return
     if _timer:
         _timer.kill()
     notice.hide()

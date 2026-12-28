@@ -93,6 +93,8 @@ func early_scale() -> void:
     await tap(KEY_Q)
     check(scale.get_node("WarmWeight").is_visible_in_tree() and city.growth.trial_goal().is_empty()
             and not city.growth._suggest_trial(), "one heat cue, retired on use")
+    check(not city.hud.notice.visible or not city.hud.notice.get_node("Line").text.ends_with(
+            city.state.entry("SYS_THERM").trial_text), "the old Q prompt retires with the objective")
     await snap("weight_%d" % language)
     await tap(KEY_Q)
     check(not scale.get_node("WarmWeight").visible, "return to the ordinary pan")

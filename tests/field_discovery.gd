@@ -41,6 +41,9 @@ func search_roof() -> void:
     await go(world.sight.global_position.x, false)
     await frames(24)
     check(world.on_sill() and not world.saw_wiring() and not world.induction.visible, "returning across the canopy is not the solution")
+    var notice: Label = game.hud.notice.get_node("Line")
+    check(world.owl.perch_time > 0 and game.hud.notice.visible
+            and game.text.sight.get_slice("|",1) in notice.text, "Otto points from the canopy")
     await snap("sill")
     var prompt:Control=game.hud.prompt.get_node("Input").get_child(0)
     check(prompt.is_visible_in_tree() and not prompt.clickable and prompt.keys=="S","only the player can crouch")
@@ -48,6 +51,8 @@ func search_roof() -> void:
     key(KEY_S, true)
     await frames(55)
     check(world.saw_wiring() and world.induction.is_visible_in_tree(), "investigation works before restoring graphics")
+    check(world.reveal_left > 0 and not game.hud.notice.visible and not game.hud.prompt.visible,
+            "the magnet has a quiet beat before Nora speaks")
     var viewport := root.get_visible_rect()
     for item in [actor, world.owl, world.hat, world.induction, world.tube]:
         var focus: Vector2 = item.get_global_transform_with_canvas().origin
@@ -55,6 +60,9 @@ func search_roof() -> void:
     await snap("sight")
     key(KEY_S, false)
     await frames(55)
+    check(world.reveal_left == 0 and game.hud.notice.visible
+            and game.text.discovery.get_slice("|",1) in notice.text, "Nora names the magnet after the reveal")
+    await snap("magnet")
     check(world.camera.offset.is_zero_approx() and world.induction.visible, "camera released, connection remembered")
     check(before == Vector3i(book.stamps, book.xp, book.solved), "no farming or free solution")
     var copy := Case.new()

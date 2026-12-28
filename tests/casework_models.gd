@@ -662,9 +662,9 @@ func _initialize() -> void:
                     clock = at
                 elif clock>=0 and page.captions[i].contains("열 분"):
                     check(absi(lab.reading(i,true))==10,"missing minutes "+page.captions[i])
-    check(kinds.size()==9 and count==52 and seen.size()==42,"activity count")
+    check(kinds.size()==9 and count==51 and seen.size()==42,"activity count")
     check(decisions==25,"25 evidence decisions in seven cases")
-    check(studies==47 and Steps.STEPS.size()==studies,"47 physical observations")
+    check(studies==46 and Steps.STEPS.size()==studies,"46 physical observations")
     check(restorations.size()==42,"unique rules")
     check(tools.size()==32 and not tools.has("SYS_OWL"),"all tools except final repair")
     for gear in state.upgrades:

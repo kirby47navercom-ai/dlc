@@ -54,7 +54,7 @@ func _try_drag() -> void:
     var a:=_paper(0,0)
     var b:=_paper(1,0)
     var c:=_paper(2,0)
-    var axle:bool=view.index==3 or (view.index in [2,4] and dir==0)
+    var axle:bool=view.index==3 or (view.index==2 and dir==0)
     if axle:
         var step:=Vector2(23,0) if view.index==3 and dir==0 else Vector2(0,23)
         b=a+step

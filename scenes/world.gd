@@ -14,6 +14,10 @@ const Clue = Book.Clue
 @export_group("차양 끝 시야")
 @export_range(30, 175, 1, "suffix:px") var sight_reach := 74.0
 @export_range(0.2, 0.8, 0.01, "suffix:s") var sight_pan := 0.42
+@export_range(0.5, 2.5, 0.05, "suffix:s") var quiet_view := 1.2
+@export_range(70, 330, 5, "suffix:px") var perch_approach := 175.0
+var suggested := false
+var reveal_left := 0.0
 @export_group("하역장 감압")
 @export_range(.1,1.2,.05,"suffix:s") var rail_fade := .55
 @export_range(0.18, 0.55, 0.01, "suffix:s") var release_pan := 0.28
@@ -100,6 +104,8 @@ func reset_position(x: float) -> void:
     hero.facing = book.resume_facing if x > 0 else 1.0
     hero.align_art()
     looking_from_sill = false
+    suggested = false
+    reveal_left = 0.0
     if _glance:
         _glance.kill()
     camera.offset.x = 0.0
@@ -140,6 +146,7 @@ func apply_stage(animate := false) -> void:
     $PneumaticTube/Fittings/ContactEast.visible = shadows
     $PneumaticTube/Fittings/PipeShade.visible = shadows
     $Spots/Gate/Gateway/WestFoot.visible = shadows
+    $Spots/Gate/Gateway/Oxide.visible = steam
     $Spots/Gate/Gateway/EastFoot.visible = shadows
     if normal:
         hero.configure(Book.Growth.new())
@@ -243,11 +250,16 @@ func on_sill() -> bool:
 
 func _observe() -> void:
     var low: bool = hero.can_move and hero.crouched
-    var inspecting := low and on_sill()
+    var inspecting: bool = (low or reveal_left > 0.0) and hero.can_move and on_sill()
+    if hero.can_move and book.stage >= Stage.MOBILITY and book.stage < Stage.RELEASED and not saw_wiring() \
+            and absf(hero.global_position.x - sight.global_position.x) < perch_approach \
+            and absf(hero.global_position.y - sight.global_position.y) < 38.0:
+        owl.set_perch(sight.get_node("Perch").global_position, 0.24)
     if looking_from_sill != inspecting:
         looking_from_sill = inspecting
         if inspecting and not saw_wiring():
             book.growth.runs.saw_wiring = 1
+            reveal_left = quiet_view
             show_circuit()
             wiring_spotted.emit()
         # Prototype 단계의 프레임 복원이 position을 소유한다. 시선 이동은 별도 오프셋을 쓴다.

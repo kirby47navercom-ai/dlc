@@ -6,7 +6,7 @@ const Campaign := preload("res://city/campaign.tscn")
 const ANSWERS := {
     "board": [KEY_D, KEY_D, KEY_E],
     "rail": [KEY_D, KEY_E],
-    "scale": [KEY_D, KEY_E, KEY_A, KEY_E],
+    "scale": [KEY_E, KEY_E, KEY_E],
     "type0": [KEY_D, KEY_E],
     "type1": [KEY_A, KEY_E],
     "type2": [KEY_D, KEY_E, KEY_E],

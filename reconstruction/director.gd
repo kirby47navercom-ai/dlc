@@ -112,6 +112,8 @@ func begin(page:String,back:Callable) -> void:
         var lever=room.stages.get_child(i).get_node_or_null("Mover")
         if lever:lever.finish()
     _report=int(saved.get("report",-1))
+    # 예전 분기선 풀이 직후에 저장한 기록에도 새 선로 문제를 요구하지 않는다.
+    if episode==0 and _report==2:_report=-1
     _project(true)
     if _report>=0:
         _observation()
@@ -309,7 +311,7 @@ func _read(lines:String,after:Callable) -> void:
     way.hide()
     targets.hide()
     if bag.visible:bag.dismiss()
-    game._say(lines,after)
+    game._say(lines,after,null,false,&"dome" if episode==8 else &"")
 
 
 func _choose() -> void:
@@ -466,6 +468,14 @@ func _cross() -> void:
 
 
 func _open() -> void:
+    if episode==0 and slot==2:
+        # 두 기록을 모은 뒤에는 작업대에서 곧바로 증거를 대조한다.
+        if not journal.step(episode,slot):return
+        way.hide()
+        targets.hide()
+        _argue()
+        _remember(true)
+        return
     part=Part.INSTRUMENT
     way.hide()
     targets.hide()
@@ -579,7 +589,7 @@ func _closing() -> void:
         game._say(lines,_file,null,false,&"exchange")
     else:
         if replaying:_cut=1
-        game._say(lines,_file)
+        game._say(lines,_file,null,false,&"dome" if episode==8 else &"")
     _perform(0.0)
 
 

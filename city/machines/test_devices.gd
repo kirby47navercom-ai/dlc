@@ -9,7 +9,7 @@ class Campaign extends Node:
 const INPUTS := {
     "board": [KEY_D, KEY_RIGHT, KEY_E],
     "rail": [KEY_RIGHT, KEY_E],
-    "scale": [KEY_D, KEY_E, KEY_A, KEY_E],
+    "scale": [KEY_E, KEY_E, KEY_E],
     "type0": [KEY_D, KEY_E],
     "type1": [KEY_A, KEY_ENTER],
     "type2": [KEY_D, KEY_KP_ENTER, KEY_E],
@@ -100,15 +100,16 @@ func _exercise() -> void:
         machine.open_device(id)
         var reverse := id == "reverse"
         var guide := machine.get_node("Console/Instructions")
-        _expect(guide.visible and guide.get_node("Adjust").visible != reverse, id + " controls")
+        _expect(guide.visible and guide.get_node("Adjust").visible == (id not in ["reverse","scale"]), id + " controls")
         _expect(guide.get_node("Accept/Caps/First/Top/Glyph").text == ("X" if reverse else "E"), id + " confirm key")
         await _capture(id)
         # The original edition is already under the middle axis. Select
         # the cap for the mistake, then return to the first socket.
         if id == "lens1":
             _press(KEY_RIGHT)
-        _press(KEY_X if id == "reverse" else KEY_E)
-        _expect(cues.back() == &"error" and machine.visible, id + " wrong answer")
+        if id != "scale":
+            _press(KEY_X if id == "reverse" else KEY_E)
+            _expect(cues.back() == &"error" and machine.visible, id + " wrong answer")
         if id == "reverse":
             await create_timer(machine.sweep_duration * 0.5 - machine._sweep).timeout
             await _capture("gold")
@@ -123,8 +124,10 @@ func _exercise() -> void:
                 _expect(guide.get_node("Accept/Caption").text == machine.get_node("Programs/load").accept,
                     "scale second step")
                 await _capture("loaded")
-                _press(KEY_E)
-                _expect(cues.back() == &"error", "second load wrong")
+            if id == "scale" and machine._covered and not machine._busy:
+                _expect(machine.get_node("Console/Scale/Evidence").visible, "the outline fits around the smaller lead")
+                await create_timer(0.36).timeout
+                await _capture("outline")
         _expect(cues.back() == &"fit", id + " success")
         _expect(not guide.visible and machine._busy and not machine.has_node("Console/Success"),id + " no success badge")
         var train: TextureRect = machine.get_node("Console/Rail/Train")

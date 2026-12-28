@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Texture2D" path="res://art/inquiry/margins/lead.tres" id="ingot"]
+
 [ext_resource type="Script" path="res://interface/language/inscription.gd" id="inscription"]
 [ext_resource type="Script" path="res://city/machines/select_plates.gd" id="plates"]
 [ext_resource type="Theme" path="res://interface/lettering.tres" id="theme"]
@@ -312,3 +314,44 @@ text = "왼쪽에 올릴 표준추"
 horizontal_alignment = 1
 vertical_alignment = 1
 theme_override_fonts/font = ExtResource("tag")
+
+[node name="Evidence" type="Control" parent="."]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 1020.0
+offset_bottom = 320.0
+mouse_filter = 2
+
+[node name="Sample" type="TextureRect" parent="Evidence"]
+offset_left = 534.0
+offset_top = 125.0
+offset_right = 864.0
+offset_bottom = 209.0
+mouse_filter = 2
+texture = ExtResource("ingot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Outline" type="Line2D" parent="Evidence"]
+points = PackedVector2Array(491, 82, 907, 82, 907, 235, 491, 235)
+closed = true
+width = 3.0
+default_color = Color(0.96,0.75,0.38,1)
+
+[node name="Void" type="Line2D" parent="Evidence/Outline"]
+points = PackedVector2Array(512, 103, 886, 103, 886, 214, 512, 214)
+closed = true
+width = 1.5
+default_color = Color(0.94,0.77,0.52,0.74)
+
+[node name="GapLeft" type="Line2D" parent="Evidence/Outline"]
+points = PackedVector2Array(523, 161, 531, 154, 523, 161, 531, 168, 523, 161, 628, 161, 620, 154, 628, 161, 620, 168)
+width = 2.0
+default_color = Color(0.68,0.95,0.91,1)
+
+[node name="GapRight" type="Line2D" parent="Evidence/Outline"]
+position = Vector2(1400, 0)
+scale = Vector2(-1,1)
+points = PackedVector2Array(523, 161, 531, 154, 523, 161, 531, 168, 523, 161, 628, 161, 620, 154, 628, 161, 620, 168)
+width = 2.0
+default_color = Color(0.68,0.95,0.91,1)

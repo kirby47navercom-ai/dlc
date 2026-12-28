@@ -86,7 +86,7 @@ const OLD := [
     ["reverse","mirror",{"focus":13,"plate":0,"step":1,"values":[0,0,0,1,0,1,0,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0]}],
     ["reverse","clock",{"focus":3,"paused":true,"plate":0,"sample":"clock","step":2,"values":[5,7,4,6]}],
 ]
-const COUNTS:=[9,8,6,7,6,8,8]
+const COUNTS:=[9,8,6,7,6,8,7]
 
 
 func play() -> void:
@@ -139,7 +139,7 @@ func play() -> void:
                 check(sheet.model.route==page.instruments and sheet.model.snapshot()==next,"save again on new route "+tag)
         resumed+=1
         if resumed%8==0: await frames(2)
-    check(resumed==83 and retired==31 and fresh==52 and all.is_empty(),"all legacy/active checkpoints")
+    check(resumed==83 and retired==32 and fresh==51 and all.is_empty(),"all legacy/active checkpoints")
     check(sheet.data.facts.is_empty() and before==Vector2i(city.state.xp,city.state.stamps),"no proof or payment on load")
     sheet._fold()
     sheet.data=journal

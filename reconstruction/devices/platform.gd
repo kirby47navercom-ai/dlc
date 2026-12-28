@@ -1,7 +1,7 @@
 extends "res://reconstruction/devices/instrument.gd"
 ## 반복 가능한 시험 주행. 실어 보지 않은 추는 미리 결과를 보여 주지 않는다.
 const MASS := [2,4,8]
-const STRIPS := [["선로 마찰",5,7,3],["증기 빠짐",6,2,2],["짧은 기적",7,4,2],["바퀴 두 번",2,5,3]]
+const STRIPS := [["젖은 발소리",5,7,3],["수레바퀴",6,2,2],["바퀴 두 번",7,4,2],["증기 빠짐",2,5,3]]
 const RAILS := [[3,4],[2,3],[6,5]]
 const TRACK := [4,2,5]
 
@@ -97,7 +97,7 @@ func verify() -> bool:
             if edge!=strip[1]:
                 return reject("%d번째 띠 앞에서 떨림이 %d칸에서 %d칸으로 뛴다."%[i+1,edge,strip[1]])
             edge=strip[2]
-        sound="spool"
+        sound="wet_boots"
         return edge==4
     else:
         sound="roll"

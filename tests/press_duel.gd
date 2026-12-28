@@ -60,6 +60,9 @@ func reserve() -> void:
 func first_look() -> void:
     city._practice = true
     await launch(0)
+    panel._process(dial.pull_time)
+    var ink: ShaderMaterial = panel.get_node("Impression/Bleach").material
+    check(not dial.lost and is_equal_approx(ink.get_shader_parameter("drain"),.55),"even a perfect run loses colour")
     var reserve_before: int = panel.backups
     for i in 3:
         sweep_to(0.5)
@@ -89,6 +92,14 @@ func duel() -> void:
             await frames(93)
             panel.set_process(false)
         check(not panel._busy and dial.phase == i, "one plate per strike %d" % i)
+        if i>0:
+            panel._process(dial.pull_time)
+            if i==1:
+                var channel := AudioServer.get_bus_index(&"UnderSeal")
+                check(channel>0 and city.music.get_node("Score/Sunloom").bus==&"UnderSeal"
+                        and is_equal_approx(AudioServer.get_bus_volume_db(channel),-10.),"muffled preview, no missed beat")
+            else:
+                check(dial.stuttering() and city.music.get_node("Score/Sunloom").bus==&"Music","only decoration stutters")
         var guards := 3 if i == 0 else 0
         check(not dial.lost and panel.backups == 0 and dial.misses == guards, "no refill on advancement")
         check(is_equal_approx(2.0 * panel._gold_radius(), [1.08,0.80,0.65][i]), "distinct timing")
@@ -175,6 +186,8 @@ func play() -> void:
         prefs.change("soft_light", 1, false)
         city._practice = true
         await launch()
+        panel._process(dial.pull_time)
+        check(not panel.get_node("Impression").visible and not dial.stuttering(), "no effect under reduced motion")
         sweep_to(0.5)
         check(panel._golden and dial.get_node("Axis/Focus").visible and not dial.get_node("Axis/Flash").visible and
                 not panel.assembly.get_node("Flare").visible, "reduced light keeps a solid timing cue")

@@ -145,7 +145,7 @@ func _greet() -> void:
 
 
 func test_balance() -> bool:
-    if _zone != 2 or not available("scale_check"):
+    if _zone != 2 or not available("scale_check",true):
         return false
     _start_line("scale_check")
     return true

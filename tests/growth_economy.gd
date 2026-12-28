@@ -239,6 +239,26 @@ func direct_path() -> void:
     city.free()
 
 
+func split_postage() -> void:
+    for page in ["cups","punch"]:
+        var city := City.new()
+        var old := City.new()
+        var tag: String = City.ADVANCES[page] + ":won"
+        var before: int = city.stamps()
+        check(city.advance_postage(page) and city.stamps()==before+2,"halfway stamps " + page)
+        check(not city.advance_postage(page) and city.stamps()==before+2,"no repeated advance")
+        check(city.mark(tag) and old.mark(tag), "finish both editions")
+        check(not old.advance_postage(page), "old solved save cannot claim an advance")
+        check(city.stamps()==old.stamps() and city.xp()==old.xp(), "identical chapter totals")
+        city.free()
+        old.free()
+    var base := Growth.new()
+    var full := Growth.new()
+    base.reward("mail",0,true)
+    full.reward("mail",0,true,1,false,false,false,true)
+    check(full.stamps==base.stamps+1 and base.xp==full.xp,"one stamp for all three rings")
+
+
 func receipts() -> void:
     var state := Growth.new()
     state.badge("ACH_CASE1")
@@ -377,6 +397,7 @@ func _initialize() -> void:
     choices()
     opening_budget()
     direct_path()
+    split_postage()
     receipts()
     activities()
     persistence()

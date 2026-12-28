@@ -139,7 +139,7 @@ func _bind_route() -> void:
     route_mounted.emit()
 
 
-func open(is_map: bool, story: Node, record: Node, goal: String, challenge := false) -> void:
+func open(is_map: bool, story: Node, record: Node, goal: String, challenge := false, example := false) -> void:
     _challenge_zone = record.zone if challenge else -1
     if is_map and not record.growth.has("UI_MAP"):
         return
@@ -148,10 +148,14 @@ func open(is_map: bool, story: Node, record: Node, goal: String, challenge := fa
     _record = record
     _state = record.growth
     _last = mini(record.level, story.get_child_count() - 1)
-    _at = record.zone
+    var show_pair: bool = not is_map and (example or _state.runs.erase("try_UI_BOARD")) and _state.has("UI_BOARD")
+    _at = 0 if show_pair else record.zone
     _objective = goal
     show()
     _switch(is_map, true)
+    if show_pair:
+        _choose(0)
+        _choose(1)
 
 
 func _prepare_notes() -> void:

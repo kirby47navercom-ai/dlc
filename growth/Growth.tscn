@@ -29,6 +29,7 @@
 
 [node name="Growth" type="Node2D"]
 script = ExtResource("script")
+mail_reply = PackedStringArray("클라라@3|유리 도장함이 깨지지도 않고 왔네요. 손등 메모보다 오래 남겠어요.","마르코@3|유리 도장함, 일 분도 안 늦고 도착했습니다. 역시 정시 배달이 최고죠.","그레타@1|유리 도장함이 멀쩡하네? 험하게 굴릴 줄 알았는데 제법이야.")
 workshop_scene = ExtResource("shop")
 challenges_scene = ExtResource("games")
 redaction_scene = ExtResource("counter")

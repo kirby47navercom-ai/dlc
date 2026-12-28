@@ -79,7 +79,7 @@ func _catalogs() -> void:
             "Letter1.ending.3","Letter1.ending.4","Investigation3.b.0","Investigation3.tips.1"],
         "상자":["Case3.flower.opening.2","Case3.flower.result.0","Case3.flower.result.3",
             "Case3.close.1","Greenhouse.after_link","ui.garden.134","ui.garden.146"],
-        "공중 인쇄소":["Greenhouse.solved.2","Case3.flower.result.2"],
+        "공중 인쇄소":["Greenhouse.solved.4","Case3.flower.result.2"],
         "태양 편집기":["Press.journal_detail.0","Press.journal_known.0","Tower.intro.0"],
         "수조":["Investigation1.start.1","Investigation1.cards.1","Investigation1.tips.1"],
         "배경":["Backup.lockgate.hints.1"],
@@ -203,6 +203,9 @@ func _film_and_stamp_captions() -> void:
 
 
 func _marked() -> void:
+    expect(tr("◆ 이번 사건") == "◆ This case" and tr("◇ 오토의 관심") == "◇ Otto's pick",
+            "Workshop badges survive a language switch")
+    expect(tr("◇ 원본 선화 완성") == "◇ Full Line Art", "Workshop choices translate with badges")
     for n in 4:
         var leo: PackedStringArray=Lexicon.STORY.lines["Press.talk.%d"%n]
         expect("세 군데" not in leo[0] and "신원 미상" not in leo[0] and "three spots" not in leo[1].to_lower() and "unidentified" not in leo[1].to_lower(), "Let the player locate the edits")

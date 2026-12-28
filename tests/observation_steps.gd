@@ -31,7 +31,6 @@ const STEPS: Dictionary = {
     "punch_stamp": "WSFDDDFDDF",
     "toby_stamp": "WSDFDDDF",
     "ledger_stamp": "WSFDDDFDF",
-    "consent_stamp": "WSDFDDDDF",
     "loop_film": "AAAF",
     "draft_film": "DDFSDF",
     "roller_film": "DDF",

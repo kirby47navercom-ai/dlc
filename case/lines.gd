@@ -7,6 +7,7 @@ extends Node
 @export_multiline var strap: String
 @export_multiline var invoice: String
 @export_multiline var sight: String
+@export_multiline var discovery: String
 @export_multiline var open_book: String
 @export_multiline var seen_hat: String
 @export_multiline var seen_capsule: String

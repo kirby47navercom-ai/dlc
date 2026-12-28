@@ -122,6 +122,7 @@ var _over_notice := false
 var _waiting_for_exit := false
 var _lines := PackedStringArray()
 var _scene := &""
+var upper_dialogue := false
 var _line_number := 0
 var preferences: Node
 var _letters: Tween
@@ -252,7 +253,7 @@ func _apply_reading() -> void:
     if motion.enabled != animate:
         motion.stop()
         if talk.visible:
-            motion.speech(false, false, _decorated, _scene == &"exchange")
+            motion.speech(false, false, _decorated, upper_dialogue)
     motion.enabled = animate
     var next_pace: int = preferences.LETTERS[preferences.values.pace] if preferences else 0
     if _pace != next_pace:
@@ -268,7 +269,7 @@ func _apply_reading() -> void:
             _fit_card()
         if talk.visible and not _spoken.is_empty():
             _speech()
-            motion.speech(false, false, _decorated, _scene == &"exchange")
+            motion.speech(false, false, _decorated, upper_dialogue)
 
 
 func _paint_actions(bar: Control) -> void:
@@ -318,7 +319,7 @@ func _apply_art(state: RefCounted) -> void:
     _prompt_value = ""
     if talk.visible:
         _speech()
-        motion.speech(false, false, _decorated, _scene == &"exchange")
+        motion.speech(false, false, _decorated, upper_dialogue)
     if _card and _card.visible:
         _paper()
 
@@ -588,6 +589,7 @@ func clear() -> void:
     imprint.reset()
     _scene = &""
     _line_number = 0
+    upper_dialogue = false
     insight.cancel()
     $Fit.stop()
     stamp.reset()
@@ -934,6 +936,7 @@ func advance() -> bool:
                 $ExpressionCue.start(0.001*wait)
     _spoken = line[-1]
     _line_number += 1
+    upper_dialogue = _scene == &"exchange" or (_scene in [&"dome",&"backstage"] and _speaker == "베르너")
     line_started.emit(_scene, _line_number)
     var shot := Exhibit.shot_for(_scene, _line_number)
     if shot != (_exhibit.shot if _exhibit else Exhibit.Shot.NONE):
@@ -950,7 +953,7 @@ func advance() -> bool:
             _letters = create_tween()
             _letters.tween_property(body, "visible_characters", count, float(count - 1) / _pace)
     var pose := _portrait_id()
-    motion.speech(not talk.visible, previous != _speaker, _decorated, _scene == &"exchange")
+    motion.speech(not talk.visible, previous != _speaker, _decorated, upper_dialogue)
     if _decorated and talk.visible and not cinema.visible and previous == _speaker and last_pose != pose:
         motion.reaction(pose,guest)
     talk.show()

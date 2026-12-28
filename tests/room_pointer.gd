@@ -40,6 +40,17 @@ func play() -> void:
                     await walk_to_marker(false)
                     check(film.step==step+1 and not game.hero.crouched, "complete one step")
             await walk_to_marker(true)
+            if i==0 and slot==2:
+                check(film.part==film.Part.CLAIM and not film.targets.visible, "compare the two recordings directly")
+                await tap(KEY_ESCAPE)
+                await frames(12)
+                check(not film.active and logbook.next_slot(0)==3, "pause after comparison")
+                film.begin("pause",game._field)
+                await frames(18)
+                check(film.part==film.Part.CLAIM, "resume without another turnout puzzle")
+                await tap(KEY_ESCAPE)
+                await frames(12)
+                continue
             check(film.part==film.Part.INSTRUMENT and not film.targets.visible, "open the instrument")
             await tap(KEY_ESCAPE)
             await frames(18)

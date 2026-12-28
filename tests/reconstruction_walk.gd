@@ -109,6 +109,8 @@ func _reach_target() -> void:
                 await _shot("complete1",44)
             elif step==1 or step==director.room.stages.get_child_count():
                 await _shot("complete%d"%step,59)
+    if render and director.episode==0 and director.part==director.Part.CLAIM:
+        await _shot("comparison",22)
     progress+=1
 
 

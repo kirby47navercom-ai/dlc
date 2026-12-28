@@ -171,7 +171,7 @@ func _say(words:String,then:Callable) -> void:
     $Catch.hide()
     $Stage.hide()
     chart.set_process(false)
-    game._say(words,then)
+    game._say(words,then,null,false,&"backstage" if index==4 else &"")
 
 
 func walk() -> void:
@@ -237,9 +237,9 @@ func look(which:int) -> void:
     if _calm():_motion.custom_step(unfold)
     paper.get_node("Title/Heading").write(text.title)
     paper.get_node("Title/Path").write(Logbook.CHANNELS[text.senses[which]]+"    ·    "+text.markings[which])
-    var move_names:=[["시각","박자"],["좌우","좌우"],["천 선택","좌우"],["기울이기","필름 밀기"],["기록 고르기","서명 고르기"]]
+    var move_names:=[["시각","박자"],["좌우","좌우"],["천 선택","좌우"],["기울이기","필름 밀기"],["틈 선택","서명 고르기"]]
     keys.get_node("X").caption=move_names[index][side]
-    keys.get_node("Y").visible=index in [1,2,3] or index==4 and side==0
+    keys.get_node("Y").visible=index in [1,2,3]
     keys.get_node("Y").caption=["","높이","천 밀기" if side==0 else "높이","필름 선택","회전"][index]
     keys.get_node("Turn").visible=index==2 and side==1
     keys.get_node("Reset").visible=not keys.get_node("Turn").visible

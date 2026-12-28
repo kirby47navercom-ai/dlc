@@ -36,7 +36,7 @@ func search_roof() -> void:
     await go(alley_x("Awning"), false)
     await frames(24)
     await tap()
-    check(game.text.sight in game.hud._lines, "the torn waybill gives a reason to look back")
+    check(game.text.sight not in game.hud._lines, "the waybill leaves the magnet for the field")
     await finish_lines()
     await go(world.sight.global_position.x, false)
     await frames(24)

@@ -1,4 +1,5 @@
 extends CanvasLayer
+@export_multiline var advance_line: String
 const Bindings := preload("res://interface/keys/bindings.gd")
 const Pointer := preload("res://interface/keys/pointer.gd")
 ## 수사 기록은 게임과 한 슬롯에 저장한다. 대사 중에는 지면을 덮어 필드를 그대로 보여 준다.
@@ -419,8 +420,13 @@ func _complete() -> void:
         registry.tracking = ""
     model = null
     _dirty = false
+    # proven()이 이 입증을 곧바로 저장하므로 우표와 지급 표식도 같은 저장에 넣는다.
+    var advanced: bool = registry.zone >= 0 and game.record.advance_postage(page.id)
+    var announce: bool = advanced and game.record.mark("advance_notice")
     var extra: String = game.growth.proven(page.id)
     var lines := _reading()
+    if announce:
+        lines += "\n" + advance_line
     if page.id=="cart" and registry.zone!=2:
         lines+="\n"+game.story.cart_return
     elif page.id=="order" and not data.records.has("consent"):

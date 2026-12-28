@@ -436,10 +436,16 @@ func buy_list(parts: Array) -> void:
         await reach("Desk")
         await tap()
     check(city.growth.shop.visible,"open tools")
+    var linking: bool = "UI_BOARD" in parts and not city.state.has("UI_BOARD")
     for id in parts:
         if not city.state.has(id):
             await investigate.purchase(id)
     await tap(KEY_ESCAPE)
+    if linking:
+        await frames(32)
+        check(city.mode == city.Mode.BOOK and city.notebook._at == 0 and city.notebook._pair == 3
+                and city.notebook._thread.is_visible_in_tree(), "show the first pair without proving a new case")
+        await tap(KEY_ESCAPE)
     await dialogue()
 
 
@@ -762,7 +768,7 @@ func districts() -> void:
     await dialogue()
     check(city.record.level==7 and city.mode==city.Mode.FIELD,"free exploration")
     check(city.state.count_branch("")==33 and city.state.pixels()==1,"original image at final repair")
-    check(investigate.trials==52 and investigate.opened==42 and investigate.turns==25 and pilot.visited==15,"all proofs")
+    check(investigate.trials==51 and investigate.opened==42 and investigate.turns==25 and pilot.visited==15,"all proofs")
     if rail:
         check(boardings>=10,"tram revisits")
         print("PASS tram boardings ",boardings)

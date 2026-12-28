@@ -34,70 +34,31 @@ func spectrum() -> void:
             check(clip.save_to_wav(evidence_dir.path_join("impact_"+str(i)+".wav"))==OK,"audio")
 
 
-func measure() -> void:
-    city._mode(city.Mode.MACHINE)
-    panel.open_device("scale")
-    await tap(KEY_D)
-    await tap()
-    await frames(16)
-
-
 func trials() -> void:
-    await measure()
-    check(not panel._ring and not panel._density and feel.voice==&"","tools alone remain quiet")
-    await tap(KEY_ESCAPE)
     city.state.research.prove("lead")
     city.state.research.prove("replace")
-    await measure()
-    check(feel.voice==&"shell" and panel._row.name==&"load","empty case")
+    city._mode(city.Mode.MACHINE)
+    panel.open_device("scale")
+    await frames(20)
+    check(panel._ring and panel._row.name==&"scale","seal removed before the demonstration")
+    var beam = panel.get_node("Console/Scale/Balance")
+    check(beam.progress < .5,"reference alone")
+    await tap()
+    await frames(24)
+    check(feel.voice==&"ingot" and panel._row.name==&"load","lead strikes the pan")
+    check(is_equal_approx(beam.progress,.5),"equal weights")
     await snap("scale_empty")
-    var inclination: float=panel.get_node("Console/Scale/Balance").progress
-    await tap(KEY_D)
-    check(feel.voice==&"timber","wood")
-    await tap(KEY_D)
-    await frames(18)
-    check(feel.voice==&"ingot","ingot")
-    check(panel.get_node("Console/Scale/Balance").progress>inclination+.2,"live weight")
-    check("짧은" in panel.get_node("Console/Scale/Log").text,"silent comparison")
+    await tap()
+    await frames(24)
+    var outline:Line2D=panel.get_node("Console/Scale/Evidence/Outline")
+    var sample:TextureRect=panel.get_node("Console/Scale/Evidence/Sample")
+    check(outline.is_visible_in_tree() and sample.is_visible_in_tree(),"casing and lead are visible together")
+    check(outline.points[1].x-outline.points[0].x>sample.size.x and is_equal_approx(beam.progress,.5),"same weight, different size")
+    check(feel.voice==&"shell","hollow case sound")
     await snap("scale_full")
-    await check_scale_labels()
     await tap(KEY_ESCAPE)
     city.music.stop_all()
     check(not feel.playing,"stop all")
-
-
-func check_scale_labels() -> void:
-    # Density is optional. Cycle all three readings, including the wide frame
-    # that is never selected on the shortest route through the case.
-    var previous := TranslationServer.get_locale()
-    var english := preload("res://interface/language/lexicon.gd").new()
-    english.configure(true)
-    TranslationServer.add_translation(english)
-    TranslationServer.set_locale("en")
-    var seen := {}
-    for action in [KEY_A, KEY_A, KEY_D, KEY_D]:
-        await tap(action)
-        # The side fasteners sit inside the painted mass plates.
-        var mass: Label = panel.get_node("Console/Scale/Weight%d/Mass" % panel._cursor)
-        var title := tr(mass.text)
-        var point := mass.get_theme_font_size("font_size")
-        var span := mass.get_theme_font("font").get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,point).x
-        check(span <= mass.size.x - 28 and point >= 20, "Clear the brass fasteners on " + title)
-        var log_line: String = panel.get_node("Console/Scale/Log").text
-        check(title == tr(log_line).get_slice("·",0).strip_edges(), "Match the sound note for " + title)
-        for side in 2:
-            var pan: Panel = panel.get_node("Console/Scale/Pan%d" % side)
-            var label: Label = pan.get_node("Value")
-            var copy := tr(label.text)
-            if side == 1:
-                seen[copy] = true
-            var width := label.get_theme_font("font").get_string_size(copy,HORIZONTAL_ALIGNMENT_LEFT,
-                    -1,label.get_theme_font_size("font_size")).x
-            check(copy != label.text and width <= pan.size.x - 8 and label.size.x <= pan.size.x,
-                    "Scale plate " + copy)
-    check(seen.size() == 3, "All three density readings")
-    TranslationServer.set_locale(previous)
-    TranslationServer.remove_translation(english)
 
 
 func notebook() -> void:

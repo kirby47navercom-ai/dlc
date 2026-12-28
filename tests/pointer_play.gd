@@ -106,26 +106,18 @@ func devices() -> void:
                 await Mouse.send(self, middle + Vector2.LEFT * 220)
                 check(panel._cursor == 1 and not panel._busy, "choose a line directly before locking")
             "scale":
-                await Mouse.hit(panel._weights[dest])
-                check(panel._cursor == dest, "weight")
-                var arm: Control = panel._weights[dest]
+                var arm: Control = panel._weights[1]
                 var home := arm.position
                 var left := Mouse.center(panel.get_node("Console/Scale/LeftTray"))
                 var right := Mouse.center(panel.get_node("Console/Scale/RightTray"))
                 var pickup := Mouse.center(arm)
-                await Mouse.drag(self, [pickup, pickup.lerp(right, 0.6), right])
+                await Mouse.drag(self, [pickup, pickup.lerp(left,0.6), left])
                 check(panel._row.name == &"scale" and arm.position == home and not panel.console.holding(),
-                        "dropping over the other pan returns the weight without an answer")
-                await Mouse.drag(self, [pickup, pickup.lerp(left, 0.6), left])
-                check(panel._row.name == &"load" and not panel._busy and not panel.console.holding(),
-                        "carry the 8 kg weight onto the left pan")
-                await Mouse.hit(panel._loops[1])
-                check(panel._cursor == 1, "the hook above a weight is also selectable")
-                await Mouse.send(self, left)
-                check(panel.feedback.text == panel._row.clue, "the previous pan stops accepting answers")
+                        "wrong pan leaves the lead at the hook")
+                await Mouse.drag(self, [pickup, pickup.lerp(right,0.6), right])
+                check(panel._row.name == &"load" and not panel._busy, "weigh the lead on the right")
                 await Mouse.send(self, right)
-                check(panel.feedback.text == panel._row.doubt and not panel._busy,
-                        "press the active pan to test the selected cargo")
+                check(panel._covered and panel.get_node("Console/Scale/Evidence").visible, "compare casing without repeating the number")
             "lens0":
                 await Mouse.hit(panel.get_node("Console/Lens/Socket%d" % dest))
                 check(panel._cursor == dest, "lens socket")

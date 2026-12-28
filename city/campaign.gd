@@ -476,6 +476,7 @@ func _input(event: InputEvent) -> void:
             elif ok:
                 _interact()
             elif key == KEY_Q and state.has("SYS_THERM"):
+                growth.tried("SYS_THERM")
                 thermal = not thermal
                 thermal_remaining = 8.0
                 echo_left = 0
@@ -485,6 +486,7 @@ func _input(event: InputEvent) -> void:
                 if thermal and state.has("ACH_FORGE"):
                     hud.hint("열감 투시    ·    Q   해제", 1.5)
             elif key == KEY_R and state.has("SYS_ECHO"):
+                growth.tried("SYS_ECHO")
                 thermal = false
                 _replay()
                 if zone in [1, 2] and not has("echo"):
@@ -509,6 +511,7 @@ func _input(event: InputEvent) -> void:
             elif key == KEY_X and state.has("SYS_REVERT"):
                 var spot := _nearest()
                 if spot and spot.name == &"chest":
+                    growth.tried("SYS_REVERT")
                     _rare("chest")
                 else:
                     hud.hint("검열 상자 앞에서 X   봉인 해제")
@@ -719,11 +722,15 @@ func _interact() -> void:
         return
     match id:
         "NPC":
+            var thanks: String = growth.take_thanks(zone)
             if not has("npc"):
                 var encounter: String = chapter.talk
                 if chapter.repeat_greeting:
                     encounter = encounter.rsplit("\n",true,1)[0]
-                _reward("npc", encounter)
+                _reward("npc", encounter + ("\n" + thanks if thanks else ""))
+            elif thanks:
+                save_now()
+                _say(thanks, _resume_visit)
             elif record.recipient_at(zone) > 0:
                 var recipient: int = record.recipient_at(zone)
                 if zone == 0 and not has("after"):
@@ -880,10 +887,9 @@ func _operate(id: String) -> void:
     # The canal terminals keep moving the bridges after the case is closed.
     if (has("won") and not id.begins_with("switch")) or not _ready_for_case():
         if id == "scale" and not has("won") and (not has("a") or not has("b")) \
-                and not state.research.proved("replace") and growth.asides.test_balance():
-            if hud.motion.enabled:
-                points.get_node("scale/Icon").play_once(0.56)
-            growth._cue(&"latch")
+                and not state.research.proved("replace") and growth.asides.available("scale_check",true):
+            _mode(Mode.MACHINE)
+            machines.open_device("scale", -1)
             return
         hud.hint(goal(), 4)
         return
@@ -943,6 +949,11 @@ func _operate(id: String) -> void:
         machines.open_device(id)
     else:
         hud.hint(goal())
+
+
+func _resume_visit() -> void:
+    _field()
+    _interact()
 
 
 func _stage_clara() -> void:
@@ -1015,6 +1026,12 @@ func _next_device() -> String:
 
 
 func _finish_machine(id: String, success: bool) -> void:
+    if id == "scale_check":
+        _field()
+        if success:
+            if hud.motion.enabled:points.get_node("scale/Icon").play_once(0.56)
+            growth.asides.test_balance()
+        return
     if id.begins_with("prism"):
         _finish_mirror(id, success)
         return
@@ -1110,8 +1127,13 @@ func save_now() -> void:
 func close_growth(previous: int) -> void:
     if previous < 7 and record.level == 7:
         _restore_lens()
+    elif state.runs.erase("try_UI_BOARD"):
+        _mode(Mode.BOOK)
+        notebook.tracked = growth.dossier.registry.tracked_district()
+        notebook.open(false, story, record, _book_goal(), challenge_open(), true)
     else:
-        _field(goal())
+        _field()
+        if not growth._suggest_trial():hud.hint(goal(), 4, true)
 
 
 func replay_stamp() -> void:
@@ -1148,10 +1170,13 @@ func _repair() -> void:
 
 
 func _story_sound(scene: StringName, number: int) -> void:
+    if scene == &"square":
+        hud.upper_dialogue = true
     if scene == &"family":
         music.read_names(number <= story.archive_lines)
     elif scene == &"tower":
         var at: int = number - chapter.solved.count("\n") - 1
+        hud.upper_dialogue = at >= story.spring_line + 1
         if at == 1 and horizon.cover < 1.0:
             # Even a quick reader sees the true sky before Werner refers to it.
             _cancel_sky()
@@ -1161,6 +1186,7 @@ func _story_sound(scene: StringName, number: int) -> void:
         if at == story.finale.count("\n") + 1:
             # Otto finishes his own sentence before the spring runs down.
             _wound_down = true
+            if _animated_sky():film_focus.hold_otto()
             _cancel_sky()
             _daybreak = horizon.open_sky(_animated_sky())
     elif scene == &"square" and number == story.arrival.count("\n") + 1 + story.clara_line:
@@ -1218,6 +1244,7 @@ func _motion_preference() -> void:
 
 
 func _clear_light_cues() -> void:
+    if film_focus and film_focus.still_otto:film_focus.cancel()
     # 빠르게 다음 거리로 가거나 일시정지 중 빛을 줄인 뒤에도 이전 섬광이 남지 않는다.
     if _shine:
         _shine.kill()
@@ -1308,6 +1335,9 @@ func _finish_roll() -> void:
 
 ## 수첩에서는 거리의 방향키를 빼고 받을 사람과 남은 수만 적는다.
 func _book_goal() -> String:
+    if not growth.dossier.registry.tracking and not record.has("6:won"):
+        var trial: String = growth.trial_goal()
+        if trial:return trial
     if record.level == 7:
         for i in range(5):
             if record.recipient_at(i) > 0:

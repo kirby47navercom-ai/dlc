@@ -490,6 +490,18 @@ func _select_tab(i: int) -> void:
     _tabs[i].get_node("Count").add_theme_color_override("font_color", VERMILION if chosen else MUTED)
 
 
+func _interests() -> Array[String]:
+    var picks: Array[String] = []
+    var families: Array[String] = []
+    for item in _state.upgrades:
+        var family: String = item.id.get_slice("_",0)
+        if item.id==_recommended or family in families or not _state.reason(item.id).is_empty():continue
+        picks.append(item.id)
+        families.append(family)
+        if picks.size()==2:break
+    return picks
+
+
 func _invest(feedback := "", just_bought := false) -> void:
     _back_button()
     var done := 0
@@ -525,6 +537,7 @@ func _invest(feedback := "", just_bought := false) -> void:
         bonus = "%s 시너지   %s     ·     %s" % [_tabs[_branch].get_node("Branch").text, progress, _state.synergy_text(code)]
     $Desk/Invest/Synergy.text = Paragraph.balance($Desk/Invest/Synergy,bonus,0,true)
     var entries := _groups[_branch]
+    var picks := _interests()
     for i in _rows.size():
         var line: Button = _rows[i]
         line.visible = i < entries.size()
@@ -541,7 +554,12 @@ func _invest(feedback := "", just_bought := false) -> void:
         icon.material = $Print.art_material(sample.material)
         icon.modulate = Color("b8bfd2") if locked and i != _row else Color.WHITE
         line.get_node("Socket").modulate = Color("aac7dd") if locked and i != _row else Color.WHITE
-        line.get_node("Name").text = item.title
+        var title: String = item.title
+        if not tuning and not has_item and item.id==_recommended:
+            title = "◆ " + title
+        elif item.id in picks:
+            title = "◇ " + title
+        line.get_node("Name").text = title
         Typeset.line(line.get_node("Name"), 12, 18)
         line.get_node("Pointer").visible = i == _row
         line.get_node("Name").add_theme_color_override("font_color", GOLD if i == _row else (MINT if locked else CREAM))
@@ -577,7 +595,9 @@ func _invest(feedback := "", just_bought := false) -> void:
         var first: int=FILES.first_use(choice.id)
         tag="결말" if choice.id=="SYS_OWL" else "%d화 조사"%first if first else "기능 복원"
         if choice.id==_recommended and not owned:
-            tag="추천  ·  "+("%d화"%first if first else tag)
+            tag="◆ 이번 사건\n" + tag
+        elif choice.id in picks:
+            tag="◇ 오토의 관심\n" + tag
     _choice.get_node("Tag").text=tag
     _choice.get_node("Name").text = choice.title
     Typeset.line(_choice.get_node("Name"))

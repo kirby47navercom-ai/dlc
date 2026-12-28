@@ -25,6 +25,9 @@ const SWEEP := deg_to_rad(144.0)
 @export_range(0.05, 0.20, 0.01) var extension := 0.12
 @export_range(0.5, 2.5, 0.05) var response_time := 1.25
 @export_group("교신")
+@export_range(0.2, 1.2, 0.05) var pull_time := 0.6
+@export_range(0.0, 1.0, 0.05) var colour_left := 0.45
+@export_range(-18.0, 0.0, 1.0) var veil_db := -10.0
 @export var warning: PackedStringArray
 @export var kept: PackedStringArray
 @export var recovery: PackedStringArray
@@ -47,6 +50,7 @@ var _practice := false
 var _quiet := false
 var _frozen := false
 var _on_pass := 0
+var _pull := 0.0
 
 
 func start(practice: bool) -> int:
@@ -63,6 +67,7 @@ func start(practice: bool) -> int:
 
 func begin(assembly, assist: bool, calm: bool) -> float:
     _quiet = calm
+    _pull = 0.0
     penalized = false
     warmup = 0 if misses or lost else 2
     _on_pass = misses
@@ -121,6 +126,9 @@ func span(normal: float, duration: float, grace: float) -> float:
 
 
 func tick(before: float, after: float, duration: float) -> float:
+    if not _quiet and not lost and _pull < 1.0:
+        _pull = minf(1.0, _pull + (after - before) / pull_time)
+        _preview(smoothstep(0.0, 1.0, _pull))
     if _frozen:
         return before
     var turn := floori(before / duration)
@@ -136,6 +144,9 @@ func tick(before: float, after: float, duration: float) -> float:
 
 
 func adjust_effects(calm: bool) -> void:
+    if active and _quiet != calm:
+        _quiet = calm
+        _apply_loss()
     _quiet = calm
     if calm:
         $Axis/Overprint/Glimmer.hide()
@@ -167,21 +178,34 @@ func miss(guarded: bool) -> void:
     _store()
 
 
+func _preview(amount: float) -> void:
+    if phase == 0:
+        var ink: ShaderMaterial = _bleach.get_node("Bleach").material
+        ink.set_shader_parameter("pull", amount)
+        ink.set_shader_parameter("drain", 1.0 if lost else amount * (1.0 - colour_left))
+    elif phase == 1:
+        _campaign.music.veil_tower(veil_db * amount)
+
+
 func _apply_loss() -> void:
-    _bleach.visible = lost and phase == 0
-    _bleach.get_node("Bleach").material.set_shader_parameter("radius", -0.2)
+    _bleach.visible = not _quiet and phase == 0
+    var paper: ColorRect = _bleach.get_node("Bleach")
+    paper.material.set_shader_parameter("origin", $Seal.get_global_rect().get_center() / paper.size)
+    paper.material.set_shader_parameter("radius", -0.2)
     if phase == 1:
-        _campaign.music.silence_tower(lost)
+        _campaign.music.silence_tower(lost and not _quiet)
+    if not _quiet and (not lost or phase == 0):
+        _preview(1.0 if lost else _pull)
     $Bulletin.visible = lost and phase == 1
     _console.get_node("Question").visible = not $Bulletin.visible
 
 
 func stuttering() -> bool:
-    return active and phase == 2 and lost
+    return active and not _quiet and phase == 2 and (lost or _pull >= 0.5)
 
 
 func release_plate(animation: Tween, assembly, duration: float) -> void:
-    _broadcast(recovery[phase] if lost else kept[phase])
+    _broadcast(recovery[phase] if lost or not _quiet else kept[phase])
     $Window.text = "반사 성공"
     $Beat.text = RECOVERED[phase] if lost else "검열 해제"
     $Axis/Focus.hide()
@@ -192,7 +216,7 @@ func release_plate(animation: Tween, assembly, duration: float) -> void:
     animation.tween_property(lock.get_node("Catch"), "position:y", 35.0, tap)
     animation.parallel().tween_property(lock.get_node("Outer"), "rotation", -0.56, tap)
     animation.parallel().tween_property(lock, "modulate", Color(0.46, 0.44, 0.43), tap)
-    if lost and phase == 0 and not _quiet:
+    if phase == 0 and not _quiet:
         var paper: ColorRect = _bleach.get_node("Bleach")
         paper.material.set_shader_parameter("origin", $Seal.get_global_rect().get_center() / paper.size)
         animation.parallel().tween_property(paper.material, "shader_parameter/radius", 1.6, duration * 0.66).set_trans(Tween.TRANS_QUAD)
@@ -201,7 +225,11 @@ func release_plate(animation: Tween, assembly, duration: float) -> void:
     $Bulletin.hide()
     _console.get_node("Question").show()
     if phase == 1:
-        _campaign.music.silence_tower(false)
+        if lost or _quiet:
+            _campaign.music.silence_tower(false)
+        else:
+            animation.parallel().tween_method(_preview, _pull, 0.0, duration * 0.66)
+            animation.parallel().tween_callback(_campaign.music.silence_tower.bind(false)).set_delay(duration * 0.66)
     animation.parallel().tween_callback(lock.get_node("Item").hide).set_delay(tap)
     # Persist the next plate before the reply animation. The last one is
     # committed together with the campaign's existing victory checkpoint.

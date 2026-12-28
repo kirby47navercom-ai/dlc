@@ -10,6 +10,8 @@ const INK:=[2,3,6]
 const OWNERS:=["마르코","그레타","클라라","토비"]
 const OBJECTS:=["잃어버린 열 분","새를 고쳐 달란 부탁","잊지 않으려고 쓴 글","가족 이름을 적은 편지"]
 const THINGS:=[2,0,3,1]
+const SEAMS:=[15,30,45,60]
+const EXTERIOR:=45
 const CONTACTS:=[2,4,1,3]
 const LABELS:=["배달부","생존","수로로 탈출"]
 var index:int
@@ -54,9 +56,6 @@ func reset(clear_history:=true) -> void:
         y=2
         values[0]=3
     elif index==3:values=[5,6,1,0] if route==0 else [4,0,3,0]
-    elif index==4:
-        if route==0:values=[1,2,2,1]
-        else:values=[0,0,0,0]
 
 
 func snapshot() -> Array:
@@ -83,6 +82,11 @@ func _restore(old:Array) -> bool:
             verified|=1<<place
             if values[place]!=0:return false
         if marks!=verified:return false
+        if route==0:
+            # 예전 물건 회전 기록은 이미 확인한 사실로 남기고 선택 위치만 이어받는다.
+            stage=0
+            marks=0
+            values.fill(0)
     return true
 
 
@@ -178,8 +182,6 @@ func _adjust(dx:int,dy:int,rotate:bool) -> void:
             if dx:sound="pressure" if route==0 else "wire"
         4:
             x=posmod(x+dx,4)
-            if route==0 and not marks&(1<<x):
-                values[x]=posmod(values[x]+(1 if rotate else dy),4)
 
 
 func _watch() -> bool:
@@ -259,12 +261,12 @@ func _sign() -> bool:
         warning="이미 돌아간 기록이다."
         return false
     if route==0:
-        if THINGS[x]!=stage:
-            warning=OWNERS[stage]+"의 기록을 찾는다.    ·    "+OBJECTS[stage]
+        if SEAMS[x]!=EXTERIOR:
+            warning="바깥 햇살과 기울기가 어긋난 가짜 틈이다."
             return false
-        if values[x]!=0:
-            warning="물건은 맞다. 위쪽이 어딘지 보고 돌린다."
-            return false
+        stage=4
+        marks=15
+        return true
     elif CONTACTS[x]!=4-stage:
         warning="아직 위에 남은 종이가 있다. 마지막 접점부터 거슬러 올라간다."
         return false
@@ -278,7 +280,7 @@ func action() -> String:
     if index==0:return ["앞박 잡기","뒤박 잡기"][mini(stage,1)]
     if index==1 and route==1:
         return "대조" if marks&(1<<heat_cell()) else "두드리기"
-    if index==4:return "돌려주기" if route==0 else "한 겹 떼기"
+    if index==4:return "대조" if route==0 else "한 겹 떼기"
     return "대조"
 
 
@@ -294,4 +296,6 @@ func clue() -> String:
             return "불티와 울림이 모두 빈 칸을 찾는다."
         2:return "반쪽 홈 양옆의 절단선" if route==0 else "잘린 마름모 귀를 포갠다."
         3:return "낭독과 같은 박자의 원문" if route==0 else "잉크 아래 가로선을 잇는다."
-        _:return "네 사람이 남긴 하루" if won else (OWNERS[stage]+"    ·    "+OBJECTS[stage] if route==0 else "수로 접점의 역순    ·    %d / 4"%stage)
+        _:
+            if won:return "네 사람이 남긴 하루"
+            return tr("외벽 45°   ·   이음새 %d°")%SEAMS[x] if route==0 else "수로 접점의 역순    ·    %d / 4"%stage

@@ -87,6 +87,13 @@ func read_names(quiet: bool) -> void:
 
 # Only the two tower loops pass under glass. Never attenuate the input
 # cue, stop a stream or overwrite either of the listener's volume settings.
+func veil_tower(db: float) -> void:
+    var bus := AudioServer.get_bus_index(&"UnderSeal")
+    if bus < 0:return
+    AudioServer.set_bus_volume_db(bus, db)
+    $Score/Sunloom.bus = &"UnderSeal"
+
+
 func silence_tower(covered: bool) -> void:
     $Score/Sunloom.bus = &"DistantMusic" if covered else &"Music"
     $Life/Sunloom.bus = &"MuffledLife" if covered else &"Effects"

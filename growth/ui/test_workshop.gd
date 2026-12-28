@@ -47,6 +47,12 @@ func _check_drawing(item: Resource) -> void:
     var use: int=shop.FILES.first_use(item.id)
     var marker: String="엔진 튜닝" if branch=="OC" else "결말" if item.id=="SYS_OWL" else "%d화"%use
     _check(marker in tag.text and not "선택" in tag.text,"correct first case "+item.id)
+    if branch != "OC":
+        _check(tag.text.begins_with("◆ 이번 사건\n"), "Featured restoration " + item.id)
+    var alternatives: Array[String] = shop._interests()
+    _check(alternatives.size() <= 2 and not item.id in alternatives, "Distinct suggestions " + item.id)
+    for option in alternatives:
+        _check(state.reason(option).is_empty(), "Otto only suggests affordable parts " + option)
     var left: float=tag.position.x+tag.size.x-tag.get_minimum_size().x
     _check(left>nameplate.position.x+nameplate.get_minimum_size().x+8,"source tag and title "+item.id)
     var sheet: Control = shop.get_node("Desk/Invest/Layouts/" + branch)
@@ -64,7 +70,8 @@ func _check_drawing(item: Resource) -> void:
                 _check(not node.get_rect().intersects(other.get_rect()), "Part hit areas overlap on " + branch)
         var title: Label = node.get_node("Name")
         _check(title.get_minimum_size().x <= node.size.x, "Part name clips " + title.text)
-        if title.text != item.title:
+        var featured: String = item.title if branch == "OC" else "◆ " + item.title
+        if title.text != featured:
             continue
         selected = true
         var part: TextureRect = node.get_node("Part")
@@ -80,7 +87,7 @@ func _check_drawing(item: Resource) -> void:
         for wire in sheet.get_children():
             if wire is Line2D and wire.get_meta("destination") == node.get_index():
                 var source: Button = stations[wire.get_meta("source")]
-                var parent: String = source.get_node("Name").text
+                var parent: String = source.get_node("Name").text.trim_prefix("◇ ")
                 _check(parent in expected, "Unexpected wire " + item.id + " from " + parent)
                 expected.erase(parent)
         _check(expected.is_empty(), "Missing connection " + item.id)

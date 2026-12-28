@@ -97,11 +97,15 @@ func mail() -> void:
             await at(start.x)
         var target: Vector2 = runtime.get_node("Routes/Mail%d" % i).position
         check(runtime.get_node("Postbox").position == target - Vector2(0, 103), "rotated mailbox")
+        var jumps := [710.0,3790.0] if i == 0 else []
         key(KEY_D, true)
         key(KEY_SHIFT, true)
         for f in 1200:
             if game.hero.position.x >= target.x - 12:
                 break
+            if not jumps.is_empty() and game.hero.position.x >= jumps.front():
+                jumps.pop_front()
+                await tap(KEY_SPACE)
             await physics_frame
         key(KEY_D, false)
         key(KEY_SHIFT, false)
@@ -131,11 +135,17 @@ func mail() -> void:
         check(game.hero.position.distance_to(target) < 106, "reach mail target %d" % i)
         # Advance the actual field timer close to either side of the rank boundary.
         var fast := i != 2
-        runtime.field_tick(cutoff + (-0.4 if fast else 0.4) - runtime._elapsed)
+        check(runtime._rings>=1 and is_equal_approx(runtime._rank_time,cutoff+runtime._rings*runtime.ring_seconds),"rings extend S once")
+        if i == 0:
+            check(runtime._rings == 3, "climb the awning and clear all three rings without a cable")
+        runtime.field_tick(runtime._rank_time + (-0.4 if fast else 0.4) - runtime._elapsed)
         var prior: int = state.xp
         await tap(confirm)
         check(state.xp == prior + (35 if fast else 25), "S versus standard XP")
         check(state.runs.get("route") == (i + 1) % 3 and runtime._mail == 0, "complete delivery")
+        var district: int = runtime.DESTINATIONS[i]
+        check(runtime.take_thanks(6) == "" and runtime.take_thanks(district) == runtime.mail_reply[i]
+                and runtime.take_thanks(district) == "", "only the intended recipient responds once")
         check(state.runs.get("mail_cd", 0) > 59, "mail cooldown starts")
         await dispatch()
         check(game.zone == 1 and runtime._mail == 0, "cooldown blocks immediate repeat")

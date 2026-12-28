@@ -92,7 +92,7 @@ func _scene(scene: PackedScene, group: String) -> void:
                     _read(key,value)
             elif group == "First" and prop == "hints":
                 _read(key,value,"조작 안내")
-            elif group=="Story" and (prop in ["notes","interview_label","interview_return_label","challenge_label","challenge_notes","after_link"] or (prop=="link" and node!="Post")):
+            elif group=="Story" and (prop in ["notes","stronger_name","stronger_note","interview_label","interview_return_label","challenge_label","challenge_notes","after_link"] or (prop=="link" and node!="Post")):
                 # 우체국의 연결 문구는 첫 가설의 정정 단계에 따라 findings에서 가져온다.
                 _read(key,value,"수첩 기록")
             elif group == "Story" and prop in ["proof_prompt","proof_question","hypothesis","findings"]:
@@ -115,6 +115,10 @@ func _initialize() -> void:
     _scene(preload("res://city/machines/Machines.tscn"),"Machine")
     _scene(preload("res://city/machines/Reverse.tscn"),"Counter")
     _scene(preload("res://growth/asides/Aside.tscn"),"Aside")
+    var delivery = preload("res://growth/Growth.tscn").instantiate()
+    _read("Mail.thanks","\n".join(delivery.mail_reply))
+    _read("Case.advance",delivery.get_node("Dossier").advance_line)
+    delivery.free()
     for i in FILES.files.size():
         var folder: Resource=FILES.files[i]
         chapters["Case%d"%i] = i

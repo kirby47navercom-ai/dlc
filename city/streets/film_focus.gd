@@ -6,6 +6,10 @@ const Bindings := preload("res://interface/keys/bindings.gd")
 @export_group("온실 문")
 @export_range(0.2, 1.5, 0.01, "suffix:s") var sweep := .61
 @export_range(1.0, 1.4, 0.01) var threshold_zoom := 1.13
+@export_group("멎은 태엽")
+@export_range(1.0, 1.5, 0.01) var otto_zoom := 1.25
+@export var subject_lift := Vector2(0, -198)
+var still_otto := false
 @onready var city = get_parent()
 @onready var camera: Camera2D = city.get_node("Detective/Follow")
 var subject: Node2D
@@ -78,6 +82,17 @@ func handover(target: Vector2, hold: float) -> void:
     _lens.tween_callback(cancel)
 
 
+func hold_otto() -> void:
+    cancel()
+    _pair = true
+    still_otto = true
+    _zoom = camera.zoom
+    _offset = camera.offset
+    _target = city.hero.global_position.lerp(city.owl.global_position, 0.5) + subject_lift
+    _lens = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+    _lens.tween_method(_frame, 0.0, 1.0, duration)
+
+
 func interrupt_pan() -> void:
     if _door:
         cancel()
@@ -86,7 +101,7 @@ func interrupt_pan() -> void:
 func _frame(t: float) -> void:
     if subject:
         subject.expose(t)
-    camera.zoom = _zoom * lerpf(1.0, threshold_zoom if _door else magnification, t)
+    camera.zoom = _zoom * lerpf(1.0, otto_zoom if still_otto else threshold_zoom if _door else magnification, t)
     camera.force_update_scroll()
     var middle := camera.get_screen_center_position() - camera.offset
     var half := get_viewport().get_visible_rect().size * .5 / camera.zoom
@@ -113,6 +128,7 @@ func cancel() -> void:
     _sync_view()
     if _pair:
         _pair = false
+        still_otto = false
     elif _door:
         _door.reset(true)
         _door = null

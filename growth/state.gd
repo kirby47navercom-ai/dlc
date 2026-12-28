@@ -427,12 +427,12 @@ func relay_reward(cards: PackedInt32Array, errors: int) -> String:
     return _reward("overclock",errors,false,7,false,false,cards)
 
 
-func reward(kind: String, errors := 0, special := false, chapter := 1, precise := false, emergency := false, passive := false) -> String:
-    return _reward(kind, errors, special, chapter, precise, emergency, PackedInt32Array(),passive)
+func reward(kind: String, errors := 0, special := false, chapter := 1, precise := false, emergency := false, passive := false, all_rings := false) -> String:
+    return _reward(kind, errors, special, chapter, precise, emergency, PackedInt32Array(),passive,all_rings)
 
 
 func _reward(kind: String, errors: int, special: bool, chapter: int, precise: bool,
-        emergency: bool, cards: PackedInt32Array, passive := false) -> String:
+        emergency: bool, cards: PackedInt32Array, passive := false, all_rings := false) -> String:
     var before := [stamps, xp, rank()]
     var n := current_chain()
     if runs.get("last_kind") == kind:
@@ -490,6 +490,7 @@ func _reward(kind: String, errors: int, special: bool, chapter: int, precise: bo
         experience *= 1.0 + CATALOG.precision_gain
     var correction := kind=="inspect" and errors==0 and research.proved("paper")
     var extra := int(not passive and has("ANI_06")) + (CATALOG.red_stamps if red else 0) + 2*int(correction)
+    if kind == "mail" and all_rings:extra += 1
     var type_bonus: Vector2i = Press.extra(cards) if printing else Vector2i.ZERO
     earn(roundi(money * multiplier) + extra + type_bonus.x, roundi(points * experience) + type_bonus.y)
     var job := _stamp_job(kind)

@@ -73,6 +73,17 @@ var area: Dictionary
 var routes: Node
 var emergency := false
 var _mail := 0.0
+@export_group("특급 배달")
+@export_range(40, 95, 1, "suffix:px") var ring_reach := 73.0
+@export_range(0.1, 2.0, 0.1, "suffix:s") var ring_seconds := 0.7
+@export var runner_center := Vector2(0, -72)
+@export var mail_to := PackedStringArray(["클라라에게","마르코에게","그레타에게"])
+@export var mail_reply: PackedStringArray
+const DESTINATIONS := [3,1,2]
+var _rings := 0
+var _path: Node2D
+var _last_pass := Vector2.ZERO
+var _recipient := 0
 var _rank_time := 15.0
 var _guide_due := false
 var _clock := 0.0
@@ -119,8 +130,11 @@ func cancel_hold() -> void:
 
 
 func bind(progress, index: int) -> void:
+    _trial = null
+    _trial_due = true
     if _mail > 0 and index != 0:
         _mail = 0
+        _remove_rings()
         $Overlay/Clock.hide()
     var previous := zone
     state = progress
@@ -188,6 +202,8 @@ func _cue(id: StringName) -> void:
 
 
 func proven(id: String) -> String:
+    # 새 물증의 다음 행동이 이전 도구 시연보다 우선한다.
+    if _trial:tried(_trial.id)
     var line := ""
     var stage: int = game.book.stage if zone < 0 else 0
     if id == "ink" and zone < 0 and game.book.collect(game.Clue.READ):
@@ -279,6 +295,9 @@ func _buy(id: String) -> void:
     if not state.purchase(id):
         shop.refresh(state.reason(id))
         return
+    if state.entry(id).trial_spot:
+        state.runs["try_" + id] = 1
+        _trial_due = true
     if zone >= 0 and state.resonance() > former:
         _guide_due = true
     if zone == -1:
@@ -309,6 +328,60 @@ func _close() -> void:
     # Keep purchases and the final repair synchronous. Returning to the
     # street or notebook need not wait for a second disk write.
     _update(zone >= 0 and game.record.level == _before)
+
+
+var _trial: Resource
+var _trial_due := false
+
+
+func _trial_target(entry: Resource) -> Node2D:
+    if entry.trial_district != -2 and zone != entry.trial_district:return null
+    if zone < 0:
+        return game.world.get_node("Spots/Gate") if entry.trial_spot=="Gate" else null
+    if entry.trial_spot=="chest" and game.has("chest"):return null
+    return game.points.get_node_or_null(entry.trial_spot)
+
+
+func trial_goal() -> String:
+    if not _trial or _mail > 0:return ""
+    var target := _trial_target(_trial)
+    if not target:return ""
+    var direction := ""
+    if absf(target.global_position.x - game.hero.global_position.x)>160.0:
+        direction = "D   " if target.global_position.x > game.hero.global_position.x else "A   "
+    var key: String = _trial.trial_key + "   " if _trial.trial_key else ""
+    return direction + key + tr(_trial.trial_text)
+
+
+func tried(id: String) -> void:
+    state.runs.erase("try_" + id)
+    if _trial and _trial.id==id:
+        _trial = null
+        _trial_due = true
+        $Guide.cancel()
+
+
+func _suggest_trial() -> bool:
+    if not _trial_due or _trial or _mail > 0 or game.hud.insight.visible:return false
+    if zone >= 0 and game.record.has("6:won"):
+        _trial_due = false
+        return false
+    if zone >= 0 and dossier.registry.tracking:return false
+    _trial_due = false
+    for id in ["SYS_THERM","SYS_ECHO","SYS_REVERT","GFX_02"]:
+        var flag: String = "try_" + id
+        if not state.runs.has(flag):continue
+        var entry: Resource = state.entry(id)
+        var target := _trial_target(entry)
+        if not is_instance_valid(target):continue
+        state.runs.erase(flag)
+        _trial = entry
+        game.hud.hint(trial_goal(),4.5)
+        if not game.hud.preferences or not game.hud.preferences.values.motion:
+            $Guide.fly(game.hero.global_position - Vector2(0,208), target.global_position + Vector2.UP * 100, false)
+        _guide_due = false
+        return true
+    return false
 
 
 func _catch_press(_key: int) -> void:
@@ -602,7 +675,7 @@ func _earn(kind: String, errors: int, special := false, rescue := false, passive
     var previous: int = state.current_chain()
     var precise: bool = kind == "patrol" and game.hero.precision_pickup()
     var chapter: int = 1 if zone == -1 else game.record.level
-    var message: String = state.reward(kind, errors, special, chapter, precise, rescue, passive)
+    var message: String = state.reward(kind, errors, special, chapter, precise, rescue, passive, kind == "mail" and _rings == 3)
     return message + _resonance_bonus(previous)
 
 
@@ -852,6 +925,7 @@ func _deliver() -> void:
         if game.mode in [game.Mode.BUSY, game.Mode.FIELD]:
             game._field()
         game.hero.position.x = MAIL_START
+        _start_rings()
         salvage.reset_distance_origin()
         game.get_node("Detective/Follow").reset_smoothing()
         # A first visit can hold the field clock during the opening dialogue.
@@ -860,11 +934,52 @@ func _deliver() -> void:
     else:
         _mail = 0
         $Overlay/Clock.hide()
+        _remove_rings()
+        state.runs["thanks_%d" % DESTINATIONS[_recipient]] = 1
         _pay("mail",0,_express_on_time())
 
 
 const MAIL_START := 600.0
 var _elapsed := 0.0
+
+
+func _start_rings() -> void:
+    _remove_rings()
+    _recipient = int(state.runs.get("route",0))
+    _path = $Routes.get_node("Mail%d" % _recipient)
+    _rings = 0
+    _last_pass = game.hero.global_position + runner_center
+    for ring in _path.get_children():
+        ring.show()
+    # 와이어를 아직 복원하지 않았으면 우체통과 같은 지상 경로에서 뛰어넘는다.
+    if _recipient > 0:
+        _path.get_node("High").global_position.y = 258.0 if state.has("MOV_WIRE") else 480.0
+
+
+func _remove_rings() -> void:
+    if is_instance_valid(_path):
+        for ring in _path.get_children():ring.hide()
+    _path = null
+
+
+func _through_rings() -> void:
+    if not is_instance_valid(_path):return
+    var here: Vector2 = game.hero.global_position + runner_center
+    for ring: Node2D in _path.get_children():
+        if not ring.visible:continue
+        var near := Geometry2D.get_closest_point_to_segment(ring.global_position, _last_pass, here)
+        if near.distance_to(ring.global_position) > ring_reach:continue
+        ring.hide()
+        _rings += 1
+        _rank_time += ring_seconds
+        _cue(&"fit" if _rings < 3 else &"restore")
+    _last_pass = here
+
+
+func take_thanks(district: int) -> String:
+    var i := DESTINATIONS.find(district)
+    if i < 0 or not state.runs.erase("thanks_%d" % district):return ""
+    return mail_reply[i]
 
 
 ## 뛰어야 닿는 시간. 위층 우체통은 와이어를 타는 만큼 더 준다.
@@ -889,7 +1004,7 @@ func _show_route() -> void:
     var rank := tr("일반 완료 가능")
     if _express_on_time():
         rank = tr("S등급 %.1f초 남음") % (ceilf(maxf(0.0,_rank_time-_elapsed)*10.0-0.0001)/10.0)
-    $Overlay/Clock/Route.text = tr("배달 %.1f초 남음   ·   %s %d m   ·   %s") % [ceilf(_mail*10.0-0.0001)/10.0,tr(arrow),absi(roundi(dx/state.CATALOG.METRE)),rank]
+    $Overlay/Clock/Route.text = tr("%s · %.1f초 · %s %d m · %s · 고리 %d/3") % [tr(mail_to[_recipient]),ceilf(_mail*10.0-0.0001)/10.0,tr(arrow),absi(roundi(dx/state.CATALOG.METRE)),rank,_rings]
 
 
 func _guide_to(target: Vector2, entering := false) -> void:
@@ -926,6 +1041,10 @@ func _entrance_guide() -> void:
 func field_tick(delta: float) -> void:
     if not active:
         return
+    if _trial and zone<0 and absf(game.hero.global_position.x - game.world.get_node("Spots/Gate").global_position.x)<540.0:
+        tried("GFX_02")
+    if _trial_due and _grace <= 0 and not game.hud.notice.visible and not (zone < 0 and game.world.looking_from_sill):
+        _suggest_trial()
     if zone>=0 and dossier.registry.tracking and _mail<=0:
         _guide_due=false
         dossier.registry.trace_field()
@@ -943,8 +1062,10 @@ func field_tick(delta: float) -> void:
     if _mail > 0:
         _mail = maxf(0.0,_mail-delta)
         _elapsed = 25.0-_mail
+        _through_rings()
         _show_route()
         if _mail == 0:
+            _remove_rings()
             $Overlay/Clock.hide()
             refresh()
             game.hud.hint("배달 시간 초과    ·    중앙역에서 재출발 가능")

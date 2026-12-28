@@ -84,15 +84,12 @@ metal = Color(0.906, 0.631, 0.376, 1)
 plate = Color(0.271, 0.216, 0.192, 1)
 mirror = false
 section = "구리 주조소   /   화물 검량대"
-heading = "화물의 무게를 재현해 봐"
-question = "왼쪽 접시에 송장 무게와 같은 표준추를 올린다."
-clue = "원래 무게는 우체국 붉은 송장에 적혀 있다."
-doubt = "송장에 적힌 무게와 다르다."
-correction = "화물 무게는 8kg이다. 왼쪽에 다시 올린다."
-result = "8kg. 이제 오른쪽."
-adjust = "크레인 이동"
-accept = "왼쪽에 싣기"
-options = PackedStringArray("4 kg", "8 kg", "12 kg")
+heading = "감사 재연"
+question = "납 아래 낀 봉인 쇠고리를 빼내니 저울이 8kg에 맞는다."
+clue = "감사관처럼 저울 눈금만 보면 8kg 추와 바늘이 딱 맞는다."
+result = "납  8 kg"
+accept = "납 올리기"
+options = PackedStringArray("", "납덩이", "")
 answer = 1
 
 [node name="load" type="Node" parent="Programs"]
@@ -101,16 +98,13 @@ metal = Color(0.906, 0.631, 0.376, 1)
 plate = Color(0.271, 0.216, 0.192, 1)
 mirror = false
 section = "구리 주조소   /   화물 검량대"
-heading = "무게를 속인 대체품"
-question = "오른쪽 접시에 화물 대신 있던 물건을 올린다."
-clue = "이 크기에 8kg이나 나가는 금속은 무엇인가?"
-doubt = "접시가 들렸다. 크기는 작아도 더 무거운 것을 찾는다."
-correction = "저울이 기울었다. 납덩이를 오른쪽에 올린다."
-result = "정확히 8kg."
-adjust = "크레인 이동"
-accept = "오른쪽에 싣기"
-options = PackedStringArray("빈 껍질", "나무틀", "납덩이")
-answer = 2
+heading = "감사 재연"
+question = "납덩이와 껍질의 안쪽 폭을 비교한다."
+clue = "크기를 비교하면 화물 상자와 덩치부터 전혀 다르다."
+result = "무게는 같지만 양쪽에 틈이 남는다."
+accept = "껍질 덮기"
+options = PackedStringArray("", "화물 껍질", "")
+answer = 1
 
 [node name="type0" type="Node" parent="Programs"]
 script = ExtResource("data")

@@ -330,10 +330,20 @@ func _process(delta: float) -> void:
     if mode != Mode.FIELD:
         return
     _idle = _idle + delta if absf(hero.velocity.x) < 1 else 0.0
+    if world.reveal_left > 0:
+        world.reveal_left = maxf(0.0, world.reveal_left - delta)
+        if world.reveal_left == 0:
+            if world.on_sill():hud.hint(tr("노라") + "    " + tr(text.discovery.get_slice("|",1)), 3.5)
+        else:
+            if hud.notice.visible:hud.dismiss_hint()
+            hud.prompt.hide()
+            growth.field_tick(delta)
+            return
+    elif world.on_sill() and not world.saw_wiring() and not world.suggested and not hero.crouched:
+        world.suggested = true
+        hud.hint(tr("오토") + "    " + tr(text.sight.get_slice("|",1)), 3.4)
     if world.looking_from_sill:
         _idle = 0.0
-        if hud.notice.visible:
-            hud.dismiss_hint()
     if _idle >= hint_delay and $FirstSteps.enabled() and not hud.notice.visible and not hud.prompt.visible:
         hud.lesson(_hint(), 4, true)
         _idle = 0
@@ -519,8 +529,6 @@ func _gain(clue: int, line: String) -> void:
     var stage: int = book.stage
     if not book.collect(clue):
         return
-    if clue == Clue.INVOICE and not world.saw_wiring():
-        line += "\n" + text.sight
     var lead = growth.dossier.registry
     if lead.tracking and lead.exists(lead.tracking):
         lead.untrack()
@@ -557,7 +565,8 @@ func close_growth(previous: int) -> void:
     if book.stage != previous:
         _say(_next_errand(), _hint())
     else:
-        _field(_hint())
+        _field()
+        if not growth._suggest_trial():hud.hint(_hint(), 3.8)
 
 
 ## Tools bought early move the case on at a clue instead of the workbench. The errand is told either way.
@@ -712,6 +721,8 @@ func _ending() -> void:
 func _hint() -> String:
     if growth.near_offer():
         return "E   부엉이 작업대    ·    우표 %d장" % book.stamps
+    var trial: String = growth.trial_goal()
+    if trial:return trial
     var index := 0
     if book.can_repair():
         var id: String = next_feature()

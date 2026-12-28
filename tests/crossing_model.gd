@@ -3,7 +3,7 @@ const Ledger=preload("res://reconstruction/crossings/ledger.gd")
 const Test=preload("res://reconstruction/crossings/proof.gd")
 const Research=preload("res://casework/progress.gd")
 const KEYS:={"a":KEY_A,"s":KEY_S,"d":KEY_D,"w":KEY_W,"f":KEY_F,"e":KEY_E}
-const INPUT:=[["dddede","ddede"],["dedwe","esee"],["ssdwwdssse","ffddddwe"],["ddsaaasae","aasasae"],["dsseddwedweddsse","deddededde"]]
+const INPUT:=[["dddede","ddede"],["dedwe","esee"],["ssdwwdssse","ffddddwe"],["ddsaaasae","aasasae"],["dde","deddededde"]]
 var n:=0
 var failures:=0
 

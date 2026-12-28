@@ -69,6 +69,7 @@ func tower() -> void:
     check(wheel.get_parent().modulate.r < .6, "both projections have lost their glow")
     var finale: int = city.chapter.solved.count("\n") + 1
     await until(&"tower", finale + 1)
+    check(not city.hud.upper_dialogue,"sky stays clear")
     await frames(46)
     await snap("sunrise_02_overcast")
     var last: int = finale + city.story.finale.count("\n") + 1
@@ -76,6 +77,7 @@ func tower() -> void:
     check(city.hud._speaker == "부엉이" and not city._wound_down, "Otto finishes his sentence first")
     await until(&"tower",last)
     await frames(94)
+    check(city.hud.upper_dialogue and is_equal_approx(camera.zoom.x,city.film_focus.otto_zoom),"hold on Nora and Otto")
     check(city._wound_down and sky.beam > .85 and sky.unlit > .99, "one real beam reaches the street")
     check(wheel.frame == frame, "the editor no longer turns")
     await snap("sunrise_03_otto")
@@ -84,6 +86,7 @@ func tower() -> void:
 func square() -> void:
     var clara: int = city.story.arrival.count("\n") + 1 + city.story.clara_line
     await until(&"square",clara-1)
+    check(city.hud.upper_dialogue and not city.film_focus.still_otto,"clear the pair and reset the camera")
     await frames(54)
     check(city.zone == 1 and sky.beam == 0 and sky.cover > .9 and sky.unlit == 0, "clouds in the square")
     await snap("sunrise_04_square")

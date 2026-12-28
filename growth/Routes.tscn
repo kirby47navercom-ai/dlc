@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://growth/MailHoop.tscn" id="hoop"]
+
 [node name="Routes" type="Node2D"]
 
 [node name="Area0" type="Node2D" parent="." ]
@@ -182,3 +184,39 @@ position = Vector2(6820, 320)
 
 [node name="Mail2" type="Marker2D" parent="." ]
 position = Vector2(7440, 772)
+
+[node name="Awning" parent="Mail0" instance=ExtResource("hoop")]
+visible = false
+position = Vector2(-3970, -324)
+
+[node name="Street" parent="Mail0" instance=ExtResource("hoop")]
+visible = false
+position = Vector2(-2480, -72)
+
+[node name="High" parent="Mail0" instance=ExtResource("hoop")]
+visible = false
+position = Vector2(-890, -292)
+
+[node name="Awning" parent="Mail1" instance=ExtResource("hoop")]
+visible = false
+position = Vector2(-5855, 128)
+
+[node name="Street" parent="Mail1" instance=ExtResource("hoop")]
+visible = false
+position = Vector2(-3300, 380)
+
+[node name="High" parent="Mail1" instance=ExtResource("hoop")]
+visible = false
+position = Vector2(-234, -62)
+
+[node name="Awning" parent="Mail2" instance=ExtResource("hoop")]
+visible = false
+position = Vector2(-6435, -324)
+
+[node name="Street" parent="Mail2" instance=ExtResource("hoop")]
+visible = false
+position = Vector2(-2730, -72)
+
+[node name="High" parent="Mail2" instance=ExtResource("hoop")]
+visible = false
+position = Vector2(-854, -514)

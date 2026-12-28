@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[node name="MailHoop" type="Node2D"]
+z_index = 4
+
+[node name="Shadow" type="Line2D" parent="."]
+points = PackedVector2Array(42, 0, 41, 9, 39, 17, 36, 25, 32, 32, 27, 38, 21, 43, 14, 47, 7, 49, 0, 50, -7, 49, -14, 47, -21, 43, -27, 38, -32, 32, -36, 25, -39, 17, -41, 9, -42, 0, -41, -9, -39, -17, -36, -25, -32, -32, -27, -38, -21, -43, -14, -47, -7, -49, 0, -50, 7, -49, 14, -47, 21, -43, 27, -38, 32, -32, 36, -25, 39, -17, 41, -9)
+closed = true
+width = 12.0
+default_color = Color(0.26,0.15,0.075,0.94)
+antialiased = true
+
+[node name="Brass" type="Line2D" parent="."]
+points = PackedVector2Array(42, 0, 41, 9, 39, 17, 36, 25, 32, 32, 27, 38, 21, 43, 14, 47, 7, 49, 0, 50, -7, 49, -14, 47, -21, 43, -27, 38, -32, 32, -36, 25, -39, 17, -41, 9, -42, 0, -41, -9, -39, -17, -36, -25, -32, -32, -27, -38, -21, -43, -14, -47, -7, -49, 0, -50, 7, -49, 14, -47, 21, -43, 27, -38, 32, -32, 36, -25, 39, -17, 41, -9)
+closed = true
+width = 7.0
+default_color = Color(1.0,0.81,0.29,1)
+antialiased = true
+
+[node name="Glint" type="Line2D" parent="."]
+points = PackedVector2Array(-41,-9,-39,-17,-36,-25,-32,-32,-27,-38,-21,-43,-14,-47,-7,-49)
+width = 4.0
+default_color = Color(1,1,0.88,1)
+antialiased = true
+
+[node name="Post" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(-21,-61,21,-61,21,-34,-21,-34)
+color = Color(0.075,0.25,0.30,1)
+
+[node name="Fold" type="Line2D" parent="Post"]
+points = PackedVector2Array(-18,-57,0,-44,18,-57,18,-38,-18,-38,-18,-57,18,-57)
+width = 2.4
+default_color = Color(1,0.94,0.73,1)
+antialiased = true

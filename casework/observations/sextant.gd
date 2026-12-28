@@ -1,7 +1,7 @@
 @tool
 extends "res://casework/observations/insert.gd"
 ## A solid exterior ray and a dashed dome ray share the rotating mirror scale.
-@export_range(45,76) var arc_degrees := 65.0
+@export_range(45,76) var arc_degrees := 75.0
 @export_range(54,88) var arm := 79.0
 var _last := Vector2i(-1,-1)
 var _travel := Vector2.ZERO
@@ -63,6 +63,9 @@ func _paint() -> void:
         ink.draw_colored_polygon(PackedVector2Array([tip+normal,tip-normal,tip+vector*12]),cream)
         bolt(pos,13)
         if locked: ink.draw_circle(pos,18,cream,false,2.3,true)
+        if locked:
+            var degrees := roundi(rad_to_deg(direction(study.parts[i]).angle_to(Vector2.UP)))
+            caption("%d°" % absi(degrees), pos + Vector2(0,55), 94, 24, cream)
         var lock_box := rect(get_node("Lock%d"%i))
         ink.draw_rect(lock_box,tint,false,2.6 if selected else 1.4,true)
         if locked: bolt(lock_box.position+Vector2(lock_box.size.x*.5,0),5)

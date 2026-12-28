@@ -62,7 +62,8 @@ var terrace: Terrace:
 @onready var _arrow_y: float = $Console/Lens/Pointer.position.y
 @export_range(1.5,8.0,0.5) var replay_speed := 4.0
 var _ring := false
-var _density := false
+var _trial := false
+var _covered := false
 var _seen_id := ""
 var _tips := 0
 var _fast := false
@@ -71,8 +72,6 @@ var _motion_enabled := false
 var _preferences: Node
 var _age := 0.0
 var _watch_age := 0.0
-var _weight_y: Array[float]
-var _loop_y: Array[float]
 
 var assisted := false
 var backups := 0
@@ -117,8 +116,6 @@ func _ready() -> void:
     console.submitted.connect(_command.bind(KEY_E))
     for i in _weights.size():
         Pointer.bind_action($Console/Rail.get_node("Stop%d" % i), _choose.bind(i))
-        _weight_y.append(_weights[i].position.y)
-        _loop_y.append(_loops[i].position.y)
     hide()
     set_process(false)
 
@@ -162,7 +159,8 @@ func open_device(id: String, initial: int = 0) -> void:
     _seen_id = "seen_"+display
     var progress=get_parent().get("state")
     _ring=progress is Growth and progress.research.proved("lead")
-    _density=progress is Growth and progress.research.proved("replace")
+    _trial = id == "scale" and initial < 0
+    _covered = false
     $Console/Instructions/Fast.visible=progress is Growth and progress.research.proved("watch") and progress.runs.has(_seen_id)
     _fast=$Console/Instructions/Fast.visible and Input.is_action_pressed(&"sprint")
     $Console/Instructions/Fast.caption="보통 속도" if _fast else "빠르게"
@@ -241,7 +239,7 @@ func _load_row(id: String, initial: int) -> void:
     _finish_panel()
     $Console/Instructions.show()
     var reverse := _device == "reverse"
-    $Console/Instructions/Adjust.visible = not reverse
+    $Console/Instructions/Adjust.visible = not reverse and _device != "scale"
     $Console/Instructions/Adjust.caption = _row.adjust
     $Console/Instructions/Accept.keys = "X" if reverse else "E"
     $Console/Instructions/Accept.caption = _row.accept
@@ -260,7 +258,7 @@ func _load_row(id: String, initial: int) -> void:
         _message("세 물증 가운데 하나를 렌즈에 끼운다." if id.begins_with("lens") else _row.clue)
     _redraw(false)
     if id=="load" and _ring:
-        sound.emit(&"shell")
+        sound.emit(&"ingot")
 
 
 func _dimmed() -> bool:
@@ -353,7 +351,7 @@ func _press_core() -> void:
 
 
 func _choose(index: int) -> void:
-    if not visible or _busy or index == _cursor or index >= _row.options.size():
+    if _device == "scale" or not visible or _busy or index == _cursor or index >= _row.options.size():
         return
     _cursor = index
     _preview_choice()
@@ -361,10 +359,7 @@ func _choose(index: int) -> void:
 
 func _preview_choice() -> void:
     _redraw(not _preferences or not _preferences.values.motion)
-    if _ring and _row.name == &"load":
-        sound.emit([&"shell",&"timber",&"ingot"][_cursor])
-    else:
-        sound.emit(&"select")
+    sound.emit(&"select")
 
 
 func handle_key(event: InputEventKey) -> void:
@@ -398,6 +393,10 @@ func _command(key: int) -> void:
         key = KEY_E
     if key == KEY_ESCAPE:
         _close(false)
+        return
+    if _device == "scale":
+        if key in [KEY_ENTER, KEY_E, KEY_KP_ENTER]:_submit(true)
+        elif key == KEY_H and not _trial:_message(_row.question)
         return
     if chase.visible:
         if key in [KEY_E,KEY_ENTER,KEY_KP_ENTER]:
@@ -498,17 +497,7 @@ func _submit(correct: bool) -> void:
             assembly.lock_lens(int(_device.right(1)),false,success_duration)
         if _preferences and _preferences.values.motion:
             return
-        if _device == "scale":
-            _redraw(false)
-            _next_animation()
-            var lean := 1.0 if _row.name == &"load" else 0.0
-            _animation.tween_property($Console/Scale/Balance, "progress", lean, 0.15)
-            var rest := 0.0 if _row.name == &"load" else 0.5
-            _animation.tween_property($Console/Scale/Balance, "progress", rest, 0.32).set_trans(Tween.TRANS_SINE)
-            var tap: Vector2 = $Console/Scale.position + $Console/Scale/Hook.position - Vector2(80, 6)
-            _animation.parallel().tween_property($Console/Partner, "position", tap, 0.3).set_trans(Tween.TRANS_QUAD)
-            _animation.tween_property($Console/Partner, "position", _partner_rest, 0.35)
-        elif _device.begins_with("type"):
+        if _device.begins_with("type"):
             _next_animation()
             var slug := $Console/Press/Selected
             slug.modulate = Red
@@ -529,12 +518,24 @@ func _submit(correct: bool) -> void:
         _message("거꾸로 놓인 활자는 찍어야 바로 읽힌다.")
         sound.emit(&"select")
         return
-    if _device == "scale" and _row.name == &"scale":
-        _load_row("load", 0)
-        if _motion_enabled:
-            _next_animation()
-            _animation.tween_property($Console/Scale/Balance, "progress", 0.0, 0.22).from(0.5).set_trans(Tween.TRANS_SINE)
-        sound.emit(&"reveal")
+    if _device == "scale" and not _covered:
+        if _trial:
+            _covered = true
+            _redraw(_motion_enabled)
+            sound.emit(&"latch")
+        elif _row.name == &"scale":
+            _load_row("load", 1)
+            if _motion_enabled:
+                _next_animation()
+                _animation.tween_property($Console/Scale/Balance, "progress", 0.5, 0.32).from(0.1).set_trans(Tween.TRANS_SINE)
+            sound.emit(&"reveal")
+        else:
+            _covered = true
+            _redraw(_motion_enabled)
+            sound.emit(&"shell")
+        return
+    if _trial:
+        _close(true)
         return
     _busy = true
     set_process(false)
@@ -551,7 +552,7 @@ func _submit(correct: bool) -> void:
         $Console/Scale/Pan1/Value.write("납  8 kg")
         if not _motion_enabled:
             $Console/Scale/Balance.progress = 0.5
-        $Console/Scale/Log.text = "균형 확인"
+        $Console/Scale/Log.text = "화물 칸의 안쪽 폭"
     elif _device.begins_with("type"):
         var headlines := ["배달부  [       ]  [           ]", "배달부  생존", "배달부 생존,  수로로 탈출"]
         $Console/Press/Sheet/Facsimile.text = headlines[int(_device.right(1))]
@@ -671,8 +672,9 @@ func _close(success: bool) -> void:
         terrace.hide()
     elif success and progress is Growth:
         progress.runs[_seen_id]=1
-    var id := _device
+    var id := "scale_check" if _trial else _device
     _device = ""
+    _trial = false
     _queued = false
     _busy = false
     if _animation:
@@ -687,6 +689,48 @@ func _next_animation() -> void:
     if _animation:
         _animation.kill()
     _animation = create_tween()
+
+
+## 현장에서 한 번 기울여 보거나, 장부를 확인한 뒤 같은 눈금에 다른 부피를 포갠다.
+func _weigh(animate: bool) -> void:
+    var loaded := _row.name == &"load"
+    _cursor = 1
+    console.use_right_tray(not _trial)
+    $Console/Scale.select(1)
+    for i in 3:
+        _weights[i].visible = i == 1 and not _covered
+        _loops[i].visible = _weights[i].visible
+    $Console/Scale/Hook.visible = not _covered
+    $Console/Scale/Hook.position.x = _weights[1].get_rect().get_center().x
+    $Console/Scale/Weight1/Mass.write("8 kg" if _trial else _row.options[1])
+    $Console/Scale/Pan0/Value.write("왼쪽" if _trial and not _covered else "추  8 kg")
+    $Console/Scale/Pan1/Value.write("납덩이" if _trial or loaded else "오른쪽")
+    var beam := $Console/Scale/Balance
+    beam.progress = (0.65 if _covered else 1.0) if _trial else (0.5 if loaded else 0.1)
+    $Console/Scale/Log.text = "납과 봉인 고리" if _trial else ("화물 칸의 안쪽 폭" if _covered else "고리 제거 후")
+    if not _trial:
+        if loaded:_message(programs.get_node("scale").clue)
+        else:_message(_row.accept)
+    $Console/Scale/Evidence.visible = _covered and not _trial
+    $Console/Instructions/Wait.visible = not _trial and not _covered
+    if _trial:
+        $Console/Heading.text = "화물 검량대"
+        $Console/Question.text = "납덩이가 놓인 저울에 표준추를 올린다."
+        $Console/Instructions/Accept.caption = "표준추 놓기"
+        $Console/Scale/Log.text = "추  8 kg"
+        _message("8 kg")
+    if _covered:
+        $Console/Instructions/Accept.caption = "확인"
+        if not _trial:$Console/Question.text = _row.clue
+        _message("저울이 기울었다." if _trial else _row.result)
+        if animate:
+            _next_animation()
+            if _trial:
+                _animation.tween_property(beam,"progress",0.65,0.36).from(1.0).set_trans(Tween.TRANS_SINE)
+            else:
+                _animation.tween_property($Console/Scale/Evidence/Outline,"position:y",0.0,0.32).from(-48.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+    else:
+        $Console/Scale/Evidence/Outline.position.y = 0.0
 
 
 func _redraw(tween: bool) -> void:
@@ -721,31 +765,7 @@ func _redraw(tween: bool) -> void:
             else:
                 $Console/Rail/Train.position.y = y
         "scale":
-            $Console/Scale.select(_cursor)
-            var loaded := _row.name == &"load"
-            console.use_right_tray(loaded)
-            $Console/Scale/Pan0/Value.write("추  8 kg" if loaded else "왼쪽")
-            var reading := "오른쪽"
-            $Console/Scale/Log.text = "오른쪽에 올릴 물건" if loaded else "왼쪽에 올릴 표준추"
-            $Console/Scale/Balance.progress = 0.0 if loaded else 0.5
-            if loaded and _ring:
-                $Console/Scale/Log.text=["빈 껍질   ·   긴 울림","나무틀   ·   둔한 마찰음","납덩이   ·   짧은 울림"][_cursor]
-            if loaded and _density:
-                reading = ["속이 빈 통","넓은 나무틀","작고 무거움"][_cursor]
-                $Console/Scale/Balance.progress=[.04,.18,.47][_cursor]
-            $Console/Scale/Pan1/Value.write(reading)
-            for i in 3:
-                var weight: Panel = _weights[i]
-                weight.get_node("Mass").write(_row.options[i])
-                var lift := 7.0 if i == _cursor else 0.0
-                weight.position.y = _weight_y[i] - lift
-                _loops[i].position.y = _loop_y[i] - lift
-            var target: float = _weights[_cursor].get_rect().get_center().x
-            if tween:
-                _next_animation()
-                _animation.tween_property($Console/Scale/Hook, "position:x", target, 0.15).set_trans(Tween.TRANS_SINE)
-            else:
-                $Console/Scale/Hook.position.x = target
+            _weigh(tween)
         "type0", "type1", "type2":
             var index := int(_device.right(1))
             var source: String = false_words[index]
@@ -845,7 +865,7 @@ func _process(delta: float) -> void:
         plates.mark_false(progress, width)
     var broken: bool = plates.stuttering()
     if _motion_enabled:
-        $Console/Reverse/Axis/Mechanism.progress = roundf(progress * 2.0) * 0.5 if broken else progress
+        $Console/Reverse/Axis/Mechanism.progress = (0.5 if plates.lost else roundf(progress * 2.0) * 0.5) if broken else progress
     $Console/Reverse/Axis/Needle.rotation = (progress-.5)*deg_to_rad(144)
     _approaching = offset<0.0 if _sweep<sweep_duration else offset>0.0
     var prev_wing := _wing

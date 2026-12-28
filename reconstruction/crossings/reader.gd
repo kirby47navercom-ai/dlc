@@ -134,7 +134,7 @@ func _move(cell:Vector2i,delta:int) -> void:
 
 
 func _drag(p:Vector2) -> void:
-    if exam.index==3 or (exam.index in [2,4] and exam.route==0):
+    if exam.index==3 or (exam.index==2 and exam.route==0):
         var distance:=p.x-_start.x if exam.index==3 and exam.route==0 else p.y-_start.y
         var steps:=roundi(distance/drag_step)
         _move(_grab,steps-_steps)
@@ -171,7 +171,7 @@ func _gui_input(event:InputEvent) -> void:
         _move(_grab,0)
     elif event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
         var step:=1 if event.button_index==MOUSE_BUTTON_WHEEL_DOWN else -1
-        if exam.index==0 or (exam.index==4 and exam.route==1):
+        if exam.index in [0,4]:
             _move(Vector2i(posmod(exam.x+step,_count.x),0),0)
         elif exam.index==1:
             _move(Vector2i(_hover.x,posmod(exam.y+step,_count.y)),0)
@@ -483,7 +483,7 @@ func _hearing() -> void:
     for i in 4:
         var column:=Vector2(_origin.x+i*_pitch.x,0)
         var done:bool=exam.marks&(1<<i)!=0
-        var reach:=smoothstep(0.,speed*1.8,elapsed) if _progress<exam.stage and exam.x==i else 1.
+        var reach:=smoothstep(0.,speed*1.8,elapsed) if _progress<exam.stage and (exam.x==i or exam.route==0) else 1.
         var p:=column+Vector2(0,153+(49*reach if done else 0.))
         var who:int=exam.THINGS[i]
         var icon:int=[0,4,14,15][who]
@@ -497,10 +497,14 @@ func _hearing() -> void:
             _art(icon,p,113)
             if icon==0:_hands(p,113,30)
         elif exam.route==0:
-            draw_line(column+Vector2(0,48),p-Vector2(0,44),GOLD,2,true)
-            _art(icon,p,132,_turn(i,4)*PI*.5)
-            if icon==0:_hands(p,132,30,_turn(i,4)*PI*.5)
-            _text(column+Vector2(0,266),str(i+1),GOLD)
+            var angle:float=deg_to_rad(exam.SEAMS[i])
+            var ray:=Vector2.UP.rotated(-angle)*88.
+            draw_dashed_line(p+Vector2.UP*90.,p,Color(CREAM,.76),1.8,5.)
+            draw_arc(p,39.,-PI*.5-angle,-PI*.5,22,CREAM,1.8,true)
+            draw_line(p-ray,p+ray,Color(GOLD,.20),16,true)
+            draw_line(p-ray,p+ray,GOLD,5,true)
+            draw_line(p-ray,p+ray,CREAM,2,true)
+            _text(column+Vector2(0,269),"%d°"%exam.SEAMS[i],GOLD,25,true)
         else:
             _art(icon,p,124,0.,Color(1,1,1,.55))
             _text(p+Vector2(0,13),seals[i],RED,38,true)

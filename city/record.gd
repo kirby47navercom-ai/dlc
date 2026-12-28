@@ -21,6 +21,8 @@ var invalid_path: String:
 
 const LAST_LEVEL := 7
 const REWARDS := {"npc": 2, "a": 2, "b": 2, "won": 4}
+const ADVANCES := {"cups": "3", "punch": "4"}
+const ADVANCE := 2
 const RARE := [
     "0:diary", "1:diary", "2:diary", "3:diary",
     "0:chest", "1:chest", "2:chest", "3:chest", "4:chest",
@@ -63,6 +65,14 @@ func has(tag: String) -> bool:
     return tag in POST_OFFICE or flags.get(tag, false)
 
 
+func advance_postage(page: String) -> bool:
+    if not ADVANCES.has(page):return false
+    var district: String = ADVANCES[page]
+    if has(district + ":won") or not mark(district + ":advance"):return false
+    growth.earn(ADVANCE, 0)
+    return true
+
+
 func mark(tag: String) -> bool:
     if tag.is_empty() or has(tag):
         return false
@@ -79,7 +89,8 @@ func mark(tag: String) -> bool:
             # 걸어온 거리와 전차 탑승 여부에 관계없이 두 번째 단서에 합산한다.
             var pair := clue and tag[0] in "123" and growth.research.proved("tube") \
                     and has(tag[0]+":a") and has(tag[0]+":b")
-            growth.earn(REWARDS[key]+(2 if pair else 0),10*REWARDS[key],clue)
+            var paid := ADVANCE if key == "won" and has(tag[0] + ":advance") else 0
+            growth.earn(REWARDS[key]-paid+(2 if pair else 0),10*REWARDS[key],clue)
             if key == "won":
                 growth.badge(Growth.STORY_BADGES[int(tag[0])])
     return true

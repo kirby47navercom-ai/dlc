@@ -587,6 +587,8 @@ func save_now() -> void:
 func next_feature() -> String:
     if not growth.active:
         return book.next_feature()
+    if book.stage == Stage.RELEASED and book.growth.reason("GFX_02").is_empty():
+        return "GFX_02"
     # The first six stamps cover both upgrades. Never recommend spending
     # the last stamps on color if it would strand a player without a jump.
     if book.stage==Stage.CENSORED and book.found(Clue.PLATE | Clue.STRAP) and not book.growth.has("GFX_01"):

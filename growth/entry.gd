@@ -14,3 +14,4 @@ extends Resource
 @export_range(-2,6,1) var trial_district := -2
 @export var trial_key: String
 @export var trial_text: String
+@export var trial_elsewhere: String

@@ -209,6 +209,10 @@ position = Vector2(-3300, 380)
 visible = false
 position = Vector2(-234, -62)
 
+[node name="Low" parent="Mail1" instance=ExtResource("hoop")]
+visible = false
+position = Vector2(-234, 160)
+
 [node name="Awning" parent="Mail2" instance=ExtResource("hoop")]
 visible = false
 position = Vector2(-6435, -324)
@@ -220,3 +224,7 @@ position = Vector2(-2730, -72)
 [node name="High" parent="Mail2" instance=ExtResource("hoop")]
 visible = false
 position = Vector2(-854, -514)
+
+[node name="Low" parent="Mail2" instance=ExtResource("hoop")]
+visible = false
+position = Vector2(-854, -292)

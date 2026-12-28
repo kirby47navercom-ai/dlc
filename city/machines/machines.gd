@@ -574,6 +574,11 @@ func _reflect_plate() -> void:
     plates.release_plate(_ending, assembly, delay)
     assembly.get_node("Flare").hide()
     if _motion_enabled:
+        if plates.stuttering():
+            # 세 번째 봉인이 풀릴 때 멈췄던 톱니만 남은 필름을 끝까지 돌린다.
+            var wheel := $Console/Reverse/Axis/Mechanism
+            var end := 1.0 if wheel.progress <= 0.5 else 0.0
+            _ending.parallel().tween_property(wheel, "progress", end, delay * 0.66).set_trans(Tween.TRANS_SINE)
         var stamp := $Console/Reverse/Seal
         _ending.parallel().tween_property(stamp, "rotation", TAU, delay * 0.47)
         _ending.parallel().tween_property(stamp, "scale", Vector2.ZERO, delay * 0.47).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)

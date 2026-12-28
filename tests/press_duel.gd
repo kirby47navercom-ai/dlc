@@ -116,6 +116,10 @@ func duel() -> void:
             await inspect_plate("bait%d" % i)
             await Mouse.hit(dial.get_node("Counter"))
         check(dial.lost and not panel._busy, "temporary sensory loss")
+        if i == 1:
+            var muffled := AudioServer.get_bus_index(&"DistantMusic")
+            check(city.music.get_node("Score/Sunloom").bus == &"DistantMusic"
+                    and AudioServer.get_bus_volume_db(muffled) < dial.veil_db, "a miss deepens the partial loss")
         await tap(KEY_ESCAPE)
         check(not panel.visible and not panel.get_node("Impression").visible and
             city.music.get_node("Score/Sunloom").bus == &"Music", "no filter or loss in the street")
@@ -144,10 +148,13 @@ func duel() -> void:
         check(panel._golden and panel._sweep == at, "wait at genuine mark only")
         check(panel.assembly.owl.animation == &"answer" and panel.assembly.owl.frame < 5, "wings stay open")
         await inspect_plate("hold%d" % i)
+        var held: float = dial.get_node("Axis/Mechanism").progress
         await Mouse.hit(dial.get_node("Gauge"))
         check(panel._busy, "single pointer reflection")
         if i != 1:
             await frames(8)
+            if i == 2:
+                check(not is_equal_approx(held, dial.get_node("Axis/Mechanism").progress), "gear frees before the panel closes")
             await inspect_plate("reply%d" % i)
     await frames(92)
     check(not panel.visible, "exactly three plates")

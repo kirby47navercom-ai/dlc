@@ -131,7 +131,7 @@
         'watch_dial'=1; 'watch_back'=1;
         'front_*'=14; 'sight_*'=23; 'optics_*'=22;
         'reopen_*'=8; 'margin_*'=7; 'sunrise_*'=14; 'return_*'=12; 'assembly_*'=8; 'impression_*'=20; 'lab_*'=26; 'observe_*'=46; 'memory_*'=9; 'map_*'=5;
-        'scale_*'=6; 'trace_*'=14; 'aside_*'=6; 'streetbeat_*'=20; 'quiet_*'=2;
+        'scale_*'=6; 'trace_*'=14; 'aside_*'=6; 'streetbeat_*'=20; 'weight_*'=2; 'quiet_*'=2;
         'cross_*'=55; 'survey_*'=9; 'apparatus_*'=42; 'interior_*'=58; 'cast_cels'=1; 'develop_*'=17; 'wind_*'=10; 'rewatch_*'=25;
         'approach_*'=18; 'route_*'=12; 'fx_*'=18; '*_study'=14; 'leaf_*'=38; 'insight_*'=12; 'post_*'=16; 'keys_*'=12; 'gear_*'=21; 'street_*'=16; 'dispute_*'=16; 'hearing_*'=4; 'jump_HookLanding'=1; 'jump_Roof0'=1}
     rendered = @{

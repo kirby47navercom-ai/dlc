@@ -34,6 +34,7 @@ lines = Dictionary[String, PackedStringArray]({
 "ui.recovery.027": PackedStringArray("맞물리는 두 단서를 실로 이을 수 있다.", "Matching clues can now be linked with thread."),
 "ui.recovery.028": PackedStringArray("이번 사건", "This case"),
 "ui.recovery.029": PackedStringArray("오토의 관심", "Otto's pick"),
+"ui.recovery.030": PackedStringArray("근경 복구   ·   코트 주름과 거리에 피어오르는 김이 보인다.", "Close-up detail   ·   Folds in Nora's coat and wisps of steam come into focus."),
 "ui.caseReview.001": PackedStringArray("매달린 힘은 어디서 왔을까?", "What held it in the air?"),
 "ui.caseReview.002": PackedStringArray("모자를 붙든 힘의 정체를 살핀다.", "Check what holds the cap aloft."),
 "ui.caseReview.003": PackedStringArray("편지와 가죽에 겹치는 표식은 없나?", "Do the letter and leather share a mark?"),

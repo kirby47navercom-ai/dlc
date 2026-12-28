@@ -6,6 +6,9 @@ cutoff_hz = 530.0
 [sub_resource type="AudioEffectLowPassFilter" id="Muffled"]
 cutoff_hz = 360.0
 
+[sub_resource type="AudioEffectLowPassFilter" id="Veil"]
+cutoff_hz = 1700.0
+
 [resource]
 bus/1/name = &"Music"
 bus/1/solo = false
@@ -23,7 +26,7 @@ bus/3/name = &"DistantMusic"
 bus/3/solo = false
 bus/3/mute = false
 bus/3/bypass_fx = false
-bus/3/volume_db = -9.0
+bus/3/volume_db = -18.0
 bus/3/send = &"Music"
 bus/3/effect/0/effect = SubResource("Distant")
 bus/3/effect/0/enabled = true
@@ -41,5 +44,5 @@ bus/5/mute = false
 bus/5/bypass_fx = false
 bus/5/volume_db = 0.0
 bus/5/send = &"Music"
-bus/5/effect/0/effect = SubResource("Distant")
+bus/5/effect/0/effect = SubResource("Veil")
 bus/5/effect/0/enabled = true

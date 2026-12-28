@@ -418,6 +418,7 @@ func _visuals(switch_light: Node2D = null) -> void:
             icon.set_track(1 if done else 0, false)
         if id == "scale":
             icon.frame = floori(icon.hframes * icon.vframes * 0.5) if done else 0
+            spot.get_node("WarmWeight").visible = thermal and not done
         if id == "heat":
             spot.visible = state.has("SYS_THERM")
         if done and id in ["diary", "heat", "chest", "delivery", "safe"]:

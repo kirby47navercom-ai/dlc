@@ -234,9 +234,16 @@ func _field_prompts() -> void:
         "남은 기능 복원   ·   기본 기동 복원", "검토할 물증    ·    기본 기동 복원",
         "우체국 하역 골목    ·    관측 이어가기", "우체국 하역 골목   ·   균열 재생"
     ]
+    var growth := preload("res://growth/Growth.tscn").instantiate()
+    var timer: Label = growth.get_node("Overlay/Clock/Route")
     for direction in ["왼쪽","오른쪽","왼쪽 위","오른쪽 위"]:
-        for rank in [tr("S등급 %.1f초 남음") % 7.9, tr("일반 완료 가능")]:
-            instructions.append(tr("배달 %.1f초 남음   ·   %s %d m   ·   %s") % [14.9,tr(direction),7,rank])
+        for rank in [tr("S등급 %.1f초 남음") % 13.9, tr("일반 완료 가능")]:
+            for recipient in growth.mail_to:
+                var mail := tr("%s · %.1f초 · %s %d m · %s · 고리 %d/3") % [tr(recipient),24.9,tr(direction),156,rank,3]
+                instructions.append(mail)
+                var width := timer.get_theme_font("font").get_string_size(mail,HORIZONTAL_ALIGNMENT_LEFT,-1,timer.get_theme_font_size("font_size")).x
+                expect(width <= timer.size.x, "Delivery timer fits the slip " + mail)
+    growth.free()
     for medium in ["도트","선화"]:
         var midair := tr("T   공중에서 %s로 바꿔 다음 발판을 연다." % medium)
         expect(midair.begins_with("T ") and tr(medium) in midair and not hangul.search(midair),

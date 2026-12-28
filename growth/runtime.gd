@@ -350,7 +350,7 @@ func trial_goal() -> String:
     if absf(target.global_position.x - game.hero.global_position.x)>160.0:
         direction = "D   " if target.global_position.x > game.hero.global_position.x else "A   "
     var key: String = _trial.trial_key + "   " if _trial.trial_key else ""
-    return direction + key + tr(_trial.trial_text)
+    return direction + key + _trial.trial_text
 
 
 func tried(id: String) -> void:
@@ -373,7 +373,12 @@ func _suggest_trial() -> bool:
         if not state.runs.has(flag):continue
         var entry: Resource = state.entry(id)
         var target := _trial_target(entry)
-        if not is_instance_valid(target):continue
+        if not is_instance_valid(target):
+            if not entry.trial_elsewhere.is_empty():
+                state.runs.erase(flag)
+                game.hud.hint(entry.trial_elsewhere, 3.4)
+                return true
+            continue
         state.runs.erase(flag)
         _trial = entry
         game.hud.hint(trial_goal(),4.5)
@@ -949,11 +954,10 @@ func _start_rings() -> void:
     _path = $Routes.get_node("Mail%d" % _recipient)
     _rings = 0
     _last_pass = game.hero.global_position + runner_center
+    # 와이어 복원 전에는 지상에서 점프로 닿는 고리를 쓴다.
+    var spare := &"High" if _path.has_node("Low") and not state.has("MOV_WIRE") else &"Low"
     for ring in _path.get_children():
-        ring.show()
-    # 와이어를 아직 복원하지 않았으면 우체통과 같은 지상 경로에서 뛰어넘는다.
-    if _recipient > 0:
-        _path.get_node("High").global_position.y = 258.0 if state.has("MOV_WIRE") else 480.0
+        ring.visible = ring.name != spare
 
 
 func _remove_rings() -> void:

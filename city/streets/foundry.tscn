@@ -744,6 +744,13 @@ vframes = 5
 script = ExtResource("device_film")
 duration = 0.46
 
+[node name="WarmWeight" type="Sprite2D" parent="Points/scale"]
+visible = false
+position = Vector2(-105, -216)
+scale = Vector2(0.63, 0.68)
+texture = ExtResource("shine")
+modulate = Color(1, 0.28, 0.07, 0.87)
+
 [node name="Glint" type="Sprite2D" parent="Points/scale" ]
 position = Vector2(0, -396)
 scale = Vector2(0.261, 0.261)

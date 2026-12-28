@@ -85,6 +85,17 @@ func early_scale() -> void:
     city.state.research.sealed &= ~(1 << 2)
     var scale: Node2D = city.points.get_node("scale")
     await place_actor(scale.position.x, scale.position.y)
+    city.state.runs.try_SYS_THERM = 1
+    city.growth._trial_due = true
+    check(city.growth._suggest_trial() and city.growth._trial_target(city.growth._trial) == scale,
+            "try the restored heat reader at the counterweight")
+    check(not scale.get_node("WarmWeight").visible, "weight stays cold until inspected")
+    await tap(KEY_Q)
+    check(scale.get_node("WarmWeight").is_visible_in_tree() and city.growth.trial_goal().is_empty()
+            and not city.growth._suggest_trial(), "one heat cue, retired on use")
+    await snap("weight_%d" % language)
+    await tap(KEY_Q)
+    check(not scale.get_node("WarmWeight").visible, "return to the ordinary pan")
     var wallet := Vector2i(city.state.stamps, city.state.xp)
     await tap()
     check(city.mode==city.Mode.MACHINE and city.machines._trial,"open the actual scale before research")

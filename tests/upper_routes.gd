@@ -226,8 +226,13 @@ func run() -> void:
 func finish_route() -> void:
     game.music.stop_all()
     game.queue_free()
+    await drain_route_audio()
+    quit()
+
+
+func drain_route_audio() -> void:
+    # The audio thread releases playback references in wall time even at fixed FPS.
     var until := Time.get_ticks_msec() + 250
     while Time.get_ticks_msec() < until:
         OS.delay_msec(2)
         await process_frame
-    quit()

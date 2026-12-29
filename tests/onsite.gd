@@ -235,6 +235,6 @@ func run() -> void:
         await process_frame
         await process_frame
     prefs.queue_free()
-    await process_frame
+    await drain_route_audio()
     print("PASS Live evidence · %d captures" % photos)
     quit()

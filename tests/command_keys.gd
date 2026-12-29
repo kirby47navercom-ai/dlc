@@ -375,8 +375,9 @@ func restored_shortcuts(prefs: Node) -> void:
     root.add_child(review)
     var strip: Control = review.get_node("Keys")
     var files := preload("res://casework/files.tres")
-    var expected := {"wing":"W F","roller":"W S Shift","reverse":"X"}
+    var expected := {"wing":"W F","roller":"W S Shift","reverse":"T X"}
     check(prefs.rebind(KEY_F,KEY_K), "custom lift button")
+    check(prefs.rebind(KEY_T,KEY_J), "custom pixel switch and press brake")
     var old_trace: bool = prefs.language.trace
     prefs.language.trace = true
     prefs.language.missing.clear()

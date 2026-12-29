@@ -1,4 +1,6 @@
 [gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://city/traces/replay/Freight.tscn" id="replay"]
 [ext_resource type="PackedScene" path="res://city/errands/Station.tscn" id="errand"]
 [ext_resource type="PackedScene" path="res://scenes/field/InspectorBay.tscn" id="bay"]
 [ext_resource type="PackedScene" path="res://scenes/field/SortingCase.tscn" id="drawers"]
@@ -917,3 +919,5 @@ position = Vector2(0, -30)
 scale = Vector2(0.53, 0.53)
 
 [node name="Errand" parent="." instance=ExtResource("errand")]
+
+[node name="Projection" parent="Points/rail" instance=ExtResource("replay")]

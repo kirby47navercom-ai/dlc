@@ -207,9 +207,17 @@ func _process(delta: float) -> void:
     var transfer: bool = inside and not projection and room.exchange != null and room.exchange.visible
     var depth := _close if transfer else pulse*.67
     if echo:
-        var middle := _echo.get_rect().get_center()
-        point = _echo.get_global_transform_with_canvas()*middle/$Plate.size
-        depth = echo_depth * film * smoothstep(0.,.26,head)
+        if is_instance_valid(_game.projection) and _game.projection.is_visible_in_tree():
+            var exhibit: Marker2D = _game.projection.get_node("Focus")
+            point = exhibit.get_global_transform_with_canvas().origin/$Plate.size
+            # The tableau spans two props and, at the station, a trail on
+            # the pavement. Leave that whole plane sharp when inspecting it.
+            depth = 0.0 if _game.film_paused else .14 * echo_depth * film
+            plate.set_shader_parameter("playback",0.0 if _game.film_paused or reduced else film*.28)
+        else:
+            var middle := _echo.get_rect().get_center()
+            point = _echo.get_global_transform_with_canvas()*middle/$Plate.size
+            depth = echo_depth * film * smoothstep(0.,.26,head)
     plate.set_shader_parameter("focus",point)
     plate.set_shader_parameter("pull",0. if reduced else depth*_scale)
     plate.set_shader_parameter("contact",_glint if transfer and not reduced and not gentle else 0.)

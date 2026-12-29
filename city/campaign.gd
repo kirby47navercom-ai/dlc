@@ -205,6 +205,12 @@ func travel(index: int, via_lift := false, on_foot := false, freight := false, p
         if street.is_ancestor_of(site):
             _film_sites.append(site)
     _traces.clear()
+    projection=null
+    for site in get_tree().get_nodes_in_group(&"evidence_replay"):
+        if street.is_ancestor_of(site):
+            projection=site
+            projection.stop()
+            break
     for detail in get_tree().get_nodes_in_group(&"street_evidence"):
         if street.is_ancestor_of(detail):
             _traces.append(detail)
@@ -486,6 +492,8 @@ func _input(event: InputEvent) -> void:
                 thermal_remaining = 8.0
                 echo_left = 0
                 $Echo.hide()
+                if is_instance_valid(projection):
+                    projection.stop()
                 _visuals()
                 if thermal:
                     growth.get_node("Scout").glint()

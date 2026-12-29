@@ -1,4 +1,6 @@
 [gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://city/traces/replay/TwoCopies.tscn" id="replay"]
 [ext_resource type="Texture2D" path="res://art/field/trades.png" id="trades"]
 
 [ext_resource type="PackedScene" path="res://city/traces/Heat.tscn" id="trace_Heat"]
@@ -848,3 +850,5 @@ position = Vector2(182, -148)
 [node name="TraceSplit" parent="Points/reverse" instance=ExtResource("trace_Split")]
 position = Vector2(-205, -172)
 scale = Vector2(1.4, 1.4)
+
+[node name="Projection" parent="Points/reverse" instance=ExtResource("replay")]

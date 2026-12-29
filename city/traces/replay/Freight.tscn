@@ -1,0 +1,79 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://city/traces/replay/projector.gd" id="play"]
+[ext_resource type="Script" path="res://city/traces/replay/exposure.gd" id="move"]
+[ext_resource type="Font" path="res://interface/press/body.tres" id="digits"]
+[ext_resource type="Texture2D" path="res://art/inquiry/reels/cart.webp" id="art_Cart"]
+[ext_resource type="Texture2D" path="res://art/slices/crate.tres" id="art_Case"]
+[ext_resource type="Texture2D" path="res://art/city/bag.tres" id="art_Cargo"]
+[ext_resource type="Texture2D" path="res://art/inquiry/boots.tres" id="art_Boots"]
+
+[node name="Freight" type="Node2D" groups=["evidence_replay"]]
+z_index = 2
+script = ExtResource("play")
+required = PackedStringArray("rails")
+second_read = PackedStringArray("boots")
+scene = 1
+digits = ExtResource("digits")
+
+[node name="Source" type="Marker2D" parent="."]
+position = Vector2(0, -125)
+
+[node name="Focus" type="Marker2D" parent="."]
+position = Vector2(238, -295)
+
+[node name="Edge" type="Marker2D" parent="."]
+position = Vector2(462, -447)
+
+[node name="Props" type="Node2D" parent="."]
+position = Vector2(238, -295)
+
+[node name="Cart0" type="Sprite2D" parent="Props"]
+position = Vector2(0, 25)
+scale = Vector2(0.84, 0.84)
+texture = ExtResource("art_Cart")
+hframes = 5
+vframes = 4
+frame = 4
+script = ExtResource("move")
+from = Vector2(-115, 0)
+land = 0.31
+leave = 0.77
+to = Vector2(75, 0)
+
+[node name="Case1" type="Sprite2D" parent="Props"]
+position = Vector2(-45, -12)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("art_Case")
+script = ExtResource("move")
+start = 0.09
+from = Vector2(-125, -89)
+land = 0.34
+leave = 0.77
+to = Vector2(75, 0)
+angle = -8
+
+[node name="Cargo2" type="Sprite2D" parent="Props"]
+position = Vector2(43, -14)
+scale = Vector2(0.22, 0.22)
+texture = ExtResource("art_Cargo")
+script = ExtResource("move")
+start = 0.52
+from = Vector2(101, -68)
+land = 0.66
+leave = 0.77
+to = Vector2(75, 0)
+angle = 16
+
+[node name="Boots3" type="Sprite2D" parent="Props"]
+position = Vector2(142, 25)
+scale = Vector2(0.22, 0.22)
+texture = ExtResource("art_Boots")
+modulate = Color(0.57, 0.97, 1, 1)
+script = ExtResource("move")
+start = 0.48
+from = Vector2(29, -32)
+land = 0.69
+leave = 0.76
+to = Vector2(36, 24)
+end = 0.87

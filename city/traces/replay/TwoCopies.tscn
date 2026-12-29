@@ -1,0 +1,88 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://city/traces/replay/projector.gd" id="play"]
+[ext_resource type="Script" path="res://city/traces/replay/exposure.gd" id="move"]
+[ext_resource type="Font" path="res://interface/press/body.tres" id="digits"]
+[ext_resource type="Texture2D" path="res://art/inquiry/margins/sheet.tres" id="art_Sheet"]
+[ext_resource type="Texture2D" path="res://art/city/prism.tres" id="art_Prism"]
+[ext_resource type="Texture2D" path="res://art/city/circuit.tres" id="art_Pipe"]
+[ext_resource type="Texture2D" path="res://art/inquiry/reels/lens.webp" id="art_Glass"]
+[ext_resource type="Texture2D" path="res://art/inquiry/post.tres" id="art_LetterCopy"]
+
+[node name="TwoCopies" type="Node2D" groups=["evidence_replay"]]
+z_index = 2
+script = ExtResource("play")
+required = PackedStringArray("sun")
+second_read = PackedStringArray("spare")
+scene = 6
+digits = ExtResource("digits")
+
+[node name="Source" type="Marker2D" parent="."]
+position = Vector2(0, -125)
+
+[node name="Focus" type="Marker2D" parent="."]
+position = Vector2(-371, -357)
+
+[node name="Edge" type="Marker2D" parent="."]
+position = Vector2(-147, -509)
+
+[node name="Props" type="Node2D" parent="."]
+position = Vector2(-371, -357)
+
+[node name="Sheet0" type="Sprite2D" parent="Props"]
+position = Vector2(-65, -49)
+scale = Vector2(0.4, 0.4)
+texture = ExtResource("art_Sheet")
+script = ExtResource("move")
+land = 0.26
+from = Vector2(0, -32)
+
+[node name="Prism1" type="Sprite2D" parent="Props"]
+position = Vector2(80, -48)
+scale = Vector2(0.27, 0.27)
+texture = ExtResource("art_Prism")
+modulate = Color(0.57, 0.97, 1, 1)
+script = ExtResource("move")
+
+[node name="Pipe2" type="Sprite2D" parent="Props"]
+position = Vector2(125, 72)
+scale = Vector2(0.23, 0.23)
+texture = ExtResource("art_Pipe")
+script = ExtResource("move")
+requires = PackedStringArray("spare")
+start = 0.3
+from = Vector2(31, -20)
+land = 0.47
+
+[node name="Glass3" type="Sprite2D" parent="Props"]
+position = Vector2(-125, 69)
+scale = Vector2(0.4, 0.4)
+texture = ExtResource("art_Glass")
+hframes = 5
+vframes = 4
+frame = 4
+script = ExtResource("move")
+requires = PackedStringArray("spare")
+start = 0.3
+from = Vector2(-28, -23)
+land = 0.47
+
+[node name="LetterCopy4" type="Sprite2D" parent="Props"]
+position = Vector2(-66, 78)
+scale = Vector2(0.136, 0.136)
+texture = ExtResource("art_LetterCopy")
+script = ExtResource("move")
+requires = PackedStringArray("spare")
+start = 0.61
+from = Vector2(61, -54)
+land = 0.78
+
+[node name="LetterCopy5" type="Sprite2D" parent="Props"]
+position = Vector2(66, 78)
+scale = Vector2(0.136, 0.136)
+texture = ExtResource("art_LetterCopy")
+script = ExtResource("move")
+requires = PackedStringArray("spare")
+start = 0.61
+from = Vector2(-61, -54)
+land = 0.78

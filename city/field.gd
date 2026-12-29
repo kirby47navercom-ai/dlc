@@ -59,6 +59,7 @@ var _clockwork: Array[Node] = []
 var _spots: Array[Node2D] = []
 var errand: Node2D  # 이 구역 주민의 부탁. 의회 탑에는 없다.
 var _traces: Array[Node] = []
+var projection: Node2D
 var _film_sites: Array[Node2D] = []
 var _street_motion := false
 var _light := Color.TRANSPARENT
@@ -607,6 +608,13 @@ func _replay() -> void:
         $Echo.scale = _residents[0].gesture_size
     $Echo.position = _echo_start
     $Echo.show()
+    # The two original courier sightings are collectibles. Never substitute
+    # a reenactment before the player has had the opportunity to see them.
+    if is_instance_valid(projection):
+        projection.stop()
+        if projection.start(self):
+            $Echo.hide()
+            hud.prompt.hide()
     music.cue(&"reveal")
     _visuals()
 
@@ -702,6 +710,11 @@ func _update_duration(delta: float) -> void:
         # 재생한 배달부를 노라의 앞에 남긴다. 정지한 한 장에서도 어느 쪽을 보는지 읽혀야 한다.
         var still: bool = hud.preferences and hud.preferences.values.motion
         $Echo.modulate.a = .96 if film_paused else (.80 if still else .76 + .075 * sin(echo_left*9.))
+        if is_instance_valid(projection) and projection.visible:
+            if echo_left>0:
+                projection.seek(1.0-echo_left/replay_seconds)
+            else:
+                projection.stop()
         if echo_left <= 0:
             $Echo.hide()
             _visuals()
@@ -795,6 +808,12 @@ func _process(delta: float) -> void:
             var missing: String = notes.unmet(page)
             label = "N   " + (tr("필요 부품   ·   %s") % tr(state.entry(missing).title) if missing else page.title)
     var ring := _hook() if state.has("MOV_WIRE") else null
+    if resting_here and not ring and label.is_empty() and is_instance_valid(projection) and state.has("UI_GUIDE") \
+            and echo_left<=0 and projection.available(self):
+        spot=projection.get_parent()
+        label="R   현장 재연"
+    elif is_instance_valid(projection) and projection.visible and spot==projection.get_parent():
+        label=""
     if not label.is_empty():
         # 노라의 조사 위치와 증인이 서 있는 자리는 서로 다르다.
         var subject: Node2D = spot.get_node("Icon") if spot == _witness else spot

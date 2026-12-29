@@ -1,4 +1,6 @@
 [gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://city/traces/replay/ThreeSlugs.tscn" id="replay"]
 [ext_resource type="PackedScene" path="res://city/errands/Press.tscn" id="errand"]
 [ext_resource type="PackedScene" path="res://scenes/field/PrintLine.tscn" id="line"]
 [ext_resource type="Texture2D" path="res://art/slices/capsule.tres" id="dispatch"]
@@ -833,3 +835,5 @@ position = Vector2(-2, 7)
 scale = Vector2(0.43, 0.43)
 
 [node name="Errand" parent="." instance=ExtResource("errand")]
+
+[node name="Projection" parent="Points/a" instance=ExtResource("replay")]

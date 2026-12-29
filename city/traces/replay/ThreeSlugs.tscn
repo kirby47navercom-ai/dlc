@@ -1,0 +1,78 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://city/traces/replay/projector.gd" id="play"]
+[ext_resource type="Script" path="res://city/traces/replay/exposure.gd" id="move"]
+[ext_resource type="Font" path="res://interface/press/body.tres" id="digits"]
+[ext_resource type="Texture2D" path="res://art/slices/capsule.tres" id="art_Capsule"]
+[ext_resource type="Texture2D" path="res://art/city/type.tres" id="art_Seal"]
+[ext_resource type="Texture2D" path="res://art/city/paper.tres" id="art_News"]
+
+[node name="ThreeSlugs" type="Node2D" groups=["evidence_replay"]]
+z_index = 2
+script = ExtResource("play")
+required = PackedStringArray("type")
+second_read = PackedStringArray("draft", "roller")
+scene = 4
+digits = ExtResource("digits")
+
+[node name="Source" type="Marker2D" parent="."]
+position = Vector2(0, -125)
+
+[node name="Focus" type="Marker2D" parent="."]
+position = Vector2(238, -295)
+
+[node name="Edge" type="Marker2D" parent="."]
+position = Vector2(462, -447)
+
+[node name="Props" type="Node2D" parent="."]
+position = Vector2(238, -295)
+
+[node name="Capsule0" type="Sprite2D" parent="Props"]
+position = Vector2(156, -105)
+scale = Vector2(0.27, 0.27)
+texture = ExtResource("art_Capsule")
+script = ExtResource("move")
+requires = PackedStringArray("draft", "roller")
+from = Vector2(-319, 59)
+land = 0.38
+leave = 0.38
+end = 0.47
+to = Vector2(28, -10)
+
+[node name="Seal1" type="Sprite2D" parent="Props"]
+position = Vector2(-75, 21)
+scale = Vector2(0.158, 0.158)
+texture = ExtResource("art_Seal")
+script = ExtResource("move")
+start = 0.43
+land = 0.53
+from = Vector2(0, -91)
+
+[node name="Seal2" type="Sprite2D" parent="Props"]
+position = Vector2(0, 21)
+scale = Vector2(0.158, 0.158)
+texture = ExtResource("art_Seal")
+script = ExtResource("move")
+start = 0.545
+land = 0.645
+from = Vector2(0, -91)
+
+[node name="Seal3" type="Sprite2D" parent="Props"]
+position = Vector2(75, 21)
+scale = Vector2(0.158, 0.158)
+texture = ExtResource("art_Seal")
+script = ExtResource("move")
+start = 0.66
+land = 0.76
+from = Vector2(0, -91)
+
+[node name="News4" type="Sprite2D" parent="Props"]
+position = Vector2(148, 53)
+scale = Vector2(0.21, 0.21)
+texture = ExtResource("art_News")
+script = ExtResource("move")
+requires = PackedStringArray("draft", "roller")
+start = 0.76
+land = 0.88
+from = Vector2(-78, 0)
+angle = -15

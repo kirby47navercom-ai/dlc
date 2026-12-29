@@ -27,7 +27,7 @@ func offers(language: int) -> void:
     game.growth.open()
     var shop = game.growth.shop
     await pause(32)
-    for id in ["OC_AUTO","OC_GOLD"]:
+    for id in ["OC_AUTO","OC_GOLD","OC_WORLD","OC_SPEED","OC_YIELD"]:
         shop._jump_to(shop._locations[id])
         await pause(25)
         var field: Label = shop._choice.get_node("FieldUse")

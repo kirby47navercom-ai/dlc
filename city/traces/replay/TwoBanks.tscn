@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://city/traces/replay/projector.gd" id="play"]
+[ext_resource type="Script" path="res://city/traces/replay/exposure.gd" id="move"]
+[ext_resource type="Font" path="res://interface/press/body.tres" id="digits"]
+[ext_resource type="Texture2D" path="res://art/inquiry/reels/cart.webp" id="art_Cart"]
+[ext_resource type="Texture2D" path="res://art/slices/crate.tres" id="art_Case"]
+[ext_resource type="Texture2D" path="res://art/inquiry/boots.tres" id="art_Boots"]
+
+[node name="TwoBanks" type="Node2D" groups=["evidence_replay"]]
+z_index = 2
+script = ExtResource("play")
+required = PackedStringArray("boots")
+second_read = PackedStringArray()
+scene = 5
+digits = ExtResource("digits")
+
+[node name="Source" type="Marker2D" parent="."]
+position = Vector2(0, -125)
+
+[node name="Focus" type="Marker2D" parent="."]
+position = Vector2(238, -295)
+
+[node name="Edge" type="Marker2D" parent="."]
+position = Vector2(462, -447)
+
+[node name="Props" type="Node2D" parent="."]
+position = Vector2(238, -295)
+
+[node name="Cart0" type="Sprite2D" parent="Props"]
+position = Vector2(-88, 24)
+scale = Vector2(0.65, 0.65)
+texture = ExtResource("art_Cart")
+hframes = 5
+vframes = 4
+frame = 4
+script = ExtResource("move")
+from = Vector2(-51, 0)
+land = 0.31
+
+[node name="Case1" type="Sprite2D" parent="Props"]
+position = Vector2(-88, -9)
+scale = Vector2(0.23, 0.23)
+texture = ExtResource("art_Case")
+script = ExtResource("move")
+from = Vector2(-40, -65)
+land = 0.34
+
+[node name="Boots2" type="Sprite2D" parent="Props"]
+position = Vector2(110, -12)
+scale = Vector2(0.35, 0.35)
+texture = ExtResource("art_Boots")
+modulate = Color(0.57, 0.97, 1, 1)
+script = ExtResource("move")
+from = Vector2(22, 51)
+land = 0.34

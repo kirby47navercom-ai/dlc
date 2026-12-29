@@ -1,4 +1,6 @@
 [gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://city/traces/replay/Perforations.tscn" id="replay"]
 [ext_resource type="PackedScene" path="res://city/errands/Post.tscn" id="errand"]
 [ext_resource type="PackedScene" path="res://city/traces/Boots.tscn" id="trace_Boots"]
 [ext_resource type="PackedScene" path="res://city/traces/Edited.tscn" id="trace_Edited"]
@@ -633,3 +635,5 @@ scale = Vector2(0.45, 0.45)
 [editable path="Decor/OpenValve"]
 
 [node name="Errand" parent="." instance=ExtResource("errand")]
+
+[node name="Projection" parent="Points/Drain" instance=ExtResource("replay")]

@@ -1,0 +1,72 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://city/traces/replay/projector.gd" id="play"]
+[ext_resource type="Script" path="res://city/traces/replay/exposure.gd" id="move"]
+[ext_resource type="Font" path="res://interface/press/body.tres" id="digits"]
+[ext_resource type="Texture2D" path="res://art/inquiry/margins/strap.tres" id="art_Strap"]
+[ext_resource type="Texture2D" path="res://art/slices/letter.tres" id="art_Letter"]
+[ext_resource type="Texture2D" path="res://art/inquiry/margins/forms.tres" id="art_Draft"]
+[ext_resource type="Texture2D" path="res://art/inquiry/reels/punch.webp" id="art_Pliers"]
+
+[node name="Perforations" type="Node2D" groups=["evidence_replay"]]
+z_index = 2
+script = ExtResource("play")
+required = PackedStringArray("strap", "trail")
+second_read = PackedStringArray("punch")
+scene = 0
+digits = ExtResource("digits")
+
+[node name="Source" type="Marker2D" parent="."]
+position = Vector2(0, -125)
+
+[node name="Focus" type="Marker2D" parent="."]
+position = Vector2(238, -295)
+
+[node name="Edge" type="Marker2D" parent="."]
+position = Vector2(462, -447)
+
+[node name="Props" type="Node2D" parent="."]
+position = Vector2(238, -295)
+
+[node name="Strap0" type="Sprite2D" parent="Props"]
+position = Vector2(-38, -64)
+scale = Vector2(0.41, 0.41)
+texture = ExtResource("art_Strap")
+script = ExtResource("move")
+from = Vector2(-100, -52)
+land = 0.21
+angle = -21
+
+[node name="Letter1" type="Sprite2D" parent="Props"]
+position = Vector2(-38, -6)
+scale = Vector2(0.19, 0.19)
+texture = ExtResource("art_Letter")
+script = ExtResource("move")
+start = 0.11
+from = Vector2(-95, 45)
+land = 0.31
+angle = 16
+
+[node name="Draft2" type="Sprite2D" parent="Props"]
+position = Vector2(-38, 54)
+scale = Vector2(0.31, 0.31)
+texture = ExtResource("art_Draft")
+modulate = Color(0.57, 0.97, 1, 1)
+script = ExtResource("move")
+requires = PackedStringArray("punch")
+start = 0.28
+from = Vector2(-105, 76)
+land = 0.53
+angle = 22
+
+[node name="Pliers3" type="Sprite2D" parent="Props"]
+position = Vector2(145, -10)
+scale = Vector2(0.47, 0.47)
+texture = ExtResource("art_Pliers")
+hframes = 5
+vframes = 4
+frame = 4
+rotation = -0.19
+script = ExtResource("move")
+from = Vector2(70, -58)
+land = 0.39

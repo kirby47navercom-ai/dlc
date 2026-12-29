@@ -471,6 +471,8 @@ func _town(delta: float) -> void:
         var subject: Node2D = _game.points.get_node("NPC") if _zone >= 0 else null
         var square: Node2D = _world.get_node("Square") if _zone == 1 else null
         var replay: Node2D = _game.get_node("Echo") if _zone >= 0 and _game.echo_left > 0.0 else null
+        var exhibit: Node2D = _game.projection if replay and is_instance_valid(_game.projection) and _game.projection.visible else null
+        var center: float = exhibit.get_node("Focus").global_position.x if exhibit else 0.0
         var route := _width + 240.0
         var period := route * 2.0 / _strength
         var show_contacts: bool = _state.has("GFX_03")
@@ -521,7 +523,9 @@ func _town(delta: float) -> void:
             if square_left <= square_right:
                 var px: float = person.global_position.x
                 gap = minf(gap, maxf(square_left - px, px - square_right))
-            if replay:
+            if exhibit:
+                gap = minf(gap,absf(person.global_position.x-center)-210.0)
+            elif replay:
                 gap = minf(gap, replay.global_position.distance_to(person.global_position))
             var radius := dialogue_space if dialogue else crossing_space
             var opacity := smoothstep(radius, radius + 90.0, gap)
@@ -541,7 +545,7 @@ func _town(delta: float) -> void:
             and _hero.is_on_floor() and absf(_hero.velocity.x) < 1.0:
         speaker = $Lectern
     if (not speaker or _game.mode != _game.Mode.FIELD or $Patch/Catch.visible
-            or (_zone>=0 and _game.survey.active)
+            or (_zone>=0 and (_game.survey.active or _game.echo_left>0.0))
             or _game.hud.prompt.is_visible_in_tree() or _game.growth.get_node("Overlay/Clock").visible
             or _game.growth.get_node("Overlay/Receipt").visible):
         _passerby = null

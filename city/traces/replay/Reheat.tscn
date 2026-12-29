@@ -1,0 +1,74 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://city/traces/replay/projector.gd" id="play"]
+[ext_resource type="Script" path="res://city/traces/replay/exposure.gd" id="move"]
+[ext_resource type="Font" path="res://interface/press/body.tres" id="digits"]
+[ext_resource type="Texture2D" path="res://art/inquiry/reels/tank.webp" id="art_Tank"]
+[ext_resource type="Texture2D" path="res://art/inquiry/reels/meter.webp" id="art_Meter"]
+[ext_resource type="Texture2D" path="res://art/inquiry/weight.tres" id="art_Weight"]
+
+[node name="Reheat" type="Node2D" groups=["evidence_replay"]]
+z_index = 2
+script = ExtResource("play")
+required = PackedStringArray("cool")
+second_read = PackedStringArray("replace")
+scene = 2
+digits = ExtResource("digits")
+
+[node name="Source" type="Marker2D" parent="."]
+position = Vector2(0, -125)
+
+[node name="Focus" type="Marker2D" parent="."]
+position = Vector2(238, -295)
+
+[node name="Edge" type="Marker2D" parent="."]
+position = Vector2(462, -447)
+
+[node name="Props" type="Node2D" parent="."]
+position = Vector2(238, -295)
+
+[node name="Tank0" type="Sprite2D" parent="Props"]
+position = Vector2(-88, 36)
+scale = Vector2(0.56, 0.56)
+texture = ExtResource("art_Tank")
+hframes = 5
+vframes = 4
+frame = 4
+script = ExtResource("move")
+from = Vector2(-28, 0)
+
+[node name="Meter1" type="Sprite2D" parent="Props"]
+position = Vector2(76, -38)
+scale = Vector2(0.66, 0.66)
+texture = ExtResource("art_Meter")
+hframes = 5
+vframes = 4
+frame = 4
+script = ExtResource("move")
+end = 0.45
+leave = 0.38
+to = Vector2(66, -28)
+
+[node name="Weight2" type="Sprite2D" parent="Props"]
+position = Vector2(94, 7)
+scale = Vector2(0.37, 0.37)
+texture = ExtResource("art_Weight")
+script = ExtResource("move")
+start = 0.4
+from = Vector2(53, -105)
+land = 0.61
+requires = PackedStringArray("replace")
+angle = 13
+
+[node name="Meter3" type="Sprite2D" parent="Props"]
+position = Vector2(76, -38)
+scale = Vector2(0.66, 0.66)
+texture = ExtResource("art_Meter")
+hframes = 5
+vframes = 4
+frame = 4
+script = ExtResource("move")
+start = 0.39
+unless = PackedStringArray("replace")
+from = Vector2(0, -20)
+land = 0.55

@@ -42,7 +42,7 @@ func resumes(label: String, script: String) -> void:
 
 
 func fixture(level: int) -> void:
-    file = "user://early_exit_%d_%d.json" % [level, Time.get_ticks_usec()]
+    file = "user://early_exit_%d_%d_%d.json" % [level, OS.get_process_id(), Time.get_ticks_usec()]
     await enter()
     await read_out("first street")
     city.state.earn(500, 2000)
@@ -107,9 +107,15 @@ func ending() -> void:
             break
         await tap()
     var notice: String = city.hud.notice.get_node("Line").text
-    check(city.zone == 0 and city.hud.notice.visible and city.state.entry("ACH_FINAL").title in notice and "+" not in notice,
-            "after resuming, show only the earned badge on arrival")
+    check(city.zone == 0 and city.hud.notice.visible and notice == city.goal().strip_edges(),
+            "after resuming, the way home shows Otto's repair and no receipt")
     check(before == Vector2i(city.state.stamps, city.state.xp), "the square never rewards a replay")
+    await tap(KEY_V)
+    check(city.state.has("ACH_FINAL") and city.mode == city.Mode.FIELD, "no practice with Otto asleep in her arms")
+    var shop: Node = city.growth.shop
+    city.growth.open()
+    shop._write_note("MOV_BASE", "")
+    check(shop.otto_still and not shop.get_node("Banner/Otto").visible, "a restored part gets no answer from a silent Otto")
     await unload()
 
 
@@ -123,6 +129,9 @@ func credits() -> void:
     await frames(ceili(city.credits_quiet * 60.0) + 6)
     await tap()
     check(city.mode == city.Mode.FIELD, "a deliberate key closes the credits")
+    var notice: String = city.hud.notice.get_node("Line").text
+    check(not city.state.has("ACH_FINAL") or (city.state.entry("ACH_FINAL").title in notice and "+" not in notice),
+            "after the credits, show the earned badge")
     city._roll()
     await tap(KEY_ESCAPE)
     check(city.mode == city.Mode.FIELD, "Esc closes the credits at once")

@@ -209,9 +209,7 @@ func friends() -> void:
     actor.get_node("Follow").reset_smoothing()
     await frames(10)
     await tap()
-    check(city.state.can_fix_owl,"at the repair desk")
-    await ResearchInput.read_offer(city.growth.shop)
-    await tap()
+    check(not city.growth.workshop_open(),"at the repair desk")
     await frames(52)
     check(city.state.has("SYS_OWL") and city.record.level == 7,"restore Otto at the desk")
     if city.mode == city.Mode.WORKSHOP:

@@ -496,11 +496,11 @@ func _ticket(seconds: int) -> void:
     _wait_seconds = seconds
     var here: bool = _at == _record.zone
     var waiting := not here and seconds > 0
-    var caption := "지도 접기" if here else "전차 타기"
+    var caption := "지금 여기" if here else "전차 타기"
     if waiting:
         caption = "다음 전차까지 %d초" % seconds
-    _depart_button.disabled = waiting
-    _depart_button.mouse_default_cursor_shape = Control.CURSOR_ARROW if waiting else Control.CURSOR_POINTING_HAND
+    _depart_button.disabled = waiting or here
+    _depart_button.mouse_default_cursor_shape = Control.CURSOR_ARROW if waiting or here else Control.CURSOR_POINTING_HAND
     _depart_button.accessibility_name = caption
     $Route/Depart/Guide.assign("" if waiting else "E", caption)
 
@@ -519,7 +519,7 @@ func _route() -> void:
             pin.text="● "+pin.text
         var slip := pin.get_node_or_null("Point/ReturnSlip")
         if slip:
-            slip.visible = _record.recipient_at(i) > 0
+            slip.visible = _record.recipient_at(i) > 0 and not _record.hides_addresses()
         pin.get_node("Point/Notch").visible = not pin.disabled and not _record.seal_on_map(i).is_empty()
     var on_site: bool = _at == _record.zone
     $Route/Origin.text = "현재 위치" if on_site else "출발  ·  " + _story.get_child(_record.zone).region
@@ -531,7 +531,7 @@ func _route() -> void:
     $Route/Limited.text = "운행 중   %d / %d" % [_last + 1, _pins.size()] if not stamped else "마름모   ·   "+stamped
     if _at==tracked:
         $Route/Limited.text="현장 물증 추적 중"
-    elif _record.recipient_at(_at) > 0:
+    elif _record.recipient_at(_at) > 0 and not _record.hides_addresses():
         $Route/Limited.text = "%s에게 건네기" % _story.get_child(_at).speaker
     elif _at == 0 and _record.waiting_at_bench():
         $Route/Limited.text = "우체국 벤치"
@@ -656,6 +656,13 @@ func _case(keep_selection := false) -> void:
         text.text = note
         Typeset.reading_note(text,_text_step(),clue_point_step)
         card.get_node("Tape").visible = _found[i]
+    # Two cards side by side share the smaller size.
+    var common := 99
+    for card: Button in _slots:
+        common = mini(common,card.get_node("Note").get_theme_font_size("normal_font_size"))
+    for card: Button in _slots:
+        card.get_node("Note").add_theme_font_size_override("normal_font_size",common)
+        card.get_node("Note").add_theme_font_size_override("bold_font_size",common)
     if not keep_selection:
         _cursor = 1 if _found[1] and not _found[0] else 0
     _focus_slots()

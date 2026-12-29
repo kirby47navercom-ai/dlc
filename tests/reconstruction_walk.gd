@@ -148,6 +148,11 @@ func _argue() -> void:
         keys.expect(test.cross and not test.message.is_empty(),"reply plausibility")
         await _match(0)
         return
+    if director._confirm_left>0:
+        # A second press of the key that opened the claims must not answer one.
+        await _tap()
+        keys.expect(test.question==0 and test.picks[0]<0,"unread claim stays open")
+        while director._confirm_left>0:await host.frames(1)
     await _match(1)
     await _match(0)
     await _tap()

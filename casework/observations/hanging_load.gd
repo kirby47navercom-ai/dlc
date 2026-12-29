@@ -10,6 +10,12 @@ func bay(i: int) -> Rect2:
     return rect(get_node("Station%d"%i))
 
 
+## Two slips under a load that has not been hung: lifts on the left, stays on the right.
+func slip(i: int, side: int) -> Rect2:
+    var lane:=bay(i)
+    return Rect2(lane.position.x+4+(lane.size.x-6)*.5*side,lane.end.y-35,(lane.size.x-10)*.5,30)
+
+
 func _refresh() -> void:
     _shift=bay(_previous).get_center().x-bay(study.focus).get_center().x
     _previous=study.focus
@@ -32,6 +38,10 @@ func animate(stroke: float) -> void:
 func hit(at: Vector2) -> int:
     if over($Magnet,at): return KEY_F
     for i in 3:
+        for side in 2:
+            if not study.checked(i) and slip(i,side).has_point(at):
+                study.focus=i
+                return KEY_S if side else KEY_W
         if bay(i).has_point(at) or over(get_node("Load%d"%i),at):
             study.test_with(i)
             break
@@ -56,4 +66,10 @@ func _paint() -> void:
         var pos:=base+Vector2(0,55)
         if seen:
             caption("들림" if holds else "제자리",pos,135,18,blue if holds else brass)
-        else: caption("· · ·",pos,135,17,cream)
+        else:
+            for side in 2:
+                var paper:=slip(i,side)
+                var chosen: bool=study.predicted(i)==side+1
+                ink.draw_rect(paper,brass if chosen else black)
+                if not chosen: ink.draw_rect(paper,Color(brass,.5),false,1.4,true)
+                caption("남는다" if side else "들린다",paper.get_center(),paper.size.x-6,17,black if chosen else cream)

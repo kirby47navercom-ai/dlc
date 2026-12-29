@@ -23,6 +23,19 @@ func set_track(index: int, animate: bool, restored := true) -> void:
         _move.tween_property(lever, "frame", target, 0.055)
 
 
+## 녹슨 레버가 가운데 홈까지 내려간 비율만큼 선다.
+func strain(part: float, animate: bool) -> void:
+    if _move:
+        _move.kill()
+    _track = 1
+    var target := roundi(lerpf(notches.x, notches.y, part))
+    if not animate:
+        lever.frame = target
+        return
+    _move = create_tween()
+    _move.tween_property(lever, "frame", target, shift_time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
 func lock_track() -> void:
     if _move:
         _move.kill()

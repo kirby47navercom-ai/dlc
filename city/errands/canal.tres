@@ -1,0 +1,45 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://city/errands/account.gd" id="script"]
+[ext_resource type="Texture2D" path="res://art/field/redactions.png" id="sheet"]
+
+[sub_resource type="AtlasTexture" id="icon"]
+atlas = ExtResource("sheet")
+region = Rect2(1045, 147, 476, 266)
+
+[resource]
+script = ExtResource("script")
+title = "거꾸로 뜬 가방"
+notice = "번진 편지"
+icon = SubResource("icon")
+slots = PackedStringArray("첫째 집", "둘째 집", "셋째 집", "넷째 집", "다섯째 집")
+items = PackedStringArray("편지 가", "편지 나", "편지 다", "편지 라", "편지 마")
+traits = PackedStringArray("물자국 네 칸", "물자국 네 칸", "물자국 세 칸", "물자국 한 칸", "물자국 한 칸")
+marks = PackedInt32Array(4, 4, 3, 1, 1)
+opening = PackedInt32Array(4, 2, 3, 0, 1)
+notes = PackedStringArray("토비는 먼저 전할 편지를 가방 맨 위에 넣었다.", "가방은 뒤집힌 채 떠 있었다.", "가를 받는 집에서 세 집을 더 가면 마를 받는 집이다.", "라를 받는 집은 수문 앞, 넷째 집이다.")
+places = PackedStringArray("", "첫 단말기 앞에 걸린 가방 덮개", "주조소 표지 앞 젖은 봉투", "수문 지나 뭉개진 글씨 · T 도트 전환")
+spots = PackedInt32Array(-1, 0, 1, 2)
+rules = PackedStringArray("", "fall", "step|0,4|3", "in|3|3")
+replies = PackedStringArray("", "부엉이|가방이 뒤집혔었잖아. 맨 위 편지가 가장 깊이 젖었어.", "탐정@3|가를 전한 집에서 세 집을 더 가야 마를 받는 집이야.", "부엉이|라는 수문 앞집. 넷째야.")
+hints = PackedStringArray("많이 젖은 편지일수록 가방 위쪽에 있었어. 먼저 전할 편지지.", "똑같이 젖은 편지가 두 쌍이야. 가랑 마의 거리, 라의 집으로 갈라.")
+request = "토비@1|탐정님, 아직 못 전한 편지가 다섯 통 있어요. 주소가 다 번졌고요.
+탐정@8|수로를 따라 사는 다섯 집이죠. 도는 순서는 기억하세요?
+토비@2|위쪽 첫 집부터요. 먼저 전할 편지를 늘 가방 맨 위에 넣었어요.
+부엉이|그 가방, 물에 둥둥 떠 있던 그거죠?
+토비@1|네. 아직 그 문들을 두드릴 용기가 안 나서요. 부탁드려도 될까요.
+탐정@9|순서만 찾으면 집집마다 넣고 올게요."
+found = PackedStringArray("탐정@3|가방 덮개 안쪽에 물때가 가장 짙어. 뒤집힌 채로 떠 있었던 거야.
+부엉이|그럼 맨 위에 넣은 게, 물속에선 맨 아래였네.", "탐정@2|가랑 마는 같은 글씨야. ‘언니 집에서 세 집 더 가면 막내 집.’
+부엉이|가가 언니 편지, 마가 막내 편지네. 길까지 적어 두고 꼼꼼해.", "탐정@3|도트로 바꾸니까 뭉개진 글씨가 네모로 떠. ‘라, 수문 바로 앞집.’
+부엉이|수문 앞이면 넷째 집이야. 도트 화면이 이럴 땐 쓸 만하네.")
+solved = "탐정@6|나, 가, 다, 라, 마. 이 순서대로 집집마다 넣으면 돼.
+부엉이|주소는 다 번졌는데 가방이 순서를 기억했네.
+탐정@8|토비 씨가 늘 하던 대로 넣어서 그래. 가자, 다섯 집."
+thanks = "토비@2|다섯 통 다… 들어갔어요? 문은 두드려 보셨고요?
+탐정@5|네. 셋째 집에서는 배달부가 바뀌었냐고 물으시던데요.
+토비@1|뭐라고 하셨어요?
+탐정@1|잠깐 대신 온 거라고요. 곧 원래 분이 오신다고 했어요.
+토비@2|…네. 다음엔 꼭 제가 갈게요."
+after = "부엉이|가방에 답장이 한 통 꽂혀 있어. ‘기다릴게요. 셋째 집.’
+탐정@8|주인이 볼 때까지 여기 걸어 두자."

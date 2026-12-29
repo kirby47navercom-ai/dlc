@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://wm4kycr48ihh"
-path="res://.godot/imported/airstep.png-7e7fc4bad3b670807aa4a107dacd84dc.ctex"
+path.bptc="res://.godot/imported/airstep.png-7e7fc4bad3b670807aa4a107dacd84dc.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/sd/detective/motion/airstep.png"
-dest_files=["res://.godot/imported/airstep.png-7e7fc4bad3b670807aa4a107dacd84dc.ctex"]
+dest_files=["res://.godot/imported/airstep.png-7e7fc4bad3b670807aa4a107dacd84dc.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

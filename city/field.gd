@@ -1,6 +1,6 @@
 extends Node2D
 ## 구역은 각기 독립된 편집용 씬이다. 이동할 때 배우와 수첩만 유지한다.
-enum Mode {FIELD, TALK, ASK, REPAIR, MACHINE, BOOK, CREDITS, BUSY, WORKSHOP, PROOF, INQUIRY, NEGATIVE, WINDING}
+enum Mode {FIELD, TALK, ASK, REPAIR, MACHINE, BOOK, CREDITS, BUSY, WORKSHOP, PROOF, INQUIRY, NEGATIVE, WINDING, ERRAND}
 @export var districts: Array[PackedScene]
 @export var wire_reach := 410.0
 @export_range(.5,10,.1,"suffix:s") var replay_seconds := 3.0
@@ -57,6 +57,7 @@ var _shine: Tween
 var _wave: Tween
 var _clockwork: Array[Node] = []
 var _spots: Array[Node2D] = []
+var errand: Node2D  # 이 구역 주민의 부탁. 의회 탑에는 없다.
 var _traces: Array[Node] = []
 var _film_sites: Array[Node2D] = []
 var _street_motion := false
@@ -188,7 +189,7 @@ func street_position(player_save := false) -> Dictionary:
     # detective still on the same pavement. Resume the street, not the UI.
     var reading: bool = mode == Mode.BOOK or (mode == Mode.FIELD and (survey.active or film_paused)) \
             or (mode == Mode.WORKSHOP and (growth.workshop_open() or growth.dossier.visible)) \
-            or mode == Mode.MACHINE
+            or mode in [Mode.MACHINE, Mode.ERRAND]
     if mode != Mode.FIELD and not reading:
         return {}
     if not hero.can_mark_pavement(player_save and not reading) or not _allows_street_resume():
@@ -223,6 +224,7 @@ func _clear_sidewalk(x: float) -> bool:
 func _mode(next: Mode, film := false, reading_names := false) -> void:
     if mode == Mode.TALK:
         music.read_names(false)
+    music.hold(next in [Mode.ASK, Mode.PROOF, Mode.MACHINE, Mode.INQUIRY, Mode.NEGATIVE, Mode.WINDING, Mode.CREDITS, Mode.ERRAND])
     film_focus.cancel()
     survey.cancel()
     duet.stop()
@@ -433,6 +435,8 @@ func _visuals(switch_light: Node2D = null) -> void:
             icon.switch_to(pixel)
         if done and (id.begins_with("switch") or id.begins_with("lens") or id.begins_with("type")):
             icon.modulate = Color(0.52, 1.24, 0.86)
+    if errand:
+        errand.refresh()
     if zone == 5:
         for path in street.get_node("Paths").get_children():
             if not path.has_meta("mode"):
@@ -607,6 +611,8 @@ func _replay() -> void:
 
 func _prompt(spot: Node2D) -> String:
     var id := String(spot.name)
+    if errand and errand.owns(spot):
+        return errand.prompt(spot)
     if spot.destination >= 0:
         if (id == "Lift" or (zone == 0 and id == "Drain")) and record.level < 6:
             return "지름길 폐쇄   ·   수로 복구 필요"
@@ -624,6 +630,8 @@ func _prompt(spot: Node2D) -> String:
         return _needs(id)
     if id == "NPC" and record.recipient_at(zone) > 0:
         return "E   편지 건네기" if zone in [0,5] else "E   기록 건네기"
+    if id == "NPC" and errand and (errand.offers() or errand.reports()):
+        return "E   부탁 듣기" if errand.offers() else "E   결과 알리기"
     if id == "NPC" and _new_interview():
         return "E   새 질문     V   거짓 제보" if zone in range(1,6) else "E   새 질문"
     if id == "NPC" and state.has("SYS_INTER") and zone in range(1,6):
@@ -639,6 +647,8 @@ func _prompt(spot: Node2D) -> String:
             if zone==6:
                 return "E   다시 두드리기   ·   짧은 울림"
         return ""
+    if id in ["type0", "type1"]:
+        return "" # The last press prints all three words.
     if id == "scale" and not thermal and state.has("SYS_THERM") and not has("won"):
         return "Q   열감 투시"
     if (has("won") or has(id)) and (id in ["scale", "rail", "board", "Archive", "Vault"] or id.begins_with("prism") or id.begins_with("lens") or id.begins_with("type")):
@@ -725,7 +735,9 @@ func _process(delta: float) -> void:
         var above_street: bool = hero.position.y < street.get_node("Street/Ground").position.y - 1.0
         hero.wind = -245 if gust and above_street else 0
         $Detective/Gazette.amount = 24 if gust else 6
-        if gust and not _old_wind and not _wind_told and hero.position.y < 620:
+        # 업적 알림이 떠 있으면 다음 돌풍에 알려 준다.
+        var receipt: bool = hud.notice.visible and not hud._return_tip.is_empty()
+        if gust and not _old_wind and not _wind_told and not receipt and hero.position.y < 620:
             _wind_told = true
             hud.hint("맞바람    ·    잦아들 때 점프", 1.65)
         _old_wind = gust

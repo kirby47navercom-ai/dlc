@@ -118,5 +118,5 @@ offset_top = 249
 offset_right = 1065
 offset_bottom = 296
 keys = "Esc"
-caption = "돌아가기"
+caption = "뒤로"
 clickable = true

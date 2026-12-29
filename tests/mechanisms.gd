@@ -109,6 +109,12 @@ func pressure() -> void:
     game.world.apply_stage()
     check(not grip.visible and press.valve.frame == 14 and not press.get_node("Puff").emitting, "restore is silent")
     await finish_lines()
+    # 색을 되찾기 전의 흰 실루엣은 레버를 당기는 필름에도 이어진다.
+    actor.art.material = game.growth.get_node("Prototype").silhouette
+    grip.begin(actor, press, true, false)
+    check(actor.art.material != null and grip.material == actor.art.material, "Nora stays white against the lever")
+    grip.clear(actor)
+    actor.art.material = null
     # 빠른 감압을 복원하고 손잡이 바로 앞에서 살짝 떠 있는 상태로 누른다.
     book.growth.research.inherit_until(1)
     book.stage = Stage.TRACE
@@ -259,6 +265,7 @@ func terrace() -> void:
     for i in 4:
         await tap(KEY_H)
         advice.append(panel.get_node("Help").text)
+        check(panel._rays == (i > 0), "the traced light waits for the second tip")
     check(advice[3].is_empty() and advice[0] != advice[1] and advice[1] != advice[2] and not advice[2].is_empty(), "three mirror tips, then off")
     await Mouse.hit(panel.get_node("Right"))
     check(panel.choice==3,"right arrow wraps to the leftmost stop")
@@ -328,16 +335,15 @@ func district() -> void:
     await frames(25)
     var mechanism = city.get_node("Machines")
     var switch = mechanism.get_node("Console/Rail/Switch")
-    await tap(KEY_RIGHT)
-    check(switch.lever.frame in range(1,11), "rail shifts")
+    await tap()
+    check(switch.lever.frame in range(1,switch.notches.y), "rail shifts")
     await picture("rail")
-    await tap(KEY_LEFT)
-    await tap(KEY_RIGHT)
+    await tap()
     await frames(15)
-    check(switch.lever.frame == switch.notches.y, "rapid reversal")
+    check(switch.lever.frame > 4 and switch.lever.frame < switch.notches.y and city.mode==city.Mode.MACHINE, "two pulls leave it short of the notch")
     await tap(KEY_ESCAPE)
     await terrace()
-    await arrive(4,"type0")
+    await arrive(4,"type2")
     var roller = city.street.get_node("Decor/press11")
     check(roller.frame == 0, "street motion not yet restored")
     check(city.state.purchase("ANI_04"), "restore street")

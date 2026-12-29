@@ -83,12 +83,10 @@ func install_spring() -> void:
     actor.position = city.points.get_node("Desk").position
     actor.get_node("Follow").reset_smoothing()
     await frames(10)
+    var wallet: int = city.state.stamps
     await tap()
-    var wallet := Vector2i(city.state.stamps, city.state.xp)
-    await tap()
-    check(not city.record.has(Model.INSTALLED) and wallet==Vector2i(city.state.stamps,city.state.xp),"last slot ignores a repeated open key")
-    await ResearchInput.read_offer(city.growth.shop)
-    await tap()
+    check(city.record.has(Model.INSTALLED) and not city.growth.workshop_open()
+            and wallet-city.state.stamps==city.state.entry("SYS_OWL").cost,"one press pays once, without a shop")
     before = Vector2i(city.state.stamps,city.state.xp)
 
 

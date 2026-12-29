@@ -276,7 +276,7 @@ func _result(success: bool) -> void:
             _ink.tween_property(item, "scale", Vector2.ONE, 0.22).from(Vector2.ONE * 1.76)
             _ink.tween_property(item, "modulate:a", 1.0, 0.18).from(0.21)
         _settle_motion()
-        _controls("현장에서 P를 누르는 동안 검열 첫날의 모습을 볼 수 있다.", "앨범 덮기")
+        _controls("현장에서 P를 누르는 동안 검열 첫날의 모습을 볼 수 있다.", "닫기")
         sound.emit(&"restore")
     elif success:
         _controls("세 층의 인쇄를 마쳤다.", "결과 확인")

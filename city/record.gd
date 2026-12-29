@@ -114,6 +114,12 @@ func returned_count() -> int:
     return total
 
 
+## 첫 기록을 건넨 뒤에는 받을 사람을 물증으로 찾는다. H를 누르면 다음 기록을 건넬 때까지 이름과 지도 표시가 돌아온다.
+func hides_addresses() -> bool:
+    var returned := returned_count()
+    return level == LAST_LEVEL and returned in range(1,5) and int(growth.runs.get("addresses",0)) != returned
+
+
 func waiting_at_bench() -> bool:
     return level == LAST_LEVEL and not has("last_bench") and returned_count() == 5
 

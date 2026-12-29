@@ -81,13 +81,6 @@ offset_bottom = 302.0
 mouse_default_cursor_shape = 2
 script = ExtResource("handle")
 
-[node name="Tracks" type="Control" parent="."]
-offset_left = 505.0
-offset_top = 3.0
-offset_right = 785.0
-offset_bottom = 314.0
-mouse_default_cursor_shape = 2
-
 [node name="RailNo" type="Label" parent="."]
 offset_left = 18
 offset_top = 242

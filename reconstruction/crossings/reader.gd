@@ -504,7 +504,7 @@ func _hearing() -> void:
             draw_line(p-ray,p+ray,Color(GOLD,.20),16,true)
             draw_line(p-ray,p+ray,GOLD,5,true)
             draw_line(p-ray,p+ray,CREAM,2,true)
-            _text(column+Vector2(0,269),"%d°"%exam.SEAMS[i],GOLD,25,true)
+            if exam.won:_text(column+Vector2(0,269),"%d°"%exam.SEAMS[i],GOLD,25,true)
         else:
             _art(icon,p,124,0.,Color(1,1,1,.55))
             _text(p+Vector2(0,13),seals[i],RED,38,true)

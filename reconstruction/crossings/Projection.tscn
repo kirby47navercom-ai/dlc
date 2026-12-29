@@ -154,7 +154,7 @@ offset_top = 18
 offset_right = 739
 offset_bottom = 64
 keys = "Esc"
-caption = "복귀"
+caption = "닫기"
 light = true
 clickable = false
 point_size = 20
@@ -418,7 +418,7 @@ point_size = 20
 [node name="Undo" instance=ExtResource("key") parent="Stage/Case/Actions/Line"]
 layout_mode = 2
 keys = "X"
-caption = "한 수 취소"
+caption = "실행 취소"
 light = true
 clickable = true
 point_size = 20

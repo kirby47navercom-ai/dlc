@@ -15,7 +15,7 @@ extends Control
 @export_range(.0,.04,.001) var slip := .021
 @export var pencil := Color("366056")
 @export var vermilion := Color("993422")
-var _times:=RegEx.create_from_string(r"(?i)(?:[0-9]+시\s*)?[0-9]+분|열\s+분|\b[0-9]{1,2}:[0-9]{2}\b|\b(?:ten|10)[- ]minutes?\b")
+var _times:=RegEx.create_from_string(r"(?i)(?:[0-9]+시\s*)?[0-9]+분|십\s+분|\b[0-9]{1,2}:[0-9]{2}\b|\b(?:ten|10)[- ]minutes?\b")
 var _weights:=RegEx.create_from_string(r"[0-9]+(?:\.[0-9]+)?\s*kg")
 var _news:=RegEx.create_from_string(r"(?i)\b(?:recipient|obituary|unidentified|arrival\s+(?:box|slot|column)|not\s+a\s+single\s+person|accidental\s+death|dead|death|clear\s+skies|sunny)\b")
 var _motion: Tween

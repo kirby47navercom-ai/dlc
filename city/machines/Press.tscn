@@ -4,21 +4,17 @@
 
 [ext_resource type="Script" path="res://interface/language/inscription.gd" id="inscription"]
 [ext_resource type="Theme" path="res://interface/lettering.tres" id="theme"]
-[ext_resource type="Texture2D" path="res://art/city/type.tres" id="type"]
 [ext_resource type="Texture2D" path="res://art/mechanisms/press.webp" id="press"]
 [ext_resource type="Script" path="res://scenes/mechanisms/reel.gd" id="reel"]
 
 [ext_resource type="Font" path="res://interface/press/title.tres" id="title"]
-[ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
 [ext_resource type="Texture2D" path="res://city/machines/drafting/dial.svg" id="dial"]
 [ext_resource type="Texture2D" path="res://city/machines/drafting/focus.svg" id="focus"]
-[ext_resource type="Texture2D" path="res://city/machines/drafting/arrow.svg" id="arrow"]
 
 [ext_resource type="Material" path="res://city/machines/drafting/wash.tres" id="wash"]
 [ext_resource type="Texture2D" path="res://city/machines/drafting/tape.svg" id="tape"]
 [ext_resource type="StyleBox" path="res://interface/press/paper.tres" id="paper"]
 
-[ext_resource type="StyleBox" path="res://interface/press/slip.tres" id="slip"]
 
 [sub_resource type="AtlasTexture" id="film"]
 resource_local_to_scene = true
@@ -134,109 +130,6 @@ text = "[       ]  [       ]  [           ]"
 horizontal_alignment = 1
 vertical_alignment = 1
 theme_override_fonts/font = ExtResource("title")
-
-[node name="Chute" type="Panel" parent="."]
-offset_left = 299
-offset_top = 180
-offset_right = 985
-offset_bottom = 294
-mouse_filter = 2
-theme_override_styles/panel = ExtResource("slip")
-
-[node name="Seal" type="TextureRect" parent="."]
-offset_left = 298
-offset_top = 171
-offset_right = 360
-offset_bottom = 241
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-texture = ExtResource("type")
-material = ExtResource("wash")
-rotation = -0.18
-
-[node name="Wrong" type="Label" parent="Chute"]
-offset_left = 45
-offset_top = 25
-offset_right = 237
-offset_bottom = 89
-mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.749, 0.588, 1)
-theme_override_font_sizes/font_size = 26
-text = "사고사"
-horizontal_alignment = 1
-vertical_alignment = 1
-theme_override_fonts/font = ExtResource("body")
-clip_text = true
-script = ExtResource("inscription")
-margin = 16.0
-
-[node name="Cross" type="ColorRect" parent="Chute"]
-offset_left = 59
-offset_top = 56
-offset_right = 222
-offset_bottom = 59
-mouse_filter = 2
-color = Color(1, 0.586, 0.455, 1)
-
-[node name="Into" type="Label" parent="Chute"]
-offset_left = 226
-offset_top = 15
-offset_right = 290
-offset_bottom = 99
-mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.886, 0.635, 1)
-theme_override_font_sizes/font_size = 29
-text = "→"
-horizontal_alignment = 1
-vertical_alignment = 1
-theme_override_fonts/font = ExtResource("body")
-
-[node name="Selected" type="Panel" parent="."]
-offset_left = 657
-offset_top = 194
-offset_right = 898
-offset_bottom = 280
-mouse_filter = 2
-theme_override_styles/panel = SubResource("slug")
-pivot_offset = Vector2(120,43)
-
-[node name="Value" type="Label" parent="Selected"]
-offset_left = 0
-offset_top = 0
-offset_right = 241
-offset_bottom = 86
-mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.976, 0.914, 1)
-theme_override_font_sizes/font_size = 30
-text = "생존"
-horizontal_alignment = 1
-vertical_alignment = 1
-theme_override_fonts/font = ExtResource("title")
-clip_text = true
-script = ExtResource("inscription")
-margin = 20.0
-
-[node name="Left" type="TextureRect" parent="."]
-offset_left = 596
-offset_top = 200
-offset_right = 652
-offset_bottom = 272
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 3
-texture = ExtResource("arrow")
-flip_h = true
-
-[node name="Right" type="TextureRect" parent="."]
-offset_left = 903
-offset_top = 200
-offset_right = 959
-offset_bottom = 272
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 3
-texture = ExtResource("arrow")
 
 [node name="Chase" parent="." instance=ExtResource("chase")]
 visible = false

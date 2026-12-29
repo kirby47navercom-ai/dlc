@@ -750,7 +750,7 @@ theme_override_colors/font_hover_color = Color(1, 0.9451, 0.8118, 1)
 theme_override_colors/font_pressed_color = Color(0.949, 0.8039, 0.5255, 1)
 theme_override_colors/font_disabled_color = Color(0.7961, 0.7725, 0.6863, 1)
 theme_override_colors/font_hover_pressed_color = Color(0.949, 0.8039, 0.5255, 1)
-accessibility_name = "접기"
+accessibility_name = "닫기"
 
 [node name="Guide" parent="Fold" instance=ExtResource("command")]
 layout_mode = 1
@@ -765,6 +765,6 @@ grow_horizontal = 2
 grow_vertical = 2
 alignment = 1
 keys = "M"
-caption = "접기"
+caption = "닫기"
 light = true
 point_size = 21

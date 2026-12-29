@@ -4,10 +4,11 @@ extends SceneTree
 const FILES=preload("res://casework/files.tres")
 const UPPER:=["post","station","foundry","garden","press","canal","tower"]
 const CATALOG = preload("res://growth/catalog.tres")
+const ERRANDS := ["post","station","foundry","garden","press","canal"]
 const LETTERS = preload("res://growth/redaction/archive.tres")
 const PRESS = preload("res://growth/press/editions.tres")
 const NAMES := ["탐정","부엉이","토비","마르코","그레타","클라라","레오","베르너"]
-const MACHINE := ["question","clue","doubt","correction","result"]
+const MACHINE := ["question","clue","doubt","correction","result","replies","reveal"]
 const REPLIES := ["ask_question","station_question","repeat_question"]
 var records: Array[Dictionary] = []
 var chapters := {"First":0}
@@ -139,6 +140,10 @@ func _initialize() -> void:
         _resource(prefix.trim_suffix("."),account)
         for field in ["question","claims","why","asks","cards","tips","findings","options","remarks","voices","original","edited"]:
             _read(prefix+field,account.get(field),"현장 추론")
+        for turn in account.further.size():
+            _resource(prefix+"excuse%d"%(turn+1),account.further[turn])
+            for field in ["options","remarks"]:
+                _read(prefix+"excuse%d."%(turn+1)+field,account.further[turn].get(field),"현장 추론")
     const Ledger = preload("res://reconstruction/crossings/ledger.gd")
     var crossings:=Ledger.SLUGS
     for i in crossings.size():
@@ -154,6 +159,15 @@ func _initialize() -> void:
         for field in ["question", "wrong", "solved", "names", "observations", "hints", "verbs", "latent", "obscured", "separated"]:
             _read("Backup." + scene + "." + field, layer.get(field),
                     "탐정" if field in ["question", "wrong", "solved"] else "복원 안내")
+    for i in ERRANDS.size():
+        var favor: Resource = load("res://city/errands/%s.tres" % ERRANDS[i])
+        chapters["Errand%d"%i] = i
+        for field in ["request","found","replies","solved","thanks","after"]:
+            _read("Errand%d.%s"%[i,field],favor.get(field))
+        for field in ["notes","places"]:
+            _read("Errand%d.%s"%[i,field],favor.get(field),"단서 메모")
+        _read("Errand%d.hints"%i,favor.hints,"부엉이 힌트")
+    _read("Errand.unseen",preload("res://city/errands/board.gd").UNSEEN)
     for i in LETTERS.files.size():
         _resource("Letter" + str(i+1),LETTERS.files[i])
     _resource("Print",PRESS)

@@ -64,5 +64,11 @@ func _initialize() -> void:
     var bad:=journal.snapshot()
     bad.crossings["3"].progress={"a":[9,88]}
     check(not journal.restore(bad) and journal.sealed==127,"bad save safely rejected")
+    # The tower's first exposure used to hold three cloud strips. Those pages must not reject a whole save.
+    for old in [[0,0,0,0,0,1,2,2,1],[1,1,0,2,0,1,0,2,1]]:
+        var aged:=journal.snapshot()
+        aged.crossings["6"].progress={"a":old}
+        var kept=Research.new()
+        check(kept.restore(aged) and kept.sealed==127,"an older tower page keeps the save")
     print("Street evidence · 10 paths, %d interruptions, %d failures"%[n,failures])
     quit(int(failures>0))

@@ -62,7 +62,7 @@ func shut() -> void:
         if _desk.registry.film(_item.id):
             extra += "    L  필름 다시 보기"
         if _desk.registry.related(_item.id):
-            extra += "    R  돌아가기" if _desk.registry.review_origin else "    R  앞선 물증"
+            extra += "    R  뒤로" if _desk.registry.review_origin else "    R  앞선 물증"
         _desk.commands_for("E  물증 목록    V  조사 대화"+extra+"    Esc  현장으로")
 
 
@@ -87,7 +87,7 @@ func turn() -> bool:
     $Detail.text=Paragraph.balance($Detail,_quote[6] if witness else _letter.margin.get_slice("\n",0).get_slice("|",1))
     $Tag.text="노라 린덴"
     var more: String="    F  "+_pages[_index+1] if _index+1<_pages.size() else ""
-    _desk.commands_for("E  접기"+more+("" if witness else "    V  오토와 대화")+"    N  현장으로")
+    _desk.commands_for("Esc  뒤로"+more+("" if witness else "    V  오토와 대화")+"    N  현장으로")
     if _motion:
         _motion.kill()
     show()

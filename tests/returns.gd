@@ -29,6 +29,8 @@ func map_count(total: int, shot := "") -> void:
         if letter and letter.is_visible_in_tree():
             pending += 1
             check(letter.mouse_filter == Control.MOUSE_FILTER_IGNORE, "the paper never eats a click")
+    if city.record.hides_addresses():
+        total = 0
     check(pending == total, "one pin per person, found %d" % pending)
     if shot:
         await snap("return_" + shot)
@@ -62,6 +64,18 @@ func offer(i: int, from_right: bool) -> void:
     check(is_equal_approx(city.hud.talk.position.y,city.hud.motion.exchange_y), "the dialogue clears the hands")
 
 
+## 이름은 가리고 물증만 남긴다. H를 누르면 다음 한 통까지 이름과 지도가 돌아온다.
+func addresses() -> void:
+    var left := range(5).filter(func(i: int) -> bool: return city.record.recipient_at(i) > 0)
+    var clue: String = city.story.addresses[city.record.recipient_at(left[0])-1]
+    check(city.record.hides_addresses() and clue in city.goal() and clue in city._book_goal(), "a clue, no name")
+    check(not hangul.search(tr(city.goal())) and not hangul.search(tr(city._book_goal())) if prefs.values.locale else true, "clue in English")
+    await map_count(4,"clue%d" % prefs.values.locale)
+    await tap(KEY_H)
+    check(not city.record.hides_addresses() and "에게 기록" in city._book_goal() and "M   " in city.goal(), "H gives the address")
+    await map_count(4)
+
+
 func route(lang: int) -> void:
     prefs.change("locale", lang, false)
     prefs.change("type_size", lang*2, false)
@@ -93,6 +107,8 @@ func route(lang: int) -> void:
         await snap("return_%d_%d" % [lang,district])
         await read_out("record %d" % district)
         done += 1
+        if done == 1:
+            await addresses()
         check(not city.get_node("ReturnPacket").visible and not actor.examining and not actor.positioning(), "free to leave")
         check(actor.get_node("Follow").zoom == Vector2.ONE, "camera reset")
         check(city.record.returned_count() == done and city.record.recipient_at(district) < 0, "once per recipient")

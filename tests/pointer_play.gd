@@ -69,7 +69,7 @@ func testimony() -> void:
 
 func devices() -> void:
     var panel = city.machines
-    for id in ["board", "rail", "scale", "type0", "lens0", "reverse"]:
+    for id in ["board", "rail", "scale", "type2", "lens0", "reverse"]:
         city._mode(city.Mode.MACHINE)
         panel.open_device(id)
         await frames(22)
@@ -77,35 +77,35 @@ func devices() -> void:
         var dest: int = (start + 1) % 3
         match id:
             "board":
+                var strip: Control = panel.strip
                 await Mouse.send(self, Vector2(763,421), MOUSE_BUTTON_WHEEL_DOWN)
-                check(panel._cursor == dest, "dial wheel")
-                await Mouse.hit(panel.get_node("Console/Board/Earlier"))
-                check(panel._cursor == start, "left arrow")
-                await Mouse.hit(panel.get_node("Console/Board/Later"))
-                check(panel._cursor == dest, "right arrow")
-                var watch: Control = panel.get_node("Console/Board/Watch/Outer")
-                await Mouse.send(self, Mouse.center(watch) + Vector2.LEFT * 46.0)
-                check(panel._cursor == start, "the watch face also steps back")
+                check(panel._places[0] == 6, "the wheel moves the held card")
+                var face: Transform2D = strip.get_global_transform_with_canvas()
+                await Mouse.send(self, face * strip.card(2).get_center())
+                check(panel._cursor == 2 and panel._places[2] == 5, "clicking a card only picks it up")
+                await Mouse.send(self, face * Vector2(strip.at(10),strip.card(3).get_center().y))
+                check(panel._cursor == 3 and panel._places[3] == 10, "clicking the bare row sets the minute")
                 await Mouse.hit(panel.get_node("Console/Instructions").get_child(-1).get_node("Caption"))
                 check(not panel.visible, "click exit caption")
-            "type0":
-                await Mouse.hit(panel.get_node("Console/Press/Right"))
-                check(panel._cursor == dest, "press selector")
+            "type2":
+                await Mouse.hit(panel.chase.get_node("Bed/Block0"))
+                check(panel._cursor == 0 and panel._places[0] == 0, "the first click lifts a slug")
+                await Mouse.hit(panel.chase.get_node("Bed/Block2"))
+                check(panel._places == PackedInt32Array([2,1,0]) and not panel._busy, "the second click swaps it into place")
             "rail":
-                await Mouse.hit(panel.get_node("Console/Rail/Stop%d" % dest))
-                check(panel._cursor == dest, "track stop")
+                await Mouse.hit(panel.get_node("Console/Rail/Stop2"))
+                check(panel._cursor == 1 and panel._pulls == 0, "the known track cannot be changed")
                 var lever: Control = panel.get_node("Console/Rail/Handle")
                 var grip := Mouse.center(lever)
                 await Mouse.hit(lever)
-                check(panel._cursor == 2, "pull lever once")
+                check(panel._pulls == 1, "a click pulls the lever once")
                 await Mouse.drag(self, [grip, grip + Vector2.UP * 65, grip + Vector2.UP * 150])
-                check(panel._cursor == 0, "pull the lever up two stops without a click on release")
-                await Mouse.drag(self, [grip, grip + Vector2.DOWN * 300])
-                check(panel._cursor == 2, "pulling beyond the last stop never wraps or submits")
-                var middle := Mouse.center(panel.get_node("Console/Rail/Stop1"))
-                await Mouse.send(self, middle + Vector2.LEFT * 220)
-                check(panel._cursor == 1 and not panel._busy, "choose a line directly before locking")
+                check(panel._pulls == 1 and not panel._busy, "pushing up does nothing")
+                await Mouse.drag(self, [grip, grip + Vector2.DOWN * 48])
+                check(panel._pulls == 2 and not panel._busy, "a short drag pulls one more third")
             "scale":
+                await Mouse.hit(panel._weights[2])
+                check(panel._cursor == 2, "pick the tongs")
                 var arm: Control = panel._weights[1]
                 var home := arm.position
                 var left := Mouse.center(panel.get_node("Console/Scale/LeftTray"))
@@ -116,6 +116,7 @@ func devices() -> void:
                         "wrong pan leaves the lead at the hook")
                 await Mouse.drag(self, [pickup, pickup.lerp(right,0.6), right])
                 check(panel._row.name == &"load" and not panel._busy, "weigh the lead on the right")
+                await Mouse.hit(panel._weights[2])
                 await Mouse.send(self, right)
                 check(panel._covered and panel.get_node("Console/Scale/Evidence").visible, "compare casing without repeating the number")
             "lens0":
@@ -143,10 +144,10 @@ func red_handle() -> void:
         city._mode(city.Mode.MACHINE)
         panel.open_device("type2")
         await frames(19)
-        check(not panel.chase.visible and panel.chase.ink.visible_ratio==1., "no ink or lever carried over")
-        await Mouse.hit(panel.get_node("Console/Press/Right"))
-        await Mouse.hit(panel.get_node("Console/Instructions/Accept/Caption"))
-        check(panel.chase.visible and not panel._busy, "letterpress ready")
+        check(panel.chase.visible and panel.chase.ink.visible_ratio==0. and panel._places[0]==0, "no ink or order carried over")
+        await Mouse.hit(panel.chase.get_node("Bed/Block0"))
+        await Mouse.hit(panel.chase.get_node("Bed/Block2"))
+        check(not panel._busy, "letterpress ready")
         var handle: Control = panel.chase.get_node("Handle")
         var grip := Mouse.center(handle)
         if attempt==0:

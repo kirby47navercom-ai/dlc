@@ -113,7 +113,7 @@ static func render(p,d:Dictionary) -> void:
                         p.peg(pos,c,6)
                         if p.cursor==i:p.shine(pos,c,10)
                     else:p.draw_circle(pos,1.9,c)
-                p.word(33 if i<2 else 557,65+74*(i%2),223,["하역장","중앙역","주조소","온실"][i],c,25,p.Serif)
+                p.word(33 if i<2 else 557,65+74*(i%2),223,["골목","중앙역","주조소","온실"][i],c,25,p.Serif)
             p.line(center,Vector2(410,3),p.WHITE,1.6)
             p.peg(center)
         "punch":

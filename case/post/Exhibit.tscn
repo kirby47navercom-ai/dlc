@@ -157,7 +157,7 @@ grow_vertical = 2
 alignment = 1
 visible = false
 keys = "E/Esc"
-caption = "접기"
+caption = "닫기"
 point_size = 23
 
 [node name="Fold" type="AudioStreamPlayer" parent="."]

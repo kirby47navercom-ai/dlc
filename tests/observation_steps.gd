@@ -2,10 +2,10 @@ extends RefCounted
 ## 시각 자료를 보고 정한 조작 순서. 구현의 정답 배열과 별도로 둔다.
 const STEPS: Dictionary = {
     "bridge_pipe": "SFDFDDF",
-    "bridge_mirror": "FDF",
+    "bridge_mirror": "FDFE",
     "strap_overlay": "DSF",
     "trail_order": "AFAFWFDF",
-    "weight_balance": "FDFDF",
+    "weight_balance": "WFDSFDSF",
     "weight_pipe": "FDF",
     "hat_stamp": "DDF",
     "ink_spectrum": "DDSAA",
@@ -64,6 +64,7 @@ static func press(lab,code:Key) -> void:
         KEY_A: lab.adjust(-1,0)
         KEY_D: lab.adjust(1,0)
         KEY_F: lab.action()
+        KEY_E: lab.study.send()
 
 
 # 같은 해법을 마우스로 조작한다. 핀, 조각, 접시를 건드릴 때마다 실제 입력 경로를 거친다.
@@ -74,7 +75,9 @@ static func point(lab, tray, moves: Array[Key], click: Callable) -> void:
         var dx:=int(code==KEY_D)-int(code==KEY_A)
         var dy:=int(code==KEY_S)-int(code==KEY_W)
         if lab.page.id=="bridge":
-            if code==KEY_F:
+            if code==KEY_E:
+                await click.call(tray.insert.center("Terminal1"))
+            elif code==KEY_F:
                 await click.call(tray.insert.center(("Choice%d" if lab.study.routing else "Site%d")%row))
             elif dy:
                 await click.call(tray.insert.center("InkLayer" if dy>0 else "Pixels"))
@@ -88,6 +91,7 @@ static func point(lab, tray, moves: Array[Key], click: Callable) -> void:
         if lab.page.id=="weight":
             if lab.kind=="balance":
                 row=posmod(row+dx,3)
+                if dy: await click.call(tray.insert.slip(row,int(dy>0)).get_center())
                 if code==KEY_F: await click.call(tray.insert.center("Station%d"%row))
             else:
                 await click.call(tray.insert.center("Swap" if dx else "Push"))

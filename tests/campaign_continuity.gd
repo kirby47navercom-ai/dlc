@@ -626,15 +626,6 @@ func districts() -> void:
     await pilot.jump("Type",true,true)
     await collect_proof("edit")
     if rail:
-        # The two recovered words can go straight down to the composing room.
-        await landing_walk(platform_x("Roof0"))
-        for i in 2:
-            var id := "type%d"%i
-            check(city.points.get_node(id).caption in city.goal(),"ready to set "+id)
-            await solve(id)
-            if i==0:
-                await walk(actor.position.x+145)
-                await leap()
         check(not city.has("won") and city.growth.dossier.registry.blocked_device("type2"),
                 "the press cannot print before the film and the case are proved")
     await landing_walk(830)
@@ -666,11 +657,15 @@ func districts() -> void:
     for i in 3:
         await walk(actor.position.x+145)
         await leap()
-        if not rail or i==2:
-            await solve("type%d" % i)
+        await reach("type%d" % i)
+        if rail and i==0:
+            # A save that set the first word under the old presses continues here.
+            city.record.mark("4:type0")
+        if i==2:
+            await solve("type2")
+            check(city._all("type",3),"one bed holds all three words")
         else:
-            await reach("type%d" % i)
-            check(city.has("type%d"%i),"the first two slugs remained locked")
+            check(city._prompt(city.points.get_node("type%d"%i)).is_empty(),"only the last press takes type")
     await report(4)
     equipment()
     await buy_list(["SYS_REVERT"])
@@ -749,8 +744,10 @@ func districts() -> void:
     await solve("reverse")
     check(city.zone==0 and city.record.has("square"),"return via central square")
     await reach("Desk")
+    var purse: int = city.state.stamps
     await tap()
-    await purchase("SYS_OWL")
+    check(city.state.has("SYS_OWL") and not city.growth.workshop_open()
+            and purse - city.state.stamps == city.state.entry("SYS_OWL").cost, "the desk repairs Otto at once")
     check(city.state.runs.get("epilogue_pending",false),"ending saved during final purchase")
     await resume_city()
     await preload("res://tests/last_proof_input.gd").run(self,city)
@@ -768,7 +765,7 @@ func districts() -> void:
     await dialogue()
     check(city.record.level==7 and city.mode==city.Mode.FIELD,"free exploration")
     check(city.state.count_branch("")==33 and city.state.pixels()==1,"original image at final repair")
-    check(investigate.trials==51 and investigate.opened==42 and investigate.turns==25 and pilot.visited==15,"all proofs")
+    check(investigate.trials==50 and investigate.opened==42 and investigate.turns==25 and pilot.visited==15,"all proofs")
     if rail:
         check(boardings>=10,"tram revisits")
         print("PASS tram boardings ",boardings)

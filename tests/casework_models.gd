@@ -80,8 +80,14 @@ func inspect(lab) -> void:
                     if choice & (1<<i):
                         probe.focus=i
                         probe.mark()
-                check(probe.stop()==[2,3,2,5][choice] and probe.solved()==(choice==3),"first obstruction %d"%choice)
+                check(not probe.solved() and probe.send(),"send the letter by hand")
+                check(probe.rests()==[2,3,2,5][choice] and probe.solved()==(choice==3),"first obstruction %d"%choice)
                 check(probe.restore(untouched),"relay reset")
+        if lab.kind!="pipe":
+            var older:Dictionary=untouched.duplicate(true)
+            older.values=[1,0]
+            check(probe.restore(older) and probe.stop()==5 and not probe.solved() and probe.send() and probe.solved(),"an older save keeps its relays")
+            check(probe.restore(untouched),"relay reset")
         var invalid:Dictionary=untouched.duplicate(true)
         invalid.values[1]=32 if lab.kind=="pipe" else 2
         check(not probe.restore(invalid) and probe.snapshot(lab.slot)==untouched,"ignore corrupt canal mask")
@@ -149,6 +155,11 @@ func inspect(lab) -> void:
                     matches+=int(lab.solved())
         check(matches==1 and lab.resume(full),"unique pitch, height and cut corner")
     elif lab.page.id=="weight":
+        if lab.kind=="balance":
+            var older:=full.duplicate(true)
+            older.values=[5,3]
+            check(lab.resume(older) and s.predicted(0)==1 and s.predicted(1)==0 and s.predicted(2)==2,"an older save keeps its tested loads")
+            check(lab.resume(full),"restore the finished comparison")
         for mask in (1<<s.rows()):
             s.parts[0]=mask
             check(lab.solved()==(mask==(1<<s.rows())-1),"comparison needs every control")
@@ -619,7 +630,7 @@ func _initialize() -> void:
     var station := story.get_node("Station")
     var watch: Resource = FILES.page("watch")
     var early: String = station.title + station.clues[0] + station.notes[0] + station.bonus + station.journal + station.journal_known + station.quiet_journal + watch.opening + " ".join(watch.captions)
-    for answer in ["10시 20분","10:20","열 분","10분"]:
+    for answer in ["10시 20분","10:20","십 분","10분"]:
         check(answer not in early,"no time before inspecting the watch: "+answer)
     for c in FILES.files.size():
         for page in FILES.files[c].pages:
@@ -660,7 +671,7 @@ func _initialize() -> void:
                     if clock>=0:
                         check(lab.reading(i,true)==at-clock,"clock gap "+page.captions[i])
                     clock = at
-                elif clock>=0 and page.captions[i].contains("열 분"):
+                elif clock>=0 and page.captions[i].contains("십 분"):
                     check(absi(lab.reading(i,true))==10,"missing minutes "+page.captions[i])
     check(kinds.size()==9 and count==51 and seen.size()==42,"activity count")
     check(decisions==25,"25 evidence decisions in seven cases")

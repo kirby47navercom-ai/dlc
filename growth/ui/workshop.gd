@@ -62,6 +62,7 @@ var _titles := {}
 var _recommended := ""
 var _read_only := false
 var _show_badges := false
+var otto_still := false
 var _branch := 0
 var _row := 0
 var _tab_rows := {}
@@ -395,7 +396,7 @@ func _follow_requirement() -> void:
 
 func _back_button() -> void:
     var returning := not _show_badges and not _trail.is_empty()
-    $Desk/Close/Guide.assign("B" if _read_only else "Esc", "돌아가기" if returning else "닫기")
+    $Desk/Close/Guide.assign("B" if _read_only else "Esc", "뒤로" if returning else "닫기")
     $Desk/Close/Guide.point_size = 17 if returning else 20
     $Desk/Close.accessibility_name = "원래 부품으로" if returning else "닫기"
 
@@ -596,7 +597,7 @@ func _invest(feedback := "", just_bought := false) -> void:
         tag="결말" if choice.id=="SYS_OWL" else "%d화 조사"%first if first else "기능 복원"
         if choice.id==_recommended and not owned:
             tag="◆ 이번 사건\n" + tag
-        elif choice.id in picks:
+        elif choice.id in picks and not otto_still:
             tag="◇ 오토의 관심\n" + tag
     _choice.get_node("Tag").text=tag
     _choice.get_node("Name").text = choice.title
@@ -748,7 +749,7 @@ func _reset_world(rewind := true) -> void:
 
 func _write_note(id: String, title: String) -> void:
     var tuning := _branch == TUNING_TAB
-    var reply: String = "" if tuning else _state.entry(id).response
+    var reply: String = "" if tuning or otto_still else _state.entry(id).response
     $Banner/Postage.visible = reply.is_empty()
     $Banner/Otto.visible = not reply.is_empty()
     $Banner/Patch.write(reply if reply else ("튜닝 완료    " if tuning else "복원 완료    ") + title)

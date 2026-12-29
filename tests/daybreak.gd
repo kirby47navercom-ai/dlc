@@ -112,8 +112,8 @@ func square() -> void:
     var gap: float = bench.global_position.x - actor.global_position.x
     check(gap > 260.0 and gap < 560.0 and actor.facing > 0 and city.growth.nearest() == -1,
             "see the repair bench without landing on a pickup")
-    check(city.hud.notice.visible and city.state.entry("ACH_FINAL").title in city.hud.notice.get_node("Line").text and
-            city.hud._return_tip == city.goal(), "the achievement at home leads back to Otto")
+    check(city.hud.notice.visible and city.hud.notice.get_node("Line").text == city.goal().strip_edges(),
+            "the way home leads back to Otto without a receipt")
     check(Vector2i(city.state.stamps, city.state.xp) == paid, "unchanged pay after the square")
     await snap("sunrise_06_way_back")
 

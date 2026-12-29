@@ -19,7 +19,7 @@ const Paper = preload("res://casework/observations/sample.gd")
         if is_node_ready() and Engine.is_editor_hint(): _preview()
 
 var _parcel: Tween
-var _at := -1
+var _at := -2 # -1 beside the first terminal, 5 in the vault
 var _position := Vector2.ZERO
 
 
@@ -38,6 +38,7 @@ func _preview() -> void:
 
 func hit(at: Vector2) -> int:
     if study.routing:
+        if over($Terminal1,at): return KEY_E
         for i in 2:
             if over(get_node("Choice%d"%i),at) or over(get_node("Terminal%d"%(i+2)),at):
                 study.focus=i
@@ -68,16 +69,16 @@ func _foot(which: String) -> Vector2:
 
 func _refresh() -> void:
     if not study.routing: return
-    var next: int=study.stop()
+    var next: int=study.rests()
     if next==_at: return
-    var goal:=_foot("Vault") if next==5 else Vector2(_site(next).position.x,_foot("Terminal2").y)
+    var goal:=_foot("Terminal1")+Vector2(22,0) if next==-1 else _foot("Vault") if next==5 else Vector2(_site(next).position.x,_foot("Terminal2").y)
     goal+=letter_offset
     if _parcel: _parcel.kill()
-    if Engine.is_editor_hint() or _at==-1 or (_prefs and _prefs.values.motion):
+    if Engine.is_editor_hint() or _at==-2 or next==-1 or (_prefs and _prefs.values.motion):
         _position=goal
     else:
         _parcel=create_tween()
-        _parcel.tween_method(_carry,_position,goal,flight)
+        _parcel.tween_method(_carry,_position,goal,flight*(1+next*.4))
     _at=next
 
 
@@ -177,10 +178,10 @@ func _paint() -> void:
             _button(box,str(i+2)+"   "+layer,selected)
         var tint:=blue if _at==5 else lit
         var point:=_position
-        if _parcel and _parcel.is_running(): point.y-=sin(clampf(_parcel.get_total_elapsed_time()/flight,0,1)*PI)*18
+        if _parcel and _parcel.is_running(): point.y-=absf(sin(clampf(_parcel.get_total_elapsed_time()/flight,0,3)*PI))*13
         glow(point,44,tint)
         _picture(letter,point,Vector2(55,45))
-        if _at!=5:
+        if _at in [2,3]:
             var at:=Vector2(_site(_at).position.x,_foot("Terminal2").y-21)
             ink.draw_circle(at,11,red,true,-1,true)
             ink.draw_line(at-Vector2(7,0),at+Vector2(7,0),cream,3,true)

@@ -7,11 +7,11 @@
 | Godot 씬 | 가로 폭 | 화면 수 | 길을 나눈 기준 |
 | --- | ---: | ---: | --- |
 | [1화 하역 골목](../scenes/main.tscn) | 5,760 | 3.6 | 상자부터 캡슐까지는 점프가 없어도 오간다. 모자는 차양 아래에 떠 있고 관 입구에는 캡슐이 끼었다. 배수구에 몸을 낮추면 안쪽을 향한 발자국이 보인다. |
-| [우체국](../city/streets/post.tscn) | 8,200 | 5.1 | 하역장에 다시 오면 빈 관 아래에 모자와 캡슐이 떨어져 있다. 옛 부국장실로 오르는 길은 벽돌 아치 위를 지난다. |
+| [우체국](../city/streets/post.tscn) | 8,200 | 5.1 | 하역 골목에 다시 오면 빈 관 아래에 모자와 캡슐이 떨어져 있다. 옛 부국장실로 오르는 길은 벽돌 아치 위를 지난다. |
 | [증기 전차 중앙역](../city/streets/station.tscn) | 10,400 | 6.5 | 대합실 벤치 발치에 회중시계가 떨어져 있고 2번 선로에는 급제동 흔적이 남는다. 시간표 위 시계실은 철골 기둥이 받친다. |
 | [구리 주조소](../city/streets/foundry.tscn) | 9,200 | 5.8 | 주물과 날인은 각 작업대에서 살핀다. 용광로 옆 굴뚝과 위층 열 흔적, 지상 저울과 냉각 펌프가 이어진다. |
 | [유리 온실](../city/streets/garden.tscn) | 9,600 | 6.0 | 온실 벽과 화단에서 열감 투시로 흔적을 찾는다. 유리창 틀 위에는 다락이 있고 테라스를 따라 거울 셋을 조사한다. |
-| [공중 인쇄소](../city/streets/press.tscn) | 9,600 | 6.0 | 게시판과 활자함을 지나 기송관으로 올라간다. 한 받침대 위의 윤전기 세 대 사이로 종이가 넘어가고 점검 발판마다 판면을 조사한다. |
+| [공중 인쇄소](../city/streets/press.tscn) | 9,600 | 6.0 | 게시판과 활자함을 지나 기송관으로 올라간다. 한 받침대 위의 윤전기 세 대 사이로 종이가 넘어가고 점검 발판마다 판면을 조사한다. 마지막 윤전기의 식자대에서 세 낱말을 한 번에 짠다. |
 | [지하 수로](../city/streets/canal.tscn) | 9,600 | 6.0 | 물증은 옆 수로에 걸려 있다. 벽의 첫 단말기에서 다리를 올리고 위쪽 난간의 단말기를 번갈아 작동해 기록 보관소로 간다. |
 | [중앙 의회 탑](../city/streets/tower.tscn) | 8,800 | 5.5 | 렌즈와 태양 편집기는 같은 구동축을 따라 놓인다. 잔상은 현장의 두 지점 사이를 움직이고 마지막 렌즈에는 와이어로 오른다. |
 
@@ -85,7 +85,7 @@
 
 ### 물증과 설비를 맞추는 순서
 
-- **하역장**에서 [3번 운송구](../scenes/field/PostalLine.tscn)의 `Fittings/Gutter/BareCopper`가 `InductionArm/Lead`에 닿고, 자석이 모자 위를 향하는지 확인한다. `World/Spots/Awning/Sight`는 관찰 지점이고 그 아래 `Perch`는 오토의 자리다. 관 끝의 `Mouth`에는 `World/Spots/Capsule/Floating`이 물린다. 레버를 당기면 두 물건이 각자 `Rest`에 닿고 `Capsule/Rest/KeyExit`에서 열쇠가 나온다.
+- **하역 골목**에서 [3번 운송구](../scenes/field/PostalLine.tscn)의 `Fittings/Gutter/BareCopper`가 `InductionArm/Lead`에 닿고, 자석이 모자 위를 향하는지 확인한다. `World/Spots/Awning/Sight`는 관찰 지점이고 그 아래 `Perch`는 오토의 자리다. 관 끝의 `Mouth`에는 `World/Spots/Capsule/Floating`이 물린다. 레버를 당기면 두 물건이 각자 `Rest`에 닿고 `Capsule/Rest/KeyExit`에서 열쇠가 나온다.
 - **필름**은 [조사 지점](../city/streets/film_site.gd)의 `Footing`으로 발 위치, `Caption`으로 안내 위치, `Focus`와 `Perch`로 시선과 오토의 착지 위치를 정한다. [카메라](../city/streets/film_focus.gd)의 시간과 배율은 도시 씬에서 편집한다.
 - **주홍 균열**은 시계대의 필름함과 주조소 광차, 온실 벤치의 친전과 인쇄소 원고, 수조 명찰함과 탑 배선의 자물쇠에 남는다. `RedLetter`는 조사하는 발 위치다. `fixture`가 가리키는 설비는 `Decor`에 두고 `Trace`를 잉크가 묻은 부분에 맞춘다.
 - **거리**에서는 물증을 받치는 배경과 조사 지점을 함께 편집한다. 우편 분류함은 `Decor/SortingCase`와 `Points/chest`, 온실의 벽과 화단은 `Decor/Plaster`, `Decor/PottingBed`와 `Points/a`, `Points/b`가 짝이다. 수로의 `Decor/SideChannel`에는 수면 높이에 맞춰 물증을 놓는다.

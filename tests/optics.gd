@@ -218,8 +218,8 @@ func challenge_motion() -> void:
     machines._command(KEY_ESCAPE)
     machines.open_device("board")
     machines._command(KEY_D)
-    check(not machines.is_processing() and machines.get_node("Console/Board/Arrival/Value").scale.y==1.,
-            "a new time can be selected without the clock flip")
+    check(not machines.is_processing() and machines.strip.slide==0. and machines._places[0]==6,
+            "a new time can be selected without the slide")
     machines._command(KEY_ESCAPE)
     machines.queue_free()
 

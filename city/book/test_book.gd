@@ -215,7 +215,7 @@ func run() -> void:
                 check(book.get_node("Notes/Case/" + slot + "/Heading").text == chapter.revealed_names[n], "Updated title")
             check(note.get_parsed_text().replace("\n", " ") == tr(original), "All evidence readable")
             if index == 1 and slot == "First":
-                check("[b]10시 20분[/b]" in note.text and "열 분" in link.text, "Stopped watch and recovered testimony")
+                check("[b]10시 20분[/b]" in note.text and "십 분" in link.text, "Stopped watch and recovered testimony")
             check(note.get_content_height() <= note.size.y, "Evidence overflow %d %s" % [index, slot])
         check(link.size.y <= 111, "Deduction overflow %d" % index)
         check(book.get_node("Notes/Record/Goal").size.y <= 177, "Goal overflow")

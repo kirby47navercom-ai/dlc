@@ -78,7 +78,7 @@ func _catalogs() -> void:
         "유리 온실":["Foundry.quiet_journal.0","Case2.cart.result.1","Case4.paper.result.0",
             "Letter1.ending.3","Letter1.ending.4","Investigation3.b.0","Investigation3.tips.1"],
         "상자":["Case3.flower.opening.2","Case3.flower.result.0","Case3.flower.result.3",
-            "Case3.close.1","Greenhouse.after_link","ui.garden.134","ui.garden.146"],
+            "Greenhouse.after_link","ui.garden.134","ui.garden.146"],
         "공중 인쇄소":["Greenhouse.solved.4","Case3.flower.result.2"],
         "태양 편집기":["Press.journal_detail.0","Press.journal_known.0","Tower.intro.0"],
         "수조":["Investigation1.start.1","Investigation1.cards.1","Investigation1.tips.1"],
@@ -104,10 +104,10 @@ func _catalogs() -> void:
     expect(tr("모|두|동|의").replace("|","")==tr("모두 동의").replace(" ","").to_upper(),"four seals")
     # These lines quote the three pieces of movable type the player just set.
     # Normal narration can still call the same person a courier.
-    for index in 3:
-        var printed: String = ids["Machine.type%d.result" % index][1].trim_suffix(".")
+    for word in ["배달부","생존","수로로 탈출"]:
+        var printed := tr(word)
         for id in ["Case4.roller.result.0", "Press.solved.0", "ui.machines.017"]:
-            expect(printed in ids[id][1], "Quoted type %d in %s" % [index, id])
+            expect(printed in ids[id][1], "Quoted type %s in %s" % [word, id])
     expect("empty capsule" in ids["Backup.wharf.observations.0"][1],
         "the wharf observation identifies which object triggered the trap")
     for index in 7:
@@ -170,10 +170,10 @@ func _arguments() -> void:
 
 
 func _film_and_stamp_captions() -> void:
-    var action := tr("A / D  한 장씩    W / S  속도    F  시쇄    R  정지    E  검증    X  실행 취소    H  도움    Esc  목록")
+    var action := tr("A / D  한 장씩    W / S  속도    F  시쇄    R  정지    E  검증    X  실행 취소    H  도움    Esc  뒤로")
     expect(not hangul.search(action) and "Undo" in action and "Proof" in action and "Step" in action,
             "the brake and undo shortcuts stay distinct from settings reset")
-    var match_keys := tr("A / D  장면 선택    W / S  줄 이동    F  핀    R  재생    E  검증    X  실행 취소    H  도움    Esc  목록")
+    var match_keys := tr("A / D  장면 선택    W / S  줄 이동    F  핀    R  재생    E  검증    X  실행 취소    H  도움    Esc  뒤로")
     expect("Pin" in match_keys and "Row" in match_keys and not hangul.search(match_keys),"pin a frame or slip entry")
     # The same headline can appear on a strip, in a rubbing and on the type selector.
     var pen := preload("res://interface/press/tag.tres")
@@ -283,7 +283,7 @@ func _wrong_turns() -> void:
                             "Device feedback " + reason)
                     seen[reason] = true
                 instrument.input(input)
-    for source in ["하역장","중앙역","주조소","온실"]:
+    for source in ["골목","중앙역","주조소","온실"]:
         var plate := tr("%s 기록의 절단면이 열두 시에서 벗어났다. 이 판부터 안쪽으로 맞춘다." % source)
         expect(tr(source) in plate and not hangul.search(plate), "Named plate " + plate)
     for count in [0,1,2,11,21]:
@@ -329,18 +329,17 @@ func _typesetter() -> void:
     var divider: Control = press.get_node("Sheet/Hairline")
     var ink_end := extra.get_rect().get_center().x + _ink_width(extra) * 0.5
     expect(ink_end <= divider.position.x - 10, "Extra clears the newspaper rule")
-    var slug: Label = press.get_node("Selected/Value")
-    var wrong: Label = press.get_node("Chute/Wrong")
-    var strike: Control = press.get_node("Chute/Cross")
+    # One line in Otto's speech bubble. A second line falls off its lower edge.
+    for id in ["board","scale","load","type2"]:
+        var device = machine.get_node("Programs/"+id)
+        for copy in [device.clue,device.correction,device.result,device.reveal]+Array(device.replies):
+            machine.feedback.text = copy
+            expect(_ink_width(machine.feedback) <= machine.feedback.size.x, "Bubble holds " + tr(copy))
+    var row = machine.get_node("Programs/type2")
     for i in 3:
-        var row = machine.get_node("Programs/type%d" % i)
-        var answer := tr(row.options[row.answer])
-        expect(answer == tr(row.result).trim_suffix("."), "Press result matches selected type " + answer)
-        wrong.write(machine.false_words[i])
-        expect(_ink_width(wrong) <= strike.size.x, "Full strikethrough on " + tr(wrong.text))
-        for word in row.options:
-            slug.write(word)
-            expect(_ink_width(slug) <= slug.size.x - 38, "Type clears both brass tabs " + tr(word))
+        var slug: Label = press.get_node("Chase/Bed/Block%d/Proof" % i)
+        slug.write(row.options[i])
+        expect(_ink_width(slug) <= slug.size.x, "Type fits its slug " + tr(row.options[i]))
     machine.free()
 
 
@@ -545,13 +544,13 @@ func _check_all() -> void:
     expect(tr("Esc  보관")=="Esc  Close" and tr("보관")=="Store","File away the book or store an item")
     # The manual and shared actions are translated together, then separated
     # into individual labels when the player changes input devices.
-    var lab_actions := "    E  검증    X  되돌리기    H  도움    Esc  목록"
-    expect(tr("목록") == "Back to List", "Lab return caption after rebinding")
+    var lab_actions := "    E  검증    X  되돌리기    H  도움    Esc  뒤로"
+    expect(tr("뒤로") == "Back", "Lab return caption after rebinding")
     var watch_commands := tr("W / S  항목    A / D  선택    F  앞뒤 보기" + lab_actions, &"commands")
     expect(not hangul.search(watch_commands) and "Flip" in watch_commands and "Row" in watch_commands, watch_commands)
     for keys in preload("res://casework/manual.tres").keys:
         var lab := tr(keys + lab_actions, &"commands")
-        expect(not hangul.search(lab) and lab.ends_with("Esc  Back to List"), lab)
+        expect(not hangul.search(lab) and lab.ends_with("Esc  Back"), lab)
     for tasks in ["균열 + 제보", "완료 배달 + 균열", "역전 + 완료 배달"]:
         var display := tr("%s    ·    우표 2장과 25 XP" % tasks)
         expect(not hangul.search(display) and "25 XP" in display, display)

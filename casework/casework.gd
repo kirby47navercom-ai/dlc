@@ -370,6 +370,10 @@ func _laboratory(resume: bool) -> void:
         if model.solved() and model.slot+1==model.route.size() and (model.study or model.kind!="film" or model.paused):
             _interpret(prior)
             return
+    if page.arranged and model.kind==page.instruments[0]:
+        model.values=model.reference.duplicate()
+        _interpret(prior if restored and prior.has("claim") else {})
+        return
     tips = 0
     _unfold(View.LAB)
     _memory()
@@ -408,6 +412,7 @@ func compare_at_eaves() -> bool:
     choice=data.TOPICS[ch].find(cap.id)
     page=cap
     state.runs.cap_eaves=1
+    game.world.reveal_left=0.0
     _complete()
     return true
 
@@ -445,6 +450,12 @@ func _check_lab() -> void:
         _memory()
         spread.gauge.mark_turn()
         spread.experiment(model,tips)
+        return
+    if model.study and model.study.send():
+        _cue(&"fit" if model.solved() else &"error")
+        spread.gauge.mark_turn()
+        _memory()
+        spread.update_device(model,tips)
         return
     if model.study and not model.solved():
         spread.update_device(model,tips,model.study.feedback())
@@ -711,8 +722,8 @@ func key(input: int) -> void:
                         _cue(&"latch")
                 else:
                     board.anchor(board.row)
-            elif code in [KEY_H,KEY_R]:
-                board.clue(code==KEY_R)
+            elif code==KEY_H:
+                board.clue()
             else:
                 return
             _cue()

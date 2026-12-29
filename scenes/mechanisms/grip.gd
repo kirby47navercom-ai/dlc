@@ -15,7 +15,8 @@ func begin(hero: CharacterBody2D, device: Node2D, quick: bool, restored: bool) -
     var level: int = clampi(hero.film_stage(), 0, 4)
     _stride = cadence[level]
     _return_duration = return_time * speed
-    material = hero.clip.material
+    # 색을 되찾기 전에는 몸 전체가 흰 실루엣이다. 손잡이를 당길 때도 기계의 검정에 묻히지 않게 한다.
+    material = hero.art.material if hero.art.material else hero.clip.material
     hero.art.hide()
     hero.facing = 1.0
     frame = 0

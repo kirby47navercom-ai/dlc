@@ -232,5 +232,5 @@ point_size = 20
 [node name="Exit" instance=ExtResource("key") parent="Bar/Line"]
 layout_mode = 2
 keys = "L"
-caption = "접기"
+caption = "닫기"
 light = true

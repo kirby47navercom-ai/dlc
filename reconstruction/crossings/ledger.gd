@@ -95,8 +95,10 @@ func restore(data:Variant,sealed:int,negatives) -> bool:
                 var path:String="ab"[side]
                 if not copy.progress.has(path):continue
                 var proof:=preload("res://reconstruction/crossings/proof.gd").new()
-                proof.open(CHAPTERS.find(int(key)),side,copy.progress[path])
-                if proof.snapshot()!=copy.progress[path]:return false
+                # An older layout is brought up to date. Only an impossible value rejects the save.
+                proof.open(CHAPTERS.find(int(key)),side)
+                if not proof._restore(copy.progress[path]):return false
+                copy.progress[path]=proof.snapshot()
         if copy.get("route",-1)!=OLD and not ready(int(key),negatives):return false
         clean[key]=copy
     for ch in CHAPTERS:

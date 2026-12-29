@@ -12,6 +12,12 @@ extends Node
 @export var accept: String
 @export var options := PackedStringArray()
 @export var answer := 0
+## Devices that arrange their options keep the place of each one instead of a single answer.
+@export var places := PackedInt32Array()
+## What answers each wrong option. A device may add further cases at the end.
+@export var replies := PackedStringArray()
+## The last help line of an arrangement.
+@export var reveal: String
 
 @export_group("계측기 마감")
 @export var metal := Color("ffd88c")

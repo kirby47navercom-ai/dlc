@@ -4,12 +4,11 @@ extends SceneTree
 ## With a renderer, add -- --capture-dir=<absolute directory> to capture critical states.
 const Campaign := preload("res://city/campaign.tscn")
 const ANSWERS := {
-    "board": [KEY_D, KEY_D, KEY_E],
-    "rail": [KEY_D, KEY_E],
-    "scale": [KEY_E, KEY_E, KEY_E],
-    "type0": [KEY_D, KEY_E],
-    "type1": [KEY_A, KEY_E],
-    "type2": [KEY_D, KEY_E, KEY_E],
+    "board": [KEY_A, KEY_A, KEY_A, KEY_A, KEY_S, KEY_D, KEY_D, KEY_S, KEY_D, KEY_D, KEY_S,
+			KEY_D, KEY_D, KEY_D, KEY_D, KEY_D, KEY_E],
+    "rail": [KEY_E, KEY_E, KEY_E],
+    "scale": [KEY_D, KEY_E, KEY_A, KEY_E, KEY_E],
+    "type2": [KEY_S, KEY_S, KEY_A, KEY_A, KEY_S, KEY_E],
     "lens0": [KEY_D, KEY_E],
     "lens1": [KEY_E],
     "lens2": [KEY_A, KEY_E],
@@ -243,6 +242,8 @@ func solve(id: String) -> void:
             await tap(code)
         await frames(84 if id=="type2" else 36)
     check(game.mode != game.Mode.MACHINE, "complete " + id)
+    if id == "type2":
+        check(game.mode == game.Mode.TALK and not game.hud.notice.visible, "nothing covers the printed extra")
     if id == "lens0":
         check(not game.thermal and game.get_node("Effects/Light").color.a==0,"successful lens clears heat")
     await finish_lines()
@@ -269,8 +270,11 @@ func puzzle(district: int) -> void:
             await snap("garden_prisms")
             await interact("Vault")
         4:
-            for i in 3:
-                await solve("type%d" % i)
+            await solve("type2")
+            check(game._all("type",3), "one bed holds all three words")
+            await frames(12)
+            check(game.hud.notice.visible and "업적" in game.hud.notice.get_node("Line").text, "the badge waits until the extra is put away")
+            await snap("city_receipt")
         5:
             for i in 4:
                 await interact("switch%d" % i)
@@ -291,16 +295,9 @@ func repair(district: int) -> void:
     if district == 6:
         check(not game.record.can_repair(), "owl purchase required")
         await tap()
-        check(game.get_node("Growth/Workshop").visible, "open final workshop")
-        await tap()
-        check(not game.state.has("SYS_OWL"), "do not spend the last stamps on entry")
-        await preload("res://tests/evidence_input.gd").read_offer(game.growth.shop)
+        await frames(12)
         await snap("city_repair_6")
-        await tap()
-        await frames(44)
-        check(game.state.has("SYS_OWL"), "repair the owl")
-        if game.mode == game.Mode.WORKSHOP:
-            await tap(KEY_ESCAPE)
+        check(game.state.has("SYS_OWL") and not game.growth.workshop_open(), "repair the owl without a shop")
         await preload("res://tests/last_proof_input.gd").run(self,game)
     else:
         check(game.record.can_repair(), "repair unlocked")

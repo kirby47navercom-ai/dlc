@@ -95,6 +95,26 @@ class Pending:
         return committed
 
 
+## Antivirus, search indexing and sync tools open a file right after it is
+## written. Wait briefly, like the engine's own safe save, before giving up.
+static func _persist(step: Callable) -> bool:
+    var main := OS.get_thread_caller_id() == OS.get_main_thread_id()
+    var limit := Time.get_ticks_msec() + (300 if main else 1000)
+    while not step.call():
+        if Time.get_ticks_msec() >= limit:
+            return false
+        OS.delay_msec(5)
+    return true
+
+
+static func _opened(path: String, mode: FileAccess.ModeFlags) -> FileAccess:
+    var held: Array[FileAccess] = [null]
+    _persist(func() -> bool:
+        held[0] = FileAccess.open(path, mode)
+        return held[0] != null or FileAccess.get_open_error() == ERR_FILE_NOT_FOUND)
+    return held[0]
+
+
 static func _directory(path: String) -> bool:
     # The cached directory handle belongs to the main thread.
     if path.begins_with("user://") and OS.get_thread_caller_id() == OS.get_main_thread_id():
@@ -352,6 +372,8 @@ func _read(path: String, decode: Callable, checked: Dictionary = {}, version_onl
     # Open once on the common path. Only a failed open needs extra probes
     # to distinguish an empty slot from a directory or a locked file.
     var file := FileAccess.open(path, FileAccess.READ)
+    if not file and FileAccess.file_exists(path):
+        file = _opened(path, FileAccess.READ)
     if not file:
         if FileAccess.get_open_error() != ERR_FILE_NOT_FOUND or _directory(path) or FileAccess.file_exists(path):
             save_blocked = true
@@ -403,7 +425,7 @@ func _archive_invalid(path: String) -> bool:
     if not FileAccess.file_exists(path):
         return true
     var archive := path + ".invalid-%d-%d" % [int(Time.get_unix_time_from_system()), Time.get_ticks_usec()]
-    if FileAccess.file_exists(archive) or DirAccess.rename_absolute(path, archive) != OK:
+    if FileAccess.file_exists(archive) or not _persist(func(): return DirAccess.rename_absolute(path, archive) == OK):
         save_blocked = true
     elif invalid_path.is_empty():
         invalid_path = archive
@@ -414,24 +436,32 @@ static func _stage(path: String, bytes: PackedByteArray) -> bool:
     var temp := path + ".tmp"
     if _directory(path) or _directory(temp):
         return false
-    var file := FileAccess.open(temp, FileAccess.WRITE)
+    var file := _opened(temp, FileAccess.WRITE)
     if not file:
         return false
     var written := file.store_buffer(bytes)
     file.flush()
     written = written and file.get_error() == OK
     file.close()
-    if written and FileAccess.get_file_as_bytes(temp) == bytes:
+    if written and _persist(func(): return FileAccess.get_file_as_bytes(temp) == bytes):
         return true
     DirAccess.remove_absolute(temp)
     return false
 
 
 static func _commit(path: String) -> bool:
-    if DirAccess.rename_absolute(path + ".tmp", path) == OK:
+    var temp := path + ".tmp"
+    if _persist(func(): return DirAccess.rename_absolute(temp, path) == OK):
         return true
-    DirAccess.remove_absolute(path + ".tmp")
-    return false
+    # On Windows the engine deletes the target before moving the source. If only
+    # the source is still held, the name is free and a plain copy cannot destroy anything.
+    var landed := false
+    if not FileAccess.file_exists(path) and DirAccess.copy_absolute(temp, path) == OK:
+        landed = FileAccess.get_file_as_bytes(path) == FileAccess.get_file_as_bytes(temp)
+        if not landed:
+            DirAccess.remove_absolute(path)
+    DirAccess.remove_absolute(temp)
+    return landed
 
 
 static func _replace(path: String, bytes: PackedByteArray) -> bool:

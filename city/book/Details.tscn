@@ -376,6 +376,6 @@ grow_horizontal = 2
 grow_vertical = 2
 alignment = 1
 keys = "Esc"
-caption = "돌아가기"
+caption = "뒤로"
 light = true
 point_size = 21

@@ -12,7 +12,18 @@ func _init(spec: Sample) -> void:
     routing = spec.kind=="mirror"
     # Compared layers and marks persist across both diagrams of sheet one.
     # Sheet two stores the middle relays separately (0 = pixels, 1 = ink).
-    parts = PackedInt32Array([0,1]) if routing else PackedInt32Array([0,0,0])
+    # Then the place where the last letter stopped (0 = never sent) and
+    # whether it is still waiting, has stopped there, or stopped there again.
+    parts = PackedInt32Array([0,1,0,0]) if routing else PackedInt32Array([0,0,0])
+
+
+## A save from before the letter was sent by hand keeps both relays.
+func restore(saved: Dictionary) -> bool:
+    var raw=saved.get("values")
+    if routing and raw is Array and raw.size()==2:
+        saved=saved.duplicate()
+        saved.values=raw+[0,0]
+    return super(saved)
 
 
 func rows() -> int:
@@ -20,7 +31,7 @@ func rows() -> int:
 
 
 func _valid(p: PackedInt32Array, _selected: int) -> bool:
-    if routing: return p[0]<=1 and p[1]<=1
+    if routing: return p[0]<=1 and p[1]<=1 and p[2]<=6 and p[3]<=2 and (p[2]>0 or p[3]==0)
     return p[0]<=1 and p[1]<32 and p[0]<=p[2] and p[2]<=1
 
 
@@ -39,6 +50,7 @@ func mark() -> void:
     _keep()
     if routing:
         parts[focus]^=1
+        parts[3]=0
     else:
         parts[1]^=1<<focus
 
@@ -61,13 +73,30 @@ func stop() -> int:
     return 5
 
 
+## Walk the letter from the first terminal. False when it has already arrived.
+func send() -> bool:
+    if not routing or solved(): return false
+    _keep()
+    var end:=stop()+1
+    parts[3]=2 if parts[2]==end else 1
+    parts[2]=end
+    return true
+
+
+## Where the letter lies now: -1 beside the first terminal.
+func rests() -> int:
+    return stop() if parts[3] else -1
+
+
 func solved() -> bool:
-    if routing: return stop()==5
+    if routing: return parts[3]>0 and stop()==5
     return parts[2]==1 and parts[1]==PLANKS
 
 
 func feedback() -> String:
     if routing:
+        if not parts[3]: return "2·3번 단말기를 맞춘 뒤 1번에서 우편물을 보낸다."
+        if stop()==2 and parts[3]==2: return "토비   “거긴 수문 자리예요. 막힌 쪽이라 저도 돌아갔습니다.”"
         return "첫 번째 문 앞에서 멎었다. 문 안쪽의 빗장을 살핀다." if stop()==2 else "물 위에서 길이 끊겼다. 긴 발판이 있던 자리를 살핀다."
     if parts[2]==0: return "두 도면을 모두 살핀 뒤, 사라지는 발판만 표시한다."
     if parts[1]&DOORS: return "문틀은 두 도면에 모두 남는다. 사라지는 발판을 찾는다."
@@ -77,7 +106,7 @@ func feedback() -> String:
 func readout() -> PackedStringArray:
     if routing:
         return PackedStringArray(["A / D  단말기    F  화면 전환","단말기   %d"%(focus+2),
-            "우편물이 보관소에 닿았다." if solved() else feedback()])
+            "우편물이 보관소에 닿았다." if solved() else feedback(),"검증" if solved() else "보내기"])
     var count:=0
     for i in rows():
         count+=int(marked(i))

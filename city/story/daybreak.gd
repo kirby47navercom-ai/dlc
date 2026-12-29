@@ -8,8 +8,8 @@ extends ColorRect
 @export_range(0.0,1.0,.01) var cloud_gap := 0.76
 @export var hand_offset := Vector2(-27,-58)
 @export_group("골목 · 중앙역 · 주조소 · 온실 · 인쇄소 · 운하 · 의회 탑")
-@export var cloud_cover := PackedFloat32Array([0.28,0.36,0.63,0.24,0.48,0.0,0.91])
-@export var sun_break := PackedFloat32Array([0.46,0.49,0.16,0.33,0.21,0.0,0.15])
+@export var cloud_cover := PackedFloat32Array([0.48,0.36,0.63,0.24,0.48,0.0,0.91])
+@export var sun_break := PackedFloat32Array([0.58,0.49,0.16,0.33,0.21,0.0,0.15])
 ## 다섯 기록을 돌려준 뒤 벤치에 앉을 때. 구름양과 햇살.
 @export var bench_sky := Vector2(0.62,0.30)
 

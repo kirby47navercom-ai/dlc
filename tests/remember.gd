@@ -123,7 +123,7 @@ func clock_readings() -> void:
     await frames(16)
     var arrival := "10:20" if english else "10시 20분"
     var departure := "10:30" if english else "10시 30분"
-    var gap := "ten-minute" if english else "열 분"
+    var gap := "ten-minute" if english else "십 분"
     var marked := body.text.replace("\n"," ")
     for term in [arrival,departure,gap]:
         check("[u]"+term+"[/u]" in marked,"the missing interval "+term)
@@ -197,23 +197,21 @@ func test_machine() -> void:
     var panel=city.machines
     var toggle=panel.get_node("Console/Instructions/Fast")
     city._mode(city.Mode.MACHINE)
-    panel.open_device("type0")
+    panel.open_device("type2")
     await tap(KEY_SHIFT)
     check(not toggle.visible and not panel._fast,"first press untouched")
     # Keep the machine local to this test. No press devices are mounted at the station.
     panel.finished.disconnect(city._finish_machine)
-    await tap(KEY_D)
-    await tap()
-    await frames(50)
+    for step in [KEY_S,KEY_S,KEY_A,KEY_A,KEY_S,KEY_E]: await tap(step)
+    await frames(84)
     check(not panel.visible and city.state.runs.has("seen_Press"),"seen press")
-    panel.open_device("type1")
+    panel.open_device("type2")
     await tap(KEY_SHIFT)
     await frames(18)
     check(toggle.visible and panel._fast,"shared press movement")
     await snap("memory_fast")
-    await tap(KEY_A)
-    await tap()
-    await frames(9)
+    for step in [KEY_S,KEY_S,KEY_A,KEY_A,KEY_S,KEY_E]: await tap(step)
+    await frames(22)
     check(not panel.visible,"accelerated replay")
     panel.finished.connect(city._finish_machine)
     city._field()

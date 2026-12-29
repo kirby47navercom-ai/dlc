@@ -5,7 +5,7 @@ const RESTORED_KEYS := {KEY_M:"UI_MAP", KEY_C:"ECO_CALL", KEY_Q:"SYS_THERM", KEY
 
 const BENCH := preload("res://art/slices/desk.tres")
 const ORDER := [[], ["rail","board"], ["scale"], ["prism0","prism1","prism2","Vault"],
-        ["type0","type1","type2"], ["switch0","switch1","switch2","switch3","Archive"],
+        ["type2","type1","type0"], ["switch0","switch1","switch2","switch3","Archive"],
         ["lens0","lens1","lens2","reverse"]]
 @export_group("도시 화면")
 @export var book_scene: PackedScene
@@ -192,6 +192,9 @@ func travel(index: int, via_lift := false, on_foot := false, freight := false, p
     for spot in points.get_children():
         if spot.name != &"Hook":
             _spots.append(spot)
+    errand = street.get_node_or_null("Errand")
+    if errand:
+        _spots.append_array(errand.enter(self))
     roofs = street.get_node("Upper")
     $Detective/Follow.limit_top = roundi(roofs.get_node("SkyLimit").position.y)
     # 좌우 충돌벽 바깥의 보도 폭은 같다. 구역을 갈 때마다 새 거리에서 계산한다.
@@ -459,6 +462,8 @@ func _input(event: InputEvent) -> void:
                 _repair()
         Mode.MACHINE:
             machines.handle_key(event)
+        Mode.ERRAND:
+            errand.board.handle_key(key)
         Mode.CREDITS:
             # Keys still tapping through the last conversation must not close the credits.
             var now := _credits.get_total_elapsed_time()
@@ -529,7 +534,10 @@ func _open_badges() -> void:
 func return_to_book() -> void:
     _mode(Mode.BOOK)
     notebook.tracked = growth.dossier.registry.tracked_district()
-    notebook.resume(_book_goal(), challenge_open())
+    if state.runs.erase("try_UI_BOARD"):
+        notebook.open(false, story, record, _book_goal(), challenge_open(), true)
+    else:
+        notebook.resume(_book_goal(), challenge_open())
 
 
 func _take_cart(destination: int) -> void:
@@ -683,6 +691,7 @@ func _interact() -> void:
     var clipping: Node2D = roofs.nearby(hero)
     if clipping:
         state.research.records[clipping.id] = true
+        music.wake()
         if growth.dossier.registry.tracking==clipping.id:
             growth.dossier.registry.untrack()
         music.cue(&"reveal")
@@ -700,6 +709,9 @@ func _interact() -> void:
         hud.hint(goal(), 4)
         return
     var id := String(spot.name)
+    if errand and errand.owns(spot):
+        errand.interact(spot)
+        return
     if spot.destination >= 0:
         if (id == "Lift" or (id == "Drain" and zone == 0)) and record.level < 6:
             hud.hint("지름길 폐쇄    ·    수로 복구 필요")
@@ -722,12 +734,12 @@ func _interact() -> void:
         return
     match id:
         "NPC":
-            var thanks: String = growth.take_thanks(zone)
+            var thanks: String = growth.take_thanks(zone) if has("won" if zone == 3 else "npc") else ""
             if not has("npc"):
                 var encounter: String = chapter.talk
                 if chapter.repeat_greeting:
                     encounter = encounter.rsplit("\n",true,1)[0]
-                _reward("npc", encounter + ("\n" + thanks if thanks else ""))
+                _reward("npc", encounter)
             elif thanks:
                 save_now()
                 _say(thanks, _resume_visit)
@@ -737,6 +749,8 @@ func _interact() -> void:
                     _say(chapter.after, _give_copy.bind(recipient))
                 else:
                     _give_copy(recipient)
+            elif errand and (errand.offers() or errand.reports()):
+                errand.talk()
             elif record.level == 7 and not has("after"):
                 _say(chapter.after, _file_return.bind(0))
             elif state.has("SYS_INTER"):
@@ -830,18 +844,26 @@ func _reward(id: String, lines: String) -> void:
     if id == "won" and zone == 6:
         _ending(first)
     else:
-        var shot := &"press" if zone == 4 and id == "won" else &""
-        _say(lines, Callable(), null, first and id == "won", shot)
+        # 호외가 화면을 덮는 동안에는 업적 알림을 미룬다.
+        var printed: bool = zone == 4 and id == "won"
+        var shot := &"press" if printed else &""
+        _say(lines, _finish_paper if printed else Callable(), null, first and id == "won", shot)
     if first:
+        music.wake()
         if id in ["a","b"]:
             $Growth/Visuals.discovery(points.get_node(id + "/Icon"))
         if id != "won" or not hud.insight.visible:
             music.cue(&"success")
         var receipt: String = state.bonus_notice(before[0],before[1],before[2])
-        if zone in [5,6] and id == "won":
+        if zone in [4,5,6] and id == "won":
             _case_receipt = receipt
         else:
             growth.announce(receipt)
+
+
+func _finish_paper() -> void:
+    _field(goal())
+    _show_case_receipt(4)
 
 
 func _finish_archive() -> void:
@@ -1041,8 +1063,11 @@ func _finish_machine(id: String, success: bool) -> void:
         return
     if success:
         mark(id)
-        if id.begins_with("type"):
-            street.get_node("Decor/press%d" % (11 + id.right(1).to_int())).play_once()
+        if id == "type2":
+            # The three words now share one bed. Older saves finish whatever slug was left.
+            for i in 3:
+                mark("type%d" % i)
+                street.get_node("Decor/press%d" % (11 + i)).play_once()
         elif id.begins_with("lens") or id == "reverse":
             # 렌즈가 맞물릴 때만 끈다. 다시 맞추는 중이거나 취소했다면 Q를 유지한다.
             thermal = false
@@ -1149,7 +1174,7 @@ func replay_stamp() -> void:
 func _bench() -> void:
     if zone == record.level and zone < 6 and record.can_repair():
         _mode(Mode.REPAIR)
-        hud.panel("사건 기록     /     제%d화" % (zone+1),chapter.case_title(state.research),
+        hud.panel("사건 기록     /     %d화" % (zone+1),chapter.case_title(state.research),
             "사건을 보고하면 다음 노선이 열린다.\n보고 비용 무료    ·    보유 우표 %d장" % state.stamps,
             "E   무료 보고      C   기능 복원      Esc   취소",BENCH)
     else:
@@ -1231,6 +1256,7 @@ func _motion_preference() -> void:
     var calm: bool = hud.preferences.values.motion
     if calm:
         film_focus.interrupt_pan()
+        if film_focus.still_otto:film_focus.cancel()
         if $ReturnPacket.visible:
             film_focus.cancel()
             $ReturnPacket.settle()
@@ -1272,8 +1298,9 @@ func _dawn() -> void:
 func _leave_square() -> void:
     record.mark("square")
     await travel(0)
+    # Otto lies still in her arms. The reward waits until the credits have rolled.
     if zone == 0 and mode == Mode.FIELD:
-        _show_case_receipt(6)
+        hud.hint(goal(), 4, true)
 
 
 func _restore_lens() -> void:
@@ -1331,16 +1358,16 @@ func _finish_roll() -> void:
     $Credits.queue_free()
     music.visit(0, true)
     _field(goal())
+    _show_case_receipt(6)
 
 
 ## 수첩에서는 거리의 방향키를 빼고 받을 사람과 남은 수만 적는다.
 func _book_goal() -> String:
-    if not growth.dossier.registry.tracking and not record.has("6:won"):
-        var trial: String = growth.trial_goal()
-        if trial:return trial
     if record.level == 7:
         for i in range(5):
             if record.recipient_at(i) > 0:
+                if record.hides_addresses():
+                    return "%s   ·   %d / 5" % [story.addresses[record.recipient_at(i)-1], record.returned_count()]
                 return "%s에게 기록 건네기   ·   %d / 5" % [story.get_child(record.recipient_at(i)).speaker, record.returned_count()]
     return goal()
 
@@ -1352,10 +1379,17 @@ func _return_goal() -> String:
     # 노선도는 우체국을 토비의 기본 주소로 쓴다. 수로에서 직접 만나도 된다.
     for i in range(5):
         if record.recipient_at(i) > 0:
+            if record.hides_addresses():
+                return count + "    ·    " + story.addresses[record.recipient_at(i)-1] + "    ·    H   받을 곳 보기"
             return count + "    ·    M   " + story.get_child(i).region
     if record.waiting_at_bench():
         return count + "    ·    " + ((_toward("Seat") + "E   ") if zone == 0 else "M   ") + "우체국 벤치"
     return ""
+
+
+## 아직 듣지 않은 주민의 부탁은 다음 목적지 옆에 덧붙인다.
+func _favor() -> String:
+    return "    ·    %s의 부탁" % chapter.speaker if errand and errand.offers() else ""
 
 
 func goal() -> String:
@@ -1363,6 +1397,8 @@ func goal() -> String:
     if lead.tracking and lead.tracked_district()>=0:
         var item: Resource=lead.FILES.page(lead.tracking)
         return lead.field_route(item)
+    if errand and errand.active():
+        return errand.goal()
     if record.level == 7:
         var returns := _return_goal()
         if returns:
@@ -1381,13 +1417,13 @@ func goal() -> String:
         var here: Resource = lead.waiting_here()
         if here:
             return lead.field_route(here)
-        var errand: Resource = lead.errand()
-        if errand:
-            return lead.field_route(errand)
+        var case_lead: Resource = lead.errand()
+        if case_lead:
+            return lead.field_route(case_lead)
         var dest: String = story.get_child(record.level).region
-        return ("M   노선도에서 " + dest + " 선택") if state.has("UI_MAP") else ("다음 목적지    ·    " + dest)
+        return (("M   노선도에서 " + dest + " 선택") if state.has("UI_MAP") else ("다음 목적지    ·    " + dest)) + _favor()
     if has("won"):
-        return growth.workbench_hint() + "    ·    사건 보고"
+        return growth.workbench_hint() + "    ·    사건 보고" + _favor()
     if not has("npc"):
         return "E   %s에게 말 걸기         Tab   수첩" % chapter.speaker
     if not state.has("SYS_INTER"):
@@ -1408,14 +1444,6 @@ func goal() -> String:
     if zone==1 and not has("rail") and not has("board") and state.research.proved("iron") \
             and not state.research.proved("rails"):
         return _toward("rail") + points.get_node("rail").caption + "    ·    E   조사"
-    if zone==4 and not has("type1") and state.has("MOV_WIRE"):
-        # A return across the lower roofs can set both initial slugs. Off the
-        # press floor, keep pointing to the next clue instead of sending Nora back.
-        var stand := _next_device()
-        var target: Node2D = points.get_node(stand)
-        if absf(hero.position.y-target.position.y)<95 and absf(hero.position.x-target.position.x)<1120 \
-                and not lead.blocked_device(stand):
-            return _toward(stand) + target.caption + "    ·    E   조사"
     if zone == 6 and state.research.proved("order") and not lead.exists("consent"):
         # 노라가 활자판을 찾으러 가자고 한 직후에는 인쇄소 길이 먼저다.
         var trip: Resource = lead.errand()

@@ -1,0 +1,45 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://city/errands/account.gd" id="script"]
+[ext_resource type="Texture2D" path="res://art/field/finds.png" id="sheet"]
+
+[sub_resource type="AtlasTexture" id="icon"]
+atlas = ExtResource("sheet")
+region = Rect2(952, 1007, 291, 178)
+
+[resource]
+script = ExtResource("script")
+title = "거짓말하는 쪽지 하나"
+notice = "섞인 활자 서랍"
+icon = SubResource("icon")
+slots = PackedStringArray("첫째 칸", "둘째 칸", "셋째 칸", "넷째 칸", "다섯째 칸")
+items = PackedStringArray("제목 서랍", "이름 서랍", "날짜 서랍", "장소 서랍", "정정 서랍")
+traits = PackedStringArray("가장 큰 활자", "사람 이름 활자", "숫자 활자", "거리 이름 활자", "바로잡는 글 활자")
+opening = PackedInt32Array(0, 1, 2, 3, 4)
+notes = PackedStringArray("날짜 서랍은 가운데 칸이다.", "이름 서랍은 날짜 바로 왼쪽 칸이다.", "정정 서랍은 제목 바로 옆 칸이다.", "장소 서랍은 제목 바로 옆 칸이다.", "제목과 정정 사이에는 두 칸이 있다.")
+places = PackedStringArray("", "활자 상자 지나 첫 쪽지", "윤전기 1 아래 쪽지", "윤전기 3 아래 쪽지", "윤전기 옥상 끝 쪽지")
+spots = PackedInt32Array(-1, 0, 1, 2, 3)
+rules = PackedStringArray("in|2|2", "step|1,2|1", "gap|4,0|1", "gap|3,0|1", "gap|0,4|3")
+replies = PackedStringArray("부엉이|이렇게 놓으면 쪽지 두 장 넘게 거짓이 돼. 가짜는 한 장이랬어.", "", "", "", "")
+lies = 1
+hints = PackedStringArray("둘 다 참일 수 없는 쪽지가 두 장 있어. 가짜는 그중 하나야.", "그럼 나머지 세 장은 다 참이지. 날짜랑 이름부터 놓아 봐.")
+request = "레오@2|탐정님, 활자 서랍 다섯 칸이 뒤섞였어요. 이대로는 정정판을 못 찍습니다.
+탐정@1|원래 자리를 적어 둔 기록은 없나요?
+레오@1|조판공들이 쪽지를 남겼는데… 다섯 장 가운데 한 장이 가짜예요.
+부엉이|거짓 부고 찍던 곳이라 쪽지까지 거짓말을 하네.
+레오@2|검열국이 끼워 넣었대요. 한 장은 여기 있고, 넷은 작업장에 붙어 있어요.
+탐정@6|거짓말은 다른 말이랑 부딪치기 마련이에요. 찾아볼게요."
+found = PackedStringArray("탐정@2|‘이름은 날짜 바로 왼쪽 칸. 기사 쓸 때 먼저 집는다.’ 조판공 쪽지야.
+부엉이|집는 순서대로 뒀다는 거네. 손이 기억할 만해.", "탐정@2|‘정정은 제목 바로 옆 칸. 틀림없음.’ 꾹꾹 눌러썼어.
+부엉이|틀림없다고 적어 둔 말은 한 번 더 봐야지.", "탐정@2|‘장소는 제목 바로 옆 칸.’ 기름 묻은 손자국까지 찍혀 있어.
+부엉이|짧고 지저분하네. 일하다 급히 쓴 거야.", "탐정@2|‘제목과 정정 사이에 두 칸. 섞이면 큰일 난다.’
+부엉이|정정할 게 하나 더 늘어나니까.")
+solved = "탐정@6|정정, 이름, 날짜, 제목, 장소. 가짜는 ‘틀림없음’이라고 쓴 쪽지였어.
+부엉이|정정을 제목 옆에 두라니. 정정판 제목에 오자를 내려던 거네.
+탐정@2|딱 한 장을 섞어서 다섯 장을 다 못 믿게 만든 거지."
+thanks = "레오@3|덕분에 정정판이 나왔습니다! 제목에 오자 하나 없이요.
+탐정@5|가짜 쪽지는 어떻게 하셨어요?
+레오@1|1면에 그대로 실었어요. ‘틀림없음’ 밑에 크게 ‘틀렸음’이라고요.
+부엉이|이제야 제목다운 제목이네."
+after = "탐정@5|서랍마다 새 이름표가 붙었어. 맨 끝에 빈 칸도 하나 있네.
+부엉이|‘부엉이 칼럼’이래. 원고료는 기름으로 달라고 해야지."

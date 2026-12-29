@@ -121,6 +121,22 @@ func run() -> void:
     city.visit(1, true)
     await create_timer(0.17).timeout
     check(station_music.playing and station_life.playing, "Restart after stop_all")
+    # 두 바퀴가 돌면 곡만 쉬고, 단서와 심문이 곡을 되돌린다.
+    var twice: float = 2.0 * station_music.stream.get_length()
+    city.hold(true)
+    city._process(twice + 1.0)
+    check(not city._resting, "a hearing keeps its music")
+    city.hold(false)
+    city._process(0.0)
+    await create_timer(0.17).timeout
+    check(city._resting and not station_music.playing and station_life.playing, "only the street is left")
+    city.wake()
+    await create_timer(0.17).timeout
+    check(station_music.playing and not city._resting, "a clue brings the score back")
+    city._process(twice)
+    city._process(city.rest_seconds)
+    await create_timer(0.17).timeout
+    check(station_music.playing and not city._resting, "the rest ends by itself")
     city.stop_all()
     city.queue_free()
     await create_timer(0.2).timeout

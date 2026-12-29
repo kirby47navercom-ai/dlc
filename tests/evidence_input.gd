@@ -101,7 +101,7 @@ func open_proof(id: String) -> void:
     if pages.registry.zone>=0 and game.reconstruction.active:
         await preload("res://tests/reconstruction_walk.gd").new().run(self)
     await read_lines()
-    expect(pages.visible and pages.view==pages.View.LAB and pages.page.id==id,"enter "+id)
+    expect(pages.visible and pages.view==(pages.View.REASON if pages.page.arranged else pages.View.LAB) and pages.page.id==id,"enter "+id)
     opened+=1
 
 

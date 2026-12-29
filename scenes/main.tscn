@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://case/backlog/Backlog.tscn" id="backlog"]
 [ext_resource type="PackedScene" path="res://scenes/field/InspectorBay.tscn" id="bay"]
 
 [ext_resource type="PackedScene" path="res://growth/Growth.tscn" id="Growth"]
@@ -402,6 +403,8 @@ prompt_height = 362.0
 [node name="Gateway" parent="World/Spots/Gate" instance=ExtResource("arch")]
 position = Vector2(0, -337)
 scale = Vector2(1.045, 1.045)
+
+[node name="Backlog" parent="World" instance=ExtResource("backlog")]
 
 [node name="Pickups" type="Node2D" parent="World"]
 position = Vector2(0, 0)

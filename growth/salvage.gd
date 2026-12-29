@@ -181,7 +181,9 @@ func field_tick(delta: float) -> void:
     if moved < maxf(78,delta*2200) and field._mail<=0:
         _feed_tube(moved)
     var tier: int = state.tune("OC_AUTO")
-    if tier == 0:
+    # He cannot run errands while he lies still in Nora's arms.
+    if tier == 0 or (field.zone >= 0 and game.story.carrying_otto(game.record)):
+        catch_left = 0.0
         return
     catch_left = maxf(0.0, catch_left - delta)
     if moved == 0:

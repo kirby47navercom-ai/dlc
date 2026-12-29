@@ -165,7 +165,7 @@ func _fill(card: Button, entry: Dictionary, index: int) -> void:
     photo.texture = views[info.zone]
     photo.material.set_shader_parameter("block",float(info.block))
     photo.material.set_shader_parameter("color_ink",info.color)
-    site.write("%d장   %s" % [info.chapter,story.get_child(info.zone).region])
+    site.write("%d화   %s" % [info.chapter,story.get_child(info.zone).region])
     var progress := "게임 Lv. %d     복원  %d / %d" % [info.rank,info.features,info.total]
     if info.prologue:
         progress = "첫 의뢰   ·   검열 전"

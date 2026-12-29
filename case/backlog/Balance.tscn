@@ -1,0 +1,1088 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://case/backlog/balance.gd" id="logic"]
+[ext_resource type="Texture2D" path="res://growth/ui/oak.png" id="oak"]
+[ext_resource type="Texture2D" path="res://growth/ui/tape.svg" id="tape"]
+[ext_resource type="Texture2D" path="res://art/slices/capsule.tres" id="capsule"]
+[ext_resource type="Material" path="res://art/cutout.tres" id="cut"]
+[ext_resource type="PackedScene" path="res://interface/keys/Command.tscn" id="cmd"]
+[ext_resource type="StyleBox" path="res://interface/press/paper.tres" id="paper"]
+[ext_resource type="Font" path="res://interface/press/title.tres" id="title"]
+[ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
+
+[sub_resource type="StyleBoxFlat" id="card"]
+bg_color = Color(1, 0.965, 0.87, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.62, 0.44, 0.28, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+shadow_color = Color(0.12, 0.06, 0.03, 0.32)
+shadow_size = 4
+shadow_offset = Vector2(1, 3)
+
+[sub_resource type="StyleBoxFlat" id="brass"]
+bg_color = Color(0.8, 0.6, 0.27, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.45, 0.3, 0.12, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+shadow_color = Color(0.12, 0.06, 0.03, 0.32)
+shadow_size = 4
+shadow_offset = Vector2(1, 3)
+
+[sub_resource type="StyleBoxFlat" id="iron"]
+bg_color = Color(0.3, 0.24, 0.2, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="pan"]
+bg_color = Color(0.71, 0.52, 0.24, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.45, 0.3, 0.12, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 40
+corner_radius_bottom_left = 40
+shadow_color = Color(0.12, 0.06, 0.03, 0.32)
+shadow_size = 4
+shadow_offset = Vector2(1, 3)
+
+[node name="Balance" type="CanvasLayer" ]
+layer = 36
+visible = false
+script = ExtResource("logic")
+tags = PackedStringArray("빵집 · 밀가루 봉지", "양복점 · 단추 꾸러미", "약방 · 시약병 묶음", "철물점 · 작은 못 상자", "문방구 · 편지지 묶음")
+
+[node name="Desk" type="Control" parent="."]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 1600.0
+offset_bottom = 900.0
+mouse_filter = 0
+
+[node name="Oak" type="TextureRect" parent="Desk"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 1600.0
+offset_bottom = 900.0
+mouse_filter = 2
+texture = ExtResource("oak")
+expand_mode = 1
+stretch_mode = 6
+modulate = Color(0.93, 0.85, 0.78, 1)
+
+[node name="Notes" type="Panel" parent="Desk"]
+offset_left = 56.0
+offset_top = 44.0
+offset_right = 576.0
+offset_bottom = 784.0
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("paper")
+rotation = -0.008
+
+[node name="Title" type="Label" parent="Desk/Notes"]
+offset_left = 56.0
+offset_top = 40.0
+offset_right = 464.0
+offset_bottom = 98.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.24, 0.15, 0.09, 1)
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 34
+horizontal_alignment = 1
+vertical_alignment = 1
+metadata/reading_step = 2
+text = "꼬리표 잃은 우편 다섯 통"
+
+[node name="Tape" type="Sprite2D" parent="Desk/Notes"]
+position = Vector2(258, 3)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("tape")
+
+[node name="List" type="Control" parent="Desk/Notes"]
+offset_left = 40.0
+offset_top = 112.0
+offset_right = 480.0
+offset_bottom = 712.0
+mouse_filter = 2
+
+[node name="Tag0" type="Control" parent="Desk/Notes/List"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 440.0
+offset_bottom = 108.0
+
+[node name="Sheet" type="Panel" parent="Desk/Notes/List/Tag0"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 440.0
+offset_bottom = 112.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("card")
+
+[node name="Text" type="Label" parent="Desk/Notes/List/Tag0"]
+offset_left = 24.0
+offset_top = 12.0
+offset_right = 294.0
+offset_bottom = 100.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.24, 0.15, 0.09, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 25
+horizontal_alignment = 0
+vertical_alignment = 1
+metadata/reading_step = 2
+
+[node name="Mass" type="Label" parent="Desk/Notes/List/Tag0"]
+offset_left = 300.0
+offset_top = 12.0
+offset_right = 416.0
+offset_bottom = 100.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.52, 0.2, 0.1, 1)
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 30
+horizontal_alignment = 2
+vertical_alignment = 1
+auto_translate_mode = 2
+
+[node name="Done" type="Line2D" parent="Desk/Notes/List/Tag0"]
+visible = false
+points = PackedVector2Array(398, 86, 408, 98, 428, 74)
+width = 7.0
+default_color = Color(0.2, 0.45, 0.24, 1)
+
+[node name="Frame" type="ReferenceRect" parent="Desk/Notes/List/Tag0"]
+offset_left = -6.0
+offset_top = -6.0
+offset_right = 446.0
+offset_bottom = 118.0
+mouse_filter = 2
+visible = false
+border_color = Color(0.93, 0.55, 0.12, 1)
+border_width = 5.0
+editor_only = false
+
+[node name="Tag1" type="Control" parent="Desk/Notes/List"]
+offset_left = 0.0
+offset_top = 120.0
+offset_right = 440.0
+offset_bottom = 228.0
+
+[node name="Sheet" type="Panel" parent="Desk/Notes/List/Tag1"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 440.0
+offset_bottom = 112.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("card")
+
+[node name="Text" type="Label" parent="Desk/Notes/List/Tag1"]
+offset_left = 24.0
+offset_top = 12.0
+offset_right = 294.0
+offset_bottom = 100.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.24, 0.15, 0.09, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 25
+horizontal_alignment = 0
+vertical_alignment = 1
+metadata/reading_step = 2
+
+[node name="Mass" type="Label" parent="Desk/Notes/List/Tag1"]
+offset_left = 300.0
+offset_top = 12.0
+offset_right = 416.0
+offset_bottom = 100.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.52, 0.2, 0.1, 1)
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 30
+horizontal_alignment = 2
+vertical_alignment = 1
+auto_translate_mode = 2
+
+[node name="Done" type="Line2D" parent="Desk/Notes/List/Tag1"]
+visible = false
+points = PackedVector2Array(398, 86, 408, 98, 428, 74)
+width = 7.0
+default_color = Color(0.2, 0.45, 0.24, 1)
+
+[node name="Frame" type="ReferenceRect" parent="Desk/Notes/List/Tag1"]
+offset_left = -6.0
+offset_top = -6.0
+offset_right = 446.0
+offset_bottom = 118.0
+mouse_filter = 2
+visible = false
+border_color = Color(0.93, 0.55, 0.12, 1)
+border_width = 5.0
+editor_only = false
+
+[node name="Tag2" type="Control" parent="Desk/Notes/List"]
+offset_left = 0.0
+offset_top = 240.0
+offset_right = 440.0
+offset_bottom = 348.0
+
+[node name="Sheet" type="Panel" parent="Desk/Notes/List/Tag2"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 440.0
+offset_bottom = 112.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("card")
+
+[node name="Text" type="Label" parent="Desk/Notes/List/Tag2"]
+offset_left = 24.0
+offset_top = 12.0
+offset_right = 294.0
+offset_bottom = 100.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.24, 0.15, 0.09, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 25
+horizontal_alignment = 0
+vertical_alignment = 1
+metadata/reading_step = 2
+
+[node name="Mass" type="Label" parent="Desk/Notes/List/Tag2"]
+offset_left = 300.0
+offset_top = 12.0
+offset_right = 416.0
+offset_bottom = 100.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.52, 0.2, 0.1, 1)
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 30
+horizontal_alignment = 2
+vertical_alignment = 1
+auto_translate_mode = 2
+
+[node name="Done" type="Line2D" parent="Desk/Notes/List/Tag2"]
+visible = false
+points = PackedVector2Array(398, 86, 408, 98, 428, 74)
+width = 7.0
+default_color = Color(0.2, 0.45, 0.24, 1)
+
+[node name="Frame" type="ReferenceRect" parent="Desk/Notes/List/Tag2"]
+offset_left = -6.0
+offset_top = -6.0
+offset_right = 446.0
+offset_bottom = 118.0
+mouse_filter = 2
+visible = false
+border_color = Color(0.93, 0.55, 0.12, 1)
+border_width = 5.0
+editor_only = false
+
+[node name="Tag3" type="Control" parent="Desk/Notes/List"]
+offset_left = 0.0
+offset_top = 360.0
+offset_right = 440.0
+offset_bottom = 468.0
+
+[node name="Sheet" type="Panel" parent="Desk/Notes/List/Tag3"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 440.0
+offset_bottom = 112.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("card")
+
+[node name="Text" type="Label" parent="Desk/Notes/List/Tag3"]
+offset_left = 24.0
+offset_top = 12.0
+offset_right = 294.0
+offset_bottom = 100.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.24, 0.15, 0.09, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 25
+horizontal_alignment = 0
+vertical_alignment = 1
+metadata/reading_step = 2
+
+[node name="Mass" type="Label" parent="Desk/Notes/List/Tag3"]
+offset_left = 300.0
+offset_top = 12.0
+offset_right = 416.0
+offset_bottom = 100.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.52, 0.2, 0.1, 1)
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 30
+horizontal_alignment = 2
+vertical_alignment = 1
+auto_translate_mode = 2
+
+[node name="Done" type="Line2D" parent="Desk/Notes/List/Tag3"]
+visible = false
+points = PackedVector2Array(398, 86, 408, 98, 428, 74)
+width = 7.0
+default_color = Color(0.2, 0.45, 0.24, 1)
+
+[node name="Frame" type="ReferenceRect" parent="Desk/Notes/List/Tag3"]
+offset_left = -6.0
+offset_top = -6.0
+offset_right = 446.0
+offset_bottom = 118.0
+mouse_filter = 2
+visible = false
+border_color = Color(0.93, 0.55, 0.12, 1)
+border_width = 5.0
+editor_only = false
+
+[node name="Tag4" type="Control" parent="Desk/Notes/List"]
+offset_left = 0.0
+offset_top = 480.0
+offset_right = 440.0
+offset_bottom = 588.0
+
+[node name="Sheet" type="Panel" parent="Desk/Notes/List/Tag4"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 440.0
+offset_bottom = 112.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("card")
+
+[node name="Text" type="Label" parent="Desk/Notes/List/Tag4"]
+offset_left = 24.0
+offset_top = 12.0
+offset_right = 294.0
+offset_bottom = 100.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.24, 0.15, 0.09, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 25
+horizontal_alignment = 0
+vertical_alignment = 1
+metadata/reading_step = 2
+
+[node name="Mass" type="Label" parent="Desk/Notes/List/Tag4"]
+offset_left = 300.0
+offset_top = 12.0
+offset_right = 416.0
+offset_bottom = 100.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.52, 0.2, 0.1, 1)
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 30
+horizontal_alignment = 2
+vertical_alignment = 1
+auto_translate_mode = 2
+
+[node name="Done" type="Line2D" parent="Desk/Notes/List/Tag4"]
+visible = false
+points = PackedVector2Array(398, 86, 408, 98, 428, 74)
+width = 7.0
+default_color = Color(0.2, 0.45, 0.24, 1)
+
+[node name="Frame" type="ReferenceRect" parent="Desk/Notes/List/Tag4"]
+offset_left = -6.0
+offset_top = -6.0
+offset_right = 446.0
+offset_bottom = 118.0
+mouse_filter = 2
+visible = false
+border_color = Color(0.93, 0.55, 0.12, 1)
+border_width = 5.0
+editor_only = false
+
+[node name="Mat" type="Panel" parent="Desk"]
+offset_left = 596.0
+offset_top = 52.0
+offset_right = 1576.0
+offset_bottom = 768.0
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("paper")
+rotation = 0.004
+
+[node name="Beam" type="Control" parent="Desk"]
+offset_left = 930.0
+offset_top = 150.0
+offset_right = 930.0
+offset_bottom = 150.0
+mouse_filter = 2
+
+[node name="Post" type="Panel" parent="Desk/Beam"]
+offset_left = -9.0
+offset_top = -10.0
+offset_right = 9.0
+offset_bottom = 228.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("iron")
+
+[node name="Foot" type="Panel" parent="Desk/Beam"]
+offset_left = -90.0
+offset_top = 220.0
+offset_right = 90.0
+offset_bottom = 240.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("iron")
+
+[node name="Needle" type="Line2D" parent="Desk/Beam"]
+points = PackedVector2Array(0, 0, 0, 74)
+width = 5.0
+default_color = Color(0.72, 0.2, 0.12, 1)
+
+[node name="Bar" type="Node2D" parent="Desk/Beam"]
+
+[node name="NearHook" type="Marker2D" parent="Desk/Beam/Bar"]
+position = Vector2(-185, 0)
+
+[node name="FarHook" type="Marker2D" parent="Desk/Beam/Bar"]
+position = Vector2(185, 0)
+
+[node name="Rod" type="Line2D" parent="Desk/Beam/Bar"]
+points = PackedVector2Array(-185, 0, 185, 0)
+width = 14.0
+default_color = Color(0.45, 0.3, 0.12, 1)
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="Near" type="Control" parent="Desk/Beam"]
+offset_left = -185.0
+offset_top = 0.0
+offset_right = -185.0
+offset_bottom = 0.0
+mouse_filter = 2
+
+[node name="Rope" type="Line2D" parent="Desk/Beam/Near"]
+points = PackedVector2Array(-122, 160, 0, 0, 122, 160)
+width = 3.0
+default_color = Color(0.45, 0.3, 0.12, 1)
+
+[node name="Capsule" type="TextureRect" parent="Desk/Beam/Near"]
+offset_left = -128.0
+offset_top = 90.0
+offset_right = -28.0
+offset_bottom = 160.0
+pivot_offset = Vector2(50, 35)
+mouse_filter = 2
+texture = ExtResource("capsule")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("cut")
+
+[node name="Dish" type="Panel" parent="Desk/Beam/Near"]
+offset_left = -130.0
+offset_top = 158.0
+offset_right = 130.0
+offset_bottom = 182.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("pan")
+
+[node name="Name" type="Label" parent="Desk/Beam/Near"]
+offset_left = -90.0
+offset_top = 184.0
+offset_right = 90.0
+offset_bottom = 218.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.24, 0.15, 0.09, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 21
+horizontal_alignment = 1
+vertical_alignment = 1
+metadata/reading_step = 2
+text = "캡슐 쪽"
+
+[node name="Slots" type="Node2D" parent="Desk/Beam/Near"]
+position = Vector2(0, 160)
+
+[node name="Slot0" type="Marker2D" parent="Desk/Beam/Near/Slots"]
+position = Vector2(-2, 0)
+
+[node name="Slot1" type="Marker2D" parent="Desk/Beam/Near/Slots"]
+position = Vector2(52, 0)
+
+[node name="Slot2" type="Marker2D" parent="Desk/Beam/Near/Slots"]
+position = Vector2(106, 0)
+
+[node name="Far" type="Control" parent="Desk/Beam"]
+offset_left = 185.0
+offset_top = 0.0
+offset_right = 185.0
+offset_bottom = 0.0
+mouse_filter = 2
+
+[node name="Rope" type="Line2D" parent="Desk/Beam/Far"]
+points = PackedVector2Array(-122, 160, 0, 0, 122, 160)
+width = 3.0
+default_color = Color(0.45, 0.3, 0.12, 1)
+
+[node name="Dish" type="Panel" parent="Desk/Beam/Far"]
+offset_left = -130.0
+offset_top = 158.0
+offset_right = 130.0
+offset_bottom = 182.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("pan")
+
+[node name="Name" type="Label" parent="Desk/Beam/Far"]
+offset_left = -90.0
+offset_top = 184.0
+offset_right = 90.0
+offset_bottom = 218.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.24, 0.15, 0.09, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 21
+horizontal_alignment = 1
+vertical_alignment = 1
+metadata/reading_step = 2
+text = "반대쪽"
+
+[node name="Slots" type="Node2D" parent="Desk/Beam/Far"]
+position = Vector2(0, 160)
+
+[node name="Slot0" type="Marker2D" parent="Desk/Beam/Far/Slots"]
+position = Vector2(-64, 0)
+
+[node name="Slot1" type="Marker2D" parent="Desk/Beam/Far/Slots"]
+position = Vector2(-6, 0)
+
+[node name="Slot2" type="Marker2D" parent="Desk/Beam/Far/Slots"]
+position = Vector2(56, 0)
+
+[node name="Even" type="Label" parent="Desk"]
+offset_left = 870.0
+offset_top = 86.0
+offset_right = 990.0
+offset_bottom = 124.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.2, 0.42, 0.24, 1)
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+vertical_alignment = 1
+metadata/reading_step = 2
+visible = false
+
+[node name="Tray" type="Panel" parent="Desk"]
+offset_left = 1292.0
+offset_top = 322.0
+offset_right = 1554.0
+offset_bottom = 342.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("iron")
+
+[node name="TrayName" type="Label" parent="Desk"]
+offset_left = 1292.0
+offset_top = 344.0
+offset_right = 1554.0
+offset_bottom = 380.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.24, 0.15, 0.09, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 21
+horizontal_alignment = 1
+vertical_alignment = 1
+metadata/reading_step = 2
+text = "저울추"
+
+[node name="Capsules" type="Control" parent="Desk"]
+offset_left = 640.0
+offset_top = 418.0
+offset_right = 1540.0
+offset_bottom = 578.0
+mouse_filter = 2
+
+[node name="Capsule0" type="Control" parent="Desk/Capsules"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 164.0
+offset_bottom = 160.0
+
+[node name="Sheet" type="Panel" parent="Desk/Capsules/Capsule0"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 164.0
+offset_bottom = 160.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("card")
+
+[node name="Icon" type="TextureRect" parent="Desk/Capsules/Capsule0"]
+offset_left = 22.0
+offset_top = 12.0
+offset_right = 142.0
+offset_bottom = 102.0
+mouse_filter = 2
+texture = ExtResource("capsule")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("cut")
+
+[node name="Mass" type="Label" parent="Desk/Capsules/Capsule0"]
+offset_left = 10.0
+offset_top = 106.0
+offset_right = 154.0
+offset_bottom = 152.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.24, 0.15, 0.09, 1)
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 1
+vertical_alignment = 1
+auto_translate_mode = 2
+
+[node name="Done" type="Line2D" parent="Desk/Capsules/Capsule0"]
+visible = false
+points = PackedVector2Array(124, 26, 134, 38, 154, 12)
+width = 7.0
+default_color = Color(0.2, 0.45, 0.24, 1)
+
+[node name="Frame" type="ReferenceRect" parent="Desk/Capsules/Capsule0"]
+offset_left = -6.0
+offset_top = -6.0
+offset_right = 170.0
+offset_bottom = 166.0
+mouse_filter = 2
+visible = false
+border_color = Color(0.93, 0.55, 0.12, 1)
+border_width = 5.0
+editor_only = false
+
+[node name="Capsule1" type="Control" parent="Desk/Capsules"]
+offset_left = 184.0
+offset_top = 0.0
+offset_right = 348.0
+offset_bottom = 160.0
+
+[node name="Sheet" type="Panel" parent="Desk/Capsules/Capsule1"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 164.0
+offset_bottom = 160.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("card")
+
+[node name="Icon" type="TextureRect" parent="Desk/Capsules/Capsule1"]
+offset_left = 22.0
+offset_top = 12.0
+offset_right = 142.0
+offset_bottom = 102.0
+mouse_filter = 2
+texture = ExtResource("capsule")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("cut")
+
+[node name="Mass" type="Label" parent="Desk/Capsules/Capsule1"]
+offset_left = 10.0
+offset_top = 106.0
+offset_right = 154.0
+offset_bottom = 152.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.24, 0.15, 0.09, 1)
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 1
+vertical_alignment = 1
+auto_translate_mode = 2
+
+[node name="Done" type="Line2D" parent="Desk/Capsules/Capsule1"]
+visible = false
+points = PackedVector2Array(124, 26, 134, 38, 154, 12)
+width = 7.0
+default_color = Color(0.2, 0.45, 0.24, 1)
+
+[node name="Frame" type="ReferenceRect" parent="Desk/Capsules/Capsule1"]
+offset_left = -6.0
+offset_top = -6.0
+offset_right = 170.0
+offset_bottom = 166.0
+mouse_filter = 2
+visible = false
+border_color = Color(0.93, 0.55, 0.12, 1)
+border_width = 5.0
+editor_only = false
+
+[node name="Capsule2" type="Control" parent="Desk/Capsules"]
+offset_left = 368.0
+offset_top = 0.0
+offset_right = 532.0
+offset_bottom = 160.0
+
+[node name="Sheet" type="Panel" parent="Desk/Capsules/Capsule2"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 164.0
+offset_bottom = 160.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("card")
+
+[node name="Icon" type="TextureRect" parent="Desk/Capsules/Capsule2"]
+offset_left = 22.0
+offset_top = 12.0
+offset_right = 142.0
+offset_bottom = 102.0
+mouse_filter = 2
+texture = ExtResource("capsule")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("cut")
+
+[node name="Mass" type="Label" parent="Desk/Capsules/Capsule2"]
+offset_left = 10.0
+offset_top = 106.0
+offset_right = 154.0
+offset_bottom = 152.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.24, 0.15, 0.09, 1)
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 1
+vertical_alignment = 1
+auto_translate_mode = 2
+
+[node name="Done" type="Line2D" parent="Desk/Capsules/Capsule2"]
+visible = false
+points = PackedVector2Array(124, 26, 134, 38, 154, 12)
+width = 7.0
+default_color = Color(0.2, 0.45, 0.24, 1)
+
+[node name="Frame" type="ReferenceRect" parent="Desk/Capsules/Capsule2"]
+offset_left = -6.0
+offset_top = -6.0
+offset_right = 170.0
+offset_bottom = 166.0
+mouse_filter = 2
+visible = false
+border_color = Color(0.93, 0.55, 0.12, 1)
+border_width = 5.0
+editor_only = false
+
+[node name="Capsule3" type="Control" parent="Desk/Capsules"]
+offset_left = 552.0
+offset_top = 0.0
+offset_right = 716.0
+offset_bottom = 160.0
+
+[node name="Sheet" type="Panel" parent="Desk/Capsules/Capsule3"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 164.0
+offset_bottom = 160.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("card")
+
+[node name="Icon" type="TextureRect" parent="Desk/Capsules/Capsule3"]
+offset_left = 22.0
+offset_top = 12.0
+offset_right = 142.0
+offset_bottom = 102.0
+mouse_filter = 2
+texture = ExtResource("capsule")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("cut")
+
+[node name="Mass" type="Label" parent="Desk/Capsules/Capsule3"]
+offset_left = 10.0
+offset_top = 106.0
+offset_right = 154.0
+offset_bottom = 152.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.24, 0.15, 0.09, 1)
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 1
+vertical_alignment = 1
+auto_translate_mode = 2
+
+[node name="Done" type="Line2D" parent="Desk/Capsules/Capsule3"]
+visible = false
+points = PackedVector2Array(124, 26, 134, 38, 154, 12)
+width = 7.0
+default_color = Color(0.2, 0.45, 0.24, 1)
+
+[node name="Frame" type="ReferenceRect" parent="Desk/Capsules/Capsule3"]
+offset_left = -6.0
+offset_top = -6.0
+offset_right = 170.0
+offset_bottom = 166.0
+mouse_filter = 2
+visible = false
+border_color = Color(0.93, 0.55, 0.12, 1)
+border_width = 5.0
+editor_only = false
+
+[node name="Capsule4" type="Control" parent="Desk/Capsules"]
+offset_left = 736.0
+offset_top = 0.0
+offset_right = 900.0
+offset_bottom = 160.0
+
+[node name="Sheet" type="Panel" parent="Desk/Capsules/Capsule4"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 164.0
+offset_bottom = 160.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("card")
+
+[node name="Icon" type="TextureRect" parent="Desk/Capsules/Capsule4"]
+offset_left = 22.0
+offset_top = 12.0
+offset_right = 142.0
+offset_bottom = 102.0
+mouse_filter = 2
+texture = ExtResource("capsule")
+expand_mode = 1
+stretch_mode = 5
+material = ExtResource("cut")
+
+[node name="Mass" type="Label" parent="Desk/Capsules/Capsule4"]
+offset_left = 10.0
+offset_top = 106.0
+offset_right = 154.0
+offset_bottom = 152.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.24, 0.15, 0.09, 1)
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 1
+vertical_alignment = 1
+auto_translate_mode = 2
+
+[node name="Done" type="Line2D" parent="Desk/Capsules/Capsule4"]
+visible = false
+points = PackedVector2Array(124, 26, 134, 38, 154, 12)
+width = 7.0
+default_color = Color(0.2, 0.45, 0.24, 1)
+
+[node name="Frame" type="ReferenceRect" parent="Desk/Capsules/Capsule4"]
+offset_left = -6.0
+offset_top = -6.0
+offset_right = 170.0
+offset_bottom = 166.0
+mouse_filter = 2
+visible = false
+border_color = Color(0.93, 0.55, 0.12, 1)
+border_width = 5.0
+editor_only = false
+
+[node name="Weights" type="Control" parent="Desk"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+mouse_filter = 2
+
+[node name="Weight0" type="Control" parent="Desk/Weights"]
+offset_left = 1300.0
+offset_top = 278.0
+offset_right = 1350.0
+offset_bottom = 322.0
+
+[node name="Body" type="Panel" parent="Desk/Weights/Weight0"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 50.0
+offset_bottom = 44.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("brass")
+
+[node name="Mass" type="Label" parent="Desk/Weights/Weight0"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 50.0
+offset_bottom = 44.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.24, 0.15, 0.09, 1)
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+vertical_alignment = 1
+auto_translate_mode = 2
+
+[node name="Frame" type="ReferenceRect" parent="Desk/Weights/Weight0"]
+offset_left = -5.0
+offset_top = -5.0
+offset_right = 55.0
+offset_bottom = 49.0
+mouse_filter = 2
+visible = false
+border_color = Color(0.93, 0.55, 0.12, 1)
+border_width = 5.0
+editor_only = false
+
+[node name="Weight1" type="Control" parent="Desk/Weights"]
+offset_left = 1386.0
+offset_top = 264.0
+offset_right = 1438.0
+offset_bottom = 322.0
+
+[node name="Body" type="Panel" parent="Desk/Weights/Weight1"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 52.0
+offset_bottom = 58.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("brass")
+
+[node name="Mass" type="Label" parent="Desk/Weights/Weight1"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 52.0
+offset_bottom = 58.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.24, 0.15, 0.09, 1)
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+vertical_alignment = 1
+auto_translate_mode = 2
+
+[node name="Frame" type="ReferenceRect" parent="Desk/Weights/Weight1"]
+offset_left = -5.0
+offset_top = -5.0
+offset_right = 57.0
+offset_bottom = 63.0
+mouse_filter = 2
+visible = false
+border_color = Color(0.93, 0.55, 0.12, 1)
+border_width = 5.0
+editor_only = false
+
+[node name="Weight2" type="Control" parent="Desk/Weights"]
+offset_left = 1472.0
+offset_top = 246.0
+offset_right = 1528.0
+offset_bottom = 322.0
+
+[node name="Body" type="Panel" parent="Desk/Weights/Weight2"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 56.0
+offset_bottom = 76.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("brass")
+
+[node name="Mass" type="Label" parent="Desk/Weights/Weight2"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 56.0
+offset_bottom = 76.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.24, 0.15, 0.09, 1)
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+vertical_alignment = 1
+auto_translate_mode = 2
+
+[node name="Frame" type="ReferenceRect" parent="Desk/Weights/Weight2"]
+offset_left = -5.0
+offset_top = -5.0
+offset_right = 61.0
+offset_bottom = 81.0
+mouse_filter = 2
+visible = false
+border_color = Color(0.93, 0.55, 0.12, 1)
+border_width = 5.0
+editor_only = false
+
+[node name="Talk" type="Panel" parent="Desk"]
+offset_left = 640.0
+offset_top = 600.0
+offset_right = 1530.0
+offset_bottom = 724.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("card")
+visible = false
+
+[node name="Speaker" type="Label" parent="Desk/Talk"]
+offset_left = 16.0
+offset_top = 12.0
+offset_right = 152.0
+offset_bottom = 112.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.52, 0.2, 0.1, 1)
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+vertical_alignment = 1
+metadata/reading_step = 2
+
+[node name="Line" type="Label" parent="Desk/Talk"]
+offset_left = 166.0
+offset_top = 12.0
+offset_right = 870.0
+offset_bottom = 112.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.24, 0.15, 0.09, 1)
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 25
+horizontal_alignment = 0
+vertical_alignment = 1
+metadata/reading_step = 2
+
+[node name="Commands" type="HBoxContainer" parent="Desk"]
+offset_left = 50.0
+offset_top = 812.0
+offset_right = 1550.0
+offset_bottom = 868.0
+mouse_filter = 2
+theme_override_constants/separation = 34
+alignment = 1
+
+[node name="Move" parent="Desk/Commands" instance=ExtResource("cmd")]
+layout_mode = 2
+keys = "A / D"
+caption = "고르기"
+clickable = true
+light = true
+
+[node name="Turn" parent="Desk/Commands" instance=ExtResource("cmd")]
+layout_mode = 2
+keys = "W / S"
+caption = "줄 바꾸기"
+clickable = true
+light = true
+
+[node name="Pick" parent="Desk/Commands" instance=ExtResource("cmd")]
+layout_mode = 2
+keys = "E"
+caption = "올리고 내리기"
+clickable = true
+light = true
+
+[node name="Shake" parent="Desk/Commands" instance=ExtResource("cmd")]
+layout_mode = 2
+keys = "F"
+caption = "흔들기"
+clickable = true
+light = true
+
+[node name="Hint" parent="Desk/Commands" instance=ExtResource("cmd")]
+layout_mode = 2
+keys = "H"
+caption = "힌트"
+clickable = true
+light = true
+
+[node name="Close" parent="Desk/Commands" instance=ExtResource("cmd")]
+layout_mode = 2
+keys = "Esc"
+caption = "닫기"
+clickable = true
+light = true

@@ -58,7 +58,9 @@ func _draw() -> void:
         draw_line(Vector2(8,size.y),Vector2(size.x-9,size.y),Color("9ddcdb4c"),1.25,true)
     if mark:
         var c:=Color("f8c869") if mark==1 else Color("8ecfd2")
-        draw_circle(Vector2(size.x-27,size.y*.51),8,c,true,-1,true)
+        var at:=Vector2(size.x-(51 if active and sided else 27),size.y*.51)
+        draw_circle(at,12,c,true,-1,true)
+        draw_string($Pin.get_theme_font("font"),at+Vector2(-12,6),str(mark),HORIZONTAL_ALIGNMENT_CENTER,24,17,Color("14323c"))
     if active and sided:
         for n in [-1,1]:
             var anchor:=Vector2(16 if n<0 else size.x-26,size.y*.50)

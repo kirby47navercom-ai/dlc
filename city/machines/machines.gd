@@ -33,14 +33,13 @@ const Icons := {
 @export_range(0.0, 6.0, 0.5, "suffix:px") var pointer_lift := 3.0
 @export_range(0.8, 4.0, 0.1, "suffix:s") var pointer_period := 1.4
 
-@export_group("인쇄소")
-@export var false_words := PackedStringArray(["신원 미상", "사고사", "단순 사고 종결"])
 @export_group("검열 역전")
 @export_range(1.5, 6.0, 0.1) var sweep_duration := 3.0
 @export_range(0.5,1.0,0.025) var reflection_speed := 0.625
 @export_group("장치 해법")
-@export_range(0, 48, 1, "suffix:px") var stamp_lift := 33.0
 @export_range(0.1, 1.5, 0.01) var success_duration := 0.46
+## 녹슨 분기 레버를 끝까지 내리는 데 필요한 횟수.
+@export_range(1, 6, 1) var lever_pulls := 3
 
 # A preview can bind the live mirror while the campaign is still off-tree.
 var terrace: Terrace:
@@ -51,10 +50,10 @@ var terrace: Terrace:
 @onready var feedback := $Console/Feedback
 @onready var assembly:=$Console/Assembly
 @onready var plates := $Console/Reverse
+@onready var strip := $Console/Board/Strip
 @onready var programs := $Programs
 @onready var _partner_rest: Vector2 = $Console/Partner.position
 @onready var _train_rest: float = $Console/Rail/Train.position.x
-@onready var _press_rest: float = $Console/Press/Selected.position.y
 @onready var _weights := [$Console/Scale/Weight0, $Console/Scale/Weight1, $Console/Scale/Weight2]
 @onready var _loops := [$Console/Scale/Loop0, $Console/Scale/Loop1, $Console/Scale/Loop2]
 @onready var _owl_angle: float = $Console/Partner.rotation
@@ -78,6 +77,10 @@ var backups := 0
 var _device := ""
 var _cursor := 0
 var _row: Node
+## Minute of each station card, or the slug standing in each slot of the press bed.
+var _places := PackedInt32Array()
+var _held := -1
+var _pulls := 0
 var _busy := false
 var _sweep := 0.0
 var _golden := false
@@ -97,25 +100,17 @@ func _ready() -> void:
     terrace.accepted.connect(_close)
     for guide in $Console/Instructions.get_children():
         guide.activated.connect(_command)
-    for button in [$Console/Board/Earlier, $Console/Press/Left]:
-        Pointer.bind_action(button, _command.bind(KEY_A))
-    for button in [$Console/Board/Later, $Console/Press/Right]:
-        Pointer.bind_action(button, _command.bind(KEY_D))
-    for dial in [$Console/Board/Arrival, $Console/Board/Watch/Outer, $Console/Press/Selected]:
-        Pointer.enable(dial,true)
-        dial.gui_input.connect(_dial.bind(dial))
+    strip.picked.connect(_place_card)
+    chase.picked.connect(_pick_slug)
     chase.pulled.connect(_command.bind(KEY_E))
     $Console/Rail/Handle.stepped.connect(_pull_lever)
-    $Console/Rail/Handle.center_pressed.connect(_command.bind(KEY_D))
-    $Console/Rail/Tracks.gui_input.connect(_track)
+    $Console/Rail/Handle.center_pressed.connect(_command.bind(KEY_E))
     $Console/Assembly/Seat/Handle.stepped.connect(_turn_core)
     $Console/Assembly/Seat/Handle.center_pressed.connect(_press_core)
     for target in [$Console/Reverse/Counter, $Console/Reverse/Gauge]:
         Pointer.bind_action(target, _command.bind(KEY_X))
     console.picked.connect(_choose)
     console.submitted.connect(_command.bind(KEY_E))
-    for i in _weights.size():
-        Pointer.bind_action($Console/Rail.get_node("Stop%d" % i), _choose.bind(i))
     hide()
     set_process(false)
 
@@ -144,7 +139,7 @@ func open_device(id: String, initial: int = 0) -> void:
         "board": display = "Board"
         "rail": display = "Rail"
         "scale": display = "Scale"
-        "type0", "type1", "type2": display = "Press"
+        "type2": display = "Press"
         "lens0", "lens1", "lens2": display = "Lens"
         "reverse": display = "Reverse"
         _:
@@ -233,13 +228,22 @@ func _load_row(id: String, initial: int) -> void:
     _row = programs.get_node(id)
     _missed = false
     _cursor = clampi(initial, 0, maxi(0, _row.options.size() - 1))
+    if id == "rail":
+        # The notebook has already named the track. Only the rusted lever is left.
+        _cursor = _row.answer
+        _pulls = 0
     $Console/Section.text = _row.section
     $Console/Heading.text = _row.heading
     $Console/Question.text = _row.question
     _finish_panel()
     $Console/Instructions.show()
     var reverse := _device == "reverse"
-    $Console/Instructions/Adjust.visible = not reverse and _device != "scale"
+    $Console/Instructions/Adjust.visible = not reverse and not _trial and id != "rail"
+    $Console/Instructions/Pick.visible = _arranging()
+    $Console/Instructions/Pick.caption = "토막 옮기기" if _device == "type2" else "기록 고르기"
+    if _arranging():
+        _places = PackedInt32Array([0,1,2]) if _device == "type2" else PackedInt32Array([5,5,5,5])
+        _held = -1
     $Console/Instructions/Adjust.caption = _row.adjust
     $Console/Instructions/Accept.keys = "X" if reverse else "E"
     $Console/Instructions/Accept.caption = _row.accept
@@ -253,9 +257,11 @@ func _load_row(id: String, initial: int) -> void:
         _message(plates.hint())
     else:
         $Console/Instructions/Wait.caption = "도움"
-        $Console/Instructions/Wait.visible = true
+        $Console/Instructions/Wait.visible = id != "rail"
         _tips = 0 if id.begins_with("lens") else 1
         _message("세 물증 가운데 하나를 렌즈에 끼운다." if id.begins_with("lens") else _row.clue)
+    if _device == "type2":
+        chase.seat(_row.options, _places, _motion_enabled)
     _redraw(false)
     if id=="load" and _ring:
         sound.emit(&"ingot")
@@ -320,24 +326,84 @@ func pointer(event: InputEventMouseButton) -> void:
         _command(KEY_A if step < 0 else KEY_D)
 
 
-func _dial(event: InputEvent, dial: Control) -> void:
-    if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-        dial.accept_event()
-        _command(KEY_A if event.position.x < dial.size.x * 0.5 else KEY_D)
+func _arranging() -> bool:
+    return _device in ["board", "type2"]
+
+
+func _place_card(card: int, minute: int) -> void:
+    if not visible or _busy:
+        return
+    _cursor = card
+    var step: int = minute - _places[card]
+    _places[card] = minute
+    _redraw(false)
+    _slide(step)
+    sound.emit(&"select")
+
+
+## The first click lifts a slug, the second drops it into another slot.
+func _pick_slug(slot: int) -> void:
+    if not visible or _busy:
+        return
+    if _held >= 0 and _held != slot:
+        _swap(_held, slot)
+        _held = -1
+    else:
+        _held = -1 if _held == slot else slot
+    _cursor = slot
+    _preview_choice()
+
+
+func _swap(a: int, b: int) -> void:
+    var slug: int = _places[a]
+    _places[a] = _places[b]
+    _places[b] = slug
+
+
+func _slide(step: int) -> void:
+    if step and _motion_enabled:
+        _next_animation()
+        _animation.tween_property(strip, "slide", 0.0, 0.14).from(float(-step)).set_trans(Tween.TRANS_SINE)
+
+
+func _arrange(key: int) -> void:
+    var across := int(key in [KEY_D, KEY_RIGHT]) - int(key in [KEY_A, KEY_LEFT])
+    var along := int(key in [KEY_S, KEY_DOWN]) - int(key in [KEY_W, KEY_UP])
+    _held = -1
+    if _device == "type2":
+        var next := posmod(_cursor + across + along, 3)
+        if along:
+            _swap(_cursor, next)
+        _cursor = next
+        _preview_choice()
+    elif along:
+        _cursor = posmod(_cursor + along, _places.size())
+        _preview_choice()
+    else:
+        _place_card(_cursor, posmod(_places[_cursor] + across, strip.LAST + 1))
+
+
+## The stamped times are checked first, then the board, and the wet feet last.
+func _misplaced() -> String:
+    for card in [0, 2, 3, 1]:
+        if _places[card] != _row.places[card]:
+            return _row.replies[4 if card == 1 and _places[card] > _row.places[card] else card]
+    return ""
 
 
 func _pull_lever(direction: int) -> void:
-    if _device == "rail":
-        _choose(clampi(_cursor + direction, 0, 2))
+    if direction > 0:
+        _command(KEY_E)
 
 
-func _track(event: InputEvent) -> void:
-    if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-        $Console/Rail/Tracks.accept_event()
-        var y: float = event.position.y + $Console/Rail/Tracks.position.y
-        var origin: float = $Console/Rail/Stop0.get_rect().get_center().y
-        var interval: float = $Console/Rail/Stop1.position.y - $Console/Rail/Stop0.position.y
-        _choose(clampi(roundi((y - origin) / interval), 0, 2))
+## Rust gives way a third at a time. The last pull drops into the notch.
+func _pull() -> void:
+    _pulls += 1
+    if _pulls >= lever_pulls:
+        _submit(true)
+        return
+    _redraw(_motion_enabled)
+    sound.emit(&"ingot")
 
 
 func _turn_core(direction: int) -> void:
@@ -351,7 +417,7 @@ func _press_core() -> void:
 
 
 func _choose(index: int) -> void:
-    if _device == "scale" or not visible or _busy or index == _cursor or index >= _row.options.size():
+    if _trial or _covered or not visible or _busy or index == _cursor or index >= _row.options.size():
         return
     _cursor = index
     _preview_choice()
@@ -385,6 +451,9 @@ func _command(key: int) -> void:
         return
     if not visible or _busy:
         return
+    if _arranging() and key in [KEY_W, KEY_UP, KEY_S, KEY_DOWN, KEY_A, KEY_LEFT, KEY_D, KEY_RIGHT]:
+        _arrange(key)
+        return
     if key in [KEY_W, KEY_UP]:
         key = KEY_A
     elif key in [KEY_S, KEY_DOWN]:
@@ -394,15 +463,11 @@ func _command(key: int) -> void:
     if key == KEY_ESCAPE:
         _close(false)
         return
-    if _device == "scale":
+    if _trial or _covered:
         if key in [KEY_ENTER, KEY_E, KEY_KP_ENTER]:_submit(true)
-        elif key == KEY_H and not _trial:_message(_row.question)
         return
-    if chase.visible:
-        if key in [KEY_E,KEY_ENTER,KEY_KP_ENTER]:
-            _submit(true)
-        elif key == KEY_H:
-            _message("붉은 손잡이를 내리면 찍힌다.")
+    if chase.visible and key in [KEY_E,KEY_ENTER,KEY_KP_ENTER]:
+        _print()
         return
     if assembly.fitting:
         _fit_input(key)
@@ -434,6 +499,10 @@ func _command(key: int) -> void:
             else:
                 _submit(_golden)
         return
+    if _device == "rail":
+        if key in [KEY_E, KEY_ENTER, KEY_KP_ENTER]:
+            _pull()
+        return
     match key:
         KEY_H:
             _help()
@@ -442,7 +511,7 @@ func _command(key: int) -> void:
             _cursor = wrapi(_cursor + step, 0, _row.options.size())
             _preview_choice()
         KEY_E, KEY_ENTER, KEY_KP_ENTER:
-            _submit(_cursor == _row.answer)
+            _submit(_misplaced().is_empty() if _device == "board" else _cursor == _row.answer)
 
 
 ## 단서, 다시 살필 곳, 끼울 답을 차례로 알려 준다.
@@ -450,7 +519,7 @@ func _help() -> void:
     match _tips:
         0: _message(_row.clue)
         1: _message(_row.correction)
-        2: _message(tr("‘%s’에 맞춘다.") % tr(_row.options[_row.answer]))
+        2: _message(_row.reveal if _row.reveal else tr("‘%s’에 맞춘다.") % tr(_row.options[_row.answer]))
     _tips = (_tips + 1) % 3
 
 
@@ -490,33 +559,21 @@ func _message(text: String, color := INK) -> void:
 
 func _submit(correct: bool) -> void:
     if not correct:
-        _message(_row.correction if _missed or not _row.doubt else _row.doubt, WARNING_INK)
+        var answer: String = _misplaced() if _device == "board" else _row.replies[_cursor] if _device == "scale" else _row.doubt
+        _message(answer if answer and (_row.replies or not _missed) else _row.correction, WARNING_INK)
         _missed = true
         sound.emit(&"error")
         if _device.begins_with("lens"):
             assembly.lock_lens(int(_device.right(1)),false,success_duration)
         if _preferences and _preferences.values.motion:
             return
-        if _device.begins_with("type"):
+        if _device == "scale" and _motion_enabled:
+            # Only the needle answers. The empty casing and the tongs never reach the line.
+            var rest: float = 0.5 if _row.name == &"load" else 0.1
+            var reach: float = [0.43, 0.5, 0.5][_cursor] if _row.name == &"load" else [0.18, 0.5, 0.24][_cursor]
             _next_animation()
-            var slug := $Console/Press/Selected
-            slug.modulate = Red
-            _animation.tween_property(slug, "position:y", _press_rest - 19, 0.09)
-            _animation.tween_property(slug, "position:y", _press_rest, 0.28).set_trans(Tween.TRANS_BOUNCE)
-        return
-    if _device == "type2" and not chase.visible:
-        _redraw(false)
-        var slugs := PackedStringArray()
-        for i in 3:
-            var row := programs.get_node("type%d"%i)
-            slugs.append(row.options[row.answer])
-        chase.seat(slugs, _motion_enabled)
-        $Console/Heading.text = "정정 호외"
-        $Console/Question.text = "세 활자가 한 판에 물렸다. 붉은 손잡이를 내린다."
-        $Console/Instructions/Adjust.hide()
-        $Console/Instructions/Accept.caption = "호외 인쇄"
-        _message("거꾸로 놓인 활자는 찍어야 바로 읽힌다.")
-        sound.emit(&"select")
+            _animation.tween_property($Console/Scale/Balance, "progress", reach, 0.22).set_trans(Tween.TRANS_SINE)
+            _animation.tween_property($Console/Scale/Balance, "progress", rest, 0.34).set_trans(Tween.TRANS_SINE)
         return
     if _device == "scale" and not _covered:
         if _trial:
@@ -524,7 +581,7 @@ func _submit(correct: bool) -> void:
             _redraw(_motion_enabled)
             sound.emit(&"latch")
         elif _row.name == &"scale":
-            _load_row("load", 1)
+            _load_row("load", 0)
             if _motion_enabled:
                 _next_animation()
                 _animation.tween_property($Console/Scale/Balance, "progress", 0.5, 0.32).from(0.1).set_trans(Tween.TRANS_SINE)
@@ -540,23 +597,15 @@ func _submit(correct: bool) -> void:
     _busy = true
     set_process(false)
     # Resolve a selection even if the player confirms midway through a lever change.
-    if _device != "reverse" and not chase.visible:
+    if _device not in ["reverse", "scale"]:
         _redraw(false)
-    if chase.visible:
-        $Console/Question.text = "압력에 눌린 활자가 종이에 또렷이 찍힌다."
-        _message("따끈할 때 한 장 챙겨.")
-    else:
-        _message(_row.result)
+    _message(_row.result)
     $Console/Instructions.hide()
     if _device == "scale":
         $Console/Scale/Pan1/Value.write("납  8 kg")
         if not _motion_enabled:
             $Console/Scale/Balance.progress = 0.5
         $Console/Scale/Log.text = "화물 칸의 안쪽 폭"
-    elif _device.begins_with("type"):
-        var headlines := ["배달부  [       ]  [           ]", "배달부  생존", "배달부 생존,  수로로 탈출"]
-        $Console/Press/Sheet/Facsimile.text = headlines[int(_device.right(1))]
-        $Console/Press/Selected.modulate = Mint
     elif _device == "reverse":
         $Console/Reverse/Window.text = "반사 성공"
         $Console/Reverse/Beat.text = "검열 해제"
@@ -566,6 +615,36 @@ func _submit(correct: bool) -> void:
         _reflect_plate()
     else:
         _finish_device()
+
+
+## Every pull leaves a proof, even one that reads backward.
+func _print() -> void:
+    var words := PackedStringArray()
+    for slot in [2, 1, 0]:
+        words.append(_row.options[_places[slot]])
+    var right: bool = _places == _row.places
+    $Console/Press/Sheet/Facsimile.text = "배달부 생존,  수로로 탈출" if right else "    ".join(words)
+    _held = -1
+    _busy = true
+    _message("따끈할 때 한 장 챙겨." if right else "한 장 찍어 본다.")
+    if right:
+        $Console/Instructions.hide()
+    sound.emit(&"fit" if right else &"latch")
+    _ending = create_tween().set_speed_scale(replay_speed if _fast else 1.0)
+    if _motion_enabled:
+        _ending.tween_method(chase.imprint,0.,1.,chase.print_time)
+    else:
+        chase.imprint(1.)
+        _ending.tween_interval(chase.print_time*.65)
+    _ending.tween_callback(_close.bind(true) if right else _proof)
+
+
+func _proof() -> void:
+    _busy = false
+    chase.release()
+    var backward: bool = _places == PackedInt32Array([0,1,2])
+    _message(_row.replies[0 if backward else 1], WARNING_INK)
+    sound.emit(&"error")
 
 
 func _reflect_plate() -> void:
@@ -604,20 +683,11 @@ func _finish_device() -> void:
     var settle := success_duration - travel
     if _device.begins_with("lens"):
         assembly.lock_lens(int(_device.right(1)),true,success_duration/(replay_speed if _fast else 1.0))
-    if chase.visible:
-        if _motion_enabled:
-            _ending.tween_method(chase.imprint,0.,1.,chase.print_time)
-        else:
-            chase.imprint(1.)
-            _ending.tween_interval(chase.print_time*.65)
-    elif not _motion_enabled and _device != "rail":
+    if not _motion_enabled and _device != "rail":
         _ending.tween_interval(success_duration)
     elif _device == "board":
-        var arrival := $Console/Board/Arrival/Value
-        _ending.tween_property(arrival,"scale:y",0.12,travel).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-        _ending.tween_property(arrival,"scale:y",1.0,settle*0.52).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-        _ending.parallel().tween_property(arrival,"modulate",Mint,settle*0.52)
-        _ending.tween_interval(settle*0.48)
+        _ending.tween_property(strip,"matched",1.0,success_duration-travel).set_trans(Tween.TRANS_SINE)
+        _ending.tween_interval(travel)
     elif _device == "rail":
         $Console/Rail/Switch.lock_track()
         var delay := minf($Console/Rail/Switch.lock_time, success_duration*0.25)
@@ -635,15 +705,6 @@ func _finish_device() -> void:
         var beam := $Console/Scale/Balance
         _ending.tween_property(beam,"progress",0.65,travel).set_trans(Tween.TRANS_SINE)
         _ending.tween_property(beam,"progress",0.5,settle).set_trans(Tween.TRANS_SINE)
-    elif _device.begins_with("type"):
-        var slug := $Console/Press/Selected
-        var title := $Console/Press/Sheet/Facsimile
-        title.modulate.a = 0.0
-        _ending.tween_property(slug,"position:y",_press_rest - stamp_lift,travel).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-        _ending.parallel().tween_property($Console/Press/Roller, "progress", 0.38, travel)
-        _ending.tween_property(title,"modulate:a",1.0,settle*0.35)
-        _ending.parallel().tween_property($Console/Press/Roller, "progress", 1.0, settle)
-        _ending.parallel().tween_property(slug,"position:y",_press_rest,settle).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
     elif _device == "reverse":
         $Console/Reverse/Axis/Focus.hide()
         _ending.tween_property($Console/Reverse/Seal, "rotation", TAU, success_duration)
@@ -699,25 +760,26 @@ func _next_animation() -> void:
 ## 현장에서 한 번 기울여 보거나, 장부를 확인한 뒤 같은 눈금에 다른 부피를 포갠다.
 func _weigh(animate: bool) -> void:
     var loaded := _row.name == &"load"
-    _cursor = 1
+    if _trial:
+        _cursor = 1
     console.use_right_tray(not _trial)
-    $Console/Scale.select(1)
+    $Console/Scale.select(_cursor)
     for i in 3:
-        _weights[i].visible = i == 1 and not _covered
+        _weights[i].visible = not _covered and (not _trial or i == 1)
         _loops[i].visible = _weights[i].visible
+        _weights[i].get_node("Mass").write("8 kg" if _trial else _row.options[i])
     $Console/Scale/Hook.visible = not _covered
-    $Console/Scale/Hook.position.x = _weights[1].get_rect().get_center().x
-    $Console/Scale/Weight1/Mass.write("8 kg" if _trial else _row.options[1])
+    $Console/Scale/Hook.position.x = _weights[_cursor].get_rect().get_center().x
     $Console/Scale/Pan0/Value.write("왼쪽" if _trial and not _covered else "추  8 kg")
     $Console/Scale/Pan1/Value.write("납덩이" if _trial or loaded else "오른쪽")
     var beam := $Console/Scale/Balance
     beam.progress = (0.65 if _covered else 1.0) if _trial else (0.5 if loaded else 0.1)
-    $Console/Scale/Log.text = "납과 봉인 고리" if _trial else ("화물 칸의 안쪽 폭" if _covered else "고리 제거 후")
-    if not _trial:
-        if loaded:_message(programs.get_node("scale").clue)
-        else:_message(_row.accept)
+    $Console/Scale/Log.text = "납과 봉인 고리" if _trial else ("화물 칸의 안쪽 폭" if _covered else ("고리 제거 후" if loaded else "오른쪽에 올릴 물건"))
+    if loaded and not _missed:
+        _message(programs.get_node("scale").result)
     $Console/Scale/Evidence.visible = _covered and not _trial
     $Console/Instructions/Wait.visible = not _trial and not _covered
+    $Console/Instructions/Adjust.visible = not _trial and not _covered
     if _trial:
         $Console/Heading.text = "화물 검량대"
         $Console/Question.text = "납덩이가 놓인 저울에 표준추를 올린다."
@@ -726,7 +788,7 @@ func _weigh(animate: bool) -> void:
         _message("8 kg")
     if _covered:
         $Console/Instructions/Accept.caption = "확인"
-        if not _trial:$Console/Question.text = _row.clue
+        if not _trial:$Console/Question.text = "크기를 비교하면 화물 상자와 덩치부터 전혀 다르다."
         _message("저울이 기울었다." if _trial else _row.result)
         if animate:
             _next_animation()
@@ -744,13 +806,8 @@ func _redraw(tween: bool) -> void:
     $Console/Partner.position = _partner_rest
     match _device:
         "board":
-            var arrival := $Console/Board/Arrival/Value
-            arrival.text = _row.options[_cursor]
+            strip.show_cards(_row.options, _places, _cursor)
             _watch_age = 0.0
-            arrival.scale.y = 1
-            if tween:
-                _next_animation()
-                _animation.tween_property(arrival, "scale:y", 1.0, 0.15).from(0.15)
         "rail":
             $Console/Rail.select(_cursor)
             for i in 3:
@@ -763,7 +820,7 @@ func _redraw(tween: bool) -> void:
             var y: float = stop.get_rect().get_center().y - $Console/Rail/Train.size.y / 2.0
             # 확정 입력이 손잡이보다 빨라도 같은 홈에 걸릴 때까지 남은 동작을 이어 간다.
             if not _busy:
-                $Console/Rail/Switch.set_track(_cursor, tween, _motion_enabled)
+                $Console/Rail/Switch.strain(_pulls / float(lever_pulls), tween)
             if tween:
                 _next_animation()
                 _animation.tween_property($Console/Rail/Train, "position:y", y, 0.18).set_trans(Tween.TRANS_SINE)
@@ -771,17 +828,8 @@ func _redraw(tween: bool) -> void:
                 $Console/Rail/Train.position.y = y
         "scale":
             _weigh(tween)
-        "type0", "type1", "type2":
-            var index := int(_device.right(1))
-            var source: String = false_words[index]
-            $Console/Press/Sheet/Facsimile.text = ["[       ]  [       ]  [           ]", "배달부  [             ]", "배달부 생존,  [             ]"][index]
-            $Console/Press/Chute/Wrong.write(source)
-            $Console/Press/Selected/Value.write(_row.options[_cursor])
-            $Console/Press/Selected.modulate = Color.WHITE
-            $Console/Press/Selected.position.y = _press_rest
-            if tween:
-                _next_animation()
-                _animation.tween_property($Console/Press/Selected, "position:y", _press_rest, 0.18).from(_press_rest - 16)
+        "type2":
+            chase.arrange(_places, _cursor)
         "lens0", "lens1", "lens2":
             $Console/Lens/Evidence.hide()
             $Console/Lens/Light.modulate.a = 0.41
@@ -812,8 +860,8 @@ func _rest_motion() -> void:
     assembly.reset()
     $Console/Partner.show()
     _intro.reset()
-    $Console/Board/Arrival/Value.modulate = Color.WHITE
-    $Console/Board/Arrival/Value.scale.y = 1.0
+    strip.matched = 0.0
+    strip.slide = 0.0
     $Console/Rail/Train.position.x = _train_rest
     for i in 3:
         get_node("Console/Rail/Stop%d" % i).modulate = Color.WHITE
@@ -822,8 +870,6 @@ func _rest_motion() -> void:
     $Console/Press/Roller.progress = 0.0
     $Console/Lens/Projection.progress = 0.0
     $Console/Reverse/Axis/Mechanism.progress = 0.0
-    $Console/Press/Sheet/Facsimile.modulate.a = 1.0
-    $Console/Press/Selected.position.y = _press_rest
     _rest_decorations()
 
 

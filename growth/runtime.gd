@@ -204,6 +204,8 @@ func _cue(id: StringName) -> void:
 func proven(id: String) -> String:
     # 새 물증의 다음 행동이 이전 도구 시연보다 우선한다.
     if _trial:tried(_trial.id)
+    if zone >= 0:
+        game.music.wake()
     var line := ""
     var stage: int = game.book.stage if zone < 0 else 0
     if id == "ink" and zone < 0 and game.book.collect(game.Clue.READ):
@@ -265,6 +267,8 @@ func near_offer() -> bool:
 
 
 func use_desk() -> void:
+    if _wind_otto():
+        return
     open()
     if workshop_open():
         _shop.guard_entry()
@@ -287,7 +291,23 @@ func open(badges := false) -> void:
     if zone >= 0:
         state.can_fix_owl = zone == 0 and game.record.has("square") and game._nearest() == game.points.get_node("Desk")
     game.lock_growth()
+    shop.otto_still = zone >= 0 and game.story.carrying_otto(game.record)
     shop.open(state,game.next_feature(),badges)
+
+
+## 멎은 오토를 안고 왔을 때는 상점을 거치지 않는다. 결제와 저장은 _buy()가 그대로 맡는다.
+func _wind_otto() -> bool:
+    if zone != 0 or not game.record.has("square") or game._nearest() != game.points.get_node("Desk"):
+        return false
+    state.can_fix_owl = true
+    if state.reason("SYS_OWL") != "":
+        return false
+    _before = game.record.level
+    _from_book = false
+    game.lock_growth()
+    _buy("SYS_OWL")
+    _close()
+    return true
 
 
 func _buy(id: String) -> void:
@@ -313,7 +333,8 @@ func _buy(id: String) -> void:
     if state.last_badge:
         feedback = "업적 달성   " + state.last_badge
         state.last_badge = ""
-    shop.refresh(feedback)
+    if workshop_open():
+        shop.refresh(feedback)
 
 
 func _close() -> void:
@@ -337,7 +358,7 @@ var _trial_due := false
 func _trial_target(entry: Resource) -> Node2D:
     if entry.trial_district != -2 and zone != entry.trial_district:return null
     if zone < 0:
-        return game.world.get_node("Spots/Gate") if entry.trial_spot=="Gate" else null
+        return game.world.get_node("Spots/Gate") if entry.trial_spot=="Gate" and game.book.stage >= game.Stage.RELEASED else null
     if entry.trial_spot=="chest" and game.has("chest"):return null
     return game.points.get_node_or_null(entry.trial_spot)
 
@@ -382,7 +403,7 @@ func _suggest_trial() -> bool:
             continue
         state.runs.erase(flag)
         _trial = entry
-        game.hud.hint(trial_goal(),4.5)
+        game.hud.hint(trial_goal(),4.5,false,game.goal() if zone >= 0 else "")
         if not game.hud.preferences or not game.hud.preferences.values.motion:
             $Guide.fly(game.hero.global_position - Vector2(0,208), target.global_position + Vector2.UP * 100, false)
         _guide_due = false
@@ -494,6 +515,10 @@ func handle(event: InputEvent) -> bool:
         return true
     if game.mode != game.Mode.FIELD:
         return false
+    if code == KEY_H and zone >= 0 and game.record.hides_addresses():
+        state.runs.addresses = game.record.returned_count()
+        game.hud.hint(game.goal(),4.5)
+        return true
     if code == KEY_H and not state.has("ACH_TRAIN"):
         game.hud.explain("아직 사용할 수 없는 기능이다.")
         return true
@@ -534,7 +559,7 @@ func handle(event: InputEvent) -> bool:
     if code == KEY_V and spot and spot.name == &"NPC" and zone in range(1,6) and state.has("SYS_INTER"):
         _report()
         return true
-    if code == KEY_V and state.has("ACH_FINAL"):
+    if code == KEY_V and state.has("ACH_FINAL") and not game.story.carrying_otto(game.record):
         game.replay_stamp()
         return true
     if code == KEY_H and state.has("ACH_TRAIN"):
@@ -576,6 +601,7 @@ func _report() -> void:
     game.lock_growth()
     games.start_report(state.CATALOG.reports[_current].split("|"), state.has("ACH_PRESS"),
             state.linked("SYS"), int(state.runs.get("mistakes", 0)))
+    games.get_node("Report/Ring/Partner").visible = not game.story.carrying_otto(game.record)
 
 
 func _relay() -> void:
@@ -976,7 +1002,8 @@ func _through_rings() -> void:
         if near.distance_to(ring.global_position) > ring_reach:continue
         ring.hide()
         _rings += 1
-        _rank_time += ring_seconds
+        # A ring stretches a live S rank. It never brings an expired one back.
+        if _express_on_time():_rank_time += ring_seconds
         _cue(&"fit" if _rings < 3 else &"restore")
     _last_pass = here
 

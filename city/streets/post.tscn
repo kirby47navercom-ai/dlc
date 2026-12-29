@@ -1,4 +1,5 @@
 [gd_scene format=3]
+[ext_resource type="PackedScene" path="res://city/errands/Post.tscn" id="errand"]
 [ext_resource type="PackedScene" path="res://city/traces/Boots.tscn" id="trace_Boots"]
 [ext_resource type="PackedScene" path="res://city/traces/Edited.tscn" id="trace_Edited"]
 [ext_resource type="PackedScene" path="res://city/traces/Backup.tscn" id="trace_Backup"]
@@ -630,3 +631,5 @@ position = Vector2(21, -166)
 scale = Vector2(0.45, 0.45)
 
 [editable path="Decor/OpenValve"]
+
+[node name="Errand" parent="." instance=ExtResource("errand")]

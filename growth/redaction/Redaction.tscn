@@ -265,7 +265,7 @@ grow_horizontal = 2
 grow_vertical = 2
 alignment = 1
 keys = "Esc"
-caption = "덮기"
+caption = "닫기"
 point_size = 21
 
 [node name="Ink" type="ColorRect" parent="Sheet"]
@@ -676,5 +676,5 @@ grow_horizontal = 2
 grow_vertical = 2
 alignment = 1
 keys = "Esc"
-caption = "덮기"
+caption = "닫기"
 point_size = 21

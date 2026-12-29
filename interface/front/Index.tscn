@@ -90,7 +90,7 @@ mouse_filter = 2
 theme_override_fonts/font = ExtResource("body")
 theme_override_font_sizes/font_size = 25
 theme_override_colors/font_color = Color(0.5098, 0.2667, 0.1725, 1)
-text = "1장   ·   우체국 하역 골목"
+text = "1화   ·   우체국 하역 골목"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -226,6 +226,6 @@ mouse_filter = 2
 theme_override_fonts/font = ExtResource("body")
 theme_override_font_sizes/font_size = 24
 theme_override_colors/font_color = Color(0.2824, 0.2039, 0.1412, 1)
-text = "돌아가기"
+text = "뒤로"
 horizontal_alignment = 0
 vertical_alignment = 1

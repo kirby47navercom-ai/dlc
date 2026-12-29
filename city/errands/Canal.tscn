@@ -1,0 +1,163 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://city/errands/site.gd" id="r0"]
+[ext_resource type="Resource" path="res://city/errands/canal.tres" id="r1"]
+[ext_resource type="Script" path="res://city/spot.gd" id="r2"]
+[ext_resource type="Texture2D" path="res://art/shadow.tres" id="r3"]
+[ext_resource type="Material" path="res://art/cutout.tres" id="r4"]
+[ext_resource type="Texture2D" path="res://art/city/bag.tres" id="r5"]
+[ext_resource type="Texture2D" path="res://art/field/redactions.png" id="r6"]
+[ext_resource type="Texture2D" path="res://art/field/finds.png" id="r7"]
+
+[node name="Errand" type="Node2D"]
+script = ExtResource("r0")
+account = ExtResource("r1")
+district = 5
+
+[node name="Desk" type="Node2D" parent="."]
+visible = false
+position = Vector2(1780, 772)
+script = ExtResource("r2")
+caption = "편지 순서 맞추기"
+height = 190.0
+reach = 150.0
+
+[node name="Shade" type="Sprite2D" parent="Desk"]
+position = Vector2(0, -4)
+scale = Vector2(2.6, 0.12)
+texture = ExtResource("r3")
+
+[node name="Bag" type="Sprite2D" parent="Desk"]
+material = ExtResource("r4")
+position = Vector2(0, -62)
+scale = Vector2(0.32, 0.32)
+texture = ExtResource("r5")
+
+[node name="Letter0" type="Sprite2D" parent="Desk"]
+material = ExtResource("r4")
+position = Vector2(-108, -24)
+scale = Vector2(0.17, 0.17)
+texture = ExtResource("r6")
+region_enabled = true
+region_rect = Rect2(1045, 147, 476, 266)
+region_filter_clip_enabled = true
+
+[node name="Letter1" type="Sprite2D" parent="Desk"]
+material = ExtResource("r4")
+position = Vector2(104, -26)
+scale = Vector2(0.17, 0.17)
+texture = ExtResource("r6")
+region_enabled = true
+region_rect = Rect2(1045, 147, 476, 266)
+region_filter_clip_enabled = true
+
+[node name="After" type="Node2D" parent="."]
+visible = false
+position = Vector2(1780, 772)
+script = ExtResource("r2")
+caption = "가방에 꽂힌 답장"
+height = 190.0
+reach = 150.0
+
+[node name="Shade" type="Sprite2D" parent="After"]
+position = Vector2(0, -4)
+scale = Vector2(2.4, 0.12)
+texture = ExtResource("r3")
+
+[node name="Bag" type="Sprite2D" parent="After"]
+material = ExtResource("r4")
+position = Vector2(0, -62)
+scale = Vector2(0.32, 0.32)
+texture = ExtResource("r5")
+
+[node name="Reply" type="Sprite2D" parent="After"]
+material = ExtResource("r4")
+position = Vector2(30, -124)
+scale = Vector2(0.17, 0.17)
+texture = ExtResource("r6")
+region_enabled = true
+region_rect = Rect2(1045, 147, 476, 266)
+region_filter_clip_enabled = true
+
+[node name="Clue0" type="Node2D" parent="."]
+visible = false
+position = Vector2(3130, 772)
+script = ExtResource("r2")
+caption = "가방 덮개"
+height = 170.0
+reach = 105.0
+
+[node name="Shade" type="Sprite2D" parent="Clue0"]
+position = Vector2(0, -4)
+scale = Vector2(0.8, 0.12)
+texture = ExtResource("r3")
+
+[node name="Icon" type="Sprite2D" parent="Clue0"]
+material = ExtResource("r4")
+position = Vector2(0, -46)
+scale = Vector2(0.24, 0.24)
+texture = ExtResource("r5")
+
+[node name="Clue1" type="Node2D" parent="."]
+visible = false
+position = Vector2(5200, 772)
+script = ExtResource("r2")
+caption = "젖은 봉투"
+height = 170.0
+reach = 105.0
+
+[node name="Shade" type="Sprite2D" parent="Clue1"]
+position = Vector2(0, -4)
+scale = Vector2(0.8, 0.12)
+texture = ExtResource("r3")
+
+[node name="Icon" type="Sprite2D" parent="Clue1"]
+material = ExtResource("r4")
+position = Vector2(0, -30)
+scale = Vector2(0.22, 0.22)
+texture = ExtResource("r6")
+region_enabled = true
+region_rect = Rect2(1045, 147, 476, 266)
+region_filter_clip_enabled = true
+
+[node name="Second" type="Sprite2D" parent="Clue1"]
+material = ExtResource("r4")
+position = Vector2(38, -58)
+scale = Vector2(0.18, 0.18)
+texture = ExtResource("r6")
+region_enabled = true
+region_rect = Rect2(1045, 147, 476, 266)
+region_filter_clip_enabled = true
+
+[node name="Clue2" type="Node2D" parent="."]
+visible = false
+position = Vector2(6150, 772)
+script = ExtResource("r2")
+caption = "뭉개진 글씨"
+height = 170.0
+reach = 105.0
+metadata/tool = "pixel"
+
+[node name="Shade" type="Sprite2D" parent="Clue2"]
+position = Vector2(0, -4)
+scale = Vector2(0.8, 0.12)
+texture = ExtResource("r3")
+
+[node name="Icon" type="Sprite2D" parent="Clue2"]
+material = ExtResource("r4")
+position = Vector2(0, -46)
+scale = Vector2(0.45, 0.45)
+texture = ExtResource("r7")
+region_enabled = true
+region_rect = Rect2(341, 378, 259, 205)
+region_filter_clip_enabled = true
+
+[node name="Mail" type="Sprite2D" parent="."]
+visible = false
+material = ExtResource("r4")
+position = Vector2(1260, 430)
+scale = Vector2(0.17, 0.17)
+texture = ExtResource("r6")
+region_enabled = true
+region_rect = Rect2(1045, 147, 476, 266)
+region_filter_clip_enabled = true

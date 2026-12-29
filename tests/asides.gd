@@ -132,6 +132,64 @@ func print_stage(draw: bool) -> void:
     check(Slot.clear(file,true),"clear isolated print stage")
 
 
+## 물증을 든 귀갓길의 한마디와 날개 방의 약속. 이전 검사의 저장 값은 되돌려 놓는다.
+func carry_back() -> void:
+    await visit(0)
+    show._rest=0
+    show._ran=false
+    var file=city.state.research
+    var facts: Dictionary=file.facts.duplicate(true)
+    file.facts.erase("punch")
+    file.records.erase("punch")
+    await stroll(true)
+    check(show._ran and show._pending.is_empty(),"no remark on the way out")
+    file.records["punch"]=true
+    await stroll(true)
+    check(show._pending.is_empty(),"nor while still running")
+    await stroll(false)
+    check(show._pending=="back_press" and actor.can_move,"Otto notices the slower walk")
+    show._stop()
+    show._rest=0
+    for i in range(1,6):
+        for event in city.record.REWARDS:
+            city.record.flags["%d:%s" % [i,event]]=true
+    city.record.level=6
+    file.records["consent"]=true
+    file.facts.erase("consent")
+    await visit(1)
+    show._rest=0
+    await stroll(false)
+    check(show._pending=="back_tower" and actor.can_move,"the plate is heavy")
+    show._stop()
+    show._rest=0
+    file.facts["wing"]=2
+    check(file.proved("wing"),"after the wing room")
+    for i in 2:
+        await position_on(1500)
+        actor.position.y-=620
+        show._start=actor.position
+        var caught := false
+        for step in 160:
+            await physics_frame
+            caught=caught or actor.traversal.assisted
+            if actor.is_on_floor(): break
+        check(caught==(i==0) and city.state.runs.has("aside_catch"),"Otto catches the first fall only")
+    file.facts=facts
+    file.records.erase("punch")
+    file.records.erase("consent")
+    city.record.level=4
+
+
+func stroll(run: bool) -> void:
+    await position_on(1500)
+    key(KEY_SHIFT,run)
+    key(KEY_D,true)
+    await frames(16)
+    key(KEY_D,false)
+    key(KEY_SHIFT,false)
+    await frames(2)
+
+
 func play() -> void:
     file="user://asides_%d_%d.json" % [OS.get_process_id(),Time.get_ticks_usec()]
     await print_stage(false)
@@ -167,6 +225,8 @@ func play() -> void:
     await position_on(2770)
     await tap(KEY_F)
     await watch("wire",115)
+    show._rest=0
+    await carry_back()
     show._rest=0
     city.record.flags["6:won"]=true
     check(not show.available("garden_test"), "Otto is asleep")

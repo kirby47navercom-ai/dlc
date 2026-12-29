@@ -34,6 +34,8 @@ extends "res://casework/interpretation.gd"
 @export var instruments: PackedStringArray
 ## 이미 진행 중인 수첩에 기록된 순번이다. 새 수첩에는 instruments만 보인다.
 @export var original_sequence: PackedStringArray
+## The first sheet is already in order, so the page opens at its reading.
+@export var arranged := false
 ## 기초 조작을 익힌 뒤 같은 도구에 장착하는 현물. 종류가 맞는 단계에만 적용한다.
 @export var samples: Array[Resource] = []
 @export_range(1,4) var difficulty := 1

@@ -14,7 +14,7 @@ const LOSSES := [
     "소리가 막혔다. 빗금 없는 눈금에 집중한다.",
     "움직임이 끊긴다. 날개를 펼 때 받아친다.",
 ]
-const CALM_LOSS := "박자를 놓쳤다. 날개를 펼 때 받아친다."
+const CALM_LOSS := ["박자를 놓쳤다. 원이 모일 때 받아친다.", "소리가 막혔다. 빗금 없는 눈금에 집중한다.", "박자를 놓쳤다. 날개를 펼 때 받아친다."]
 const RECOVERED := ["색 복원", "소리 복원", "움직임 복원"]
 const SWEEP := deg_to_rad(144.0)
 
@@ -51,6 +51,7 @@ var _quiet := false
 var _frozen := false
 var _on_pass := 0
 var _pull := 0.0
+var _released := false
 
 
 func start(practice: bool) -> int:
@@ -68,6 +69,7 @@ func start(practice: bool) -> int:
 func begin(assembly, assist: bool, calm: bool) -> float:
     _quiet = calm
     _pull = 0.0
+    _released = false
     penalized = false
     warmup = 0 if misses or lost else 2
     _on_pass = misses
@@ -107,7 +109,7 @@ func _broadcast(line: String) -> void:
 
 func hint() -> String:
     if lost:
-        return CALM_LOSS if _quiet and phase == 2 else LOSSES[phase]
+        return CALM_LOSS[phase] if _quiet else LOSSES[phase]
     if decoy:
         return "붉은 잉크가 금박 위에 남았다." if phase == 1 else "눈을 감았다. 한 박자 기다린다."
     return "오토가 날개를 펴면 X를 눌러도 된다."
@@ -126,7 +128,7 @@ func span(normal: float, duration: float, grace: float) -> float:
 
 
 func tick(before: float, after: float, duration: float) -> float:
-    if not _quiet and not lost and _pull < 1.0:
+    if (not _quiet or phase == 1) and not lost and _pull < 1.0:
         _pull = minf(1.0, _pull + (after - before) / pull_time)
         _preview(smoothstep(0.0, 1.0, _pull))
     if _frozen:
@@ -144,7 +146,10 @@ func tick(before: float, after: float, duration: float) -> float:
 
 
 func adjust_effects(calm: bool) -> void:
-    if active and _quiet != calm:
+    if active and _released:
+        # This plate is already answered. Its loss must not come back.
+        if calm:_bleach.hide()
+    elif active and _quiet != calm:
         _quiet = calm
         _apply_loss()
     _quiet = calm
@@ -193,8 +198,8 @@ func _apply_loss() -> void:
     paper.material.set_shader_parameter("origin", $Seal.get_global_rect().get_center() / paper.size)
     paper.material.set_shader_parameter("radius", -0.2)
     if phase == 1:
-        _campaign.music.silence_tower(lost and not _quiet)
-    if not _quiet and (not lost or phase == 0):
+        _campaign.music.silence_tower(lost)
+    if (not _quiet or phase == 1) and (not lost or phase == 0):
         _preview(1.0 if lost else _pull)
     $Bulletin.visible = lost and phase == 1
     _console.get_node("Question").visible = not $Bulletin.visible
@@ -205,9 +210,10 @@ func stuttering() -> bool:
 
 
 func release_plate(animation: Tween, assembly, duration: float) -> void:
-    _broadcast(recovery[phase] if lost or not _quiet else kept[phase])
+    _released = true
+    _broadcast(recovery[phase] if not _quiet or phase == 1 else kept[phase])
     $Window.text = "반사 성공"
-    $Beat.text = RECOVERED[phase] if lost else "검열 해제"
+    $Beat.text = RECOVERED[phase] if lost and (not _quiet or phase == 1) else "검열 해제"
     $Axis/Focus.hide()
     $Axis/Overprint/Glimmer.hide()
     _wait.hide()
@@ -225,7 +231,7 @@ func release_plate(animation: Tween, assembly, duration: float) -> void:
     $Bulletin.hide()
     _console.get_node("Question").show()
     if phase == 1:
-        if lost or _quiet:
+        if lost:
             _campaign.music.silence_tower(false)
         else:
             animation.parallel().tween_method(_preview, _pull, 0.0, duration * 0.66)

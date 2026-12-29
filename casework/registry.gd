@@ -7,7 +7,7 @@ const PLACES := {"PLATE":"Crate","STRAP":"Hat","INVOICE":"Awning","TRACK":"Drain
 const STEPS := {"time":"weight","pause":"rails","mold":"rails","ticket":"cool","cart":"cool","wall":"glass","cups":"glass","draft":"glass","punch":"roller","edit":"roller","boots":"roller","diary":"bridge","sun":"bridge","consent":"bridge","spare":"wing"}
 const DEVICE_PROOFS := {
     "board":"!","rail":"iron", "scale":"!", "prism0":"wall", "prism1":"wall", "prism2":"wall", "Vault":"!",
-    "type0":"draft","type1":"roller","type2":"!", "Archive":"!",
+    "type2":"!", "Archive":"!",
     "lens0":"order","lens1":"order","lens2":"double","reverse":"!"
 }
 var game
@@ -484,6 +484,9 @@ func goal() -> String:
     var page: Resource = FILES.files[chapter()].pages[index]
     if room_locked(page) and exists(page.id) and not prerequisite(page):
         return room_tip(page)
+    # 화면을 덮는 두 방 사이에 온실 바닥을 걷고, 손등의 메모를 직접 묻는다.
+    if page.id == "flower" and zone == 3 and data.proved("cups") and game._new_interview():
+        return game._toward("NPC") + "E   %s에게 묻기" % game.chapter.speaker
     if can_open(page):
         return "N   수사 수첩    ·    " + page.title
     if not exists(page.id) and page.rooftop>=0 and unmet(page).is_empty():

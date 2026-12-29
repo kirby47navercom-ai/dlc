@@ -1,4 +1,5 @@
 [gd_scene format=3]
+[ext_resource type="PackedScene" path="res://city/errands/Garden.tscn" id="errand"]
 [ext_resource type="PackedScene" path="res://scenes/field/InspectorBay.tscn" id="bay"]
 [ext_resource type="PackedScene" path="res://scenes/field/SortingCase.tscn" id="drawers"]
 [ext_resource type="Shader" path="res://city/traces/thread.gdshader" id="door_trace"]
@@ -1049,3 +1050,5 @@ scale = Vector2(0.69, 0.69)
 [node name="TraceHeat" parent="Points/b" instance=ExtResource("trace_Heat")]
 position = Vector2(-10, -120)
 scale = Vector2(0.56, 0.56)
+
+[node name="Errand" parent="." instance=ExtResource("errand")]

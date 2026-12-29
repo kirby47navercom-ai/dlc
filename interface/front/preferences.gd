@@ -43,6 +43,7 @@ var _last_pixels := Vector2i.ZERO
 var _unfocused := false
 var _previous_limit := -1
 var _dirty := false
+var _unread := false
 
 
 func _ready() -> void:
@@ -52,6 +53,7 @@ func _ready() -> void:
     keycaps_changed.connect(_refresh_commands)
     use_window = use_window and DisplayServer.get_name() != "headless"
     var restored := slot.restore(storage, _decode)
+    _unread = slot.save_blocked and restored.is_empty()
     if not restored.is_empty():
         values = restored.options
         layout.bounds = restored.window
@@ -331,10 +333,37 @@ func change(key: String, amount: int, commit := true) -> void:
         flush()
 
 
+## The file existed but could not be read at launch. Defaults must never
+## replace it. Keep only what the player changed since, and take back the rest.
+func _reread() -> bool:
+    var late := slot.restore(storage, _decode)
+    if late.is_empty():
+        return not slot.save_blocked
+    for key in values:
+        if values[key] == DEFAULTS[key]:
+            values[key] = late.options[key]
+    if Bindings.assigned.is_empty():
+        Bindings.apply(late.keys)
+    if Bindings.controller.assigned.is_empty():
+        Bindings.controller.apply(late.pad)
+    Bindings.controller.choice = values.button_style
+    if not layout.bounds.has_area():
+        layout.bounds = late.window
+        layout.maximized = late.maximized
+    keycaps_changed.emit()
+    _apply_all()
+    return true
+
+
 func flush() -> bool:
     _record_window()
     if not _dirty:
         return true
+    if _unread:
+        if not _reread():
+            write_failed.emit()
+            return false
+        _unread = false
     var keys := {}
     for key in Bindings.assigned:
         keys[str(key)] = Bindings.assigned[key]

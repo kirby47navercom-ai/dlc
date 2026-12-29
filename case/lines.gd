@@ -28,6 +28,17 @@ extends Node
 @export_multiline var drain: String
 @export_multiline var release: String
 @export_multiline var ending: String
+@export_group("밀린 우편")
+@export_multiline var mail_spill: String
+@export_multiline var mail_scale: String
+@export_multiline var mail_weigh: String
+@export_multiline var mail_already: String
+@export_multiline var mail_done: String
+@export_multiline var mail_after: String
+@export var mail_found: PackedStringArray
+@export var mail_shake: PackedStringArray
+@export var mail_wrong: PackedStringArray
+@export var mail_hints: PackedStringArray
 @export_group("가방")
 @export var names: PackedStringArray
 @export var notes: PackedStringArray

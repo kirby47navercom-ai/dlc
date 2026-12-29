@@ -3,7 +3,7 @@ extends "res://reconstruction/devices/instrument.gd"
 const CORD := [3,7,14,12]
 const PAPER := ["굴뚝 매연","빗길 보수","석탄 연기","젖은 철로"]
 const THINGS := ["정시표","수리 쪽지","손등 메모","가족 편지"]
-const MISSING := ["사라진 열 분","고치지 못한 장난감","손님 없는 방","지워진 이름"]
+const MISSING := ["사라진 십 분","고치지 못한 장난감","손님 없는 방","지워진 이름"]
 const OWNER := ["마르코","그레타","클라라","토비"]
 const DATES := ["첫날","둘째 날","셋째 날","넷째 날"]
 const FORMS := ["시장 지붕","철로 점검","매연과 빗길","철로 점검"]

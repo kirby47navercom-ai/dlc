@@ -1,6 +1,7 @@
 extends CanvasLayer
 ## 첫 바퀴는 정적, 둘째는 날갯짓, 셋째는 눈을 떠서 백업 필름으로 이어진다.
 const Lens := preload("res://city/story/negative/exposure.gd")
+const Paragraph := preload("res://interface/press/paragraph.gd")
 const Typeset := preload("res://interface/language/typeset.gd")
 @export_range(.25,1.25,.01,"suffix:s") var duration := .67
 @export_range(.15,1.0,.01,"suffix:s") var twitch := .32
@@ -18,6 +19,7 @@ const Typeset := preload("res://interface/language/typeset.gd")
 @onready var _home: float = _crank.rotation
 @onready var _start: String = _reply.text
 var turns := 0
+var _line := ""
 var _city: Node
 var _done: Callable
 var _spin: Tween
@@ -58,12 +60,14 @@ func _preferences() -> void:
 func _fit() -> void:
     var size := Typeset.step(self)
     Typeset.reading_line($Desk/Note/Title,size,2)
+    _reply.text = _line
     Typeset.reading_block(_reply,size)
+    _reply.text = Paragraph.balance(_reply,_line)
 
 
 func _rest() -> void:
     owl.frame = wingtip if turns==2 else closed
-    _reply.text = _start if not turns else _city.story.winding[turns-1].get_slice("|",1)
+    _line = _start if not turns else _city.story.winding[turns-1].get_slice("|",1)
     _fit()
     _frame(0.)
     for i in 3:
@@ -116,7 +120,7 @@ func _catch() -> void:
     if turns == 2:
         _note.get_node("Action").hide()
         $Desk/Touch.mouse_filter = Control.MOUSE_FILTER_IGNORE
-        _reply.text = _city.story.winding[turns].get_slice("|",1)
+        _line = _city.story.winding[turns].get_slice("|",1)
         _fit()
     if turns:
         $Tick.play()

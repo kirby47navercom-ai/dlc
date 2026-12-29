@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ck5nv6o4mfgm3"
-path="res://.godot/imported/turn.png-aff8d83b0e8ea38418a361df6bf4207d.ctex"
+path.bptc="res://.godot/imported/turn.png-aff8d83b0e8ea38418a361df6bf4207d.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/sd/owl/turn.png"
-dest_files=["res://.godot/imported/turn.png-aff8d83b0e8ea38418a361df6bf4207d.ctex"]
+dest_files=["res://.godot/imported/turn.png-aff8d83b0e8ea38418a361df6bf4207d.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

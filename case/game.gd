@@ -21,7 +21,7 @@ const COMPANION = preload("res://art/slices/owl.tres")
 const BENCH = preload("res://art/slices/desk.tres")
 const KEY = preload("res://art/slices/key.tres")
 
-enum Mode {FIELD, TALK, BENCH, BAG, RING, RESUME, CONFIRM, BUSY, END}
+enum Mode {FIELD, TALK, BENCH, BAG, RING, RESUME, CONFIRM, BUSY, END, WEIGH}
 
 @export_range(0.15, 1.0) var hold_time := 0.32
 @export_range(0.0, 0.4, 0.01) var compare_guard_seconds := 0.18
@@ -65,6 +65,7 @@ func _ready() -> void:
         return
     world = $World
     world.wiring_spotted.connect(_save)
+    world.backlog.bind(self)
     hero = $World/Detective
     hud = $HUD
     text = $Dialogue
@@ -161,15 +162,15 @@ func _menu(which: Mode) -> void:
                 "마지막 방문 구역에서 조사를 재개한다.\nTab   사건 수첩에서 다음 목표 확인",
                 "E   이어하기          R   처음부터", COMPANION)
             return
-        hud.panel("제1화     /     임시 기록", "공중에 뜬 배달 모자",
+        hud.panel("1화     /     임시 기록", "공중에 뜬 배달 모자",
             "배달부 자작극으로 적어 둠   ·   완료 도장 비움\n다음 단서   ·   화물 열차의 검열인",
             "E   중앙역으로" if book.journal else "E   중앙역으로          R   다시 시작", KEY)
     elif which == Mode.CONFIRM:
-        hud.panel("제1화     /     다시 시작", "조사 기록 초기화",
+        hud.panel("1화     /     다시 시작", "조사 기록 초기화",
             "모든 구역의 수집품과 복원 기록을 삭제한다.\n이 작업은 되돌릴 수 없다.",
-            "R   처음부터          Esc   돌아가기", COMPANION)
+            "R   처음부터          Esc   뒤로", COMPANION)
     else:
-        hud.panel("기송관 우체국     /     제1화", "공중에 뜬 배달 모자",
+        hud.panel("기송관 우체국     /     1화", "공중에 뜬 배달 모자",
             "게임 Lv. %d    ·    경험치 %d\n증기 우표 %d장" % [book.growth.rank(), book.xp, book.stamps],
             "E   이어하기          R   처음부터", COMPANION)
 
@@ -209,6 +210,12 @@ func _input(event: InputEvent) -> void:
     if mode == Mode.BUSY or event.is_echo():
         return
     if mode == Mode.TALK and hud.dialogue_input(event):
+        return
+    if mode == Mode.WEIGH:
+        if Bindings.back_click(event):
+            event = Bindings.shortcut(KEY_ESCAPE)
+        if event is InputEventKey and event.pressed:
+            world.backlog.balance.handle_key(Bindings.code(event))
         return
     if mode not in [Mode.END,Mode.RESUME,Mode.CONFIRM] and growth.handle(event):
         return
@@ -333,15 +340,19 @@ func _process(delta: float) -> void:
     if world.reveal_left > 0:
         world.reveal_left = maxf(0.0, world.reveal_left - delta)
         if world.reveal_left == 0:
-            if world.on_sill():hud.hint(tr("노라") + "    " + tr(text.discovery.get_slice("|",1)), 3.5)
+            if world.on_sill() and not book.growth.research.proved("hat"):hud.hint(tr("노라") + "    " + tr(text.discovery.get_slice("|",1)), 3.5)
         else:
             if hud.notice.visible:hud.dismiss_hint()
             hud.prompt.hide()
             growth.field_tick(delta)
             return
-    elif world.on_sill() and not world.saw_wiring() and not world.suggested and not hero.crouched:
+    elif world.on_sill() and not book.growth.research.proved("hat") and not world.saw_wiring() and not world.suggested and not hero.crouched:
         world.suggested = true
         hud.hint(tr("오토") + "    " + tr(text.sight.get_slice("|",1)), 3.4)
+    elif world.suggested and hero.is_on_floor() and not world.on_sill() and not world.saw_wiring():
+        # Back on the ground, the hint about the eaves is stale. Offer it again on the next climb.
+        world.suggested = false
+        hud.dismiss_hint(tr(text.sight.get_slice("|",1)))
     if world.looking_from_sill:
         _idle = 0.0
     if _idle >= hint_delay and $FirstSteps.enabled() and not hud.notice.visible and not hud.prompt.visible:
@@ -396,7 +407,8 @@ func _field_prompt(delta: float) -> void:
                 _open_ring(false)
                 return
     # 뛰어넘기와 첫 조사, 증거를 대는 중인 입력은 이동 중에도 보인다.
-    if not spot or (book.stage >= Stage.MOBILITY and _holding <= 0 and not growth.studying()):
+    if not spot or (book.stage >= Stage.MOBILITY and _holding <= 0 and not growth.studying() \
+            and spot != world.backlog.get_node("Runaway")):
         hud.prompt.hide()
         return
     var anchor := spot.get_global_transform_with_canvas().origin + Vector2(spot.prompt_x, -spot.prompt_height)
@@ -407,6 +419,9 @@ func _field_prompt(delta: float) -> void:
 
 
 func _prompt(id: StringName) -> String:
+    var parcel: Node2D = world.backlog.nearby(hero.global_position)
+    if parcel:
+        return world.backlog.prompt(parcel)
     if book.stage == Stage.NORMAL:
         if id == &"Crate":
             return "Space   뛰어넘기"
@@ -445,6 +460,9 @@ func _inspect() -> void:
     var spot: Node2D = world.nearby()
     if not spot:
         hud.hint(_hint())
+        return
+    if spot.get_parent() == world.backlog:
+        world.backlog.interact(spot)
         return
     var id := spot.name
     if book.stage == Stage.TRACE and PROOF_SITES.has(id):
@@ -627,7 +645,7 @@ func _bag() -> void:
     if choice == 2 and not book.found(Clue.READ):
         # A prepaid lens can expose the bag before the second field clue is found.
         if not _can_read_invoice():
-            body = _hint()
+            body = tr("붉은 검열인에 덮인 찢긴 송장이다. 밑의 글씨는 아직 읽히지 않는다.") + "\n" + tr(_hint())
         elif _invoice_page()=="strap":
             body = "검열인 밑의 글씨가 뭉개졌다. 먼저 턱끈과 의뢰장의 구멍을 포개 문서 대조를 복원한다."
             inspect = "E   턱끈 대조      "
@@ -638,9 +656,9 @@ func _bag() -> void:
             body = "검열인 아래에 화물 기록이 남아 있다."
             inspect = "E   송장 판독      "
     if not book.found(1 << choice):
-        hud.panel("단서 가방     /     %d  ·  4" % (choice + 1), "미발견", "아직 수집하지 않은 단서", "A / D   넘기기      F   의뢰장      B   업적      Tab   닫기", COMPANION)
+        hud.panel("단서 가방     /     %d / 4" % (choice + 1), "미발견", "아직 수집하지 않은 단서", "A / D   넘기기      F   의뢰장      B   업적      Tab   닫기", COMPANION)
         return
-    hud.panel("단서 가방     /     %d  ·  4            우표 %d장    게임 경험치 %d" % [choice + 1, book.stamps, book.xp],
+    hud.panel("단서 가방     /     %d / 4            우표 %d장    게임 경험치 %d" % [choice + 1, book.stamps, book.xp],
         text.names[choice], body, "A / D   넘기기      F   의뢰장      " + inspect + "Tab   닫기",
         ITEMS[choice])
 
@@ -688,7 +706,8 @@ func _release() -> void:
     _save()
     await world.pull_pressure(hud.preferences and hud.preferences.values.motion != 0)
     audio.get_node("Reward").play()
-    _say(text.release, _hint(), false, &"blank")
+    world.backlog.spill(hud.preferences and hud.preferences.values.motion != 0)
+    _say(text.release + "\n" + text.mail_spill, _hint(), false, &"blank")
 
 
 func _exit_gate() -> void:
@@ -761,6 +780,9 @@ func _hint() -> String:
         index = 8
     elif book.stage >= Stage.RELEASED:
         index = 9
+        var parcels: String = world.backlog.goal()
+        if parcels:
+            return text.hints[index] + "    ·    " + parcels
     return text.hints[index]
 
 

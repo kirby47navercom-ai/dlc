@@ -352,6 +352,9 @@ func testimony(tag: String) -> void:
     restored.save_path = city.save_path
     check(restored.restore() and restored.has("%d:%s" % [city.zone,tag]), "save question " + topic)
     restored.free()
+    if city.errand and city.errand.offers():
+        # 새 질문이 끝나야 부탁이 나온다. 여기서는 끝낸 뒤의 다시 듣기를 본다.
+        city.state.runs["errand%d" % city.zone] = 193
     await tap()
     await frames(20)
     check(city.mode == city.Mode.ASK and city._choice == 0, "regular question after reading " + topic)

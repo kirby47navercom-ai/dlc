@@ -264,10 +264,10 @@ func _logical(id: Vector2i) -> int:
     if command == KEY_SPACE and not practice:
         var scene: Node = menu.game.city if menu.game.city else menu.game
         if menu.game.city and scene.mode in [scene.Mode.BOOK, scene.Mode.ASK, scene.Mode.MACHINE,
-                scene.Mode.PROOF, scene.Mode.NEGATIVE, scene.Mode.WINDING, scene.Mode.CREDITS]:
+                scene.Mode.PROOF, scene.Mode.NEGATIVE, scene.Mode.WINDING, scene.Mode.CREDITS, scene.Mode.ERRAND]:
             return KEY_ENTER
         if scene.mode == scene.Mode.TALK or (not menu.game.city and scene.mode in [
-                menu.game.Mode.BAG,menu.game.Mode.END,menu.game.Mode.CONFIRM,menu.game.Mode.RESUME]):
+                menu.game.Mode.BAG,menu.game.Mode.END,menu.game.Mode.CONFIRM,menu.game.Mode.RESUME,menu.game.Mode.WEIGH]):
             return KEY_ENTER
     return command
 

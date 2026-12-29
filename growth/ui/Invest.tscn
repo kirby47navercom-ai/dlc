@@ -2107,10 +2107,10 @@ stretch_mode = 0
 [node name="Tag" type="Label" parent="Choice"]
 clip_text = true
 mouse_filter = 2
-offset_left = 365
-offset_top = 44
+offset_left = 325
+offset_top = 34
 offset_right = 525
-offset_bottom = 99
+offset_bottom = 104
 text = "추천 · 1화"
 theme_override_fonts/font = ExtResource("tag")
 theme_override_font_sizes/font_size = 27

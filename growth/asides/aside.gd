@@ -12,6 +12,9 @@ extends Node2D
 @export_multiline var pass_garden: String
 @export_multiline var pass_press: String
 @export_multiline var scale_check: String
+## 5화에서 뛰어갔다가 걸어 돌아올 때, 7화에서 활자판을 들고 돌아올 때.
+@export_multiline var back_press: String
+@export_multiline var back_tower: String
 @export_range(160,480,10,"suffix:px") var greeting_reach := 330.0
 @export_group("말풍선")
 @export_range(0.08,0.3,0.01) var pop_time := .16
@@ -25,6 +28,8 @@ extends Node2D
 @export var miss_margin := 145.0
 @export var ledge_above := 350.0
 @export var perch := Vector2(0,-212)
+## 약속한 뒤 처음 이만큼 떨어지면 오토가 먼저 받친다.
+@export var catch_drop := 230.0
 @onready var runtime = get_parent()
 @onready var slip: Panel = $Whisper/Slip
 @onready var words: Label = $Whisper/Slip/Words
@@ -52,6 +57,7 @@ var _busy: Tween
 var _rest := 0.0
 var _expected := ""
 var _queue_left := 0.0
+var _ran := false
 
 
 func _ready() -> void:
@@ -64,6 +70,7 @@ func bind(game, state, district: int) -> void:
     _stop()
     if state!=_state:
         _rest=0.0
+        _ran=false
     _game=game
     _zone=district
     _state=state
@@ -144,6 +151,33 @@ func _greet() -> void:
         _start_line(id)
 
 
+## 물증을 들고 돌아오는 빈 길에서 한 번만 말한다.
+func _carry_back() -> void:
+    var file = _state.research
+    var speed := absf(_hero.velocity.x)
+    var running: bool = speed > _hero.run_speed * .95
+    if speed < 12.0:
+        return
+    if _game.record.level==4 and _zone in [0,1] and not file.proved("punch"):
+        if not file.records.has("punch"):
+            _ran = _ran or running
+        elif _ran and not running and available("back_press"):
+            _start_line("back_press")
+    elif _game.record.level==6 and _zone in [1,4] and file.records.has("consent") and not file.proved("consent") \
+            and available("back_tower"):
+        _start_line("back_tower")
+
+
+## 날개 방의 약속. 옥상에서 처음 떨어질 때 F를 누르기 전에 오토가 먼저 온다.
+func _keep_promise() -> void:
+    if _state.runs.has("aside_catch") or not _quiet() or _hero.traversal.floating or _hero.traversal.plunging or _hero.velocity.y < 600.0 \
+            or _hero.position.y - _start.y < catch_drop:
+        return
+    if _hero.ask_otto():
+        _state.runs["aside_catch"]=1
+        runtime._cue(&"travel")
+
+
 func test_balance() -> bool:
     if _zone != 2 or not available("scale_check",true):
         return false
@@ -179,6 +213,7 @@ func _observe(delta: float) -> void:
         _peak=minf(_peak,at.y)
         if _hero.traversal.floating:
             _glide+=delta
+        _keep_promise()
         return
     if _air:
         var height := at.y-_peak
@@ -197,8 +232,11 @@ func _observe(delta: float) -> void:
             $Petals.restart()
             runtime._cue(&"fit")
             _queue("garden",.24)
-    if _zone in [1,3,4] and _expected.is_empty():
-        _greet()
+    if _expected.is_empty():
+        if _zone in [1,3,4]:
+            _greet()
+        if _pending.is_empty():
+            _carry_back()
     _start=at
     _air=false
     _hook=false
@@ -301,5 +339,5 @@ func _process(delta: float) -> void:
             _expected=""
             if available(next):
                 _start_line(next)
-    elif _zone in [1,3,4]:
+    elif _zone >= 0:
         _observe(delta)

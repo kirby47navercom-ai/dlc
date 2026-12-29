@@ -66,6 +66,8 @@ func gestures() -> void:
 func hold_notice(cap: Control) -> void:
     var pointer := InputEventMouseMotion.new()
     pointer.relative = Vector2(17, -8)
+    # Short notices keep this check about the pointer, not the reading pace.
+    game.hud.notice_pace = 1000.0
     for reduced in [1, 0]:
         prefs.change("motion", reduced, false)
         game.hud.lesson(game.text.controls, 0.5, true)

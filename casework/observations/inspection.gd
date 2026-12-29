@@ -113,6 +113,11 @@ func undo() -> void:
         parts.resize(parts.size()-1)
 
 
+## An instrument may need one more act before its result can be judged.
+func send() -> bool:
+    return false
+
+
 func aim(position: int) -> void:
     if parts[focus]==position: return
     _keep()

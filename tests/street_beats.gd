@@ -89,6 +89,7 @@ func early_scale() -> void:
     city.growth._trial_due = true
     check(city.growth._suggest_trial() and city.growth._trial_target(city.growth._trial) == scale,
             "try the restored heat reader at the counterweight")
+    check(city._book_goal() == city.goal(), "the notebook keeps the case goal while a tool waits for its first use")
     check(not scale.get_node("WarmWeight").visible, "weight stays cold until inspected")
     await tap(KEY_Q)
     check(scale.get_node("WarmWeight").is_visible_in_tree() and city.growth.trial_goal().is_empty()

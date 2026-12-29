@@ -15,6 +15,8 @@ signal accepted(commit: bool)
 var _turns := PackedInt32Array([0,0,0])
 var _slot := 0
 var _tips := 0
+## 도움을 두 번 청하기 전에는 받침의 바늘과 탁본만 보고 맞춘다.
+var _rays := false
 var _pointer := 0.0
 var _tween: Tween
 var _calm := false
@@ -81,6 +83,9 @@ func _help() -> void:
     var matched := 0
     for i in 3:
         matched += int(_turns[i] == Rubbing.angles()[i])
+    if _tips == 2:
+        _rays = true
+        queue_redraw()
     match _tips:
         0: $Help.text = ""
         1: $Help.text = "아래쪽 홈의 개수가 같은 탁본을 찾고, 붉은 쐐기와 바늘의 방향을 맞춘다."
@@ -129,7 +134,7 @@ func _draw() -> void:
         var tint: Color = teal if aligned else (vermilion if i==_slot else ink)
         if aligned:
             draw_line(start,focus,teal,3.1,true)
-        else:
+        elif _rays:
             draw_dashed_line(start,target,tint,3.1 if i==_slot else 2.1,7.0,true,true)
         draw_circle(start,8.0,tint,true,-1,true)
         draw_circle(start,3.8,Color("fff1cc"),true,-1,true)

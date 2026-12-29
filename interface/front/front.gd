@@ -88,6 +88,8 @@ var _waiting_records := {}
 var _before_wait: Control
 var _quiet := true
 var _resume_on_cancel := false
+var _protected := false
+var _recheck := 0.0
 
 
 func _ready() -> void:
@@ -179,6 +181,12 @@ func _sound(player: AudioStreamPlayer) -> void:
 
 
 func _process(delta: float) -> void:
+    # A scanner may have held the autosave while the title opened.
+    if _protected and page == Page.TITLE and not dialog.visible:
+        _recheck += delta
+        if _recheck >= 1.0:
+            _recheck = 0.0
+            _refresh_index()
     _click_guard = maxf(0.0, _click_guard - delta)
     if _quick and _quick.ready():
         _finish_quick()
@@ -282,6 +290,7 @@ func _refresh_records(entry: Dictionary = {}) -> bool:
         # The pause page and its slot list see the same record in quick
         # succession. Reuse validation only when the files still match.
         entry = journal.inspect(Journal.AUTO, true)
+    _protected = entry.status == Status.BLOCKED
     var access: int = journal.list_access(entry)
     var available := access == Journal.Access.LOAD
     var manage := access == Journal.Access.MANAGE
@@ -306,7 +315,7 @@ func _refresh_records(entry: Dictionary = {}) -> bool:
             $Rail/Place.write("이전 백업으로 이어하기")
         elif not entry.state.is_empty():
             var info: Dictionary = journal.summary(entry)
-            $Rail/Place.write("%d장   ·   %s" % [info.chapter, story.get_child(info.zone).region])
+            $Rail/Place.write("%d화   ·   %s" % [info.chapter, story.get_child(info.zone).region])
     if lost_focus and rail.visible:
         ($Rail/Items/Continue if $Rail/Items/Continue.visible else $Rail/Items/New).grab_focus()
     return available or manage
@@ -336,7 +345,7 @@ func _index(focus: Control = null, automatic: Dictionary = {}) -> void:
         var zone: int = game.city.zone if game.city else 0
         var chapter: int = mini(game.city.record.level + 1, 7) if game.city else 1
         var progress = game.city.state if game.city else game.book.growth
-        $Rail/Stopped/Street.text = "%d장   ·   %s" % [chapter, story.get_child(zone).region]
+        $Rail/Stopped/Street.text = "%d화   ·   %s" % [chapter, story.get_child(zone).region]
         $Rail/Stopped/Progress.text = "게임 Lv. %d     복원  %d / %d" % [
             progress.rank(), progress.count_branch(""), progress.upgrades.size()]
         if not game.city and game.book.stage == game.Stage.NORMAL:
@@ -517,6 +526,9 @@ func _start(index: int) -> void:
         return
     if not $Arrival.town or (not ok and $Arrival.opening_failed):
         _tell("게임을 열 수 없다", "게임 파일을 확인해야 한다.")
+        return
+    if not ok and index < 0:
+        _tell("저장하지 못했다", "저장 폴더와 남은 공간을 확인한 뒤 다시 시도한다.")
         return
     if not ok:
         _tell("기록을 열 수 없다", "기록의 버전과 저장 폴더를 확인해야 한다.\n현재 진행은 그대로 유지한다.")
@@ -799,7 +811,7 @@ func _record_prompt(record: Dictionary, title: String, warning: String, yes: Str
     var location := tr("손상된 기록")
     if not record.state.is_empty():
         var info: Dictionary = journal.summary(record)
-        location = tr("%d장   %s") % [info.chapter, tr(story.get_child(info.zone).region)]
+        location = tr("%d화   %s") % [info.chapter, tr(story.get_child(info.zone).region)]
         location += "    ·    " + info.date
     _ask(heading, location + "\n" + tr(warning), yes, action)
 
@@ -1029,7 +1041,7 @@ func _setting_failed() -> void:
 
 func _save_failed() -> void:
     if page == Page.PLAY or _changing:
-        _toast("자동 저장에 실패했다.")
+        _toast("자동 저장에 실패했다. 저장 폴더와 남은 공간을 확인한다.")
 
 
 func _auto_saved() -> void:

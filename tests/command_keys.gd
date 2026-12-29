@@ -275,10 +275,10 @@ func device_keys() -> void:
     machine.open_device("board")
     await frames(26)
     var row := machine.get_node("Console/Instructions") as Control
-    inspect_caps(row,"A D E H Esc")
-    var first: int = machine._cursor
+    inspect_caps(row,"A D W S E H Esc")
+    var first: int = machine._places[0]
     await click(row.get_node("Adjust/Caps/Second"))
-    check(first != machine._cursor,"machine keypad click")
+    check(first != machine._places[0],"machine keypad click")
     await capture("machine")
     await click(row.get_node("Cancel/Caps/First"))
     await frames(19)
@@ -311,7 +311,7 @@ func evidence_targets(prefs: Node) -> void:
     for locale in [0, 1]:
         prefs.change("locale", locale)
         for keys in spread.Manual.keys:
-            spread.commands_for(keys + "    E  검증    X  되돌리기    H  도움    Esc  목록")
+            spread.commands_for(keys + "    E  검증    X  되돌리기    H  도움    Esc  뒤로")
             var targets := {}
             for pad in [true, false]:
                 Bindings.using_pad = pad

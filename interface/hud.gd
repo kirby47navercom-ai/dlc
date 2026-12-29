@@ -42,6 +42,7 @@ var _tutorial_notice := false
 var _return_tutorial := false
 var _save_notice := false
 @export_range(1.5, 6.0, 0.1) var explanation_seconds := 2.8
+@export_range(6.0, 20.0, 0.5, "suffix:자/s") var notice_pace := 10.0
 var _closed_style: StyleBox
 var _prompt_value := ""
 var _prompt_anchor := Vector2.ZERO
@@ -123,6 +124,7 @@ var _waiting_for_exit := false
 var _lines := PackedStringArray()
 var _scene := &""
 var upper_dialogue := false
+var picture_open := false
 var _line_number := 0
 var preferences: Node
 var _letters: Tween
@@ -636,7 +638,7 @@ func chapter(number: int, title: String, region: String) -> void:
     if _chapter_motion:
         _chapter_motion.kill()
     var sheet := $Screen/Chapter
-    sheet.get_node("Index").write("제%d화    /    %s" % [number,region])
+    sheet.get_node("Index").write("%d화    /    %s" % [number,region])
     sheet.get_node("Title").write(title)
     sheet.show()
     sheet.modulate.a = 1
@@ -716,12 +718,17 @@ func _refit_prompts() -> void:
         _prompt_value = ""
 
 
+func _larger() -> int:
+    return 3*int(preferences.values.type_size) if preferences else 0
+
+
 func _layout_notice() -> void:
     var label: Label = $Screen/Notice/Line
     var row := $Screen/Notice/Input
-    var span: float = row.display(label.text,22,1420)
+    var point := 22 + _larger()
+    var span: float = row.display(label.text,point,1420)
     label.visible = not row.visible
-    var width := clampf((span if row.visible else fit(label, 1420, 22)) + 65, 182.0, 1510.0)
+    var width := clampf((span if row.visible else fit(label, 1420, point)) + 65, 182.0, 1510.0)
     row.size.x = width - 54
     label.size.x = width - 52
     notice.size.x = width
@@ -751,6 +758,10 @@ func hint(line: String, duration := 2.6, direction := false, next_goal := "") ->
     _save_notice = false
     $Screen/Notice/Line.text = line.strip_edges()
     _layout_notice()
+    # Long lines stay up for a reader's pace, like the reward receipts.
+    var letters := tr($Screen/Notice/Line.text).replace(" ","").length()
+    var pace := notice_pace * (1.8 if TranslationServer.get_locale().begins_with("en") else 1.0)
+    duration = maxf(duration,minf(letters/pace,7.0))
     notice.position.y = 37
     notice.show()
     notice.modulate.a = 1.0
@@ -788,14 +799,15 @@ func _layout_prompt() -> void:
     var row := $Screen/Prompt/Input
     var hold := $Screen/Prompt/Hold
     var progress: float = hold.size.x / maxf(1.0, prompt.size.x - 34) if hold.visible else 0.0
-    var span: float = row.display(_prompt_value,21,800)
+    var point := 21 + _larger()
+    var span: float = row.display(_prompt_value,point,800)
     # Only a single action owns the paper around it. Otherwise the disabled
     # wire hint beside Inspect would fall through to the Inspect button.
     Pointer.enable(prompt, row.visible and row.get_child(0).clickable and not row.get_child(1).visible)
     label.visible = not row.visible
     label.text = _prompt_value
     label.position.x = 23
-    label.size.x = fit(label,800,21) + 4
+    label.size.x = fit(label,800,point) + 4
     row.size.x = span
     prompt.size.x = span + 36 if row.visible else label.size.x + 46
     $Screen/Prompt/Pointer.position.x = (prompt.size.x - 24) * .5
@@ -938,7 +950,7 @@ func advance() -> bool:
                 $ExpressionCue.start(0.001*wait)
     _spoken = line[-1]
     _line_number += 1
-    upper_dialogue = _scene == &"exchange" or (_scene in [&"dome",&"backstage"] and _speaker == "베르너")
+    upper_dialogue = _scene == &"exchange" or (_scene in [&"dome",&"backstage"] and _speaker == "베르너" and not picture_open)
     line_started.emit(_scene, _line_number)
     var shot := Exhibit.shot_for(_scene, _line_number)
     if shot != (_exhibit.shot if _exhibit else Exhibit.Shot.NONE):

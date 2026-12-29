@@ -59,7 +59,7 @@ func _process(delta: float) -> void:
         film.material.set_shader_parameter("screen", move_toward(sweep, _screen, 1.35*delta))
     if holding: return
     if _still:
-        _tick = move_toward(_tick, _aim, delta*fps*1.45)
+        _tick = move_toward(minf(_tick, 26.0), _aim, delta*fps*1.45)
         _frame_at(roundi(_tick))
     else:
         _tick = fmod(_tick + delta * fps, 27.0 + pause*fps)

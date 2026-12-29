@@ -121,7 +121,7 @@ func play() -> void:
         sheet._laboratory(true)
         var model=sheet.model
         check(model.kind==expected and model.solved(),"solve retained "+tag)
-        check(model.snapshot()==record[2] and sheet.data.work[id]==record[2],"unchanged ink "+tag)
+        check(model.snapshot()==record[2] and (page.arranged or sheet.data.work[id]==record[2]),"unchanged ink "+tag)
         check(model.saved_slot==memory.step and model.route[model.slot]==expected,"stable reference "+tag)
         if page.instruments.has(expected):
             check(model.route==page.instruments,"no retired tasks in new work "+tag)

@@ -42,6 +42,8 @@ extends Resource
 @export var options: PackedStringArray
 @export var remarks: PackedStringArray
 @export_multiline var reply: String
+## Excuses heard after the first is answered. Each holds only the four fields above.
+@export var further: Array[Resource]
 @export_group("장치 원본")
 @export var voices: PackedStringArray
 @export var original: PackedStringArray

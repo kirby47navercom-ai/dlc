@@ -995,6 +995,6 @@ grow_horizontal = 2
 grow_vertical = 2
 alignment = 1
 keys = "F2"
-caption = "사건 수첩으로 돌아가기"
+caption = "뒤로"
 light = true
 point_size = 22

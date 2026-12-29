@@ -63,10 +63,8 @@ func origin() -> void:
     city.hero.position = city.points.get_node("Desk").position
     await frames(9)
     await tap()
-    check(city.growth.shop.visible and city.state.can_fix_owl, "Workshop")
-    city.growth._buy("SYS_OWL")
+    check(city.state.has("SYS_OWL") and not city.growth.workshop_open(), "repaired without a shop")
     check(city.state.runs.get("album",0) == Growth.Album.WAITING, "Pending while owl is being repaired")
-    await tap(KEY_ESCAPE)
     await preload("res://tests/last_proof_input.gd").run(self,city)
     check(city.mode == city.Mode.TALK and city.hud._spoken == city.story.repair.get_slice("\n",0).get_slice("|",1), "Repair first")
     await conversation()

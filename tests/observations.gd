@@ -62,13 +62,20 @@ func pointer(lab) -> void:
             sheet.key(KEY_X)
             check(not view.marked(2) and view.parts[0]==1, "undo preserves layer")
         else:
-            check(view.stop()==2, "first blocked gate")
+            check(view.rests()==2 and not view.solved(), "first blocked gate")
+            check(sheet.spread.lab.get_node("Comment").text.begins_with("첫 번째 문"), "read where it stopped")
+            await click_at(tray.insert.center("Terminal1"))
+            check(sheet.spread.lab.get_node("Comment").text.begins_with("토비"), "Toby speaks up at the second stop")
             await click_at(tray.insert.center("Terminal3"))
-            check(view.stop()==2, "no bridge skips the gate")
+            check(view.rests()==-1, "changing a relay calls the letter back")
+            sheet.key(KEY_E)
+            check(view.rests()==2, "no bridge skips the gate")
             await click_at(tray.insert.center("Terminal2"))
-            check(view.stop()==5 and view.solved(), "parcel arrives through both relays")
+            check(view.stop()==5 and not view.solved(), "a correct route still has to carry the letter")
+            sheet.key(KEY_E)
+            check(view.rests()==5 and view.solved() and sheet.model==lab, "parcel arrives through both relays")
             sheet.key(KEY_X)
-            check(view.stop()==2 and not view.solved(), "undo stops the parcel")
+            check(view.rests()==-1 and not view.solved(), "undo calls the parcel back")
         return
     if lab.page.id=="strap":
         var stencil=tray.insert
@@ -93,10 +100,16 @@ func pointer(lab) -> void:
     if lab.page.id=="weight":
         if lab.kind=="balance":
             await click_at(tray.insert.center("Station2"))
+            check(not view.parts[0] and view.focus==2,"nothing hangs before a guess")
+            await click_at(tray.insert.slip(2,0).get_center())
+            await click_at(tray.insert.center("Station2"))
+            check(sheet.spread.lab.get_node("Comment").text.begins_with("8kg도"),"the weight answers a wrong guess")
             await click_at(tray.insert.center("Station2"))
             check(not lab.solved() and view.parts[0]==4,"repeat the same load without credit for a new test")
+            sheet.key(KEY_S)
+            check(view.predicted(2)==1,"a tested guess stays written")
             sheet.key(KEY_X)
-            check(not view.parts[0],"undo the last test")
+            check(not view.parts[0] and view.predicted(2)==1,"undo the last test, keep the guess")
         else:
             await click_at(tray.insert.center("Line1"))
             await click_at(tray.insert.center("Push"))

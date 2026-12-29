@@ -127,9 +127,9 @@ func _test() -> void:
             debate.submit()
         drawer.debate(debate)
         if i in [1,6]:await snap("review"+str(i))
-        if debate.challenge():
+        while debate.challenge():
             drawer.debate(debate)
-            await snap("cross"+str(i))
+            await snap("cross"+str(i)+("" if debate.round==1 else "_"+str(debate.round)))
         logbook.inherit({Logbook.PAGES[i]:true})
     await _check_controls()
     drawer.queue_free()

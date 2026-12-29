@@ -65,6 +65,7 @@
         'tests/returns'
         'tests/asides'
         'tests/street_beats'
+        'tests/stale_guidance'
         'tests/remember'
         'tests/freight'
         'tests/traces'
@@ -79,7 +80,9 @@
         'tests/playthrough'
         'tests/city_platforms'
         'tests/city_revisit'
-        'tests/witness_followup'
+        'tests/backlog'
+        'tests/errands'
+        'tests/walkers'
         'tests/city_play'
         'tests/automation'
         'tests/save_recovery'
@@ -130,12 +133,14 @@
         'language_*'=24; 'reading_*'=6; 'type_*'=12; 'contact_*'=17; 'display_wide'=1;
         'watch_dial'=1; 'watch_back'=1;
         'front_*'=14; 'sight_*'=23; 'optics_*'=22;
-        'reopen_*'=8; 'margin_*'=7; 'sunrise_*'=14; 'return_*'=12; 'assembly_*'=8; 'impression_*'=20; 'lab_*'=26; 'observe_*'=46; 'memory_*'=9; 'map_*'=5;
+        'reopen_*'=8; 'margin_*'=7; 'sunrise_*'=14; 'return_*'=14; 'assembly_*'=8; 'impression_*'=20; 'lab_*'=26; 'observe_*'=46; 'memory_*'=9; 'map_*'=5;
         'scale_*'=6; 'trace_*'=14; 'aside_*'=6; 'streetbeat_*'=20; 'weight_*'=2; 'quiet_*'=2;
-        'cross_*'=55; 'survey_*'=9; 'apparatus_*'=42; 'interior_*'=58; 'cast_cels'=1; 'develop_*'=17; 'wind_*'=10; 'rewatch_*'=25;
-        'approach_*'=18; 'route_*'=12; 'fx_*'=18; '*_study'=14; 'leaf_*'=38; 'insight_*'=12; 'post_*'=16; 'keys_*'=12; 'gear_*'=21; 'street_*'=16; 'dispute_*'=16; 'hearing_*'=4; 'jump_HookLanding'=1; 'jump_Roof0'=1}
+        'cross_*'=55; 'survey_*'=9; 'apparatus_*'=44; 'interior_*'=58; 'cast_cels'=1; 'develop_*'=17; 'wind_*'=10; 'rewatch_*'=25;
+        'approach_*'=18; 'route_*'=12; 'fx_*'=18; '*_study'=14; 'leaf_*'=38; 'insight_*'=12; 'post_*'=16; 'keys_*'=12; 'gear_*'=21; 'street_*'=16; 'dispute_*'=16; 'hearing_*'=4; 'errand_*'=83; 'backlog_*'=25; 'jump_HookLanding'=1; 'jump_Roof0'=1}
     rendered = @{
         'tests/witness_followup' = 'Witness follow-up · .*0 failures'
+        'tests/backlog' = 'Backlog · 25 captures, 0 failures'
+        'tests/errands' = 'Errands · 6 answers, 36 moves, 83 captures, 0 failures'
         'tests/field_pointer' = 'Field pointer · .*0 failures'
         'tests/pointer_play' = 'Pointer play · .*0 failures'
         'tests/evidence_controls' = 'Evidence controls · .*0 failures'
@@ -157,7 +162,7 @@
         'tests/crossing_play' = 'Street readings · 10 observations, 55 captures, both solutions retained · 0 failures'
         'tests/survey' = 'Survey · 18 ranks, 9 compositions, interruption, focus, field and recall · 0 failures'
         'tests/reconstruction_play' = 'Investigations · 56 stops, 58 images'
-        'tests/reconstruction_drawer' = 'Investigation kit · 42 compositions, 0 failures'
+        'tests/reconstruction_drawer' = 'Investigation kit · 44 compositions, 0 failures'
         'tests/film_archive' = 'Film archive · 9 films, 7 comparisons, 0 failures'
         'tests/returns' = 'Return mail · 5 residents, 2 routes, 1 bench · 0 failures'
         'tests/daybreak' = 'Daybreak · 7 districts, tower, square, quick readers and resume · 0 failures'
@@ -172,6 +177,7 @@
         'tests/traces' = 'Traces · 40 marks, eight visual rules and moving cloud bank · 0 failures'
         'tests/freight' = 'Freight · four shortcuts, seven stops, fifteen trace routes · 0 failures'
         'tests/remember' = 'Memory · watch, rewind, six testimony marks and press · 0 failures'
+        'tests/stale_guidance' = 'Stale guidance · eaves, known magnet, locked gate · 0 failures'
         'tests/street_beats' = 'Street beats · 4 passing witnesses, scale, family record · 0 failures'
         'tests/asides' = 'Asides · 5 optional interruptions avoided, fall, tram, gliding, wire, crate · 0 failures'
         'tests/field_films' = 'PASS 9 street films'

@@ -5,6 +5,9 @@ extends Node
 @export_range(-30, 0, 0.5) var life_under_score_db := -5.0
 @export_range(-28,0,.5) var listen_under_db:=-14.0
 @export_range(-30,0,0.5) var archive_under_db := -16.0
+## 같은 곡이 이만큼 돈 뒤 거리의 소리만 남긴다.
+@export_range(1, 6, 1) var plays_before_rest := 2
+@export_range(0, 180, 5, "suffix:s") var rest_seconds := 40.0
 @export var districts := PackedStringArray([
     "Post", "Terminal", "Foundry", "Glasshouse", "Press", "Archive", "Sunloom", "Sunrise"
 ])
@@ -17,6 +20,9 @@ var _full := false
 var _destination := -1
 var _with_score := false
 var _reading_names := false
+var _clock := 0.0
+var _resting := false
+var _held := false
 ## 첫 철문과 중앙역의 생활음은 같은 녹음이다. 새 거리에서 한 번만 이어 받는다.
 var arrival_position := 0.0
 
@@ -34,6 +40,39 @@ func _ready() -> void:
 # tick, after the first view, without holding up controls or the travel cue.
 func _physics_process(_delta: float) -> void:
     visit(_destination, _with_score)
+
+
+func _process(delta: float) -> void:
+    if _index < 0 or not _full:
+        return
+    _clock += delta
+    if _resting:
+        if _clock >= rest_seconds:
+            wake()
+    elif not _held and rest_seconds > 0.0 and _clock >= plays_before_rest * _score().stream.get_length():
+        _clock = 0.0
+        _resting = true
+        _crossfade(_score(), 0.0)
+
+
+func _score() -> AudioStreamPlayer:
+    return $Score.get_node(districts[_index])
+
+
+## 새 단서를 얻으면 쉬던 곡이 바로 돌아온다.
+func wake() -> void:
+    if not _resting:
+        return
+    _clock = 0.0
+    _resting = false
+    _crossfade(_score(), _base[_score()] * (db_to_linear(archive_under_db) if _reading_names else 1.0))
+
+
+## 심문, 방과 결전에서는 쉬지 않는다.
+func hold(steady: bool) -> void:
+    _held = steady
+    if steady:
+        wake()
 
 
 func visit(index: int, full := true, arriving := false) -> void:
@@ -59,6 +98,8 @@ func visit(index: int, full := true, arriving := false) -> void:
         _reading_names = false
     _index = index
     _full = full
+    _clock = 0.0
+    _resting = false
     if index < 0:
         return
     _mix(carried)
@@ -68,7 +109,7 @@ func _mix(carried := 0.0) -> void:
     var score: AudioStreamPlayer = $Score.get_node(districts[_index])
     var life: AudioStreamPlayer = $Life.get_node(districts[_index])
     var gain := db_to_linear(archive_under_db) if _reading_names else 1.0
-    _crossfade(score, _base[score] * gain if _full else 0.0)
+    _crossfade(score, _base[score] * gain if _full and not _resting else 0.0)
     _crossfade(life, _base[life] * gain * (db_to_linear(life_under_score_db) if _full else 1.0), carried)
 
 
@@ -91,6 +132,9 @@ func veil_tower(db: float) -> void:
     var bus := AudioServer.get_bus_index(&"UnderSeal")
     if bus < 0:return
     AudioServer.set_bus_volume_db(bus, db)
+    # Close the filter with the volume instead of all at once.
+    var filter := AudioServer.get_bus_effect(bus, 0) as AudioEffectLowPassFilter
+    if filter:filter.cutoff_hz = lerpf(16000.0, 1700.0, clampf(db / -10.0, 0.0, 1.0))
     $Score/Sunloom.bus = &"UnderSeal"
 
 
@@ -140,6 +184,8 @@ func weigh(difference: int) -> void:
 
 
 func stop_all() -> void:
+    _clock = 0.0
+    _resting = false
     _reading_names = false
     silence_tower(false)
     set_physics_process(false)

@@ -11,7 +11,7 @@ const ANIMATE = preload("res://growth/film/frames.tres")
 const INK := Color("18394c")
 const RED := Color("9a3326")
 const GREEN := Color("186363")
-const BROWN := Color("765136")
+const BROWN := Color("64452e")
 @export_range(.08,.4,.01) var settle := .17
 @export_range(.04,.3,.01) var selection := .11
 @export_group("수사 수첩 속지")
@@ -354,7 +354,7 @@ func experiment(model, tips: int) -> void:
     var keys: String = Manual.keys[index_kind]
     if model.kind=="film" and model.paused:
         keys = keys.replace("정지","재생")
-    commands_for(keys+"    E  검증    X  실행 취소    H  도움    Esc  목록")
+    commands_for(keys+"    E  검증    X  실행 취소    H  도움    Esc  뒤로")
 
 
 func _inspect(study, tips: int, warning: String) -> void:
@@ -494,7 +494,8 @@ func _write_inspection(study, tips: int, warning: String, readout: PackedStringA
     var note: String=sample.memo if not tips else tip if tips==1 else hint
     $Experiment/Memo.text=Paragraph.balance($Experiment/Memo,note)
     _tag($Experiment/Comment,warning if warning else comment,RED if warning else INK)
-    commands_for(labels+"    E  검증    X  실행 취소    H  도움    Esc  목록")
+    var verb: String=readout[3] if readout.size()>3 else "검증"
+    commands_for(labels+"    E  "+verb+"    X  실행 취소    H  도움    Esc  뒤로")
     _fit_experiment()
 
 
@@ -704,7 +705,7 @@ func theory(board, message := "", archived := false) -> void:
     else:
         _tag($Board/Help,hint,RED if board.occupied() else BROWN)
     var undo := "    X  실행 취소" if board.inking or not board.history.is_empty() else ""
-    commands_for("A / D  가설    W / S  "+("물증" if board.inking else "주장")+"    E  "+action+"    F  입증"+undo+"    H  단서    R  정답 위치    Esc  보관")
+    commands_for("A / D  가설    W / S  "+("물증" if board.inking else "주장")+"    E  "+action+"    F  입증"+undo+"    H  단서    Esc  보관")
 
 
 func interpret(argument, animated := false) -> void:

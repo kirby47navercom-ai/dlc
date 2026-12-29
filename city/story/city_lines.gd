@@ -30,6 +30,8 @@ extends Node
 @export_multiline var repair: String
 ## 중앙역부터 지하 수로까지, 주민에게 직접 건넬 기록을 순서대로 둔다.
 @export var copies: PackedStringArray
+## 받을 사람의 이름 대신 적는 단서. copies와 같은 순서다.
+@export var addresses: PackedStringArray
 @export var delivered: String
 @export_multiline var bench: String
 @export_multiline var quiet_bench: String

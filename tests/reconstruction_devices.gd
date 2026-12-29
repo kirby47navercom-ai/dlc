@@ -68,8 +68,10 @@ func _initialize() -> void:
         var book=Kit.file(i)
         if book.instructions.size()!=3 or book.landmarks.size()!=3 or book.hints.size()!=6:
             _fail(book.place+" directions")
-        if book.deep and (not book.challenge or not book.reply or book.options.size()!=3 or book.remarks.size()!=2):
-            _fail(book.place+" objection")
+        for excuse in [book]+book.further:
+            if book.deep and (not excuse.challenge or not excuse.reply or excuse.options.size()!=3 or excuse.remarks.size()!=2):
+                _fail(book.place+" objection")
+        if book.further.size()!=(2 if i==8 else 0):_fail(book.place+" excuses")
         for slot in 3:
             var id: String=book.devices[slot]
             var item=Kit.instrument(i,slot)

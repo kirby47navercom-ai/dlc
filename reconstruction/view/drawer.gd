@@ -315,8 +315,8 @@ func debate(model) -> void:
         question_line="가설과 두 근거가 서로 맞는지 확인한 뒤 입증한다."
         focus=-1
     elif model.cross:
-        for id in model.responses:entries.append([book.options[id]])
-        question_line=book.challenge.get_slice("|",1)
+        for id in model.responses:entries.append([model.excuse().options[id]])
+        question_line=model.excuse().challenge.get_slice("|",1)
     elif question==0:
         for id in model.claims:entries.append([book.claims[id]])
     else:
@@ -332,6 +332,6 @@ func debate(model) -> void:
         _lines($Page/Archive.get_node("Note"+str(i)),book.findings[i],21,105)
     var alert: String=model.message
     if not alert and question>0 and not review and not model.cross:
-        alert="가설   "+model.current_text(0)
+        alert=tr("가설")+": "+tr(model.current_text(0))
     _lines($Page/Caution,alert,21,103)
     _commands("","입증" if review else ("답하기" if model.cross else "고르기"),false,false,question>0)

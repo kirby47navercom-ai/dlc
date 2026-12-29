@@ -66,7 +66,7 @@ id = "mold"
 title = "검열 도장 주형"
 location = "주조소 상부 배수로"
 description = "용광로 위쪽 배수 홈에 뜨거운 금속 틀을 서둘러 밀어 넣어 숨겨 두었다."
-dialogue = "탐정@3|높은 배수로 안쪽에 묵직한 금속 틀이 숨어 있었어. 가까이만 가도 후끈하네.\n부엉이|누가 사람 눈 피하려고 일부러 손 안 닿는 위쪽 홈에 밀어 넣은 모양이야."
+dialogue = "탐정@3|높은 배수로 안에 틀이 하나 더 숨어 있었어. 이쪽은 더 후끈하네.\n부엉이|누가 사람 눈 피하려고 일부러 손 안 닿는 위쪽 홈에 밀어 넣은 모양이야."
 requires = PackedStringArray("rails")
 
 [node name="Paper" parent="Records/mold" index="2"]

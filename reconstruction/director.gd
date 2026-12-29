@@ -234,6 +234,7 @@ func _uninstall() -> void:
         game.get_node("PixelLayer/Optics").handoff(Vector2.ZERO,0.,0.)
     active=false
     replaying=false
+    game.hud.picture_open=false
     part=Part.WALK
     _confirm_left=0.0
     bag.show_confirm_ready(1.0)
@@ -531,7 +532,7 @@ func _after_measure() -> void:
 
 
 func _argue() -> void:
-    if part==Part.READING:_protect_choice()
+    if part in [Part.READING,Part.WALK]:_protect_choice()
     part=Part.CLAIM
     loader.prepare("",account.film)
     slot=3
@@ -551,7 +552,7 @@ func _answer(code:int) -> void:
             if debate.submit():
                 if debate.challenge():
                     _remember(true)
-                    _read(account.challenge,_argue)
+                    _read(debate.objection(),_argue)
                 elif journal.step(episode,3):
                     game.save_now()
                     _closing()
@@ -578,8 +579,9 @@ func _closing() -> void:
     var lines:=_testimony(account.finish,account.admitted_end,account.admitted_line)
     _cut=account.focus_line+1
     if not replaying and account.deep and not account.reply.is_empty():
-        lines=account.reply+"\n"+lines
-        _cut+=account.reply.count("\n")+1
+        var last: Resource=account.further[-1] if account.further else account
+        lines=last.reply+"\n"+lines
+        _cut+=last.reply.count("\n")+1
     if not replaying:
         game.music.cue(&"success")
     if room.exchange:
@@ -603,6 +605,7 @@ func _perform(delta:float) -> void:
             game.music.cue(&"reveal")
     elif not still.visible and game.hud._line_number>=_cut:
         game.music.cue(&"reveal")
+        game.hud.picture_open=true
         still.roll(loader.take(account.film),game.state.motion_stage(),Logbook.PAGES[episode])
 
 

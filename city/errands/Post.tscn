@@ -1,0 +1,206 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://city/errands/site.gd" id="r0"]
+[ext_resource type="Resource" path="res://city/errands/post.tres" id="r1"]
+[ext_resource type="Script" path="res://city/spot.gd" id="r2"]
+[ext_resource type="Texture2D" path="res://art/shadow.tres" id="r3"]
+[ext_resource type="Material" path="res://art/cutout.tres" id="r4"]
+[ext_resource type="Texture2D" path="res://art/city/seat.tres" id="r5"]
+[ext_resource type="Texture2D" path="res://art/slices/letter.tres" id="r6"]
+[ext_resource type="Texture2D" path="res://art/field/finds.png" id="r7"]
+[ext_resource type="Texture2D" path="res://art/slices/crate.tres" id="r8"]
+[ext_resource type="Texture2D" path="res://art/field/redactions.png" id="r9"]
+
+[node name="Errand" type="Node2D"]
+script = ExtResource("r0")
+account = ExtResource("r1")
+district = 0
+
+[node name="Desk" type="Node2D" parent="."]
+visible = false
+position = Vector2(2540, 772)
+script = ExtResource("r2")
+caption = "카드의 주인 맞히기"
+height = 190.0
+reach = 150.0
+
+[node name="Shade" type="Sprite2D" parent="Desk"]
+position = Vector2(0, -4)
+scale = Vector2(2.6, 0.12)
+texture = ExtResource("r3")
+
+[node name="Bench" type="Sprite2D" parent="Desk"]
+material = ExtResource("r4")
+position = Vector2(0, -62)
+scale = Vector2(0.62, 0.62)
+texture = ExtResource("r5")
+
+[node name="Card0" type="Sprite2D" parent="Desk"]
+material = ExtResource("r4")
+position = Vector2(-100, -128)
+scale = Vector2(0.13, 0.13)
+texture = ExtResource("r6")
+
+[node name="Card1" type="Sprite2D" parent="Desk"]
+material = ExtResource("r4")
+position = Vector2(-50, -128)
+scale = Vector2(0.13, 0.13)
+texture = ExtResource("r6")
+
+[node name="Card2" type="Sprite2D" parent="Desk"]
+material = ExtResource("r4")
+position = Vector2(0, -128)
+scale = Vector2(0.13, 0.13)
+texture = ExtResource("r6")
+
+[node name="Card3" type="Sprite2D" parent="Desk"]
+material = ExtResource("r4")
+position = Vector2(50, -128)
+scale = Vector2(0.13, 0.13)
+texture = ExtResource("r6")
+
+[node name="Card4" type="Sprite2D" parent="Desk"]
+material = ExtResource("r4")
+position = Vector2(100, -128)
+scale = Vector2(0.13, 0.13)
+texture = ExtResource("r6")
+
+[node name="After" type="Node2D" parent="."]
+visible = false
+position = Vector2(2540, 772)
+script = ExtResource("r2")
+caption = "걸어 둔 카드"
+height = 190.0
+reach = 150.0
+
+[node name="Shade" type="Sprite2D" parent="After"]
+position = Vector2(0, -4)
+scale = Vector2(2.4, 0.12)
+texture = ExtResource("r3")
+
+[node name="Bench" type="Sprite2D" parent="After"]
+material = ExtResource("r4")
+position = Vector2(0, -62)
+scale = Vector2(0.62, 0.62)
+texture = ExtResource("r5")
+
+[node name="Card0" type="Sprite2D" parent="After"]
+material = ExtResource("r4")
+position = Vector2(-100, -134)
+scale = Vector2(0.14, 0.14)
+texture = ExtResource("r6")
+
+[node name="Card1" type="Sprite2D" parent="After"]
+material = ExtResource("r4")
+position = Vector2(-50, -134)
+scale = Vector2(0.14, 0.14)
+texture = ExtResource("r6")
+
+[node name="Card2" type="Sprite2D" parent="After"]
+material = ExtResource("r4")
+position = Vector2(0, -134)
+scale = Vector2(0.14, 0.14)
+texture = ExtResource("r6")
+
+[node name="Card3" type="Sprite2D" parent="After"]
+material = ExtResource("r4")
+position = Vector2(50, -134)
+scale = Vector2(0.14, 0.14)
+texture = ExtResource("r6")
+
+[node name="Card4" type="Sprite2D" parent="After"]
+material = ExtResource("r4")
+position = Vector2(100, -134)
+scale = Vector2(0.14, 0.14)
+texture = ExtResource("r6")
+
+[node name="Clue0" type="Node2D" parent="."]
+visible = false
+position = Vector2(740, 772)
+script = ExtResource("r2")
+caption = "벽에 붙은 쪽지"
+height = 170.0
+reach = 105.0
+
+[node name="Shade" type="Sprite2D" parent="Clue0"]
+position = Vector2(0, -4)
+scale = Vector2(0.8, 0.12)
+texture = ExtResource("r3")
+
+[node name="Icon" type="Sprite2D" parent="Clue0"]
+material = ExtResource("r4")
+position = Vector2(0, -150)
+scale = Vector2(0.34, 0.34)
+texture = ExtResource("r7")
+region_enabled = true
+region_rect = Rect2(951, 396, 292, 163)
+region_filter_clip_enabled = true
+
+[node name="Clue1" type="Node2D" parent="."]
+visible = false
+position = Vector2(3400, 772)
+script = ExtResource("r2")
+caption = "소포 더미"
+height = 170.0
+reach = 105.0
+
+[node name="Shade" type="Sprite2D" parent="Clue1"]
+position = Vector2(0, -4)
+scale = Vector2(0.8, 0.12)
+texture = ExtResource("r3")
+
+[node name="Icon" type="Sprite2D" parent="Clue1"]
+material = ExtResource("r4")
+position = Vector2(0, -38)
+scale = Vector2(0.42, 0.42)
+texture = ExtResource("r7")
+region_enabled = true
+region_rect = Rect2(21, 1002, 271, 189)
+region_filter_clip_enabled = true
+
+[node name="Tag" type="Sprite2D" parent="Clue1"]
+material = ExtResource("r4")
+position = Vector2(95, -46)
+scale = Vector2(0.27, 0.27)
+texture = ExtResource("r8")
+
+[node name="Clue2" type="Node2D" parent="."]
+visible = false
+position = Vector2(5180, 772)
+script = ExtResource("r2")
+caption = "우편함의 카드 봉투"
+height = 170.0
+reach = 105.0
+
+[node name="Shade" type="Sprite2D" parent="Clue2"]
+position = Vector2(0, -4)
+scale = Vector2(0.8, 0.12)
+texture = ExtResource("r3")
+
+[node name="Icon" type="Sprite2D" parent="Clue2"]
+material = ExtResource("r4")
+position = Vector2(0, -42)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("r7")
+region_enabled = true
+region_rect = Rect2(952, 1007, 291, 178)
+region_filter_clip_enabled = true
+
+[node name="Slip" type="Sprite2D" parent="Clue2"]
+material = ExtResource("r4")
+position = Vector2(0, -98)
+scale = Vector2(0.24, 0.24)
+texture = ExtResource("r7")
+region_enabled = true
+region_rect = Rect2(951, 396, 292, 163)
+region_filter_clip_enabled = true
+
+[node name="Mail" type="Sprite2D" parent="."]
+visible = false
+material = ExtResource("r4")
+position = Vector2(1040, 430)
+scale = Vector2(0.17, 0.17)
+texture = ExtResource("r9")
+region_enabled = true
+region_rect = Rect2(1045, 147, 476, 266)
+region_filter_clip_enabled = true

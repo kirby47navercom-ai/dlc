@@ -226,6 +226,7 @@ func run() -> void:
     expect(game.state.has("UI_MAP") and game.state.has("UI_BOARD"), "old map and notes")
     var balance: int = game.state.stamps
     var points: int = game.state.xp
+    game.state.runs["errand%d" % game.zone] = 193  # 부탁은 끝난 뒤의 질문을 본다.
     await approach("NPC")
     await tap()
     await clear_lines()

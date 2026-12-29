@@ -73,8 +73,8 @@ func snapshot() -> Dictionary:
     return {"theory":theory, "pins":Array(pins), "row":row, "undo":undo_steps, "correction":revision.snapshot()}
 
 
-func clue(direct: bool) -> void:
-    clue_step = 3 if direct else mini(3,clue_step+1)
+func clue() -> void:
+    clue_step = mini(3,clue_step+1)
 
 
 func select_theory(index: int) -> void:

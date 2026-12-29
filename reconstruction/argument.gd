@@ -8,8 +8,12 @@ var cursor := 0
 var question := 0
 var error := -1
 var checks := 0
-var cross := false
-var responses: Array
+var round := 0 # 0 before the objection, then the excuse on the table
+var cross: bool:
+    get: return round>0
+var responses: Array:
+    get: return _orders[maxi(0,round-1)]
+var _orders: Array = []
 var message := ""
 
 
@@ -33,8 +37,9 @@ func open(source: Resource, episode: int, snapshot: Dictionary = {}) -> void:
     rng.seed=991+episode*17
     claims=_order(3,rng)
     cards=_order(5,rng)
-    responses=_order(3,rng)
-    cross=false
+    _orders=[_order(3,rng)]
+    for excuse in account.further: _orders.append(_order(3,rng))
+    round=0
     var saved=snapshot.get("pins",[])
     if saved.size()==3:
         for i in 3:
@@ -46,12 +51,13 @@ func open(source: Resource, episode: int, snapshot: Dictionary = {}) -> void:
         if picks[i]<0:
             question=i
             break
-    cross=account.deep and question==3 and picks==[0,0,1] and snapshot.get("round",0)==1
+    if account.deep and question==3 and picks==[0,0,1]:
+        round=clampi(int(snapshot.get("round",0)),0,_orders.size())
     cursor=clampi(int(snapshot.get("cursor",0)),0,choices().size()-1)
 
 
 func snapshot() -> Dictionary:
-    return {"round":int(cross),"pins":[picks[0]+1,picks[1]+1,picks[2]+1],"page":question,"cursor":cursor}
+    return {"round":round,"pins":[picks[0]+1,picks[1]+1,picks[2]+1],"page":question,"cursor":cursor}
 
 
 func choices() -> Array:
@@ -65,7 +71,7 @@ func current_text(i: int) -> String:
 
 
 func select(n: int) -> void:
-    cross=false
+    round=0
     question=clampi(n,0,3)
     cursor=0
     if question<3 and picks[question]>=0:
@@ -84,13 +90,25 @@ func back() -> void:
     select(question if cross else maxi(0,question-1))
 
 
+func excuse() -> Resource:
+    return account.further[round-2] if round>1 else account
+
+
+## Move on to the next excuse. False once every one has been answered.
 func challenge() -> bool:
-    if not account.deep or cross or question!=3 or picks!=[0,0,1]:
+    if not account.deep or question!=3 or picks!=[0,0,1] or round>=_orders.size():
         return false
+    round+=1
     cursor=0
     message=""
-    cross=true
     return true
+
+
+## What is said on the way to the current excuse.
+func objection() -> String:
+    if round<2: return account.challenge
+    var answered: Resource=account.further[round-3] if round>2 else account
+    return answered.reply+"\n"+excuse().challenge
 
 
 func submit() -> bool:
@@ -98,7 +116,7 @@ func submit() -> bool:
         var reply:int=responses[cursor]
         if reply==0:
             return true
-        message=account.remarks[reply-1]
+        message=excuse().remarks[reply-1]
         checks+=1
         return false
     if question<3:

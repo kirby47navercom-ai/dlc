@@ -164,7 +164,7 @@ vframes = 4
 position = Vector2(1180, 807)
 script = ExtResource("marker")
 action = 1
-caption = "하역장 필름 걸기"
+caption = "하역 골목 필름 걸기"
 
 [node name="Projector" parent="Route/Point1" instance=ExtResource("mount")]
 position = Vector2(0, -434)

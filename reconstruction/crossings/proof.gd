@@ -8,7 +8,7 @@ const TRIM:=[0,4,3]
 const SUN:=[0,1,3]
 const INK:=[2,3,6]
 const OWNERS:=["마르코","그레타","클라라","토비"]
-const OBJECTS:=["잃어버린 열 분","새를 고쳐 달란 부탁","잊지 않으려고 쓴 글","가족 이름을 적은 편지"]
+const OBJECTS:=["잃어버린 십 분","새를 고쳐 달란 부탁","잊지 않으려고 쓴 글","가족 이름을 적은 편지"]
 const THINGS:=[2,0,3,1]
 const SEAMS:=[15,30,45,60]
 const EXTERIOR:=45
@@ -262,7 +262,7 @@ func _sign() -> bool:
         return false
     if route==0:
         if SEAMS[x]!=EXTERIOR:
-            warning="바깥 햇살과 기울기가 어긋난 가짜 틈이다."
+            warning="바깥 햇살보다 곧게 서 있다. 그려 넣은 틈이다." if SEAMS[x]<EXTERIOR else "바깥 햇살보다 누워 있다. 그려 넣은 틈이다."
             return false
         stage=4
         marks=15
@@ -298,4 +298,4 @@ func clue() -> String:
         3:return "낭독과 같은 박자의 원문" if route==0 else "잉크 아래 가로선을 잇는다."
         _:
             if won:return "네 사람이 남긴 하루"
-            return tr("외벽 45°   ·   이음새 %d°")%SEAMS[x] if route==0 else "수로 접점의 역순    ·    %d / 4"%stage
+            return "수첩에 고정한 외벽 햇살과 나란한 틈" if route==0 else "수로 접점의 역순    ·    %d / 4"%stage

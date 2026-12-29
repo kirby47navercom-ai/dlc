@@ -35,6 +35,7 @@ var reveal_left := 0.0
 var _rails: Tween
 @onready var book := $"../Investigation"
 @onready var spots := $Spots
+@onready var backlog := $Backlog
 @onready var hat := $Spots/Hat/Floating
 @onready var tube := $Spots/Capsule/Floating
 @onready var induction := $PneumaticTube/InductionArm
@@ -166,6 +167,7 @@ func apply_stage(animate := false) -> void:
     if not tune.playing and (normal or book.growth.rank() >= 5):
         tune.play()
     _listen_to_station(stage >= Stage.RELEASED, animate)
+    backlog.refresh()
     if _filter: _filter.kill()
     pixels.set_shader_parameter("block_size", 1.0 if normal else float(book.growth.pixels()))
     var pushed: bool = book.found(Clue.PLATE)
@@ -205,6 +207,9 @@ func apply_stage(animate := false) -> void:
 
 
 func nearby() -> Node2D:
+    var parcel: Node2D = backlog.nearby(hero.global_position)
+    if parcel:
+        return parcel
     for spot in spots.get_children():
         if spot.contains(hero.global_position):
             return spot

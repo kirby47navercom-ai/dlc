@@ -21,7 +21,13 @@ func check(ok: bool, line: String) -> void:
 func ink(sprite: Sprite2D) -> Rect2:
     var image := sprite.texture as AtlasTexture
     if not _used.has(image):
-        var painted := Rect2(reader.cell(image).get_used_rect())
+        # GPU compression leaves invisible alpha below 3% around the ink.
+        var cell: Image = reader.cell(image)
+        for y in cell.get_height():
+            for x in cell.get_width():
+                var ink_color := cell.get_pixel(x,y)
+                if ink_color.a > 0.0 and ink_color.a < 0.03:cell.set_pixel(x,y,Color.TRANSPARENT)
+        var painted := Rect2(cell.get_used_rect())
         painted.position += image.margin.position
         _used[image] = painted
     var source: Rect2 = _used[image]

@@ -4,7 +4,7 @@ const WET := [2,7,5,1,0,0,0,0,4,2,1,1,5,7,3,1]
 const STOP := [7,4,1,1,4,7,6,3,0,0,0,0,1,1,7,2]
 const EDGE := [0,0,0,0,4,4,4,0,2,0,0,0]
 const MIRROR := [0,0,0,0,0,0,2,0,4,4,4,0]
-const NAMES := ["하역장","중앙역","주조소","온실"]
+const NAMES := ["골목","중앙역","주조소","온실"]
 
 
 func initial() -> Array:
@@ -20,7 +20,7 @@ func valid() -> bool:
 
 func rows() -> Array:
     if slot==0:
-        return [["하역장    시작","%02d번"%(values[0]+1)],["중앙역    시작","%02d번"%(values[1]+1)],["공통 길이","%d칸"%(values[2]+1)]]
+        return [["골목    시작","%02d번"%(values[0]+1)],["중앙역    시작","%02d번"%(values[1]+1)],["공통 길이","%d칸"%(values[2]+1)]]
     if slot==1:
         return [["주조소의 앞막","걷힘" if values[0] else "덮임"],["온실의 앞막","걷힘" if values[1] else "덮임"],
             ["온실 필름","오른쪽 %d칸"%values[2]],["빛 방향","뒤집음" if values[3] else "그대로"]]

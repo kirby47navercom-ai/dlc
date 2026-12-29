@@ -203,6 +203,14 @@ func _film_and_stamp_captions() -> void:
 
 
 func _marked() -> void:
+    var type_slug := tr("배달부").to_lower()
+    for id in ["Press.solved.0","Case4.roller.result.0","Investigation4.original.0","Investigation4.edited.0","Crossing3.route_b.1"]:
+        expect(type_slug in Lexicon.STORY.lines[id][1].to_lower(),"Printed type matches the quoted word "+id)
+    var address := tr("유리 온실")
+    for id in ["Errand0.notes.1","Errand0.replies.1.0","Errand1.notes.3","Errand1.found.1.0","Errand1.solved.0"]:
+        expect(address in Lexicon.STORY.lines[id][1],"Station clue matches the tram map "+id)
+    expect(address in tr("온실에서 쓰는 종이다"),"Paper stock matches the district")
+    expect(tr("검수 작업대") in Lexicon.STORY.lines["First.hints.3"][1],"Point to the bench named in the street")
     expect(tr("◆ 이번 사건") == "◆ This case" and tr("◇ 오토의 관심") == "◇ Otto's pick",
             "Workshop badges survive a language switch")
     expect(tr("◇ 원본 선화 완성") == "◇ Full Line Art", "Workshop choices translate with badges")

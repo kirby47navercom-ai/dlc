@@ -82,7 +82,7 @@ foreach ($i in 0..($bundles.Count-1)) {
     $reply = Join-Path $job "reply-$seq.json"
     $log = Join-Path $job "status-$seq.log"
     $request | Set-Content -LiteralPath $source -Encoding utf8 -NoNewline
-    & $agy --mode plan --conversation $thread --output-format json --print-timeout 420s --print $request 1> $reply 2> $log
+    & $agy --mode plan --conversation $thread --output-format json --print-timeout 420s --log-file (Join-Path $job "cli-$seq.log") --print $request 1> $reply 2> $log
     if ($LASTEXITCODE -ne 0) { throw "대사 검수 $seq 실패. 로그는 $log 에 남겼다." }
     $record = Get-Content -Raw -LiteralPath $reply -Encoding utf8 | ConvertFrom-Json
     if ($record.conversation_id -cne $thread -or $record.status -ine 'SUCCESS') {

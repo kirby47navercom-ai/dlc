@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://casework/imprints/field_prints.gd" id="script"]
+[ext_resource type="PackedScene" path="res://casework/imprints/Ticket.tscn" id="ticket"]
+
+[node name="Impressions" type="Node2D"]
+z_index = 8
+script = ExtResource("script")
+
+[node name="Left" parent="." instance=ExtResource("ticket")]
+position = Vector2(-176, -344)
+rotation = -0.041
+
+[node name="Right" parent="." instance=ExtResource("ticket")]
+position = Vector2(176, -344)
+rotation = 0.041
+half = 1
+
+[node name="Focus" type="Marker2D" parent="."]
+position = Vector2(0, -344)

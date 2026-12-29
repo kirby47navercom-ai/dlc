@@ -1,5 +1,12 @@
 @tool
 extends "res://casework/observations/inspection.gd"
+var _traced := false
+
+
+func retain_times() -> void:
+    _traced=true
+
+
 ## A wheel track leads to a slip. The saved selection on the paper is
 ## independent of the lever detent, including when undo reopens the points.
 func _init(spec: Sample) -> void:
@@ -37,7 +44,12 @@ func mark() -> void:
             return
         _keep()
         parts[1]=1
-        focus=0
+        if _traced:
+            # Nora compared the two times, not the handwriting or the seals.
+            parts[2]=1
+            focus=1
+        else:
+            focus=0
     else:
         _keep()
         parts[2]^=1<<focus

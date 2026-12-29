@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://casework/imprints/FieldPrints.tscn" id="prints"]
 [ext_resource type="Script" path="res://growth/world/suspect.gd" id="observed"]
 [ext_resource type="Texture2D" path="res://art/city/balance.tres" id="observed_art"]
 
@@ -1021,3 +1022,6 @@ tool = "SYS_ECHO"
 picture = ExtResource("observed_art")
 subject = "어긋난 저울바늘"
 promise = "몇 초 전의 움직임을 되짚는다."
+
+[node name="Impressions" parent="Points/scale" instance=ExtResource("prints")]
+record_id = "cool"

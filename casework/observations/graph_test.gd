@@ -13,6 +13,15 @@ func rows() -> int:
     return 4
 
 
+func keep_rise() -> void:
+    # The thermal rubbing is the strip climbing from 1 to 6. The other
+    # pieces still have to fit at both ends. X restores an untouched table.
+    _keep()
+    parts[0]=2
+    parts[2]=0
+    focus=2
+
+
 func _valid(p: PackedInt32Array,_selection: int) -> bool:
     if p[4]>EMPTY: return false
     for value in 4:

@@ -661,6 +661,12 @@ func pull_thread(at := Vector2.INF) -> void:
     $Board/Thread.pull(at)
 
 
+func _rubbing(id: String) -> String:
+    if not registry or not registry.data: return ""
+    var source: String = {"boots":"rails","replace":"cool","paper":"draft"}.get(id,id)
+    return source if registry.data.imprints(source)==3 else ""
+
+
 func theory(board, message := "", archived := false) -> void:
     var folder: Resource = board.book
     $Board/Version.text = Paragraph.balance($Board/Version,folder.hypotheses[board.versions[board.theory]])
@@ -680,7 +686,14 @@ func theory(board, message := "", archived := false) -> void:
         left.get_node("Ink").modulate = Color("ffca78ba") if picked else Color("e9cd9742")
         right.get_node("Ink").modulate = Color("aadfceba") if traced or (not board.inking and i==board.wire(board.row)) else Color("e9cd9742")
         _tag(left.get_node("Words"),claim.disputed,INK if not board.reviewed else GREEN if board.correct(i) else RED)
-        _tag(right.get_node("Words"),fact.finding,INK if traced else Color("382919"))
+        var photo := _rubbing(fact.id)
+        var printout := right.get_node("Rubbing")
+        var text: Label = right.get_node("Words")
+        printout.visible=not photo.is_empty()
+        if printout.visible:
+            printout.present(photo,1,true,true)
+        text.offset_right=489 if printout.visible else 557
+        _tag(text,fact.finding,INK if traced else Color("382919"))
         left.get_node("Pin").modulate.a = 1.0 if picked or linked else .45
         right.get_node("Pin").modulate.a = 1.0 if traced or board.pins.has(board.findings[i]+1) else .45
     var notes: Dictionary = registry.state.PENCIL.marked(registry.state.runs,board) if not archived and registry and registry.state else {}
@@ -729,7 +742,12 @@ func interpret(argument, animated := false, submitted := false) -> void:
     var signing: bool = page.id == "order" and reading == page.follow_up
     $Reason/Authority.visible = signing
     $Reason/Directive.visible = signing
-    $Reason/Sample.visible = not signing
+    var print_id := _rubbing(page.id)
+    $Reason/Rubbings.visible = not print_id.is_empty()
+    if print_id:
+        $Reason/Rubbings/Left.present(print_id,0,true,true)
+        $Reason/Rubbings/Right.present(print_id,1,true,true)
+    $Reason/Sample.visible = not signing and not print_id
     if signing:
         for i in 3:
             $Reason/Directive.get_node("Order%d"%i).write(page.captions[i])

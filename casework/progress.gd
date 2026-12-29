@@ -11,8 +11,11 @@ const TOPICS := [
 ]
 ## 골목 철문을 여는 다섯 기록. 〈남지 않은 무게〉와 첫 메모는 중앙역에서 이어서 정리한다.
 const ALLEY := ["hat","strap","ink","trail","tube"]
+## Two field impressions per site. Kept separately from proven facts.
+const STUDIES := ["rails","cool","draft"]
 static var _chapters: Dictionary[String, int] = {}
 var facts := {}
+var exposures := 0
 var records := {}
 var work := {}
 var boards := {}
@@ -30,6 +33,32 @@ static func _static_init() -> void:
         for id: String in TOPICS[i]:
             _chapters[id] = i
     _chapters.make_read_only()
+
+
+func imprints(id: String) -> int:
+    var index := STUDIES.find(id)
+    return 0 if index<0 else (exposures >> (index*2)) & 3
+
+
+func take_imprint(id: String, side: int) -> bool:
+    var index := STUDIES.find(id)
+    if index<0 or side not in [0,1] or imprints(id) & (1<<side):
+        return false
+    exposures |= 1 << (index*2+side)
+    return true
+
+
+func prepare_study(id: String, bench, fresh: bool) -> void:
+    if not bench.study or imprints(id)!=3:
+        return
+    var device=bench.study
+    if id=="rails" and device.has_method("retain_times"):
+        device.retain_times()
+    elif fresh and id=="cool" and device.has_method("keep_rise"):
+        device.keep_rise()
+    elif fresh and id=="draft" and device.sample.kind=="film":
+        device.pin_sound(0,device.sample.marks[0])
+        device.focus=1
 
 
 func proved(id: String) -> bool:
@@ -94,6 +123,8 @@ func snapshot() -> Dictionary:
     var data := {"facts":facts.keys(), "records":records.keys(), "work":work.duplicate(true),
         "boards":boards.duplicate(true), "sealed":sealed, "distance":distance,
         "negatives":negatives.entries.duplicate(true), "crossings":crossings.pages.duplicate(true)}
+    if exposures:
+        data.exposures=exposures
     if tracking and not proved(tracking) and not records.has(tracking):
         data.tracking = tracking
     if project and not proved(project):
@@ -200,6 +231,8 @@ func restore(data: Variant) -> bool:
     boards = data.boards.duplicate(true)
     sealed = int(data.sealed)
     distance = float(data.distance)
+    # A damaged optional photo must not cost the player an investigation.
+    exposures=int(data.exposures) if _whole(data.get("exposures"),63) else 0
     # The route is only a bookmark. An old or removed destination must not
     # make an otherwise valid investigation unreadable.
     tracking = ""

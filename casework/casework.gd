@@ -379,6 +379,7 @@ func _laboratory(resume: bool) -> void:
         restored=model.resume(prior)
     if not restored:
         model.configure(page,0)
+    data.prepare_study(page.id,model,not restored)
     if restored and prior.has("claim") and not page.observation.is_empty():
         if model.solved() and model.slot+1==model.route.size() and (model.study or model.kind!="film" or model.paused):
             _interpret(prior)

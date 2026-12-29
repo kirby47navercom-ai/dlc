@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://casework/imprints/FieldPrints.tscn" id="prints"]
 [ext_resource type="Script" path="res://growth/world/suspect.gd" id="observed"]
 [ext_resource type="Texture2D" path="res://art/inquiry/boots.tres" id="observed_art"]
 
@@ -934,3 +935,6 @@ tool = "SYS_THERM"
 picture = ExtResource("observed_art")
 subject = "선로에 밴 미열"
 promise = "자국에 남은 열을 비춰 본다."
+
+[node name="Impressions" parent="Points/rail" instance=ExtResource("prints")]
+record_id = "rails"

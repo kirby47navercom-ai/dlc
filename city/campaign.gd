@@ -206,10 +206,14 @@ func travel(index: int, via_lift := false, on_foot := false, freight := false, p
             _film_sites.append(site)
     _traces.clear()
     projection=null
+    impressions=null
     for site in get_tree().get_nodes_in_group(&"evidence_replay"):
         if street.is_ancestor_of(site):
             projection=site
             projection.stop()
+            impressions=site.get_node_or_null("../Impressions")
+            if impressions:
+                impressions.clear()
             break
     for detail in get_tree().get_nodes_in_group(&"street_evidence"):
         if street.is_ancestor_of(detail):

@@ -4675,5 +4675,8 @@ lines = Dictionary[String, PackedStringArray]({
 "spark.SYS_THERM.what": PackedStringArray("선로에 밴 미열", "Warmth on the tracks"),
 "spark.SYS_THERM.for": PackedStringArray("자국에 남은 열을 비춰 본다.", "Look for heat in the tracks."),
 "spark.SYS_ECHO.what": PackedStringArray("어긋난 저울바늘", "The wavering needle"),
-"spark.SYS_ECHO.for": PackedStringArray("몇 초 전의 움직임을 되짚는다.", "Trace the last few seconds.")
+"spark.SYS_ECHO.for": PackedStringArray("몇 초 전의 움직임을 되짚는다.", "Trace the last few seconds."),
+"imprint.scan": PackedStringArray("두 자국 살피기", "Study both traces"),
+"imprint.stop": PackedStringArray("두 순간 포착", "Catch both moments"),
+"imprint.compare": PackedStringArray("양쪽에서 멈춰 대조", "Stop on each side")
 })

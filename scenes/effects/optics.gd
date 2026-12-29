@@ -207,8 +207,11 @@ func _process(delta: float) -> void:
     var transfer: bool = inside and not projection and room.exchange != null and room.exchange.visible
     var depth := _close if transfer else pulse*.67
     if echo:
-        if is_instance_valid(_game.projection) and _game.projection.is_visible_in_tree():
-            var exhibit: Marker2D = _game.projection.get_node("Focus")
+        var subject: Node2D = _game.projection
+        if is_instance_valid(_game.impressions) and _game.impressions.is_visible_in_tree():
+            subject=_game.impressions
+        if is_instance_valid(subject) and subject.is_visible_in_tree():
+            var exhibit: Marker2D = subject.get_node("Focus")
             point = exhibit.get_global_transform_with_canvas().origin/$Plate.size
             # The tableau spans two props and, at the station, a trail on
             # the pavement. Leave that whole plane sharp when inspecting it.

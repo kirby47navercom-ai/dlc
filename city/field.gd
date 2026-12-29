@@ -60,6 +60,7 @@ var _spots: Array[Node2D] = []
 var errand: Node2D  # 이 구역 주민의 부탁. 의회 탑에는 없다.
 var _traces: Array[Node] = []
 var projection: Node2D
+var impressions: Node2D
 var _film_sites: Array[Node2D] = []
 var _street_motion := false
 var _light := Color.TRANSPARENT
@@ -752,12 +753,16 @@ func _process(delta: float) -> void:
     var actors_moving: bool = state.has("GFX_03") or state.has("ANI_04")
     _residents_tick(delta, actors_moving and hero.mobility, not state.people_restored())
     if mode != Mode.FIELD or survey.active:
+        if is_instance_valid(impressions) and impressions.visible:
+            impressions.clear()
         $HUD/ClimbNote.clear()
         hero.wind = 0  # 관측하며 걷는 동안 마지막 돌풍이 남지 않게 한다.
         return
     # 프레임 검토는 거리 위에 그려도 수첩·현상실과 같은 조사 시간이다.
     if film_paused:
         _update_duration(0.0)
+        if is_instance_valid(impressions):
+            impressions.examine(self,delta)
         hero.wind = 0
         return
     roofs.tick_echo(delta)
@@ -784,6 +789,8 @@ func _process(delta: float) -> void:
             hud.hint("맞바람    ·    잦아들 때 점프", 1.65)
         _old_wind = gust
     _update_duration(delta)
+    if is_instance_valid(impressions):
+        impressions.examine(self,delta)
     if growth._mail > 0:
         growth.field_tick(delta)
         return
@@ -812,13 +819,18 @@ func _process(delta: float) -> void:
             and echo_left<=0 and projection.available(self):
         spot=projection.get_parent()
         label="R   현장 재연"
-    elif is_instance_valid(projection) and projection.visible and spot==projection.get_parent():
+    elif resting_here and not ring and label.is_empty() and state.has("UI_GUIDE") and is_instance_valid(impressions):
+        label=impressions.hint(self)
+        if label: spot=impressions.get_parent()
+    if is_instance_valid(projection) and projection.visible and spot==projection.get_parent():
         label=""
     if not label.is_empty():
         # 노라의 조사 위치와 증인이 서 있는 자리는 서로 다르다.
         var subject: Node2D = spot.get_node("Icon") if spot == _witness else spot
         var anchor := subject.get_global_transform_with_canvas().origin
         anchor.y -= maxf(spot.height, 195) + 24
+        if is_instance_valid(impressions) and impressions.visible and spot==impressions.get_parent():
+            anchor.y=minf(anchor.y,impressions.get_node("Focus").get_global_transform_with_canvas().origin.y-105)
         if not state.has("UI_GUIDE") and spot.name in [&"a", &"b"] and label.begins_with("E "):
             label = "E   조사"
         if ring and not label.begins_with("F "):

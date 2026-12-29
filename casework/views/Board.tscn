@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://casework/imprints/Ticket.tscn" id="rubbing"]
 [ext_resource type="Material" path="res://art/city/ink.tres" id="cut"]
 [ext_resource type="Font" path="res://interface/press/title.tres" id="face_title"]
 [ext_resource type="Font" path="res://interface/press/tag.tres" id="face_tag"]
@@ -808,3 +809,39 @@ vertical_alignment = 1
 horizontal_alignment = 0
 autowrap_mode = 3
 clip_text = true
+
+[node name="Rubbing" parent="Findings/Row0" instance=ExtResource("rubbing")]
+visible = false
+position = Vector2(535, 39)
+rotation = -0.063
+scale = Vector2(0.414, 0.414)
+
+[node name="Rubbing" parent="Findings/Row1" instance=ExtResource("rubbing")]
+visible = false
+position = Vector2(535, 39)
+rotation = -0.063
+scale = Vector2(0.414, 0.414)
+
+[node name="Rubbing" parent="Findings/Row2" instance=ExtResource("rubbing")]
+visible = false
+position = Vector2(535, 39)
+rotation = -0.063
+scale = Vector2(0.414, 0.414)
+
+[node name="Rubbing" parent="Findings/Row3" instance=ExtResource("rubbing")]
+visible = false
+position = Vector2(535, 39)
+rotation = -0.063
+scale = Vector2(0.414, 0.414)
+
+[node name="Rubbing" parent="Findings/Row4" instance=ExtResource("rubbing")]
+visible = false
+position = Vector2(535, 39)
+rotation = -0.063
+scale = Vector2(0.414, 0.414)
+
+[node name="Rubbing" parent="Findings/Row5" instance=ExtResource("rubbing")]
+visible = false
+position = Vector2(535, 39)
+rotation = -0.063
+scale = Vector2(0.414, 0.414)

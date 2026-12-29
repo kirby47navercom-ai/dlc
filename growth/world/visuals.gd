@@ -545,7 +545,8 @@ func _town(delta: float) -> void:
             and _hero.is_on_floor() and absf(_hero.velocity.x) < 1.0:
         speaker = $Lectern
     if (not speaker or _game.mode != _game.Mode.FIELD or $Patch/Catch.visible
-            or (_zone>=0 and (_game.survey.active or _game.echo_left>0.0))
+            or (_zone>=0 and (_game.survey.active or _game.echo_left>0.0
+                or (is_instance_valid(_game.impressions) and _game.impressions.visible)))
             or _game.hud.prompt.is_visible_in_tree() or _game.growth.get_node("Overlay/Clock").visible
             or _game.growth.get_node("Overlay/Receipt").visible):
         _passerby = null

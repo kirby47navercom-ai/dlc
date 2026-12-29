@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://casework/imprints/Ticket.tscn" id="rubbing"]
 [ext_resource type="Script" path="res://casework/views/pencil.gd" id="pencil"]
 [ext_resource type="Script" path="res://casework/views/contrast.gd" id="contrast"]
 [ext_resource type="PackedScene" path="res://casework/views/Reference.tscn" id="tab"]
@@ -577,3 +578,18 @@ theme_override_colors/font_color = Color(0.1255, 0.2235, 0.2941, 1)
 vertical_alignment = 1
 horizontal_alignment = 0
 autowrap_mode = 3
+
+[node name="Rubbings" type="Node2D" parent="."]
+visible = false
+position = Vector2(267, 302)
+
+[node name="Left" parent="Rubbings" instance=ExtResource("rubbing")]
+position = Vector2(-15, -37)
+rotation = -0.066
+scale = Vector2(0.63, 0.63)
+
+[node name="Right" parent="Rubbings" instance=ExtResource("rubbing")]
+position = Vector2(15, 37)
+rotation = 0.065
+scale = Vector2(0.63, 0.63)
+half = 1

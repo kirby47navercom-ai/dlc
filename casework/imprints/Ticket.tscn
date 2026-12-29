@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://casework/imprints/ticket.gd" id="ticket"]
+[ext_resource type="Texture2D" path="res://art/inquiry/margins/wheel.tres" id="wheel"]
+[ext_resource type="Texture2D" path="res://art/inquiry/boots.tres" id="boots"]
+[ext_resource type="Texture2D" path="res://art/slices/capsule.tres" id="tube"]
+[ext_resource type="Texture2D" path="res://art/city/type.tres" id="type"]
+[ext_resource type="Font" path="res://interface/press/body.tres" id="digits"]
+
+[node name="Ticket" type="Node2D"]
+script = ExtResource("ticket")
+wheel = ExtResource("wheel")
+boots = ExtResource("boots")
+tube = ExtResource("tube")
+slug = ExtResource("type")
+digits = ExtResource("digits")

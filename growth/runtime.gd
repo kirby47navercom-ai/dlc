@@ -741,14 +741,28 @@ func _earn(kind: String, errors: int, special := false, rescue := false, passive
 
 
 func _pay(kind: String, errors := 0, special := false, rescue := false, passive := false) -> void:
+    var wanted := ""
+    if kind=="patrol" and zone>=0 and _mail<=0 and state.research.project:
+        var page: Resource=dossier.registry.requested()
+        if page:
+            var tool: String=dossier.registry.unmet(page)
+            if tool and state.stamps<state.entry(tool).cost:
+                wanted=tool
     var message := _earn(kind, errors, special, rescue, passive)
     $Visuals.reward()
+    var return_to_desk: bool=not wanted.is_empty() and state.reason(wanted).is_empty()
     if kind == "mail":
         game.hud.notice.hide()
         $Overlay/Receipt.open(game,special,_elapsed,message)
     else:
-        announce(message)
+        announce(message,restore_prompt(wanted) if return_to_desk else "")
     _update()
+    if return_to_desk and not state.has("ECO_CALL"):
+        var bench:=game.points.get_node_or_null("Desk") as Node2D
+        if bench: _point_to_purchase(bench.global_position-Vector2(0,92))
+    elif wanted:
+        var more:=supply_for(wanted)
+        if more: _point_to_purchase(more.source())
 
 
 func announce(message: String, next_goal := "") -> void:
@@ -1068,6 +1082,46 @@ func _show_route() -> void:
     $Overlay/Clock/Route.text = tr("%s · %.1f초 · %s %d m · %s · 고리 %d/3") % [tr(mail_to[_recipient]),ceilf(_mail*10.0-0.0001)/10.0,tr(arrow),absi(roundi(dx/state.CATALOG.METRE)),rank,_rings]
 
 
+## A player-selected part can lead back to a visible seam. Do not create
+## emergency income, retarget a delivery or point at an inaccessible deck.
+func supply_for(part: String) -> Node2D:
+    if zone<0 or not active or not part or not $Rifts.visible or _mail>0:
+        return null
+    var item: Resource=state.entry(part)
+    if not item or state.has(part) or state.stamps>=item.cost or state.rank()<item.level:
+        return null
+    var best: Node2D
+    var nearest_x:=INF
+    for site in _rifts:
+        if not site.visible or not site.on_pavement():
+            continue
+        var gap:=absf(site.global_position.x-game.hero.global_position.x)
+        if gap<nearest_x:
+            best=site
+            nearest_x=gap
+    return best
+
+
+func restore_prompt(part: String) -> String:
+    var key := "C   " if state.has("ECO_CALL") else workbench_hint()+"    ·    "
+    return key+tr("%s 복원 가능") % tr(state.entry(part).title)
+
+
+func supply_hint(part: String, site: Node2D) -> String:
+    var shortfall: int=state.entry(part).cost-state.stamps
+    var heading: String=game._heading(site)
+    var at:=nearest()
+    if at>=0 and site==_rifts[at] and not _story_priority():
+        heading="E   "
+    return heading+tr("우표 %d장 부족   ·   가까운 균열 수거") % shortfall+"   ·   "+tr(state.entry(part).title)
+
+
+func _point_to_purchase(destination: Vector2) -> void:
+    _guide_due=false
+    if state.has("UI_GUIDE") and not (game.hud.preferences and game.hud.preferences.values.motion):
+        _guide_to(destination)
+
+
 func _guide_to(target: Vector2, entering := false) -> void:
     if zone >= 0:
         $Guide.fly(game.hero.position - Vector2(0,208),target,entering)
@@ -1076,6 +1130,12 @@ func _guide_to(target: Vector2, entering := false) -> void:
 func _entrance_guide() -> void:
     _guide_due = false
     if _mail > 0: return
+    var pinned: Resource=dossier.registry.requested() if state.research.project else null
+    if pinned and not game.record.recipient_at(zone) and not game.record.waiting_at_bench():
+        var source:=supply_for(dossier.registry.unmet(pinned))
+        if source:
+            _point_to_purchase(source.source())
+            return
     var targets: Array[Vector2] = []
     if game.record.recipient_at(zone) > 0:
         targets.append(game.points.get_node("NPC/Icon").global_position)

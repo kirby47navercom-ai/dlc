@@ -1119,6 +1119,9 @@ func _need(id: String) -> String:
     if state.rank() < target.level:
         return "%s   ·   게임 Lv. %d 필요    /    균열과 제보로 경험치 획득" % [target.title,target.level]
     if state.stamps < target.cost:
+        var supply: Node2D=growth.supply_for(id)
+        if supply and state.has("UI_GUIDE"):
+            return growth.supply_hint(id,supply)
         return "균열 수거   ·   %s까지 우표 %d장" % [target.title,target.cost-state.stamps]
     return "%s   ·   %s 복원    우표 %d장" % [growth.workbench_hint(),target.title,target.cost]
 

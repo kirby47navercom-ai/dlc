@@ -38,6 +38,10 @@ func update_bridge() -> void:
     modulate.a = 0.0 if is_instance_valid(_bridge) and _bridge.modulate.a < 0.5 else 1.0
 
 
+func on_pavement() -> bool:
+    return not _deck and modulate.a>0.0
+
+
 func reachable(feet: Vector2) -> bool:
     # 강화된 자석도 발판 아래 도로나 사라진 다리에서는 회수하지 못한다.
     return modulate.a > 0.0 and (not _deck or absf(feet.y - _feet) <= reach_above)

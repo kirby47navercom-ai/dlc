@@ -303,7 +303,11 @@ func _entry() -> void:
         if data.project != page.id:
             data.project = page.id
             _mark()
-        if state.has("ECO_CALL") or game.growth.near_offer():
+        var source: Node2D = game.growth.supply_for(part)
+        if source:
+            _return_field(game.growth.supply_hint(part,source))
+            game.growth._point_to_purchase(source.source())
+        elif state.has("ECO_CALL") or game.growth.near_offer():
             _fold()
             game.growth.open()
         else:

@@ -94,7 +94,7 @@
         'tests/early_signals'
         'tests/onsite'
         'tests/errands'
-        'tests/walkers'
+        'tests/postage_route'
         'tests/city_play'
         'tests/automation'
         'tests/save_recovery'
@@ -146,7 +146,7 @@
         'watch_dial'=1; 'watch_back'=1;
         'front_*'=14; 'sight_*'=23; 'optics_*'=22;
         'reopen_*'=8; 'margin_*'=7; 'sunrise_*'=14; 'return_*'=14; 'assembly_*'=8; 'impression_*'=24; 'lab_*'=26; 'observe_*'=46; 'memory_*'=9; 'map_*'=5;
-        'echo_*'=20; 'onsite_*'=20; 'link_*'=14; 'tuned_*'=40;
+        'echo_*'=20; 'onsite_*'=20; 'link_*'=14; 'tuned_*'=46;
         'spark_*'=6;
         'pencil_*'=24;
         'scale_*'=6; 'trace_*'=14; 'aside_*'=6; 'streetbeat_*'=20; 'weight_*'=2; 'quiet_*'=2;
@@ -165,6 +165,7 @@
         'tests/field_prints' = 'PASS Ink ruler · 3 captures'
         'tests/field_replay' = 'PASS Street projections · 7 sites, 13 captures'
         'tests/imprints' = 'PASS Imprints · 3 sites, 11 captures'
+        'tests/postage_route' = 'PASS Fare · two returns, 6 captures'
         'tests/early_signals' = 'Street glints · 3 tools · 0 failures'
         'tests/onsite' = 'PASS Live evidence · 20 captures'
         'tests/errands' = 'Errands · 6 answers, 36 moves, 83 captures, 0 failures'

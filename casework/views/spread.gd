@@ -259,7 +259,8 @@ func contents(ch: int, selected: int, move := false) -> void:
             hint = page.shortcut
             verb = "상세 기록"
         else:
-            $Index/Sub.text = "조사 기록  %02d" % (selected+1)
+            var secured: bool=page.rooftop>=0 and registry.data.records.has(page.id)
+            $Index/Sub.text = tr("확보한 물증  %02d") % (selected+1) if secured else "조사 기록  %02d" % (selected+1)
             $Index/Question.text = "다락의 계산서가 가리키는 찻상은 어디에 있을까?" if page.id=="cups" and registry.room_locked(page) else page.question
             note = registry.advice(page)
             var prior: Resource = registry.prerequisite(page)
@@ -270,7 +271,9 @@ func contents(ch: int, selected: int, move := false) -> void:
                 verb = "앞선 물증"
             elif part:
                 verb = "작업대 안내"
-                if registry.state.has("ECO_CALL") or (registry.game and registry.game.growth.near_offer()):
+                if registry.zone>=0 and registry.game and registry.game.growth.supply_for(part):
+                    verb = "균열 안내"
+                elif registry.state.has("ECO_CALL") or (registry.game and registry.game.growth.near_offer()):
                     verb = "작업대"
             elif registry.room_locked(page) and registry.exists(page.id):
                 hint = registry.room_tip(page)

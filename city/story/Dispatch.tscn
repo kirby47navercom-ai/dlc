@@ -10,10 +10,8 @@
 [ext_resource type="Texture2D" path="res://art/slices/letter.tres" id="letter"]
 
 [node name="Dispatch" type="Control"]
-offset_left = 270.0
-offset_top = 388.0
-offset_right = 1330.0
-offset_bottom = 841.0
+offset_right = 1060.0
+offset_bottom = 453.0
 mouse_filter = 2
 script = ExtResource("dispatch")
 

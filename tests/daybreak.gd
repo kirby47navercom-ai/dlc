@@ -23,6 +23,9 @@ func recover_order() -> void:
     var panel = city.get_node("HUD/Dispatch")
     var mouse = preload("res://tests/pointer_input.gd")
     check(not city.hud.talk.visible and not city._wound_down, "recover the original while Otto can help")
+    var letter: Rect2 = panel.get_rect()
+    check(is_equal_approx(letter.get_center().x, 800.) and letter.position.y >= 350. and letter.end.y < 900.,
+            "the order is centered below the characters in the campaign HUD")
     await tap()
     check(panel.visible and panel.tool == panel.Tool.NONE, "a dialogue press cannot send a copy")
     await mouse.hit(panel.get_node("Keys/Heat/Caption"))

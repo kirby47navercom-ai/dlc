@@ -1,0 +1,368 @@
+[gd_scene format=3]
+
+[ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
+[ext_resource type="Font" path="res://interface/press/memo.tres" id="memo"]
+[ext_resource type="Font" path="res://interface/press/title.tres" id="title"]
+[ext_resource type="Font" path="res://interface/press/number.tres" id="number"]
+[ext_resource type="Font" path="res://interface/press/tag.tres" id="tag"]
+[ext_resource type="Script" path="res://interface/language/inscription.gd" id="ins"]
+[ext_resource type="Texture2D" path="res://growth/ui/label_sheet.svg" id="ticket"]
+[ext_resource type="Texture2D" path="res://city/book/scrap.svg" id="scrap"]
+[ext_resource type="Texture2D" path="res://growth/ui/peg.svg" id="pin"]
+[ext_resource type="Texture2D" path="res://growth/ui/tape.svg" id="tape"]
+[ext_resource type="Texture2D" path="res://growth/ui/caption_ink.svg" id="ink"]
+[ext_resource type="Texture2D" path="res://interface/press/paper.svg" id="paper"]
+[ext_resource type="Script" path="res://casework/onsite/cylinder.gd" id="logic"]
+[ext_resource type="Texture2D" path="res://art/mechanisms/press.webp" id="press"]
+[ext_resource type="Texture2D" path="res://art/inquiry/margins/roller.tres" id="roll"]
+
+[node name="Cylinder" type="Control"]
+offset_left = 0
+offset_top = 0
+offset_right = 1600
+offset_bottom = 276
+mouse_filter = 2
+script = ExtResource("logic")
+task = "덧인쇄가 닿기 전, 원문 세 칸이 온전히 찍히는 순간에 시쇄한다."
+keys = "A / D  한 장씩    W / S  속도    F  시쇄"
+first_tip = "정지한 채 한 칸씩 돌려도 된다. 세 칸에 모두 잉크가 닿는 순간을 찾는다."
+second_tip = "인쇄가 끝나고 두 번째 테두리가 덮이기 전, 첫 번째 종이를 꺼낸다."
+
+[node name="Wheel" type="Control" parent="."]
+offset_left = 112
+offset_top = -64
+offset_right = 525
+offset_bottom = 264
+mouse_filter = 2
+
+[node name="Machine" type="Sprite2D" parent="Wheel"]
+position = Vector2(204,159)
+texture = ExtResource("press")
+hframes = 6
+vframes = 4
+
+[node name="Bed" type="Control" parent="."]
+offset_left = 523
+offset_top = 3
+offset_right = 1041
+offset_bottom = 253
+mouse_filter = 2
+
+[node name="Felt" type="TextureRect" parent="Bed"]
+offset_left = -16
+offset_top = -5
+offset_right = 536
+offset_bottom = 258
+mouse_filter = 2
+texture = ExtResource("ink")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Stage" type="Label" parent="Bed"]
+offset_left = 16
+offset_top = 14
+offset_right = 284
+offset_bottom = 79
+mouse_filter = 2
+text = "원본 인쇄"
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 29
+theme_override_colors/font_color = Color(1.0, 0.95, 0.77, 1)
+vertical_alignment = 1
+horizontal_alignment = 1
+clip_text = true
+autowrap_mode = 3
+metadata/reading_step = 2
+script = ExtResource("ins")
+
+[node name="Speed" type="Label" parent="Bed"]
+offset_left = 290
+offset_top = 15
+offset_right = 506
+offset_bottom = 75
+mouse_filter = 2
+text = "느리게"
+theme_override_fonts/font = ExtResource("memo")
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(1, 0.82, 0.40, 1)
+vertical_alignment = 1
+horizontal_alignment = 1
+clip_text = true
+autowrap_mode = 3
+metadata/reading_step = 2
+script = ExtResource("ins")
+
+[node name="Ticks" type="Control" parent="Bed"]
+offset_left = 26
+offset_top = 84
+offset_right = 493
+offset_bottom = 170
+mouse_filter = 2
+
+[node name="T0" type="Control" parent="Bed/Ticks"]
+offset_left = 0
+offset_top = 0
+offset_right = 74
+offset_bottom = 80
+mouse_filter = 2
+
+[node name="Number" type="Label" parent="Bed/Ticks/T0"]
+offset_left = 0
+offset_top = 0
+offset_right = 74
+offset_bottom = 80
+mouse_filter = 2
+text = "01"
+theme_override_fonts/font = ExtResource("number")
+theme_override_font_sizes/font_size = 25
+theme_override_colors/font_color = Color(1.0, 0.95, 0.77, 1)
+vertical_alignment = 1
+horizontal_alignment = 1
+clip_text = true
+autowrap_mode = 3
+metadata/reading_step = 2
+script = ExtResource("ins")
+
+[node name="T1" type="Control" parent="Bed/Ticks"]
+offset_left = 78
+offset_top = 0
+offset_right = 152
+offset_bottom = 80
+mouse_filter = 2
+
+[node name="Number" type="Label" parent="Bed/Ticks/T1"]
+offset_left = 0
+offset_top = 0
+offset_right = 74
+offset_bottom = 80
+mouse_filter = 2
+text = "02"
+theme_override_fonts/font = ExtResource("number")
+theme_override_font_sizes/font_size = 25
+theme_override_colors/font_color = Color(1.0, 0.95, 0.77, 1)
+vertical_alignment = 1
+horizontal_alignment = 1
+clip_text = true
+autowrap_mode = 3
+metadata/reading_step = 2
+script = ExtResource("ins")
+
+[node name="T2" type="Control" parent="Bed/Ticks"]
+offset_left = 156
+offset_top = 0
+offset_right = 230
+offset_bottom = 80
+mouse_filter = 2
+
+[node name="Number" type="Label" parent="Bed/Ticks/T2"]
+offset_left = 0
+offset_top = 0
+offset_right = 74
+offset_bottom = 80
+mouse_filter = 2
+text = "03"
+theme_override_fonts/font = ExtResource("number")
+theme_override_font_sizes/font_size = 25
+theme_override_colors/font_color = Color(1.0, 0.95, 0.77, 1)
+vertical_alignment = 1
+horizontal_alignment = 1
+clip_text = true
+autowrap_mode = 3
+metadata/reading_step = 2
+script = ExtResource("ins")
+
+[node name="T3" type="Control" parent="Bed/Ticks"]
+offset_left = 234
+offset_top = 0
+offset_right = 308
+offset_bottom = 80
+mouse_filter = 2
+
+[node name="Number" type="Label" parent="Bed/Ticks/T3"]
+offset_left = 0
+offset_top = 0
+offset_right = 74
+offset_bottom = 80
+mouse_filter = 2
+text = "04"
+theme_override_fonts/font = ExtResource("number")
+theme_override_font_sizes/font_size = 25
+theme_override_colors/font_color = Color(1.0, 0.95, 0.77, 1)
+vertical_alignment = 1
+horizontal_alignment = 1
+clip_text = true
+autowrap_mode = 3
+metadata/reading_step = 2
+script = ExtResource("ins")
+
+[node name="T4" type="Control" parent="Bed/Ticks"]
+offset_left = 312
+offset_top = 0
+offset_right = 386
+offset_bottom = 80
+mouse_filter = 2
+
+[node name="Number" type="Label" parent="Bed/Ticks/T4"]
+offset_left = 0
+offset_top = 0
+offset_right = 74
+offset_bottom = 80
+mouse_filter = 2
+text = "05"
+theme_override_fonts/font = ExtResource("number")
+theme_override_font_sizes/font_size = 25
+theme_override_colors/font_color = Color(1.0, 0.95, 0.77, 1)
+vertical_alignment = 1
+horizontal_alignment = 1
+clip_text = true
+autowrap_mode = 3
+metadata/reading_step = 2
+script = ExtResource("ins")
+
+[node name="T5" type="Control" parent="Bed/Ticks"]
+offset_left = 390
+offset_top = 0
+offset_right = 464
+offset_bottom = 80
+mouse_filter = 2
+
+[node name="Number" type="Label" parent="Bed/Ticks/T5"]
+offset_left = 0
+offset_top = 0
+offset_right = 74
+offset_bottom = 80
+mouse_filter = 2
+text = "06"
+theme_override_fonts/font = ExtResource("number")
+theme_override_font_sizes/font_size = 25
+theme_override_colors/font_color = Color(1.0, 0.95, 0.77, 1)
+vertical_alignment = 1
+horizontal_alignment = 1
+clip_text = true
+autowrap_mode = 3
+metadata/reading_step = 2
+script = ExtResource("ins")
+
+[node name="Counter" type="Label" parent="Bed"]
+offset_left = 44
+offset_top = 178
+offset_right = 470
+offset_bottom = 234
+mouse_filter = 2
+text = "급지"
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 23
+theme_override_colors/font_color = Color(1.0, 0.95, 0.77, 1)
+vertical_alignment = 1
+horizontal_alignment = 1
+clip_text = true
+autowrap_mode = 3
+metadata/reading_step = 2
+script = ExtResource("ins")
+
+[node name="Print" type="Control" parent="."]
+offset_left = 1093
+offset_top = -25
+offset_right = 1479
+offset_bottom = 257
+mouse_filter = 2
+rotation = 0.024
+pivot_offset = Vector2(193,141)
+
+[node name="Paper" type="TextureRect" parent="Print"]
+offset_left = 0
+offset_top = 0
+offset_right = 386
+offset_bottom = 282
+mouse_filter = 2
+texture = ExtResource("paper")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Tape" type="TextureRect" parent="Print"]
+offset_left = 125
+offset_top = -10
+offset_right = 275
+offset_bottom = 30
+mouse_filter = 2
+texture = ExtResource("tape")
+expand_mode = 1
+stretch_mode = 0
+rotation = -0.03
+pivot_offset = Vector2(75,20)
+
+[node name="Serial" type="Label" parent="Print"]
+offset_left = 29
+offset_top = 32
+offset_right = 357
+offset_bottom = 78
+mouse_filter = 2
+text = "시쇄 대기"
+theme_override_fonts/font = ExtResource("memo")
+theme_override_font_sizes/font_size = 25
+theme_override_colors/font_color = Color(0.58, 0.19, 0.11, 1)
+vertical_alignment = 1
+horizontal_alignment = 1
+clip_text = true
+autowrap_mode = 3
+metadata/reading_step = 2
+script = ExtResource("ins")
+
+[node name="Word0" type="Label" parent="Print"]
+offset_left = 31
+offset_top = 81
+offset_right = 355
+offset_bottom = 134
+mouse_filter = 2
+text = ""
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.09, 0.21, 0.3, 1)
+vertical_alignment = 1
+horizontal_alignment = 1
+clip_text = true
+autowrap_mode = 3
+metadata/reading_step = 2
+script = ExtResource("ins")
+
+[node name="Word1" type="Label" parent="Print"]
+offset_left = 31
+offset_top = 138
+offset_right = 355
+offset_bottom = 191
+mouse_filter = 2
+text = ""
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.09, 0.21, 0.3, 1)
+vertical_alignment = 1
+horizontal_alignment = 1
+clip_text = true
+autowrap_mode = 3
+metadata/reading_step = 2
+script = ExtResource("ins")
+
+[node name="Word2" type="Label" parent="Print"]
+offset_left = 31
+offset_top = 195
+offset_right = 355
+offset_bottom = 248
+mouse_filter = 2
+text = ""
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.09, 0.21, 0.3, 1)
+vertical_alignment = 1
+horizontal_alignment = 1
+clip_text = true
+autowrap_mode = 3
+metadata/reading_step = 2
+script = ExtResource("ins")
+
+[node name="Bolts" type="Control" parent="."]
+offset_left = 0
+offset_top = 0
+offset_right = 1600
+offset_bottom = 273
+mouse_filter = 2
+z_index = 1

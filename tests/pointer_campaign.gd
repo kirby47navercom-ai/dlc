@@ -22,7 +22,9 @@ class PointerEvidence:
         tray = gauge.get_node("Tray")
         subject = "%s/%d %s" % [lab.page.id, lab.slot, lab.kind]
         await host.frames(29)
-        if lab.study:
+        if pages.on_site():
+            await work_at_scene(lab.page.id)
+        elif lab.study:
             await Steps.point(lab, tray, Steps.keys(lab), click_sample)
         elif lab.network:
             await route_light(lab.network)
@@ -46,8 +48,27 @@ class PointerEvidence:
                 "verify by mouse " + subject)
 
 
+    func work_at_scene(id: String) -> void:
+        var surface = pages.field_study.surface
+        var points := []
+        match id:
+            "cups":
+                points = [surface.places.get_child(0),surface.places.get_child(3)]
+            "draft":
+                points = [surface.get_node("Film/Track0/Slots/F2"),surface.get_node("Film/Track1/Slots/F3")]
+            "roller":
+                points = [surface.get_node("Bed/Ticks/T2"),surface.get_node("Print")]
+            "punch":
+                points = [pages.field_study.link,pages.field_study.replay,surface.cards.get_child(5)]
+        for point in points:
+            expect(point.is_visible_in_tree(), "hidden target on " + id)
+            await Mouse.hit(point)
+            actions += 1
+
+
     func press_caption(code: String) -> void:
-        for button in pages.spread.commands.get_children():
+        var commands = pages.field_study.bar if pages.on_site() else pages.spread.commands
+        for button in commands.get_children():
             if button.is_visible_in_tree() and button.keys == code:
                 await Mouse.hit(button.get_node("Caption"))
                 actions += 1

@@ -1,0 +1,809 @@
+[gd_scene format=3]
+
+[ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
+[ext_resource type="Font" path="res://interface/press/memo.tres" id="memo"]
+[ext_resource type="Font" path="res://interface/press/title.tres" id="title"]
+[ext_resource type="Font" path="res://interface/press/number.tres" id="number"]
+[ext_resource type="Font" path="res://interface/press/tag.tres" id="tag"]
+[ext_resource type="Script" path="res://interface/language/inscription.gd" id="ins"]
+[ext_resource type="Texture2D" path="res://growth/ui/label_sheet.svg" id="ticket"]
+[ext_resource type="Texture2D" path="res://city/book/scrap.svg" id="scrap"]
+[ext_resource type="Texture2D" path="res://growth/ui/peg.svg" id="pin"]
+[ext_resource type="Texture2D" path="res://growth/ui/tape.svg" id="tape"]
+[ext_resource type="Texture2D" path="res://growth/ui/caption_ink.svg" id="ink"]
+[ext_resource type="Texture2D" path="res://interface/press/paper.svg" id="paper"]
+[ext_resource type="Script" path="res://casework/onsite/strips.gd" id="logic"]
+[ext_resource type="Texture2D" path="res://art/slices/capsule.tres" id="capsule"]
+[ext_resource type="Texture2D" path="res://art/city/press.tres" id="press"]
+[ext_resource type="Texture2D" path="res://art/mechanisms/tube.webp" id="reel"]
+
+[node name="Strips" type="Control"]
+offset_left = 0
+offset_top = 0
+offset_right = 1600
+offset_bottom = 276
+mouse_filter = 2
+script = ExtResource("logic")
+task = "초고가 출발한 순간과 활자가 처음 바뀐 순간을 각각 표시한다."
+keys = "A / D  한 장씩    W / S  띠    F  핀"
+first_tip = "초고가 지붕에 도착한 순간과 기송관을 떠난 순간은 다르다."
+second_tip = "위에는 발사 순간, 아래에는 글자가 처음 바뀐 순간을 남긴다."
+
+[node name="Film" type="Control" parent="."]
+offset_left = 0
+offset_top = 0
+offset_right = 1600
+offset_bottom = 260
+mouse_filter = 2
+
+[node name="Track0" type="Control" parent="Film"]
+offset_left = 244
+offset_top = 4
+offset_right = 1355
+offset_bottom = 127
+mouse_filter = 2
+
+[node name="Backing" type="TextureRect" parent="Film/Track0"]
+offset_left = -7
+offset_top = -3
+offset_right = 1118
+offset_bottom = 126
+mouse_filter = 2
+texture = ExtResource("ink")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Name" type="Label" parent="Film/Track0"]
+offset_left = 22
+offset_top = 26
+offset_right = 171
+offset_bottom = 96
+mouse_filter = 2
+text = "기송관"
+theme_override_fonts/font = ExtResource("memo")
+theme_override_font_sizes/font_size = 29
+theme_override_colors/font_color = Color(1.0, 0.95, 0.77, 1)
+vertical_alignment = 1
+horizontal_alignment = 1
+clip_text = true
+autowrap_mode = 3
+metadata/reading_step = 2
+script = ExtResource("ins")
+
+[node name="Slots" type="Control" parent="Film/Track0"]
+offset_left = 175
+offset_top = 0
+offset_right = 1075
+offset_bottom = 123
+mouse_filter = 2
+
+[node name="F0" type="Control" parent="Film/Track0/Slots"]
+offset_left = 0
+offset_top = 10
+offset_right = 143
+offset_bottom = 113
+mouse_filter = 2
+
+[node name="Frame" type="TextureRect" parent="Film/Track0/Slots/F0"]
+offset_left = 0
+offset_top = 0
+offset_right = 143
+offset_bottom = 103
+mouse_filter = 2
+texture = ExtResource("scrap")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Art" type="TextureRect" parent="Film/Track0/Slots/F0"]
+offset_left = 20
+offset_top = 4
+offset_right = 123
+offset_bottom = 64
+mouse_filter = 2
+texture = ExtResource("capsule")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="Film/Track0/Slots/F0"]
+offset_left = 5
+offset_top = 63
+offset_right = 138
+offset_bottom = 101
+mouse_filter = 2
+text = "발사"
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.09, 0.21, 0.3, 1)
+vertical_alignment = 1
+horizontal_alignment = 1
+clip_text = true
+autowrap_mode = 3
+metadata/reading_step = 2
+script = ExtResource("ins")
+
+[node name="Pin" type="TextureRect" parent="Film/Track0/Slots/F0"]
+offset_left = 103
+offset_top = -8
+offset_right = 145
+offset_bottom = 35
+mouse_filter = 2
+texture = ExtResource("pin")
+expand_mode = 1
+stretch_mode = 0
+visible = false
+
+[node name="F1" type="Control" parent="Film/Track0/Slots"]
+offset_left = 151
+offset_top = 10
+offset_right = 294
+offset_bottom = 113
+mouse_filter = 2
+
+[node name="Frame" type="TextureRect" parent="Film/Track0/Slots/F1"]
+offset_left = 0
+offset_top = 0
+offset_right = 143
+offset_bottom = 103
+mouse_filter = 2
+texture = ExtResource("scrap")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Art" type="TextureRect" parent="Film/Track0/Slots/F1"]
+offset_left = 20
+offset_top = 4
+offset_right = 123
+offset_bottom = 64
+mouse_filter = 2
+texture = ExtResource("capsule")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="Film/Track0/Slots/F1"]
+offset_left = 5
+offset_top = 63
+offset_right = 138
+offset_bottom = 101
+mouse_filter = 2
+text = "발사"
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.09, 0.21, 0.3, 1)
+vertical_alignment = 1
+horizontal_alignment = 1
+clip_text = true
+autowrap_mode = 3
+metadata/reading_step = 2
+script = ExtResource("ins")
+
+[node name="Pin" type="TextureRect" parent="Film/Track0/Slots/F1"]
+offset_left = 103
+offset_top = -8
+offset_right = 145
+offset_bottom = 35
+mouse_filter = 2
+texture = ExtResource("pin")
+expand_mode = 1
+stretch_mode = 0
+visible = false
+
+[node name="F2" type="Control" parent="Film/Track0/Slots"]
+offset_left = 302
+offset_top = 10
+offset_right = 445
+offset_bottom = 113
+mouse_filter = 2
+
+[node name="Frame" type="TextureRect" parent="Film/Track0/Slots/F2"]
+offset_left = 0
+offset_top = 0
+offset_right = 143
+offset_bottom = 103
+mouse_filter = 2
+texture = ExtResource("scrap")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Art" type="TextureRect" parent="Film/Track0/Slots/F2"]
+offset_left = 20
+offset_top = 4
+offset_right = 123
+offset_bottom = 64
+mouse_filter = 2
+texture = ExtResource("capsule")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="Film/Track0/Slots/F2"]
+offset_left = 5
+offset_top = 63
+offset_right = 138
+offset_bottom = 101
+mouse_filter = 2
+text = "발사"
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.09, 0.21, 0.3, 1)
+vertical_alignment = 1
+horizontal_alignment = 1
+clip_text = true
+autowrap_mode = 3
+metadata/reading_step = 2
+script = ExtResource("ins")
+
+[node name="Pin" type="TextureRect" parent="Film/Track0/Slots/F2"]
+offset_left = 103
+offset_top = -8
+offset_right = 145
+offset_bottom = 35
+mouse_filter = 2
+texture = ExtResource("pin")
+expand_mode = 1
+stretch_mode = 0
+visible = false
+
+[node name="F3" type="Control" parent="Film/Track0/Slots"]
+offset_left = 453
+offset_top = 10
+offset_right = 596
+offset_bottom = 113
+mouse_filter = 2
+
+[node name="Frame" type="TextureRect" parent="Film/Track0/Slots/F3"]
+offset_left = 0
+offset_top = 0
+offset_right = 143
+offset_bottom = 103
+mouse_filter = 2
+texture = ExtResource("scrap")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Art" type="TextureRect" parent="Film/Track0/Slots/F3"]
+offset_left = 20
+offset_top = 4
+offset_right = 123
+offset_bottom = 64
+mouse_filter = 2
+texture = ExtResource("capsule")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="Film/Track0/Slots/F3"]
+offset_left = 5
+offset_top = 63
+offset_right = 138
+offset_bottom = 101
+mouse_filter = 2
+text = "발사"
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.09, 0.21, 0.3, 1)
+vertical_alignment = 1
+horizontal_alignment = 1
+clip_text = true
+autowrap_mode = 3
+metadata/reading_step = 2
+script = ExtResource("ins")
+
+[node name="Pin" type="TextureRect" parent="Film/Track0/Slots/F3"]
+offset_left = 103
+offset_top = -8
+offset_right = 145
+offset_bottom = 35
+mouse_filter = 2
+texture = ExtResource("pin")
+expand_mode = 1
+stretch_mode = 0
+visible = false
+
+[node name="F4" type="Control" parent="Film/Track0/Slots"]
+offset_left = 604
+offset_top = 10
+offset_right = 747
+offset_bottom = 113
+mouse_filter = 2
+
+[node name="Frame" type="TextureRect" parent="Film/Track0/Slots/F4"]
+offset_left = 0
+offset_top = 0
+offset_right = 143
+offset_bottom = 103
+mouse_filter = 2
+texture = ExtResource("scrap")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Art" type="TextureRect" parent="Film/Track0/Slots/F4"]
+offset_left = 20
+offset_top = 4
+offset_right = 123
+offset_bottom = 64
+mouse_filter = 2
+texture = ExtResource("capsule")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="Film/Track0/Slots/F4"]
+offset_left = 5
+offset_top = 63
+offset_right = 138
+offset_bottom = 101
+mouse_filter = 2
+text = "발사"
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.09, 0.21, 0.3, 1)
+vertical_alignment = 1
+horizontal_alignment = 1
+clip_text = true
+autowrap_mode = 3
+metadata/reading_step = 2
+script = ExtResource("ins")
+
+[node name="Pin" type="TextureRect" parent="Film/Track0/Slots/F4"]
+offset_left = 103
+offset_top = -8
+offset_right = 145
+offset_bottom = 35
+mouse_filter = 2
+texture = ExtResource("pin")
+expand_mode = 1
+stretch_mode = 0
+visible = false
+
+[node name="F5" type="Control" parent="Film/Track0/Slots"]
+offset_left = 755
+offset_top = 10
+offset_right = 898
+offset_bottom = 113
+mouse_filter = 2
+
+[node name="Frame" type="TextureRect" parent="Film/Track0/Slots/F5"]
+offset_left = 0
+offset_top = 0
+offset_right = 143
+offset_bottom = 103
+mouse_filter = 2
+texture = ExtResource("scrap")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Art" type="TextureRect" parent="Film/Track0/Slots/F5"]
+offset_left = 20
+offset_top = 4
+offset_right = 123
+offset_bottom = 64
+mouse_filter = 2
+texture = ExtResource("capsule")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="Film/Track0/Slots/F5"]
+offset_left = 5
+offset_top = 63
+offset_right = 138
+offset_bottom = 101
+mouse_filter = 2
+text = "발사"
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.09, 0.21, 0.3, 1)
+vertical_alignment = 1
+horizontal_alignment = 1
+clip_text = true
+autowrap_mode = 3
+metadata/reading_step = 2
+script = ExtResource("ins")
+
+[node name="Pin" type="TextureRect" parent="Film/Track0/Slots/F5"]
+offset_left = 103
+offset_top = -8
+offset_right = 145
+offset_bottom = 35
+mouse_filter = 2
+texture = ExtResource("pin")
+expand_mode = 1
+stretch_mode = 0
+visible = false
+
+[node name="Track1" type="Control" parent="Film"]
+offset_left = 244
+offset_top = 133
+offset_right = 1355
+offset_bottom = 256
+mouse_filter = 2
+
+[node name="Backing" type="TextureRect" parent="Film/Track1"]
+offset_left = -7
+offset_top = -3
+offset_right = 1118
+offset_bottom = 126
+mouse_filter = 2
+texture = ExtResource("ink")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Name" type="Label" parent="Film/Track1"]
+offset_left = 22
+offset_top = 26
+offset_right = 171
+offset_bottom = 96
+mouse_filter = 2
+text = "윤전기"
+theme_override_fonts/font = ExtResource("memo")
+theme_override_font_sizes/font_size = 29
+theme_override_colors/font_color = Color(1.0, 0.95, 0.77, 1)
+vertical_alignment = 1
+horizontal_alignment = 1
+clip_text = true
+autowrap_mode = 3
+metadata/reading_step = 2
+script = ExtResource("ins")
+
+[node name="Slots" type="Control" parent="Film/Track1"]
+offset_left = 175
+offset_top = 0
+offset_right = 1075
+offset_bottom = 123
+mouse_filter = 2
+
+[node name="F0" type="Control" parent="Film/Track1/Slots"]
+offset_left = 0
+offset_top = 10
+offset_right = 143
+offset_bottom = 113
+mouse_filter = 2
+
+[node name="Frame" type="TextureRect" parent="Film/Track1/Slots/F0"]
+offset_left = 0
+offset_top = 0
+offset_right = 143
+offset_bottom = 103
+mouse_filter = 2
+texture = ExtResource("scrap")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Art" type="TextureRect" parent="Film/Track1/Slots/F0"]
+offset_left = 20
+offset_top = 4
+offset_right = 123
+offset_bottom = 64
+mouse_filter = 2
+texture = ExtResource("press")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="Film/Track1/Slots/F0"]
+offset_left = 5
+offset_top = 63
+offset_right = 138
+offset_bottom = 101
+mouse_filter = 2
+text = "발사"
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.09, 0.21, 0.3, 1)
+vertical_alignment = 1
+horizontal_alignment = 1
+clip_text = true
+autowrap_mode = 3
+metadata/reading_step = 2
+script = ExtResource("ins")
+
+[node name="Pin" type="TextureRect" parent="Film/Track1/Slots/F0"]
+offset_left = 103
+offset_top = -8
+offset_right = 145
+offset_bottom = 35
+mouse_filter = 2
+texture = ExtResource("pin")
+expand_mode = 1
+stretch_mode = 0
+visible = false
+
+[node name="F1" type="Control" parent="Film/Track1/Slots"]
+offset_left = 151
+offset_top = 10
+offset_right = 294
+offset_bottom = 113
+mouse_filter = 2
+
+[node name="Frame" type="TextureRect" parent="Film/Track1/Slots/F1"]
+offset_left = 0
+offset_top = 0
+offset_right = 143
+offset_bottom = 103
+mouse_filter = 2
+texture = ExtResource("scrap")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Art" type="TextureRect" parent="Film/Track1/Slots/F1"]
+offset_left = 20
+offset_top = 4
+offset_right = 123
+offset_bottom = 64
+mouse_filter = 2
+texture = ExtResource("press")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="Film/Track1/Slots/F1"]
+offset_left = 5
+offset_top = 63
+offset_right = 138
+offset_bottom = 101
+mouse_filter = 2
+text = "발사"
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.09, 0.21, 0.3, 1)
+vertical_alignment = 1
+horizontal_alignment = 1
+clip_text = true
+autowrap_mode = 3
+metadata/reading_step = 2
+script = ExtResource("ins")
+
+[node name="Pin" type="TextureRect" parent="Film/Track1/Slots/F1"]
+offset_left = 103
+offset_top = -8
+offset_right = 145
+offset_bottom = 35
+mouse_filter = 2
+texture = ExtResource("pin")
+expand_mode = 1
+stretch_mode = 0
+visible = false
+
+[node name="F2" type="Control" parent="Film/Track1/Slots"]
+offset_left = 302
+offset_top = 10
+offset_right = 445
+offset_bottom = 113
+mouse_filter = 2
+
+[node name="Frame" type="TextureRect" parent="Film/Track1/Slots/F2"]
+offset_left = 0
+offset_top = 0
+offset_right = 143
+offset_bottom = 103
+mouse_filter = 2
+texture = ExtResource("scrap")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Art" type="TextureRect" parent="Film/Track1/Slots/F2"]
+offset_left = 20
+offset_top = 4
+offset_right = 123
+offset_bottom = 64
+mouse_filter = 2
+texture = ExtResource("press")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="Film/Track1/Slots/F2"]
+offset_left = 5
+offset_top = 63
+offset_right = 138
+offset_bottom = 101
+mouse_filter = 2
+text = "발사"
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.09, 0.21, 0.3, 1)
+vertical_alignment = 1
+horizontal_alignment = 1
+clip_text = true
+autowrap_mode = 3
+metadata/reading_step = 2
+script = ExtResource("ins")
+
+[node name="Pin" type="TextureRect" parent="Film/Track1/Slots/F2"]
+offset_left = 103
+offset_top = -8
+offset_right = 145
+offset_bottom = 35
+mouse_filter = 2
+texture = ExtResource("pin")
+expand_mode = 1
+stretch_mode = 0
+visible = false
+
+[node name="F3" type="Control" parent="Film/Track1/Slots"]
+offset_left = 453
+offset_top = 10
+offset_right = 596
+offset_bottom = 113
+mouse_filter = 2
+
+[node name="Frame" type="TextureRect" parent="Film/Track1/Slots/F3"]
+offset_left = 0
+offset_top = 0
+offset_right = 143
+offset_bottom = 103
+mouse_filter = 2
+texture = ExtResource("scrap")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Art" type="TextureRect" parent="Film/Track1/Slots/F3"]
+offset_left = 20
+offset_top = 4
+offset_right = 123
+offset_bottom = 64
+mouse_filter = 2
+texture = ExtResource("press")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="Film/Track1/Slots/F3"]
+offset_left = 5
+offset_top = 63
+offset_right = 138
+offset_bottom = 101
+mouse_filter = 2
+text = "발사"
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.09, 0.21, 0.3, 1)
+vertical_alignment = 1
+horizontal_alignment = 1
+clip_text = true
+autowrap_mode = 3
+metadata/reading_step = 2
+script = ExtResource("ins")
+
+[node name="Pin" type="TextureRect" parent="Film/Track1/Slots/F3"]
+offset_left = 103
+offset_top = -8
+offset_right = 145
+offset_bottom = 35
+mouse_filter = 2
+texture = ExtResource("pin")
+expand_mode = 1
+stretch_mode = 0
+visible = false
+
+[node name="F4" type="Control" parent="Film/Track1/Slots"]
+offset_left = 604
+offset_top = 10
+offset_right = 747
+offset_bottom = 113
+mouse_filter = 2
+
+[node name="Frame" type="TextureRect" parent="Film/Track1/Slots/F4"]
+offset_left = 0
+offset_top = 0
+offset_right = 143
+offset_bottom = 103
+mouse_filter = 2
+texture = ExtResource("scrap")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Art" type="TextureRect" parent="Film/Track1/Slots/F4"]
+offset_left = 20
+offset_top = 4
+offset_right = 123
+offset_bottom = 64
+mouse_filter = 2
+texture = ExtResource("press")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="Film/Track1/Slots/F4"]
+offset_left = 5
+offset_top = 63
+offset_right = 138
+offset_bottom = 101
+mouse_filter = 2
+text = "발사"
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.09, 0.21, 0.3, 1)
+vertical_alignment = 1
+horizontal_alignment = 1
+clip_text = true
+autowrap_mode = 3
+metadata/reading_step = 2
+script = ExtResource("ins")
+
+[node name="Pin" type="TextureRect" parent="Film/Track1/Slots/F4"]
+offset_left = 103
+offset_top = -8
+offset_right = 145
+offset_bottom = 35
+mouse_filter = 2
+texture = ExtResource("pin")
+expand_mode = 1
+stretch_mode = 0
+visible = false
+
+[node name="F5" type="Control" parent="Film/Track1/Slots"]
+offset_left = 755
+offset_top = 10
+offset_right = 898
+offset_bottom = 113
+mouse_filter = 2
+
+[node name="Frame" type="TextureRect" parent="Film/Track1/Slots/F5"]
+offset_left = 0
+offset_top = 0
+offset_right = 143
+offset_bottom = 103
+mouse_filter = 2
+texture = ExtResource("scrap")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Art" type="TextureRect" parent="Film/Track1/Slots/F5"]
+offset_left = 20
+offset_top = 4
+offset_right = 123
+offset_bottom = 64
+mouse_filter = 2
+texture = ExtResource("press")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="Film/Track1/Slots/F5"]
+offset_left = 5
+offset_top = 63
+offset_right = 138
+offset_bottom = 101
+mouse_filter = 2
+text = "발사"
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.09, 0.21, 0.3, 1)
+vertical_alignment = 1
+horizontal_alignment = 1
+clip_text = true
+autowrap_mode = 3
+metadata/reading_step = 2
+script = ExtResource("ins")
+
+[node name="Pin" type="TextureRect" parent="Film/Track1/Slots/F5"]
+offset_left = 103
+offset_top = -8
+offset_right = 145
+offset_bottom = 35
+mouse_filter = 2
+texture = ExtResource("pin")
+expand_mode = 1
+stretch_mode = 0
+visible = false
+
+[node name="Sketch" type="TextureRect" parent="."]
+offset_left = 52
+offset_top = -27
+offset_right = 250
+offset_bottom = 204
+mouse_filter = 2
+texture = ExtResource("capsule")
+expand_mode = 1
+stretch_mode = 5
+rotation = -0.25
+pivot_offset = Vector2(95,116)
+
+[node name="Printer" type="TextureRect" parent="."]
+offset_left = 1354
+offset_top = 38
+offset_right = 1571
+offset_bottom = 262
+mouse_filter = 2
+texture = ExtResource("press")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Needle" type="Control" parent="."]
+offset_left = 0
+offset_top = 0
+offset_right = 1600
+offset_bottom = 273
+mouse_filter = 2
+z_index = 1

@@ -8,11 +8,14 @@ const Lab = preload("res://casework/models/bench.gd")
 const Board = preload("res://casework/models/board.gd")
 const FILES = Registry.FILES
 const Argument = preload("res://casework/models/argument.gd")
+const Exposure = preload("res://casework/onsite/exposure.gd")
 const Revision=preload("res://casework/models/revision.gd")
 enum View { INDEX, LAB, BOARD, REVIEW, REASON, CORRECTION }
 @export_range(2.0, 20.0, 0.5, "suffix:px") var pin_drag_distance := 8.0
 var argument
 @export var pages_scene: PackedScene
+@export var exposure_scene: PackedScene
+var field_study: Control
 var turn: Node2D
 var spread: Control:
     get:
@@ -117,7 +120,8 @@ func _memory() -> void:
 
 
 func _unfold(next: View, step := 1) -> void:
-    var fresh := not visible
+    var fresh := not visible or on_site()
+    _cover_table()
     if fresh:
         var grade: int=state.count_branch("GFX")
         spread.get_node("Album").material.set_shader_parameter("pigment",clampf(grade/7.0,0.0,1.0))
@@ -145,6 +149,7 @@ func _unfold(next: View, step := 1) -> void:
 
 
 func _fold(enter_film := false) -> void:
+    _cover_table()
     _field_print = ""
     if registry.zone >= 0 and not enter_film:
         game.reconstruction.prepare_page("")
@@ -383,9 +388,49 @@ func _laboratory(resume: bool) -> void:
         _interpret(prior if restored and prior.has("claim") else {})
         return
     tips = 0
+    if Exposure.supports(model,registry):
+        _lay_out()
+        return
     _unfold(View.LAB)
     _memory()
     spread.experiment(model,tips)
+
+
+func on_site() -> bool:
+    return field_study != null and field_study.visible
+
+
+func _cover_table() -> void:
+    if on_site():
+        field_study.dismiss()
+        if turn:
+            turn.get_parent().show()
+
+
+func _lay_out() -> void:
+    if not field_study:
+        field_study = exposure_scene.instantiate()
+        add_child(field_study)
+        field_study.command.connect(key)
+        field_study.changed.connect(_handled_sample)
+    if turn:
+        turn.release()
+        spread.reset_gauge()
+        spread.set_process(false)
+        turn.get_parent().hide()
+    release_drag()
+    view = View.LAB
+    game.lock_growth()
+    show()
+    set_process(true)
+    var still: bool = game.hud.preferences != null and game.hud.preferences.values.motion
+    field_study.present(model,data,still,tips)
+    _memory()
+
+
+func _handled_sample(sound: StringName) -> void:
+    _cue(sound)
+    _memory()
 
 
 func _show_review(recent: bool) -> void:
@@ -668,6 +713,19 @@ func key(input: int) -> void:
             elif code==KEY_V:
                 _testimony()
         View.LAB:
+            if on_site():
+                if code == KEY_TAB:
+                    _unfold(View.LAB)
+                    spread.experiment(model,tips)
+                elif code == KEY_E:
+                    if field_study.validate():
+                        _check_lab()
+                else:
+                    field_study.act(code,dx,dy)
+                return
+            if code == KEY_TAB and Exposure.supports(model,registry):
+                _lay_out()
+                return
             if code==KEY_E:
                 _check_lab()
                 return
@@ -863,6 +921,9 @@ func _over(page_control: Control, targets: Array, at: Vector2) -> bool:
 
 
 func _click(at: Vector2, button: int) -> void:
+    if on_site():
+        field_study.click(at,button)
+        return
     if view == View.LAB and _drag.is_finite():
         if button in [MOUSE_BUTTON_WHEEL_DOWN, MOUSE_BUTTON_WHEEL_UP]:
             return

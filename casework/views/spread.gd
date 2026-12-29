@@ -6,6 +6,7 @@ const Typeset = preload("res://interface/language/typeset.gd")
 const Paragraph=preload("res://interface/press/paragraph.gd")
 const Enclosure=preload("res://casework/views/enclosure.gd")
 const Manual = preload("res://casework/manual.tres")
+const Exposure = preload("res://casework/onsite/exposure.gd")
 const CUTS := {"trail":"plunge","weight":"spring","rails":"airstep","cool":"rise","glass":"sail","roller":"rise","wing":"airstep"}
 const ANIMATE = preload("res://growth/film/frames.tres")
 const INK := Color("18394c")
@@ -497,7 +498,8 @@ func _write_inspection(study, tips: int, warning: String, readout: PackedStringA
     $Experiment/Memo.text=Paragraph.balance($Experiment/Memo,note)
     _tag($Experiment/Comment,warning if warning else comment,RED if warning else INK)
     var verb: String=readout[3] if readout.size()>3 else "검증"
-    commands_for(labels+"    E  "+verb+"    X  실행 취소    H  도움    Esc  뒤로")
+    var back_to_site := "    Tab  현장" if Exposure.supports(gauge.model,registry) else ""
+    commands_for(labels+"    E  "+verb+"    X  실행 취소    H  도움"+back_to_site+"    Esc  뒤로")
     _fit_experiment()
 
 

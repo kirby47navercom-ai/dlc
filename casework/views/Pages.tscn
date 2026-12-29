@@ -119,5 +119,10 @@ visible = false
 clickable = true
 light = true
 
+[node name="Cmd8" parent="Spread/Commands" instance=ExtResource("command")]
+visible = false
+clickable = true
+light = true
+
 [node name="Turn" parent="." instance=ExtResource("turn")]
 visible = false

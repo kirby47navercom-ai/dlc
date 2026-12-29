@@ -92,7 +92,18 @@
 
 글과 규칙은 `city/errands/*.tres`, 자리와 물건은 `city/errands/*.tscn`에서 고친다. [부탁 검사](../tests/errands.gd)는 정답이 하나뿐이고 모든 단서가 필요한지 확인한 뒤 여섯 건을 한국어와 영어로 끝까지 푼다.
 
-## 수첩 실험 52단계
+## 현장에서 다루는 네 가지 물증
+
+4화와 5화에는 [현장 대조](../casework/onsite/Exposure.tscn)가 있다. 해당 구역에서 선행 물증과 필요한 기능을 되찾고, 현장 필름이 있으면 먼저 끝낸 뒤에 열린다. 다른 구역에서는 같은 실험을 수첩에서 할 수 있다. `Tab`으로 보기를 바꿔도 고른 물증과 실행 취소 순서가 이어진다. `E`로 검증할 때만 다음 추리나 보상으로 넘어간다.
+
+- 온실 찻상에서 열감으로 고리를 세거나 잔상으로 자국이 찍힌 순간을 비교한다.
+- 기송관과 판면을 나란히 놓고 발사와 교체 시점을 고른다. 온실에서 익힌 대조로 이웃한 두 칸을 한 번에 묶을 수 있다. 먼저 뜬 시쇄가 있으면 바뀐 순간을 불러온다.
+- 윤전기를 돌려 문구 세 칸이 모두 찍힌 시쇄를 뜬다. 초고를 먼저 조사하면 활자 교체 시점까지 바로 돌릴 수 있다. 정지한 채 한 칸씩 돌려도 된다.
+- 두 마름모에 빛을 앞뒤로 비춰 잉크와 구멍을 가린다. 1화에서 겹쳐 본 의뢰장과 턱끈은 두 장을 함께 가져올 수 있다.
+
+[현장 대조 검사](../tests/onsite.gd)는 두 순서, 오답과 실행 취소, 저장 재개, 키보드와 마우스를 함께 확인한다.
+
+## 수첩 실험 51단계
 
 사건마다 물증 여섯 점을 밝힌다. 1화부터 실험은 각각 9, 8, 6, 7, 6, 8, 7단계다. 물증 42점과 각 물증이 돌려주는 기능은 그대로다. 수첩 밖의 방 조사와 심문, 가설 검증은 이 수에 넣지 않는다.
 
@@ -240,4 +251,4 @@
 
 각 사건의 원문과 도구, 선행 증거, 실험 목록은 [사건 자료](../casework/files.tres)에 연결되어 있다. [수사 수첩](../casework/Casework.tscn)과 [개별 화면](../casework/views)에서 위치와 그림을 편집한다. 자료의 `id`는 저장 키로 쓰인다. [진행 기록](../casework/progress.gd)과 [고층 자료](../city/streets/upper)를 함께 확인한다.
 
-[모델 검사](../tests/casework_models.gd)는 42건의 수첩 실험 52회와 중간 상태 복구를 검증한다. [현물 실험 검사](../tests/observations.gd)는 47개 장치를 키보드와 마우스로 각각 풀고 재개 상태와 도움말 배치를 대조한다. [현장 실험 27개](../tests/reconstruction_devices.gd), [가설과 반론](../tests/reconstruction_proofs.gd), [방향키로 완주](../tests/playthrough.gd), [고층 경로](../tests/upper_routes.gd), [메모 정정](../tests/revision.gd), [편지와 제보](../tests/enclosure.gd) 검사가 실제 장면을 거친다. 투자 가격과 수입은 [게임 복원 설계](restoration.md)에 정리했다.
+[모델 검사](../tests/casework_models.gd)는 42건의 수첩 실험 51회와 중간 상태 복구를 검증한다. [현물 실험 검사](../tests/observations.gd)는 47개 장치를 키보드와 마우스로 각각 풀고 재개 상태와 도움말 배치를 대조한다. [현장 실험 27개](../tests/reconstruction_devices.gd), [가설과 반론](../tests/reconstruction_proofs.gd), [방향키로 완주](../tests/playthrough.gd), [고층 경로](../tests/upper_routes.gd), [메모 정정](../tests/revision.gd), [편지와 제보](../tests/enclosure.gd) 검사가 실제 장면을 거친다. 투자 가격과 수입은 [게임 복원 설계](restoration.md)에 정리했다.

@@ -250,6 +250,27 @@ func slip() -> int:
     return sample.rule.find(parts[0])
 
 
+## A recovered technique is a single action for undo and save purposes.
+func overlay_pair(slips: PackedInt32Array) -> void:
+    var combined := parts[1]
+    for i in slips:
+        combined |= 1 << i
+    if combined == parts[1] and parts[2] & 1:
+        return
+    _keep()
+    parts[1] = combined
+    parts[2] |= 1
+    if not parts[0]:
+        parts[0] = 1
+
+
+func pin_interval() -> void:
+    running = false
+    _keep()
+    parts[0] = parts[2]
+    parts[1] = mini(parts[2] + 1, FRAMES - 1)
+
+
 func pin_sound(row: int, frame: int) -> void:
     running=false
     _keep()

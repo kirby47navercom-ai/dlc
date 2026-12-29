@@ -2,9 +2,11 @@
 
 [ext_resource type="Script" path="res://casework/casework.gd" id="logic"]
 [ext_resource type="PackedScene" path="res://casework/views/Pages.tscn" id="pages"]
+[ext_resource type="PackedScene" path="res://casework/onsite/Exposure.tscn" id="exposure"]
 
 [node name="Casework" type="CanvasLayer"]
 layer = 38
 script = ExtResource("logic")
 advance_line = "부엉이|잠깐, 여기 아직 안 식은 우표 두 장이 남았어. 바로 챙기자."
 pages_scene = ExtResource("pages")
+exposure_scene = ExtResource("exposure")

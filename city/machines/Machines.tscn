@@ -433,6 +433,16 @@ clickable = true
 light = true
 point_size = 24
 
+[node name="Brake" parent="Console/Instructions" instance=ExtResource("command")]
+visible = false
+layout_mode = 2
+alignment = 1
+keys = "T"
+caption = "도트 감속"
+clickable = true
+light = true
+point_size = 22
+
 [node name="Wait" parent="Console/Instructions" instance=ExtResource("command")]
 visible = false
 layout_mode = 2

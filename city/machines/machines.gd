@@ -473,6 +473,11 @@ func _command(key: int) -> void:
         _fit_input(key)
         return
     if _device == "reverse":
+        if key == KEY_T and plates.active:
+            if plates.brake.press():
+                plates.brake.follow($Console/Reverse/Axis/Needle.rotation,_sweep>=sweep_duration)
+                sound.emit(&"select")
+            return
         if key == KEY_H and plates.active:
             plates.toggle_hold(_golden)
             _message("금빛에서 바늘이 기다린다." if plates.untimed else plates.hint())
@@ -918,6 +923,8 @@ func _process(delta: float) -> void:
     if _motion_enabled:
         $Console/Reverse/Axis/Mechanism.progress = (0.5 if plates.lost else roundf(progress * 2.0) * 0.5) if broken else progress
     $Console/Reverse/Axis/Needle.rotation = (progress-.5)*deg_to_rad(144)
+    if plates.active:
+        plates.brake.follow($Console/Reverse/Axis/Needle.rotation,_sweep >= sweep_duration)
     _approaching = offset<0.0 if _sweep<sweep_duration else offset>0.0
     var prev_wing := _wing
     _wing = assembly.reflecting() and elapsed<=radius+assembly.early_flap

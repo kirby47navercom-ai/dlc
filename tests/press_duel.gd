@@ -57,6 +57,64 @@ func reserve() -> void:
     await tap(KEY_ESCAPE)
 
 
+func brake_test() -> void:
+    var saved: Dictionary = city.state.runs.duplicate(true)
+    city._practice = true
+    var facts: Dictionary = city.state.research.facts
+    var prior = facts["time"]
+    facts.erase("time")
+    await launch()
+    var lever = dial.brake.key
+    check(not lever.visible, "no slowing before the station time is restored")
+    await tap(KEY_T)
+    check(not dial.brake.remaining, "no shortcut through a missing rule")
+    await tap(KEY_ESCAPE)
+    facts["time"] = prior
+    await launch()
+    var watch = dial.brake
+    var reel: Control = dial.get_node("Axis/Mechanism")
+    var ink = reel.material
+    check(lever.is_visible_in_tree() and lever.clickable, "earned brake")
+    sweep_to(.25)
+    var at: float = panel._sweep
+    if lang:
+        await Mouse.hit(lever.get_node("Caption"))
+    else:
+        await tap(KEY_T)
+    panel._process(.15)
+    var left: float = watch.remaining
+    check(is_equal_approx(panel._sweep,at+.15*watch.rate) and not panel._golden and reel.material==watch.printable, "brake just the press")
+    await tap(KEY_T)
+    check(is_equal_approx(left,watch.remaining) and not lever.clickable, "no stacking")
+    await inspect_plate("slow")
+    panel._process(left+.07)
+    check(is_equal_approx(panel._sweep,at+watch.hold*watch.rate+.07) and reel.material==ink,"no rounding loss on the last frame")
+    await tap(KEY_T)
+    check(not watch.visible, "spent until the turn")
+    sweep_to(.99)
+    panel._process(.04)
+    check(lever.clickable and panel._sweep>panel.sweep_duration,"recharged on the return stroke")
+    await tap(KEY_T)
+    check(watch.visible, "new stroke")
+    await tap(KEY_H)
+    check(not watch.visible and reel.material==ink and not lever.clickable and dial.untimed,"hold supersedes slow motion")
+    await tap(KEY_ESCAPE)
+    check(not lever.visible and not watch.visible and reel.material==ink,"no frozen editor on close")
+    await launch()
+    dial.phase = 1
+    panel._load_row("reverse",0)
+    sweep_to(1.0-dial.center())
+    await tap(KEY_T)
+    panel._process(.09)
+    check(dial.decoy and watch.visible and not panel._wing and not panel._golden,"braking a fake cannot turn it real")
+    await inspect_plate("slow_bait")
+    await tap(KEY_X)
+    check(not panel._busy and dial.penalized,"a slowed decoy still counts as a miss")
+    await tap(KEY_ESCAPE)
+    city._practice = false
+    check(saved==city.state.runs,"no extra costs, trials or backups")
+
+
 func first_look() -> void:
     city._practice = true
     await launch(0)
@@ -185,6 +243,7 @@ func play() -> void:
             var bad: Dictionary = city.state.snapshot().duplicate(true)
             bad.runs[entry] = limits[entry]
             check(not Growth.new().restore(bad), "reject invalid press state")
+        await brake_test()
         await first_look()
         await reserve()
         await practice()
@@ -194,6 +253,8 @@ func play() -> void:
         city._practice = true
         await launch()
         panel._process(dial.pull_time)
+        await tap(KEY_T)
+        check(dial.brake.visible and dial.get_node("Axis/Mechanism").material==dial.brake._wash,"motion reduction keeps the print still")
         check(not panel.get_node("Impression").visible and not dial.stuttering(), "no effect under reduced motion")
         sweep_to(0.5)
         check(panel._golden and dial.get_node("Axis/Focus").visible and not dial.get_node("Axis/Flash").visible and

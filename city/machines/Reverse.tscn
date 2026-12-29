@@ -16,7 +16,12 @@
 [ext_resource type="Material" path="res://city/machines/drafting/wash.tres" id="wash"]
 
 [ext_resource type="Script" path="res://city/machines/redaction.gd" id="redact"]
+[ext_resource type="Script" path="res://city/machines/brake.gd" id="brake"]
+[ext_resource type="Shader" path="res://city/machines/brake.gdshader" id="blocks"]
 [ext_resource type="StyleBox" path="res://interface/press/paper.tres" id="paper"]
+
+[sub_resource type="ShaderMaterial" id="dot"]
+shader = ExtResource("blocks")
 
 [sub_resource type="AtlasTexture" id="film"]
 resource_local_to_scene = true
@@ -218,6 +223,11 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 texture = ExtResource("glow")
+
+[node name="Brake" type="Node2D" parent="Axis"]
+visible = false
+script = ExtResource("brake")
+printable = SubResource("dot")
 
 [node name="Needle" type="Node2D" parent="Axis"]
 position = Vector2(0, 0)

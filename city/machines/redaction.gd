@@ -36,6 +36,7 @@ const SWEEP := deg_to_rad(144.0)
 @onready var _wait := $"../Instructions/Wait"
 @onready var _bleach := $"../../Impression"
 @onready var _campaign := get_node("../../..")
+@onready var brake := $Axis/Brake
 var active := false
 var phase := 0
 var spent := 0
@@ -68,6 +69,8 @@ func start(practice: bool) -> int:
 
 func begin(assembly, assist: bool, calm: bool) -> float:
     _quiet = calm
+    var research = _campaign.state.research
+    brake.begin(research.proved("time") and research.proved("bridge") and research.proved("reverse"),untimed,calm)
     _pull = 0.0
     _released = false
     penalized = false
@@ -128,6 +131,7 @@ func span(normal: float, duration: float, grace: float) -> float:
 
 
 func tick(before: float, after: float, duration: float) -> float:
+    after = before + brake.step(after - before)
     if (not _quiet or phase == 1) and not lost and _pull < 1.0:
         _pull = minf(1.0, _pull + (after - before) / pull_time)
         _preview(smoothstep(0.0, 1.0, _pull))
@@ -140,12 +144,14 @@ func tick(before: float, after: float, duration: float) -> float:
             _frozen = true
             return fmod(focus, 2.0 * duration)
     if floori(after / duration) != turn:
+        brake.turned()
         penalized = false
         _on_pass = misses
     return fmod(after, duration * 2.0)
 
 
 func adjust_effects(calm: bool) -> void:
+    brake.motion(calm)
     if active and _released:
         # This plate is already answered. Its loss must not come back.
         if calm:_bleach.hide()
@@ -164,6 +170,7 @@ func mark_false(position_ratio: float, width: float) -> void:
 
 func toggle_hold(in_gold: bool) -> void:
     untimed = not untimed
+    brake.hold_at_gold(untimed)
     _frozen = untimed and in_gold
     _wait.caption = "시간 제한 켜기" if untimed else "시간 제한 해제"
     _store()
@@ -210,6 +217,7 @@ func stuttering() -> bool:
 
 
 func release_plate(animation: Tween, assembly, duration: float) -> void:
+    brake.stop()
     _released = true
     _broadcast(recovery[phase] if not _quiet or phase == 1 else kept[phase])
     $Window.text = "반사 성공"
@@ -264,6 +272,7 @@ func _store(next := -1) -> void:
 func stop(won: bool) -> void:
     if not active:
         return
+    brake.stop()
     if won and not _practice:
         for key in KEYS:
             _campaign.state.runs.erase(key)

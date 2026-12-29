@@ -2563,7 +2563,7 @@ lines = Dictionary[String, PackedStringArray]({
 "ui.tower.158": PackedStringArray("렌즈가 금빛일 때 받아치면 도장이 반사된다.", "Countering on the gold lens flash reflects the stamp."),
 "ui.tower.159": PackedStringArray("중앙 기계가 일단 작동하면 반격할 틈은 없다.", "Once the mechanism starts, there's no chance to counter."),
 "ui.tower.160": PackedStringArray("금빛 찰나 반사", "Golden Parry"),
-"ui.tower.161": PackedStringArray("렌즈가 금빛으로 빛나는 순간이 또렷이 보인다. 그때 도장을 받아친다.", "The lens flashes gold more clearly. Use that flash to knock the stamp back."),
+"ui.tower.161": PackedStringArray("바늘이 한쪽 끝에 닿을 때마다 한 번씩 늦출 수 있다. 진짜 금빛에 맞춰 반사한다.", "Slow the needle once per sweep. Reflect the stamp on the real flash of gold."),
 "ui.tower.162": PackedStringArray("태양 편집기는 주민 모두가 원해 만든 단순한 맑은 날씨 보호 장치다.", "The Sun Editor is simply a clear-sky weather machine everyone asked for."),
 "ui.tower.163": PackedStringArray("구역별 오류는 우연한 사고였고 편집기 도장은 되돌릴 방법이 없다.", "Each district's glitches were random, and the Editor's stamp can't be reversed."),
 "ui.tower.164": PackedStringArray("거꾸로 꽂은 태엽심으로 기억을 지웠고 금빛 찰나에 되돌릴 수 있다.", "An inverted spring core erased memories, and the gold flash can reverse it."),
@@ -3970,7 +3970,7 @@ lines = Dictionary[String, PackedStringArray]({
 "ui.postFindings.015": PackedStringArray("여기서는 안내가 아직 이어진다. 파형이 끊긴 칸을 찾는다.", "The announcement is still going here. Look for a sudden drop."),
 "ui.postFindings.016": PackedStringArray("이 칸에선 이미 조용하다. 소리가 끊기는 순간으로 되감는다.", "It's already quiet here. Rewind to the moment the sound cuts off."),
 "ui.postFindings.017": PackedStringArray("출발 종이 울리기 시작한 칸을 찾는다. 바로 앞은 고요해야 한다.", "Find the first note of the departure bell. The frame before it should be silent."),
-"ui.inspection.reverse.keys": PackedStringArray("편집기에서 금빛이 돌면 X", "At the Editor, press X on gold"),
+"ui.inspection.reverse.keys": PackedStringArray("T   도트 감속    X   도장 반사", "T   Pixel brake    X   Reflect"),
 "ui.tower.line.0": PackedStringArray("첫째 선", "Line A"),
 "ui.tower.line.1": PackedStringArray("둘째 선", "Line B"),
 "ui.tower.line.2": PackedStringArray("셋째 선", "Line C"),
@@ -4604,5 +4604,6 @@ lines = Dictionary[String, PackedStringArray]({
 "fieldStudy.54": PackedStringArray("왼쪽·오른쪽", "Left / Right"),
 "fieldStudy.55": PackedStringArray("여백", "Margin"),
 "fieldStudy.56": PackedStringArray("빛", "Light"),
-"site.needed": PackedStringArray("필요 부품   ·   %s", "Needs   ·   %s")
+"site.needed": PackedStringArray("필요 부품   ·   %s", "Needs   ·   %s"),
+"site.brake": PackedStringArray("도트 감속", "Pixel brake")
 })

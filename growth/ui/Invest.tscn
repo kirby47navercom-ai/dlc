@@ -2084,7 +2084,7 @@ clip_text = true
 mouse_filter = 2
 offset_left = 41
 offset_top = 37
-offset_right = 357
+offset_right = 345
 offset_bottom = 100
 text = "기본 기동 복원"
 theme_override_fonts/font = ExtResource("folio_title")
@@ -2107,7 +2107,7 @@ stretch_mode = 0
 [node name="Tag" type="Label" parent="Choice"]
 clip_text = true
 mouse_filter = 2
-offset_left = 325
+offset_left = 364
 offset_top = 34
 offset_right = 525
 offset_bottom = 104
@@ -2355,9 +2355,9 @@ metadata/reading_step = 3
 [node name="FieldUse" type="Label" parent="Choice"]
 visible = false
 offset_left = 41
-offset_top = 541
+offset_top = 538
 offset_right = 530
-offset_bottom = 591
+offset_bottom = 578
 mouse_filter = 2
 theme_override_fonts/font = ExtResource("folio_body")
 theme_override_font_sizes/font_size = 21
@@ -2370,9 +2370,9 @@ metadata/reading_step = 3
 [node name="Status" type="Label" parent="Choice"]
 mouse_filter = 2
 offset_left = 42
-offset_top = 542
+offset_top = 537
 offset_right = 537
-offset_bottom = 591
+offset_bottom = 586
 text = ""
 theme_override_fonts/font = ExtResource("folio_body")
 theme_override_font_sizes/font_size = 21
@@ -2385,9 +2385,9 @@ metadata/reading_step = 3
 
 [node name="Restore" type="Button" parent="Choice"]
 offset_left = 56
-offset_top = 584
+offset_top = 594
 offset_right = 501
-offset_bottom = 688
+offset_bottom = 698
 focus_mode = 0
 mouse_default_cursor_shape = 2
 theme_override_styles/normal = SubResource("restore")

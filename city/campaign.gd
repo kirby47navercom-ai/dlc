@@ -487,6 +487,8 @@ func _input(event: InputEvent) -> void:
                 echo_left = 0
                 $Echo.hide()
                 _visuals()
+                if thermal:
+                    growth.get_node("Scout").glint()
                 music.cue(&"reveal")
                 if thermal and state.has("ACH_FORGE"):
                     hud.hint("열감 투시    ·    Q   해제", 1.5)
@@ -494,6 +496,7 @@ func _input(event: InputEvent) -> void:
                 growth.tried("SYS_ECHO")
                 thermal = false
                 _replay()
+                growth.get_node("Scout").glint()
                 if zone in [1, 2] and not has("echo"):
                     _rare("echo")
             elif key == KEY_T and state.can_switch_layers(zone):

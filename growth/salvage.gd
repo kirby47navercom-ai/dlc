@@ -258,3 +258,4 @@ func listen(event: InputEventKey) -> void:
         if state.current_chain() > 0:
             state.runs.chain_time = minf(state.chain_limit(), state.runs.chain_time + Rules.chain_extension)
         _grant("하이파이브 ×2   ·   추가 보상", _bonus)
+        field.get_node("Scout").scout()

@@ -436,6 +436,7 @@ func _visuals(switch_light: Node2D = null) -> void:
             icon.switch_to(pixel)
         if done and (id.begins_with("switch") or id.begins_with("lens") or id.begins_with("type")):
             icon.modulate = Color(0.52, 1.24, 0.86)
+    $Postmarks.update_sites(self)
     if errand:
         errand.refresh()
     if zone == 5:

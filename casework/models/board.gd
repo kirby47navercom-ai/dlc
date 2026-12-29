@@ -11,8 +11,10 @@ var versions := PackedInt32Array()
 var theory := 0
 var pins := PackedInt32Array()
 var clue_step := 0
+var last_tied := -1
 var row := 0:
     set(value):
+        last_tied = -1
         if row != value:
             clue_step = 0
         row = value
@@ -78,6 +80,7 @@ func clue() -> void:
 
 
 func select_theory(index: int) -> void:
+    last_tied = -1
     theory = posmod(index,versions.size())
     reviewed = false
 
@@ -124,14 +127,18 @@ func connect_to(index: int) -> void:
     replacing = false
     inking = false
     reviewed = false
+    var tied := row
     for step in range(1,pins.size()+1):
         if wire((row+step)%pins.size()) < 0:
             row = (row+step)%pins.size()
+            last_tied = tied
             return
     row = posmod(row+1,pins.size())
+    last_tied = tied
 
 
 func undo() -> void:
+    last_tied = -1
     replacing = false
     if inking:
         inking = false

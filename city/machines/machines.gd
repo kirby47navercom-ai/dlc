@@ -153,7 +153,9 @@ func open_device(id: String, initial: int = 0) -> void:
     _device = id
     _seen_id = "seen_"+display
     var progress=get_parent().get("state")
-    _ring=progress is Growth and progress.research.proved("lead")
+    _ring=progress is Growth and progress.can_hear_metal()
+    $Console/Scale/Tare.visible = id == "scale" and progress is Growth and \
+        (progress.PENCIL.learned(progress.runs, "backlog") or (progress.research.proved("lead") and progress.research.proved("replace")))
     _trial = id == "scale" and initial < 0
     _covered = false
     $Console/Instructions/Fast.visible=progress is Growth and progress.research.proved("watch") and progress.runs.has(_seen_id)

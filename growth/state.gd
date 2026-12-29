@@ -1,6 +1,7 @@
 extends RefCounted
 ## 작업대의 투자와 현장에서 증명한 규칙이 한 슬롯에 저장된다.
 const Research = preload("res://casework/progress.gd")
+const PENCIL = preload("res://casework/pencil.tres")
 var research := Research.new()
 const Press = preload("res://growth/press/editions.tres")
 enum Album { NONE, WAITING, CENTER, ANGLED }
@@ -270,6 +271,10 @@ func can_switch_layers(district: int) -> bool:
 ## permits a switch, but does not stand in for either investigation.
 func echo_decks() -> bool:
     return has("SYS_ECHO") and research.proved("loop") and research.proved("bridge")
+
+
+func can_hear_metal() -> bool:
+    return research.proved("lead") or PENCIL.learned(runs,"backlog")
 
 
 func magnetic_strike() -> bool:

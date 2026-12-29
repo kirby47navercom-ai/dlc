@@ -16,6 +16,7 @@ var _calm := false
 var _ring: StringName
 var _width := 0.0
 var _pending := -1
+var _listening := false
 
 
 func _ready() -> void:
@@ -29,6 +30,7 @@ func reset() -> void:
     _contact = INF
     _return = INF
     _pending = -1
+    _listening = false
 
 
 func bind() -> void:
@@ -44,12 +46,33 @@ func reach() -> float:
 
 func _active() -> bool:
     var game = field.game
+    if _listening:
+        return field.active and game.mode in [game.Mode.TALK, game.Mode.FIELD] and not field.panel_open()
     return field.active and game.mode == game.Mode.FIELD and field.state.magnetic_strike() \
         and game.hero.can_move and game.hero.is_visible_in_tree() and not field.panel_open()
 
 
+func examine(point: Node2D) -> void:
+    # While the player reads the exhibit, do not collect a nearby seam.
+    reset()
+    _listening = true
+    var offset: Vector2 = $Listening.position
+    var near_right := point.get_global_transform_with_canvas().origin.x > get_viewport_rect().size.x - offset.x - 104.0
+    if near_right or field.game.hero.global_position.x > point.global_position.x + 18:
+        offset.x = -offset.x
+    global_position = point.global_position + offset - $Source.position
+    _age = 0
+    _calm = field.game.hud.preferences != null and field.game.hud.preferences.values.motion
+    _radius = 1.0
+    _width = 6.0
+    _return = 0.0
+    show()
+    set_process(true)
+    queue_redraw()
+
+
 func strike(feet: Vector2) -> void:
-    if not _active():
+    if not field.state.magnetic_strike() or not _active():
         return
     reset()
     global_position = feet - Vector2($Source.position.x,0)
@@ -66,7 +89,7 @@ func strike(feet: Vector2) -> void:
             if absf(delta.y) <= same_floor and absf(delta.x) < minf(_radius,absf(_contact)):
                 _pending = i
                 _contact = delta.x
-    if field.zone in [2,6] and field.state.research.proved("lead"):
+    if field.zone in [2,6] and field.state.can_hear_metal():
         var point = field.game.points.get_node("a")
         var offset: Vector2 = point.global_position - feet
         if point.visible and absf(offset.y) <= same_floor and absf(offset.x) <= _radius \
@@ -94,7 +117,7 @@ func _process(delta: float) -> void:
     if _ring and _age >= travel * absf(_return) / _radius:
         field._cue(_ring)
         _ring = &""
-    if _age >= travel+residue+(.44 if is_finite(_return) else 0.0):
+    if _age >= (1.85 if _listening else travel+residue+(.44 if is_finite(_return) else 0.0)):
         reset()
     else:
         queue_redraw()
@@ -148,7 +171,7 @@ func _draw() -> void:
     # insert produces a compact thud, including with the effects bus muted.
     var shell: bool = field.zone == 2
     var n := 13 if shell else 5
-    var fade := 1.0-smoothstep(residue*.74,residue+.37,age)
+    var fade := 1.0-smoothstep(1.45,1.85,age) if _listening else 1.0-smoothstep(residue*.74,residue+.37,age)
     for i in n:
         var p := source+Vector2(_return+(i-n/2)*12,-28)
         var height := 7+34*cos((i-n/2)*.92)*cos((i-n/2)*.92)

@@ -70,7 +70,8 @@ func start(practice: bool) -> int:
 func begin(assembly, assist: bool, calm: bool) -> float:
     _quiet = calm
     var research = _campaign.state.research
-    brake.begin(research.proved("time") and research.proved("bridge") and research.proved("reverse"),untimed,calm)
+    brake.begin(research.proved("time") and research.proved("bridge") and research.proved("reverse"),untimed,calm,
+        _campaign.state.PENCIL.learned(_campaign.state.runs, "canal"))
     _pull = 0.0
     _released = false
     penalized = false

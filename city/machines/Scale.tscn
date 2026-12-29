@@ -7,6 +7,7 @@
 [ext_resource type="Theme" path="res://interface/lettering.tres" id="theme"]
 [ext_resource type="Texture2D" path="res://art/mechanisms/balance.webp" id="scale"]
 [ext_resource type="Script" path="res://scenes/mechanisms/reel.gd" id="reel"]
+[ext_resource type="Script" path="res://city/machines/tare.gd" id="tare"]
 
 [ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
 [ext_resource type="Texture2D" path="res://city/machines/drafting/dial.svg" id="dial"]
@@ -86,6 +87,11 @@ texture = SubResource("film")
 script = ExtResource("reel")
 progress = 0.5
 material = ExtResource("wash")
+
+[node name="Tare" type="Node2D" parent="."]
+visible = false
+position = Vector2(354, 127)
+script = ExtResource("tare")
 
 [node name="Spine" type="ColorRect" parent="."]
 offset_left = 388

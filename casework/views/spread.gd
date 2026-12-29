@@ -683,7 +683,8 @@ func theory(board, message := "", archived := false) -> void:
         _tag(right.get_node("Words"),fact.finding,INK if traced else Color("382919"))
         left.get_node("Pin").modulate.a = 1.0 if picked or linked else .45
         right.get_node("Pin").modulate.a = 1.0 if traced or board.pins.has(board.findings[i]+1) else .45
-    $Board/Thread.show_links(board)
+    var notes: Dictionary = registry.state.PENCIL.marked(registry.state.runs,board) if not archived and registry and registry.state else {}
+    $Board/Thread.show_links(board,notes)
     if archived:
         $Board/Status.text = "여섯 기록과 물증이 맞물렸다."
         _tag($Board/Help,"바로잡은 메모를 다시 읽을 수 있다.",GREEN)
@@ -691,6 +692,7 @@ func theory(board, message := "", archived := false) -> void:
         return
     $Board/Status.text = "주장 %d   ·   물증 %d" % [board.row+1,board.target+1] if board.inking else "주장을 골라 실을 뽑는다."
     var hint := "가설과 여섯 줄이 함께 맞아야 한다."
+    var marked: int = board.last_tied if board.last_tied >= 0 else board.row
     var action := "잇기" if board.inking else "선택"
     if board.occupied():
         var swap: bool = board.wire(board.row)>=0
@@ -706,6 +708,9 @@ func theory(board, message := "", archived := false) -> void:
         var claim = folder.pages[board.claims[board.row]]
         var note := tr("검토할 물증    ·    오른쪽 %d번째 카드") % (board.findings.find(board.claims[board.row])+1) if board.clue_step==3 else tr(claim.thread_clues[board.clue_step-1])
         _tag($Board/Help,tr("단서 %d/3  ·  %s") % [board.clue_step,note],GREEN)
+    elif not board.inking and notes.has(marked):
+        $Board/Status.text = tr("연필 메모   ·   주장 %d ↔ 물증 %d") % [marked+1,board.wire(marked)+1]
+        _tag($Board/Help,notes[marked],INK)
     else:
         _tag($Board/Help,hint,RED if board.occupied() else BROWN)
     var undo := "    X  실행 취소" if board.inking or not board.history.is_empty() else ""
@@ -764,6 +769,8 @@ func interpret(argument, animated := false, submitted := false) -> void:
         _slide=create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
         _slide.tween_property(source,"modulate:a",1.0,selection).from(.42)
         _slide.tween_property(source,"rotation",0.0,selection).from(.024)
+    var underline: bool = reading.contrasts.size() == 2 and registry.state.PENCIL.learned(registry.state.runs,"press")
+    var lines := []
     for i in 2:
         var claim: Control=reason.get_node("Claim%d" % i)
         var highlight: bool=argument.row==i
@@ -771,6 +778,13 @@ func interpret(argument, animated := false, submitted := false) -> void:
         claim.get_node("Ink").modulate=Color("ffc980ca") if highlight else Color("ecd2ac33")
         _tag(claim.get_node("Words"),reading.consistent if argument.correct==i else reading.alternative,INK if highlight else BROWN)
         claim.get_node("Mark").note(argument.rejected_claim and argument.correct != i, submitted and highlight and not turn.reduced)
+        var words := claim.get_node("Words")
+        lines.append(words)
+        if not words.compare(tr(reading.contrasts[int(argument.correct!=i)]) if underline else ""):
+            underline = false
+    if not underline:
+        for words in lines:
+            words.compare("")
     var caption := "노라의 메모"
     if argument.warning:
         caption = "다시 짚을 부분" if argument.row < 0 else "맞지 않는 설명" if argument.row != argument.correct else "이 근거로는 부족하다"

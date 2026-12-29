@@ -145,7 +145,10 @@ func _field(tip := "") -> void:
     if tip in [text.controls, "A / D   걷기          E   조사"]:
         hud.lesson(tip, 3.8, true)
     elif not tip.is_empty():
-        hud.hint(tip, 3.8, tip != text.hints[6])
+        if tip == book.growth.PENCIL.rewards.backlog:
+            hud.hint(tip, 5.0, false, _hint())
+        else:
+            hud.hint(tip, 3.8, tip != text.hints[6])
 
 
 func _say(words: String, next_tip := "", deduction := false, scene := &"") -> void:

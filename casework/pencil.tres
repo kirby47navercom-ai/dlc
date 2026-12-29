@@ -1,0 +1,34 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://casework/pencil.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+rewards = Dictionary[String, String]({
+"backlog": "우편 감식   ·   저울의 기울기와 금속의 울림을 읽는다.",
+"station": "시각 대조   ·   실을 이으면 앞뒤가 안 맞는 기록에 빗금이 생긴다.",
+"foundry": "수량 대조   ·   이은 실에서 개수가 맞지 않는 대목을 짚는다.",
+"garden": "빛의 탁본   ·   빛에 비춰 본 모서리를 겹쳐 볼 수 있다.",
+"press": "증언 대조   ·   두 주장의 차이에 밑줄이 생긴다.",
+"canal": "역방향 추적   ·   회전 방향을 점선 화살표로 읽는다.",
+"post": "우편 분류   ·   열감 투시로 놓친 물건의 소인을 찾는다."
+})
+pairs = Dictionary[String, PackedStringArray]({
+"time/tape": PackedStringArray("backlog", "방송은 잘렸다. 그래도 저 칸은 왜 비었지?"),
+"rails/iron": PackedStringArray("backlog", "2번 선로가 긁혔다. 화물을 내린 자국일까?"),
+"cool/mold": PackedStringArray("station", "주형은 뜨겁다. 화로를 언제 돌렸지?"),
+"mold/cool": PackedStringArray("station", "불은 다시 땠다. 저 쇠틀은 식었을까?"),
+"lead/replace": PackedStringArray("backlog", "납으로 무게는 맞췄다. 추가 짐은 녹았을까?"),
+"flower/cups": PackedStringArray("foundry", "잔은 두 개. 그런데 뭘 들고 떠났지?"),
+"cups/flower": PackedStringArray("foundry", "상자는 넘겼다. 찻상에 몇 명이 앉았지?"),
+"loop/flower": PackedStringArray("station", "회수원 행적은 알겠다. 클라라 씨의 기억은?"),
+"edit/type": PackedStringArray("garden", "본문 세 칸은 덮였다. 위쪽 동판은 뭘 찍었지?"),
+"paper/draft": PackedStringArray("station", "초고는 먼저 보냈다. 다음 판은 어떻게 됐지?"),
+"draft/roller": PackedStringArray("station", "원문은 알겠다. 언제 썼는지가 빠졌다."),
+"wing/diary": PackedStringArray("press", "오토를 내게 보냈다. 배달 뒤 지시도 있었을까?"),
+"diary/wing": PackedStringArray("press", "지시는 문턱에서 끝. 주소가 잘못됐을까?"),
+"toby/boots": PackedStringArray("station", "10시 21분에 둘이 움직였다. 신문사와의 관계는?"),
+"reverse/double": PackedStringArray("canal", "태엽심이 거꾸로 꽂혔다. 반격할 틈은 언제지?"),
+"spare/reverse": PackedStringArray("foundry", "도장은 반사된다. 사본은 몇 부 남았지?"),
+"order/consent": PackedStringArray("press", "항의가 많았다. 그럼 누가 지시했지?")
+})

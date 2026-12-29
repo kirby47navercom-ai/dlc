@@ -4,6 +4,8 @@ extends Resource
 @export_multiline var observation: String
 @export var consistent: String
 @export var alternative: String
+## A matched pair of short, localizable phrases. Always mark both or neither.
+@export var contrasts: PackedStringArray
 @export_multiline var contradiction: String
 @export_multiline var hint: String
 @export var basis: PackedStringArray

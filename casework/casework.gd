@@ -424,7 +424,7 @@ func _lay_out() -> void:
     show()
     set_process(true)
     var still: bool = game.hud.preferences != null and game.hud.preferences.values.motion
-    field_study.present(model,data,still,tips)
+    field_study.present(model,data,still,tips,state.PENCIL.learned(state.runs,"garden"))
     _memory()
 
 

@@ -130,7 +130,7 @@ func interact(spot: Node2D) -> void:
     elif spot == $Desk:
         _open_board()
     elif spot == $After:
-        city._say(account.after)
+        city._say(account.after, _show_method)
     else:
         var index := _clues().find(spot)
         _mark(2 << index)
@@ -155,9 +155,15 @@ func talk() -> void:
     city.growth.refresh()
     city.apply_growth()
     city.save_now()
-    city._say(account.thanks)
+    city._say(account.thanks, _show_method)
     city.music.cue(&"success")
     city.growth.announce(city.state.bonus_notice(before[0], before[1], before[2]))
+
+
+func _show_method() -> void:
+    city._field()
+    var pencil: Resource = city.state.PENCIL
+    city.hud.hint(pencil.rewards[pencil.DISTRICTS[district]], 5.0, false, city.goal())
 
 
 func _open_board() -> void:

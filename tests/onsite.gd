@@ -171,12 +171,16 @@ func roller(first: bool) -> void:
 
 
 func punch() -> void:
+    if not language:
+        game.state.runs.errand3 = 193
     await arrange("punch")
     var surface=table.surface
     await shot("punch")
     await click_or_tap("Q")
+    check(not surface.can_trace(),"no tracing until light shines through")
     check(book.model.study.pins()==2 and not book.model.solved(),"the alley pair is not the third clue")
     await click_or_tap("R")
+    check(surface.can_trace() == (language==0),"garden lesson traces both edges")
     await Mouse.hit(surface.cards.get_child(1))
     await click_or_tap("E")
     check(book.on_site() and not book.model.solved(), "ink blocks the light")

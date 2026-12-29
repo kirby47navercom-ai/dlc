@@ -3,6 +3,8 @@ extends "res://casework/onsite/surface.gd"
 @export_range(14,40,1) var radius := 31.0
 @export_range(.25,.65,.01) var clip := .47
 @export var original_pair := PackedInt32Array([0,3])
+@export var pencil := Color("70eae5")
+var tracing := false
 var _flips: Array[Tween] = []
 @onready var cards := $Cards
 
@@ -93,11 +95,21 @@ func notice() -> String:
     return tr("포갠 여백   %d / 3    ·    빈 구멍으로 빛이 통한다.") % tool.pins()
 
 
+func can_trace() -> bool:
+    if not tracing or not tool or tool.parts[2] != 3 or tool.parts[0] != 2:
+        return false
+    for i in original_pair:
+        if not tool.parts[1] & (1 << i):
+            return false
+    return true
+
+
 func _paint() -> void:
     if not tool:
         return
     var canvas: Control = $Sketch
     var lamp: int = tool.parts[0]
+    var overlap := can_trace()
     for i in cards.get_child_count():
         var slip := cards.get_child(i)
         canvas.draw_set_transform_matrix(slip.get_transform())
@@ -123,4 +135,11 @@ func _paint() -> void:
                 canvas.draw_colored_polygon(path, gold)
             path.append(path[0])
             canvas.draw_polyline(path, paper if back else dark if lamp else Color("987457"),3,true)
+            # Project the cut on the request onto pinned paper. Never reveal
+            # how a loose, unexamined slip compares to the original.
+            if side == 1 and overlap and (tool.parts[1] & (1 << i)):
+                var corner := p - Vector2(0,radius * (1.0 - clip))
+                var d := Vector2(radius * clip + 8,0)
+                canvas.draw_line(corner-d,corner+d,dark,7.0,true)
+                canvas.draw_dashed_line(corner-d,corner+d,pencil,3.7,6.0)
     canvas.draw_set_transform(Vector2.ZERO)

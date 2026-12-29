@@ -7,6 +7,9 @@ extends Node2D
 @export var printable: Material
 @export var ink := Color("12393e")
 @export var glint := Color("b1f5dc")
+@export var tracing_ink := Color("ffefd1")
+@export_range(116, 230, 1) var tracing_radius := 180.0
+var tracking := false
 @onready var reel: TextureRect = $"../Mechanism"
 @onready var key = $"../../../Instructions/Brake"
 @onready var _wash: Material = reel.material
@@ -20,7 +23,8 @@ var _bearing := 0.0
 var _backward := false
 
 
-func begin(enabled: bool, waiting: bool, calm: bool) -> void:
+func begin(enabled: bool, waiting: bool, calm: bool, trace := false) -> void:
+    tracking = trace
     finish()
     _enabled = enabled
     _held = waiting
@@ -49,7 +53,7 @@ func press() -> bool:
 
 
 func follow(needle: float, backward: bool) -> void:
-    if remaining > 0:
+    if remaining > 0 or tracking:
         _bearing = needle
         _backward = backward
         queue_redraw()
@@ -83,13 +87,15 @@ func hold_at_gold(active: bool) -> void:
 
 func finish() -> void:
     remaining = 0.0
-    hide()
+    visible = tracking
+    queue_redraw()
     reel.material = _wash
     _update_key()
 
 
 func stop() -> void:
     _enabled = false
+    tracking = false
     finish()
     key.hide()
     key.get_parent().add_theme_constant_override("separation",_spacing)
@@ -97,6 +103,19 @@ func stop() -> void:
 
 func _draw() -> void:
     if not visible:
+        return
+    if tracking and not _held:
+        var sign_ := -1 if _backward else 1
+        var tip := Vector2.UP.rotated(_bearing)*tracing_radius
+        var forward := tip.normalized().orthogonal() * -sign_
+        for n in range(1, 6):
+            var dot := Vector2.UP.rotated(_bearing - sign_ * n * .072) * tracing_radius
+            draw_circle(dot,5.7,ink,true,-1,true)
+            draw_circle(dot,3.2,tracing_ink,true,-1,true)
+        var head := PackedVector2Array([tip - forward.rotated(.7)*21.0, tip, tip - forward.rotated(-.7)*21.0])
+        draw_polyline(head,ink,10.0,true)
+        draw_polyline(head,tracing_ink,5.2,true)
+    if remaining <= 0:
         return
     var marks := 9 if _calm else ceili(9.0*remaining/hold)
     for i in marks:

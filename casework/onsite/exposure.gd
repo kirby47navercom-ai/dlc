@@ -54,7 +54,7 @@ func _ready() -> void:
         key.activated.connect(command.emit)
 
 
-func present(model, progress, calm: bool, hint_step: int) -> void:
+func present(model, progress, calm: bool, hint_step: int, tracing := false) -> void:
     _calm = calm
     tool = model.study
     research = progress
@@ -62,6 +62,8 @@ func present(model, progress, calm: bool, hint_step: int) -> void:
     _tip = hint_step
     _mark = ""
     surface = $Desk.get_node(SURFACES[model.page.id])
+    if model.page.id == "punch":
+        surface.tracing = tracing
     for name_ in SURFACES.values():
         $Desk.get_node(name_).visible = $Desk.get_node(name_) == surface
     surface.bind(tool, progress, _calm)

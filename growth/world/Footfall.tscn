@@ -9,6 +9,9 @@ script = ExtResource("wave")
 [node name="Source" type="Marker2D" parent="."]
 position = Vector2(0, -9)
 
+[node name="Listening" type="Marker2D" parent="."]
+position = Vector2(169, -151)
+
 [node name="Reach" type="Marker2D" parent="."]
 position = Vector2(370, -9)
 

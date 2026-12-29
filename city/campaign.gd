@@ -765,8 +765,9 @@ func _interact() -> void:
             else:
                 hud.hint(_need("SYS_INTER"),4.0)
         "a", "b":
-            if id=="a" and zone in [2,6] and state.research.proved("lead"):
+            if id=="a" and zone in [2,6] and state.can_hear_metal():
                 music.cue(&"shell" if zone==2 else &"ingot")
+                growth.get_node("Footfall").examine(points.get_node("a"))
             var revisit := _revisit(id)
             if revisit:
                 _say(story.collectible(record, zone, revisit))

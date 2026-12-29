@@ -100,10 +100,14 @@ func brake_test() -> void:
     check(not watch.visible and reel.material==ink and not lever.clickable and dial.untimed,"hold supersedes slow motion")
     await tap(KEY_ESCAPE)
     check(not lever.visible and not watch.visible and reel.material==ink,"no frozen editor on close")
+    city.state.runs.errand5 = 193
     await launch()
     dial.phase = 1
     panel._load_row("reverse",0)
+    sweep_to(.24, true)
+    check(watch.tracking and watch.visible and watch._backward and not watch.remaining,"trace a return stroke without braking")
     sweep_to(1.0-dial.center())
+    check(not watch._backward,"trace the new direction")
     await tap(KEY_T)
     panel._process(.09)
     check(dial.decoy and watch.visible and not panel._wing and not panel._golden,"braking a fake cannot turn it real")
@@ -111,6 +115,8 @@ func brake_test() -> void:
     await tap(KEY_X)
     check(not panel._busy and dial.penalized,"a slowed decoy still counts as a miss")
     await tap(KEY_ESCAPE)
+    city.state.runs.erase("errand5")
+    check(not watch.visible and not watch.tracking,"no arrow under the next device")
     city._practice = false
     check(saved==city.state.runs,"no extra costs, trials or backups")
 

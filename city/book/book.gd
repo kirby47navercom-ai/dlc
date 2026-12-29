@@ -554,6 +554,11 @@ func _route() -> void:
         if tag.begins_with("%d:" % _at) and not _record.has(tag):
             missing += 1
     $Route/Remaining.text = "미수집  %d개      남은 균열  %d개" % [missing, left]
+    if _at <= 4 and _state.PENCIL.learned(_state.runs,"post"):
+        if not missing:
+            $Route/Remaining.text = tr("기록 회수 완료   ·   균열 %d개") % left
+        elif _at in [1,2] and not _record.has("%d:echo" % _at):
+            $Route/Remaining.text = tr("미수집 %d개 (잔상 포함)   ·   균열 %d개") % [missing,left]
 
 
 func _plot_route(on_site: bool) -> void:

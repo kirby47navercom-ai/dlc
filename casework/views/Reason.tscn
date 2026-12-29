@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://casework/views/pencil.gd" id="pencil"]
+[ext_resource type="Script" path="res://casework/views/contrast.gd" id="contrast"]
 [ext_resource type="PackedScene" path="res://casework/views/Reference.tscn" id="tab"]
 
 [ext_resource type="PackedScene" path="res://casework/observations/CensorMark.tscn" id="wax_mark"]
@@ -442,6 +443,7 @@ vertical_alignment = 1
 horizontal_alignment = 0
 
 [node name="Words" type="Label" parent="Claim0"]
+script = ExtResource("contrast")
 offset_left = 97.0
 offset_top = 18.0
 offset_right = 547.0
@@ -508,6 +510,7 @@ vertical_alignment = 1
 horizontal_alignment = 0
 
 [node name="Words" type="Label" parent="Claim1"]
+script = ExtResource("contrast")
 offset_left = 97.0
 offset_top = 18.0
 offset_right = 547.0

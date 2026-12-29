@@ -103,7 +103,7 @@ func interact(spot: Node2D) -> void:
         else:
             _pick(SITES.find(spot.name))
     elif has(DONE):
-        game._say(game.text.mail_after, game._hint())
+        game._say(game.text.mail_after, game.book.growth.PENCIL.rewards.backlog)
     elif not has(MET):
         mark(MET)
         game._save()
@@ -157,5 +157,5 @@ func _finish() -> void:
     game.growth.refresh()
     game.apply_growth()
     game.audio.get_node("Reward").play()
-    game._say(game.text.mail_done, game._hint())
+    game._say(game.text.mail_done, game.book.growth.PENCIL.rewards.backlog)
     game.growth.announce(game.book.growth.bonus_notice(before[0], before[1], before[2]))

@@ -362,6 +362,7 @@ func _visuals(switch_light: Node2D = null) -> void:
     hero.configure(state)
     var calm: bool = hud.preferences != null and hud.preferences.values.motion
     roofs.refresh(state,record.level,pixel,calm)
+    hero.traversal.thermals = roofs.read_wind(thermal and state.thermal_glide(),calm)
     _refresh_films()
     for detail in _traces:
         detail.reveal(self)

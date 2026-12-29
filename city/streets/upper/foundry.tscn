@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://city/streets/upper/Thermal.tscn" id="thermals"]
+
 [ext_resource type="Script" path="res://city/streets/upper/upper.gd" id="upper"]
 [ext_resource type="PackedScene" path="res://city/streets/upper/Deck.tscn" id="deck"]
 [ext_resource type="PackedScene" path="res://city/streets/upper/Clipping.tscn" id="clue"]
@@ -103,6 +105,14 @@ position = Vector2(4100, 772)
 [node name="Tip" parent="Steam/Stack" index="0"]
 position = Vector2(0, -1612)
 
+[node name="Thermals" type="Node2D" parent="."]
+
+[node name="Kiln" parent="Thermals" instance=ExtResource("thermals")]
+position = Vector2(4010, -424)
+
+[node name="End" parent="Thermals/Kiln" index="0"]
+position = Vector2(-802, 259)
+
 [node name="Hooks" type="Node2D" parent="."]
 
 [node name="Starts" type="Node2D" parent="."]
@@ -116,3 +126,5 @@ position = Vector2(4100, 772)
 [editable path="Records/mold"]
 [editable path="Records/ticket"]
 [editable path="Steam/Stack"]
+
+[editable path="Thermals/Kiln"]

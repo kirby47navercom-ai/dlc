@@ -276,6 +276,10 @@ func magnetic_strike() -> bool:
     return research.proved("trail") and research.proved("hat")
 
 
+func thermal_glide() -> bool:
+    return has("SYS_THERM") and research.proved("glass") and research.proved("cool")
+
+
 func pixels() -> int:
     if has("ACH_100") and settings.pixel > 0:
         return settings.pixel

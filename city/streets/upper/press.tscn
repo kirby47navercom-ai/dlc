@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://city/streets/upper/Thermal.tscn" id="thermals"]
+
 [ext_resource type="Script" path="res://city/streets/film_site.gd" id="observation"]
 [ext_resource type="Texture2D" path="res://case/post/punch_slip.svg" id="paper_punch"]
 [ext_resource type="Texture2D" path="res://art/field/film_windows.png" id="film_windows"]
@@ -426,6 +428,14 @@ region_filter_clip_enabled = true
 
 [node name="Steam" type="Node2D" parent="."]
 
+[node name="Thermals" type="Node2D" parent="."]
+
+[node name="Galley" parent="Thermals" instance=ExtResource("thermals")]
+position = Vector2(3100, -873)
+
+[node name="End" parent="Thermals/Galley" index="0"]
+position = Vector2(1654, 102)
+
 [node name="Hooks" type="Node2D" parent="."]
 
 [node name="Spool" type="Node2D" parent="Hooks"]
@@ -454,3 +464,5 @@ position = Vector2(7060, 772)
 [editable path="Records/draft"]
 [editable path="Records/edit"]
 [editable path="Records/consent"]
+
+[editable path="Thermals/Galley"]

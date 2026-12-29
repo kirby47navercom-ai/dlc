@@ -15,6 +15,10 @@ extends Node2D
 @export_group("유리 온실 · 활공")
 @export var drift_speed := 522.0
 @export var sink_speed := 118.0
+@export_range(0,110,1,"suffix:px/s") var thermal_sink := 13.0
+@export_range(0,200,1,"suffix:px/s") var thermal_push := 94.0
+var thermals: Node2D
+var sailing := false
 @export_group("인쇄소 · 전향")
 @export var jet_speed := 1430.0
 @export var jet_exit := 844.0
@@ -50,6 +54,7 @@ func reset(landed := false) -> void:
     plunging = false
     riding = false
     floating = false
+    sailing = false
     _jet_left = 0.0
     vector = Vector2.ZERO
     if not landed:
@@ -72,6 +77,7 @@ func interrupt() -> void:
     plunging = false
     riding = false
     floating = false
+    sailing = false
     $Coast.emitting = false
 
 
@@ -171,9 +177,20 @@ func _inside_steam() -> bool:
     return false
 
 
+func _warm_air() -> bool:
+    if not is_instance_valid(thermals) or not thermals.is_visible_in_tree() or not unlocked("cool"):
+        return false
+    for draft in thermals.get_children():
+        if draft.carry(actor.global_position):
+            return true
+    return false
+
+
 func apply_air(delta: float, horizontal: float, dashing: bool) -> void:
     var previous_ride := riding
     var was_gliding := floating
+    var was_sailing := sailing
+    sailing = false
     riding = false
     floating = false
     if _jet_left > 0.0 and dashing:
@@ -198,12 +215,16 @@ func apply_air(delta: float, horizontal: float, dashing: bool) -> void:
             actor.velocity.y = plunge_speed
         elif not dashing and actor.velocity.y > 0.0 and unlocked("glass") and Input.is_action_pressed(&"jump"):
             floating = true
-            actor.velocity.y = minf(actor.velocity.y,sink_speed)
-            actor.velocity.x += horizontal * maxf(0.0,drift_speed - absf(actor.velocity.x))
+            sailing = _warm_air()
+            var speed := drift_speed + (thermal_push if sailing else 0.0)
+            actor.velocity.y = minf(actor.velocity.y,thermal_sink if sailing else sink_speed)
+            actor.velocity.x += horizontal * maxf(0.0,speed - absf(actor.velocity.x))
     $Coast.emitting = riding or floating or plunging or _jet_left > 0.0
     if floating:
         $Coast.direction = Vector2(-actor.facing,0.3)
-        if not was_gliding:
+        if sailing and not was_sailing:
+            burst(Vector2.DOWN)
+        elif not was_gliding:
             burst(Vector2(-actor.facing,0.8))
     else:
         $Coast.direction = -actor.velocity.normalized()

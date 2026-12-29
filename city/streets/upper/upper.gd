@@ -4,6 +4,15 @@ extends Node2D
 @export_node_path("Node2D") var climb_record:NodePath
 @onready var climb:Node2D=get_node_or_null(climb_record) if not climb_record.is_empty() else null
 var echo_deck: StaticBody2D
+@onready var streams := get_node_or_null("Thermals") as Node2D
+
+
+func read_wind(lens: bool, calm: bool) -> Node2D:
+    if not streams:
+        return null
+    for draft in streams.get_children():
+        draft.enable(lens,calm)
+    return streams if lens else null
 
 
 func refresh(state, visited: int, pixel: bool, calm := false) -> void:

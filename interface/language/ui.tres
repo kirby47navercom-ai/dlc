@@ -1993,7 +1993,7 @@ lines = Dictionary[String, PackedStringArray]({
 "ui.garden.084": PackedStringArray("거울을 열쇠 눈금에 맞추면 벽에 사각 문틀 윤곽이 겹칠 것이다.", "Setting the mirrors to the key marks should outline a doorway on the wall."),
 "ui.garden.085": PackedStringArray("테라스 반사판은 화단에 볕을 대는 게 전부다.", "The terrace reflectors simply light the flower beds."),
 "ui.garden.086": PackedStringArray("케이프 활공", "Cape Glide"),
-"ui.garden.087": PackedStringArray("떨어지는 동안 케이프를 펼쳐 넓은 틈을 천천히 멀리 건넌다.", "Spread your cape while falling to glide slowly across wide gaps."),
+"ui.garden.087": PackedStringArray("낙하 중 케이프를 펼친다. 열감으로 본 기류를 타면 높이를 거의 잃지 않는다.", "Open the cape as you fall. Glide through a thermal to stay aloft."),
 "ui.garden.088": PackedStringArray("Space   낙하 중 길게", "Space   Hold Midair"),
 "ui.garden.089": PackedStringArray("화분과 벽에 지는 그림자가 서로 어긋난다. 난간 뒤 렌즈는 그쪽을 정면으로 겨눈다.", "The shadows on the pots and the wall don’t line up. The lens points straight at them."),
 "ui.garden.090": PackedStringArray("돌벽 영상을 덧씌워 뒤편 통로를 가린다.", "It projects a stone wall over a hidden passage."),

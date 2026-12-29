@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://city/streets/upper/thermal.gd" id="wind"]
+
+[node name="Thermal" type="Node2D"]
+script = ExtResource("wind")
+
+[node name="End" type="Marker2D" parent="."]
+position = Vector2(1370, 48)
+gizmo_extents = 35.0
+
+[node name="Bounds" type="VisibleOnScreenNotifier2D" parent="."]
+rect = Rect2(-32, -265, 1434, 578)

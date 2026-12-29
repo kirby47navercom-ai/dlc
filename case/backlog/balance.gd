@@ -24,6 +24,7 @@ var hinted := 0
 var _site: Node
 var _line := ""
 var _swing: Tween
+var _jolt: Tween
 @onready var _weights: Array[Node] = $Desk/Weights.get_children()
 @onready var _tray: Array = _weights.map(func(w): return w.position)
 @onready var _capsules: Array[Node] = $Desk/Capsules.get_children()
@@ -50,6 +51,9 @@ func open(site: Node) -> void:
     _line = ""
     row = Row.CAPSULES
     column = 0
+    for i in _capsules.size():
+        if _heard(i):
+            _capsules[i].get_node("Print").reveal(true)
     show()
     _print()
     _settle(true)
@@ -70,6 +74,31 @@ func _weighed(i: int) -> bool:
 
 func _tagged(i: int) -> bool:
     return _site.has(1 << (_site.TAGGED + i))
+
+
+func _heard(i: int) -> bool:
+    return _site.has(1 << (_site.HEARD + i))
+
+
+func _ambiguous() -> bool:
+    if held < 0 or _heard(held):
+        return false
+    for other in masses.size():
+        if held != other and masses[held] == masses[other] and not _tagged(other):
+            return true
+    return false
+
+
+func _stop_sample() -> void:
+    $Desk/Contents.stop()
+    if _jolt:
+        _jolt.kill()
+    $Desk/Beam/Near/Capsule.rotation = 0.0
+
+
+func put_away() -> void:
+    _stop_sample()
+    hide()
 
 
 static func unit(grams: int) -> String:
@@ -148,10 +177,13 @@ func _act() -> void:
             elif _tagged(column):
                 _say(_site.game.text.mail_already, "Tick")
             else:
+                _stop_sample()
                 held = -1 if held == column else column
                 _line = ""
                 _site.game.audio.get_node("Metal").play()
                 _read()
+                if held >= 0 and _weighed(held) and _ambiguous():
+                    _line = _site.game.text.mail_listen
         Row.TAGS:
             _attach(tag_order[column])
     _print()
@@ -165,7 +197,9 @@ func _read() -> void:
     for i in masses.size():
         first = first and not _weighed(i)
     _site.mark(1 << (_site.WEIGHED + held))
-    if first:
+    if _ambiguous():
+        _say(_site.game.text.mail_listen, "Reward")
+    elif first:
         _say(_site.game.text.mail_weigh, "Reward")
     else:
         _site.game.audio.get_node("Reward").play()
@@ -173,13 +207,21 @@ func _read() -> void:
 
 func _shake() -> void:
     if held < 0:
+        _say(_site.game.text.mail_empty, "Tick")
+        _print()
         return
-    _say(_site.game.text.mail_shake[held], "Metal")
+    _stop_sample()
+    _site.mark(1 << (_site.HEARD + held))
+    _line = _site.game.text.mail_shake[held]
+    var strip: Control = _capsules[held].get_node("Print")
+    strip.reveal(_still())
+    $Desk/Contents.stream = strip.sample
+    $Desk/Contents.play()
     var picture: Control = $Desk/Beam/Near/Capsule
     if not _still():
-        var jolt := create_tween()
+        _jolt = create_tween()
         for turn in [0.16, -0.16, 0.1, -0.1, 0.0]:
-            jolt.tween_property(picture, "rotation", turn, 0.06)
+            _jolt.tween_property(picture, "rotation", turn, strip.sample.get_length() * 0.13)
     _print()
 
 
@@ -189,7 +231,10 @@ func _attach(owner_index: int) -> void:
     var words: PackedStringArray = _site.game.text.mail_wrong
     if held < 0 or not _weighed(held):
         _say(words[2], "Error")
+    elif masses[held] == masses[owner_index] and _ambiguous():
+        _say(_site.game.text.mail_listen, "Tick")
     elif held == owner_index:
+        _stop_sample()
         _site.mark(1 << (_site.TAGGED + held))
         held = -1
         sides = [Side.OFF, Side.OFF, Side.OFF]
@@ -200,6 +245,8 @@ func _attach(owner_index: int) -> void:
                 return
         finished.emit()
     else:
+        if masses[held] == masses[owner_index]:
+            _site.mark(1 << (_site.REJECTED + held))
         _say(words[1 if masses[held] == masses[owner_index] else 0], "Error")
 
 
@@ -220,11 +267,15 @@ func _print() -> void:
         _write(_labels[i].get_node("Text"), tags[item])
         _labels[i].get_node("Mass").text = unit(masses[item])
         _labels[i].get_node("Done").visible = _tagged(item)
+        _labels[i].get_node("Pencil").visible = held >= 0 and held != item and masses[item] == masses[held] and not _tagged(item) and _site.has(1 << (_site.REJECTED + held))
         _labels[i].modulate.a = 0.5 if _tagged(item) else 1.0
         _labels[i].get_node("Frame").visible = row == Row.TAGS and column == i
     for i in _capsules.size():
         var card: Node = _capsules[i]
-        card.get_node("Icon").visible = _found(i) and held != i
+        var printed := _heard(i) and not _tagged(i)
+        card.get_node("Icon").visible = _found(i) and held != i and not printed
+        card.get_node("Print").visible = printed
+        card.get_node("OnScale").visible = held == i
         card.get_node("Mass").text = unit(masses[i]) if _weighed(i) else "?"
         card.modulate = resting if not _found(i) or _tagged(i) else Color.WHITE
         card.get_node("Done").visible = _tagged(i)

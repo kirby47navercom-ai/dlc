@@ -153,6 +153,9 @@ func sort(language: int) -> void:
     check(game.mode == game.Mode.WEIGH and board.visible, "open the scale")
     written(board)
     await shot("board_%d" % language)
+    await tap(KEY_F)
+    check(board._line == game.text.mail_empty, "no empty shake")
+    var samples := {}
     await tap(KEY_S)
     await tap()
     check("감으로" in board._line, "no guessing before weighing")
@@ -170,8 +173,26 @@ func sort(language: int) -> void:
                 await tap()
             await tap(KEY_D)
         check(board.difference() == 0 and board._weighed(i), "weigh %d" % i)
+        if i == 2:
+            for candidate in [2, 4]:
+                var blind: Control = board._labels[board.tag_order.find(candidate)]
+                await Mouse.send(self, blind.get_global_transform_with_canvas() * (blind.size * 0.5))
+                check(board._line == game.text.mail_listen and not board._tagged(i) and not board._heard(i), "cannot probe the two equal tags blindly")
+        var muted := AudioServer.get_bus_index(&"Effects")
+        var was_muted := AudioServer.is_bus_mute(muted)
+        if language == 1:
+            AudioServer.set_bus_mute(muted, true)
         await tap(KEY_F)
+        AudioServer.set_bus_mute(muted, was_muted)
         check(board._line == game.text.mail_shake[i], "shake %d" % i)
+        var speaker: AudioStreamPlayer = board.get_node("Desk/Contents")
+        check(speaker.bus == &"Effects", "volume follows effects")
+        var sample := speaker.stream as AudioStreamWAV
+        var strip = board._capsules[i].get_node("Print")
+        check(sample != null and not sample.stereo and sample.format == AudioStreamWAV.FORMAT_16_BITS, "readable mono track")
+        check(strip.visible and strip.sample == sample and Array(strip.peaks).max() == 1.0, "ink corresponds to heard sample")
+        check(not samples.has(sample.resource_path), "individual recording")
+        samples[sample.resource_path] = strip.peaks
         written(board)
         await shot("weigh_%d_%d" % [language, i])
         # 틀린 꼬리표를 먼저 붙인다. 같은 무게의 통은 소리가 다르다고 말한다.
@@ -203,6 +224,12 @@ func sort(language: int) -> void:
                 written(board)
             check(board._line == game.text.mail_hints[1], "two hints")
             await Mouse.send(self, board._capsules[i].get_global_transform_with_canvas() * (board._capsules[i].size * 0.5))
+            check(board._heard(i) and board._capsules[i].get_node("Print").visible and board._labels[board.tag_order.find(4)].get_node("Pencil").visible, "comparison survives reload")
+        if i == 4:
+            var glass: PackedFloat32Array = samples["res://audio/parcels/glass.wav"]
+            var paper: PackedFloat32Array = samples["res://audio/parcels/paper.wav"]
+            var active := func(w): return w > 0.25
+            check(Array(glass).filter(active).size() * 2 < Array(paper).filter(active).size(), "short clinks and long rustle differ with audio muted")
         var label: Control = board._labels[board.tag_order.find(i)]
         await Mouse.send(self, label.get_global_transform_with_canvas() * (label.size * 0.5))
         check(board._tagged(i), "tag %d" % i)

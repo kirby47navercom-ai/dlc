@@ -3,12 +3,20 @@
 [ext_resource type="Script" path="res://case/backlog/balance.gd" id="logic"]
 [ext_resource type="Texture2D" path="res://growth/ui/oak.png" id="oak"]
 [ext_resource type="Texture2D" path="res://growth/ui/tape.svg" id="tape"]
+[ext_resource type="Texture2D" path="res://city/book/stroke.svg" id="stroke"]
 [ext_resource type="Texture2D" path="res://art/slices/capsule.tres" id="capsule"]
 [ext_resource type="Material" path="res://art/cutout.tres" id="cut"]
 [ext_resource type="PackedScene" path="res://interface/keys/Command.tscn" id="cmd"]
 [ext_resource type="StyleBox" path="res://interface/press/paper.tres" id="paper"]
 [ext_resource type="Font" path="res://interface/press/title.tres" id="title"]
 [ext_resource type="Font" path="res://interface/press/body.tres" id="body"]
+
+[ext_resource type="Script" path="res://case/backlog/sound_print.gd" id="sound_print"]
+[ext_resource type="AudioStream" path="res://audio/parcels/flour.wav" id="snd_flour"]
+[ext_resource type="AudioStream" path="res://audio/parcels/buttons.wav" id="snd_buttons"]
+[ext_resource type="AudioStream" path="res://audio/parcels/glass.wav" id="snd_glass"]
+[ext_resource type="AudioStream" path="res://audio/parcels/nails.wav" id="snd_nails"]
+[ext_resource type="AudioStream" path="res://audio/parcels/paper.wav" id="snd_paper"]
 
 [sub_resource type="StyleBoxFlat" id="card"]
 bg_color = Color(1, 0.965, 0.87, 1)
@@ -161,6 +169,13 @@ horizontal_alignment = 2
 vertical_alignment = 1
 auto_translate_mode = 2
 
+[node name="Pencil" type="Line2D" parent="Desk/Notes/List/Tag0"]
+visible = false
+points = PackedVector2Array(14, 65, 142, 57, 272, 50, 295, 50, 109, 62, 28, 68)
+width = 3.4
+default_color = Color(0.64, 0.15, 0.07, 0.9)
+antialiased = true
+
 [node name="Done" type="Line2D" parent="Desk/Notes/List/Tag0"]
 visible = false
 points = PackedVector2Array(398, 86, 408, 98, 428, 74)
@@ -217,6 +232,13 @@ theme_override_font_sizes/font_size = 30
 horizontal_alignment = 2
 vertical_alignment = 1
 auto_translate_mode = 2
+
+[node name="Pencil" type="Line2D" parent="Desk/Notes/List/Tag1"]
+visible = false
+points = PackedVector2Array(14, 65, 142, 57, 272, 50, 295, 50, 109, 62, 28, 68)
+width = 3.4
+default_color = Color(0.64, 0.15, 0.07, 0.9)
+antialiased = true
 
 [node name="Done" type="Line2D" parent="Desk/Notes/List/Tag1"]
 visible = false
@@ -275,6 +297,13 @@ horizontal_alignment = 2
 vertical_alignment = 1
 auto_translate_mode = 2
 
+[node name="Pencil" type="Line2D" parent="Desk/Notes/List/Tag2"]
+visible = false
+points = PackedVector2Array(14, 65, 142, 57, 272, 50, 295, 50, 109, 62, 28, 68)
+width = 3.4
+default_color = Color(0.64, 0.15, 0.07, 0.9)
+antialiased = true
+
 [node name="Done" type="Line2D" parent="Desk/Notes/List/Tag2"]
 visible = false
 points = PackedVector2Array(398, 86, 408, 98, 428, 74)
@@ -331,6 +360,13 @@ theme_override_font_sizes/font_size = 30
 horizontal_alignment = 2
 vertical_alignment = 1
 auto_translate_mode = 2
+
+[node name="Pencil" type="Line2D" parent="Desk/Notes/List/Tag3"]
+visible = false
+points = PackedVector2Array(14, 65, 142, 57, 272, 50, 295, 50, 109, 62, 28, 68)
+width = 3.4
+default_color = Color(0.64, 0.15, 0.07, 0.9)
+antialiased = true
 
 [node name="Done" type="Line2D" parent="Desk/Notes/List/Tag3"]
 visible = false
@@ -389,6 +425,13 @@ horizontal_alignment = 2
 vertical_alignment = 1
 auto_translate_mode = 2
 
+[node name="Pencil" type="Line2D" parent="Desk/Notes/List/Tag4"]
+visible = false
+points = PackedVector2Array(14, 65, 142, 57, 272, 50, 295, 50, 109, 62, 28, 68)
+width = 3.4
+default_color = Color(0.64, 0.15, 0.07, 0.9)
+antialiased = true
+
 [node name="Done" type="Line2D" parent="Desk/Notes/List/Tag4"]
 visible = false
 points = PackedVector2Array(398, 86, 408, 98, 428, 74)
@@ -414,6 +457,10 @@ offset_bottom = 768.0
 mouse_filter = 2
 theme_override_styles/panel = ExtResource("paper")
 rotation = 0.004
+
+[node name="Contents" type="AudioStreamPlayer" parent="Desk"]
+bus = &"Effects"
+volume_db = -5.5
 
 [node name="Beam" type="Control" parent="Desk"]
 offset_left = 930.0
@@ -630,6 +677,23 @@ expand_mode = 1
 stretch_mode = 5
 material = ExtResource("cut")
 
+[node name="Print" type="Control" parent="Desk/Capsules/Capsule0"]
+visible = false
+offset_left = 15.0
+offset_top = 24.0
+offset_right = 149.0
+offset_bottom = 92.0
+mouse_filter = 2
+script = ExtResource("sound_print")
+sample = ExtResource("snd_flour")
+
+[node name="OnScale" type="Line2D" parent="Desk/Capsules/Capsule0"]
+visible = false
+points = PackedVector2Array(24, 104, 89, 101, 139, 103)
+width = 4.0
+default_color = Color(0.65, 0.23, 0.09, 1)
+antialiased = true
+
 [node name="Mass" type="Label" parent="Desk/Capsules/Capsule0"]
 offset_left = 10.0
 offset_top = 106.0
@@ -684,6 +748,23 @@ texture = ExtResource("capsule")
 expand_mode = 1
 stretch_mode = 5
 material = ExtResource("cut")
+
+[node name="Print" type="Control" parent="Desk/Capsules/Capsule1"]
+visible = false
+offset_left = 15.0
+offset_top = 24.0
+offset_right = 149.0
+offset_bottom = 92.0
+mouse_filter = 2
+script = ExtResource("sound_print")
+sample = ExtResource("snd_buttons")
+
+[node name="OnScale" type="Line2D" parent="Desk/Capsules/Capsule1"]
+visible = false
+points = PackedVector2Array(24, 104, 89, 101, 139, 103)
+width = 4.0
+default_color = Color(0.65, 0.23, 0.09, 1)
+antialiased = true
 
 [node name="Mass" type="Label" parent="Desk/Capsules/Capsule1"]
 offset_left = 10.0
@@ -740,6 +821,23 @@ expand_mode = 1
 stretch_mode = 5
 material = ExtResource("cut")
 
+[node name="Print" type="Control" parent="Desk/Capsules/Capsule2"]
+visible = false
+offset_left = 15.0
+offset_top = 24.0
+offset_right = 149.0
+offset_bottom = 92.0
+mouse_filter = 2
+script = ExtResource("sound_print")
+sample = ExtResource("snd_glass")
+
+[node name="OnScale" type="Line2D" parent="Desk/Capsules/Capsule2"]
+visible = false
+points = PackedVector2Array(24, 104, 89, 101, 139, 103)
+width = 4.0
+default_color = Color(0.65, 0.23, 0.09, 1)
+antialiased = true
+
 [node name="Mass" type="Label" parent="Desk/Capsules/Capsule2"]
 offset_left = 10.0
 offset_top = 106.0
@@ -795,6 +893,23 @@ expand_mode = 1
 stretch_mode = 5
 material = ExtResource("cut")
 
+[node name="Print" type="Control" parent="Desk/Capsules/Capsule3"]
+visible = false
+offset_left = 15.0
+offset_top = 24.0
+offset_right = 149.0
+offset_bottom = 92.0
+mouse_filter = 2
+script = ExtResource("sound_print")
+sample = ExtResource("snd_nails")
+
+[node name="OnScale" type="Line2D" parent="Desk/Capsules/Capsule3"]
+visible = false
+points = PackedVector2Array(24, 104, 89, 101, 139, 103)
+width = 4.0
+default_color = Color(0.65, 0.23, 0.09, 1)
+antialiased = true
+
 [node name="Mass" type="Label" parent="Desk/Capsules/Capsule3"]
 offset_left = 10.0
 offset_top = 106.0
@@ -849,6 +964,23 @@ texture = ExtResource("capsule")
 expand_mode = 1
 stretch_mode = 5
 material = ExtResource("cut")
+
+[node name="Print" type="Control" parent="Desk/Capsules/Capsule4"]
+visible = false
+offset_left = 15.0
+offset_top = 24.0
+offset_right = 149.0
+offset_bottom = 92.0
+mouse_filter = 2
+script = ExtResource("sound_print")
+sample = ExtResource("snd_paper")
+
+[node name="OnScale" type="Line2D" parent="Desk/Capsules/Capsule4"]
+visible = false
+points = PackedVector2Array(24, 104, 89, 101, 139, 103)
+width = 4.0
+default_color = Color(0.65, 0.23, 0.09, 1)
+antialiased = true
 
 [node name="Mass" type="Label" parent="Desk/Capsules/Capsule4"]
 offset_left = 10.0
@@ -1035,6 +1167,16 @@ theme_override_font_sizes/font_size = 25
 horizontal_alignment = 0
 vertical_alignment = 1
 metadata/reading_step = 2
+
+[node name="Ink" type="TextureRect" parent="Desk"]
+offset_left = 6.0
+offset_top = 779.0
+offset_right = 1594.0
+offset_bottom = 897.0
+mouse_filter = 2
+texture = ExtResource("stroke")
+expand_mode = 1
+self_modulate = Color(0.044, 0.18, 0.18, 1)
 
 [node name="Commands" type="HBoxContainer" parent="Desk"]
 offset_left = 50.0

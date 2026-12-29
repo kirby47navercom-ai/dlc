@@ -9,6 +9,8 @@ const WEIGHED := 5
 const TAGGED := 10
 const MET := 1 << 15
 const DONE := 1 << 16
+const HEARD := 17
+const REJECTED := 22
 @export_group("보상")
 @export_range(0, 10) var postage := 4
 @export_range(0, 200, 5) var points := 60
@@ -141,13 +143,13 @@ func _weigh() -> void:
 
 
 func _leave() -> void:
-    balance.hide()
+    balance.put_away()
     game._save()
     game._field(game._hint())
 
 
 func _finish() -> void:
-    balance.hide()
+    balance.put_away()
     var before := [game.book.stamps, game.book.xp, game.book.growth.rank()]
     mark(DONE)
     game.book.growth.earn(postage, points)

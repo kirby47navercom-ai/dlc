@@ -37,6 +37,8 @@ extends Node
 @export_multiline var mail_after: String
 @export var mail_found: PackedStringArray
 @export var mail_shake: PackedStringArray
+@export var mail_listen: String
+@export var mail_empty: String
 @export var mail_wrong: PackedStringArray
 @export var mail_hints: PackedStringArray
 @export_group("가방")

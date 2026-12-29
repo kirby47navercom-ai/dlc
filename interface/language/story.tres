@@ -1998,14 +1998,16 @@ lines = Dictionary[String, PackedStringArray]({
 "First.mail_found.3.1": PackedStringArray("우편물이 배달부보다 빠르네. 골목 한 바퀴 돌겠어.", "Mail that's faster than the courier. It nearly did a lap of the alley."),
 "First.mail_found.4.0": PackedStringArray("우체국 문 앞까지 혼자 돌아와 있었네.", "It came back to the Post Office door all by itself."),
 "First.mail_found.4.1": PackedStringArray("제 집 찾아오는 반송 우편인가 봐.", "Return mail that finds its own way home."),
-"First.mail_shake.0.0": PackedStringArray("폭신하게 가루가 쓸려. 작은 종이봉지 같아.", "Something powdery is shifting around. It feels like a small paper bag."),
-"First.mail_shake.1.0": PackedStringArray("달그락달그락, 납작한 단추 같은 게 잔뜩 부딪혀.", "Clickety-clack. Lots of flat little things, like buttons."),
-"First.mail_shake.2.0": PackedStringArray("안에서 짤랑짤랑 유리 부딪는 소리가 나. 조심히 다뤄야겠어.", "There's glass clinking inside. I'd better be careful with this."),
-"First.mail_shake.3.0": PackedStringArray("작은 쇠붙이가 우르르 쏟아지는 소리야. 쇳소리가 짱짱하네.", "A rush of little metal bits. That's a good hard rattle."),
-"First.mail_shake.4.0": PackedStringArray("사각사각 종이 쓸리는 소리야. 깨질 물건은 없겠네.", "Paper rustling on paper. Nothing in here will break."),
+"First.mail_shake.0.0": PackedStringArray("푹 하고 낮게 한쪽으로 쏠려. 부딪히는 소리 없이 부드러워.", "A low, soft thump—shifts gently inside with no clatter."),
+"First.mail_shake.1.0": PackedStringArray("톡도독, 가볍고 마른 조각들이 연달아 튀는 소리네.", "Click-clack—light, dry little pieces bouncing in a row."),
+"First.mail_shake.2.0": PackedStringArray("맑고 높게 짤랑, 두 번 울렸어. 잔울림이 길게 남네.", "Two crisp, high chimes—the clear ring lingers afterward."),
+"First.mail_shake.3.0": PackedStringArray("촤르르, 차갑고 날카롭게 연달아 쏟아지는 울림이야.", "A cold, sharp cascade—dozens of tiny hard pieces tumbling."),
+"First.mail_shake.4.0": PackedStringArray("울림 없이 사각사각, 길고 부드럽게 쓸리는 소리만 나.", "Just a long, soft dry rustle—no ring or clink at all."),
 "First.mail_wrong.0.0": PackedStringArray("저울에 잰 무게랑 꼬리표 숫자가 안 맞아. 다시 봐.", "The tag doesn't match what the scale said. Look again."),
-"First.mail_wrong.1.0": PackedStringArray("무게는 맞는데 흔들었을 때 소리가 달라. 다른 700g 통인가 봐.", "The weight fits, but it sounds wrong when I shake it. Must be the other 700g one."),
+"First.mail_wrong.1.0": PackedStringArray("무게는 딱 맞는데 소리가 안 어울려. 짝이 바뀐 것 같아.", "Right weight, wrong sound. Must belong to the other one."),
 "First.mail_wrong.2.0": PackedStringArray("감으로 붙이게? 일단 저울에 올려서 무게부터 재.", "Going by feel? Put it on the scale and weigh it first."),
 "First.mail_hints.0.0": PackedStringArray("추를 더하기만 하면 빈 숫자가 생겨. 반대쪽 접시도 써 봐.", "If you only add, some numbers never come up. Use both pans."),
-"First.mail_hints.1.0": PackedStringArray("캡슐 쪽에 추를 얹으면 그만큼 빼고 재는 거야.", "A weight on the capsule's side gets subtracted.")
+"First.mail_hints.1.0": PackedStringArray("캡슐 쪽에 추를 얹으면 그만큼 빼고 재는 거야.", "A weight on the capsule's side gets subtracted."),
+"First.mail_listen.0": PackedStringArray("700g이 두 통이네. 저울만으론 안 갈리니 흔들어 봐.", "Two capsules hit 700 g. Give them a shake to tell apart."),
+"First.mail_empty.0": PackedStringArray("빈손 흔들어 봐야 바람 소리뿐이야. 통부터 골라.", "Shaking thin air just makes a breeze. Pick a capsule first.")
 })

@@ -709,6 +709,12 @@ func _invest(feedback := "", just_bought := false) -> void:
     _choice.get_node("Need").write(need)
     var status: Label = _choice.get_node("Status")
     status.text = Paragraph.balance(status, feedback if not feedback.is_empty() else reason)
+    var use: Label = _choice.get_node("FieldUse")
+    use.visible = tuning and choice.field_at > 0 and status.text.is_empty()
+    if use.visible:
+        var active: bool = _state.field_skill(choice.id)
+        var detail := tr("적용 중   ·   %s") % tr(choice.field_use) if active else tr("%d단   ·   %s") % [choice.field_at,tr(choice.field_use)]
+        use.text = Paragraph.balance(use,detail,0,true)
     _choice.get_node("Restore").disabled = (owned and not _next_part and not _page_id) or (prerequisite.is_empty() and not reason.is_empty())
     _handle.modulate = Color("c5ad95") if _choice.get_node("Restore").disabled else Color.WHITE
     var done_label := "최고 단계" if tuning else "복원 완료"
@@ -813,6 +819,9 @@ func _write_note(id: String, title: String) -> void:
     var reply: String = "" if tuning or otto_still else _state.entry(id).response
     $Banner/Postage.visible = reply.is_empty()
     $Banner/Otto.visible = not reply.is_empty()
+    if tuning and _state.field_skill(id) and _pending_tune < _state.entry(id).field_at:
+        $Banner/Patch.write(_state.entry(id).field_use)
+        return
     $Banner/Patch.write(reply if reply else ("튜닝 완료    " if tuning else "복원 완료    ") + title)
 
 

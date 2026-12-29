@@ -362,6 +362,10 @@ func route_tip(page: Resource) -> String:
             "remote": return "T   도트로 바꿔 다리를 연다."
         if page.id=="draft":
             return "F   와이어 고리로 상승    Space   활공"
+        if game and game.get("roofs"):
+            var vent: Node2D = game.roofs.shortcut(page.id,game.hero)
+            if vent:
+                return vent.hint()
         var law := FILES.page(STEPS[page.id])
         return law.shortcut
     if page.source=="TRACK":

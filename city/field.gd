@@ -385,7 +385,7 @@ func _visuals(switch_light: Node2D = null) -> void:
     if zone == 1:
         street.get_node("Square").visible = record.has("6:won") and record.level < 7
     if zone == 3:
-        street.get_node("Focus/Beam").visible = _all("prism",3) and not has("won")
+        street.get_node("Focus/Beam").visible = _all("prism",3) and (not has("won") or state.research.proved("wall"))
         var vault := points.get_node("Vault/Icon")
         vault.visible = _all("prism", 3)
         # 문이 열리면 같은 벽의 잔열 윤곽을 거두고, 조사할 곳도 문 하나만 남긴다.
@@ -755,7 +755,8 @@ func _process(delta: float) -> void:
             thermal = false
             _visuals()
     if zone == 4:
-        var gust: bool = (fmod(clock, 4.8) < 1.85
+        var gust: bool = (not (state.research.proved("draft") and state.research.proved("roller"))
+                and fmod(clock, 4.8) < 1.85
                 and hero.position.x > street.get_node("WindStart").position.x
                 and hero.position.x < street.get_node("WindEnd").position.x)
         # On high refresh displays this can run before the first physics tick.
@@ -810,7 +811,11 @@ func _process(delta: float) -> void:
             target = hero.get_global_transform_with_canvas().origin + Vector2(0,-250)
         hud.nearby("F   와이어 고리", target)
     else:
-        hud.prompt.hide()
+        var vent: Node2D = roofs.outlet(hero) if resting_here else null
+        if vent:
+            hud.nearby(vent.hint(),vent.get_global_transform_with_canvas().origin + Vector2(0,-242))
+        else:
+            hud.prompt.hide()
     growth.field_tick(delta)
 
 

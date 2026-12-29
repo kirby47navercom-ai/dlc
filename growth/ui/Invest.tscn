@@ -2352,6 +2352,21 @@ clip_text = true
 script = ExtResource("inscription")
 metadata/reading_step = 3
 
+[node name="FieldUse" type="Label" parent="Choice"]
+visible = false
+offset_left = 41
+offset_top = 541
+offset_right = 530
+offset_bottom = 591
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.08, 0.27, 0.28, 1)
+vertical_alignment = 1
+autowrap_mode = 3
+clip_text = true
+metadata/reading_step = 3
+
 [node name="Status" type="Label" parent="Choice"]
 mouse_filter = 2
 offset_left = 42

@@ -295,6 +295,11 @@ func tune(id: String) -> int:
     return tuning_levels.get(id, 0)
 
 
+func field_skill(id: String) -> bool:
+    var item: Resource = _data.get(id)
+    return item != null and item.field_at > 0 and tune(id) >= item.field_at
+
+
 func tuning_open() -> bool:
     return rank() >= _data["OC_AUTO"].level or (has("ECO_CALL") and has("UI_MAP"))
 

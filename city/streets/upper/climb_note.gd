@@ -127,7 +127,8 @@ func _landmark(game,site:Node2D,index:int) -> void:
 func guide(game,delta:float) -> void:
     var site=game.roofs.climb
     var hero=game.hero
-    if not site or not site.available or not hero.mobility or not hero.traversal.unlocked("weight"):
+    if not site or not site.available or not hero.mobility or not hero.traversal.unlocked("weight") \
+            or hero.traversal.riding or game.roofs.outlet(hero):
         if visible or _at>=0:clear()
         return
     if _retry>0:

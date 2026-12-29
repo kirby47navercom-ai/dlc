@@ -4654,5 +4654,15 @@ lines = Dictionary[String, PackedStringArray]({
 "pencil.contrast.10.0": PackedStringArray("다른 쪽의 사본", "a second copy"),
 "pencil.contrast.10.1": PackedStringArray("한꺼번에 사라진다", "wipes out every"),
 "pencil.finished": PackedStringArray("기록 회수 완료   ·   균열 %d개", "Records found   ·   %d rifts"),
-"pencil.unheard": PackedStringArray("미수집 %d개 (잔상 포함)   ·   균열 %d개", "Missing %d incl. echo  ·  %d rifts")
+"pencil.unheard": PackedStringArray("미수집 %d개 (잔상 포함)   ·   균열 %d개", "Missing %d incl. echo  ·  %d rifts"),
+"current.sunshaft": PackedStringArray("W   햇살을 타고 다락으로", "W   Ride the sunbeam to the loft"),
+"current.exhaust": PackedStringArray("W   윤전기 바람을 타고 동판으로", "W   Ride the press exhaust to the plate"),
+"current.lock": PackedStringArray("W   선화 기류로 수로 중층까지", "W   Ride the current to the middle ledge"),
+"current.reflector": PackedStringArray("W   도트 기류로 돔 아래까지", "W   Ride the current beneath the dome"),
+"current.drum": PackedStringArray("W   상승     F   끝에서 날개 받침", "W   Rise     F   Wing boost at the tip"),
+"current.ink": PackedStringArray("T   선화 발판으로 전환", "T   Switch to line art for the ledge"),
+"current.grid": PackedStringArray("T   도트 발판으로 전환", "T   Switch to pixels for the ledge"),
+"motor.field": PackedStringArray("수로와 탑의 상승 기류를 탄다.", "Ride updrafts in the canal and tower."),
+"field.at": PackedStringArray("%d단   ·   %s", "Lv. %d   ·   %s"),
+"field.earned": PackedStringArray("적용 중   ·   %s", "Active   ·   %s")
 })

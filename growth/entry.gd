@@ -9,6 +9,9 @@ extends Resource
 @export var level: int
 @export var cost: int
 @export var major_cue: bool
+@export_group("튜닝 현장 효과")
+@export_range(0, 10, 1) var field_at := 0
+@export var field_use := ""
 @export_group("첫 사용")
 @export var trial_spot: String
 @export_range(-2,6,1) var trial_district := -2

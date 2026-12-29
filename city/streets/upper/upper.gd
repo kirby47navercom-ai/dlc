@@ -26,7 +26,7 @@ func refresh(state, visited: int, pixel: bool, calm := false) -> void:
     for site in $Records.get_children():
         site.refresh(state.research,visited,echoes,state.has("UI_GUIDE"),calm)
     for vent in $Steam.get_children():
-        vent.enable(state.research.proved("cool"))
+        vent.restore(state,calm,pixel)
     for ring in $Hooks.get_children():
         ring.modulate.a = 1.0 if state.has("MOV_WIRE") else 0.44
 
@@ -55,10 +55,33 @@ func route(id: String) -> Node2D:
     return $Starts.get_node_or_null(NodePath(id))
 
 
+func shortcut(id: String, actor: CharacterBody2D) -> Node2D:
+    for vent in $Steam.get_children():
+        if not vent.ready_path or vent.leads_to != id:
+            continue
+        if absf(actor.global_position.y - vent.global_position.y) <= 64.0:
+            return vent
+    return null
+
+
+func outlet(actor: CharacterBody2D) -> Node2D:
+    if actor.is_on_floor():
+        for vent in $Steam.get_children():
+            if not vent.ready_path:
+                continue
+            var d: Vector2 = (vent.global_position - actor.global_position).abs()
+            if d.x < vent.radius and d.y < 22.0:
+                return vent
+    return null
+
+
 func toward(id: String, actor: CharacterBody2D) -> Node2D:
     var spot: Node2D=$Records.get_node_or_null(NodePath(id))
     if not spot or not spot.visible or spot.collected:
         return null
+    var entrance := shortcut(id,actor)
+    if entrance:
+        return entrance
     var next:=foothold(spot,actor)+1
     if next>=spot.waypoints.size():return spot
     return get_node_or_null(NodePath(spot.waypoints[next]))

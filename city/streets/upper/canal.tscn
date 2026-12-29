@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://city/streets/upper/Current.tscn" id="steam"]
+
 [ext_resource type="Script" path="res://city/streets/film_site.gd" id="observation"]
 [ext_resource type="Texture2D" path="res://art/field/film_glass.png" id="film_glass"]
 [ext_resource type="Texture2D" path="res://art/field/film_windows.png" id="film_windows"]
@@ -224,6 +226,20 @@ rotation = -0.045
 
 [node name="Steam" type="Node2D" parent="."]
 
+[node name="Lock" parent="Steam" instance=ExtResource("steam")]
+position = Vector2(4890, 772)
+rotation = 0.533845
+radius = 84.0
+discoveries = PackedStringArray("bridge", "boots")
+motor = true
+leads_to = "diary"
+approach = "W   선화 기류로 수로 중층까지"
+landing = NodePath("../../Decks/Shaft")
+warmth = Color(0.67, 1, 0.97, 1)
+
+[node name="Tip" parent="Steam/Lock" index="0"]
+position = Vector2(0, -1459.62)
+
 [node name="Hooks" type="Node2D" parent="."]
 
 [node name="Starts" type="Node2D" parent="."]
@@ -239,3 +255,5 @@ position = Vector2(5300, 772)
 
 [editable path="Records/boots"]
 [editable path="Records/diary"]
+
+[editable path="Steam/Lock"]

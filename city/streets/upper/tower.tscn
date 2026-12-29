@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://city/streets/upper/Current.tscn" id="steam"]
+
 [ext_resource type="Script" path="res://city/streets/film_site.gd" id="observation"]
 [ext_resource type="Texture2D" path="res://art/field/film_windows.png" id="film_windows"]
 [ext_resource type="Script" path="res://city/streets/upper/upper.gd" id="upper"]
@@ -232,6 +234,34 @@ region_filter_clip_enabled = true
 
 [node name="Steam" type="Node2D" parent="."]
 
+[node name="Drum" parent="Steam" instance=ExtResource("steam")]
+position = Vector2(6780, -335)
+rotation = 0.583229
+radius = 84.0
+discoveries = PackedStringArray("wing", "bridge")
+motor = true
+leads_to = "spare"
+approach = "W   상승     F   끝에서 날개 받침"
+landing = NodePath("../../Decks/Finial")
+warmth = Color(0.67, 1, 0.97, 1)
+
+[node name="Tip" parent="Steam/Drum" index="0"]
+position = Vector2(0, -1162.11)
+
+[node name="Reflector" parent="Steam" instance=ExtResource("steam")]
+position = Vector2(4360, 772)
+rotation = 0.178559
+radius = 84.0
+discoveries = PackedStringArray("wing", "bridge")
+motor = true
+leads_to = "sun"
+approach = "W   도트 기류로 돔 아래까지"
+landing = NodePath("../../Decks/Aurora")
+warmth = Color(0.67, 1, 0.97, 1)
+
+[node name="Tip" parent="Steam/Reflector" index="0"]
+position = Vector2(0, -1545.17)
+
 [node name="Hooks" type="Node2D" parent="."]
 
 [node name="Spool" type="Node2D" parent="Hooks"]
@@ -256,3 +286,7 @@ position = Vector2(6780, 772)
 
 [editable path="Records/sun"]
 [editable path="Records/spare"]
+
+[editable path="Steam/Reflector"]
+
+[editable path="Steam/Drum"]

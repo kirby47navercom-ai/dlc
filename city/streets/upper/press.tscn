@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://city/streets/upper/Current.tscn" id="steam"]
+
 [ext_resource type="PackedScene" path="res://city/streets/upper/Thermal.tscn" id="thermals"]
 
 [ext_resource type="Script" path="res://city/streets/film_site.gd" id="observation"]
@@ -428,6 +430,20 @@ region_filter_clip_enabled = true
 
 [node name="Steam" type="Node2D" parent="."]
 
+[node name="Exhaust" parent="Steam" instance=ExtResource("steam")]
+position = Vector2(5050, 772)
+rotation = 0.235121
+radius = 84.0
+discoveries = PackedStringArray("draft", "roller")
+motor = false
+leads_to = "edit"
+approach = "W   윤전기 바람을 타고 동판으로"
+landing = NodePath("../../Decks/Type")
+warmth = Color(1, 0.84, 0.46, 1)
+
+[node name="Tip" parent="Steam/Exhaust" index="0"]
+position = Vector2(0, -2042.51)
+
 [node name="Thermals" type="Node2D" parent="."]
 
 [node name="Galley" parent="Thermals" instance=ExtResource("thermals")]
@@ -466,3 +482,5 @@ position = Vector2(7060, 772)
 [editable path="Records/consent"]
 
 [editable path="Thermals/Galley"]
+
+[editable path="Steam/Exhaust"]

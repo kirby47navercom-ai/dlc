@@ -168,13 +168,13 @@ func burst(direction: Vector2) -> void:
     $Burst.restart()
 
 
-func _inside_steam() -> bool:
-    if not unlocked("cool") or not Input.is_action_pressed(&"up"):
-        return false
+func _inside_steam() -> Node2D:
+    if wing_left > 0.0 or not unlocked("cool") or not Input.is_action_pressed(&"up"):
+        return null
     for current in get_tree().get_nodes_in_group(&"steam_columns"):
         if current.contains(actor.global_position):
-            return true
-    return false
+            return current
+    return null
 
 
 func _warm_air() -> bool:
@@ -193,16 +193,19 @@ func apply_air(delta: float, horizontal: float, dashing: bool) -> void:
     sailing = false
     riding = false
     floating = false
+    var steam := _inside_steam() if not dashing else null
     if _jet_left > 0.0 and dashing:
         actor.velocity = vector * jet_speed
         _jet_left -= delta
         if _jet_left <= 0.0:
             actor.velocity.y = vector.y * jet_exit
             vector = Vector2.ZERO
-    elif not dashing and _inside_steam():
+    elif steam:
         riding = true
         plunging = false
-        actor.velocity.y = -current_speed
+        var lift: Vector2 = steam.push(current_speed)
+        actor.velocity.y = lift.y
+        actor.velocity.x += lift.x
         if not previous_ride:
             burst(Vector2.DOWN)
     elif not actor.is_on_floor():

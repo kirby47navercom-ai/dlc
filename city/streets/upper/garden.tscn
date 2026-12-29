@@ -368,6 +368,20 @@ position = Vector2(4440, 772)
 [node name="Tip" parent="Steam/Stack" index="0"]
 position = Vector2(0, -1357)
 
+[node name="Sunshaft" parent="Steam" instance=ExtResource("steam")]
+position = Vector2(3500, 772)
+rotation = -0.698623
+radius = 84.0
+discoveries = PackedStringArray("glass", "wall")
+motor = false
+leads_to = "cups"
+approach = "W   햇살을 타고 다락으로"
+landing = NodePath("../../Decks/Loft")
+warmth = Color(1, 0.84, 0.46, 1)
+
+[node name="Tip" parent="Steam/Sunshaft" index="0"]
+position = Vector2(0, -1673.10)
+
 [node name="Thermals" type="Node2D" parent="."]
 
 [node name="Tea" parent="Thermals" instance=ExtResource("thermals")]
@@ -407,3 +421,5 @@ law = "cups"
 [editable path="Thermals/Tea"]
 
 [editable path="Thermals/Mirror"]
+
+[editable path="Steam/Sunshaft"]

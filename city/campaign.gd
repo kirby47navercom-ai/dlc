@@ -497,7 +497,10 @@ func _input(event: InputEvent) -> void:
                 if zone in [1, 2] and not has("echo"):
                     _rare("echo")
             elif key == KEY_T and state.can_switch_layers(zone):
-                $HUD/ClimbNote.before_switch(self)
+                if state.echo_decks() and roofs.hold_support(hero):
+                    $HUD/ClimbNote.clear()
+                elif not roofs.echo_deck:
+                    $HUD/ClimbNote.before_switch(self)
                 pixel = not pixel
                 _visuals(hero)
                 music.cue(&"reveal")

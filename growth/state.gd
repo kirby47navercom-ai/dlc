@@ -266,6 +266,12 @@ func can_switch_layers(district: int) -> bool:
     return research.proved("bridge") or (district == 5 and has("ACH_DEEP"))
 
 
+## The Glasshouse and canal deductions combine. An early canal shortcut
+## permits a switch, but does not stand in for either investigation.
+func echo_decks() -> bool:
+    return has("SYS_ECHO") and research.proved("loop") and research.proved("bridge")
+
+
 func pixels() -> int:
     if has("ACH_100") and settings.pixel > 0:
         return settings.pixel

@@ -119,6 +119,8 @@ func _landmark(game,site:Node2D,index:int) -> void:
     swap.visible=_next is Deck and not _next.available
     if _next is Deck and _next.layer!=Deck.Layer.BOTH:
         swap.caption="점프 후 도트 발판 켜기" if _next.layer==Deck.Layer.GRID else "점프 후 선화 발판 켜기"
+        if game.state.echo_decks() and game.roofs.layered_floor(game.hero):
+            swap.caption="도트로 전환 · 잔상 2초" if _next.layer==Deck.Layer.GRID else "선화로 전환 · 잔상 2초"
     _open(game)
 
 
@@ -162,7 +164,7 @@ func guide(game,delta:float) -> void:
         pressure.anchor_right=1.0 if flight.reserve>0 else flight.charge/flight.charge_time
     hold.modulate=ready_ink if hero.crouched else Color.WHITE
     jump.modulate=ready_ink if grounded and flight.reserve>0.0 else Color.WHITE
-    swap.clickable=swap.visible and not grounded and not _next.available
+    swap.clickable=swap.visible and (not grounded or game.state.echo_decks()) and not _next.available
     if _next is Deck and _next.layer!=Deck.Layer.BOTH:
         if grounded and swap.visible==_next.available:
             swap.visible=not _next.available

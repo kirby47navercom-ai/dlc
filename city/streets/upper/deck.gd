@@ -28,6 +28,12 @@ var available := true
 ## 가는 길을 알려 줄 때만 쓴다. 점프와 충돌은 원래의 물리 판정으로 결정한다.
 @export_enum("모아 뛰기","공중 딛기까지","위 대시까지") var climb_moves:=0
 var _shift: Tween
+@export_group("잔상과 발판 전환")
+@export_range(.5, 4.0, .1, "suffix:s") var hold_time := 2.0
+@export_range(12, 60, 1, "suffix:px") var dash_pitch := 27.0
+@export var edge := Color("fff0ac")
+@export var shadow := Color("143e48")
+var echo_left := 0.0
 
 
 func _ready() -> void:
@@ -51,6 +57,14 @@ func _layout() -> void:
 
 func align_layer(pixel: bool, lit: bool) -> void:
     var next := layer == Layer.BOTH or (lit and pixel == (layer == Layer.GRID))
+    if echo_left > 0:
+        if not next and lit:
+            return
+        _stop_echo()
+    _enable(next)
+
+
+func _enable(next: bool) -> void:
     if next == available:
         return
     available = next
@@ -59,3 +73,42 @@ func align_layer(pixel: bool, lit: bool) -> void:
         _shift.kill()
     _shift = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
     _shift.tween_property(self,"modulate:a",1.0 if next else 0.19,0.18)
+
+
+func keep_print() -> void:
+    if _shift:
+        _shift.kill()
+    echo_left = hold_time
+    modulate.a = .84
+    queue_redraw()
+
+
+func wear(delta: float) -> void:
+    echo_left = maxf(0, echo_left - delta)
+    if echo_left <= 0:
+        _stop_echo()
+        _enable(false)
+    else:
+        queue_redraw()
+
+
+func _stop_echo() -> void:
+    echo_left = 0
+    modulate.a = 1
+    queue_redraw()
+
+
+func _draw() -> void:
+    if echo_left <= 0:
+        return
+    # The outer dashes burn inwards while the entire ledge stays solid.
+    var ratio := echo_left / hold_time
+    var segments := maxi(3, roundi(width / dash_pitch))
+    var pitch := width / segments
+    for i in segments:
+        var at := Vector2((i+.5)*pitch - width*.5, -6)
+        var lit := clampf((ratio*width*.5 - absf(at.x))/pitch + .5, 0, 1)
+        var half := Vector2(pitch*.36, 0)
+        draw_line(at-half,at+half,shadow,10.0,true)
+        if lit > 0.0:
+            draw_line(at-half*lit,at+half*lit,edge,5.5,true)

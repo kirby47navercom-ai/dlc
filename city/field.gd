@@ -720,6 +720,7 @@ func _process(delta: float) -> void:
         _update_duration(0.0)
         hero.wind = 0
         return
+    roofs.tick_echo(delta)
     $HUD/ClimbNote.guide(self,delta)
     if thermal and not state.has("ACH_FORGE"):
         thermal_remaining -= delta

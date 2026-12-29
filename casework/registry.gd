@@ -469,7 +469,7 @@ func point_out() -> void:
             game.growth._guide_to(node.global_position - Vector2(0,96))
             if node is StaticBody2D and node.get_parent()==game.roofs.get_node("Decks") and not node.available and data.proved("bridge"):
                 # 층이 갈린 발판 위에서 바로 바꾸면 딛고 선 곳이 사라진다.
-                var line := "T   공중에서 %s로 바꿔 다음 발판을 연다." if game.roofs.layered_floor(game.hero) else "T   %s로 바꿔 다음 발판을 연다."
+                var line := "T   공중에서 %s로 바꿔 다음 발판을 연다." if not state.echo_decks() and game.roofs.layered_floor(game.hero) else "T   %s로 바꿔 다음 발판을 연다."
                 game.hud.hint(line % ("도트" if node.layer==1 else "선화"),2.2)
 
 

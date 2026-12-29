@@ -90,6 +90,7 @@
         'tests/field_tuning'
         'tests/field_prints'
         'tests/field_replay'
+        'tests/early_signals'
         'tests/onsite'
         'tests/errands'
         'tests/walkers'
@@ -145,6 +146,7 @@
         'front_*'=14; 'sight_*'=23; 'optics_*'=22;
         'reopen_*'=8; 'margin_*'=7; 'sunrise_*'=14; 'return_*'=14; 'assembly_*'=8; 'impression_*'=24; 'lab_*'=26; 'observe_*'=46; 'memory_*'=9; 'map_*'=5;
         'echo_*'=20; 'onsite_*'=20; 'link_*'=14; 'tuned_*'=29;
+        'spark_*'=6;
         'pencil_*'=24;
         'scale_*'=6; 'trace_*'=14; 'aside_*'=6; 'streetbeat_*'=20; 'weight_*'=2; 'quiet_*'=2;
         'cross_*'=55; 'survey_*'=9; 'apparatus_*'=44; 'interior_*'=58; 'cast_cels'=1; 'develop_*'=17; 'wind_*'=10; 'rewatch_*'=25;
@@ -161,6 +163,7 @@
         'tests/field_tuning' = 'PASS Field tuning · 13 captures'
         'tests/field_prints' = 'PASS Ink ruler · 3 captures'
         'tests/field_replay' = 'PASS Street projections · 7 sites, 13 captures'
+        'tests/early_signals' = 'Street glints · 3 tools · 0 failures'
         'tests/onsite' = 'PASS Live evidence · 20 captures'
         'tests/errands' = 'Errands · 6 answers, 36 moves, 83 captures, 0 failures'
         'tests/field_pointer' = 'Field pointer · .*0 failures'

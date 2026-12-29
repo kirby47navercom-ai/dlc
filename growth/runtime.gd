@@ -12,6 +12,7 @@ var _grace := 0.0
 const Editions = preload("res://growth/press/editions.tres")
 const Archive = preload("res://growth/redaction/archive.tres")
 var _letter: Node2D
+var suspect: Node2D
 var _case := -1
 ## Keep the packed art in Arrival's dependency graph. A fresh session should
 ## not construct each button, key cap and translation for every closed panel.
@@ -143,6 +144,11 @@ func bind(progress, index: int) -> void:
     active = true
     dossier.bind(game,state,zone)
     asides.bind(game,state,zone)
+    suspect=null
+    for signal_site in get_tree().get_nodes_in_group(&"restore_signal"):
+        if (game.world if zone<0 else game.street).is_ancestor_of(signal_site):
+            suspect=signal_site
+            break
     $Guide.cancel()
     $Overlay/Receipt.close()
     _guide_due = zone >= 0 and state.resonance() > 0
@@ -296,6 +302,7 @@ func open(badges := false) -> void:
         state.can_fix_owl = zone == 0 and game.record.has("square") and game._nearest() == game.points.get_node("Desk")
     game.lock_growth()
     shop.otto_still = zone >= 0 and game.story.carrying_otto(game.record)
+    shop.observed = suspect if is_instance_valid(suspect) and suspect.noticed else null
     var target: Resource = dossier.registry.requested() if not badges else null
     var missing: String = dossier.registry.unmet(target) if target else ""
     shop.open(state,missing if missing else game.next_feature(),badges,dossier.registry)
@@ -1095,6 +1102,8 @@ func _entrance_guide() -> void:
 func field_tick(delta: float) -> void:
     if not active:
         return
+    if is_instance_valid(suspect) and not suspect.noticed and _mail<=0.0:
+        suspect.observe(self)
     if _trial and zone<0 and absf(game.hero.global_position.x - game.world.get_node("Spots/Gate").global_position.x)<540.0:
         tried("GFX_02")
     if _trial_due and _grace <= 0 and not game.hud.notice.visible and not (zone < 0 and game.world.looking_from_sill):

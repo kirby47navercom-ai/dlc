@@ -1,5 +1,8 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://growth/world/suspect.gd" id="observed"]
+[ext_resource type="Texture2D" path="res://art/city/balance.tres" id="observed_art"]
+
 [ext_resource type="PackedScene" path="res://city/traces/replay/Reheat.tscn" id="replay"]
 [ext_resource type="PackedScene" path="res://city/errands/Foundry.tscn" id="errand"]
 [ext_resource type="Script" path="res://city/streets/film_site.gd" id="observation"]
@@ -1008,3 +1011,13 @@ scale = Vector2(0.69, 0.69)
 [node name="Errand" parent="." instance=ExtResource("errand")]
 
 [node name="Projection" parent="Points/scale" instance=ExtResource("replay")]
+
+[node name="Signal" type="Node2D" parent="Points/scale" groups=["restore_signal"]]
+position = Vector2(78, -256)
+z_index = 2
+script = ExtResource("observed")
+kind = 2
+tool = "SYS_ECHO"
+picture = ExtResource("observed_art")
+subject = "어긋난 저울바늘"
+promise = "몇 초 전의 움직임을 되짚는다."

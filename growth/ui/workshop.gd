@@ -61,6 +61,7 @@ var _state: RefCounted
 var _groups: Array[Array] = []
 var _titles := {}
 var _recommended := ""
+var observed: Node2D
 var _registry
 var _linked_part := ""
 var _next_part := ""
@@ -520,6 +521,9 @@ func _select_tab(i: int) -> void:
 func _interests() -> Array[String]:
     var picks: Array[String] = []
     var families: Array[String] = []
+    if is_instance_valid(observed) and observed.tool!=_recommended and _state.reason(observed.tool).is_empty():
+        picks.append(observed.tool)
+        families.append(observed.tool.get_slice("_",0))
     for item in _state.upgrades:
         var family: String = item.id.get_slice("_",0)
         if item.id==_recommended or family in families or not _state.reason(item.id).is_empty():continue
@@ -685,12 +689,18 @@ func _invest(feedback := "", just_bought := false) -> void:
     _page_id = ""
     _next_part = ""
     var lead: Resource = _linked_page(choice.id) if not tuning and not prerequisite else null
+    var glimpse: bool = not lead and not owned and not prerequisite and is_instance_valid(observed) and observed.tool==choice.id
     var pin: TextureRect = _choice.get_node("Lead")
     var promise: Label = _choice.get_node("Promise")
-    promise.visible = lead != null and not feedback and not reason
-    pin.visible = lead != null
-    _choice.get_node("Need").offset_left = pin.offset_right + 9.0 if lead else _need_margin
-    if lead:
+    pin.visible = lead != null or glimpse
+    promise.visible = pin.visible and not feedback and not reason
+    _choice.get_node("Need").offset_left = pin.offset_right + 9.0 if pin.visible else _need_margin
+    if glimpse:
+        pin.texture=observed.picture
+        need=observed.subject
+        if promise.visible:
+            promise.write(observed.promise)
+    elif lead:
         film_note.hide()
         var wanted: bool = _registry.requested() == lead
         pin.texture = preload("res://art/inquiry/lens.tres") if lead.id == "watch" and not _registry.exists("watch") else lead.art

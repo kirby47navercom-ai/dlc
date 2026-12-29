@@ -1,5 +1,8 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://growth/world/suspect.gd" id="observed"]
+[ext_resource type="Texture2D" path="res://art/inquiry/boots.tres" id="observed_art"]
+
 [ext_resource type="PackedScene" path="res://city/traces/replay/Freight.tscn" id="replay"]
 [ext_resource type="PackedScene" path="res://city/errands/Station.tscn" id="errand"]
 [ext_resource type="PackedScene" path="res://scenes/field/InspectorBay.tscn" id="bay"]
@@ -921,3 +924,13 @@ scale = Vector2(0.53, 0.53)
 [node name="Errand" parent="." instance=ExtResource("errand")]
 
 [node name="Projection" parent="Points/rail" instance=ExtResource("replay")]
+
+[node name="Signal" type="Node2D" parent="Points/b" groups=["restore_signal"]]
+position = Vector2(164, -33)
+z_index = 2
+script = ExtResource("observed")
+kind = 1
+tool = "SYS_THERM"
+picture = ExtResource("observed_art")
+subject = "선로에 밴 미열"
+promise = "자국에 남은 열을 비춰 본다."

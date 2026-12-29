@@ -81,6 +81,41 @@ func written(board: Node) -> void:
                 check(ch < "가" or ch > "힣", "untranslated " + label.text)
 
 
+func try_instrument(board: Node, zone: int, language: int) -> void:
+    var base: PackedInt32Array = board.order.duplicate()
+    var control := board.get_node("Desk/Commands/Inspect")
+    var readout := board.get_node("Desk/Proof")
+    var tool: Key = [KEY_R,KEY_R,KEY_Q,KEY_R,KEY_R,KEY_T][zone]
+    check(control.is_visible_in_tree() and not readout.visible,"earned instrument "+str(zone))
+    if language:
+        await Mouse.hit(control.get_node("Caption"))
+    else:
+        await tap(tool)
+    await frames(18)
+    check(readout.visible and readout.layout == base and board.held == -1, "see the proposed order without moving it")
+    check(board.get_node("Desk/Commands").size.x<=957,"all six verbs fit below the board")
+    written(board)
+    for i in base.size():
+        var proof: Sprite2D = board._cards[i].get_node("Paper/Trace")
+        check(proof.frame == zone*5 + base[i], "each mark travels with its exhibit")
+        check(board._cards[i].get_node("Paper/Heat").visible == (zone == 2 and base[i] < 2), "residual heat follows only the warm boots")
+    await shot("glass_%d_%d" % [language,zone])
+    var start := Mouse.center(board._cards[0])
+    var end := Mouse.center(board._cards[1])
+    await Mouse.drag(self,[start,start+Vector2(0,-340)])
+    check(board.held == -1 and board.order == base,"release outside the tray cancels the swap")
+    await Mouse.drag(self,[start,start.lerp(end,.35),end])
+    await frames(18)
+    check(board.order[0] == base[1] and board.order[1] == base[0],"drag to trade two positions")
+    check(readout.layout == board.order and readout.visible, "the instrument follows the trade")
+    if zone == 2:
+        check(readout.studs()[base[0]] == 3 and readout.studs()[base[1]] == 2, "weigh the proposed stud counts")
+    await Mouse.drag(self,[end,end.lerp(start,.25),start],true)
+    check(board.held == -1 and board.order == base,"release position wins over a coalesced mouse sample")
+    await tap(tool)
+    check(not readout.visible and board.order == base and city.mode == city.Mode.ERRAND, "turn off the instrument")
+
+
 func errand(zone: int, language: int) -> void:
     var mark := "%d_%d" % [language, zone]
     if city.mode == city.Mode.TALK:
@@ -110,13 +145,17 @@ func errand(zone: int, language: int) -> void:
     await tap()
     check(city.mode == city.Mode.ERRAND and site.board.visible, "open the table early")
     var board: Node = site.board
+    check(not board.can_examine(), "wait for source notes before projecting evidence in "+str(zone))
     await tap(KEY_F)
     check(city.mode == city.Mode.ERRAND and board.get_node("Desk/Talk").visible and Vector2i(city.state.stamps, city.state.xp) == purse, "a wrong try costs nothing")
     written(board)
     await tap(KEY_ESCAPE)
     check(city.mode == city.Mode.FIELD, "leave the table")
     var clues: Array[Node2D] = site._clues()
-    for i in clues.size():
+    var visits := range(clues.size())
+    if language:
+        visits.reverse()
+    for i in visits:
         var need: String = clues[i].get_meta("tool", "")
         await stand(clues[i])
         if need:
@@ -129,10 +168,26 @@ func errand(zone: int, language: int) -> void:
         await tap()
         await listen(account.found[i])
         check(not clues[i].visible, "clue filed once")
+        var ready := true
+        for note in account.reference_notes:
+            ready = ready and site.seen(note)
+        check(board.can_examine() == ready, "gate the instrument for either order of inspection")
+        if zone == 2 and i == 1 and language:
+            check(not board.can_examine(), "the scale does not reveal any stud counts from a missing order")
+        if zone == 2 and i == 1 and not language:
+            await stand(site.get_node("Desk"))
+            await tap()
+            await tap(KEY_Q)
+            check(board.get_node("Desk/Proof").visible, "the proposed counts are known before the last delivery")
+            for card in board._cards:
+                check(not card.get_node("Paper/Heat").visible,"the unobserved warm soles stay hidden")
+            await tap(KEY_ESCAPE)
+            check(city.mode == city.Mode.FIELD, "leave the live scale")
         if need == "thermal":
             await tap(KEY_Q)
     await stand(site.get_node("Desk"))
     await tap()
+    await try_instrument(board,zone,language)
     # 메모를 다 모은 뒤의 오답은 어긋난 메모를 짚는다.
     await tap(KEY_F)
     check(board._line in account.replies, "a reply names the broken note")

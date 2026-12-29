@@ -8,6 +8,10 @@ script = ExtResource("script")
 title = "글씨 없는 상자 넷"
 notice = "글씨 없는 상자"
 icon = ExtResource("icon")
+specimen_row = 1
+instrument = 0
+reference_notes = PackedInt32Array(1)
+instrument_title = "9시 물청소 시점 열차"
 slots = PackedStringArray("첫째 열차
 7시 10분", "둘째 열차
 8시 25분", "셋째 열차

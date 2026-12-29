@@ -51,13 +51,21 @@ During the first investigation, tap E, Enter, numpad Enter or X on the controlle
 
 Open Badges with B or the Case Log with N from your bag or casebook. Back takes you to the clue, page or stop you were looking at. In the field, Esc or F10 pauses the game and keeps your route. Press Backspace or select the same lead in the Case Log to stop tracking. Delivery and chain timers stop while you study a still frame or work through a deduction. They resume in the street. Walking with the afterimage running still uses time.
 
+### Following a lead
+
+Select a clue in the Case Log to see what you could restore. If you’re missing a tool, mark the clue and open the Workbench. Check the parts and prices there. When you’re short on stamps, follow the street prompt to a rift. Once you have the parts, return to the clue to try them out.
+
+Examine both sides of a machine with Thermal Sight, or pause an afterimage and step through it frame by frame. The impressions you collect can help you start an experiment and check a later witness’s account.
+
+When a resident asks for help, try swapping two items by dragging one onto the other or clicking them in turn. Drop outside the row to cancel. After you’ve found the relevant notes, try **Q**, **R** or **T** when the matching tool appears below the cards. Move the items again to see what changes. Press the same key to put the tool away. You can solve every request with the notes alone.
+
 ### Using the mouse
 
 Open **Controls → Mouse** for illustrated examples. Use your keyboard or controller to move in the field and in practice. Walk up to a clue, then click the Inspect prompt. Look for the hand cursor over clickable controls.
 
 - **Rooftops** — Hold S to charge. When the bar fills, jump and release S. In the air, press T or click the layer switch to change platforms. Watch for the extra jump and upward dash cues to light up near the top of your jump, then press the corresponding keys.
 - **Reconstructions** — Follow the arrows and floor rings to your destination. Use S to duck at low passages. Once you reach an instrument, click it or the Inspect prompt.
-- **Stamp timing** — Click the track or press X as the stamp reaches the gold band. The game checks your timing the moment you press.
+- **Stamp timing** — Click the track or press X as the stamp reaches the gold band. If the pixel brake is available, press T once per sweep to slow the press. You still choose when to reflect the stamp.
 - **Day One** — Hold the P prompt to see the street before restoration. Release to return to the street or the same page of your casebook.
 
 The city casebook links to the map, Badges, the Case Log and the portable Workbench once restored. Click the key or its label in the next lead or the controls insert. Check the map and return to the same stop to keep your clue selection.

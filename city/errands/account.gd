@@ -1,3 +1,4 @@
+@tool
 extends Resource
 ## 주민의 부탁 하나. 물건을 제자리에 놓는 규칙과 대사를 함께 적는다.
 ## 규칙은 메모와 순서가 같다. 물건과 자리는 0부터 센다.
@@ -9,7 +10,14 @@ extends Resource
 ## 목표에 붙는 짧은 이름.
 @export var notice: String
 @export var icon: Texture2D
-@export var tints: PackedColorArray
+@export_group("물증 감식")
+## 물건 사진 위에 놓을 세부 그림. 행마다 5개, 물건 순서대로 놓는다.
+@export_enum("카드","상자","장화","화분","서랍","편지") var specimen_row: int
+@export_enum("잔상","열감","도트") var instrument: int
+## 여기 적은 메모를 모두 확보한 뒤에만 보조 감식이 열린다.
+@export var reference_notes: PackedInt32Array
+@export var instrument_title: String
+@export_group("")
 @export var slots: PackedStringArray
 @export var items: PackedStringArray
 @export var traits: PackedStringArray

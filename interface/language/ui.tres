@@ -4682,5 +4682,16 @@ lines = Dictionary[String, PackedStringArray]({
 "rubbing.hold": PackedStringArray("확보한 물증  %02d", "Evidence in hand  %02d"),
 "supply.desk": PackedStringArray("%s 복원 가능", "Restore %s"),
 "supply.rift": PackedStringArray("우표 %d장 부족   ·   가까운 균열 수거", "Stamps needed  %d   ·   Collect a nearby rift"),
-"supply.show": PackedStringArray("균열 안내", "Find a Rift")
+"supply.show": PackedStringArray("균열 안내", "Find a Rift"),
+"errand.light.post": PackedStringArray("카드 출처와 구역 인장", "Card origin vs. district seal"),
+"errand.light.station": PackedStringArray("9시 물청소 시점 열차", "Trains in by the 9 AM wash-down"),
+"errand.light.foundry": PackedStringArray("배치대로 잰 장화 저울", "Stud scale for your boot order"),
+"errand.light.garden": PackedStringArray("배치별 햇살과 기름 흐름", "Noon sun and oil for this layout"),
+"errand.light.press": PackedStringArray("제목과 정정 사이 눈금", "Gap from headlines to corrections"),
+"errand.light.canal": PackedStringArray("뒤집힌 가방 편지별 물자국", "Soak marks in the inverted bag"),
+"errand.light.replay": PackedStringArray("잔상 대조", "Replay"),
+"errand.light.heat": PackedStringArray("잔열 보기", "Heat View"),
+"errand.light.pixel": PackedStringArray("도트 읽기", "Pixel View"),
+"errand.light.off": PackedStringArray("감식 끄기", "View Off"),
+"errand.light.weigh": PackedStringArray("저울 보기", "Weigh")
 })

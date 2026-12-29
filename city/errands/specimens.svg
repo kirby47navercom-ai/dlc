@@ -1,0 +1,187 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="1440" viewBox="0 0 600 720">
+  <!-- Five columns of specimens. Each square is registered to the existing 120px illustration. -->
+  <defs>
+    <linearGradient id="flood" x2="0" y2="1">
+      <stop stop-color="#2e91a1" stop-opacity=".4"/><stop offset="1" stop-color="#17395d" stop-opacity=".84"/>
+    </linearGradient>
+    <linearGradient id="copper" x1="0" y1="0" x2=".8" y2="1">
+      <stop stop-color="#92461f"/><stop offset=".3" stop-color="#fdd892"/><stop offset=".53" stop-color="#e59257"/><stop offset=".92" stop-color="#824323"/><stop offset="1" stop-color="#eead6c"/>
+    </linearGradient>
+    <linearGradient id="burn" x2=".93" y2="1">
+      <stop stop-color="#28171e"/><stop offset=".64" stop-color="#3a2526"/><stop offset=".8" stop-color="#b24922"/><stop offset="1" stop-color="#dc922b" stop-opacity="0"/>
+    </linearGradient>
+    <g id="pollen">
+      <path d="M20 18Q13 7 9 16Q1 15 6 24Q0 29 11 32Q10 41 18 36Q23 43 27 34Q34 36 30 26Q36 21 24 22Z" fill="#bc711d" opacity=".54"/>
+      <g fill="#ffdb42" stroke="#8f4217" stroke-width="1.4">
+        <circle cx="10" cy="18" r="3.5"/><circle cx="19" cy="24" r="4"/><circle cx="24" cy="13" r="3"/>
+        <circle cx="27" cy="29" r="3"/><circle cx="32" cy="20" r="2.6"/><circle cx="12" cy="30" r="3"/>
+        <circle cx="40" cy="30" r="2.1"/><circle cx="33" cy="38" r="2.4"/><circle cx="16" cy="42" r="2"/>
+      </g>
+      <path d="M10 10l2-5m13 2 3-4m9 11 6-3M11 27l6-8m2 5 7-3m-4 14 9-4" fill="none" stroke="#fff4a7" stroke-width="2.6"/>
+    </g>
+    <g id="drip" stroke="#163b56" stroke-width="1.5">
+      <path d="M0 -10C-2 -5 -7 0 -7 4A7 7 0 0 0 7 4Q7 0 0 -10Z" fill="#59b9cc"/>
+      <path d="M-1 7Q-5 6 -4 2" stroke="white" stroke-width="2" fill="none"/>
+    </g>
+    <g id="wet">
+      <path d="M4 89q8 -6 20 -1t16 -1q11 -8 19 1l18-2q8 4 18 0l18 1 1 28q-43 4 -111 -1z" fill="url(#flood)" stroke="#2f687e" stroke-width="1.3"/>
+      <path d="M5 90q8 -6 20 -1t16 -1q11 -8 19 1l18-2q8 4 18 0l15 1M12 105l19 1m4 5 8-1m32 0 14-1m9-10 9-1" fill="none" stroke="#a5eff0" stroke-width="2.5"/>
+      <use xlink:href="#drip" transform="translate(91 88) scale(1.05)"/><use xlink:href="#drip" transform="translate(105 80) scale(.6)"/>
+    </g>
+    <g id="enamel">
+      <path d="M-31 -14l5-5h52l5 5v28l-5 5h-52l-5-5Z" fill="url(#copper)" stroke="#633726" stroke-width="2.2"/>
+      <rect x="-27" y="-15" width="54" height="30" rx="5" fill="#173f41" stroke="#ffe6a8" stroke-width="1.5"/>
+      <path d="M-24 0h3m42 0h3" stroke="#e7ae74" stroke-width="2"/>
+    </g>
+  </defs>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <!-- Postal paper. -->
+    <g>
+      <path d="M8 13l41-5-3 8 5 6-7 4 4 6-10 3-4-3-4 7-9-2 3 12-7 4-5-4z" fill="url(#burn)"/>
+      <path d="M8 12l31-3-6 5 4 5-8 1 2 6-7 -2 -2 5-6 1 3 9-7 3z" fill="#342229"/>
+      <path d="M9 12l28-3-5 6 5 4-8 1 1 6-6-2-1 6-7 1 3 7-8 6" fill="none" stroke="#e49245" stroke-width="2"/>
+      <circle cx="42" cy="25" r="3" fill="#432224"/><circle cx="24" cy="39" r="2" fill="#37171b"/>
+    </g>
+    <use xlink:href="#pollen" transform="translate(126 4) scale(1.24)"/>
+    <g transform="translate(273 33) rotate(-9)">
+      <path d="M-14 13l-4-28h33v28z" fill="#29252c" stroke="#2a1d1b" stroke-width="2.5"/>
+      <path d="M-12-12h24v22h-24z" fill="none" stroke="#d2bd93" stroke-width="1.6"/>
+      <path d="M-7 6h5m4 0h5m-11-17-5 15m6-15L5 5M-6 1H1" stroke="#ffecc4" stroke-width="2.5" fill="none"/>
+      <path d="M19 3h15m-14 6h26m-25 5h17" stroke="#433238" stroke-width="2.2"/>
+    </g>
+    <g transform="translate(360)">
+      <path d="M12 59q10-6 19 4t31 3q-4 9 6 17l-7 20-46 5z" fill="url(#flood)" stroke="#415666" stroke-width="2"/>
+      <path d="M15 80q10-5 16 0t24-1m-34 13 16-1" stroke="#e0fbfb" stroke-width="2" fill="none"/>
+      <use xlink:href="#drip" transform="translate(30 56) scale(1.6)"/>
+      <use xlink:href="#drip" transform="translate(50 66) scale(.9)"/>
+    </g>
+    <g transform="translate(514 34) rotate(-8)">
+      <path d="M-15 -14h63v30h-63Z" stroke="#7c4825" fill="#e8d2a0" stroke-width="2"/>
+      <path d="M5 -6h42M5 2h42M5 9h42M15 -14v30M31 -14v30" stroke="#75624c" stroke-width="1.25"/>
+      <circle r="18" fill="#ffefc7" stroke="#7f411e" stroke-width="3"/>
+      <circle r="14.3" fill="none" stroke="#a46b30" stroke-width="1.3"/>
+      <path d="M0 -10v10l8 5" stroke="#2d3947" stroke-width="3.3" fill="none"/>
+    </g>
+    <!-- Station. No label or train name is stamped on the crates. -->
+    <use xlink:href="#wet" y="120"/><use xlink:href="#pollen" x="5" y="122"/>
+    <use xlink:href="#pollen" x="125" y="122"/>
+    <use xlink:href="#wet" x="240" y="120"/>
+    <!-- Covered soles. Small leather ties identify the pairs, never count the studs. -->
+    <g fill="none" stroke-width="4">
+      <path d="M42 270l5 9 2-13m-9 10 14 10" stroke="#d7563a"/>
+      <path d="M155 273l16 3-17 6 17 4" stroke="#68ccd0"/>
+      <path d="M270 269l17 13m-16 5 15-17" stroke="#e5c976"/>
+      <path d="M395 268l3 16 12-13m-1 0 5 14" stroke="#b5abdb"/>
+    </g>
+
+    <g transform="translate(480 240)">
+      <path d="M6 87Q16 80 37 84L50 89 49 96Q27 98 7 94Z M41 92Q51 81 76 87L95 82 104 90 103 97 88 101 78 99Q56 108 41 100Z" fill="#f55721" fill-opacity=".53" stroke="#f48c40" stroke-width="2"/>
+      <g fill="none" stroke="#81311e" stroke-width="5.6">
+        <path id="heat" d="M52 31Q43 25 51 17T52 4M68 32Q61 25 69 18T70 5M85 31Q78 24 85 17T86 4"/>
+      </g>
+      <use xlink:href="#heat" fill="none" stroke="#ffb552" stroke-width="3"/>
+    </g>
+    <!-- Greenhouse planter. Pot, patina and different leaf silhouettes. -->
+    <defs>
+      <linearGradient id="clay" x1="0" y1=".3" x2="1" y2=".28">
+        <stop stop-color="#653728"/><stop offset=".15" stop-color="#b05b35"/><stop offset=".34" stop-color="#ec9b58"/><stop offset=".64" stop-color="#be653c"/><stop offset="1" stop-color="#663626"/>
+      </linearGradient>
+      <linearGradient id="leaf" x1=".2" y1="0" x2=".95" y2=".88">
+        <stop stop-color="#98b555"/><stop offset=".58" stop-color="#356956"/><stop offset="1" stop-color="#173c3c"/>
+      </linearGradient>
+      <g id="planter">
+        <ellipse cx="61" cy="107" rx="43" ry="7" fill="#735535" opacity=".2"/>
+        <path d="M18 100h83l-7 8H26Z" fill="url(#copper)" stroke="#412d21" stroke-width="2.4"/>
+        <path d="M24 63h71l-9 36q-27 8-53 0Z" fill="url(#clay)" stroke="#56291c" stroke-width="2.5"/>
+        <path d="M30 79q29 6 61 0l-2 10q-33 5-57-1Z" fill="#215956" stroke="#553526" stroke-width="1.6"/>
+        <path d="M37 72l5 24m5-23 3 11" fill="none" stroke="#ffa864" stroke-width="2" opacity=".55"/>
+        <path d="M18 54h84v14q-43 8-84 0Z" fill="url(#copper)" stroke="#583221" stroke-width="2.5"/>
+        <ellipse cx="60" cy="54" rx="42" ry="7" fill="#784130" stroke="#572918" stroke-width="2.2"/>
+        <path d="M21 63Q54 69 97 63" stroke="#ffe798" stroke-width="2.2" fill="none"/>
+        <path d="M60 72l9 10-9 11-10-11Z" fill="url(#copper)" stroke="#4d3420" stroke-width="2"/>
+        <circle cx="60" cy="82" r="3" fill="#b83722"/>
+      </g>
+      <g id="shoot">
+        <path d="M0 0Q-18-20 0-43Q13-16 0 0Z" stroke="#13382e" fill="url(#leaf)" stroke-width="1.8"/>
+        <path d="M0 0L-2 -32" fill="none" stroke="#eecb74" stroke-width="1.4"/>
+      </g>
+      <g id="frond">
+        <path d="M0 0q-7-31 4-55M-2-9l-14-9m13 0-15-11m15 2-12-12m13 4-9-12m10 4-5-10M-1-9l13-13m-15 4 16-15m-16 6 15-14m-13 6 12-12m-9 6 9-12" stroke="#205443" stroke-width="6" fill="none"/>
+        <path d="M0 0q-7-31 4-55M-2-9l-14-9m13 0-15-11m15 2-12-12m13 4-9-12m10 4-5-10M-1-9l13-13m-15 4 16-15m-16 6 15-14m-13 6 12-12m-9 6 9-12" stroke="#83ad4f" stroke-width="2.7" fill="none"/>
+      </g>
+      <g id="orchid" stroke="#236172" stroke-width="1.6">
+        <path d="M0 1Q-28-1-23-16Q-17-22-6-10Q-14-32 2-31Q12-32 6-12Q16-25 25-14Q27-2 5 1Q19 12 6 13L0 5Q-11 17-16 7Z" fill="#91dbe1"/>
+        <path d="M-17 -14L-2-4 0-24 1-4 18-14M-12 8 0-1 8 12" stroke="#e9ffff" stroke-width="3.3" fill="none"/>
+        <circle r="5" fill="#f1b942"/>
+      </g>
+      <g id="bud" stroke="#552f1c" stroke-width="1.6">
+        <path d="M0 4q-23 -3 -22-21l14 3 7-14 9 14 15-7Q26 0 0 4Z" fill="#d3422f"/>
+        <path d="M-17-14q8 8 14 10l1-17M15-12 4-5" fill="none" stroke="#ffb461" stroke-width="3"/>
+        <path d="M-8 1l-1-8 5 1 4-5 4 5 5-1-1 8 2 5-9 3-8-4z" fill="#f6bc43"/>
+        <circle cy="-1" r="3" fill="#4a231b"/>
+      </g>
+      <g id="moss" stroke="#35532e" stroke-width="1.7">
+        <path d="M-17 7Q-23-7 -11-7Q-7-21 5-13Q18-15 15-3Q27 0 16 10Q5 16-17 7Z" fill="#6a9a48"/>
+        <path d="M-12 1q3-3 7 0m6-7 3-3m5 11 3 2" stroke="#bcd65c" stroke-width="3.7"/>
+      </g>
+      <g id="bloom" stroke="#542e63" stroke-width="1.8">
+        <path d="M-6 0q-12 5-6 13-10 7-1 13 -9 9 1 14 1 10 5 12 3 12 7 12 6-5 4-13 9-2 6-14 10-9 1-14 10-10 0-14 2-12-17-9Z" fill="#9b69bb"/>
+        <path d="M-9 8l5 3m10 1 3-5m-19 12 5 4m6-3 3-2m-14 12 5 5m6-3 4-3m-10 11 6 2m-4 6 3-2" fill="none" stroke="#eec5ef" stroke-width="4"/>
+      </g>
+    </defs>
+    <g transform="translate(0 360)">
+      <use xlink:href="#planter"/>
+      <use xlink:href="#shoot" transform="translate(56 55) rotate(-55)"/><use xlink:href="#shoot" transform="translate(62 57) rotate(53)"/>
+      <path d="M61 56Q47 15 28 32M59 49Q79 13 89 27" fill="none" stroke="#366346" stroke-width="4"/>
+      <use xlink:href="#orchid" transform="translate(33 32) rotate(-18) scale(.8)"/><use xlink:href="#orchid" transform="translate(78 31) rotate(17) scale(.95)"/>
+      <use xlink:href="#orchid" transform="translate(57 48) scale(.77)"/>
+    </g>
+    <g transform="translate(120 360)">
+      <use xlink:href="#planter"/>
+      <use xlink:href="#frond" transform="translate(58 55) rotate(-46) scale(.91)"/><use xlink:href="#frond" transform="translate(64 54) rotate(48) scale(.93)"/>
+      <use xlink:href="#frond" transform="translate(58 54) rotate(6) scale(.9)"/>
+      <use xlink:href="#frond" transform="translate(55 52) rotate(-104) scale(.64)"/><use xlink:href="#frond" transform="translate(65 51) rotate(104) scale(.6)"/>
+    </g>
+    <g transform="translate(240 360)">
+      <use xlink:href="#planter"/>
+      <use xlink:href="#shoot" transform="translate(59 56) rotate(-68)"/><use xlink:href="#shoot" transform="translate(63 57) rotate(63)"/>
+      <path d="M54 54Q53 25 38 29M60 52Q66 15 76 20M65 54Q82 47 92 43" stroke="#133e3a" stroke-width="5" fill="none"/>
+      <use xlink:href="#bud" transform="translate(40 37) rotate(-20) scale(.98)"/><use xlink:href="#bud" transform="translate(70 29) rotate(7)"/><use xlink:href="#bud" transform="translate(89 47) rotate(42) scale(.66)"/>
+      <path d="M105 51q-14 16-1 17 10-2 1-17Z" fill="#2e2429" stroke="#53281d" stroke-width="1.7"/><path d="M102 63v-2" stroke="#fff" stroke-width="2"/>
+    </g>
+    <g transform="translate(360 360)">
+      <use xlink:href="#planter"/>
+      <use xlink:href="#moss" x="33" y="41"/><use xlink:href="#moss" x="82" y="41"/><use xlink:href="#moss" x="56" y="31"/><use xlink:href="#moss" x="42" y="50"/><use xlink:href="#moss" x="70" y="49"/>
+      <path d="M22 35q-1 10 8 8 5 8 13 1 1-12-7-12-2-8-9-4z" fill="#3b2430"/><path d="M32 32l-2 2" stroke="#fff0c7" stroke-width="3"/>
+    </g>
+    <g transform="translate(480 360)">
+      <use xlink:href="#planter"/>
+      <path d="M56 51Q88-1 22 16M59 53Q35 3 98 10" fill="none" stroke="#603633" stroke-width="5"/>
+      <use xlink:href="#shoot" transform="translate(59 55) rotate(-46)"/><use xlink:href="#shoot" transform="translate(65 54) rotate(30)"/>
+      <use xlink:href="#bloom" transform="translate(24 12) rotate(4)"/><use xlink:href="#bloom" transform="translate(46 15) scale(.68)"/><use xlink:href="#bloom" transform="translate(75 11) scale(.72)"/><use xlink:href="#bloom" transform="translate(96 9) rotate(-4)"/>
+    </g>
+    <!-- Five interchangeable printer's badges. -->
+    <g stroke="#ffedbf" fill="none" stroke-width="3">
+      <g transform="translate(60 559)"><use xlink:href="#enamel" stroke="none"/><path d="M-9 9-2-9H2L9 9M-5 4H6M-11 9H-6M6 9H11"/></g>
+      <g transform="translate(180 559)"><use xlink:href="#enamel" stroke="none"/><circle cy="-5" r="4" fill="#ffedbf"/><path d="M-11 9q3-12 11-6 9-6 11 6Z" fill="#ffedbf"/></g>
+      <g transform="translate(300 559)"><use xlink:href="#enamel" stroke="none"/><path d="M-11-8H11V10H-11ZM-11-2H11M-5-11V-5M6-11V-5M-5 4H-3M3 4H5"/></g>
+      <g transform="translate(420 559)"><use xlink:href="#enamel" stroke="none"/><path d="M0-10V10M-9 -7H10L15-3 10 0H-9ZM6 2H-10L-15 6 -10 9H6Z" stroke-width="2.1" fill="#ffedbf"/></g>
+      <g transform="translate(540 559)"><use xlink:href="#enamel" stroke="none"/><path d="M-1 -10-13-3 -2 3M-11-3H6Q16-3 12 6Q11 10 2 10H-5"/></g>
+    </g>
+    <!-- Wet edges on the envelope, same direction as the paper. -->
+    <defs>
+      <g id="stain">
+        <path d="M-28 0q6-4 12 0t13 0q7-4 15 0l16 0v7h-56z" fill="#358295" opacity=".7"/>
+        <path d="M-28 0q6-4 12 0t13 0q7-4 15 0l16 0" fill="none" stroke="#155d71" stroke-width="1.6"/>
+      </g>
+      <g id="damp4"><use xlink:href="#stain" y="-24"/><use xlink:href="#stain" y="-16"/><use xlink:href="#damp2"/></g>
+      <g id="damp3"><use xlink:href="#stain" y="-16"/><use xlink:href="#damp2"/></g>
+      <g id="damp2"><use xlink:href="#stain" y="-8"/><use xlink:href="#stain"/></g>
+    </defs>
+    <use xlink:href="#damp4" transform="translate(40 679) rotate(-18)"/>
+    <use xlink:href="#damp4" transform="translate(160 679) rotate(-18)"/>
+    <use xlink:href="#damp3" transform="translate(280 679) rotate(-18)"/>
+    <use xlink:href="#stain" transform="translate(400 679) rotate(-18)"/>
+    <use xlink:href="#stain" transform="translate(520 679) rotate(-18)"/>
+  </g>
+</svg>

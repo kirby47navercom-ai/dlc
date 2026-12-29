@@ -151,7 +151,7 @@
         'pencil_*'=24;
         'scale_*'=6; 'trace_*'=14; 'aside_*'=6; 'streetbeat_*'=20; 'weight_*'=2; 'quiet_*'=2;
         'cross_*'=55; 'survey_*'=9; 'apparatus_*'=44; 'interior_*'=58; 'cast_cels'=1; 'develop_*'=17; 'wind_*'=10; 'rewatch_*'=25;
-        'approach_*'=18; 'route_*'=12; 'fx_*'=18; '*_study'=14; 'leaf_*'=38; 'insight_*'=12; 'post_*'=16; 'keys_*'=12; 'gear_*'=21; 'street_*'=16; 'dispute_*'=16; 'hearing_*'=4; 'errand_*'=83; 'backlog_*'=25; 'jump_HookLanding'=1; 'jump_Roof0'=1}
+        'approach_*'=18; 'route_*'=12; 'fx_*'=18; '*_study'=14; 'leaf_*'=38; 'insight_*'=12; 'post_*'=16; 'keys_*'=12; 'gear_*'=21; 'street_*'=16; 'dispute_*'=16; 'hearing_*'=4; 'errand_*'=95; 'backlog_*'=25; 'jump_HookLanding'=1; 'jump_Roof0'=1}
     rendered = @{
         'tests/witness_followup' = 'Witness follow-up · .*0 failures'
         'tests/backlog' = 'Backlog · 25 captures, 0 failures'
@@ -168,7 +168,7 @@
         'tests/postage_route' = 'PASS Fare · two returns, 6 captures'
         'tests/early_signals' = 'Street glints · 3 tools · 0 failures'
         'tests/onsite' = 'PASS Live evidence · 20 captures'
-        'tests/errands' = 'Errands · 6 answers, 36 moves, 83 captures, 0 failures'
+        'tests/errands' = 'Errands · 6 answers, 36 moves, 95 captures, 0 failures'
         'tests/field_pointer' = 'Field pointer · .*0 failures'
         'tests/pointer_play' = 'Pointer play · .*0 failures'
         'tests/evidence_controls' = 'Evidence controls · .*0 failures'

@@ -497,6 +497,7 @@ func _input(event: InputEvent) -> void:
                 thermal = false
                 _replay()
                 growth.get_node("Scout").glint()
+                growth.get_node("PrintLine").reprint()
                 if zone in [1, 2] and not has("echo"):
                     _rare("echo")
             elif key == KEY_T and state.can_switch_layers(zone):
@@ -696,6 +697,7 @@ func _ride_lift(spot: Node2D) -> void:
 func _interact() -> void:
     var clipping: Node2D = roofs.nearby(hero)
     if clipping:
+        $Growth/PrintLine.take("roof/"+clipping.id,clipping.global_position)
         state.research.records[clipping.id] = true
         music.wake()
         if growth.dossier.registry.tracking==clipping.id:
@@ -768,6 +770,7 @@ func _interact() -> void:
             else:
                 hud.hint(_need("SYS_INTER"),4.0)
         "a", "b":
+            $Growth/PrintLine.take(id,spot.get_node("Icon").global_position)
             if id=="a" and zone in [2,6] and state.can_hear_metal():
                 music.cue(&"shell" if zone==2 else &"ingot")
                 growth.get_node("Footfall").examine(points.get_node("a"))
@@ -900,6 +903,8 @@ func _rare(id: String) -> void:
     growth.refresh()
     var spot := points.get_node_or_null(NodePath(id))
     var origin := spot.get_node_or_null("Icon") if spot else null
+    if origin and id!="echo":
+        $Growth/PrintLine.take(id,origin.global_position)
     $Growth/Visuals.discovery(origin if origin else (spot if spot else hero))
     music.cue(&"secret")
     if _full and not story.carrying_otto(record):

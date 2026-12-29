@@ -4666,5 +4666,6 @@ lines = Dictionary[String, PackedStringArray]({
 "field.at": PackedStringArray("%d단   ·   %s", "Lv. %d   ·   %s"),
 "field.earned": PackedStringArray("적용 중   ·   %s", "Active   ·   %s"),
 "motor.auto": PackedStringArray("하이파이브하면 오토가 높은 곳을 살핀다.", "High-five Otto to scout high ledges."),
-"motor.gold": PackedStringArray("열감·잔상으로 금빛과 수집품을 좇는다.", "Trace gold and finds with heat or echoes.")
+"motor.gold": PackedStringArray("열감·잔상으로 금빛과 수집품을 좇는다.", "Trace gold and finds with heat or echoes."),
+"motor.yield": PackedStringArray("최근 조사한 두 물건을 먹선으로 잇는다.", "Link the last two finds in ink.")
 })

@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://growth/world/print_line.gd" id="imprint"]
+
+[node name="PrintLine" type="Node2D"]
+z_index = 2
+script = ExtResource("imprint")
+
+[node name="Earlier" type="Marker2D" parent="."]
+position = Vector2(-250, -200)
+
+[node name="Recent" type="Marker2D" parent="."]
+position = Vector2(250, -24)

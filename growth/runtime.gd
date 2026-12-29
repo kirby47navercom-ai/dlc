@@ -170,6 +170,7 @@ func bind(progress, index: int) -> void:
     salvage.bind()
     $Footfall.bind()
     $Scout.reset()
+    $PrintLine.reset()
     $Visuals.bind(game,state,zone)
     if _shop:
         _frame_workshop()

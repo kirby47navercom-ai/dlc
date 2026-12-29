@@ -47,6 +47,8 @@ extends "res://casework/interpretation.gd"
 @export var readings: PackedInt32Array
 ## 되찾은 기능의 이름은 수사 수첩에도 남는다.
 @export var restoration: String
+## What the player can try after proving this, without disclosing the answer.
+@export var promise: String
 @export_multiline var ability: String
 @export var shortcut: String
 @export_multiline var on_restore: String

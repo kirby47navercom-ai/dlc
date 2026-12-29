@@ -2294,6 +2294,18 @@ autowrap_mode = 3
 clip_text = true
 metadata/reading_step = 3
 
+[node name="Lead" type="TextureRect" parent="Choice"]
+visible = false
+offset_left = 40.0
+offset_top = 501.0
+offset_right = 82.0
+offset_bottom = 543.0
+rotation = -0.087266
+pivot_offset = Vector2(21, 21)
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
 [node name="Need" type="Label" parent="Choice"]
 mouse_filter = 2
 offset_left = 42
@@ -2323,6 +2335,22 @@ focus_mode = 0
 mouse_default_cursor_shape = 2
 flat = true
 accessibility_name = "선행 부품 보기"
+
+[node name="Promise" type="Label" parent="Choice"]
+visible = false
+mouse_filter = 2
+offset_left = 42
+offset_top = 537
+offset_right = 402
+offset_bottom = 582
+theme_override_fonts/font = ExtResource("folio_body")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.08, 0.27, 0.28, 1)
+vertical_alignment = 1
+autowrap_mode = 3
+clip_text = true
+script = ExtResource("inscription")
+metadata/reading_step = 3
 
 [node name="Status" type="Label" parent="Choice"]
 mouse_filter = 2

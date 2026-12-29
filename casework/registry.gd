@@ -198,6 +198,29 @@ func next_tool() -> String:
     return fallback
 
 
+## Only an explicit visit from the experiments book can redirect the bench.
+## Never override the story's own shopping, rescue or final-repair checks.
+func requested() -> Resource:
+    if not data or not data.project or not accessible() or data.proved(data.project):
+        return null
+    var page := FILES.page(data.project)
+    if not page or page.tools.is_empty() or data.chapter(page.id) != chapter() or prerequisite(page):
+        return null
+    return page
+
+
+func lead_for(id: String) -> Resource:
+    if not accessible() or id.is_empty():
+        return null
+    var wanted := requested()
+    if wanted and (id in wanted.tools or unmet(wanted)==id):
+        return wanted
+    for entry: Resource in FILES.files[chapter()].pages:
+        if id in entry.tools and not data.proved(entry.id) and not prerequisite(entry):
+            return entry
+    return null
+
+
 func recommend() -> int:
     var folder: Resource = FILES.files[chapter()]
     # The alley reads the strap, then the waybill, so the cap stays for the eaves.

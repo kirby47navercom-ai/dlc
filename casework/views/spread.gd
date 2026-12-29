@@ -269,7 +269,7 @@ func contents(ch: int, selected: int, move := false) -> void:
                 verb = "앞선 물증"
             elif part:
                 verb = "작업대 안내"
-                if registry.state.has("ECO_CALL"):
+                if registry.state.has("ECO_CALL") or (registry.game and registry.game.growth.near_offer()):
                     verb = "작업대"
             elif registry.room_locked(page) and registry.exists(page.id):
                 hint = registry.room_tip(page)
@@ -281,6 +281,8 @@ func contents(ch: int, selected: int, move := false) -> void:
                 hint = registry.route_tip(page)
                 verb = "추적 해제" if registry.tracking==page.id else "현장 추적"
             status = _names(page)
+            if not prior and not hint and page.promise:
+                hint = page.promise
     if selected==6 and n==6 and registry.zone>=0 and ch in registry.data.crossings.CHAPTERS:
         var lens=registry.data.crossings
         var account:Resource=load("res://reconstruction/crossings/%s.tres"%lens.SLUGS[lens.CHAPTERS.find(ch)])

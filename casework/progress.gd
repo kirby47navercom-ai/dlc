@@ -19,6 +19,8 @@ var boards := {}
 var sealed := 0
 var distance := 0.0
 var tracking := ""
+## Explicitly following a missing tool is separate from following a location.
+var project := ""
 var crossings := preload("res://reconstruction/crossings/ledger.gd").new()
 var negatives := preload("res://reconstruction/log.gd").new()
 
@@ -44,6 +46,8 @@ func prove(id: String) -> bool:
     work.erase(id)
     if tracking == id:
         tracking = ""
+    if project == id:
+        project = ""
     return true
 
 
@@ -92,6 +96,8 @@ func snapshot() -> Dictionary:
         "negatives":negatives.entries.duplicate(true), "crossings":crossings.pages.duplicate(true)}
     if tracking and not proved(tracking) and not records.has(tracking):
         data.tracking = tracking
+    if project and not proved(project):
+        data.project = project
     return data
 
 
@@ -192,4 +198,6 @@ func restore(data: Variant) -> bool:
     var lead = data.get("tracking")
     if lead is String and chapter(lead) >= 0 and not proved(lead) and not records.has(lead):
         tracking = lead
+    var wanted = data.get("project")
+    project = wanted if wanted is String and chapter(wanted) >= 0 and not proved(wanted) else ""
     return true

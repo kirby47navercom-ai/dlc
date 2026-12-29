@@ -209,6 +209,8 @@ func open(focus := "") -> void:
         ch = registry.chapter()
         focus = ""
     choice = registry.recommend() if focus.is_empty() else data.TOPICS[ch].find(focus)
+    if not focus and registry.requested():
+        choice = data.TOPICS[ch].find(data.project)
     if data.closed(ch) and focus.is_empty():
         choice = 0
     _index()
@@ -293,6 +295,9 @@ func _entry() -> void:
         return
     var part := registry.unmet(page)
     if not part.is_empty():
+        if data.project != page.id:
+            data.project = page.id
+            _mark()
         if state.has("ECO_CALL") or game.growth.near_offer():
             _fold()
             game.growth.open()
@@ -305,6 +310,9 @@ func _entry() -> void:
                 else:
                     game.growth._guide_to(desk.position-Vector2(0,92))
         return
+    if data.project and page.id != data.project:
+        data.project = ""
+        _mark()
     if not registry.exists(page.id):
         if registry.tracking==page.id:
             registry.untrack()

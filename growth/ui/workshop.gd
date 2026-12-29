@@ -7,6 +7,7 @@ const Paragraph := preload("res://interface/press/paragraph.gd")
 ## 투자와 업적 문구는 growth/catalog.tres를 참조한다. 결제와 저장은 호출 쪽에서 한다.
 
 signal request_buy(id: String)
+signal request_page(id: String)
 signal part_seated(id: String)
 signal closed()
 signal sound(id: StringName)
@@ -60,6 +61,12 @@ var _state: RefCounted
 var _groups: Array[Array] = []
 var _titles := {}
 var _recommended := ""
+var _registry
+var _linked_part := ""
+var _next_part := ""
+var _page_id := ""
+var _need_margin: float
+var allow_link := true
 var _read_only := false
 var _show_badges := false
 var otto_still := false
@@ -102,6 +109,7 @@ func _bind_investment() -> void:
     _layouts = $Desk/Invest/Layouts.get_children()
     _rows = $Desk/Invest/List.get_children()
     _choice = $Desk/Invest/Choice
+    _need_margin = _choice.get_node("Need").offset_left
     _handle = $Desk/Invest/Choice/Restore/Handle
     _buy_key = $Desk/Invest/Choice/Restore/Guide/Caps/First
     _graphics = $Desk/Invest/Choice/Graphics
@@ -151,8 +159,15 @@ func frame_field(background: Texture2D, shade: Color, sun: Color, flags: Diction
     _graphics.petals = petals
 
 
-func open(state: RefCounted, recommended: String = "", badges: bool = false) -> void:
+func open(state: RefCounted, recommended: String = "", badges: bool = false, registry = null) -> void:
     _state = state
+    _registry = registry
+    allow_link = true
+    _linked_part = ""
+    if _registry and not badges:
+        var target: Resource = _registry.requested()
+        if target:
+            _linked_part = _registry.unmet(target)
     _read_only = badges
     _show_badges = badges
     _pending = ""
@@ -421,6 +436,17 @@ func _buy() -> void:
         return
     if _branch != TUNING_TAB and _state.has(id) and _world and _world.is_running():
         return
+    if _next_part:
+        _linked_part = _next_part
+        _jump_to(_locations[_next_part])
+        return
+    if _page_id:
+        preview.emit("")
+        _arm_purchase()
+        _reset_effects()
+        hide()
+        request_page.emit(_page_id)
+        return
     if (_branch != TUNING_TAB and _state.has(id)) or not _state.reason(id).is_empty():
         sound.emit(&"error")
         _invest()
@@ -654,22 +680,57 @@ func _invest(feedback := "", just_bought := false) -> void:
         action = "선행 부품 보기"
         if reason.begins_with("먼저 복원할 기능"):
             reason = ""
+    # A promise names a new control or way of looking, never the solution.
+    # Keep missing parts, prices, and unread purchase receipts ahead of it.
+    _page_id = ""
+    _next_part = ""
+    var lead: Resource = _linked_page(choice.id) if not tuning and not prerequisite else null
+    var pin: TextureRect = _choice.get_node("Lead")
+    var promise: Label = _choice.get_node("Promise")
+    promise.visible = lead != null and not feedback and not reason
+    pin.visible = lead != null
+    _choice.get_node("Need").offset_left = pin.offset_right + 9.0 if lead else _need_margin
+    if lead:
+        film_note.hide()
+        var wanted: bool = _registry.requested() == lead
+        pin.texture = preload("res://art/inquiry/lens.tres") if lead.id == "watch" and not _registry.exists("watch") else lead.art
+        need = tr("선택한 물증" if wanted else "연결된 물증") + "   ·   " + tr(lead.title)
+        if promise.visible:
+            promise.write(lead.promise)
+        if owned:
+            var part: String = _registry.unmet(lead)
+            if wanted and part and _locations.has(part):
+                _next_part = part
+                action = "다음 부품 보기"
+            elif not part:
+                _page_id = lead.id
+                action = "수첩 펼치기"
     effect.text = Paragraph.balance(effect,description,0,true)
     _choice.get_node("Need").write(need)
     var status: Label = _choice.get_node("Status")
     status.text = Paragraph.balance(status, feedback if not feedback.is_empty() else reason)
-    _choice.get_node("Restore").disabled = owned or (prerequisite.is_empty() and not reason.is_empty())
+    _choice.get_node("Restore").disabled = (owned and not _next_part and not _page_id) or (prerequisite.is_empty() and not reason.is_empty())
     _handle.modulate = Color("c5ad95") if _choice.get_node("Restore").disabled else Color.WHITE
     var done_label := "최고 단계" if tuning else "복원 완료"
     var button = _choice.get_node("Restore")
     button.text = (done_label if owned else "조건 미충족") if button.disabled else ""
     button.get_node("Guide").visible = not button.disabled
-    button.get_node("Guide").point_size = 26 if prerequisite.is_empty() else 23
+    button.get_node("Guide").point_size = 23 if prerequisite or _next_part or _page_id else 26
     button.get_node("Guide").caption = action
     button.accessibility_name = button.text if button.disabled else action
     _preview(can_preview, just_bought)
     if not just_bought:
         preview.emit(choice.id if _pending.is_empty() else "")
+
+
+func _linked_page(id: String) -> Resource:
+    if not _registry or not allow_link:
+        return null
+    # The last purchased prerequisite may no longer appear in unmet().
+    var wanted: Resource = _registry.requested()
+    if wanted and id == _linked_part:
+        return wanted
+    return _registry.lead_for(id)
 
 
 func _complete(id: String) -> bool:
@@ -785,7 +846,7 @@ func _show_world(title: String, feedback: String) -> void:
     _world.tween_interval(0.09)
     _world.tween_property($Banner, "modulate:a", 0.0, 0.18)
     _world.tween_callback($Banner.hide)
-    if _pending=="GFX_01" and _recommended==_pending and _trail.is_empty() and not _state.has("MOV_BASE") and _state.reason("MOV_BASE").is_empty():
+    if _pending=="GFX_01" and _recommended==_pending and _trail.is_empty() and not _state.has("MOV_BASE") and _state.reason("MOV_BASE").is_empty() and not (_registry and _registry.requested()):
         # Moving to another tab or closing the desk kills this reveal and
         # cancels the recommendation. Only a new input can buy the jump.
         _world.finished.connect(_offer_movement)

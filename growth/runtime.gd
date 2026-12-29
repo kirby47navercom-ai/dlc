@@ -29,6 +29,7 @@ var shop: CanvasLayer:
         if not _shop:
             _shop = _panel(workshop_scene)
             _shop.request_buy.connect(_buy)
+            _shop.request_page.connect(_return_to_experiment)
             _shop.part_seated.connect($Visuals.patch)
             _shop.closed.connect(_close)
             _shop.sound.connect(_cue)
@@ -292,7 +293,24 @@ func open(badges := false) -> void:
         state.can_fix_owl = zone == 0 and game.record.has("square") and game._nearest() == game.points.get_node("Desk")
     game.lock_growth()
     shop.otto_still = zone >= 0 and game.story.carrying_otto(game.record)
-    shop.open(state,game.next_feature(),badges)
+    var target: Resource = dossier.registry.requested() if not badges else null
+    var missing: String = dossier.registry.unmet(target) if target else ""
+    shop.open(state,missing if missing else game.next_feature(),badges,dossier.registry)
+
+
+func _return_to_experiment(id: String) -> void:
+    $Visuals/Patch.skip_print()
+    _from_book = false
+    if _advanced() or not dossier.registry.accessible():
+        _close()
+        return
+    # Opening the page never plays a film, moves the hero or presents a proof.
+    _update(zone >= 0)
+    dossier.open(id)
+
+
+func _advanced() -> bool:
+    return (game.book.stage if zone < 0 else game.record.level) != _before
 
 
 ## 멎은 오토를 안고 왔을 때는 상점을 거치지 않는다. 결제와 저장은 _buy()가 그대로 맡는다.
@@ -334,6 +352,7 @@ func _buy(id: String) -> void:
         feedback = "업적 달성   " + state.last_badge
         state.last_badge = ""
     if workshop_open():
+        shop.allow_link = not _advanced()
         shop.refresh(feedback)
 
 

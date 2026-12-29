@@ -73,7 +73,8 @@ func iris(image: Image, origin: Vector2i) -> int:
     for y in range(origin.y-44,origin.y+44,2):
         for x in range(origin.x-40,origin.x+40,2):
             var c := image.get_pixel(x,y)
-            if c.r - c.g > 0.35 and c.b > c.g and c.r > 0.56:
+            # The new irises are vermilion. Require red to dominate both other channels.
+            if c.r - maxf(c.g, c.b) > 0.35 and c.r > 0.56:
                 ruby += 1
     return ruby
 
@@ -155,9 +156,11 @@ func run() -> void:
             var blink := await sample(0.19,"blink")
             check(not cut.get_node("Hae").visible and not cut.get_node("Gyeol").visible,"impact after blink")
             await sample(cut.left_at,"knock")
+            check(cut._pose == cut.opening_pose,"eyes start opening at the first impression")
             var first_ink := await sample(0.38,"left")
             check(cut.get_node("Hae").visible and not cut.get_node("Gyeol").visible,"unprinted right side")
             await sample(cut.right_at,"lock")
+            check(cut._pose == cut.key_pose,"full gaze on the second impression")
             var open := await sample(cut.right_at + 0.018,"eyes")
             var settled := await sample(0.689,"settled")
             await sample(0.81,"lift")

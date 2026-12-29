@@ -5,6 +5,7 @@ signal finished
 @export_range(0.70, 1.6, 0.01) var duration := 1.18
 @export_range(0.45, 0.9, 0.01) var print_duration := 0.65
 @export_range(0, 23) var key_pose := 15
+@export_range(0, 23) var opening_pose := 11
 @export var exposures := PackedInt32Array([1,6,10,15,24])
 @export_group("두 번 찍는 시각 · 전체 길이의 비율")
 @export_range(0.22, 0.40, 0.005) var left_at := 0.285
@@ -87,13 +88,15 @@ func _step(phase: float) -> void:
     var paper := _poses == 1
     var t := phase
     if not paper:
-        # ‘해’에서 눈을 뜨고 ‘결’까지 잠시 시선을 고정한다.
+        # ‘해’에서 눈을 뜨기 시작하고 ‘결’에 맞춰 정지화와 같은 시선에 닿는다.
+        var opening := (opening_pose + 0.5) / 24.0
+        var gaze := (key_pose + 0.5) / 24.0
         if phase < left_at:
-            t = remap(phase,0.0,left_at,0.0,0.405)
+            t = remap(phase,0.0,left_at,0.0,opening)
         elif phase < right_at:
-            t = remap(phase,left_at,right_at,0.405,0.493)
+            t = remap(phase,left_at,right_at,opening,gaze)
         else:
-            t = remap(phase,right_at,1.0,0.493,1.0)
+            t = remap(phase,right_at,1.0,gaze,1.0)
     var i := mini(int(t * _poses),_poses - 1)
     var pose := key_pose if paper else roundi(23.0 * i / (_poses-1))
     if pose != _pose:

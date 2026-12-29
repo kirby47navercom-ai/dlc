@@ -5,5 +5,5 @@
 [resource]
 resource_name = "미소"
 atlas = ExtResource("sheet")
-region = Rect2(0, 2, 418, 406)
+region = Rect2(0, 12, 418, 392)
 filter_clip = true

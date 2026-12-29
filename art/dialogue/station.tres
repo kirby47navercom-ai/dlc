@@ -5,5 +5,5 @@
 [resource]
 resource_name = "마르코 · 평상"
 atlas = ExtResource("sheet")
-region = Rect2(0, 0, 418, 411)
+region = Rect2(0, 7, 418, 397)
 filter_clip = true

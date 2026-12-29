@@ -523,8 +523,9 @@ func _submit_argument() -> void:
             return
         _complete()
         return
-    _cue()
-    spread.interpret(argument)
+    _cue(&"error" if argument.row >= 0 else &"select")
+    spread.interpret(argument, false, true)
+    _memory()
 
 
 func _judge() -> void:
@@ -1002,6 +1003,17 @@ func _click(at: Vector2, button: int) -> void:
                 board.target=target
                 key(KEY_E)
         View.REASON:
+            var tabs: Control = spread.reason.get_node("References")
+            if tabs.visible:
+                for slot in tabs.get_children():
+                    if slot.visible and Pointer.contains(slot,at):
+                        var offset: int = slot.get_index() - argument.selected
+                        if offset:
+                            argument.move(offset, 0)
+                            _memory()
+                            _cue()
+                            spread.interpret(argument,true)
+                        return
             for i in 2:
                 if Pointer.contains(spread.reason.get_node("Claim%d" % i),at):
                     if argument.row==i:

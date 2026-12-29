@@ -145,6 +145,14 @@ func restore(data: Variant) -> bool:
             return false
         if not _whole(edit.get("claim",0),1) or not _whole(edit.get("prior",0),2):
             return false
+        if not edit.get("ruled_out",false) is bool:
+            return false
+        var marks = edit.get("insufficient",[])
+        if not marks is Array or marks.size() > 2:
+            return false
+        for mark in marks:
+            if not mark is String or chapter(mark) < 0:
+                return false
         if not _whole(edit.get("frame",0),11) or not edit.get("paused",false) is bool:
             return false
         if not _whole(edit.get("focus"), 63) or not _list_valid(edit.get("values"), 64, 63):

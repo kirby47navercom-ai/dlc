@@ -141,7 +141,7 @@
     rendered = @{
         'tests/witness_followup' = 'Witness follow-up · .*0 failures'
         'tests/backlog' = 'Backlog · 25 captures, 0 failures'
-        'tests/restore_leads' = 'PASS Restoration leads · 8 captures'
+        'tests/restore_leads' = 'PASS Restoration leads · 12 captures'
         'tests/errands' = 'Errands · 6 answers, 36 moves, 83 captures, 0 failures'
         'tests/field_pointer' = 'Field pointer · .*0 failures'
         'tests/pointer_play' = 'Pointer play · .*0 failures'

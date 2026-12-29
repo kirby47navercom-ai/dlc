@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://casework/views/pencil.gd" id="pencil"]
+[ext_resource type="Texture2D" path="res://city/book/stroke.svg" id="stroke"]
+[ext_resource type="Texture2D" path="res://art/slices/stamp.tres" id="stamp"]
+
+[node name="Reference" type="Control"]
+offset_right = 66.0
+offset_bottom = 60.0
+mouse_filter = 2
+
+[node name="Selected" type="TextureRect" parent="."]
+offset_left = 1.0
+offset_top = 47.0
+offset_right = 65.0
+offset_bottom = 57.0
+mouse_filter = 2
+texture = ExtResource("stroke")
+modulate = Color(0.72, 0.23, 0.13, 1)
+expand_mode = 1
+
+[node name="Art" type="TextureRect" parent="."]
+offset_left = 8.0
+offset_top = 0.0
+offset_right = 58.0
+offset_bottom = 49.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("stamp")
+
+[node name="Mark" type="Control" parent="."]
+offset_left = 11.0
+offset_top = 3.0
+offset_right = 55.0
+offset_bottom = 47.0
+mouse_filter = 2
+script = ExtResource("pencil")

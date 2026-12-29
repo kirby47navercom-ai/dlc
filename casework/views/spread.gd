@@ -710,7 +710,7 @@ func theory(board, message := "", archived := false) -> void:
     commands_for("A / D  가설    W / S  "+("물증" if board.inking else "주장")+"    E  "+action+"    F  입증"+undo+"    H  단서    Esc  보관")
 
 
-func interpret(argument, animated := false) -> void:
+func interpret(argument, animated := false, submitted := false) -> void:
     var page: Resource=argument.page
     var reading: Resource=argument.reading
     var comparing: bool=not argument.proofs.is_empty()
@@ -727,7 +727,21 @@ func interpret(argument, animated := false) -> void:
         for i in 3:
             $Reason/Directive.get_node("Order%d"%i).write(page.captions[i])
     $Reason/Question.text = Paragraph.balance($Reason/Question,reading.question)
-    $Reason/Serial.visible=comparing
+    var tabs: Control = $Reason/References
+    tabs.visible = comparing and registry.data.proved("strap")
+    $Reason/Serial.visible = comparing and not tabs.visible
+    if tabs.visible:
+        for i in tabs.get_child_count():
+            var slot: Control = tabs.get_child(i)
+            slot.visible = i < argument.proofs.size()
+            if not slot.visible:
+                continue
+            var ref: String = argument.proofs[i]
+            var selected: bool = i == argument.selected
+            slot.get_node("Art").texture = registry.FILES.page(ref).art
+            slot.get_node("Art").modulate.a = 1.0 if selected else .72
+            slot.get_node("Selected").visible = selected
+            slot.get_node("Mark").note(ref in argument.set_aside, submitted and selected and not turn.reduced)
     $Reason/Index.text="수첩에서 찾은 근거" if comparing else "함께 확인한 물증"
     var evidence: Resource=registry.FILES.page(argument.proofs[argument.selected]) if comparing else page
     $Reason/Serial.text="%02d   /   %02d" % [argument.selected+1,argument.proofs.size()]
@@ -754,7 +768,11 @@ func interpret(argument, animated := false) -> void:
         claim.get_node("Pin").modulate.a=1.0 if highlight else .18
         claim.get_node("Ink").modulate=Color("ffc980ca") if highlight else Color("ecd2ac33")
         _tag(claim.get_node("Words"),reading.consistent if argument.correct==i else reading.alternative,INK if highlight else BROWN)
-    $Reason/Caution.text="다시 짚을 부분" if argument.warning else "노라의 메모"
+        claim.get_node("Mark").note(argument.rejected_claim and argument.correct != i, submitted and highlight and not turn.reduced)
+    var caption := "노라의 메모"
+    if argument.warning:
+        caption = "다시 짚을 부분" if argument.row < 0 else "맞지 않는 설명" if argument.row != argument.correct else "이 근거로는 부족하다"
+    $Reason/Caution.text = caption
     var message := "이 설명을 뒷받침할 기록을 꺼내 함께 제시한다." if comparing else "확인한 사실을 더 잘 설명하는 쪽을 고른다."
     if comparing and reading.evidence_prompt:
         message=reading.evidence_prompt

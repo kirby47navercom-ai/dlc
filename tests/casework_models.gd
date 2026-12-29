@@ -531,6 +531,21 @@ func interrogate(page: Resource, chapter: int) -> int:
         if not reading.objections.is_empty():
             check(reading.objections.size()==turn.proofs.size(),"one objection slot per card")
         var solutions := 0
+        if not turn.proofs.is_empty():
+            var keep := turn.proofs.find(reading.basis[0])
+            turn.selected = keep
+            turn.row = 1 - turn.correct
+            check(not turn.valid() and turn.rejected_claim and turn.set_aside.is_empty(),
+                "a weak explanation never crosses off a valid source")
+            turn.move(0,1)
+            check(turn.warning.is_empty(), "the strong explanation has a clean page")
+            turn.move(1,0)
+            check(not turn.valid() and turn.set_aside.size() == 1, "only mark the record presented")
+            var objection: String = turn.warning
+            turn.move(-1,0)
+            check(turn.warning.is_empty(), "other records stay clean")
+            turn.move(1,0)
+            check(turn.warning == objection, "revisit the reason for setting a record aside")
         for row in 2:
             for index in maxi(turn.proofs.size(),1):
                 turn.row=row
@@ -550,7 +565,8 @@ func interrogate(page: Resource, chapter: int) -> int:
         check(turn.valid(),"supported combination accepted")
         if not turn.next_question():
             return i+1
-        check(turn.proofs!=copy.proofs and turn.warning.is_empty(),"new context after first proof")
+        check(turn.proofs!=copy.proofs and turn.warning.is_empty() and turn.set_aside.is_empty() and not turn.rejected_claim,
+              "new context after first proof")
     check(false,"unexpected extra question")
     return 0
 

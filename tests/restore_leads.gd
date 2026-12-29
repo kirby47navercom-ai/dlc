@@ -76,6 +76,7 @@ func follow(language: int) -> void:
     await tap(KEY_E)
     check(data.tracking == "mold" and game.mode == game.Mode.FIELD, "track the original object")
     check(data.prove("mold") and not data.project and not data.tracking, "retire both bookmarks")
+    await inspect_evidence(book, language)
     for folder in book.FILES.files:
         for entry in folder.pages:
             check(not entry.promise.is_empty() and not entry.promise.contains(entry.finding), "no solution in " + entry.id)
@@ -86,6 +87,37 @@ func follow(language: int) -> void:
     game.queue_free()
     await process_frame
     await process_frame
+
+
+func inspect_evidence(book, language: int) -> void:
+    book.page = book.FILES.page("paper")
+    book.model = book.Lab.new()
+    book.model.configure(book.page,0)
+    book._interpret({})
+    await pause(34)
+    var argument = book.argument
+    var cards := book.spread.get_node("Reason/References") as Control
+    check(cards.is_visible_in_tree(), "the strap restored document comparison")
+    var right: int = argument.proofs.find("flower")
+    var wrong := (right+1)%3
+    await Mouse.hit(cards.get_child(right))
+    check(argument.row < 0 and argument.selected == right, "inspect a source without committing to it")
+    await tap(KEY_W if argument.correct else KEY_S)
+    await tap(KEY_E)
+    check(argument.rejected_claim and argument.set_aside.is_empty(), "only reject the claim")
+    await tap(KEY_S if argument.correct else KEY_W)
+    await Mouse.hit(cards.get_child(wrong))
+    await tap(KEY_E)
+    check(argument.warning and argument.set_aside.size() == 1, "now only reject that piece of evidence")
+    await picture("wrong%d" % language)
+    var copy := Research.new()
+    check(copy.restore(JSON.parse_string(JSON.stringify(book.data.snapshot()))), "marked evidence round trip")
+    book._interpret(copy.work.paper)
+    check(book.argument.warning == argument.warning and book.argument.rejected_claim, "restore both annotations")
+    await Mouse.hit(cards.get_child(right))
+    check(not book.argument.warning and cards.get_child(wrong).get_node("Mark").visible, "keep the old pencil mark")
+    await picture("compare%d" % language)
+    await tap(KEY_ESCAPE)
 
 
 func run() -> void:

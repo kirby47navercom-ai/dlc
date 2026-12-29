@@ -102,6 +102,7 @@ mirror = false
 section = "구리 주조소   /   화물 검량대"
 heading = "감사 재연"
 question = "감사관이 무엇을 쟀어야 바꿔치기가 들통났을까?"
+compare = "같은 8kg이지만 납은 상자 안쪽 폭에 한참 못 미친다."
 clue = "무게는 이미 같다. 눈금이 못 보는 것을 고른다."
 correction = "식거나 저울에 올려도 달라지지 않는 차이를 찾는다."
 result = "무게는 같지만 양쪽에 틈이 남는다."
@@ -126,7 +127,7 @@ adjust = "토막 고르기"
 accept = "찍어 보기"
 options = PackedStringArray("배달부", "생존", "수로로 탈출")
 places = PackedInt32Array(2, 1, 0)
-replies = PackedStringArray("레오   “활자는 맞는데 문장이 거꾸로 찍혔네요.”", "레오   “한 장 더 찍죠. 종이는 많아요.”")
+replies = PackedStringArray("레오   ‘활자는 맞는데 문장이 거꾸로 찍혔네요.’", "레오   ‘한 장 더 찍죠. 종이는 많아요.’")
 reveal = "판의 왼쪽부터 ‘수로로 탈출’, ‘생존’, ‘배달부’를 꽂는다."
 
 [node name="lens0" type="Node" parent="Programs"]

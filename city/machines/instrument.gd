@@ -3,6 +3,8 @@ extends Node
 @export var section: String
 @export var heading: String
 @export var question: String
+## Place the comparison beside the evidence only after making the measurement.
+@export var compare: String
 @export var clue: String
 ## 첫 오답에는 까닭만 말한다. 비워 두면 correction을 바로 쓴다.
 @export var doubt: String

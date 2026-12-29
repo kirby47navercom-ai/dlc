@@ -795,7 +795,7 @@ func _weigh(animate: bool) -> void:
         _message("8 kg")
     if _covered:
         $Console/Instructions/Accept.caption = "확인"
-        if not _trial:$Console/Question.text = "크기를 비교하면 화물 상자와 덩치부터 전혀 다르다."
+        if not _trial: $Console/Question.text = programs.get_node("load").compare
         _message("저울이 기울었다." if _trial else _row.result)
         if animate:
             _next_animation()

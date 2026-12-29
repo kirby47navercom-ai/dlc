@@ -8,7 +8,7 @@ const ERRANDS := ["post","station","foundry","garden","press","canal"]
 const LETTERS = preload("res://growth/redaction/archive.tres")
 const PRESS = preload("res://growth/press/editions.tres")
 const NAMES := ["탐정","부엉이","토비","마르코","그레타","클라라","레오","베르너"]
-const MACHINE := ["question","clue","doubt","correction","result","replies","reveal"]
+const MACHINE := ["question","compare","clue","doubt","correction","result","replies","reveal"]
 const REPLIES := ["ask_question","station_question","repeat_question"]
 var records: Array[Dictionary] = []
 var chapters := {"First":0}
@@ -249,7 +249,7 @@ func _layout() -> void:
                     _error(row.id+" printed text differs")
                 displays += 1
             elif state == null and row.id.begins_with("Machine."):
-                var tag := "Question" if row.id.ends_with(".question") else "Feedback"
+                var tag := "Question" if row.id.ends_with(".question") or row.id.ends_with(".compare") else "Feedback"
                 _label(machines.get_node("Console/"+tag),row,row.line)
             elif state == null and row.id.begins_with("Report"):
                 match row.speaker:

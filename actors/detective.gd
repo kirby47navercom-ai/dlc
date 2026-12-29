@@ -3,6 +3,7 @@ extends CharacterBody2D
 signal jumped
 signal stepped
 signal dashed
+signal struck_floor(at: Vector2)
 
 @export_group("이동")
 @export var left_action: StringName = &"left"
@@ -328,6 +329,8 @@ func _physics_process(delta: float) -> void:
     $Wake.emitting = boost and _dash_time > 0
     if not grounded and landing_speed > 250 and is_on_floor() and _model and _model.has("ANI_03"):
         _precision_left = _model.CATALOG.landing_window
+    if not grounded and is_on_floor() and traversal.plunging and can_move and mobility:
+        struck_floor.emit(global_position)
     if landing_speed > 1130 and is_on_floor() and _model and mobility and not _model.has("ACH_ROOF"):
         _landing = 0.10
     align_art()

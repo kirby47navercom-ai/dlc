@@ -26,6 +26,16 @@ func follow(language: int) -> void:
     await enter(2)
     var book = game.growth.dossier
     var page: Resource = book.FILES.page("mold")
+    state.unlock_old(["UI_GUIDE"])
+    game.apply_growth()
+    await pilot.walk_to(game.points.get_node("a").global_position.x)
+    await pause(10)
+    check(game.nearby_proof()=="lead", "physical exhibit links its own record")
+    await picture("onsite%d" % language)
+    await tap(KEY_N)
+    check(book.visible and book.choice == 0 and book.ch == 2, "N opens the local case")
+    await tap(KEY_ESCAPE)
+    await pause(12)
     var save_before: int = state.stamps
     book.open("mold")
     await picture("start%d" % language)
@@ -40,6 +50,7 @@ func follow(language: int) -> void:
         check(loaded.restore(note) and loaded.project == "", "ignore broken or completed pins")
     check(data.restore(JSON.parse_string(JSON.stringify(data.snapshot()))), "round trip")
     check(book.registry.requested() == page, "same record after reload")
+    check(not game.nearby_proof(),"the object underneath cannot steal a selected project")
     game.growth.open()
     var shop = game.growth.shop
     await picture("pick%d" % language)

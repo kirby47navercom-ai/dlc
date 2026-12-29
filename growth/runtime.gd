@@ -168,6 +168,7 @@ func bind(progress, index: int) -> void:
                 area.away=false
                 break
     salvage.bind()
+    $Footfall.bind()
     $Visuals.bind(game,state,zone)
     if _shop:
         _frame_workshop()
@@ -542,7 +543,7 @@ func handle(event: InputEvent) -> bool:
         game.hud.explain("아직 사용할 수 없는 기능이다.")
         return true
     if code == KEY_N and dossier.registry.accessible():
-        dossier.open(game.nearby_proof() if zone<0 else "")
+        dossier.open(game.nearby_proof())
         return true
     if code == KEY_C and state.has("ECO_CALL"):
         open()

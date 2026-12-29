@@ -83,6 +83,7 @@
         'tests/backlog'
         'tests/restore_leads'
         'tests/echo_decks'
+        'tests/footfall'
         'tests/onsite'
         'tests/errands'
         'tests/walkers'
@@ -143,8 +144,9 @@
     rendered = @{
         'tests/witness_followup' = 'Witness follow-up · .*0 failures'
         'tests/backlog' = 'Backlog · 25 captures, 0 failures'
-        'tests/restore_leads' = 'PASS Restoration leads · 12 captures'
+        'tests/restore_leads' = 'PASS Restoration leads · 14 captures'
         'tests/echo_decks' = 'PASS Echo ledge · 3 captures'
+        'tests/footfall' = 'PASS Magnetic dive · 4 captures'
         'tests/onsite' = 'PASS Live evidence · 20 captures'
         'tests/errands' = 'Errands · 6 answers, 36 moves, 83 captures, 0 failures'
         'tests/field_pointer' = 'Field pointer · .*0 failures'

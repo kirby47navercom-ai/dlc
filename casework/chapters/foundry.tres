@@ -159,7 +159,7 @@ path = PackedInt32Array()
 readings = PackedInt32Array(0, 8, 0, 8)
 restoration = "빈 통 울림 판별"
 promise = "입증하면 울림으로 속을 가늠한다."
-ability = "상자나 통을 건드릴 때 속이 찼는지 비었는지 무게감으로 가린다."
+ability = "두드리거나 옆에서 급강하한다. 빈 통은 길게, 꽉 찬 통은 짧게 울린다."
 shortcut = ""
 on_restore = ""
 

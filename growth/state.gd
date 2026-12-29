@@ -272,6 +272,10 @@ func echo_decks() -> bool:
     return has("SYS_ECHO") and research.proved("loop") and research.proved("bridge")
 
 
+func magnetic_strike() -> bool:
+    return research.proved("trail") and research.proved("hat")
+
+
 func pixels() -> int:
     if has("ACH_100") and settings.pixel > 0:
         return settings.pixel

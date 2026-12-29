@@ -1844,7 +1844,7 @@ lines = Dictionary[String, PackedStringArray]({
 "ui.foundry.018": PackedStringArray("용광로에서는 빈 케이스만 녹였다.", "Only the empty casing went into the furnace."),
 "ui.foundry.019": PackedStringArray("추가로 실은 짐도 불에 녹아 바닥에 엉겨 붙었다.", "The second load melted and fused to the bottom."),
 "ui.foundry.020": PackedStringArray("빈 통 울림 판별", "Hollow-Ring Sense"),
-"ui.foundry.021": PackedStringArray("상자나 통을 건드릴 때 속이 찼는지 비었는지 무게감으로 가린다.", "Tell instantly by weight and ring whether a crate or case is hollow."),
+"ui.foundry.021": PackedStringArray("두드리거나 옆에서 급강하한다. 빈 통은 길게, 꽉 찬 통은 짧게 울린다.", "Tap a case or dive beside it. A hollow case rings longer than a solid one."),
 "ui.foundry.022": PackedStringArray("배수로의 거푸집", "Mold in the Drain"),
 "ui.foundry.023": PackedStringArray("배수로 틈의 검열인 주형은 왜 아직 뜨거운가?", "Why is the censor stamp mold in the drain still hot?"),
 "ui.foundry.024": PackedStringArray("배수로 틈", "Drain Groove"),
@@ -2090,7 +2090,7 @@ lines = Dictionary[String, PackedStringArray]({
 "ui.post.013": PackedStringArray("자석은 배달부가 아닌 모자 안쪽 쇠판만 붙들었다.", "The magnet held only an iron plate inside the cap—not the courier."),
 "ui.post.014": PackedStringArray("천장 고리에 걸려서 저 높이에 매달린 거다.", "It just snagged on a hook overhead."),
 "ui.post.015": PackedStringArray("자력 파편 끌어당김", "Magnetic Shard Pull"),
-"ui.post.016": PackedStringArray("거리의 균열에서 금속 파편을 더 멀리서 끌어당긴다.", "Pulls metal shards from street rifts at longer range."),
+"ui.post.016": PackedStringArray("파편을 더 멀리서 당긴다. 급강하를 되찾으면 착지할 때도 끌어온다.", "Pull shards from farther away. Unlock the dive to pull one in as you land."),
 "ui.post.017": PackedStringArray("의뢰장과 턱끈", "Request & Chin Strap"),
 "ui.post.018": PackedStringArray("턱끈과 의뢰장의 구멍은 같은 펀치인가?", "Were the chin strap and request punched by the same tool?"),
 "ui.post.019": PackedStringArray("의뢰장 귀퉁이", "Request Corner"),
@@ -2134,7 +2134,7 @@ lines = Dictionary[String, PackedStringArray]({
 "ui.post.057": PackedStringArray("한 사람이 제 발로 배수구 안으로 내려갔다.", "One person climbed down into the drain."),
 "ui.post.058": PackedStringArray("누군가 직원을 제압하고 골목 밖으로 끌고 갔다.", "Someone overpowered the worker and dragged him away."),
 "ui.post.059": PackedStringArray("급강하 발구름", "Air Dive Stomp"),
-"ui.post.060": PackedStringArray("공중에서 아래로 힘껏 내려찍어 빠르게 착지하고 틈을 밟는다.", "Drop sharply from midair to land fast and stomp onto narrow ledges."),
+"ui.post.060": PackedStringArray("공중에서 내려찍는다. 자석이 있으면 가까운 균열 한 곳에서 파편을 끌어온다.", "Dive from the air. With the magnet, draw a shard from the nearest rift on landing."),
 "ui.post.061": PackedStringArray("S   공중에서", "S   Midair"),
 "ui.post.062": PackedStringArray("비어 있는 기송관", "Empty Pneumatic Tube"),
 "ui.post.063": PackedStringArray("빈 캡슐이 천장 자석과 어떻게 이어져 있나?", "How is the empty capsule wired to the ceiling magnet?"),
@@ -2342,7 +2342,7 @@ lines = Dictionary[String, PackedStringArray]({
 "ui.station.027": PackedStringArray("급제동 때 생긴 쇳가루는 2번 선로에만 쌓였다.", "Only Track 2 had metal filings from hard braking."),
 "ui.station.028": PackedStringArray("이런 금속 먼지는 역 어디서나 고르게 쌓인다.", "Ordinary wear leaves that dust all over the station."),
 "ui.station.029": PackedStringArray("지면 흔적 시야", "Ground-Trace Sight"),
-"ui.station.030": PackedStringArray("바닥의 새 쇳가루, 바퀴 자국, 발자국 방향이 선명히 드러난다.", "Fresh filings, wheel ruts, and footprint directions stand out sharply."),
+"ui.station.030": PackedStringArray("쇳가루와 바퀴 자국이 드러난다. 급강하의 울림이 더 멀리 닿는다.", "Spot filings and wheel tracks. Your dive now sends a ripple farther along the ground."),
 "ui.handoff.observation": PackedStringArray("10:21 수문 필름에 회수원이 8kg 태엽심을 들고 물가를 떠나는 모습이 찍혔다.", "At 10:21 the sluice film shows a collector leaving the canal with the 8kg core."),
 "ui.handoff.consistent": PackedStringArray("수로와 역에 한 명씩 있었다. 두 회수원이 교대했다.", "One collector at the canal, one at the station. A handoff."),
 "ui.handoff.alternative": PackedStringArray("한 명이 수로에서 짐을 빼앗고 열차에서 상자도 내렸다.", "One collector took the core and unloaded the case from the train."),
@@ -4603,5 +4603,6 @@ lines = Dictionary[String, PackedStringArray]({
 "fieldStudy.53": PackedStringArray("자국", "Trace"),
 "fieldStudy.54": PackedStringArray("왼쪽·오른쪽", "Left / Right"),
 "fieldStudy.55": PackedStringArray("여백", "Margin"),
-"fieldStudy.56": PackedStringArray("빛", "Light")
+"fieldStudy.56": PackedStringArray("빛", "Light"),
+"site.needed": PackedStringArray("필요 부품   ·   %s", "Needs   ·   %s")
 })

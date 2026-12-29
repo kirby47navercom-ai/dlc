@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://growth/world/footfall.gd" id="wave"]
+
+[node name="Footfall" type="Node2D"]
+z_index = 3
+script = ExtResource("wave")
+
+[node name="Source" type="Marker2D" parent="."]
+position = Vector2(0, -9)
+
+[node name="Reach" type="Marker2D" parent="."]
+position = Vector2(370, -9)
+
+[node name="RailReach" type="Marker2D" parent="."]
+position = Vector2(540, -9)

@@ -609,6 +609,31 @@ func _replay() -> void:
     _visuals()
 
 
+## When the player stops over an exhibit, N opens its actual page. Preserve
+## an explicit lead, films, the rooftop route and still-unheard reactions.
+func nearby_proof(spot: Node2D = null) -> String:
+    if zone < 1 or record.level >= 7 or not growth.studying() or not state.has("UI_GUIDE"):
+        return ""
+    var guide = growth.dossier.registry
+    if guide.zone != zone or guide.chapter() != zone or guide.tracking or guide.requested():
+        return ""
+    if not spot:
+        spot = _nearest()
+        if roofs.nearby(hero) or film_site():
+            return ""
+    if not spot or spot.name not in [&"a",&"b"] or not has(spot.name):
+        return ""
+    var id := String(spot.name)
+    if _revisit(id) or (id == "a" and zone in [2,6] and state.research.proved("lead")):
+        return ""
+    for page in guide.FILES.files[zone].pages:
+        if page.source != id and page.corroboration != id:
+            continue
+        if not guide.data.proved(page.id) and not guide.prerequisite(page) and guide.exists(page.id) and not guide.room_locked(page):
+            return page.id
+    return ""
+
+
 func _prompt(spot: Node2D) -> String:
     var id := String(spot.name)
     if errand and errand.owns(spot):
@@ -759,6 +784,13 @@ func _process(delta: float) -> void:
         growth.field_tick(delta)
         return
     var label := _prompt(spot) if spot else ""
+    if spot and label.is_empty() and spot.name in [&"a",&"b"]:
+        var proof := nearby_proof(spot)
+        if proof:
+            var notes = growth.dossier.registry
+            var page: Resource = notes.FILES.page(proof)
+            var missing: String = notes.unmet(page)
+            label = "N   " + (tr("필요 부품   ·   %s") % tr(state.entry(missing).title) if missing else page.title)
     var ring := _hook() if state.has("MOV_WIRE") else null
     if not label.is_empty():
         # 노라의 조사 위치와 증인이 서 있는 자리는 서로 다르다.
